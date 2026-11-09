@@ -15528,5 +15528,20 @@
   "Sin empresas. Busque y toque una empresa para agregarla.",
   "No companies. Search and tap a company to add it.",
   "Sem empresas. Busque e toque uma empresa para adicioná-la."
+ ],
+ [
+  "Entregue el usuario a la persona. Para ingresar no necesita clave: recibirá un código de verificación en su correo o Telegram.",
+  "Give the username to the person. No password is needed to sign in: they will receive a verification code by email or Telegram.",
+  "Entregue o usuário à pessoa. Não precisa de senha para entrar: receberá um código de verificação por e-mail ou Telegram."
+ ],
+ [
+  "Entréguele su usuario. Al ingresar recibirá un código de verificación en su correo o Telegram; no necesita clave.",
+  "Give them their username. When signing in they will receive a verification code by email or Telegram; no password needed.",
+  "Entregue o usuário. Ao entrar, receberá um código de verificação por e-mail ou Telegram; não precisa de senha."
+ ],
+ [
+  "Usuario copiado.",
+  "Username copied.",
+  "Usuário copiado."
  ]
 ]

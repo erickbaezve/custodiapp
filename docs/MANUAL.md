@@ -1,6 +1,6 @@
 # Manual de Custodiapp – Control en cada kilómetro
 
-**Versión del manual:** 1.6 (paquete 1.6.40, actualizado el 8 de noviembre de 2026)
+**Versión del manual:** 1.6 (paquete 1.6.41, actualizado el 8 de noviembre de 2026)
 **Autor y soporte:** Erick Baez · erickbaezve@gmail.com
 © 2026 Erick Baez · Desarrollador
 
@@ -646,6 +646,7 @@ Detalle técnico: `docs/HARDENING.md` y `docs/SEGURIDAD.md`.
 | **v236 · 1.6.38** | **Telegram al registrar custodios y choferes:** nuevo campo «Telegram (usuario o número)»; el código de ingreso puede llegar por Telegram aunque la persona no tenga correo (antes solo se buscaba por el teléfono). **Textos genéricos:** ayudas y ejemplos de los formularios ya no dependen del país (sin +58, 0414, V-, J-, «RIF» ni «C.C.»): «Código de país + número», «Identificación fiscal», «documento». **Toda foto se comprime:** el logo también se reduce al subirlo (máx. 800 px, PNG conserva transparencia) y el servidor comprime cualquier foto de más de 100 KB (antes 250 KB); los PNG de fotos pasan a JPEG con fondo blanco. «Comprimir fotos guardadas» ya no toca logos ni firmas. |
 | **v237 · 1.6.39** | **Destinatarios y empresas:** al editar un destinatario se ven marcadas todas sus empresas (las elegidas y las de sus servicios) y se pueden quitar o agregar; al guardar un servicio, sus correos quedan vinculados de una vez a esa empresa, y si la empresa es nueva se registra sola en Clientes. **Usuarios:** se quitó «Suprimir datos» porque hacía lo mismo que «Eliminar usuario»; «Restablecer verificación» probado (borra el método, los equipos de confianza y cierra sus sesiones). **Modo nocturno:** las tarjetas de usuarios y el fondo de los mapas pequeños salían en blanco (colores sin definir); el ingreso aplica el tema antes de que cargue la app (el cuadro del código salía blanco al actualizar). **Nuevo menú «Entregados en lista»** con icono: guía, empresa, información, fecha de entrega, ruta, chofer, custodio y precintos, con buscador. **Camiones:** fotos del camión (adelante, atrás y ambos lados) además de los documentos. **Instalador:** el mensaje de WhatsApp inválido ya no muestra un ejemplo de Venezuela. |
 | **v238 · 1.6.40** | **Buscador con accesos directos:** el buscador de operadores y administradores también encuentra funciones (escriba «custodios», «usuarios», «nuevo servicio»…) y lleva a ellas; las de administración solo aparecen al administrador. **Visitantes por empresa:** al crear o editar un visitante se eligen las empresas que puede ver (obligatorio); el servidor solo le envía los servicios en ruta de esas empresas y sus reportes, así que solo puede ver y buscar esos. El visitante no puede cambiarse sus empresas. **Selector de empresas con buscador** (mismo diseño que los destinatarios del servicio) en Destinatarios y en Visitantes. |
+| **v239 · 1.6.41** | **Alta de usuarios sin clave:** se quitó el campo «Clave» del formulario de nuevo usuario (operador, visitante, administrador), que quedaba de la época con contraseña. La ventana final muestra solo el usuario y explica que la persona entra con un código de verificación por correo o Telegram; «Copiar datos» copia el usuario. |
 
 ## 24. Apéndices
 

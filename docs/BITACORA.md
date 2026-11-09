@@ -31,6 +31,17 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.6.41 · 8 de noviembre de 2026 (Claude)
+
+**Pedido del dueño:** quitar el campo «Clave» del alta de usuarios (aprobado tras señalarlo en 1.6.40).
+
+**Qué se hizo** (`app/rastreo.html`): fuera `inp("clave",…)` de `invForm` y la validación `claveDebil(clave)` de `saveInv`; textos del formulario
+y de `codeModal` sin clave; `copyCode` copia solo el usuario. El servidor ya ignoraba la clave (`usuario_crear` guarda `clave_hash` vacío).
+El modo prototipo (sin servidor) sigue llamando `pbk(usuario, "")` para el id de la invitación; no afecta a la versión instalada.
+
+**Cómo se probó:** navegador (servidor local): nuevo visitante sin campo «Clave», con empresa → se crea (`usuario_crear` 200) y la ventana
+muestra solo el usuario. Regresión `v1640_visitantes.js` (12/12) y `v1639_restablecer.js` (11/11) en servidores limpios.
+
 ## 1.6.40 · 8 de noviembre de 2026 (Claude) — pliego de ajustes 4
 
 **Pedido del dueño:** que el buscador de operadores y administradores también tenga accesos directos a funciones; que los visitantes solo
