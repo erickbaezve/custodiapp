@@ -31,6 +31,46 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.6.42 · 9 de noviembre de 2026 (Claude) — pliego de ajustes 5
+
+**Pedido:** fotos desalineadas y el formulario se mueve al subir; teclado del móvil que no se cierra; custodios y choferes por módulos
+(acordeón, guardar y abrir el siguiente); destinatarios con buscador en el formulario de clientes; PDF por camión; revisar móvil, tablet,
+web y laptop. Durante el trabajo: entregados en lista con buscador, filtro, ordenar y Excel; Analítica con Filtros/Ordenar «en la mitad»
+y calendario muy grande; «Restablecer verificación» no funciona; recordatorio de custodio armado en el servicio (ya existía desde 1.6.37).
+
+**Causas encontradas**
+- Salto al subir foto: `render()` reemplaza todo el HTML y el contenedor `.mbg` (la ventana) volvía a `scrollTop 0`. Ahora se guarda y se restaura.
+- Teclado: `render()` devolvía el foco al campo en cada redibujo; en Android eso reabre el teclado aunque la persona lo haya cerrado. Ahora en
+  pantallas táctiles solo se devuelve si el teclado sigue abierto (`visualViewport` más bajo que `innerHeight` por >120 px).
+- «Restablecer verificación»: el botón llamaba `rccTr(...)`, que no existe en español → error de JavaScript antes de llegar a la API
+  (la API sí funcionaba, por eso la prueba de 1.6.39 pasó). Se llama `confirm()` con el texto directo.
+
+**Qué se hizo** (`app/rastreo.html`)
+- `accHtml(k, módulos)`: acordeón numerado (✓ completo / pendiente); `data-acc` abre/cierra; `data-accsave` llama `saveEsc(sig)`/`saveCon(sig)`
+  que guardan, dejan el formulario abierto, fijan `d.id` si era nuevo y abren el módulo `sig`. Si faltan datos obligatorios vuelve al módulo 1.
+- `fotoSlot` rehecho: casilla fija (etiqueta de 2 líneas, imagen 110 px / 92 px en móvil, «✕» sobre la foto, «Subir foto/Cambiar» a lo ancho);
+  `st.fotoPBusy` ahora indica qué casilla sube.
+- Clientes: `cliDestHtml`/`cliDestGuardar` (elegidos con «Quitar», `mqBox("empclid")`, nuevo correo); al guardar se actualiza `clientes` de cada
+  destinatario y se quitan los desmarcados (`quitarCliDest`); maneja el cambio de nombre del cliente.
+- `camPdf(id)` y botones PDF en la lista y el formulario de camiones.
+- Entregados en lista: `entlDatos()` (filtros `st.F` y orden `st.sortE`, compartidos con Entregados) y `entlFila()`; `xlsExport("entl")` exporta lo
+  filtrado en el orden de la pantalla.
+- CSS: `.acc*`, `.fslot/.fsimg/.fsx`, `.sthd .fbar2` (Analítica), `.mpop .mpg/.mpdb` (calendario 4 columnas de meses y días más bajos).
+- Atajos del buscador sin tildes (`sinTilde`).
+
+**Cómo se probó**
+- Navegador (servidor local): módulos del custodio (guardar módulo 1 abre el 2, etc.); subir foto con la ventana desplazada → no se mueve
+  (507 → 507); fotos alineadas por fila; móvil 375 px: dos fotos por fila, formulario de cliente con destinatarios (agregar existente + nuevo →
+  quedan en Destinatarios con la empresa); camiones con PDF (`Camion_XYZ987.pdf`, %PDF-1.4); 8 vistas sin desborde horizontal en 375 px.
+- **No probado en el navegador** (la pestaña de pruebas se cerró al final): el arreglo de «Restablecer verificación», filtros/ordenar/Excel de
+  Entregados en lista y el nuevo diseño de Analítica y del calendario. Compila sin errores y con «i18n OK». Tablet y laptop no se revisaron con
+  capturas; solo móvil y escritorio.
+
+**Pendiente (pedido del dueño, sin hacer)**
+- «El formulario de licencias debe ser mejor; no debe pedir contraseña ni otro método de verificación; ponerle captcha v2». Falta aclarar a qué
+  formulario se refiere (¿ingreso al panel de licencias? ¿«Mi membresía»/pago en el sistema del cliente?). Ojo: quitar la contraseña y la
+  verificación del panel de licencias dejaría el panel del superadministrador protegido solo por un captcha.
+
 ## 1.6.41 · 8 de noviembre de 2026 (Claude)
 
 **Pedido del dueño:** quitar el campo «Clave» del alta de usuarios (aprobado tras señalarlo en 1.6.40).
