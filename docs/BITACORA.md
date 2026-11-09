@@ -31,6 +31,15 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.6.47 · 9 de noviembre de 2026 (Claude) — mapas, buscador y listas compactas
+
+**Hecho:** `capaOn(k)`/`capasHtml()` (localStorage `rcc_capas`), `ptsCatalogo` y las líneas punteadas de ruta respetan las capas; `mapSide()` panel
+lateral con buscador `_mapQ` cuando `st.mapBig` (Monitoreo). `buscaGlobal`: prioridad exacta > prefijo > parcial en guía/placa/precinto > nombres
+(≥4 letras), máx. 12. `.srow.lst` compacto con container queries y filas fijas; Monitoreo: «comp» usa `srowComp`.
+**Probado** en navegador: lista compacta en En Ruta a 1366 px y 375 px (sin desborde), panel lateral y capas en Monitoreo ampliado.
+**Pendiente:** panel lateral en Mapa de GPS (solo tiene las capas), guía PDF de salida, instalación prellenada, logo de app, fotos simplificadas,
+panel de licencias e interfaz más profesionales, revisión de márgenes en tablet.
+
 ## 1.6.46 · 9 de noviembre de 2026 (Claude) — ingreso único
 
 **Pedido:** unificar los 3 ingresos (usuario, custodio, chofer). **Hecho:** `rcc-offline.js` sin la barra de pestañas; etiqueta «Usuario o

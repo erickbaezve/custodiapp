@@ -1,6 +1,6 @@
 # Manual de Custodiapp – Control en cada kilómetro
 
-**Versión del manual:** 1.6 (paquete 1.6.46, actualizado el 8 de noviembre de 2026)
+**Versión del manual:** 1.6 (paquete 1.6.47, actualizado el 8 de noviembre de 2026)
 **Autor y soporte:** Erick Baez · erickbaezve@gmail.com
 © 2026 Erick Baez · Desarrollador
 
@@ -652,6 +652,7 @@ Detalle técnico: `docs/HARDENING.md` y `docs/SEGURIDAD.md`.
 | **v242 · 1.6.44** | **GPS:** el límite de peticiones era por IP (600 cada 10 min) y bloqueaba cuando un servidor Traccar o una pasarela envía todos los equipos desde la misma IP; ahora es por equipo (300 cada 10 min) con un tope por IP mucho mayor. **Correo del reporte:** placa con marca/modelo, tipo y color del camión; chofer con documento, teléfono, licencia y empresa; custodio «Armado / No armado», vehículo y teléfono (respeta «Ocultar documentos y teléfonos»). **Acerca de:** muestra la versión real y ya no el nombre de la empresa. **Fechas** en formato dd/mm/aaaa. **PDF de custodio/chofer:** foto de perfil a la izquierda; fotos completas y más grandes (sin recortar). **Modo nocturno:** alertas de GPS y la ventana del código de confirmación (al actualizar) legibles. **Clientes:** el nuevo destinatario también lleva WhatsApp/SMS y Telegram. |
 | **v243 · 1.6.45** | **Nuevo servicio:** salida estimada y entrega pactada con fecha (el calendario se cierra al elegir el día) y hora en lista de 15 en 15 minutos; los buscadores de chofer, custodio y camión se cierran al elegir. **Vistas:** En Ruta, Entregados y Monitoreo en Vivo con vista «Lista» (una línea por servicio: guía, empresa, ruta, placa, chofer/custodio, estado y fecha); Custodios, Choferes y Camiones con el selector de vista (tarjetas, cuadrícula, lista). |
 | **v244 · 1.6.46** | **Ingreso único:** una sola pantalla con «Usuario o documento» para todos (se quitaron las pestañas Usuario / Custodio / Chofer). Si es un usuario, pide su código o passkey; si es el documento de un custodio o chofer habilitado, le envía el código a su correo, Telegram o WhatsApp sin volver a pedir el captcha. |
+| **v245 · 1.6.47** | **Mapas:** botones «Puntos de interés» y «Rutas» para mostrarlos u ocultarlos (Monitoreo en Vivo y Mapa de GPS; se recuerda en cada equipo). Con el mapa de Monitoreo ampliado, a la izquierda aparecen los servicios en ruta con buscador para irlos seleccionando. **Buscador:** con muchos servicios muestra primero las coincidencias exactas de guía, placa o precinto, luego las parciales, y por empresa/chofer/custodio solo con 4 o más letras; máximo 12 resultados. **Vista «Lista»** más compacta (guía, placa y estado arriba; empresa y ruta debajo) en En Ruta, Entregados y Monitoreo; en Monitoreo el botón compacto ya no repite la lista. |
 
 ## 24. Apéndices
 
