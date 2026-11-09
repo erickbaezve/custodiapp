@@ -90,13 +90,13 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.6.35",
+  actual: "1.6.36",
   fechaActual: "8 nov 2026",
-  repositorio: { estado: "warn", texto: "Listo en local, falta conectar GitHub" },
+  repositorio: { estado: "warn", texto: "Listo en local, GitHub para después" },
   servidor: { estado: "warn", texto: "Sin probar en servidor" },
   pliego: [],
   pendientes: [
-    "Conectar GitHub en este Mac para subir el repositorio a «custodiapp».",
+    "Conectar GitHub (gh ya está instalado; el inicio de sesión falló y quedó para después) y subir el repositorio a «custodiapp».",
     "Correr construir_app.py y verificar_i18n.py con Node (aquí no hay Node ni PHP).",
     "Probar el ingreso (usuario, custodio y passkey) en un servidor de pruebas.",
     "Regenerar los PDF del manual: siguen siendo los anteriores.",
@@ -104,8 +104,22 @@ var DATOS = {
   ],
   versiones: [
     {
+      v: "1.6.36", fecha: "8 nov 2026", titulo: "Paquete completo con bitácora",
+      chips: [["info","Entregada"],["ok","Funcionamiento igual a 1.6.35"],["warn","Sin probar en servidor"]],
+      hecho: [
+        "Paquete completo generado por primera vez con el empaquetador del proyecto; ahora trae BITACORA.md.",
+        "Versión 1.6.36 y caché nueva de la app (sw.js v234) para que los equipos tomen la versión.",
+        "Fila v234 en el historial del manual y entrada en la bitácora.",
+        "Comparado con 1.6.35: en el instalador solo cambian lib/version.php y sw.js."
+      ],
+      problemas: [
+        "El inicio de sesión de GitHub falló y el mensaje se perdió al cerrarse la pestaña; quedó para después."
+      ],
+      archivos: ["servidor/lib/version.php","servidor/sw.js","docs/MANUAL.md","docs/BITACORA.md"]
+    },
+    {
       v: "1.6.35", fecha: "8 nov 2026", titulo: "Textos de ingreso sin clave",
-      chips: [["info","Entregada"],["warn","Sin probar en servidor"],["warn","Sin compilar con Node"]],
+      chips: [["info","Reemplazada por 1.6.36"],["warn","Sin probar en servidor"],["warn","Sin compilar con Node"]],
       hecho: [
         "El ingreso con passkey y la falta de método de verificación ya no dicen «Ingrese con su clave».",
         "El ingreso del custodio dice «Documento no habilitado» en lugar de «Cédula no habilitada».",

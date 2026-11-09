@@ -31,6 +31,22 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.6.36 · 8 de noviembre de 2026 (Claude)
+
+Entrega pedida por el dueño para tener el paquete completo con la infraestructura de trabajo. **Sin cambios en el funcionamiento del sistema.**
+
+**Qué se hizo**
+- Versión: `RCC_VERSION` 1.6.36, `sw.js` VER `rcc-app-v234` (los equipos toman la caché nueva), fila v234 en MANUAL §23.
+- El paquete se generó por primera vez con `herramientas/empaquetar.py` y ahora incluye `BITACORA.md` en la raíz.
+- Página de seguimiento de versiones actualizada (ver regla 7).
+
+**Problemas**
+- GitHub sigue sin conectar: se instaló `gh` 2.103.3 con Homebrew; el primer `gh auth login --web` falló (el dueño no pudo copiar el error,
+  la pestaña se cerró). Se dejó para después a pedido del dueño. Al retomarlo: `gh auth login --hostname github.com --git-protocol https --web`,
+  dejar abierta la pestaña si falla para leer el mensaje; antes de subir, revisar qué hay en el repositorio `custodiapp` y no pisar su historial.
+
+**Pendiente**: lo mismo que en 1.6.35 (compilar y verificar con Node, probar en servidor, PDF, pantalla de ingreso antigua).
+
 ## 1.6.35 · 8 de noviembre de 2026 (Claude, sesión de revisión)
 
 **Qué se hizo**

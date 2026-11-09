@@ -1,6 +1,6 @@
 # Manual de Custodiapp – Control en cada kilómetro
 
-**Versión del manual:** 1.6 (paquete 1.6.35, actualizado el 8 de noviembre de 2026)
+**Versión del manual:** 1.6 (paquete 1.6.36, actualizado el 8 de noviembre de 2026)
 **Autor y soporte:** Erick Baez · erickbaezve@gmail.com
 © 2026 Erick Baez · Desarrollador
 
@@ -635,6 +635,7 @@ Detalle técnico: `docs/HARDENING.md` y `docs/SEGURIDAD.md`.
 | **v231 · 1.6.33** | Sin contraseñas: se eliminan el ingreso con clave, «olvidé mi clave», cambio de clave y claves al crear usuarios; las acciones delicadas (restablecer sistema, restaurar respaldo, actualizar, suprimir datos, cambiar contacto, quitar passkey/app) piden un código de confirmación. Al iniciar sesión, quien no tiene passkey registrada la ve ofrecida cada vez (botón «Más tarde»). |
 | **v232 · 1.6.34** | Custodios y choferes: código de ingreso por correo o Telegram (según lo registrado). Nuevo campo correo. SMS solo con pasarela empresarial (Twilio/HTTP). |
 | **v233 · 1.6.35** | Textos de la época con clave: el ingreso con passkey y la falta de método de verificación ya no dicen «Ingrese con su clave»; el ingreso del custodio dice «Documento no habilitado» en lugar de «Cédula»; la pregunta «Olvidé mi clave» de la Ayuda pasa a «No me llega el código de ingreso». Manual: historial de versiones reunido en la sección 23 y en orden, versiones y nombres de archivos al día. API.md actualizada al ingreso sin clave. |
+| **v234 · 1.6.36** | Mantenimiento interno, sin cambios en el funcionamiento: bitácora de trabajo (`docs/BITACORA.md`) con lo hecho y los problemas de cada versión, empaquetador `herramientas/empaquetar.py` (exige versión nueva en cada entrega) y página de seguimiento de versiones. El paquete incluye `BITACORA.md`. |
 
 ## 24. Apéndices
 
