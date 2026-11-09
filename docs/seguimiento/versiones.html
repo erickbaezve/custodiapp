@@ -90,7 +90,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.6.37",
+  actual: "1.6.38",
   fechaActual: "8 nov 2026",
   repositorio: { estado: "warn", texto: "Listo en local, GitHub para después" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -104,7 +104,10 @@ var DATOS = {
     { estado: "hecho", version: "1.6.37", texto: "Foto de licencia adelante y atrás (custodios y choferes)." },
     { estado: "hecho", version: "1.6.37", texto: "Foto de tarjeta de propiedad (adelante y atrás) en custodios y camiones." },
     { estado: "hecho", version: "1.6.37", texto: "SOAT / seguro y revisión tecnomecánica con fecha y foto en custodios y camiones (el chofer usa los del camión)." },
-    { estado: "hecho", version: "1.6.37", texto: "Vencidos a la vista en las listas: licencia, SOAT, tecnomecánica (y porte de arma y certificado médico)." }
+    { estado: "hecho", version: "1.6.37", texto: "Vencidos a la vista en las listas: licencia, SOAT, tecnomecánica (y porte de arma y certificado médico)." },
+    { estado: "hecho", version: "1.6.38", texto: "Pedir Telegram al registrar custodios y choferes y usarlo para enviarles el código de ingreso." },
+    { estado: "hecho", version: "1.6.38", texto: "Ayudas y ejemplos de los formularios genéricos, sin depender del país de la empresa." },
+    { estado: "hecho", version: "1.6.38", texto: "Toda foto que se sube se comprime (también el logo) para ahorrar espacio." }
   ],
   pendientes: [
     "Probar la 1.6.37 en tu servidor. Antes de actualizar: revisar que custodios y choferes tengan correo (si no, ya no podrán entrar).",
@@ -116,8 +119,24 @@ var DATOS = {
   ],
   versiones: [
     {
+      v: "1.6.38", fecha: "8 nov 2026", titulo: "Telegram, textos sin país y compresión de fotos",
+      chips: [["info","Entregada"],["ok","Probada en servidor local"]],
+      hecho: [
+        "Custodios y choferes: campo Telegram al registrarlos; el código de ingreso puede llegarles por Telegram aunque no tengan correo.",
+        "Formularios sin ejemplos ni ayudas de un país: «Código de país + número», «Identificación fiscal», «documento» en lugar de «cédula», «Doc.» en lugar de «C.C.».",
+        "Toda foto se comprime: el logo al subirlo (conserva transparencia) y el servidor cualquier foto de más de 100 KB; los PNG de fotos pasan a JPEG.",
+        "«Comprimir fotos guardadas» ya no toca logos ni firmas, y los PNG ya no quedan con fondo negro.",
+        "49 textos nuevos traducidos al inglés y al portugués."
+      ],
+      problemas: [
+        "Pruebas: 11 de 11 (Telegram y compresión) y 19 de 19 de la versión anterior, en servidores limpios.",
+        "Esta vez no se probó en el navegador: los cambios de pantalla son textos y un campo nuevo."
+      ],
+      archivos: ["app/rastreo.html","servidor/app.js","servidor/api/index.php","herramientas/i18n_auto.json","docs/MANUAL.md","docs/BITACORA.md","pruebas/v1638_telegram_fotos.js"]
+    },
+    {
       v: "1.6.37", fecha: "8 nov 2026", titulo: "Pliego de ajustes 1: documentos, vencimientos y fotos",
-      chips: [["info","Entregada"],["ok","Probada en servidor local"],["warn","Cambia el ingreso de custodios"]],
+      chips: [["info","Reemplazada por 1.6.38"],["ok","Probada en servidor local"],["warn","Cambia el ingreso de custodios"]],
       hecho: [
         "Destinatarios con cliente obligatorio (salvo «todos los servicios nuevos»); al crear el servicio se agregan solos.",
         "Custodios y choferes: el código de verificación es obligatorio; sin correo, WhatsApp ni Telegram ya no entran.",
