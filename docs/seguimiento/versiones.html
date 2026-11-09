@@ -90,7 +90,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.6.38",
+  actual: "1.6.39",
   fechaActual: "8 nov 2026",
   repositorio: { estado: "warn", texto: "Listo en local, GitHub para después" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -107,7 +107,13 @@ var DATOS = {
     { estado: "hecho", version: "1.6.37", texto: "Vencidos a la vista en las listas: licencia, SOAT, tecnomecánica (y porte de arma y certificado médico)." },
     { estado: "hecho", version: "1.6.38", texto: "Pedir Telegram al registrar custodios y choferes y usarlo para enviarles el código de ingreso." },
     { estado: "hecho", version: "1.6.38", texto: "Ayudas y ejemplos de los formularios genéricos, sin depender del país de la empresa." },
-    { estado: "hecho", version: "1.6.38", texto: "Toda foto que se sube se comprime (también el logo) para ahorrar espacio." }
+    { estado: "hecho", version: "1.6.38", texto: "Toda foto que se sube se comprime (también el logo) para ahorrar espacio." },
+    { estado: "hecho", version: "1.6.39", texto: "Al editar un destinatario se ven sus empresas y se pueden quitar o agregar." },
+    { estado: "hecho", version: "1.6.39", texto: "Servicio con empresa nueva: la empresa se registra sola en Clientes y sus correos quedan vinculados para recibir reportes." },
+    { estado: "hecho", version: "1.6.39", texto: "«Restablecer verificación» comprobado; «Suprimir datos» quitado de Usuarios porque hacía lo mismo que «Eliminar usuario»." },
+    { estado: "hecho", version: "1.6.39", texto: "Modo nocturno: tarjetas de usuarios y cuadro del código ya no salen en blanco." },
+    { estado: "hecho", version: "1.6.39", texto: "Menú «Entregados en lista» con icono: guía, empresa, información, fecha, ruta, chofer, custodio y precintos." },
+    { estado: "hecho", version: "1.6.39", texto: "Fotos del vehículo también en camiones (adelante, atrás y lados)." }
   ],
   pendientes: [
     "Probar la 1.6.37 en tu servidor. Antes de actualizar: revisar que custodios y choferes tengan correo (si no, ya no podrán entrar).",
@@ -119,8 +125,26 @@ var DATOS = {
   ],
   versiones: [
     {
-      v: "1.6.38", fecha: "8 nov 2026", titulo: "Telegram, textos sin país y compresión de fotos",
+      v: "1.6.39", fecha: "8 nov 2026", titulo: "Empresas de destinatarios, modo nocturno y entregados en lista",
       chips: [["info","Entregada"],["ok","Probada en servidor local"]],
+      hecho: [
+        "Destinatarios: al editar se ven marcadas todas sus empresas y se pueden quitar o agregar.",
+        "Al guardar un servicio, sus correos quedan vinculados a esa empresa; si la empresa es nueva se registra sola en Clientes.",
+        "Usuarios: un solo botón «Eliminar usuario» (antes «Suprimir datos» hacía lo mismo). «Restablecer verificación» probado.",
+        "Modo nocturno: tarjetas de usuarios y fondo de mapas pequeños ya no salen en blanco; el ingreso aplica el tema antes de cargar la app.",
+        "Nuevo menú «Entregados en lista» con buscador; la guía abre el servicio.",
+        "Camiones: fotos del camión adelante, atrás y lados.",
+        "Instalador: el mensaje de WhatsApp inválido ya no trae un ejemplo de Venezuela."
+      ],
+      problemas: [
+        "En 1.6.37 las fotos del vehículo se pusieron solo en custodios; faltaban en camiones (corregido).",
+        "Pruebas: 11/11 de «Restablecer verificación», 19/19 y 11/11 de las versiones anteriores, y recorrido en el navegador en modo nocturno."
+      ],
+      archivos: ["app/rastreo.html","servidor/app.js","servidor/rcc-offline.js","servidor/rcc-offline.css","servidor/instalar.php","docs/MANUAL.md","docs/BITACORA.md","pruebas/v1639_restablecer.js"]
+    },
+    {
+      v: "1.6.38", fecha: "8 nov 2026", titulo: "Telegram, textos sin país y compresión de fotos",
+      chips: [["info","Reemplazada por 1.6.39"],["ok","Probada en servidor local"]],
       hecho: [
         "Custodios y choferes: campo Telegram al registrarlos; el código de ingreso puede llegarles por Telegram aunque no tengan correo.",
         "Formularios sin ejemplos ni ayudas de un país: «Código de país + número», «Identificación fiscal», «documento» en lugar de «cédula», «Doc.» en lugar de «C.C.».",
