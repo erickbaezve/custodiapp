@@ -31,6 +31,19 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.6.44 · 9 de noviembre de 2026 (Claude) — pliego 6, tanda 1
+
+**Hecho:** GPS (`api/extra.php` `case 'gps'`): límite por equipo `gpsd:<id>` 300/10 min y por IP 20000/10 min (antes 600/10 min por IP →
+Traccar con muchos equipos se bloqueaba). Correo del reporte (`enviarCorreo`, filas Placa/Chofer/Custodio) con datos del camión
+(`camById(s.camId)`), del chofer (`conById`) y «Armado/No armado». «Acerca de»: `window.__rccVer` y sin «Empresa». `fecha()` dd/mm/aaaa
+y `fv()` de la membresía. `perfilPdf`: foto de perfil a la izquierda y fotos con `object-fit:contain` (también `camPdf`). Modo nocturno:
+`.gpsal` y `pedirConf()` en `rcc-offline.js` con variables del tema.
+**Pasarelas de pago:** no existe integración con pasarelas de pago en línea; `pago.php` solo recibe el aviso de pago manual del cliente
+(«Registrar pago» en Mi membresía) y queda pendiente de aprobación. Integrar Wompi/Mercado Pago/PayPal sería función nueva (requiere cuenta).
+**No probado en navegador** (sin pestaña de pruebas): todo compila, «i18n OK», PHP y JS sin errores de sintaxis.
+**Sigue pendiente del pliego 6:** puntos 6–15 (mapas, guía PDF de salida, vistas de lista, instalación prellenada, fotos simplificadas,
+buscador con muchos servicios, logo de la app, panel de licencias profesional, interfaz profesional). Luego: auditoría que enviará el dueño.
+
 ## 1.6.43 · 9 de noviembre de 2026 (Claude) — ingreso al panel de licencias
 
 **Pedido:** ingreso al panel sin contraseña ni «otro método», con captcha v2; luego se aclaró: confirmación por correo, passkey y Telegram,

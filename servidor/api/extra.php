@@ -42,7 +42,9 @@ case 'seguridad_prueba': {
 /* ----- GPS de marca blanca: OwnTracks, Traccar Client, pasarelas Teltonika/Concox ----- */
 case 'gps': {
     require_once __DIR__ . '/../lib/gps.php';
-    limite('gps:' . ip_cliente(), 600, 10);
+    // 1.6.44: límite por equipo (no por IP): Traccar o una pasarela envían todos los equipos desde la misma IP
+    $idg = (string) ($_GET['id'] ?? $_GET['imei'] ?? $_GET['deviceid'] ?? $_POST['id'] ?? $_POST['imei'] ?? '');
+    limite('gps:' . ip_cliente(), 20000, 10); if ($idg !== '') limite('gpsd:' . $idg, 300, 10);
     if (!licencia_funcion('gps')) err('El rastreo GPS no está incluido en el plan contratado.', 402);
     [$code, $msg] = gps_recibir();
     if ($code !== 200) err($msg, $code);
