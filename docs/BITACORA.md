@@ -38,6 +38,7 @@ Traccar con muchos equipos se bloqueaba). Correo del reporte (`enviarCorreo`, fi
 (`camById(s.camId)`), del chofer (`conById`) y «Armado/No armado». «Acerca de»: `window.__rccVer` y sin «Empresa». `fecha()` dd/mm/aaaa
 y `fv()` de la membresía. `perfilPdf`: foto de perfil a la izquierda y fotos con `object-fit:contain` (también `camPdf`). Modo nocturno:
 `.gpsal` y `pedirConf()` en `rcc-offline.js` con variables del tema.
+Clientes (`cliDestHtml`): nuevo destinatario con WhatsApp/SMS (`nuevoTel`) y Telegram (`nuevoTg`), guardados al crear el destinatario.
 **Pasarelas de pago:** no existe integración con pasarelas de pago en línea; `pago.php` solo recibe el aviso de pago manual del cliente
 («Registrar pago» en Mi membresía) y queda pendiente de aprobación. Integrar Wompi/Mercado Pago/PayPal sería función nueva (requiere cuenta).
 **No probado en navegador** (sin pestaña de pruebas): todo compila, «i18n OK», PHP y JS sin errores de sintaxis.
