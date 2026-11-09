@@ -1,0 +1,14 @@
+servidor/config.local.php
+servidor/datos/*
+!servidor/datos/.htaccess
+!servidor/datos/.gitkeep
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Paquetes de entrega y temporales
+*.zip
+!servidor/**/*.zip
+.tmp-*

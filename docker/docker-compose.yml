@@ -1,0 +1,31 @@
+# Instalación en un servidor propio (VPS, Amazon EC2/Lightsail, Google Compute Engine):
+#   1) Cambie las claves de abajo.  2) docker compose up -d   3) Abra http://SU-IP:8080/instalar.php
+services:
+  app:
+    build: { context: .., dockerfile: Dockerfile }
+    ports: ["8080:8080"]
+    environment:
+      RCC_DB_HOST: db
+      RCC_DB_NOMBRE: rastreo
+      RCC_DB_USUARIO: rastreo
+      RCC_DB_CLAVE: cambie-esta-clave
+      RCC_CLAVE_INSTALACION: cambie-esta-clave-de-instalacion
+      # Correo de salida (opcional)
+      RCC_SMTP_HOST: ""
+      RCC_SMTP_PUERTO: "465"
+      RCC_SMTP_SEGURIDAD: ssl
+      RCC_SMTP_USUARIO: ""
+      RCC_SMTP_CLAVE: ""
+    volumes: ["fotos:/var/www/html/datos"]
+    depends_on: [db]
+    restart: unless-stopped
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_DATABASE: rastreo
+      MARIADB_USER: rastreo
+      MARIADB_PASSWORD: cambie-esta-clave
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes: ["basedatos:/var/lib/mysql"]
+    restart: unless-stopped
+volumes: { fotos: {}, basedatos: {} }

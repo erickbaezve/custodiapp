@@ -1,0 +1,29 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Custodiapp</title>
+<style>
+:root{--bg:#eef1f4;--panel:#fff;--ink:#16202b;--muted:#5b6876;--line:#d5dce3;--accent:#e08a00;--bad:#b3261e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#16202b;color:#fff;padding:calc(16px + env(safe-area-inset-top)) 20px 16px;border-bottom:4px solid var(--accent);font-weight:700;font-size:19px;display:flex;gap:10px;align-items:center}
+header i{width:12px;height:12px;background:var(--accent);transform:rotate(45deg);display:inline-block}
+main{padding:24px 18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;display:grid;gap:14px}
+h1{margin:0;font-size:21px}p{margin:0}.muted{color:var(--muted);font-size:14px}
+label{display:grid;gap:4px;font-size:13px;color:var(--muted)}input{font:inherit;padding:13px;border:1px solid var(--line);border-radius:8px;width:100%}
+button{font:600 16px inherit;font-family:inherit;padding:14px;border-radius:8px;border:0;background:var(--accent);color:#1b1200}
+.err{background:#fbe4e2;color:var(--bad);padding:10px 12px;border-radius:8px}
+</style></head><body><header><i></i>CUSTODIAPP</header>
+<main><form class="card" id="f"><h1>Conectar con su servidor</h1>
+<p class="muted">Escriba la dirección que le dio su administrador. Solo se pide una vez.</p>
+<label>Dirección del servidor<input id="u" inputmode="url" autocapitalize="none" placeholder="rastreo.suempresa.com"></label>
+<div id="e" class="err" hidden></div><button id="b">Conectar</button></form></main>
+<script>
+function norm(u){u=String(u||"").trim();if(!u)return"";if(!/^https?:\/\//i.test(u))u="https://"+u;if(!u.endsWith("/"))u+="/";return u}
+var s=localStorage.getItem("rcc_servidor");
+if(s&&location.search.indexOf("cambiar")<0)location.replace(s);
+document.getElementById("f").onsubmit=function(ev){ev.preventDefault();var u=norm(document.getElementById("u").value),b=document.getElementById("b"),e=document.getElementById("e");
+  if(!u)return;b.disabled=true;b.textContent="Probando conexión…";e.hidden=true;
+  var raw=document.getElementById("u").value.trim(),prob=function(x){return fetch(x+"api/index.php?r=estado",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){j._u=x;return j})};
+  // sin http:// ni https:// se prueba primero https y, si falla, http (servidores con IP)
+  (/^https?:/i.test(raw)?prob(u):prob(u).catch(function(){u=u.replace(/^https:/,"http:");return prob(u)})).then(function(j){u=j._u;
+    if(!j.ok||!j.instalado)throw new Error("El servidor no está instalado todavía.");
+    localStorage.setItem("rcc_servidor",u);location.replace(u)}).catch(function(x){e.textContent=x.message&&x.message.indexOf("instalado")>0?x.message:"No se pudo conectar con "+u+". Revise la dirección y su internet.";e.hidden=false;b.disabled=false;b.textContent="Conectar"})};
+</script></body></html>

@@ -1,0 +1,136 @@
+<?php
+/* Verificación de licencia contra el servidor de licencias del proveedor.
+   Configure licencia_url y licencia_clave (instalador, config.local.php o RCC_LICENCIA_URL / RCC_LICENCIA_CLAVE). */
+require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/version.php';
+/* Verifica la respuesta del servidor de licencias. La clave pública Ed25519 se fija en la primera respuesta válida (o se define
+   con licencia_pub en config.local.php); desde entonces solo se acepta lo firmado con la clave privada del proveedor. */
+function licencia_firma_ok($j, $clave) {
+    if (!isset($j['datos'], $j['firma']) || !is_string($j['datos'])) return false;
+    $hmac = hash_equals(hash_hmac('sha256', $j['datos'], $clave), (string) $j['firma']);
+    if (!function_exists('sodium_crypto_sign_verify_detached')) return $hmac;
+    $fija = trim((string) cfg('licencia_pub', '')) ?: trim((string) ajuste('licencia_pub', ''));
+    if ($fija !== '') {
+        $pk = base64_decode($fija, true); $sig = base64_decode((string) ($j['firma2'] ?? ''), true);
+        return $pk !== false && $sig !== false && strlen($pk) === SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES && strlen($sig) === SODIUM_CRYPTO_SIGN_BYTES && sodium_crypto_sign_verify_detached($sig, $j['datos'], $pk);
+    }
+    if (!$hmac) return false;
+    $pub = (string) ($j['pub'] ?? ''); $pk = base64_decode($pub, true); $sig = base64_decode((string) ($j['firma2'] ?? ''), true);
+    if ($pk !== false && $sig !== false && strlen($pk) === SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES && strlen($sig) === SODIUM_CRYPTO_SIGN_BYTES && sodium_crypto_sign_verify_detached($sig, $j['datos'], $pk)) ajuste_guardar('licencia_pub', $pub);
+    return true;
+}
+function licencia_estado($forzar = false) {
+    $url = cfg('licencia_url'); $clave = strtoupper(trim((string) cfg('licencia_clave', '')));
+    if (!$url) return ['estado' => 'sin_servidor', 'funciones' => null, 'aviso' => ''];
+    if (!$clave) return ['estado' => 'invalida', 'aviso' => 'Falta la clave de licencia. Comuníquese con su proveedor.', 'funciones' => null];
+    $cache = json_decode((string) ajuste('licencia_cache', ''), true);
+    if (!$forzar && is_array($cache) && ($cache['_t'] ?? 0) > time() - 90) return $cache; // se revisa cada ~90 s: suspensiones y cambios de marca del panel se aplican casi de inmediato
+    $dom = $_SERVER['HTTP_HOST'] ?? '';
+    $u = $url . (str_contains($url, '?') ? '&' : '?') . http_build_query(['clave' => $clave, 'dominio' => $dom, 'v' => RCC_VERSION]);
+    $ctx = stream_context_create(['http' => ['timeout' => 6, 'ignore_errors' => true], 'ssl' => ['verify_peer' => true]]);
+    $raw = @file_get_contents($u, false, $ctx);
+    $j = $raw ? json_decode($raw, true) : null;
+    if (is_array($j) && licencia_firma_ok($j, $clave)) {
+        $e = json_decode($j['datos'], true); $e['_t'] = time(); $e['_ok'] = time();
+    } elseif (is_array($j) && ($j['estado'] ?? '') === 'invalida') {
+        $e = ['estado' => 'invalida', 'aviso' => $j['aviso'] ?? 'Licencia no válida.', 'funciones' => null, '_t' => time()];
+    } else {
+        // Sin conexión con el servidor de licencias: se usa la última respuesta válida hasta 7 días.
+        if (is_array($cache) && ($cache['_ok'] ?? 0) > time() - 7 * 86400) { $cache['_t'] = time() - 240; ajuste_guardar('licencia_cache', json_encode($cache)); return $cache; }
+        $e = ['estado' => 'sin_verificar', 'aviso' => 'No se pudo verificar la licencia en los últimos 7 días. Revise la conexión a internet del servidor.', 'funciones' => null, '_t' => time() - 240];
+    }
+    ajuste_guardar('licencia_cache', json_encode($e, JSON_UNESCAPED_UNICODE));
+    if (!$forzar && ajuste('pago_cola', '') !== '' && ajuste('pago_cola', '') !== '[]') { try { pagos_reenviar(); } catch (Throwable $x) {} }
+    return $e;
+}
+// Marca del programa definida por el proveedor en el panel de licencias (nombre, lema, logo y cómo se muestra)
+function marca_sistema() { $c = json_decode((string) ajuste('licencia_cache', ''), true); $P = is_array($c) ? ($c['proveedor'] ?? []) : []; if (!is_array($P)) $P = [];
+    $logo = (string) ($P['logo'] ?? ''); if (!preg_match('#^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$#', $logo)) $logo = '';
+    $lk = isset($P['pie_links']) && is_array($P['pie_links']) ? array_values(array_intersect(['ayuda', 'acerca', 'wa', 'contacto'], $P['pie_links'])) : ['ayuda', 'acerca', 'wa', 'contacto'];
+    return ['dev' => mb_substr((string) ($P['nombre'] ?? ''), 0, 80), 'pie_on' => !isset($P['pie_on']) || !empty($P['pie_on']), 'pie_docs' => !isset($P['pie_docs']) || !empty($P['pie_docs']), 'pie_txt' => mb_substr((string) ($P['pie_txt'] ?? ''), 0, 200), 'pie_links' => $lk,
+        'sistema' => mb_substr((string) ($P['sistema'] ?? ''), 0, 60), 'lema' => mb_substr((string) ($P['lema'] ?? ''), 0, 80), 'logo' => $logo, 'favicon' => (preg_match('#^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$#', (string) ($P['favicon'] ?? '')) && strlen((string) $P['favicon']) < 60000) ? (string) $P['favicon'] : '', 'modo' => in_array($P['modo'] ?? '', ['ambos', 'logo', 'texto'], true) ? $P['modo'] : 'ambos', 'fondo' => !empty($P['fondo'])]; }
+// Crédito pequeño para informes, PDF, enlace público y correos ('' si el proveedor lo quitó)
+function credito_txt() { $K = marca_sistema(); if (!$K['pie_docs']) return '';
+    $t = $K['pie_txt'] !== '' ? $K['pie_txt'] : '© {año} ' . ($K['sistema'] ?: 'Custodiapp') . ($K['lema'] ? ' – ' . $K['lema'] : '') . ' · Desarrollado por ' . ($K['dev'] ?: 'Erick Baez');
+    return str_replace('{año}', date('Y'), $t); }
+function licencia_bloqueada($e = null) { $e = $e ?: licencia_estado(); return in_array($e['estado'] ?? '', ['vencida', 'suspendida', 'invalida'], true); }
+function licencia_publica() { $e = licencia_estado(); $o = []; foreach (['estado', 'aviso', 'vence', 'dias', 'funciones', 'plan', 'monto', 'gracia', 'desde', 'pagos', 'empresa', 'actualizacion', 'proveedor', 'reportes'] as $k) $o[$k] = $e[$k] ?? null; $o['version'] = RCC_VERSION; $o['verificado'] = isset($e['_ok']) ? gmdate('c', $e['_ok']) : null; return $o; }
+/* ¿La función está incluida en el plan? (el superadministrador la puede apagar desde el panel de licencias) */
+function licencia_funcion($f) { $e = licencia_estado(); return !is_array($e['funciones'] ?? null) || ($e['funciones'][$f] ?? true) !== false; }
+function licencia_resumen() { $e = licencia_estado(); return ['estado' => $e['estado'] ?? '', 'aviso' => $e['aviso'] ?? '', 'funciones' => $e['funciones'] ?? null]; }
+/* Actualizador: descarga la versión publicada en el servidor de licencias, verifica su huella SHA-256 y reemplaza los archivos.
+   Nunca toca config.local.php ni la carpeta datos (base interna, fotos y respaldos). */
+// Estado de la actualización en curso: la pantalla lo consulta cada pocos segundos para mostrar el avance
+function act_estado_guardar($fase, $texto, $extra = []) { try { ajuste_guardar('act_estado', json_encode(['fase' => $fase, 'texto' => $texto, 't' => time()] + $extra, JSON_UNESCAPED_UNICODE)); } catch (Throwable $e) {} }
+function actualizar_sistema() {
+    @set_time_limit(900); @ignore_user_abort(true);
+    try { $r = actualizar_sistema_0(); act_estado_guardar('listo', 'Actualización completada.', $r); return $r; }
+    catch (Throwable $e) { act_estado_guardar('error', $e->getMessage()); throw new RuntimeException($e->getMessage()); }
+}
+function actualizar_sistema_0() {
+    act_estado_guardar('revisar', 'Verificando la versión publicada…');
+    if (!class_exists('ZipArchive')) throw new RuntimeException('Su hosting no tiene la extensión ZIP de PHP. Actívela en cPanel → Seleccionar versión de PHP → Extensiones → zip.');
+    $e = licencia_estado(true); $a = $e['actualizacion'] ?? null;
+    if (!$a || empty($a['sha256'])) throw new RuntimeException('No hay una actualización publicada.');
+    if (version_compare($a['version'], RCC_VERSION, '<=')) throw new RuntimeException('Ya tiene la versión más reciente (' . RCC_VERSION . ').');
+    $base = preg_replace('#api\.php(\?.*)?$#', '', (string) cfg('licencia_url')) . 'descargar.php'; $kl = strtoupper(trim((string) cfg('licencia_clave')));
+    $url = $base . '?clave=' . rawurlencode($kl); // respaldo para servidores de licencias antiguos
+    act_estado_guardar('descargar', 'Descargando la versión ' . $a['version'] . '…', ['version' => $a['version']]);
+    $zipBytes = false;
+    if (function_exists('curl_init')) { // 1.º por POST (la clave no queda en registros); si el servidor es antiguo, 2.º por GET
+        $ch = curl_init($base); curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => http_build_query(['clave' => $kl]), CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 20, CURLOPT_TIMEOUT => 300]); $zipBytes = curl_exec($ch); if (curl_getinfo($ch, CURLINFO_HTTP_CODE) !== 200) $zipBytes = false; curl_close($ch); }
+    if (!$zipBytes && function_exists('curl_init')) { $ch = curl_init($url); curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_CONNECTTIMEOUT => 20, CURLOPT_TIMEOUT => 300]); $zipBytes = curl_exec($ch); if (curl_getinfo($ch, CURLINFO_HTTP_CODE) !== 200) $zipBytes = false; curl_close($ch); }
+    if (!$zipBytes) $zipBytes = @file_get_contents($url, false, stream_context_create(['http' => ['timeout' => 300]]));
+    if (!$zipBytes) throw new RuntimeException('No se pudo descargar la actualización.');
+    if (!hash_equals($a['sha256'], hash('sha256', $zipBytes))) throw new RuntimeException('El archivo descargado no coincide con la huella publicada. Actualización cancelada.');
+    act_estado_guardar('respaldo', 'Creando copia de seguridad…', ['version' => $a['version']]);
+    require_once __DIR__ . '/respaldo.php'; respaldo_crear('antesactualizar');
+    act_estado_guardar('instalar', 'Instalando archivos nuevos…', ['version' => $a['version']]);
+    $base = realpath(__DIR__ . '/..'); $tmp = $base . '/datos/act-' . bin2hex(random_bytes(4)) . '.zip';
+    file_put_contents($tmp, $zipBytes); $z = new ZipArchive();
+    if ($z->open($tmp) !== true) { @unlink($tmp); throw new RuntimeException('El archivo de actualización está dañado.'); }
+    $n = 0;
+    for ($i = 0; $i < $z->numFiles; $i++) {
+        $name = str_replace('\\', '/', $z->getNameIndex($i));
+        if ($name === '' || substr($name, -1) === '/' || strpos($name, '..') !== false || $name[0] === '/') continue;
+        if (in_array(basename($name), ['.user.ini', 'php.ini', '.user.ini.bak'], true)) continue; // los ajustes de PHP los administra el hosting
+        if ($name === 'config.local.php' || $name === 'lib/version.php' || strpos($name, 'datos/') === 0 || strpos($name, 'licencias/') === 0) continue;
+        // Si el administrador borró el instalador o el ejemplo de configuración por seguridad, no se vuelven a crear
+        if (in_array($name, ['instalar.php', 'config.ejemplo.php'], true) && !is_file($base . '/' . $name)) continue;
+        $dest = $base . '/' . $name; @mkdir(dirname($dest), 0755, true);
+        if (@file_put_contents($dest, $z->getFromIndex($i)) === false) { $z->close(); @unlink($tmp); throw new RuntimeException('No se pudo escribir ' . $name . '. Revise los permisos de la carpeta.'); }
+        $n++;
+    }
+    $z->close(); @unlink($tmp);
+    // La versión instalada es la publicada: así el sistema no vuelve a ofrecer la misma actualización aunque el paquete traiga otro número
+    if (preg_match('/^\d+(\.\d+){1,3}$/', (string) $a['version'])) @file_put_contents($base . '/lib/version.php', "<?php\nconst RCC_VERSION = '" . $a['version'] . "';\n");
+    if (function_exists('opcache_reset')) @opcache_reset();
+    ajuste_guardar('licencia_cache', '');
+    return ['archivos' => $n, 'version' => $a['version']];
+}
+
+/* ---------- Avisos de pago al proveedor: se guardan primero en esta instalación y se envían al panel de licencias (con reintentos) ---------- */
+function pagos_cola() { $j = json_decode((string) ajuste('pago_cola', ''), true); return is_array($j) ? $j : []; }
+function pagos_cola_guardar($L) { ajuste_guardar('pago_cola', json_encode(array_values($L), JSON_UNESCAPED_UNICODE)); }
+function pagos_reenviar($forzar = false) {
+    $L = pagos_cola(); if (!$L) return;
+    $url = (string) cfg('licencia_url'); if (!$url) return;
+    $dest = preg_replace('#api\.php(\?.*)?$#', '', $url) . 'pago.php'; $clave = (string) cfg('licencia_clave', ''); $ahora = time(); $cambio = false;
+    foreach ($L as $i => &$it) {
+        if (!$forzar && ($it['ult'] ?? 0) > $ahora - 60) continue;
+        $it['ult'] = $ahora; $it['n'] = ($it['n'] ?? 0) + 1; $cambio = true;
+        $body = json_encode(['clave' => $clave, 'datos' => $it['f'] + ['id' => $it['id']]], JSON_UNESCAPED_UNICODE); $r = null; $code = 0;
+        if (function_exists('curl_init')) { $ch = curl_init($dest); curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body, CURLOPT_HTTPHEADER => ['Content-Type: application/json'], CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 8, CURLOPT_CONNECTTIMEOUT => 4, CURLOPT_FOLLOWLOCATION => true]); $r = curl_exec($ch); $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch); }
+        else { $r = @file_get_contents($dest, false, stream_context_create(['http' => ['method' => 'POST', 'header' => "Content-Type: application/json\r\n", 'content' => $body, 'timeout' => 8, 'ignore_errors' => true]])); $code = $r && strpos($r, '"ok":true') !== false ? 200 : 0; }
+        $j = $r ? json_decode((string) $r, true) : null;
+        if ($code === 200 && !empty($j['ok'])) { unset($L[$i]); continue; }
+        if (in_array($code, [400, 404, 429], true) && is_array($j) && !empty($j['error']) && $code !== 404) { unset($L[$i]); continue; } // rechazado por datos: no se reintenta
+        if (empty($it['mail']) && ($it['n'] ?? 0) >= 2) { // respaldo: correo al proveedor con la cuenta de salida de esta instalación
+            try { require_once __DIR__ . '/correo.php'; $e = licencia_estado(); $para = filter_var($e['proveedor']['correo'] ?? '', FILTER_VALIDATE_EMAIL) ?: 'erickbaezve@gmail.com'; $f = $it['f'];
+                $txt = "Pago reportado desde " . ($_SERVER['HTTP_HOST'] ?? '') . " (" . (string) ($e['empresa'] ?? '') . ")\n\nMonto: {$f['monto']}\nReferencia: {$f['ref']}\nMétodo: {$f['metodo']}\nFecha: {$f['fecha']}\nMeses que cubre: {$f['meses']}\nNota: {$f['nota']}\n\nRegístrelo manualmente en el panel de licencias (Registrar pago).";
+                enviar_correo($para, 'Pago reportado · ' . mb_substr((string) ($e['empresa'] ?? $_SERVER['HTTP_HOST'] ?? ''), 0, 60), $txt, nl2br(htmlspecialchars($txt))); $it['mail'] = 1; } catch (Throwable $x) {}
+        }
+        if (($it['n'] ?? 0) > 60) unset($L[$i]);
+    } unset($it);
+    if ($cambio) pagos_cola_guardar($L);
+}

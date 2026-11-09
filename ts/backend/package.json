@@ -1,0 +1,33 @@
+{
+  "name": "rastreo-carga-critica-api",
+  "version": "2.0.0-alfa.1",
+  "private": true,
+  "description": "Rastreo Carga Crítica · backend en TypeScript (Node.js). Misma base de datos y misma API que la versión PHP.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "dev": "tsx watch src/servidor.ts",
+    "build": "tsc -p .",
+    "start": "node --experimental-sqlite dist/servidor.js",
+    "check": "tsc -p . --noEmit",
+    "demo": "tsx scripts/demo.ts"
+  },
+  "dependencies": {
+    "@types/multer": "^1.4.12",
+    "bcryptjs": "2.4.3",
+    "express": "4.21.2",
+    "multer": "^1.4.5-lts.1",
+    "mysql2": "3.11.5",
+    "nodemailer": "6.9.16"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "2.4.6",
+    "@types/express": "5.0.0",
+    "@types/node": "22.10.2",
+    "@types/nodemailer": "6.4.17",
+    "tsx": "4.19.2",
+    "typescript": "5.7.2"
+  }
+}

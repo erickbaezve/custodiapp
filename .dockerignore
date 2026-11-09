@@ -1,0 +1,7 @@
+.git
+escritorio
+movil
+node_modules
+servidor/config.local.php
+servidor/datos/*.sqlite*
+servidor/datos/fotos

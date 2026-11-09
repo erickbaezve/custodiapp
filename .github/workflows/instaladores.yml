@@ -1,0 +1,112 @@
+# Genera los instaladores en GitHub (gratis): Windows (.exe), Mac (.dmg), Android (.apk) y el proyecto de iPhone (Xcode).
+# Uso: pestaña "Actions" → "Instaladores" → "Run workflow". Escriba la dirección del servidor del cliente
+# (opcional): si la escribe, el programa abre directo ese servidor; si no, lo pregunta la primera vez.
+name: Instaladores
+on:
+  workflow_dispatch:
+    inputs:
+      servidor:
+        description: "Dirección del servidor (ej. https://rastreo.cliente.com/) — opcional"
+        required: false
+        default: ""
+  push:
+    tags: ["v*"]
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults: { run: { working-directory: escritorio } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Fijar servidor (opcional)
+        if: ${{ inputs.servidor != '' }}
+        shell: bash
+        run: sed -i "s#process.env.RCC_SERVIDOR || \"\"#\"${{ inputs.servidor }}\"#" main.js
+      - run: npm install
+      - run: npx electron-builder --win nsis --publish never
+      - uses: actions/upload-artifact@v4
+        with: { name: windows-instalador, path: escritorio/dist/*.exe }
+
+  mac:
+    runs-on: macos-latest
+    defaults: { run: { working-directory: escritorio } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Fijar servidor (opcional)
+        if: ${{ inputs.servidor != '' }}
+        run: sed -i '' "s#process.env.RCC_SERVIDOR || \"\"#\"${{ inputs.servidor }}\"#" main.js
+      - run: npm install
+      - run: npx electron-builder --mac dmg --publish never
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: "false" }
+      - uses: actions/upload-artifact@v4
+        with: { name: mac-instalador, path: escritorio/dist/*.dmg }
+
+  android:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: movil } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm install
+      - run: node preparar.js
+        env: { RCC_SERVIDOR: "${{ inputs.servidor }}" }
+      - run: npx cap add android
+      - name: Ícono y permisos (ubicación y cámara)
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />#' $M
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do for f in ic_launcher ic_launcher_round ic_launcher_foreground; do
+            [ -f android/app/src/main/res/mipmap-$d/$f.png ] && cp ../servidor/icons/icon-512.png android/app/src/main/res/mipmap-$d/$f.png; done; done
+          npx cap sync android
+      - name: Compilar APK
+        working-directory: movil/android
+        run: |
+          chmod +x gradlew
+          if [ -n "${{ secrets.ANDROID_KEYSTORE_B64 }}" ]; then
+            echo "${{ secrets.ANDROID_KEYSTORE_B64 }}" | base64 -d > app/firma.jks
+            ./gradlew assembleRelease -Pandroid.injected.signing.store.file=$PWD/app/firma.jks \
+              -Pandroid.injected.signing.store.password="${{ secrets.ANDROID_KEYSTORE_CLAVE }}" \
+              -Pandroid.injected.signing.key.alias="${{ secrets.ANDROID_KEY_ALIAS }}" \
+              -Pandroid.injected.signing.key.password="${{ secrets.ANDROID_KEY_CLAVE }}"
+          else
+            ./gradlew assembleDebug
+          fi
+      - uses: actions/upload-artifact@v4
+        with: { name: android-apk, path: "movil/android/app/build/outputs/apk/**/*.apk" }
+
+  iphone:
+    # Genera el proyecto de Xcode listo. Para instalarlo en iPhone o publicarlo en App Store se abre en una Mac
+    # con Xcode y una cuenta de Apple Developer (99 USD/año): Product → Archive.
+    runs-on: macos-latest
+    defaults: { run: { working-directory: movil } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install
+      - run: node preparar.js
+        env: { RCC_SERVIDOR: "${{ inputs.servidor }}" }
+      - run: npx cap add ios
+      - name: Permisos (ubicación y cámara) e ícono
+        run: |
+          P=ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :NSLocationWhenInUseUsageDescription string 'Para adjuntar la ubicación GPS a los reportes.'" $P
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 'Para tomar fotos de los reportes.'" $P
+          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string 'Para adjuntar fotos a los reportes.'" $P
+          /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string 'Para notas de voz en el chat.'" $P
+          cp ../servidor/icons/icon-512.png ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png || true
+          npx cap sync ios
+      - name: Comprobar que compila (sin firma)
+        working-directory: movil/ios/App
+        run: xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO build | tail -5
+      - run: cd .. && zip -qr iphone-xcode.zip movil/ios
+        working-directory: movil
+      - uses: actions/upload-artifact@v4
+        with: { name: iphone-proyecto-xcode, path: iphone-xcode.zip }

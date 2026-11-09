@@ -1,0 +1,54 @@
+<?php
+require_once __DIR__ . '/config.php';
+/* Fotos: disco del servidor (cPanel, VPS, EC2, Compute Engine) o almacenamiento de objetos
+   compatible con S3: Amazon S3, Google Cloud Storage (modo interoperable con claves HMAC),
+   DigitalOcean Spaces, Cloudflare R2, MinIO. Se elige con RCC_ALMACEN=local|s3. */
+
+function almacen_tipo() { return cfg('almacen', 'local') === 's3' ? 's3' : 'local'; }
+function dir_datos() {
+    $d = cfg('dir_datos', __DIR__ . '/../datos'); if (!is_dir($d)) @mkdir($d, 0770, true);
+    // Defensa en profundidad: si la carpeta quedó dentro de la web, se bloquea el acceso directo (Apache) aunque falte la regla del .htaccess raíz
+    static $hecho = false; if (!$hecho) { $hecho = true; if (!is_file($d . '/.htaccess')) @file_put_contents($d . '/.htaccess', "Require all denied\n<IfModule !mod_authz_core.c>\n  Order allow,deny\n  Deny from all\n</IfModule>\n"); if (!is_file($d . '/index.html')) @file_put_contents($d . '/index.html', ''); }
+    return rtrim($d, '/');
+}
+
+function almacen_guardar($clave, $bytes, $tipo) {
+    if (almacen_tipo() === 's3') { s3_req('PUT', $clave, $bytes, $tipo); return; }
+    $f = dir_datos() . '/' . $clave; @mkdir(dirname($f), 0770, true);
+    if (file_put_contents($f, $bytes) === false) throw new RuntimeException('No se pudo guardar la foto en el servidor.');
+}
+function almacen_leer($almacen, $clave) {
+    if ($almacen === 's3') return s3_req('GET', $clave);
+    $f = dir_datos() . '/' . $clave; return is_file($f) ? file_get_contents($f) : null;
+}
+
+function s3_req($metodo, $clave, $cuerpo = '', $tipo = 'application/octet-stream') {
+    $bucket = cfg('s3_bucket'); $region = cfg('s3_region', 'us-east-1');
+    $key = cfg('s3_clave_acceso'); $secret = cfg('s3_clave_secreta');
+    // Amazon: https://s3.<region>.amazonaws.com · Google: https://storage.googleapis.com
+    $endpoint = rtrim(cfg('s3_endpoint', "https://s3.$region.amazonaws.com"), '/');
+    $host = parse_url($endpoint, PHP_URL_HOST);
+    $uri = '/' . $bucket . '/' . implode('/', array_map('rawurlencode', explode('/', $clave)));
+    $amz = gmdate('Ymd\THis\Z'); $fecha = substr($amz, 0, 8);
+    $hash = hash('sha256', $cuerpo);
+    $hdr = ['host' => $host, 'x-amz-content-sha256' => $hash, 'x-amz-date' => $amz];
+    if ($metodo === 'PUT') $hdr['content-type'] = $tipo;
+    ksort($hdr);
+    $canon = ''; foreach ($hdr as $k => $v) $canon .= "$k:" . trim($v) . "\n";
+    $firmados = implode(';', array_keys($hdr));
+    $creq = "$metodo\n$uri\n\n$canon\n$firmados\n$hash";
+    $alc = "$fecha/$region/s3/aws4_request";
+    $sts = "AWS4-HMAC-SHA256\n$amz\n$alc\n" . hash('sha256', $creq);
+    $k = hash_hmac('sha256', $fecha, 'AWS4' . $secret, true);
+    foreach ([$region, 's3', 'aws4_request'] as $x) $k = hash_hmac('sha256', $x, $k, true);
+    $firma = hash_hmac('sha256', $sts, $k);
+    $h = []; foreach ($hdr as $kk => $v) if ($kk !== 'host') $h[] = "$kk: $v";
+    $h[] = "Authorization: AWS4-HMAC-SHA256 Credential=$key/$alc, SignedHeaders=$firmados, Signature=$firma";
+    $ch = curl_init($endpoint . $uri);
+    curl_setopt_array($ch, [CURLOPT_CUSTOMREQUEST => $metodo, CURLOPT_HTTPHEADER => $h, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 60]);
+    if ($metodo === 'PUT') curl_setopt($ch, CURLOPT_POSTFIELDS, $cuerpo);
+    $res = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+    if ($metodo === 'GET' && $code === 404) return null;
+    if ($code < 200 || $code >= 300) throw new RuntimeException("Almacenamiento de fotos respondió $code");
+    return $res;
+}

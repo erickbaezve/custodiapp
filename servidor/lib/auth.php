@@ -1,0 +1,129 @@
+<?php
+require_once __DIR__ . '/docs.php';
+require_once __DIR__ . '/seguridad.php';
+
+function sesion_dias() { return (int) cfg('sesion_dias', 30); } // larga: la app trabaja sin internet
+function crear_sesion($u) {
+    $tok = bin2hex(random_bytes(32)); $t = ahora_ms();
+    // Sesión única: al entrar se cierran las sesiones viejas (las activas se rechazan antes en sesion_unica)
+    if (sesion_unica_activa()) q('DELETE FROM sesiones WHERE usuario_id=?', [$u['id']]);
+    q('INSERT INTO sesiones (token_hash, usuario_id, creado, expira, agente, visto, ip) VALUES (?,?,?,?,?,?,?)',
+      [hash('sha256', $tok), $u['id'], $t, $t + sesion_dias() * 86400000, mb_substr($_SERVER['HTTP_USER_AGENT'] ?? '', 0, 200), $t, ip_cliente()]);
+    q('UPDATE usuarios SET intentos=0, bloqueado_hasta=0, ultimo_ingreso=? WHERE id=?', [$t, $u['id']]);
+    $secure = (($_SERVER['HTTPS'] ?? '') && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+    // Solo sirve para mostrar fotos en <img>; HttpOnly, Secure (con HTTPS) y SameSite=Strict
+    setcookie('rcc_tok', $tok, ['expires' => time() + sesion_dias() * 86400, 'path' => '/', 'httponly' => true, 'samesite' => 'Strict', 'secure' => $secure]);
+    return $tok;
+}
+function token_actual() {
+    $h = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';
+    if (!$h && function_exists('getallheaders')) { foreach (getallheaders() as $k => $v) if (strtolower($k) === 'authorization') $h = $v; }
+    if (stripos($h, 'Bearer ') === 0) return trim(substr($h, 7));
+    if (!empty($_SERVER['HTTP_X_RCC_TOKEN'])) return $_SERVER['HTTP_X_RCC_TOKEN'];
+    // La cookie solo sirve para mostrar fotos (<img>); el resto exige el encabezado (protege contra CSRF)
+    return (($_GET['r'] ?? '') === 'foto') ? ($_COOKIE['rcc_tok'] ?? '') : '';
+}
+function usuario_actual($obligatorio = true) {
+    $tok = token_actual();
+    if ($tok) {
+        $s = q1('SELECT usuario_id, expira, visto FROM sesiones WHERE token_hash=?', [hash('sha256', $tok)]);
+        if ($s && $s['expira'] > ahora_ms()) {
+            if ((int) ($s['visto'] ?? 0) < ahora_ms() - 60000) q('UPDATE sesiones SET visto=?, ip=? WHERE token_hash=?', [ahora_ms(), ip_cliente(), hash('sha256', $tok)]);
+            $u = q1('SELECT * FROM usuarios WHERE id=? AND activo=1', [$s['usuario_id']]);
+            if ($u) {
+                // renovación deslizante
+                if ($s['expira'] - ahora_ms() < (sesion_dias() * 86400000) / 2)
+                    q('UPDATE sesiones SET expira=? WHERE token_hash=?', [ahora_ms() + sesion_dias() * 86400000, hash('sha256', $tok)]);
+                // Autorreparación: si el navegador no tiene la cookie de fotos (sesión anterior a la actualización, cookie borrada), se vuelve a poner
+                if (($_COOKIE['rcc_tok'] ?? '') !== $tok && !headers_sent()) {
+                    $secure = (($_SERVER['HTTPS'] ?? '') && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+                    setcookie('rcc_tok', $tok, ['expires' => time() + sesion_dias() * 86400, 'path' => '/', 'httponly' => true, 'samesite' => 'Strict', 'secure' => $secure]);
+                }
+                return $u;
+            }
+        }
+    }
+    if ($obligatorio) responder(['error' => 'sesion', 'mensaje' => 'Sesión vencida. Ingrese de nuevo.'], 401);
+    return null;
+}
+/* Sesión única por usuario (Configuración → Seguridad, activa por defecto).
+   Si el usuario tiene una sesión usada en los últimos N minutos en otro equipo, debe cerrarla allí primero
+   (o pedir al administrador «Cerrar sesiones» en Usuarios). Las sesiones sin uso se cierran solas. */
+function sesion_unica_activa() { $s = (doc_get('config/general') ?: [])['seguridad'] ?? []; return ($s['sesionUnica'] ?? true) !== false; }
+function sesion_unica($u) {
+    if (!sesion_unica_activa()) return;
+    // Una sesión sin uso se libera a los 10 minutos (configurable: 10 min a 8 horas)
+    $S = (doc_get('config/general') ?: [])['seguridad'] ?? [];
+    $min = max(5, min(480, (int) ($S['sesionMin'] ?? 10)));
+    $o = q1('SELECT agente, visto, creado FROM sesiones WHERE usuario_id=? AND expira>? AND (visto>? OR (visto IS NULL AND creado>?)) ORDER BY creado DESC LIMIT 1', [$u['id'], ahora_ms(), ahora_ms() - $min * 60000, ahora_ms() - $min * 60000]);
+    if (!$o) return;
+    $ag = (string) ($o['agente'] ?? ''); $eq = preg_match('/Android/i', $ag) ? 'un Android' : (preg_match('/iPhone|iPad/i', $ag) ? 'un iPhone' : (preg_match('/Windows/i', $ag) ? 'un computador Windows' : (preg_match('/Mac OS/i', $ag) ? 'una Mac' : 'otro equipo')));
+    auditar('sesion_rechazada', 'sesión abierta en ' . $eq, $u['id'], 'aviso');
+    responder(['error' => 'sesion_activa', 'mensaje' => "Este usuario ya tiene una sesión abierta en $eq (último uso: " . hora_local((int) ($o['visto'] ?: $o['creado'])) . "). Cierre sesión en ese equipo primero, o pida al administrador «Cerrar sesiones» en Usuarios. Si no lo usa, se libera sola en $min minutos."], 409);
+}
+function bloqueado($u) { return $u && $u['bloqueado_hasta'] > ahora_ms(); }
+function fallo_ingreso($u) {
+    if (!$u) return;
+    $n = $u['intentos'] + 1; $hasta = $n >= 5 ? ahora_ms() + 5 * 60000 : 0;
+    q('UPDATE usuarios SET intentos=?, bloqueado_hasta=? WHERE id=?', [$n >= 5 ? 0 : $n, $hasta, $u['id']]);
+    if ($n >= 5 && function_exists('aviso_ataque')) aviso_ataque('Cuenta bloqueada por 5 intentos fallidos', (string) ($u['usuario'] ?? ''));
+}
+function usr_norm($u) { return strtolower(trim((string)$u)); }
+function ced_norm($c) { return preg_replace('/[^0-9]/', '', (string)$c); }
+// Pasaporte u otro documento con letras: se conservan letras y números
+function doc_norm($c, $t = '') { return in_array(strtoupper((string) $t), ['PA', 'OT'], true) ? strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string) $c)) : ced_norm($c); }
+function code_norm($c) { return preg_replace('/[^A-Z0-9]/', '', strtoupper((string)$c)); }
+
+function info_sesion($u, $tok) {
+    return ['token' => $tok, 'usuario' => ['id' => $u['id'], 'rol' => $u['rol'], 'nombre' => $u['nombre'], 'usuario' => $u['usuario']]];
+}
+
+/* El primer administrador (el más antiguo) es el de mayor jerarquía: solo él quita o elimina a otros administradores. */
+function primer_admin_id() {
+    $r = q1("SELECT id FROM usuarios WHERE rol='admin' ORDER BY creado ASC, id ASC LIMIT 1");
+    return $r ? (string) $r['id'] : '';
+}
+
+/* Eliminación de raíz de una persona: usuario, sesiones, perfil, invitación, registro de custodio/chofer, 2FA, passkeys y chats. */
+function purgar_usuario($uid, $actor) {
+    if (!$uid) return;
+    q('DELETE FROM sesiones WHERE usuario_id=?', [$uid]); q('DELETE FROM usuarios WHERE id=?', [$uid]);
+    doc_put('perfiles/' . $uid, null, $actor);
+    foreach (['2fa:', '2fa_disp:', '2fa_canal:', 'totp_p:', '2fa_metodo:', '2fa_cfg:', 'passkeys:'] as $k) { try { ajuste_guardar($k . $uid, ''); } catch (Throwable $e) {} }
+    try { foreach (q("SELECT path FROM docs WHERE path LIKE ? AND eliminado=0", ['chats/' . $uid . '/%'])->fetchAll() as $r) doc_put($r['path'], null, $actor); } catch (Throwable $e) {}
+}
+function purgar_persona($path, $actor) {
+    if (!preg_match('#^(perfiles|escoltas|conductores)/([A-Za-z0-9_-]+)$#', $path, $m)) return false;
+    $col = $m[1]; $id = $m[2];
+    if ($col === 'perfiles') {
+        $pf = doc_get($path) ?: []; purgar_usuario($id, $actor);
+        if (!empty($pf['invitado'])) { $iv = doc_get('invitaciones/' . $pf['invitado']); if ($iv) { doc_put('invitaciones/' . $pf['invitado'], null, $actor); } }
+        if (!empty($pf['escoltaId'])) doc_put(($pf['chofer'] ?? false ? 'conductores/' : 'escoltas/') . $pf['escoltaId'], null, $actor);
+        return true;
+    }
+    doc_put($path, null, $actor);
+    foreach (q("SELECT path, data FROM docs WHERE coll='invitaciones' AND eliminado=0")->fetchAll() as $o) {
+        $od = json_decode($o['data'], true); if (!$od || ($od['escoltaId'] ?? '') !== $id) continue;
+        if (($col === 'conductores') !== !empty($od['chofer'])) continue;
+        if (!empty($od['usadoPor'])) purgar_usuario($od['usadoPor'], $actor);
+        doc_put($o['path'], null, $actor);
+    }
+    foreach (q("SELECT path, data FROM docs WHERE coll='perfiles' AND eliminado=0")->fetchAll() as $o) {
+        $pd = json_decode($o['data'], true); if (!$pd || ($pd['escoltaId'] ?? '') !== $id || (($col === 'conductores') !== !empty($pd['chofer']))) continue;
+        purgar_usuario(substr($o['path'], 9), $actor);
+    }
+    return true;
+}
+
+/* Telegram: @usuario (5-32 letras/números/guion bajo) o número de teléfono con código de país */
+function tg_norm($v) { $v = trim((string) $v); if ($v === '') return ''; if (preg_match('/^\+?[\d\s().-]{7,20}$/', $v)) return preg_replace('/[^\d+]/', '', $v); return '@' . ltrim($v, '@'); }
+function tg_valido($v) { $v = tg_norm($v); return $v !== '' && (preg_match('/^@[A-Za-z0-9_]{5,32}$/', $v) || preg_match('/^\+?\d{7,15}$/', $v)); }
+/* Datos de contacto obligatorios. Usuarios con clave: correo, teléfono y Telegram. Custodio/chofer: cédula y teléfono (correo y Telegram, si se escriben, válidos). */
+function contacto_invalido($in, $persona = false) {
+    $c = trim((string) ($in['correo'] ?? '')); $t = preg_replace('/\D/', '', (string) ($in['tel'] ?? '')); $g = (string) ($in['telegram'] ?? '');
+    if (strlen($t) < 7) return 'El teléfono es obligatorio (con código de país, ej. 584141234567).';
+    if ($persona) { if ($c !== '' && !filter_var($c, FILTER_VALIDATE_EMAIL)) return 'Correo no válido.'; if (trim($g) !== '' && !tg_valido($g)) return 'Telegram no válido: use @usuario o el número con código de país.'; return ''; }
+    if (!filter_var($c, FILTER_VALIDATE_EMAIL)) return 'El correo es obligatorio y debe ser válido.';
+    if (!tg_valido($g)) return 'El usuario de Telegram (@usuario) o el número con código de país es obligatorio.';
+    return '';
+}

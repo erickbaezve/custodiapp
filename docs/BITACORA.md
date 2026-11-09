@@ -1,0 +1,78 @@
+# Bitácora de trabajo de Custodiapp
+
+Registro para quien edite el proyecto después (otra IA o una persona): qué se hizo en cada versión,
+por qué, qué problemas aparecieron y qué quedó pendiente. **Cada cambio se registra aquí antes de entregar.**
+El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácora es la versión técnica.
+
+## Reglas de trabajo (pedidas por el dueño del proyecto, Erick Baez)
+
+1. **Todo se registra aquí**: cambios, archivos tocados, problemas encontrados y pendientes.
+2. **Cada entrega lleva un número de versión nuevo** (`servidor/lib/version.php` → `RCC_VERSION`,
+   `servidor/sw.js` → `VER`, fila nueva en `docs/MANUAL.md` §23 y entrada aquí). `herramientas/empaquetar.py`
+   se niega a empaquetar si falta alguno de estos pasos o si el paquete de esa versión ya existe.
+3. **Cada versión se le muestra al dueño** (el zip + resumen de cambios) para que la revise.
+4. Al terminar una tanda de trabajo siempre se entrega el **paquete completo y funcional** (`Custodiapp-vX.Y.Z.zip`).
+5. Textos nuevos o modificados: traducción en español, inglés y portugués (ver `CLAUDE.md` y `herramientas/LEEME_i18n.md`).
+6. Credenciales (VPS, bases de datos, claves): nunca en el chat ni en el repositorio. Para el VPS se usa acceso por llave SSH.
+
+## Cómo se entrega una versión
+
+```bash
+# 1. editar; textos en app/rastreo.html (nunca a mano servidor/index.html ni servidor/app.js si hay Node)
+python3 herramientas/gen_i18n.py
+python3 herramientas/construir_app.py      # requiere Node (node --check y minificación)
+python3 herramientas/verificar_i18n.py     # requiere Node; debe decir «i18n OK»
+# 2. subir RCC_VERSION y VER, fila en MANUAL §23, entrada en esta bitácora
+python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
+```
+
+---
+
+## 1.6.35 · 8 de noviembre de 2026 (Claude, sesión de revisión)
+
+**Qué se hizo**
+- Mensajes del servidor que aún decían «Ingrese con su clave» (el sistema no usa claves desde 1.6.33):
+  `servidor/api/index.php` → passkey no registrada y «sin método de verificación». Comentario del ingreso con passkey actualizado.
+- Ingreso del custodio: «Cédula no habilitada» → «Documento no habilitado» (`api/index.php`). Ese mensaje no tenía traducción; ahora sí.
+- Ayuda (preguntas frecuentes): «Olvidé mi clave» → «No me llega el código de ingreso» (`app/rastreo.html` y `servidor/app.js`).
+- 5 filas nuevas en `herramientas/i18n_auto.json`; `rcc-i18n.js` (servidor y licencias) regenerados con `gen_i18n.py`.
+- Versión: `RCC_VERSION` 1.6.35, `sw.js` VER `rcc-app-v233`, fila v233 en MANUAL §23.
+
+**Problemas / cómo se resolvió**
+- En la máquina de trabajo **no había Node ni PHP**: `construir_app.py` y `verificar_i18n.py` no se pudieron correr.
+  Se aplicó el mismo cambio literal en `app/rastreo.html` y en el `servidor/app.js` ya minificado (el literal es idéntico)
+  y se recalculó a mano la huella `app.js?v=` de `servidor/index.html` (sha256[:10], igual que `construir_app.py`).
+  Antes se comprobó que `gen_i18n.py` sin cambios reproduce byte a byte los `rcc-i18n.js` existentes.
+- **Pendiente de verificar**: correr `construir_app.py` + `verificar_i18n.py` con Node y probar el ingreso en un servidor de pruebas.
+
+**Encontrado y no tocado (decisión del dueño)**
+- `app/rastreo.html` → `vLogin()` todavía tiene «Clave de acceso», «Defina su clave de acceso» y «¿Olvidó su clave?».
+  En el sistema instalado el ingreso real lo dibuja `servidor/rcc-offline.js` (`login_paso` → `login`), así que parece
+  código del modo prototipo; no se borró sin confirmación. También quedan `cambiarClave`, `claveAdmin` (`usuario_clave`)
+  en `rcc-offline.js` y los formularios «Cambiar clave» en `rastreo.html`, que apuntan a acciones que la API ya no tiene.
+- `rcc-offline.js` (activación de invitación) aún valida «La clave debe tener al menos 10 caracteres…» en un paso que puede ser inalcanzable.
+- «Cédula» se sigue usando en otros mensajes (registro de choferes/custodios). Es una decisión de nombres, no un error.
+- `api/index.php` `restablecer`: comentario y mensaje («no tiene clave») de la época con clave.
+
+## 1.6.34 (paquete corregido) · 8 de noviembre de 2026 (Claude, sesión de revisión)
+
+Solo documentación y empaquetado; el código del servidor no cambió.
+
+**Qué se hizo**
+- `docs/MANUAL.md`: el historial (§23) estaba partido — las filas v125–v232 habían quedado **después de los apéndices** (§24),
+  fuera de la tabla. Se reunieron en §23 y se ordenaron de antigua a nueva (había tramos invertidos). Se fundieron las filas
+  repetidas v185 y v188 y se corrigió la fila v232 (tenía una columna de más). Versión del manual, nombres de paquetes
+  (`custodiapp-proyecto.zip`, `Custodiapp-vX.Y.Z.zip`), «v1.6.x» bajo el logo, «Suprimir datos» (código, no clave) y cifrado.
+- `docs/API.md`: quitadas `olvido`, `clave`, `usuario_clave` (ya no existen); añadido el ingreso en dos pasos `login_paso` → `login`.
+  La copia de `API.md` en la raíz del paquete estaba más vieja que la de `docs/`; ahora se copian desde `docs/`.
+- `LEEME.txt` (decía 1.5.0), `README.md`, `ARQUITECTURA.md`, `CHECKLIST-1.4.md`: versiones y títulos al día.
+- `licencias/index.php`: el mensaje de error fatal pedía subir un `.htaccess` que el zip no trae (desde v188 va aparte como `licencias-htaccess.txt`).
+- Limpieza: fuera `herramientas/__pycache__/` y la carpeta `undefined/` (3 capturas PNG sin referencias, probablemente creadas
+  por un script con una ruta sin definir). Las capturas se guardaron en `docs/capturas-sueltas/`. `.gitignore` ampliado.
+- `docs/Manual-Rastreo-Carga-Critica.pdf` (viejo, 3 nov) reemplazado por `docs/Manual-Custodiapp.pdf` (7 nov).
+
+**Pendiente**
+- Los PDF (`Manual-Custodiapp.pdf`, `Custodiapp-Manual-de-instalacion.pdf`) no se regeneraron: no reflejan estas correcciones.
+  No se sabe con qué herramienta se generan; documentarlo aquí cuando se sepa.
+- Faltan filas en el historial para v104, v133 y 1.6.13 (puede ser intencional).
+- No existía un script de empaquetado (los zip se armaban a mano). Se agregó `herramientas/empaquetar.py` (ver arriba).

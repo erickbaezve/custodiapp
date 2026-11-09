@@ -1,0 +1,74 @@
+# Custodiapp — Apache (cPanel, Docker, VPS)
+Options -Indexes
+DirectoryIndex index.html index.php
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Forzar HTTPS (también detrás de balanceadores de Google Cloud o AWS)
+  RewriteCond %{HTTPS} off
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:\d+)?$
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+  # Archivos privados: librerías, datos, configuración, tareas y archivos internos de la API
+  RewriteRule ^(lib|datos|herramientas|\.git)(/|$) - [F,L]
+  RewriteRule ^(config\.local\.php|config\.ejemplo\.php|cron\.php|api/extra\.php)$ - [F,L]
+  RewriteRule (^|/)\. - [F,L]
+  # Fotos: blob/<id> → api
+  RewriteRule ^blob/([a-f0-9]{32})$ api/index.php?r=foto&id=$1 [L,QSA]
+  # Encabezado Authorization en hostings que lo eliminan
+  RewriteCond %{HTTP:Authorization} .
+  RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+</IfModule>
+
+<FilesMatch "^(config\.local\.php|config\.ejemplo\.php|cron\.php|extra\.php|.*\.sqlite.*|.*\.(bak|sql|log|zip|ini|md|lock)|\..*)$">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  <FilesMatch "^(sw\.js|index\.html)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  # Sistema privado: ningún buscador lo indexa
+  Header always set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "same-origin"
+  Header always set X-Frame-Options "DENY"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  Header always set Cross-Origin-Resource-Policy "same-origin"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://www.google.com https://www.gstatic.com; style-src 'self' https://fonts.googleapis.com https://cdnjs.cloudflare.com; style-src-attr 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://nominatim.openstreetmap.org; frame-src https://www.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+  # El micrófono queda permitido para las notas de voz del chat
+  Header always set Permissions-Policy "camera=(self), geolocation=(self), microphone=(self)"
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" "expr=%{HTTPS} == 'on' || %{HTTP:X-Forwarded-Proto} == 'https'"
+</IfModule>
+
+<IfModule mod_headers.c>
+  # El instalador (se elimina al terminar) lleva estilos y un script en línea
+  <FilesMatch "^instalar\.php$">
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_mime.c>
+  AddType application/manifest+json .webmanifest
+</IfModule>
+
+# Compresión: la aplicación (≈560 KB) viaja en ≈160 KB; la API ya responde comprimida desde PHP
+<IfModule mod_brotli.c>
+  AddOutputFilterByType BROTLI_COMPRESS text/html text/css text/plain application/javascript text/javascript application/json application/manifest+json image/svg+xml
+</IfModule>
+<IfModule !mod_brotli.c>
+  <IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript text/javascript application/json application/manifest+json image/svg+xml
+  </IfModule>
+</IfModule>
+
+# Caché del navegador: íconos y recursos fijos 30 días; la app y el service worker se revalidan (ETag → 304 sin descargar)
+<IfModule mod_headers.c>
+  <FilesMatch "\.(png|ico|svg|webp|woff2?)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+  <FilesMatch "^(rcc-offline\.js|rcc-i18n\.js|rcc-offline\.css|app\.js|app\.css|seguimiento\.(html|js|css)|manifest\.webmanifest)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+FileETag MTime Size

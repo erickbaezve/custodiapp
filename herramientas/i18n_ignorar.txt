@@ -1,0 +1,26 @@
+# Textos que NO se traducen (nombres propios, códigos internos)
+RPágina P de N
+con.docTipo
+San Fernando de Apure
+San Fernando de Apure (Apure)
+San Juan de los Morros
+San Juan de los Morros (Guárico)
+Cache-Control: no-store
+Cache-Control: no-store, no-cache, must-revalidate, private
+CDN-Cache-Control: no-store
+Cloudflare-CDN-Cache-Control: no-store
+Pragma: no-cache
+X-LiteSpeed-Cache-Control: no-cache
+Location: ./?salida=
+Pago pendiente: su suscripción venció el
+Su suscripción vence el
+Su suscripción venció el
+Actualizar el camión de
+al actual (
+Formatos JPG, PNG o HEIC. La foto se reduce sola a un máximo de
+No se encontró «
+» en el mapa. Escriba un nombre más completo (ej. con la ciudad) o toque el mapa para fijar el punto.
+No se pudo cargar el traductor (error
+
+Tamaño / Size
+Servicios, reportes, usuarios y configuración · Services, reports, users and settings
