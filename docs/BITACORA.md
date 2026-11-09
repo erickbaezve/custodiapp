@@ -14,6 +14,9 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 4. Al terminar una tanda de trabajo siempre se entrega el **paquete completo y funcional** (`Custodiapp-vX.Y.Z.zip`).
 5. Textos nuevos o modificados: traducción en español, inglés y portugués (ver `CLAUDE.md` y `herramientas/LEEME_i18n.md`).
 6. Credenciales (VPS, bases de datos, claves): nunca en el chat ni en el repositorio. Para el VPS se usa acceso por llave SSH.
+7. **Página de seguimiento de versiones** (artefacto privado de Claude): https://claude.ai/artifact/Y2T9a9ZX9U3zrqL54mki5s
+   Se actualiza con cada entrega. Su fuente está en `docs/seguimiento/versiones.html` (los datos van en el objeto `DATOS`).
+8. **Repositorio**: GitHub `custodiapp` (rama `main`). Cada versión entregada es un commit.
 
 ## Cómo se entrega una versión
 
@@ -37,12 +40,14 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 - Ayuda (preguntas frecuentes): «Olvidé mi clave» → «No me llega el código de ingreso» (`app/rastreo.html` y `servidor/app.js`).
 - 5 filas nuevas en `herramientas/i18n_auto.json`; `rcc-i18n.js` (servidor y licencias) regenerados con `gen_i18n.py`.
 - Versión: `RCC_VERSION` 1.6.35, `sw.js` VER `rcc-app-v233`, fila v233 en MANUAL §23.
+- Infraestructura de trabajo: `docs/BITACORA.md`, reglas en `CLAUDE.md`/`AGENTS.md`, `herramientas/empaquetar.py`, página de versiones (`docs/seguimiento/`), repositorio git local; `.gitignore` excluye los `*.zip` de entrega.
 
 **Problemas / cómo se resolvió**
 - En la máquina de trabajo **no había Node ni PHP**: `construir_app.py` y `verificar_i18n.py` no se pudieron correr.
   Se aplicó el mismo cambio literal en `app/rastreo.html` y en el `servidor/app.js` ya minificado (el literal es idéntico)
   y se recalculó a mano la huella `app.js?v=` de `servidor/index.html` (sha256[:10], igual que `construir_app.py`).
   Antes se comprobó que `gen_i18n.py` sin cambios reproduce byte a byte los `rcc-i18n.js` existentes.
+- **GitHub**: en este Mac no hay `gh`, ni llave SSH para GitHub, ni credenciales guardadas; el repositorio quedó listo en local (commit inicial) y falta conectarlo para subirlo.
 - **Pendiente de verificar**: correr `construir_app.py` + `verificar_i18n.py` con Node y probar el ingreso en un servidor de pruebas.
 
 **Encontrado y no tocado (decisión del dueño)**

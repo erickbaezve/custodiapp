@@ -1,0 +1,176 @@
+<title>Custodiapp · Versiones</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: bitácora de despacho — franja de estado arriba, pliego de ajustes, y una línea de versiones (más nueva primero) */
+:root{
+  --bg:#f3f5f7; --panel:#ffffff; --ink:#16202b; --muted:#5b6876; --line:#d9dfe5;
+  --accent:#1f5f8b; --accent-soft:#e3eef6;
+  --ok:#2f7d4f; --ok-soft:#e2f2e8; --warn:#9a6400; --warn-soft:#fbf0d9; --bad:#b03a2e; --bad-soft:#f8e4e1;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10171f; --panel:#16202b; --ink:#e6ebf0; --muted:#97a4b2; --line:#2a3846;
+  --accent:#6fb0dd; --accent-soft:#1b3347;
+  --ok:#6cc495; --ok-soft:#173326; --warn:#e3b154; --warn-soft:#3a2d12; --bad:#ec8a7f; --bad-soft:#3b1d1a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10171f; --panel:#16202b; --ink:#e6ebf0; --muted:#97a4b2; --line:#2a3846;
+  --accent:#6fb0dd; --accent-soft:#1b3347;
+  --ok:#6cc495; --ok-soft:#173326; --warn:#e3b154; --warn-soft:#3a2d12; --bad:#ec8a7f; --bad-soft:#3b1d1a; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.wrap{max-width:880px;margin:0 auto;display:grid;gap:28px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:1.75rem;font-weight:700;letter-spacing:-.01em}
+h2{font-size:1.05rem;font-weight:600}
+h3{font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+p{margin:0}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+header{display:grid;gap:14px}
+.eyebrow{font-family:var(--mono);font-size:.78rem;color:var(--accent);letter-spacing:.04em}
+.estado{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.estado>div{background:var(--panel);padding:14px 16px;display:grid;gap:4px;min-width:0}
+.estado .v{font-size:1.05rem;font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:500;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.ok{color:var(--ok);background:var(--ok-soft)} .warn{color:var(--warn);background:var(--warn-soft)} .bad{color:var(--bad);background:var(--bad-soft)} .info{color:var(--accent);background:var(--accent-soft)}
+section{display:grid;gap:12px}
+.vacio{border:1px dashed var(--line);border-radius:10px;padding:18px;background:var(--panel);display:grid;gap:6px}
+.lista{display:grid;gap:8px}
+.ver{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ver summary{list-style:none;cursor:pointer;padding:16px 18px;display:grid;grid-template-columns:auto 1fr auto;gap:6px 14px;align-items:center}
+.ver summary::-webkit-details-marker{display:none}
+.ver summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.num{font-family:var(--mono);font-weight:500;font-size:1.05rem;color:var(--accent)}
+.ver .tit{min-width:0}
+.ver .fecha{font-size:.82rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px;grid-column:2 / -1}
+.cuerpo{border-top:1px solid var(--line);padding:16px 18px 18px;display:grid;gap:18px}
+.bloque{display:grid;gap:8px;min-width:0}
+ul{margin:0;padding-left:1.1em;display:grid;gap:6px}
+li{max-width:70ch}
+code{font-family:var(--mono);font-size:.86em;background:var(--accent-soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.archivos{display:flex;flex-wrap:wrap;gap:6px}
+.archivos code{background:transparent;border:1px solid var(--line)}
+.flecha{transition:transform .15s;color:var(--muted)} details[open] .flecha{transform:rotate(90deg)}
+@media (prefers-reduced-motion:reduce){.flecha{transition:none}}
+@media (max-width:520px){.ver summary{grid-template-columns:auto 1fr}.ver .flecha{display:none}.chips{grid-column:1 / -1}}
+footer{font-size:.82rem;color:var(--muted)}
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">CUSTODIAPP · REGISTRO DE ENTREGAS</span>
+    <h1>Versiones de Custodiapp</h1>
+    <p class="muted">Cada entrega que te paso aparece aquí con su número, qué cambió, qué problemas hubo y qué falta probar. La misma información queda en <code>docs/BITACORA.md</code> dentro del proyecto.</p>
+    <div class="estado" id="estado"></div>
+  </header>
+
+  <section>
+    <h2>Pliego de ajustes</h2>
+    <div id="pliego"></div>
+  </section>
+
+  <section>
+    <h2>Pendientes abiertos</h2>
+    <div class="ver"><div class="cuerpo" style="border-top:0"><ul id="pendientes"></ul></div></div>
+  </section>
+
+  <section>
+    <h2>Entregas</h2>
+    <div class="lista" id="versiones"></div>
+  </section>
+
+  <footer>Actualizado con cada entrega. Las versiones más nuevas van primero.</footer>
+</div>
+
+<script>
+var DATOS = {
+  actual: "1.6.35",
+  fechaActual: "8 nov 2026",
+  repositorio: { estado: "warn", texto: "Listo en local, falta conectar GitHub" },
+  servidor: { estado: "warn", texto: "Sin probar en servidor" },
+  pliego: [],
+  pendientes: [
+    "Conectar GitHub en este Mac para subir el repositorio a «custodiapp».",
+    "Correr construir_app.py y verificar_i18n.py con Node (aquí no hay Node ni PHP).",
+    "Probar el ingreso (usuario, custodio y passkey) en un servidor de pruebas.",
+    "Regenerar los PDF del manual: siguen siendo los anteriores.",
+    "Decidir si se borra la pantalla de ingreso antigua (vLogin) y los formularios «Cambiar clave»."
+  ],
+  versiones: [
+    {
+      v: "1.6.35", fecha: "8 nov 2026", titulo: "Textos de ingreso sin clave",
+      chips: [["info","Entregada"],["warn","Sin probar en servidor"],["warn","Sin compilar con Node"]],
+      hecho: [
+        "El ingreso con passkey y la falta de método de verificación ya no dicen «Ingrese con su clave».",
+        "El ingreso del custodio dice «Documento no habilitado» en lugar de «Cédula no habilitada».",
+        "Ayuda: «Olvidé mi clave» pasa a «No me llega el código de ingreso».",
+        "Traducciones nuevas en inglés y portugués para los cinco textos.",
+        "Bitácora del proyecto (docs/BITACORA.md), reglas en CLAUDE.md y AGENTS.md, y empaquetador herramientas/empaquetar.py.",
+        "Repositorio git local creado con todo el proyecto."
+      ],
+      problemas: [
+        "No hay Node ni PHP en este Mac: el cambio se aplicó igual en app/rastreo.html y en el app.js compilado, y la huella de app.js se recalculó a mano.",
+        "El generador de traducciones sí se pudo correr y reproduce los archivos existentes byte a byte."
+      ],
+      archivos: ["servidor/api/index.php","app/rastreo.html","servidor/app.js","servidor/index.html","servidor/rcc-i18n.js","licencias/rcc-i18n.js","herramientas/i18n_auto.json","servidor/lib/version.php","servidor/sw.js","docs/MANUAL.md","docs/BITACORA.md","herramientas/empaquetar.py"]
+    },
+    {
+      v: "1.6.34", fecha: "8 nov 2026", titulo: "Documentación y paquete corregidos",
+      chips: [["info","Reemplazada por 1.6.35"],["ok","Código del servidor sin cambios"]],
+      hecho: [
+        "Historial del manual reunido en la sección 23: las versiones v125 a v232 estaban después de los apéndices.",
+        "Historial ordenado de antigua a nueva; filas repetidas v185 y v188 fundidas; fila v232 corregida.",
+        "Versiones y nombres de paquetes al día en el manual, LEEME, README y arquitectura.",
+        "API.md al día con el ingreso sin clave (login_paso y login).",
+        "Mensaje de error del panel de licencias: ya no pide un .htaccess que el zip no trae.",
+        "Fuera __pycache__ y la carpeta «undefined»; sus capturas quedaron en docs/capturas-sueltas."
+      ],
+      problemas: [
+        "Los zip se armaban a mano y había copias de documentos desactualizadas entre la raíz del paquete y docs/.",
+        "Los PDF no se pudieron regenerar: no se sabe con qué herramienta se hacen."
+      ],
+      archivos: ["docs/MANUAL.md","docs/API.md","README.md","docs/ARQUITECTURA.md","docs/CHECKLIST-1.4.md","licencias/index.php",".gitignore"]
+    }
+  ]
+};
+
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function lista(a){return "<ul>"+a.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+"</ul>"}
+
+document.getElementById("estado").innerHTML =
+  '<div><h3>Versión actual</h3><span class="v mono">'+esc(DATOS.actual)+'</span><span class="muted">'+esc(DATOS.fechaActual)+'</span></div>'+
+  '<div><h3>Entregas</h3><span class="v mono">'+DATOS.versiones.length+'</span><span class="muted">en esta etapa</span></div>'+
+  '<div><h3>GitHub</h3><span class="pill '+DATOS.repositorio.estado+'">'+esc(DATOS.repositorio.texto)+'</span></div>'+
+  '<div><h3>Servidor</h3><span class="pill '+DATOS.servidor.estado+'">'+esc(DATOS.servidor.texto)+'</span></div>';
+
+var pl = document.getElementById("pliego");
+if (!DATOS.pliego.length) {
+  pl.innerHTML = '<div class="vacio"><strong>Todavía no hay ajustes en el pliego.</strong><span class="muted">Cuando me envíes la lista, cada punto aparece aquí con su estado: pendiente, en curso, hecho (y en qué versión) o bloqueado.</span></div>';
+} else {
+  var cls = {pendiente:"info","en curso":"warn",hecho:"ok",bloqueado:"bad"};
+  pl.innerHTML = '<div class="ver"><div class="cuerpo" style="border-top:0"><ul>'+DATOS.pliego.map(function(p){
+    return '<li><span class="pill '+(cls[p.estado]||"info")+'">'+esc(p.estado)+(p.version?' · '+esc(p.version):"")+'</span> '+esc(p.texto)+'</li>';
+  }).join("")+'</ul></div></div>';
+}
+
+document.getElementById("pendientes").innerHTML = DATOS.pendientes.map(function(x){return "<li>"+esc(x)+"</li>"}).join("");
+
+document.getElementById("versiones").innerHTML = DATOS.versiones.map(function(v,i){
+  return '<details class="ver"'+(i===0?" open":"")+'><summary>'+
+    '<span class="num">v'+esc(v.v)+'</span>'+
+    '<span class="tit"><h2>'+esc(v.titulo)+'</h2><span class="fecha muted">'+esc(v.fecha)+'</span></span>'+
+    '<span class="flecha" aria-hidden="true">▸</span>'+
+    '<span class="chips">'+v.chips.map(function(c){return '<span class="pill '+c[0]+'">'+esc(c[1])+'</span>'}).join("")+'</span>'+
+    '</summary><div class="cuerpo">'+
+    '<div class="bloque"><h3>Qué cambió</h3>'+lista(v.hecho)+'</div>'+
+    '<div class="bloque"><h3>Problemas encontrados</h3>'+lista(v.problemas)+'</div>'+
+    '<div class="bloque"><h3>Archivos tocados</h3><div class="archivos">'+v.archivos.map(function(a){return "<code>"+esc(a)+"</code>"}).join("")+'</div></div>'+
+    '</div></details>';
+}).join("");
+</script>
