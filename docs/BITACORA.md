@@ -39,7 +39,7 @@ mismo?; paneles blancos en modo nocturno (y el cuadro del código salió blanco 
 (guía, empresa, información, fecha, ruta, chofer, escolta, precintos).
 
 **Interpretación:** «usuario» con empresas = **destinatario** (los usuarios del sistema no tienen empresas; los destinatarios sí desde 1.6.37).
-Si el dueño se refería a usuarios del sistema (p. ej. visitantes de un cliente), es una función nueva pendiente de confirmar.
+**Confirmado por el dueño** (8 nov 2026): se refería a los destinatarios.
 
 **Qué se hizo**
 - `sumarDests(L, cliente)`: al guardar un servicio (o agregarle un correo) cada correo queda en Destinatarios con la empresa del servicio en
