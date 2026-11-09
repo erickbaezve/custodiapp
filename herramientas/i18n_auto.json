@@ -14998,5 +14998,190 @@
   "En la pantalla de ingreso toque «Verificar con otro método» para recibirlo por otro canal (correo, app de códigos, passkey, SMS, WhatsApp o Telegram). Si no tiene ninguno, pida al administrador que revise su correo y teléfono en Usuarios.",
   "On the sign-in screen tap “Verify with another method” to receive it through another channel (email, authenticator app, passkey, SMS, WhatsApp or Telegram). If you have none, ask the administrator to check your email and phone in Users.",
   "Na tela de acesso toque em «Verificar com outro método» para recebê-lo por outro canal (e-mail, app de códigos, passkey, SMS, WhatsApp ou Telegram). Se não tiver nenhum, peça ao administrador que revise seu e-mail e telefone em Usuários."
+ ],
+ [
+  "Asignar por defecto a todos los servicios nuevos",
+  "Assign to all new services by default",
+  "Atribuir por padrão a todos os serviços novos"
+ ],
+ [
+  "Certificado médico",
+  "Medical certificate",
+  "Atestado médico"
+ ],
+ [
+  "Clientes de este destinatario",
+  "Clients of this recipient",
+  "Clientes deste destinatário"
+ ],
+ [
+  "Custodio armado (porta arma con permiso vigente)",
+  "Armed escort (carries a weapon with a valid permit)",
+  "Custódio armado (porta arma com licença vigente)"
+ ],
+ [
+  "Custodio armado en este servicio",
+  "Armed escort on this service",
+  "Custódio armado neste serviço"
+ ],
+ [
+  "Descargar la ficha en PDF",
+  "Download the profile as PDF",
+  "Baixar a ficha em PDF"
+ ],
+ [
+  "Documento confidencial con datos personales. No lo comparta fuera de la operación.",
+  "Confidential document with personal data. Do not share it outside the operation.",
+  "Documento confidencial com dados pessoais. Não o compartilhe fora da operação."
+ ],
+ [
+  "Documentos al día",
+  "Documents up to date",
+  "Documentos em dia"
+ ],
+ [
+  "Documentos del camión",
+  "Truck documents",
+  "Documentos do caminhão"
+ ],
+ [
+  "Documentos del vehículo",
+  "Vehicle documents",
+  "Documentos do veículo"
+ ],
+ [
+  "Elija al menos un cliente para este destinatario o asígnelo a todos los servicios nuevos.",
+  "Choose at least one client for this recipient or assign it to all new services.",
+  "Escolha pelo menos um cliente para este destinatário ou atribua-o a todos os serviços novos."
+ ],
+ [
+  "Ficha de chofer",
+  "Driver profile",
+  "Ficha do motorista"
+ ],
+ [
+  "Ficha de custodio",
+  "Escort profile",
+  "Ficha do custódio"
+ ],
+ [
+  "Foto de perfil",
+  "Profile photo",
+  "Foto de perfil"
+ ],
+ [
+  "Fotos del vehículo",
+  "Vehicle photos",
+  "Fotos do veículo"
+ ],
+ [
+  "Licencia de conducción",
+  "Driver's license",
+  "Carteira de habilitação"
+ ],
+ [
+  "Marca y modelo exacto del vehículo",
+  "Exact vehicle make and model",
+  "Marca e modelo exatos do veículo"
+ ],
+ [
+  "No hay clientes registrados. Regístrelos en Clientes para poder relacionarlos.",
+  "There are no registered clients. Register them in Clients to link them.",
+  "Não há clientes cadastrados. Cadastre-os em Clientes para poder vinculá-los."
+ ],
+ [
+  "No hay un medio para enviarle el código de verificación. Pida a la sala de control que registre su correo o active WhatsApp o Telegram.",
+  "There is no way to send you the verification code. Ask the control room to register your email or enable WhatsApp or Telegram.",
+  "Não há um meio para enviar o código de verificação. Peça à sala de controle que cadastre seu e-mail ou ative o WhatsApp ou o Telegram."
+ ],
+ [
+  "No se encontró el registro.",
+  "The record was not found.",
+  "O registro não foi encontrado."
+ ],
+ [
+  "Porte de arma",
+  "Weapon permit",
+  "Porte de arma"
+ ],
+ [
+  "Recibe los reportes de los servicios de estos clientes. Si lo asigna a todos los servicios nuevos, el cliente es opcional.",
+  "Receives the reports for these clients' services. If you assign it to all new services, the client is optional.",
+  "Recebe os relatórios dos serviços destes clientes. Se for atribuído a todos os serviços novos, o cliente é opcional."
+ ],
+ [
+  "Revisión tecnomecánica",
+  "Technical inspection",
+  "Inspeção técnica veicular"
+ ],
+ [
+  "Sin cliente",
+  "No client",
+  "Sem cliente"
+ ],
+ [
+  "Sin correo registrado, el código solo puede llegar por WhatsApp o Telegram si la empresa los tiene activos. Sin ningún medio disponible, la persona no podrá ingresar.",
+  "With no email registered, the code can only arrive by WhatsApp or Telegram if the company has them enabled. With no method available, the person will not be able to sign in.",
+  "Sem e-mail cadastrado, o código só pode chegar por WhatsApp ou Telegram se a empresa os tiver ativos. Sem nenhum meio disponível, a pessoa não poderá entrar."
+ ],
+ [
+  "Sin foto",
+  "No photo",
+  "Sem foto"
+ ],
+ [
+  "Sin fotos registradas.",
+  "No photos registered.",
+  "Sem fotos cadastradas."
+ ],
+ [
+  "Solo se comprime la carpeta elegida abajo.",
+  "Only the folder chosen below is compressed.",
+  "Só a pasta escolhida abaixo é comprimida."
+ ],
+ [
+  "Tarjeta de propiedad · adelante",
+  "Vehicle registration · front",
+  "Documento do veículo · frente"
+ ],
+ [
+  "Tarjeta de propiedad · atrás",
+  "Vehicle registration · back",
+  "Documento do veículo · verso"
+ ],
+ [
+  "Vence el SOAT / seguro todo riesgo",
+  "SOAT / comprehensive insurance expires",
+  "Vence o SOAT / seguro total"
+ ],
+ [
+  "Vence la revisión tecnomecánica",
+  "Technical inspection expires",
+  "Vence a inspeção técnica veicular"
+ ],
+ [
+  "revisión tecnomecánica",
+  "technical inspection",
+  "inspeção técnica veicular"
+ ],
+ [
+  "vence mañana",
+  "expires tomorrow",
+  "vence amanhã"
+ ],
+ [
+  "venció",
+  "expired",
+  "venceu"
+ ],
+ [
+  "vence hoy",
+  "expires today",
+  "vence hoje"
+ ],
+ [
+  "Anteriores (sin carpeta)",
+  "Earlier (no folder)",
+  "Anteriores (sem pasta)"
  ]
 ]

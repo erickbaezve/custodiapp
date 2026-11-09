@@ -224,6 +224,8 @@ function paso_valido($in) {
     return is_array($g) && ($g['e'] ?? 0) >= time() && ($g['u'] ?? '') === usr_norm($in['usuario'] ?? '');
 }
 
+if (!defined('RCC_CARPETAS_FOTOS')) define('RCC_CARPETAS_FOTOS', ['custodios', 'choferes', 'camiones', 'clientes', 'servicios', 'reportes', 'firmas', 'logos', 'chat', 'general']);
+
 switch ($r) {
 
 case 'login_paso': {
@@ -346,7 +348,11 @@ case 'login_escolta': {
             if (!password_verify($codE, $g['h'])) { $g['n'] = ($g['n'] ?? 0) + 1; ajuste_guardar($kE, json_encode($g)); auditar('dos_pasos_fallido', 'escolta ' . substr($ced, -3)); err('Código incorrecto. Revise el último código recibido.', 401); }
             ajuste_guardar($kE, ''); $nuevoDispE = bin2hex(random_bytes(16)); $confE[] = hash('sha256', $nuevoDispE); ajuste_guardar($kDE, json_encode(array_slice($confE, -5)));
         }
-    } else { auditar('dos_pasos_sin_metodo', 'escolta ' . substr($ced, -3), '', 'aviso'); }
+    } else {
+        // 1.6.37: la verificación en dos pasos es obligatoria; antes se entraba solo con el documento
+        auditar('dos_pasos_sin_metodo', 'escolta ' . substr($ced, -3), '', 'aviso');
+        err('No hay un medio para enviarle el código de verificación. Pida a la sala de control que registre su correo o active WhatsApp o Telegram.', 403);
+    }
     $u = q1("SELECT * FROM usuarios WHERE cedula=? AND rol='escolta'", [$ced]);
     if ($u && !$u['activo']) q('UPDATE usuarios SET activo=1 WHERE id=?', [$u['id']]);
     db()->beginTransaction();
@@ -621,9 +627,12 @@ case 'foto_subir': {
             if ($nb !== '' && strlen($nb) < strlen($bytes) * 0.95) $bytes = $nb;
         }
     }
-    $clave = (strpos($tipo, 'audio/') === 0 ? 'audios/' : 'fotos/') . gmdate('Y/m') . '/' . $id;
+    // 1.6.37: cada foto va a la carpeta de la sección donde se subió (custodios, choferes, camiones, reportes…)
+    $carp = strtolower(trim((string) ($_POST['carpeta'] ?? '')));
+    if (!in_array($carp, RCC_CARPETAS_FOTOS, true)) $carp = strpos($tipo, 'audio/') === 0 ? 'chat' : 'general';
+    $clave = (strpos($tipo, 'audio/') === 0 ? 'audios/' : 'fotos/' . $carp . '/') . gmdate('Y/m') . '/' . $id;
     almacen_guardar($clave, $bytes, $tipo);
-    q('INSERT INTO fotos (id, almacen, clave, tipo, bytes, autor, creado) VALUES (?,?,?,?,?,?,?)', [$id, almacen_tipo(), $clave, $tipo, strlen($bytes), $u['id'], ahora_ms()]);
+    q('INSERT INTO fotos (id, almacen, clave, tipo, bytes, autor, creado, carpeta) VALUES (?,?,?,?,?,?,?,?)', [$id, almacen_tipo(), $clave, $tipo, strlen($bytes), $u['id'], ahora_ms(), $carp]);
     responder(['id' => $id, 'ok' => true]);
 }
 
@@ -897,7 +906,9 @@ case 'optimizar': {
         if (!function_exists('imagecreatefromstring')) err('El hosting no tiene la extensión GD de PHP. Actívela en cPanel → Seleccionar versión de PHP → Extensiones → gd.');
         $max = max(800, min(2400, (int) ($in['max'] ?? 1280))); $cal = max(40, min(90, (int) ($in['calidad'] ?? 70)));
         $antes = 0; $despues = 0; $n = 0; $desde = (int) ($in['desde'] ?? 0); $fin = true; $t0 = microtime(true);
-        foreach (q("SELECT * FROM fotos WHERE bytes > 200000 AND tipo LIKE 'image/%' AND creado > ? ORDER BY creado LIMIT 400", [$desde])->fetchAll() as $f) {
+        $cf = strtolower(trim((string) ($in['carpeta'] ?? ''))); $wf = ''; $pf = [$desde];
+        if ($cf === 'anteriores') $wf = " AND (carpeta IS NULL OR carpeta = '')"; elseif (in_array($cf, RCC_CARPETAS_FOTOS, true)) { $wf = ' AND carpeta = ?'; $pf[] = $cf; }
+        foreach (q("SELECT * FROM fotos WHERE bytes > 200000 AND tipo LIKE 'image/%' AND creado > ?$wf ORDER BY creado LIMIT 400", $pf)->fetchAll() as $f) {
             if (microtime(true) - $t0 > 40) { $fin = false; break; } // por tandas: el navegador vuelve a llamar
             $desde = (int) $f['creado'];
             $b = almacen_leer($f['almacen'], $f['clave']); if ($b === null) continue;
@@ -951,9 +962,15 @@ case 'uso_servidor': {
 }
 case 'fotos_lista': {
     $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el administrador.', 403);
-    $L = []; foreach (q("SELECT id, tipo, bytes, creado FROM fotos WHERE tipo LIKE 'image/%' ORDER BY creado DESC LIMIT 600")->fetchAll() as $r) $L[] = ['id' => $r['id'], 'contentType' => $r['tipo'], 'sizeBytes' => (int) $r['bytes'], 'createdAt' => gmdate('c', (int) ((int) $r['creado'] / 1000))];
-    $t = q1("SELECT COUNT(*) n, COALESCE(SUM(bytes),0) b FROM fotos WHERE tipo LIKE 'image/%'");
-    responder(['assets' => $L, 'usage' => ['count' => (int) $t['n'], 'bytes' => (int) $t['b']]]);
+    // 1.6.37: filtro por carpeta ('anteriores' = fotos subidas antes de que existieran las carpetas)
+    $c = strtolower(trim((string) (entrada()['carpeta'] ?? $_GET['carpeta'] ?? '')));
+    $w = "tipo LIKE 'image/%'"; $p = [];
+    if ($c === 'anteriores') $w .= " AND (carpeta IS NULL OR carpeta = '')";
+    elseif (in_array($c, RCC_CARPETAS_FOTOS, true)) { $w .= ' AND carpeta = ?'; $p[] = $c; }
+    $L = []; foreach (q("SELECT id, tipo, bytes, creado, carpeta FROM fotos WHERE $w ORDER BY creado DESC LIMIT 600", $p)->fetchAll() as $r) $L[] = ['id' => $r['id'], 'contentType' => $r['tipo'], 'sizeBytes' => (int) $r['bytes'], 'createdAt' => gmdate('c', (int) ((int) $r['creado'] / 1000)), 'carpeta' => (string) ($r['carpeta'] ?? '')];
+    $t = q1("SELECT COUNT(*) n, COALESCE(SUM(bytes),0) b FROM fotos WHERE $w", $p);
+    $C = []; foreach (q("SELECT COALESCE(carpeta, '') c, COUNT(*) n FROM fotos WHERE tipo LIKE 'image/%' GROUP BY COALESCE(carpeta, '')")->fetchAll() as $r) { $k = $r['c'] === '' ? 'anteriores' : $r['c']; $C[$k] = ($C[$k] ?? 0) + (int) $r['n']; }
+    responder(['assets' => $L, 'usage' => ['count' => (int) $t['n'], 'bytes' => (int) $t['b']], 'carpetas' => $C]);
 }
 case 'foto_borrar': {
     solo_post(); $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el administrador.', 403);

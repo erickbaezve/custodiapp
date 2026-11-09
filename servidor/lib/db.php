@@ -76,7 +76,7 @@ function esquema_sql() {
         "CREATE TABLE IF NOT EXISTS contador (id INT PRIMARY KEY, rev BIGINT NOT NULL)$t",
         // Operaciones ya aplicadas (evita duplicados al reintentar sin conexión)
         "CREATE TABLE IF NOT EXISTS ops (op_id VARCHAR(64) PRIMARY KEY, usuario_id VARCHAR(40) NOT NULL, t BIGINT NOT NULL, resultado VARCHAR(20) NOT NULL)$t",
-        "CREATE TABLE IF NOT EXISTS fotos (id CHAR(32) PRIMARY KEY, almacen VARCHAR(10) NOT NULL, clave VARCHAR(255) NOT NULL, tipo VARCHAR(60) NOT NULL, bytes INT NOT NULL, autor VARCHAR(40) NULL, creado BIGINT NOT NULL)$t",
+        "CREATE TABLE IF NOT EXISTS fotos (id CHAR(32) PRIMARY KEY, almacen VARCHAR(10) NOT NULL, clave VARCHAR(255) NOT NULL, tipo VARCHAR(60) NOT NULL, bytes INT NOT NULL, autor VARCHAR(40) NULL, creado BIGINT NOT NULL, carpeta VARCHAR(30) NULL)$t",
         "CREATE TABLE IF NOT EXISTS correos (id $ai, op_id VARCHAR(64) NULL, para $txt NOT NULL, asunto VARCHAR(255) NOT NULL, carga $txt NOT NULL, estado VARCHAR(20) NOT NULL, intentos INT NOT NULL DEFAULT 0, error VARCHAR(255) NULL, autor VARCHAR(40) NULL, creado BIGINT NOT NULL, enviado BIGINT NULL)$t",
         "CREATE TABLE IF NOT EXISTS ajustes (clave VARCHAR(64) PRIMARY KEY, valor $txt NULL)$t",
         "CREATE TABLE IF NOT EXISTS auditoria (id $ai, t BIGINT NOT NULL, usuario_id VARCHAR(40) NULL, accion VARCHAR(40) NOT NULL, detalle VARCHAR(255) NULL, ip VARCHAR(64) NULL)$t",
@@ -100,21 +100,21 @@ function esquema_extra() {
 }
 function esquema_columnas() {
     foreach (['ALTER TABLE gps_dispositivos ADD COLUMN asig_tipo VARCHAR(12) NULL', 'ALTER TABLE gps_dispositivos ADD COLUMN asig_id VARCHAR(80) NULL', 'ALTER TABLE gps_dispositivos ADD COLUMN asig_nombre VARCHAR(120) NULL'] as $sq) { try { db()->exec($sq); } catch (Throwable $e) {} }
-    foreach (['ALTER TABLE sesiones ADD COLUMN visto BIGINT NULL', 'ALTER TABLE sesiones ADD COLUMN ip VARCHAR(64) NULL', 'ALTER TABLE auditoria ADD COLUMN nivel VARCHAR(10) NULL', 'ALTER TABLE usuarios ADD COLUMN totp VARCHAR(200) NULL', 'ALTER TABLE gps_dispositivos ADD COLUMN clave_hash VARCHAR(100) NULL'] as $s) { try { db()->exec($s); } catch (Throwable $e) {} }
+    foreach (['ALTER TABLE sesiones ADD COLUMN visto BIGINT NULL', 'ALTER TABLE sesiones ADD COLUMN ip VARCHAR(64) NULL', 'ALTER TABLE auditoria ADD COLUMN nivel VARCHAR(10) NULL', 'ALTER TABLE usuarios ADD COLUMN totp VARCHAR(200) NULL', 'ALTER TABLE gps_dispositivos ADD COLUMN clave_hash VARCHAR(100) NULL', 'ALTER TABLE fotos ADD COLUMN carpeta VARCHAR(30) NULL'] as $s) { try { db()->exec($s); } catch (Throwable $e) {} }
     foreach (esquema_extra() as $s) { try { db()->exec($s); } catch (Throwable $e) {} }
     // Índices de apoyo (1.5): consultas por usuario, colección, cola de correo y limpieza. Si ya existen, el error se ignora.
-    foreach (['sesiones_usuario ON sesiones (usuario_id)', 'sesiones_expira ON sesiones (expira)', 'docs_coll_elim ON docs (coll, eliminado)', 'ops_t ON ops (t)', 'fotos_autor ON fotos (autor)', 'correos_estado ON correos (estado, creado)', 'correos_autor ON correos (autor, creado)', 'usuarios_cedula ON usuarios (cedula)', 'mensajes_clave ON mensajes_cola (clave)', 'gps_disp_servicio ON gps_dispositivos (servicio_id)'] as $ix) { try { db()->exec('CREATE INDEX ' . (es_sqlite() ? 'IF NOT EXISTS ' : '') . $ix); } catch (Throwable $e) {} }
+    foreach (['sesiones_usuario ON sesiones (usuario_id)', 'sesiones_expira ON sesiones (expira)', 'docs_coll_elim ON docs (coll, eliminado)', 'ops_t ON ops (t)', 'fotos_autor ON fotos (autor)', 'fotos_carpeta ON fotos (carpeta)', 'correos_estado ON correos (estado, creado)', 'correos_autor ON correos (autor, creado)', 'usuarios_cedula ON usuarios (cedula)', 'mensajes_clave ON mensajes_cola (clave)', 'gps_disp_servicio ON gps_dispositivos (servicio_id)'] as $ix) { try { db()->exec('CREATE INDEX ' . (es_sqlite() ? 'IF NOT EXISTS ' : '') . $ix); } catch (Throwable $e) {} }
 }
 // Migraciones automáticas al actualizar (sin borrar datos). Se ejecuta en cada arranque de la API; es barata.
 function migrar() {
     static $hecho = false; if ($hecho) return; $hecho = true;
-    if ((int) ajuste('esquema_v', 1) >= 5) return;
+    if ((int) ajuste('esquema_v', 1) >= 6) return; // 6 = 1.6.37: carpeta de cada foto
     esquema_columnas();
     // Cifra secretos que estén en texto plano en config.local.php
     $C = cfg_archivo(); $p = [];
     foreach (RCC_SECRETOS as $k) if (!empty($C[$k]) && is_string($C[$k]) && strncmp($C[$k], 'enc:v1:', 7) !== 0) $p[$k] = $C[$k];
     if ($p && is_writable(__DIR__ . '/../config.local.php')) cfg_guardar($p);
-    ajuste_guardar('esquema_v', '5');
+    ajuste_guardar('esquema_v', '6');
 }
 function crear_esquema() {
     foreach (array_merge(esquema_sql(), esquema_extra()) as $s) {
@@ -124,7 +124,7 @@ function crear_esquema() {
         }
     }
     if (!q1('SELECT rev FROM contador WHERE id=1')) q('INSERT INTO contador (id, rev) VALUES (1, 0)');
-    esquema_columnas(); if (!ajuste('esquema_v')) ajuste_guardar('esquema_v', '5');
+    esquema_columnas(); if (!ajuste('esquema_v')) ajuste_guardar('esquema_v', '6');
 }
 function instalado() {
     try { return (bool) q1("SELECT id FROM usuarios WHERE rol='admin' LIMIT 1"); } catch (Throwable $e) { return false; }

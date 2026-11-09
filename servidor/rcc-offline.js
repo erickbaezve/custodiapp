@@ -220,7 +220,7 @@
         return p.then(function () {
           return photoBlob(o.fid).then(function (b) {
             if (!b) return tx("outbox", "readwrite", function (s) { s.delete(o.seq); });
-            var fd = new FormData(); fd.append("id", o.fid); fd.append("archivo", b, o.fid + ".jpg");
+            var fd = new FormData(); fd.append("id", o.fid); fd.append("carpeta", o.carpeta || ""); fd.append("archivo", b, o.fid + ".jpg");
             return api("foto_subir", fd, { timeout: 120000 }).then(function () { return tx("outbox", "readwrite", function (s) { s.delete(o.seq); }); }, function (e) {
               // Rechazo definitivo del servidor (tamaño, formato, plan): sale de la cola y se avisa; nunca bloquea lo demás
               if (e && e.status && e.status >= 400 && e.status < 500 && [401, 408, 429].indexOf(e.status) < 0) {
@@ -536,12 +536,12 @@
     me: function () { return sesionLista().then(function () { return { id: S.user.id, name: S.user.nombre }; }); }
   };
   var assetsApi = {
-    list: function () { return api("fotos_lista"); },
+    list: function (carpeta) { return api("fotos_lista", carpeta ? { carpeta: carpeta } : undefined); },
     delete: function (id) { return api("foto_borrar", { id: id }).then(function () { return caches.open(FOTOS).then(function (c) { return c.delete(BLOB + id); }).catch(function () {}); }); },
-    upload: function (blob) {
+    upload: function (blob, carpeta) {
       var id = hex(16);
       return caches.open(FOTOS).then(function (c) { return c.put(BLOB + id, new Response(blob, { headers: { "Content-Type": blob.type || "image/jpeg" } })); })
-        .then(function () { return enqueue({ k: "foto", fid: id }); })
+        .then(function () { return enqueue({ k: "foto", fid: id, carpeta: String(carpeta || "") }); })
         .then(function () { return { id: id, url: BLOB + id, sizeBytes: blob.size, contentType: blob.type || "image/jpeg" }; });
     }
   };

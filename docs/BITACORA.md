@@ -31,6 +31,58 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.6.37 · 8 de noviembre de 2026 (Claude) — pliego de ajustes 1
+
+**Pedido del dueño (textual, resumido):** destinatarios relacionados con un cliente; dos pasos para custodios y choferes;
+custodio armado (en custodios y en servicios); modelo exacto y fotos del vehículo del custodio (adelante, atrás, lados);
+botón de PDF por custodio/chofer con datos y fotos; fotos en carpetas por sección (para Optimización de fotos);
+foto de licencia adelante/atrás; foto de tarjeta de propiedad; seguro (SOAT) y revisión tecnomecánica en custodios y camiones;
+mostrar vencidos (licencia, tecnomecánica, SOAT) en custodios y choferes.
+
+**Qué se hizo y dónde**
+- `app/rastreo.html` (bloque nuevo antes de `vEscoltas`): `FOTOS_ESC/CON/CAM`, `fotosDe`, `carpetaDe`, `diasA`, `vencTxt`, `docsChips`,
+  `fotoSlot`, `fotosGrupo`, `armadoHtml`, `perfilPdf`, `destCliHtml`, `CARPETAS`, `almCarpHtml`. CSS nuevo al final del primer `<style>`
+  (`.vchip`, `.fslot`, `.fgrp`, `.dclis`, `.almc`, `.ex.armado`).
+- Custodios (`escoltas/<id>`): campos nuevos `vehModelo`, `armado`, `soatVence`, `tecnoVence` y fotos `licF licT vehF vehA vehI vehD tarjF tarjT soatF tecnoF`
+  (ids de la tabla `fotos`). Choferes (`conductores/<id>`): input de `correo` (antes existía en el documento pero no en el formulario) y fotos `licF licT`.
+  Camiones (`camiones/<id>`): `soatVence`, `tecnoVence`, fotos `tarjF tarjT soatF tecnoF`. Para choferes el seguro/tecnomecánica va en el camión
+  (el chofer no tiene vehículo fijo) — interpretación de «en choferes y custodios o camiones».
+- Servicios: `escolta.armado` (casilla `s_e_armado`; se copia del custodio al elegirlo en las 3 rutas de selección: `selEsc`, `s_escsel`, buscador).
+  Distintivo «Armado» en el detalle (`kv` y `datosBox`).
+- Vencimientos: chips en las listas (vencido = rojo «venció», ≤15 días = naranja); `docsVencen()` suma SOAT/tecnomecánica de custodios y camiones.
+- PDF: `perfilPdf("esc|id"|"con|id")` usa `pdfGuardar` existente (A4, imágenes por `BLOB()`); botones `data-perfpdf` en lista y formulario.
+- Destinatarios: campo `clientes: [nombres]` en cada destinatario (en `config/general.destinatarios` o `directorio/destinatarios`).
+  Obligatorio salvo «asignar a todos los servicios nuevos» (que ahora viene desmarcado por defecto). `aplicarCliDest()` agrega también
+  los destinatarios con ese cliente. Las 3 funciones que reconstruyen la lista conservan `clientes`.
+- Fotos por carpeta: `st.assets.upload(blob, carpeta)` en todas las subidas (custodios, choferes, camiones, clientes, servicios, reportes,
+  firmas, logos, chat). `rcc-offline.js` guarda la carpeta en la cola y la envía en `foto_subir`. Servidor: columna `fotos.carpeta`
+  (migración `esquema_v` 6 en `lib/db.php`), clave `fotos/<carpeta>/AAAA/MM/<id>`, lista blanca `RCC_CARPETAS_FOTOS` (inválida → `general`;
+  audio → `chat`). `fotos_lista` filtra por carpeta y devuelve conteos; `optimizar` acepta `carpeta`. Fotos viejas = «anteriores».
+- Dos pasos obligatorios (`api/index.php`, `login_escolta`): sin ningún canal disponible ahora responde 403 con mensaje claro
+  (antes dejaba entrar solo con el documento). El formulario avisa cuando la persona no tiene correo.
+- 37 traducciones nuevas en `i18n_auto.json` + regla «vence en # días» en `i18n_extra.py`. «i18n OK» (2882 textos).
+
+**Cómo se probó**
+- Se instalaron Node 26 y PHP 8.5 con Homebrew; terser y clean-css en una carpeta temporal (`NODE_PATH`). `construir_app.py` compila y minifica.
+  Nota: con esta versión de terser el `app.js` sale ~3 KB distinto del anterior aunque el código fuente sea igual (normal).
+- `pruebas/v1637_documentos.js` (19/19): ingreso del admin, custodio sin medio → 403, custodio con correo → código, fotos en carpetas
+  (ruta en disco, carpeta inválida → general), lista y conteo por carpeta, compresión por carpeta, descarga de la foto.
+- Migración: base creada con 1.6.36 + foto vieja → al actualizar el código se agrega la columna, `esquema_v`=6 y la foto sale en «anteriores».
+- Navegador (servidor local): formulario de custodio, foto de licencia, guardar → «Licencia venció», «SOAT vence en 6 días», modelo y «ARMADO»;
+  PDF generado (1 página, 170 KB, `%PDF-1.4`); destinatario sin cliente rechazado y con cliente guardado; al crear servicio con ese cliente
+  se agrega el correo solo; elegir custodio armado marca la casilla; Almacenamiento muestra carpetas y filtra; chofer y camión OK.
+- Servidor de pruebas: el script está en `pruebas/` como ejemplo de uso en el encabezado de `v1637_documentos.js`.
+
+**Problemas / avisos**
+- **Cambio de comportamiento**: custodios y choferes sin correo y sin WhatsApp/Telegram activos **ya no pueden entrar**. Antes de actualizar,
+  revisar que todos tengan correo registrado (el formulario ahora lo pide y avisa).
+- Los destinatarios existentes quedan «Sin cliente» hasta que se editen; siguen funcionando como antes.
+- Si se renombra un cliente, los destinatarios conservan el nombre viejo (igual que el mapa aprendido `directorio/clientes`). Pendiente.
+- Las fotos anteriores no se movieron de carpeta (quedan en «Anteriores»).
+- Las pruebas viejas de `pruebas/` (dos_pasos.js, etc.) usan ingreso con clave y ya no aplican desde 1.6.33; no se actualizaron.
+- La descarga de Excel de custodios/choferes/camiones no incluye aún los campos nuevos.
+- Con PHP 8.5, `instalar.php` línea 639 da un aviso «Deprecated» por `$http_response_header` (anterior a esta versión; no rompe nada en PHP 8.1–8.4).
+
 ## 1.6.36 · 8 de noviembre de 2026 (Claude)
 
 Entrega pedida por el dueño para tener el paquete completo con la infraestructura de trabajo. **Sin cambios en el funcionamiento del sistema.**

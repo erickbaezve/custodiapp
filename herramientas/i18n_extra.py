@@ -114,6 +114,7 @@ FILAS2 = [
 ]
 # Plantillas: «%» = texto/número variable. «{n}» en la traducción = grupo n traducido; «$n» = grupo n tal cual.
 REGLAS = [
+("vence en # días","expires in # days","vence em # dias"),
 ("# equipos","# devices","# equipamentos"),
 ("# equipo","# device","# equipamento"),
 ("Nueva #","New #","Nova #"),

@@ -1,6 +1,6 @@
 # Manual de Custodiapp – Control en cada kilómetro
 
-**Versión del manual:** 1.6 (paquete 1.6.36, actualizado el 8 de noviembre de 2026)
+**Versión del manual:** 1.6 (paquete 1.6.37, actualizado el 8 de noviembre de 2026)
 **Autor y soporte:** Erick Baez · erickbaezve@gmail.com
 © 2026 Erick Baez · Desarrollador
 
@@ -312,6 +312,12 @@ En Meta Business cree la app de WhatsApp, registre el número y apruebe plantill
 
 - **Clientes**, **Choferes** (cédula, teléfono; sin placa porque no siempre maneja el mismo camión), **Camiones** (placa, marca, modelo, tipo, color, empresa), **Custodios**, **Destinatarios**, **Rutas habituales** (origen, destino, paradas) y **Puntos de control**.
 - En el celular las listas son tarjetas.
+- **Custodios (1.6.37)**: marca y modelo exacto del vehículo, «Custodio armado», vencimientos de licencia, SOAT / seguro todo riesgo, revisión tecnomecánica y permiso / porte, y fotos: licencia (adelante y atrás), vehículo (adelante, atrás, lado izquierdo y lado derecho), tarjeta de propiedad (adelante y atrás), SOAT y revisión tecnomecánica. **Choferes**: correo (para el código de ingreso) y fotos de la licencia. **Camiones**: SOAT, revisión tecnomecánica y sus fotos con la tarjeta de propiedad.
+- **Vencimientos a la vista**: en las listas de Custodios, Choferes y Camiones cada documento vencido aparece en rojo («venció») y el que vence en 15 días o menos en naranja; si todo está al día se ve «Documentos al día». También entran en el aviso general de documentos por vencer.
+- **Ficha en PDF**: botón «PDF» en cada custodio o chofer (y «Descargar PDF» al editarlo): datos, vencimientos y todas las fotos del perfil, la licencia y el vehículo.
+- **Destinatarios por cliente**: cada destinatario se relaciona con uno o varios clientes (obligatorio, salvo que se asigne a todos los servicios nuevos). Al crear un servicio y elegir el cliente, sus destinatarios se agregan solos. Los que no tienen cliente aparecen marcados «Sin cliente».
+- **Servicios**: casilla «Custodio armado en este servicio» (se marca sola al elegir un custodio armado) y distintivo «Armado» en el detalle.
+- **Fotos por carpetas**: cada foto se guarda en la carpeta de la sección donde se subió (custodios, choferes, camiones, reportes, servicios, clientes, firmas, logos, chat, general). En Almacenamiento de fotos se filtra por carpeta y «Comprimir fotos guardadas» puede limitarse a la carpeta elegida. Las fotos anteriores a la 1.6.37 quedan en «Anteriores (sin carpeta)».
 - **Datos de ejemplo** (instalador o Más herramientas): 30 de cada cosa, 20 camiones, 12 puntos de control, asistencia de 3 operadores (6 días), 3 meses de archivo y chats. «Borrar datos de ejemplo» los quita. Los equipos GPS no se simulan.
 - **Suprimir datos** de una persona (Usuarios, Custodios, Choferes): pide un código de confirmación al administrador.
 
@@ -636,6 +642,7 @@ Detalle técnico: `docs/HARDENING.md` y `docs/SEGURIDAD.md`.
 | **v232 · 1.6.34** | Custodios y choferes: código de ingreso por correo o Telegram (según lo registrado). Nuevo campo correo. SMS solo con pasarela empresarial (Twilio/HTTP). |
 | **v233 · 1.6.35** | Textos de la época con clave: el ingreso con passkey y la falta de método de verificación ya no dicen «Ingrese con su clave»; el ingreso del custodio dice «Documento no habilitado» en lugar de «Cédula»; la pregunta «Olvidé mi clave» de la Ayuda pasa a «No me llega el código de ingreso». Manual: historial de versiones reunido en la sección 23 y en orden, versiones y nombres de archivos al día. API.md actualizada al ingreso sin clave. |
 | **v234 · 1.6.36** | Mantenimiento interno, sin cambios en el funcionamiento: bitácora de trabajo (`docs/BITACORA.md`) con lo hecho y los problemas de cada versión, empaquetador `herramientas/empaquetar.py` (exige versión nueva en cada entrega) y página de seguimiento de versiones. El paquete incluye `BITACORA.md`. |
+| **v235 · 1.6.37** | **Pliego de ajustes 1:** destinatarios relacionados con clientes (se agregan solos al servicio de ese cliente); verificación en dos pasos **obligatoria** para custodios y choferes (sin correo, WhatsApp ni Telegram ya no se entra solo con el documento); custodio armado (en el custodio y en cada servicio); marca y modelo exacto y fotos del vehículo del custodio (adelante, atrás y lados); fotos de licencia (adelante y atrás), tarjeta de propiedad, SOAT y revisión tecnomecánica; SOAT y revisión tecnomecánica también en camiones; vencidos a la vista en las listas; ficha en PDF de cada custodio o chofer; fotos guardadas en carpetas por sección con filtro y compresión por carpeta. |
 
 ## 24. Apéndices
 
