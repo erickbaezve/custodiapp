@@ -236,6 +236,8 @@ case 'login_paso': {
     $u = q1('SELECT * FROM usuarios WHERE usuario=? AND rol IN (\'admin\',\'operador\',\'visitante\')', [$un]);
     $tok = bin2hex(random_bytes(16)); ajuste_guardar('paso:' . substr(hash('sha256', $tok), 0, 40), json_encode(['u' => $un, 'e' => time() + 600]));
     $m = []; $clave = true;
+    // 1.6.46: ingreso único. Si no es un usuario y es el documento de un custodio o chofer habilitado, el cliente sigue su ingreso con código.
+    if (!$u) { foreach (['', 'PA'] as $tp) { $dn = doc_norm($in['usuario'] ?? '', $tp); if (strlen($dn) >= 5 && ($ie = doc_get('invitaciones/' . hash('sha256', 'esc:' . $dn))) && ($ie['rol'] ?? '') === 'escolta') responder(['paso' => $tok, 'escolta' => true, 'tipo' => (string) ($ie['docTipo'] ?? '')]); } }
     if ($u && $u['activo']) { require_once __DIR__ . '/../lib/mensajeria.php'; $perfil = doc_get('perfiles/' . $u['id']) ?: []; $m = dos_activos($u, $perfil); }
     responder(['paso' => $tok, 'clave' => false, 'metodos' => $m]);
 }
@@ -322,7 +324,7 @@ case 'login_escolta': {
     solo_post(); if (!licencia_funcion('escoltas_app')) err('El panel de custodios no está incluido en el plan contratado.', 402); $ced = doc_norm(entrada()['cedula'] ?? '', entrada()['tipo'] ?? '');
     if (strlen($ced) < 5) err('Ingrese su número de documento.');
     limite('esc:' . ip_cliente(), 10, 15); limite('escc:' . $ced, 10, 15);
-    $in = entrada(); if (trim((string) ($in['codigo'] ?? '')) === '' && empty($in['metodo'])) exigir_recaptcha($in['captcha'] ?? '', 'escolta');
+    $in = entrada(); if (trim((string) ($in['codigo'] ?? '')) === '' && empty($in['metodo']) && !paso_valido($in)) exigir_recaptcha($in['captcha'] ?? '', 'escolta'); // 1.6.46: el captcha ya se resolvió en el ingreso único
     $h = hash('sha256', 'esc:' . $ced); $inv = doc_get('invitaciones/' . $h);
     if (!$inv || ($inv['rol'] ?? '') !== 'escolta') { auditar('escolta_rechazado', substr($ced, -3)); usleep(300000); err('Documento no habilitado. Solicite su registro a la sala de control.', 401); }
     // Verificación de ingreso: código por WhatsApp, SMS o Telegram al teléfono registrado (los métodos los define la sala de control al registrar a la persona).

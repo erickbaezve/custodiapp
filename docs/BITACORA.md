@@ -31,6 +31,15 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.6.46 · 9 de noviembre de 2026 (Claude) — ingreso único
+
+**Pedido:** unificar los 3 ingresos (usuario, custodio, chofer). **Hecho:** `rcc-offline.js` sin la barra de pestañas; etiqueta «Usuario o
+documento». `login_paso`: si no hay usuario con ese nombre, busca una invitación de custodio/chofer con `doc_norm(entrada,'')` o `'PA'` y responde
+`{paso, escolta:true, tipo}`; el cliente pasa al modo custodio, llena el documento y envía `login_escolta` con `paso` + `usuario` (sin captcha:
+`paso_valido`). Riesgo aceptado: responder `escolta:true` revela que ese documento está habilitado (igual que el mensaje que ya daba `login_escolta`).
+**Probado:** API (documento → escolta, código, entra; documento desconocido y usuario normal sin cambios) y navegador (custodio entra con su
+documento desde el campo único).
+
 ## 1.6.45 · 9 de noviembre de 2026 (Claude) — pliego 6, tanda 2
 
 **Hecho:** `fechaHora(id,clave,etiqueta,r)` reemplaza los `datetime-local` del servicio (salidaProg, ventHasta, ventDesde): `input date` + `select`
