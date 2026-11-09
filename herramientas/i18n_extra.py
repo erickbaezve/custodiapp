@@ -114,6 +114,7 @@ FILAS2 = [
 ]
 # Plantillas: «%» = texto/número variable. «{n}» en la traducción = grupo n traducido; «$n» = grupo n tal cual.
 REGLAS = [
+("Acceso de visitante creado: %","Visitor access created: %","Acesso de visitante criado: %"),
 ("Entregados en lista · #","Delivered list · #","Entregues em lista · #"),
 ("Empresa registrada en Clientes: %","Company registered in Clients: %","Empresa cadastrada em Clientes: %"),
 ("ID fiscal %","Tax ID %","ID fiscal %"),

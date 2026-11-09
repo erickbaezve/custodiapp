@@ -31,6 +31,16 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.6.48 · 9 de noviembre de 2026 (Claude) — guía de salida y visitantes como destinatarios
+
+**Hecho:** `.entlt` (Filtros, Ordenar y Excel en una fila). `guiaSalida(id)`: `informeHtml(s, [primer reporte])` con encabezado «Guía de salida»,
+botón `data-guia` junto al informe PDF si `s.inicioRuta`. Destinatario → visitante: `destVisHtml()` (casilla `d_vis` + usuario) y en `addDest`
+`crearUsuario({rol:'visitante', empresas: clientes del destinatario, correo, tel, telegram})`; si ya existe un visitante con ese correo se
+avisa y no se duplica. «+ Nuevo visitante» (`data-newu=visitante`) abre el formulario de destinatario.
+**No probado en navegador** (solo compilación e i18n). Pendiente: al cambiar los clientes de un destinatario que ya es visitante, sus empresas de
+visitante no se sincronizan solas (se cambian en Usuarios); panel lateral del Mapa de GPS; instalación prellenada; logo de app; fotos simplificadas;
+panel de licencias e interfaz más profesionales.
+
 ## 1.6.47 · 9 de noviembre de 2026 (Claude) — mapas, buscador y listas compactas
 
 **Hecho:** `capaOn(k)`/`capasHtml()` (localStorage `rcc_capas`), `ptsCatalogo` y las líneas punteadas de ruta respetan las capas; `mapSide()` panel

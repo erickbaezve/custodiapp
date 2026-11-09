@@ -15733,5 +15733,55 @@
   "Buscar guía, placa, empresa…",
   "Search waybill, plate, company…",
   "Buscar guia, placa, empresa…"
+ ],
+ [
+  "Guía de salida (PDF)",
+  "Departure guide (PDF)",
+  "Guia de saída (PDF)"
+ ],
+ [
+  "Preparando la guía de salida…",
+  "Preparing the departure guide…",
+  "Preparando a guia de saída…"
+ ],
+ [
+  "Darle acceso al sistema como visitante (verá los servicios en ruta de sus clientes)",
+  "Give system access as a visitor (will see on-road services of their clients)",
+  "Dar acesso ao sistema como visitante (verá os serviços em rota dos seus clientes)"
+ ],
+ [
+  "Para dar acceso se necesitan el celular y Telegram del destinatario (reciben el código de ingreso).",
+  "To give access, the recipient's mobile and Telegram are required (they receive the sign-in code).",
+  "Para dar acesso são necessários o celular e o Telegram do destinatário (recebem o código de acesso)."
+ ],
+ [
+  "Elija al menos un cliente: el visitante solo verá sus servicios.",
+  "Choose at least one client: the visitor will only see their services.",
+  "Escolha pelo menos um cliente: o visitante só verá os serviços dele."
+ ],
+ [
+  "Para dar acceso escriba el celular y el Telegram del destinatario.",
+  "To give access, enter the recipient's mobile and Telegram.",
+  "Para dar acesso, digite o celular e o Telegram do destinatário."
+ ],
+ [
+  "Sus empresas se cambian en Usuarios.",
+  "Their companies are changed in Users.",
+  "As empresas são alteradas em Usuários."
+ ],
+ [
+  "Tiene acceso como visitante con el usuario",
+  "Has visitor access with the username",
+  "Tem acesso como visitante com o usuário"
+ ],
+ [
+  "Acceso de visitante creado:",
+  "Visitor access created:",
+  "Acesso de visitante criado:"
+ ],
+ [
+  "No se pudo crear el acceso.",
+  "The access could not be created.",
+  "Não foi possível criar o acesso."
  ]
 ]

@@ -1,6 +1,6 @@
 # Manual de Custodiapp – Control en cada kilómetro
 
-**Versión del manual:** 1.6 (paquete 1.6.47, actualizado el 8 de noviembre de 2026)
+**Versión del manual:** 1.6 (paquete 1.6.48, actualizado el 8 de noviembre de 2026)
 **Autor y soporte:** Erick Baez · erickbaezve@gmail.com
 © 2026 Erick Baez · Desarrollador
 
@@ -653,6 +653,7 @@ Detalle técnico: `docs/HARDENING.md` y `docs/SEGURIDAD.md`.
 | **v243 · 1.6.45** | **Nuevo servicio:** salida estimada y entrega pactada con fecha (el calendario se cierra al elegir el día) y hora en lista de 15 en 15 minutos; los buscadores de chofer, custodio y camión se cierran al elegir. **Vistas:** En Ruta, Entregados y Monitoreo en Vivo con vista «Lista» (una línea por servicio: guía, empresa, ruta, placa, chofer/custodio, estado y fecha); Custodios, Choferes y Camiones con el selector de vista (tarjetas, cuadrícula, lista). |
 | **v244 · 1.6.46** | **Ingreso único:** una sola pantalla con «Usuario o documento» para todos (se quitaron las pestañas Usuario / Custodio / Chofer). Si es un usuario, pide su código o passkey; si es el documento de un custodio o chofer habilitado, le envía el código a su correo, Telegram o WhatsApp sin volver a pedir el captcha. |
 | **v245 · 1.6.47** | **Mapas:** botones «Puntos de interés» y «Rutas» para mostrarlos u ocultarlos (Monitoreo en Vivo y Mapa de GPS; se recuerda en cada equipo). Con el mapa de Monitoreo ampliado, a la izquierda aparecen los servicios en ruta con buscador para irlos seleccionando. **Buscador:** con muchos servicios muestra primero las coincidencias exactas de guía, placa o precinto, luego las parciales, y por empresa/chofer/custodio solo con 4 o más letras; máximo 12 resultados. **Vista «Lista»** más compacta (guía, placa y estado arriba; empresa y ruta debajo) en En Ruta, Entregados y Monitoreo; en Monitoreo el botón compacto ya no repite la lista. |
+| **v246 · 1.6.48** | **Entregados en lista:** Filtros y Ordenar al lado de «Descargar Excel». **Guía de salida en PDF:** botón 🧾 en el servicio desde que inicia ruta, con toda la información del servicio y el reporte de salida. **Visitantes = destinatarios con acceso:** en el formulario de destinatario, «Darle acceso al sistema como visitante» con su usuario (verá los servicios en ruta de sus clientes); «+ Nuevo visitante» en Usuarios abre ese mismo formulario. |
 
 ## 24. Apéndices
 
