@@ -90,7 +90,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.6.40",
+  actual: "1.6.41",
   fechaActual: "8 nov 2026",
   repositorio: { estado: "warn", texto: "Listo en local, GitHub para después" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -116,12 +116,12 @@ var DATOS = {
     { estado: "hecho", version: "1.6.39", texto: "Fotos del vehículo también en camiones (adelante, atrás y lados)." },
     { estado: "hecho", version: "1.6.40", texto: "El buscador de operadores y administradores también encuentra funciones del sistema y lleva a ellas." },
     { estado: "hecho", version: "1.6.40", texto: "Los visitantes solo ven y buscan los servicios en ruta de las empresas que se les asignan." },
-    { estado: "hecho", version: "1.6.40", texto: "Clientes del destinatario con buscador, igual al de destinatarios del servicio." }
+    { estado: "hecho", version: "1.6.40", texto: "Clientes del destinatario con buscador, igual al de destinatarios del servicio." },
+    { estado: "hecho", version: "1.6.41", texto: "Quitar el campo «Clave» del alta de usuarios (el sistema ya no usa claves)." }
   ],
   pendientes: [
     "Al actualizar a 1.6.40: asignar empresas a cada visitante (Usuarios → Editar datos); sin empresas no verán servicios.",
     "Probar en tu servidor. Antes de actualizar: revisar que custodios y choferes tengan correo o Telegram (si no, ya no podrán entrar).",
-    "Quitar el campo «Clave» que aún aparece al crear un usuario (el sistema ya no usa claves).",
     "Editar los destinatarios existentes para asignarles su cliente (aparecen como «Sin cliente»).",
     "Conectar GitHub (gh ya está instalado; el inicio de sesión falló y quedó para después) y subir el repositorio a «custodiapp».",
     "Regenerar los PDF del manual: siguen siendo los anteriores.",
@@ -130,8 +130,20 @@ var DATOS = {
   ],
   versiones: [
     {
+      v: "1.6.41", fecha: "8 nov 2026", titulo: "Alta de usuarios sin clave",
+      chips: [["info","Entregada"],["ok","Probada en servidor local"]],
+      hecho: [
+        "Se quitó el campo «Clave» del formulario de nuevo usuario (operador, visitante y administrador).",
+        "La ventana final muestra solo el usuario y explica que entra con un código por correo o Telegram; «Copiar datos» copia el usuario."
+      ],
+      problemas: [
+        "Sin problemas. Probado en el navegador creando un visitante, y pruebas 12/12 y 11/11 en servidores limpios."
+      ],
+      archivos: ["app/rastreo.html","servidor/app.js","herramientas/i18n_auto.json","docs/MANUAL.md","docs/BITACORA.md"]
+    },
+    {
       v: "1.6.40", fecha: "8 nov 2026", titulo: "Buscador con atajos y visitantes por empresa",
-      chips: [["info","Entregada"],["ok","Probada en servidor local"],["warn","Asignar empresas a visitantes"]],
+      chips: [["info","Reemplazada por 1.6.41"],["ok","Probada en servidor local"],["warn","Asignar empresas a visitantes"]],
       hecho: [
         "Buscador de operadores y administradores: escriba el nombre de una función (Custodios, Usuarios, Nuevo servicio…) y lo lleva ahí. Las de administración solo las ve el administrador.",
         "Visitantes: se eligen sus empresas al crearlo o editarlo; el servidor solo le envía los servicios en ruta de esas empresas, así que solo ve y busca esos.",
