@@ -90,7 +90,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.6.41",
+  actual: "1.6.42",
   fechaActual: "8 nov 2026",
   repositorio: { estado: "warn", texto: "Listo en local, GitHub para después" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -117,7 +117,16 @@ var DATOS = {
     { estado: "hecho", version: "1.6.40", texto: "El buscador de operadores y administradores también encuentra funciones del sistema y lleva a ellas." },
     { estado: "hecho", version: "1.6.40", texto: "Los visitantes solo ven y buscan los servicios en ruta de las empresas que se les asignan." },
     { estado: "hecho", version: "1.6.40", texto: "Clientes del destinatario con buscador, igual al de destinatarios del servicio." },
-    { estado: "hecho", version: "1.6.41", texto: "Quitar el campo «Clave» del alta de usuarios (el sistema ya no usa claves)." }
+    { estado: "hecho", version: "1.6.41", texto: "Quitar el campo «Clave» del alta de usuarios (el sistema ya no usa claves)." },
+    { estado: "hecho", version: "1.6.42", texto: "Custodios y choferes por módulos (acordeón) con «Guardar y continuar»." },
+    { estado: "hecho", version: "1.6.42", texto: "Fotos alineadas y sin que el formulario salte al subir." },
+    { estado: "hecho", version: "1.6.42", texto: "Celular: el teclado se puede cerrar." },
+    { estado: "hecho", version: "1.6.42", texto: "Destinatarios con buscador dentro del formulario de clientes." },
+    { estado: "hecho", version: "1.6.42", texto: "Botón PDF por camión." },
+    { estado: "hecho", version: "1.6.42", texto: "Entregados en lista: filtros, ordenar y Excel de lo filtrado (sin probar en navegador)." },
+    { estado: "hecho", version: "1.6.42", texto: "Analítica: botones de filtro/ordenar y calendario compacto (sin probar en navegador)." },
+    { estado: "hecho", version: "1.6.42", texto: "«Restablecer verificación» corregido en la pantalla (sin probar en navegador)." },
+    { estado: "pendiente", texto: "Formulario de licencias sin contraseña ni verificación y con captcha v2: falta aclarar cuál formulario." }
   ],
   pendientes: [
     "Al actualizar a 1.6.40: asignar empresas a cada visitante (Usuarios → Editar datos); sin empresas no verán servicios.",
@@ -130,8 +139,27 @@ var DATOS = {
   ],
   versiones: [
     {
+      v: "1.6.42", fecha: "9 nov 2026", titulo: "Formularios por módulos, fotos, móvil y entregados con Excel",
+      chips: [["info","Entregada"],["ok","Parte probada en servidor local"],["warn","3 arreglos sin probar en navegador"]],
+      hecho: [
+        "Custodios y choferes en módulos (acordeón) con «Guardar y continuar».",
+        "Fotos alineadas, dos por fila en el celular, y la ventana ya no salta al subir una foto.",
+        "En el celular el teclado se puede cerrar (antes la app lo reabría).",
+        "Clientes: destinatarios de los reportes dentro del formulario, con buscador y nuevo correo.",
+        "Camiones: ficha en PDF por camión.",
+        "Entregados en lista: filtros, ordenar y Excel de lo filtrado.",
+        "Analítica: Filtros y Ordenar junto a las pestañas; calendario del período más compacto.",
+        "«Restablecer verificación»: el botón fallaba en la pantalla (error de JavaScript); corregido."
+      ],
+      problemas: [
+        "La pestaña de pruebas se cerró: los tres últimos arreglos (Restablecer, Entregados en lista y Analítica) compilan pero no se vieron en el navegador.",
+        "Tablet y laptop no se revisaron con capturas; móvil y escritorio sí."
+      ],
+      archivos: ["app/rastreo.html","servidor/app.js","servidor/app.css","herramientas/i18n_auto.json","docs/MANUAL.md","docs/BITACORA.md"]
+    },
+    {
       v: "1.6.41", fecha: "8 nov 2026", titulo: "Alta de usuarios sin clave",
-      chips: [["info","Entregada"],["ok","Probada en servidor local"]],
+      chips: [["info","Reemplazada por 1.6.42"],["ok","Probada en servidor local"]],
       hecho: [
         "Se quitó el campo «Clave» del formulario de nuevo usuario (operador, visitante y administrador).",
         "La ventana final muestra solo el usuario y explica que entra con un código por correo o Telegram; «Copiar datos» copia el usuario."
