@@ -90,22 +90,55 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.6.36",
+  actual: "1.6.37",
   fechaActual: "8 nov 2026",
   repositorio: { estado: "warn", texto: "Listo en local, GitHub para después" },
-  servidor: { estado: "warn", texto: "Sin probar en servidor" },
-  pliego: [],
+  servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
+  pliego: [
+    { estado: "hecho", version: "1.6.37", texto: "Cada destinatario relacionado con uno o varios clientes; se agrega solo al crear un servicio de ese cliente." },
+    { estado: "hecho", version: "1.6.37", texto: "Verificación en dos pasos obligatoria para custodios y choferes (sin medio para el código ya no entran solo con el documento)." },
+    { estado: "hecho", version: "1.6.37", texto: "Custodio armado en el registro del custodio y en cada servicio (se marca solo al elegir un custodio armado)." },
+    { estado: "hecho", version: "1.6.37", texto: "Marca y modelo exacto del vehículo del custodio y fotos adelante, atrás y ambos lados." },
+    { estado: "hecho", version: "1.6.37", texto: "Botón PDF por custodio y chofer con datos, vencimientos y fotos del perfil, licencia y vehículo." },
+    { estado: "hecho", version: "1.6.37", texto: "Fotos guardadas en carpetas por sección; Almacenamiento filtra y comprime por carpeta." },
+    { estado: "hecho", version: "1.6.37", texto: "Foto de licencia adelante y atrás (custodios y choferes)." },
+    { estado: "hecho", version: "1.6.37", texto: "Foto de tarjeta de propiedad (adelante y atrás) en custodios y camiones." },
+    { estado: "hecho", version: "1.6.37", texto: "SOAT / seguro y revisión tecnomecánica con fecha y foto en custodios y camiones (el chofer usa los del camión)." },
+    { estado: "hecho", version: "1.6.37", texto: "Vencidos a la vista en las listas: licencia, SOAT, tecnomecánica (y porte de arma y certificado médico)." }
+  ],
   pendientes: [
+    "Probar la 1.6.37 en tu servidor. Antes de actualizar: revisar que custodios y choferes tengan correo (si no, ya no podrán entrar).",
+    "Editar los destinatarios existentes para asignarles su cliente (aparecen como «Sin cliente»).",
     "Conectar GitHub (gh ya está instalado; el inicio de sesión falló y quedó para después) y subir el repositorio a «custodiapp».",
-    "Correr construir_app.py y verificar_i18n.py con Node (aquí no hay Node ni PHP).",
-    "Probar el ingreso (usuario, custodio y passkey) en un servidor de pruebas.",
     "Regenerar los PDF del manual: siguen siendo los anteriores.",
+    "Excel de custodios, choferes y camiones: aún no trae los campos nuevos.",
     "Decidir si se borra la pantalla de ingreso antigua (vLogin) y los formularios «Cambiar clave»."
   ],
   versiones: [
     {
+      v: "1.6.37", fecha: "8 nov 2026", titulo: "Pliego de ajustes 1: documentos, vencimientos y fotos",
+      chips: [["info","Entregada"],["ok","Probada en servidor local"],["warn","Cambia el ingreso de custodios"]],
+      hecho: [
+        "Destinatarios con cliente obligatorio (salvo «todos los servicios nuevos»); al crear el servicio se agregan solos.",
+        "Custodios y choferes: el código de verificación es obligatorio; sin correo, WhatsApp ni Telegram ya no entran.",
+        "Custodio armado en el custodio y en el servicio, con distintivo «Armado».",
+        "Custodio: marca y modelo exacto, fotos del vehículo (4 lados), licencia (2 lados), tarjeta de propiedad (2 lados), SOAT y tecnomecánica con sus fechas.",
+        "Chofer: correo y fotos de la licencia. Camión: SOAT, tecnomecánica y tarjeta de propiedad.",
+        "Listas con avisos «venció» (rojo) y «vence en N días» (naranja) o «Documentos al día».",
+        "Ficha en PDF de cada custodio o chofer.",
+        "Fotos en carpetas por sección; Almacenamiento con filtro por carpeta y compresión de la carpeta elegida.",
+        "37 textos nuevos traducidos al inglés y al portugués."
+      ],
+      problemas: [
+        "Se instalaron Node y PHP en este Mac: ahora se compila con el script oficial y se prueba con un servidor local.",
+        "Pruebas: 19 de 19 en la API, migración desde 1.6.36 sin perder fotos, y flujo completo en el navegador.",
+        "Los destinatarios existentes quedan «Sin cliente» hasta editarlos; las fotos viejas quedan en «Anteriores»."
+      ],
+      archivos: ["app/rastreo.html","servidor/app.js","servidor/api/index.php","servidor/lib/db.php","servidor/rcc-offline.js","herramientas/i18n_auto.json","docs/MANUAL.md","docs/BITACORA.md","pruebas/v1637_documentos.js"]
+    },
+    {
       v: "1.6.36", fecha: "8 nov 2026", titulo: "Paquete completo con bitácora",
-      chips: [["info","Entregada"],["ok","Funcionamiento igual a 1.6.35"],["warn","Sin probar en servidor"]],
+      chips: [["info","Reemplazada por 1.6.37"],["ok","Funcionamiento igual a 1.6.35"]],
       hecho: [
         "Paquete completo generado por primera vez con el empaquetador del proyecto; ahora trae BITACORA.md.",
         "Versión 1.6.36 y caché nueva de la app (sw.js v234) para que los equipos tomen la versión.",

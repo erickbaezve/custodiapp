@@ -1,0 +1,35 @@
+#!/bin/bash
+# Servidor de pruebas local (SQLite) para Custodiapp. Uso: preparar.sh <carpeta servidor> <carpeta trabajo> [puerto]
+SRC="$1"; W="$2"; PORT="${3:-8095}"; PHP=/opt/homebrew/bin/php
+pkill -f "php -S 127.0.0.1:$PORT" 2>/dev/null; sleep 0.5
+rm -rf "$W/srv"; mkdir -p "$W/srv"; cp -R "$SRC/." "$W/srv/"; rm -rf "$W/srv/datos"; mkdir -p "$W/srv/datos"
+cat > "$W/srv/config.local.php" <<PHPC
+<?php return ['db_dsn' => 'sqlite:$W/srv/datos/t.sqlite', 'telegram_token' => '', 'url_publica' => 'http://localhost:$PORT/'];
+PHPC
+python3 -I - "$W/srv/lib/mensajeria.php" "$W/cap.txt" <<'PY'
+import sys
+p,cap=sys.argv[1],sys.argv[2]; s=open(p).read()
+a="function dos_enviar($canal, $c, $correo, $tel, $perfil = []) {\n"
+assert a in s
+s=s.replace(a, a+"    file_put_contents('"+cap+"', $canal . ' ' . $c . \"\\n\", FILE_APPEND); return true;\n",1)
+open(p,'w').write(s)
+PY
+cat > "$W/srv/mk.php" <<'PHPM'
+<?php
+chdir(__DIR__); require __DIR__ . '/lib/auth.php'; require __DIR__ . '/lib/almacen.php';
+crear_esquema(); $t = ahora_ms();
+foreach ([['admin1','Admin Uno','admin','a@x.com','04141234567'],['oper1','Oper Uno','operador','o@x.com','04247654321']] as $r) {
+  $id = nuevo_id(); q('INSERT INTO usuarios (id, rol, usuario, clave_hash, nombre, creado) VALUES (?,?,?,?,?,?)', [$id, $r[2], $r[0], '', $r[1], $t]);
+  doc_put('perfiles/' . $id, ['rol' => $r[2], 'usuario' => $r[0], 'nombre' => $r[1], 'correo' => $r[3], 'tel' => $r[4]], 'test');
+}
+doc_put('config/general', ['seguridad' => ['sesionUnica' => false]], 'test');
+echo "ok\n";
+PHPM
+cat > "$W/srv/rs.php" <<'PHPR'
+<?php
+chdir(__DIR__); require __DIR__ . '/lib/auth.php'; q("DELETE FROM ajustes WHERE clave LIKE 'lim:%'"); echo 'ok';
+PHPR
+(cd "$W/srv" && $PHP mk.php)
+: > "$W/cap.txt"
+nohup $PHP -S 127.0.0.1:$PORT -t "$W/srv" "$SRC/../herramientas/servidor_local.php" > "$W/php.log" 2>&1 &
+sleep 1; echo "servidor en http://127.0.0.1:$PORT"
