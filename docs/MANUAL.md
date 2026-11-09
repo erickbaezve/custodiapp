@@ -1,6 +1,6 @@
 # Manual de Custodiapp – Control en cada kilómetro
 
-**Versión del manual:** 1.6 (paquete 1.6.38, actualizado el 8 de noviembre de 2026)
+**Versión del manual:** 1.6 (paquete 1.6.39, actualizado el 8 de noviembre de 2026)
 **Autor y soporte:** Erick Baez · erickbaezve@gmail.com
 © 2026 Erick Baez · Desarrollador
 
@@ -644,6 +644,7 @@ Detalle técnico: `docs/HARDENING.md` y `docs/SEGURIDAD.md`.
 | **v234 · 1.6.36** | Mantenimiento interno, sin cambios en el funcionamiento: bitácora de trabajo (`docs/BITACORA.md`) con lo hecho y los problemas de cada versión, empaquetador `herramientas/empaquetar.py` (exige versión nueva en cada entrega) y página de seguimiento de versiones. El paquete incluye `BITACORA.md`. |
 | **v235 · 1.6.37** | **Pliego de ajustes 1:** destinatarios relacionados con clientes (se agregan solos al servicio de ese cliente); verificación en dos pasos **obligatoria** para custodios y choferes (sin correo, WhatsApp ni Telegram ya no se entra solo con el documento); custodio armado (en el custodio y en cada servicio); marca y modelo exacto y fotos del vehículo del custodio (adelante, atrás y lados); fotos de licencia (adelante y atrás), tarjeta de propiedad, SOAT y revisión tecnomecánica; SOAT y revisión tecnomecánica también en camiones; vencidos a la vista en las listas; ficha en PDF de cada custodio o chofer; fotos guardadas en carpetas por sección con filtro y compresión por carpeta. |
 | **v236 · 1.6.38** | **Telegram al registrar custodios y choferes:** nuevo campo «Telegram (usuario o número)»; el código de ingreso puede llegar por Telegram aunque la persona no tenga correo (antes solo se buscaba por el teléfono). **Textos genéricos:** ayudas y ejemplos de los formularios ya no dependen del país (sin +58, 0414, V-, J-, «RIF» ni «C.C.»): «Código de país + número», «Identificación fiscal», «documento». **Toda foto se comprime:** el logo también se reduce al subirlo (máx. 800 px, PNG conserva transparencia) y el servidor comprime cualquier foto de más de 100 KB (antes 250 KB); los PNG de fotos pasan a JPEG con fondo blanco. «Comprimir fotos guardadas» ya no toca logos ni firmas. |
+| **v237 · 1.6.39** | **Destinatarios y empresas:** al editar un destinatario se ven marcadas todas sus empresas (las elegidas y las de sus servicios) y se pueden quitar o agregar; al guardar un servicio, sus correos quedan vinculados de una vez a esa empresa, y si la empresa es nueva se registra sola en Clientes. **Usuarios:** se quitó «Suprimir datos» porque hacía lo mismo que «Eliminar usuario»; «Restablecer verificación» probado (borra el método, los equipos de confianza y cierra sus sesiones). **Modo nocturno:** las tarjetas de usuarios y el fondo de los mapas pequeños salían en blanco (colores sin definir); el ingreso aplica el tema antes de que cargue la app (el cuadro del código salía blanco al actualizar). **Nuevo menú «Entregados en lista»** con icono: guía, empresa, información, fecha de entrega, ruta, chofer, custodio y precintos, con buscador. |
 
 ## 24. Apéndices
 

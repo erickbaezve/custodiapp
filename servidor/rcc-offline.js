@@ -1,6 +1,8 @@
 /* Custodiapp — capa sin conexión.
    Guarda todo en este equipo (IndexedDB), registra cada cambio en una cola y lo envía al servidor
    apenas hay internet. Ofrece a la aplicación la misma interfaz que usaba el prototipo. */
+/* 1.6.39: aplica el tema (claro/oscuro) antes de dibujar el ingreso; la app lo vuelve a aplicar al cargar */
+try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = new Date().getHours(); document.documentElement.setAttribute("data-theme", tm === "auto" ? (hh >= 19 || hh < 6 ? "dark" : "light") : tm); })(); } catch (e) {}
 (function () {
   "use strict";
   /* Pantalla «Cargando…»: pinta de inmediato los colores, el logo y el nombre guardados en el equipo (antes de que cargue la aplicación) */

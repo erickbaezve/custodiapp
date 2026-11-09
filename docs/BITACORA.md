@@ -31,6 +31,42 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.6.39 · 8 de noviembre de 2026 (Claude) — pliego de ajustes 3
+
+**Pedido del dueño:** al editar ver las empresas vinculadas y poder quitarlas o agregarlas; un servicio de una empresa nueva debe quedar
+registrado de una vez para recibir reportes; ¿funciona «Restablecer verificación»?; ¿«Suprimir datos» y «Eliminar usuario» no hacen lo
+mismo?; paneles blancos en modo nocturno (y el cuadro del código salió blanco al actualizar); un menú con icono de entregados en lista
+(guía, empresa, información, fecha, ruta, chofer, escolta, precintos).
+
+**Interpretación:** «usuario» con empresas = **destinatario** (los usuarios del sistema no tienen empresas; los destinatarios sí desde 1.6.37).
+Si el dueño se refería a usuarios del sistema (p. ej. visitantes de un cliente), es una función nueva pendiente de confirmar.
+
+**Qué se hizo**
+- `sumarDests(L, cliente)`: al guardar un servicio (o agregarle un correo) cada correo queda en Destinatarios con la empresa del servicio en
+  `clientes` (salvo los «automáticos»). Para destinatarios de `config/general` solo persiste si guarda un administrador (los operadores no
+  pueden escribir la configuración); igual quedan en el mapa `directorio/clientes` (`recordarCliDest`).
+- `registrarEmpresa()`: una empresa nueva usada en un servicio se agrega sola a Clientes (`catalogo/general.clientes`).
+- Editar destinatario: el formulario marca la unión de `clientes` + las empresas aprendidas (`clientesDeCorreo`). Al guardar, `quitarCliDest()`
+  borra el correo de las empresas desmarcadas en `directorio/clientes`; también al quitar el destinatario.
+- Usuarios: quitado el botón «Suprimir datos» de la lista (la API `suprimir_datos` y `usuario_eliminar` llaman ambas a `purgar_persona`).
+  Nota: `suprimir_datos` pedía un código de confirmación y `usuario_eliminar` solo la confirmación del navegador. Se mantiene «Suprimir datos
+  personales» en los formularios de Custodios y Choferes (allí borra el registro de la base, no un usuario).
+- «Restablecer verificación» (`usuario_dos_reset`, `api/extra.php`): ya funcionaba; ahora tiene prueba.
+- Modo nocturno: `--card` y `--panel2` se usaban sin definir (caían en `#fff`); definidos en `:root` y en los dos bloques oscuros; `--blue`
+  apunta a `--info`. `.gpsal .gal` sin color de texto sobre blanco. `rcc-offline.css` trae sus propios colores oscuros y `rcc-offline.js`
+  aplica `data-theme` al cargar (antes dependía de que app.js ya estuviera cargado).
+- Vista nueva `entlista` («Entregados en lista», grupo Operación, icono de lista con checks): `vEntLista()`; la guía abre el servicio (`data-gs`).
+
+**Cómo se probó**
+- Navegador (servidor local, modo nocturno): tarjetas de usuarios oscuras; sin «Suprimir datos»; servicio con empresa nueva → «Empresa
+  registrada en Clientes» y el correo en Destinatarios con esa empresa; editar → marcada; cambiarla por otra → queda solo la nueva y la vieja
+  no reaparece; «Entregados en lista» con las 8 columnas y la guía abre el detalle.
+- `pruebas/v1639_restablecer.js` (11/11). Regresión `v1637_documentos.js` (19/19) y `v1638_telegram_fotos.js` (11/11), cada una en servidor limpio.
+
+**Pendiente**
+- El cuadro blanco al actualizar no se pudo reproducir exactamente (depende de la caché del navegador del dueño); se corrigió la causa probable.
+- «Entregados en lista» no tiene aún descarga a Excel.
+
 ## 1.6.38 · 8 de noviembre de 2026 (Claude) — pliego de ajustes 2
 
 **Pedido del dueño:** si los usuarios pueden verificarse con Telegram, pedir Telegram al registrarlos; ayudas y textos genéricos de los

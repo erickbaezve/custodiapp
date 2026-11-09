@@ -15428,5 +15428,50 @@
   "· ingreso con documento",
   "· ID sign-in",
   "· acesso com documento"
+ ],
+ [
+  "Aún no hay servicios entregados.",
+  "There are no delivered services yet.",
+  "Ainda não há serviços entregues."
+ ],
+ [
+  "Buscar por guía, empresa, ruta, placa, chofer, custodio o precinto",
+  "Search by waybill, company, route, plate, driver, escort or seal",
+  "Buscar por guia, empresa, rota, placa, motorista, custódio ou lacre"
+ ],
+ [
+  "Buscar servicios entregados",
+  "Search delivered services",
+  "Buscar serviços entregues"
+ ],
+ [
+  "Empresa registrada en Clientes:",
+  "Company registered in Clients:",
+  "Empresa cadastrada em Clientes:"
+ ],
+ [
+  "Entregados en lista",
+  "Delivered list",
+  "Entregues em lista"
+ ],
+ [
+  "Entregados en lista ·",
+  "Delivered list ·",
+  "Entregues em lista ·"
+ ],
+ [
+  "Fecha de entrega",
+  "Delivery date",
+  "Data de entrega"
+ ],
+ [
+  "Ver el servicio",
+  "View the service",
+  "Ver o serviço"
+ ],
+ [
+  "Destinatario actualizado",
+  "Recipient updated",
+  "Destinatário atualizado"
  ]
 ]
