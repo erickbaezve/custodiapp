@@ -33,9 +33,14 @@ function exigir_recaptcha($token, $accion) {
     curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10,
         CURLOPT_POSTFIELDS => http_build_query(['secret' => cfg('recaptcha_secreto'), 'response' => $token, 'remoteip' => ip_cliente()])]);
     $r = json_decode((string) curl_exec($ch), true); curl_close($ch);
-    // Si Google no responde o las claves están mal configuradas NO se bloquea el ingreso de todos: se registra y se deja pasar (la clave y la verificación en dos pasos siguen exigiéndose)
+    // 1.6.49 (auditoría): falla CERRADA. Si Google no responde o las claves están mal, no se deja pasar.
+    // Emergencia (claves mal configuradas y nadie puede entrar): 'recaptcha_falla_abierta' => true en config.local.php, o quitar las claves del captcha.
     $ec = (array) ($r['error-codes'] ?? []);
-    if ($r === null || in_array('invalid-input-secret', $ec, true) || in_array('missing-input-secret', $ec, true) || in_array('invalid-keys', $ec, true)) { auditar('captcha_no_disponible', $accion . ' ' . implode(',', $ec), null, 'aviso'); return; }
+    if ($r === null || in_array('invalid-input-secret', $ec, true) || in_array('missing-input-secret', $ec, true) || in_array('invalid-keys', $ec, true)) {
+        auditar('captcha_no_disponible', $accion . ' ' . implode(',', $ec), null, 'critico');
+        if (cfg('recaptcha_falla_abierta')) return;
+        responder(['error' => 'captcha', 'mensaje' => 'No se pudo comprobar la verificación anti-spam en este momento. Intente de nuevo en unos minutos; si persiste, avise al administrador.'], 503);
+    }
     $min = (float) cfg('recaptcha_puntaje', 0.5);
     $v3 = recaptcha_version() === 'v3';
     if (empty($r['success']) || ($v3 && (($r['action'] ?? $accion) !== $accion || (isset($r['score']) && $r['score'] < $min)))) {

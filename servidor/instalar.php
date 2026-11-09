@@ -58,7 +58,12 @@ $err = ''; $ok = false; $paso = 1;
 
 $conecta = false;
 try { if (cfg('db_dsn') || cfg('db_nombre')) { db(); $conecta = true; } } catch (Throwable $e) { $conecta = false; }
-if ($conecta && instalado()) { $paso = 3; @file_put_contents($lockFile, gmdate('c')); }
+if ($conecta && instalado()) {
+    $paso = 3; @file_put_contents($lockFile, gmdate('c'));
+    // 1.6.49 (auditoría): con la instalación verificada (base conectada, tablas y administrador creados, bloqueo escrito) el instalador se borra solo.
+    // Si no se pudo borrar (permisos), sigue desactivado por el bloqueo datos/.instalado y la pantalla final pide borrarlo a mano.
+    if (is_file($lockFile)) register_shutdown_function(function () { @unlink(__FILE__); });
+}
 elseif ($conecta) { $paso = 2; }
 
 $v = $_POST + ['db_tipo' => 'mysql', 'db_host' => 'localhost', 'db_puerto' => '3306', 'smtp_puerto' => '465', 'smtp_seguridad' => 'ssl'];

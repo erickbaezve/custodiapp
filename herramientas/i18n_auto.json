@@ -15783,5 +15783,15 @@
   "No se pudo crear el acceso.",
   "The access could not be created.",
   "Não foi possível criar o acesso."
+ ],
+ [
+  "No se pudo comprobar la verificación anti-spam en este momento. Intente de nuevo en unos minutos; si persiste, avise al administrador.",
+  "The anti-spam check could not be verified right now. Try again in a few minutes; if it persists, tell the administrator.",
+  "Não foi possível comprovar a verificação anti-spam agora. Tente novamente em alguns minutos; se persistir, avise o administrador."
+ ],
+ [
+  "Instalar Custodiapp",
+  "Install Custodiapp",
+  "Instalar Custodiapp"
  ]
 ]

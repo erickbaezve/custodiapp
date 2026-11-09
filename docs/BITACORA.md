@@ -31,6 +31,32 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.6.49 · 9 de noviembre de 2026 (Claude) — auditoría externa: diagnóstico y primeras correcciones
+
+**Hecho:** `exigir_recaptcha` falla cerrada (503 + auditoría crítica; escape `recaptcha_falla_abierta`). `instalar.php` se borra con
+`register_shutdown_function` cuando `instalado()` y el bloqueo existe (probado en servidor local: se borra y queda `datos/.instalado`).
+Ojo: cada paquete de actualización trae `instalar.php` de nuevo; el bloqueo lo deja desactivado (404) y se vuelve a borrar al abrirlo.
+Botón «Instalar Custodiapp» en `noInstalado()` (`rcc-offline.js`).
+
+### Diagnóstico de la auditoría externa (estado real del código, verificado con grep/pruebas)
+| Sección | Estado | Detalle |
+|---|---|---|
+| 2 Panel de licencias sin clave | Parcial | 1.6.43: ingreso usuario+captcha+código (correo/Telegram/SMS/WA/app) o passkey; TOTP y passkey existen. Falta: registro inicial sin clave (hoy pide clave y la usa de respaldo si no hay verificación), gestión de dispositivos/sesiones del panel. |
+| 3 Instalador | Hecho 1.6.49 | Bloqueo + autoborrado + botón. Falta: verificación explícita de permisos de escritura en la pantalla final (ya revisa PHP/extensiones al inicio). |
+| 4 Custodios con PIN | Distinto | Desde 1.6.37 el custodio NO entra solo con la cédula: documento + código por correo/Telegram/WhatsApp (obligatorio) y equipo de confianza. El PIN pedido sería un factor adicional: decisión del dueño. |
+| 5 Aislamiento de roles | Mayormente | Permisos en servidor (`docs.php`); visitante por empresa (1.6.40, probado); custodio solo sus servicios. Falta: batería de pruebas IDOR completa. |
+| 6.1 Sesiones | Hecho | Token Bearer (no cookies → CSRF no aplica al API), sesión única, expiración, cierre remoto, revocación al restablecer. |
+| 6.2 Archivos | Hecho | Fotos en `datos/` con .htaccess + endpoint autenticado `foto` con permiso por documento; tipo por contenido; límites. Nginx: reglas en HARDENING.md. |
+| 6.3 Auditoría | Parcial | Tabla `auditoria` con usuario, acción, IP, nivel. Falta: rol, valores antes/después, cadena de integridad (hash encadenado). |
+| 7 Respaldos | **Falta (alto)** | Respaldos .gz **sin cifrar** y se envían por correo. Hay que cifrarlos (AES-256-GCM) y documentar la clave. |
+| 8 VPS | Documentado parcial | `docs/HARDENING.md` (nginx, PHP). Falta guía paso a paso completa para VPS limpio. |
+| 9 Monitoreo | Parcial | «Limpieza, optimización y uso» y bitácora de seguridad. Faltan alertas automáticas (disco, fallos de respaldo, caídas). |
+| 10 Sincronización | Parcial | Idempotencia por id de operación (tabla `ops`) y aviso de conflicto; política «gana el último» (la auditoría pide no sobrescribir en silencio). |
+| 11 GPS | Parcial | 1.6.44 límite por equipo; falta purga/agregado de posiciones históricas e índices revisados. |
+| 12 Vulnerabilidades | Parcial | Captcha fail-closed (1.6.49); proxy: `confiar_proxy` confía en cualquier X-Forwarded-For (falta lista de proxies); URL pública canónica `url_publica` existe pero quedan usos de `HTTP_HOST` (licencia, correo, apiext). |
+| 13 Dependencias | **Falta** | Electron 33.2.1 sin lockfile; rama TS con multer 1.x (no va en el instalador, sí en el zip del proyecto). |
+| 14 Pruebas | Parcial | `pruebas/v1637…v1640` (≈53 casos). Falta ampliar a IDOR, CSRF/XSS, respaldo/restauración, concurrencia. |
+
 ## 1.6.48 · 9 de noviembre de 2026 (Claude) — guía de salida y visitantes como destinatarios
 
 **Hecho:** `.entlt` (Filtros, Ordenar y Excel en una fila). `guiaSalida(id)`: `informeHtml(s, [primer reporte])` con encabezado «Guía de salida»,
