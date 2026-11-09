@@ -90,7 +90,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.6.44",
+  actual: "1.6.47",
   fechaActual: "8 nov 2026",
   repositorio: { estado: "warn", texto: "Listo en local, GitHub para después" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -137,12 +137,15 @@ var DATOS = {
     { estado: "hecho", version: "1.6.44", texto: "Correo del reporte: custodio armado o no, y más datos del chofer y del camión." },
     { estado: "hecho", version: "1.6.44", texto: "«Acerca de» con la versión real y sin el nombre de la empresa." },
     { estado: "hecho", version: "1.6.44", texto: "Clientes: el nuevo destinatario lleva WhatsApp/SMS y Telegram." },
-    { estado: "pendiente", texto: "Mapas: mostrar/ocultar puntos y rutas; panel lateral con servicios y buscador al ampliar." },
+    { estado: "hecho", version: "1.6.47", texto: "Mapas: mostrar/ocultar puntos y rutas; panel lateral con servicios y buscador al ampliar (Monitoreo; en Mapa de GPS solo las capas)." },
+    { estado: "hecho", version: "1.6.47", texto: "Buscador con muchos servicios: exactos primero y máximo 12." },
+    { estado: "hecho", version: "1.6.47", texto: "Vista «Lista» compacta en En Ruta, Entregados y Monitoreo." },
     { estado: "pendiente", texto: "Guía en PDF al marcar la salida." },
-    { estado: "pendiente", texto: "Vista de lista en En ruta, Entregados, Monitoreo, Choferes, Camiones y Custodios." },
+    { estado: "hecho", version: "1.6.45", texto: "Vista de lista en En ruta, Entregados, Monitoreo, Choferes, Camiones y Custodios." },
+    { estado: "hecho", version: "1.6.45", texto: "Nuevo servicio: calendario que se cierra al elegir y hora en lista; buscadores de chofer, custodio y camión que se cierran." },
+    { estado: "hecho", version: "1.6.46", texto: "Ingreso único: un solo campo «Usuario o documento» para todos." },
     { estado: "pendiente", texto: "Instalación con Configuración de la empresa prellenada." },
     { estado: "pendiente", texto: "Simplificar el formulario de fotos." },
-    { estado: "pendiente", texto: "Buscador con muchos servicios: limitar resultados." },
     { estado: "pendiente", texto: "Logo de la app (Android/iOS) desde el panel de licencias." },
     { estado: "pendiente", texto: "Panel de licencias más profesional y datos del desarrollador prellenados." },
     { estado: "pendiente", texto: "Interfaz más profesional y revisión en móvil, tablet, laptop y web." }
@@ -158,8 +161,45 @@ var DATOS = {
   ],
   versiones: [
     {
+      v: "1.6.47", fecha: "9 nov 2026", titulo: "Mapas, buscador y listas compactas",
+      chips: [["info","Entregada"],["ok","Probado en navegador (laptop y móvil)"]],
+      hecho: [
+        "Mapas: botones para mostrar u ocultar puntos de interés y rutas.",
+        "Monitoreo ampliado: panel izquierdo con los servicios en ruta y buscador.",
+        "Buscador: exactos primero (guía, placa, precinto), nombres con 4+ letras, máximo 12.",
+        "Vista «Lista» compacta; en Monitoreo el botón compacto ya no repite la lista."
+      ],
+      problemas: ["El panel lateral del Mapa de GPS queda pendiente (ya tiene las capas)."],
+      archivos: ["app/rastreo.html","servidor/app.js","servidor/app.css","docs/MANUAL.md","docs/BITACORA.md"]
+    },
+    {
+      v: "1.6.46", fecha: "9 nov 2026", titulo: "Ingreso único",
+      chips: [["info","Entregada"],["ok","Probado en navegador y API"]],
+      hecho: [
+        "Una sola pantalla de ingreso con «Usuario o documento» (sin pestañas Usuario / Custodio / Chofer).",
+        "Usuarios: código o passkey. Custodios y choferes: el código les llega a su correo, Telegram o WhatsApp."
+      ],
+      problemas: ["Sin problemas: probado entrando como custodio con su documento."],
+      archivos: ["servidor/rcc-offline.js","servidor/api/index.php","docs/MANUAL.md","docs/BITACORA.md"]
+    },
+    {
+      v: "1.6.45", fecha: "9 nov 2026", titulo: "Fecha y hora del servicio y vistas de lista",
+      chips: [["info","Entregada"],["ok","Parte probada en navegador"]],
+      hecho: [
+        "Nuevo servicio: fecha con calendario que se cierra al elegir el día, y hora en lista de 15 en 15 minutos.",
+        "Buscadores de chofer, custodio y camión: la lista se cierra al elegir.",
+        "En Ruta, Entregados y Monitoreo en Vivo: nueva vista «Lista» (una línea por servicio).",
+        "Custodios, Choferes y Camiones: selector de vista (tarjetas, cuadrícula, lista)."
+      ],
+      problemas: [
+        "La vista «Lista» se rompía en la columna estrecha de En Ruta; ahora se adapta al ancho de la columna.",
+        "Probado a 1280 px; falta revisar estas vistas en móvil y tablet."
+      ],
+      archivos: ["app/rastreo.html","servidor/app.js","servidor/app.css","docs/MANUAL.md","docs/BITACORA.md"]
+    },
+    {
       v: "1.6.44", fecha: "9 nov 2026", titulo: "GPS, correo del reporte, fechas, PDF y modo nocturno",
-      chips: [["info","Entregada"],["warn","Sin probar en navegador"]],
+      chips: [["info","Reemplazada por 1.6.45"],["warn","Sin probar en navegador"]],
       hecho: [
         "GPS: el límite de peticiones ahora es por equipo; ya no se bloquea cuando Traccar envía todos los equipos desde la misma IP.",
         "Correo del reporte: custodio «Armado / No armado», datos del chofer (documento, licencia, empresa) y del camión (tipo, color), sin repetir.",
