@@ -90,7 +90,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.6.43",
+  actual: "1.6.44",
   fechaActual: "8 nov 2026",
   repositorio: { estado: "warn", texto: "Listo en local, GitHub para después" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -129,18 +129,20 @@ var DATOS = {
     { estado: "hecho", version: "1.6.43", texto: "Ingreso al panel de licencias sin clave: usuario + captcha v2, y confirmación por correo, Telegram o passkey." },
     { estado: "hecho", version: "1.6.43", texto: "Panel y sistema fuera de buscadores (noindex también en nginx)." },
     { estado: "hecho", version: "1.6.43", texto: "«Guardar y enviar» de pasarelas de mensajes en el panel (pedía la clave)." },
-    { estado: "pendiente", texto: "GPS bloqueado por muchas peticiones." },
-    { estado: "pendiente", texto: "Pasarelas de pago del panel: revisar que funcionen." },
-    { estado: "pendiente", texto: "Fechas dd/mm/aaaa en todo el sistema." },
-    { estado: "pendiente", texto: "PDF de custodio/chofer: foto de perfil a la izquierda y fotos legibles sin cortes." },
-    { estado: "pendiente", texto: "Alertas de GPS legibles en modo oscuro." },
+    { estado: "hecho", version: "1.6.44", texto: "GPS bloqueado por muchas peticiones (límite por equipo, no por IP)." },
+    { estado: "hecho", version: "1.6.44", texto: "Pasarelas revisadas: las de mensajes funcionan (1.6.43); no hay pasarelas de pago en línea, el pago se reporta y se aprueba." },
+    { estado: "hecho", version: "1.6.44", texto: "Fechas dd/mm/aaaa." },
+    { estado: "hecho", version: "1.6.44", texto: "PDF de custodio/chofer: foto de perfil a la izquierda y fotos completas." },
+    { estado: "hecho", version: "1.6.44", texto: "Alertas de GPS y código de confirmación legibles en modo oscuro." },
+    { estado: "hecho", version: "1.6.44", texto: "Correo del reporte: custodio armado o no, y más datos del chofer y del camión." },
+    { estado: "hecho", version: "1.6.44", texto: "«Acerca de» con la versión real y sin el nombre de la empresa." },
+    { estado: "hecho", version: "1.6.44", texto: "Clientes: el nuevo destinatario lleva WhatsApp/SMS y Telegram." },
     { estado: "pendiente", texto: "Mapas: mostrar/ocultar puntos y rutas; panel lateral con servicios y buscador al ampliar." },
     { estado: "pendiente", texto: "Guía en PDF al marcar la salida." },
     { estado: "pendiente", texto: "Vista de lista en En ruta, Entregados, Monitoreo, Choferes, Camiones y Custodios." },
     { estado: "pendiente", texto: "Instalación con Configuración de la empresa prellenada." },
     { estado: "pendiente", texto: "Simplificar el formulario de fotos." },
     { estado: "pendiente", texto: "Buscador con muchos servicios: limitar resultados." },
-    { estado: "pendiente", texto: "«Acerca de»: quitar versión 1.5.0 y nombre de la empresa." },
     { estado: "pendiente", texto: "Logo de la app (Android/iOS) desde el panel de licencias." },
     { estado: "pendiente", texto: "Panel de licencias más profesional y datos del desarrollador prellenados." },
     { estado: "pendiente", texto: "Interfaz más profesional y revisión en móvil, tablet, laptop y web." }
@@ -156,8 +158,26 @@ var DATOS = {
   ],
   versiones: [
     {
+      v: "1.6.44", fecha: "9 nov 2026", titulo: "GPS, correo del reporte, fechas, PDF y modo nocturno",
+      chips: [["info","Entregada"],["warn","Sin probar en navegador"]],
+      hecho: [
+        "GPS: el límite de peticiones ahora es por equipo; ya no se bloquea cuando Traccar envía todos los equipos desde la misma IP.",
+        "Correo del reporte: custodio «Armado / No armado», datos del chofer (documento, licencia, empresa) y del camión (tipo, color), sin repetir.",
+        "Fechas en formato dd/mm/aaaa.",
+        "PDF de custodio/chofer: foto de perfil a la izquierda y fotos completas, sin recortar.",
+        "Modo nocturno: alertas de GPS y ventana del código de confirmación legibles.",
+        "«Acerca de»: versión real y sin el nombre de la empresa.",
+        "Clientes: el nuevo destinatario lleva WhatsApp/SMS y Telegram."
+      ],
+      problemas: [
+        "No hay pasarelas de pago en línea en el sistema: el cliente reporta el pago y el superadministrador lo aprueba.",
+        "Compila sin errores, pero no se probó en el navegador."
+      ],
+      archivos: ["app/rastreo.html","servidor/api/extra.php","servidor/rcc-offline.js","docs/MANUAL.md","docs/BITACORA.md"]
+    },
+    {
       v: "1.6.43", fecha: "9 nov 2026", titulo: "Panel de licencias sin clave y sin buscadores",
-      chips: [["info","Entregada"],["ok","Ingreso probado en copia local"],["warn","Envío real del código sin probar"]],
+      chips: [["info","Reemplazada por 1.6.44"],["ok","Ingreso probado en copia local"],["warn","Envío real del código sin probar"]],
       hecho: [
         "Ingreso al panel: usuario + captcha v2 y después código por correo o Telegram, o passkey. Sin clave.",
         "Si aún no hay verificación configurada, pide la clave (para no quedar fuera).",
