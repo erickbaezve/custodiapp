@@ -15478,5 +15478,55 @@
   "Fotos del camión",
   "Truck photos",
   "Fotos do caminhão"
+ ],
+ [
+  "Buscar servicio o función",
+  "Search service or feature",
+  "Buscar serviço ou função"
+ ],
+ [
+  "El visitante solo puede usar el buscador y ver los servicios en ruta de sus empresas, sin editar.",
+  "The visitor can only use the search and see services on the road for their companies, without editing.",
+  "O visitante só pode usar a busca e ver os serviços em rota das suas empresas, sem editar."
+ ],
+ [
+  "El visitante solo verá y buscará los servicios en ruta de estas empresas.",
+  "The visitor will only see and search services on the road for these companies.",
+  "O visitante só verá e buscará os serviços em rota destas empresas."
+ ],
+ [
+  "Elija al menos una empresa para el visitante.",
+  "Choose at least one company for the visitor.",
+  "Escolha pelo menos uma empresa para o visitante."
+ ],
+ [
+  "Empresas que puede ver",
+  "Companies they can see",
+  "Empresas que pode ver"
+ ],
+ [
+  "Guía, placa, precinto, cliente, chofer o una función (ej. Custodios)",
+  "Waybill, plate, seal, client, driver or a feature (e.g. Escorts)",
+  "Guia, placa, lacre, cliente, motorista ou uma função (ex. Custódios)"
+ ],
+ [
+  "Ir a la función",
+  "Go to feature",
+  "Ir para a função"
+ ],
+ [
+  "No hay clientes registrados. Regístrelos en Clientes.",
+  "There are no registered clients. Register them in Clients.",
+  "Não há clientes cadastrados. Cadastre-os em Clientes."
+ ],
+ [
+  "Clientes registrados · busque y toque para agregar",
+  "Registered clients · search and tap to add",
+  "Clientes cadastrados · busque e toque para adicionar"
+ ],
+ [
+  "Sin empresas. Busque y toque una empresa para agregarla.",
+  "No companies. Search and tap a company to add it.",
+  "Sem empresas. Busque e toque uma empresa para adicioná-la."
  ]
 ]

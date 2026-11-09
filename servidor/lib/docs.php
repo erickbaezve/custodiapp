@@ -67,6 +67,12 @@ function servicios_de_escolta(&$ctx) {
 }
 // Hilo «operador__administrador» (1.4) o hilo antiguo «operador»: el operador solo accede a los suyos
 function cad_propio(&$ctx, $k) { $op = explode('__', (string) $k)[0]; return in_array($op, [$ctx['id'], $ctx['perfil']['invitado'] ?? '-'], true); }
+function emp_norm($s) { return mb_strtolower(trim(preg_replace('/\s+/u', ' ', (string) $s)), 'UTF-8'); }
+function visitante_empresa($ctx, $cliente) {
+    $E = array_map('emp_norm', (array) ($ctx['perfil']['empresas'] ?? []));
+    return $E && in_array(emp_norm($cliente), $E, true);
+}
+function emp_lista($v) { $o = []; foreach ((array) $v as $x) { $x = trim((string) $x); if ($x !== '' && mb_strlen($x) <= 160 && !in_array(emp_norm($x), array_map('emp_norm', $o), true)) $o[] = $x; } return array_slice($o, 0, 200); }
 function puede_leer(&$ctx, $path, $data = null) {
     $p = explode('/', $path); $c = $p[0]; $rol = $ctx['rol']; $uid = $ctx['id'];
     if ($rol === 'admin') return true;
@@ -76,7 +82,14 @@ function puede_leer(&$ctx, $path, $data = null) {
     if ($c === 'aprobaciones') return false;
     if ($c === 'chatsadm') return $rol === 'operador' && cad_propio($ctx, $p[1] ?? ''); // chat privado operador ↔ cada administrador
     if ($rol === 'operador') return true;
-    if ($rol === 'visitante') return $c === 'servicios' && (count($p) > 2 || !$data || ($data['estado'] ?? '') !== 'entregado');
+    if ($rol === 'visitante') {
+        // 1.6.40: solo servicios (y sus reportes) de las empresas asignadas al visitante; los entregados no se ven
+        if ($c !== 'servicios') return false;
+        if (count($p) === 2) { if (!$data) return true; return ($data['estado'] ?? '') !== 'entregado' && visitante_empresa($ctx, $data['cliente'] ?? ''); }
+        $ctx['vis_srv'] = $ctx['vis_srv'] ?? [];
+        if (!array_key_exists($p[1], $ctx['vis_srv'])) { $sd = doc_get('servicios/' . $p[1]); $ctx['vis_srv'][$p[1]] = $sd ? visitante_empresa($ctx, $sd['cliente'] ?? '') : false; }
+        return $ctx['vis_srv'][$p[1]];
+    }
     if ($rol === 'escolta') {
         if ($c === 'turno') return true;
         if ($c === 'chats') return in_array($p[1] ?? '', [$uid, $ctx['perfil']['escoltaId'] ?? '-'], true);
@@ -109,7 +122,7 @@ function proteger_perfil(&$ctx, $path, $old, $new) {
     // Correo, teléfono y Telegram reciben los códigos de verificación en 2 pasos: solo se cambian con la clave (endpoint contacto_cambiar)
     $propio = ($path === 'perfiles/' . $ctx['id']);
     if ($ctx['rol'] === 'admin' && !$propio) return $new;
-    $prot = ['rol', 'usuario', 'invitado', 'escoltaId', 'pinHash', 'horario'];
+    $prot = ['rol', 'usuario', 'invitado', 'escoltaId', 'pinHash', 'horario', 'empresas']; // 1.6.40: el visitante no puede cambiarse sus empresas
     if ($propio && $ctx['rol'] !== 'escolta') $prot = array_merge($prot, ['correo', 'tel', 'telegram']);
     if ($ctx['rol'] === 'admin') $prot = array_diff($prot, ['rol', 'usuario', 'invitado', 'escoltaId', 'pinHash', 'horario']);
     foreach ($prot as $k) {

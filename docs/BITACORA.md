@@ -31,6 +31,40 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.6.40 · 8 de noviembre de 2026 (Claude) — pliego de ajustes 4
+
+**Pedido del dueño:** que el buscador de operadores y administradores también tenga accesos directos a funciones; que los visitantes solo
+puedan buscar/ver los servicios de su empresa; en el formulario de destinatario, los clientes con un buscador igual al de destinatarios del servicio.
+
+**Hallazgo de seguridad:** hasta la 1.6.39 el servidor enviaba a **cualquier visitante todos los servicios en ruta de todas las empresas**
+(`puede_leer`: solo ocultaba los entregados). No existía relación visitante ↔ empresa.
+
+**Qué se hizo**
+- Buscador (`gsHtml`): lista `ATAJOS` [vista, nombre, palabras clave, soloAdmin]; `atajosDe(q)` filtra por rol; botón `data-gsgo` cierra el
+  buscador y hace `go(vista)`. Solo operador/administrador (el visitante no tiene este buscador; busca en su panel).
+- Visitantes: `perfiles/<uid>.empresas` (lista de nombres de cliente). Se pide al crear (`usuario_crear`) y al editar (`usuario_editar`); también
+  se copia desde una invitación. `docs.php`: `visitante_empresa()` / `emp_norm()` (minúsculas y espacios) / `emp_lista()`; `puede_leer` para
+  visitante: servicio en ruta de sus empresas, y reportes (`servicios/<id>/...`) solo si el servicio padre es de sus empresas (caché por petición).
+  `proteger_perfil` protege `empresas` (el visitante no se las puede cambiar por `sync`). En la app, `srvFiltro()` filtra también lo que ya estaba
+  guardado en el equipo (sin esto, un equipo que antes recibió todo lo seguiría mostrando).
+- Selector común `empSel(k, lista, …)`: elegidas con «Quitar» + `mqBox("emp"+k)` con «+ Empresa» (como `correosFS`). Lo usan Destinatarios
+  (`destCliHtml`) y Visitantes (`empChecks`). `mqBox` muestra siempre el buscador para ids `emp…`.
+
+**Cómo se probó**
+- `pruebas/v1640_visitantes.js` (12/12): el visitante recibe solo su empresa (y sus reportes), no la otra ni los entregados (nombre con otras
+  mayúsculas/espacios), no puede agregarse empresas, el administrador se las cambia y el operador sigue viendo todo.
+- Regresión en servidores limpios: 1637 (19/19), 1638 (11/11), 1639 (11/11).
+- Navegador: «custo» → Custodios y lo abre; «almac» → Almacenamiento (solo admin); selector con buscador en destinatario (buscar «and» → 2
+  resultados, agregar, guardar) y en el alta de visitante.
+
+**Avisos / pendientes**
+- **Cambio de comportamiento:** los visitantes que ya existen **no verán ningún servicio** hasta que el administrador les asigne sus empresas
+  (Usuarios → Editar datos).
+- La activación por código de invitación (`activar`) convierte cualquier rol que no sea admin en operador (código previo). En la versión
+  instalada los visitantes se crean directo (`usuario_crear`), así que no aplica; revisar si se usa la invitación para visitantes.
+- El formulario de alta de usuario aún muestra un campo «Clave» de la época con contraseña (el servidor no la usa). Pendiente de limpiar.
+- Algunos atajos no tienen icono propio (p. ej. «Mi membresía»).
+
 ## 1.6.39 · 8 de noviembre de 2026 (Claude) — pliego de ajustes 3
 
 **Pedido del dueño:** al editar ver las empresas vinculadas y poder quitarlas o agregarlas; un servicio de una empresa nueva debe quedar

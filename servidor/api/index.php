@@ -392,7 +392,7 @@ case 'activar': {
         if (q1('SELECT id FROM usuarios WHERE usuario=?', [$usuario])) err('Ese usuario ya existe. Solicite otro al administrador.', 409);
         $id = nuevo_id(); $rol = ($inv['rol'] ?? '') === 'admin' ? 'admin' : 'operador';
         q('INSERT INTO usuarios (id, rol, usuario, clave_hash, nombre, creado) VALUES (?,?,?,?,?,?)', [$id, $rol, $usuario, $hashN, $inv['nombre'] ?? $usuario, ahora_ms()]);
-        doc_put('perfiles/' . $id, ['rol' => $rol, 'usuario' => $usuario, 'nombre' => $inv['nombre'] ?? '', 'documento' => $inv['documento'] ?? '', 'empresa' => $inv['empresa'] ?? '', 'cargo' => $inv['cargo'] ?? '', 'tel' => $inv['tel'] ?? '', 'correo' => $inv['correo'] ?? '', 'invitado' => $h, 'creado' => gmdate('c')], 'servidor');
+        doc_put('perfiles/' . $id, ['rol' => $rol, 'usuario' => $usuario, 'nombre' => $inv['nombre'] ?? '', 'documento' => $inv['documento'] ?? '', 'empresa' => $inv['empresa'] ?? '', 'cargo' => $inv['cargo'] ?? '', 'tel' => $inv['tel'] ?? '', 'correo' => $inv['correo'] ?? '', 'invitado' => $h, 'creado' => gmdate('c')] + (($inv['rol'] ?? '') === 'visitante' ? ['empresas' => emp_lista($inv['empresas'] ?? [])] : []), 'servidor');
         $inv['usadoPor'] = $id; doc_put('invitaciones/' . $h, $inv, 'servidor');
         $u = q1('SELECT * FROM usuarios WHERE id=?', [$id]);
     }
@@ -739,6 +739,7 @@ case 'usuario_crear': {
     $perf = ['rol' => $rol, 'usuario' => $usuario, 'nombre' => $nombre, 'creado' => gmdate('c'), 'por' => $a['id']];
     foreach (['documento', 'cargo', 'tel', 'correo', 'empresa', 'foto'] as $k) $perf[$k] = trim((string) ($in[$k] ?? ''));
     $perf['telegram'] = tg_norm($in['telegram'] ?? '');
+    if ($rol === 'visitante') $perf['empresas'] = emp_lista($in['empresas'] ?? []);
     $perf['docTipo'] = preg_replace('/[^A-Z]/', '', strtoupper((string) ($in['docTipo'] ?? ''))) ?: 'V';
     $hh = fn($v) => preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', (string) $v) ? $v : null;
     if ($rol === 'operador' && is_array($in['horario'] ?? null)) $perf['horario'] = ['ini' => $hh($in['horario']['ini'] ?? '') ?? '07:00', 'fin' => $hh($in['horario']['fin'] ?? '') ?? '19:00'];
@@ -775,6 +776,7 @@ case 'usuario_editar': {
     if ($esc && strlen(doc_norm($doc, $docTipo)) < 5) err('El documento del custodio / chofer es obligatorio.');
     $cam = ['nombre' => $nombre, 'tel' => trim((string) ($in['tel'] ?? '')), 'correo' => trim((string) ($in['correo'] ?? '')), 'telegram' => tg_norm($in['telegram'] ?? ''), 'documento' => $doc, 'docTipo' => $docTipo, 'cargo' => trim((string) ($in['cargo'] ?? ($pf['cargo'] ?? ($iv['cargo'] ?? ''))))];
     if (array_key_exists('empresa', $in)) $cam['empresa'] = trim((string) $in['empresa']);
+    if ($rol === 'visitante' && array_key_exists('empresas', $in)) $cam['empresas'] = emp_lista($in['empresas']);
     if (array_key_exists('foto', $in)) $cam['foto'] = preg_replace('/[^A-Za-z0-9_-]/', '', (string) $in['foto']);
     $hh = fn($v) => preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', (string) $v) ? $v : null;
     if ($rol === 'operador' && is_array($in['horario'] ?? null)) $cam['horario'] = ['ini' => $hh($in['horario']['ini'] ?? '') ?? '07:00', 'fin' => $hh($in['horario']['fin'] ?? '') ?? '19:00'];
