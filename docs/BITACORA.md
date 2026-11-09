@@ -31,6 +31,16 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.6.45 · 9 de noviembre de 2026 (Claude) — pliego 6, tanda 2
+
+**Hecho:** `fechaHora(id,clave,etiqueta,r)` reemplaza los `datetime-local` del servicio (salidaProg, ventHasta, ventDesde): `input date` + `select`
+de horas cada 15 min; evento `data-dth` combina en `AAAA-MM-DDTHH:MM` (si falta la hora, 08:00). Buscadores `.pk`: al elegir se quita el foco
+(antes `render()` devolvía el foco y `focusin` reabría la lista). Vista «lista» de servicios: `srowLista()` + botón en `vistaToggle()`; diseño con
+container queries (`.rows/.srows/.mapa-l`) para que en la columna estrecha (maestro-detalle) se apile. Monitoreo en Vivo usa `vistaToggle()`.
+Custodios/Choferes/Camiones: `uvToggle()` y clases `uvc uv-*` + `tcards tusr` (las mismas tarjetas de Usuarios).
+**Probado** en navegador a 1280 px: lista en En Ruta (columna estrecha) y tarjetas en Custodios. No probado: móvil/tablet de estas vistas,
+Monitoreo con lista, el nuevo campo de fecha y hora.
+
 ## 1.6.44 · 9 de noviembre de 2026 (Claude) — pliego 6, tanda 1
 
 **Hecho:** GPS (`api/extra.php` `case 'gps'`): límite por equipo `gpsd:<id>` 300/10 min y por IP 20000/10 min (antes 600/10 min por IP →
