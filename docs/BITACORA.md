@@ -55,6 +55,10 @@ Si el dueño se refería a usuarios del sistema (p. ej. visitantes de un cliente
 - Modo nocturno: `--card` y `--panel2` se usaban sin definir (caían en `#fff`); definidos en `:root` y en los dos bloques oscuros; `--blue`
   apunta a `--info`. `.gpsal .gal` sin color de texto sobre blanco. `rcc-offline.css` trae sus propios colores oscuros y `rcc-offline.js`
   aplica `data-theme` al cargar (antes dependía de que app.js ya estuviera cargado).
+- **Corrección pedida por el dueño:** en 1.6.37 las fotos del vehículo (adelante, atrás, lados) se pusieron solo en custodios; ahora también en
+  camiones (`FOTOS_CAM` incluye `vehF vehA vehI vehD`, grupo «Fotos del camión»). Probado: la foto sube a la carpeta `camiones` y el camión la guarda.
+- Instalador (`instalar.php`): el error de WhatsApp inválido decía «ej. +58 414 000 0000»; ahora es genérico. El panel de licencias no tenía
+  textos visibles ligados a un país (solo comentarios y la zona horaria predeterminada).
 - Vista nueva `entlista` («Entregados en lista», grupo Operación, icono de lista con checks): `vEntLista()`; la guía abre el servicio (`data-gs`).
 
 **Cómo se probó**

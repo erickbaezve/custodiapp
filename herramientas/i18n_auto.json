@@ -13530,9 +13530,9 @@
   "Testes demais seguidos. Aguarde alguns minutos."
  ],
  [
-  "El WhatsApp de la sala de control no es válido: escriba el indicativo y el número completo (ej. +58 414 000 0000).",
-  "The control room WhatsApp is not valid: enter the country code and the full number (e.g. +58 414 000 0000).",
-  "O WhatsApp da sala de controle não é válido: informe o código do país e o número completo (ex.: +58 414 000 0000)."
+  "El WhatsApp de la sala de control no es válido: escriba el código de país y el número completo.",
+  "The control room WhatsApp is not valid: enter the country code and the full number.",
+  "O WhatsApp da sala de controle não é válido: escreva o código do país e o número completo."
  ],
  [
   "El correo de la empresa no es válido.",
@@ -15473,5 +15473,10 @@
   "Destinatario actualizado",
   "Recipient updated",
   "Destinatário atualizado"
+ ],
+ [
+  "Fotos del camión",
+  "Truck photos",
+  "Fotos do caminhão"
  ]
 ]
