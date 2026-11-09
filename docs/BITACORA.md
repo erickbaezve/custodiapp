@@ -31,6 +31,47 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.6.43 · 9 de noviembre de 2026 (Claude) — ingreso al panel de licencias
+
+**Pedido:** ingreso al panel sin contraseña ni «otro método», con captcha v2; luego se aclaró: confirmación por correo, passkey y Telegram,
+y que sistema y panel no salgan en buscadores. Se advirtió al dueño que solo captcha dejaría el panel abierto; eligió confirmación.
+
+**Qué se hizo** (`licencias/index.php`, `licencias/seguridad.php`)
+- Ingreso: si hay verificación en dos pasos (`admin.2fa`), `entrar` acepta usuario + captcha sin clave y pasa al paso 2 existente (código por
+  el método elegido —correo, Telegram, SMS, WhatsApp, app— o passkey). Sin verificación configurada se sigue pidiendo la clave (respaldo).
+- reCAPTCHA v2: `lic_rc()`, `lic_rc_verificar()` (siteverify por curl); `lic_captcha_html/ok` usan Google si hay claves en `d.seg.recaptcha`
+  (tarjeta nueva en Seguridad, acción `recaptcha`), si no el código en imagen. CSP ampliada a google.com/gstatic.com.
+- Acciones sensibles (`dos_quitar*`, `dos_respaldo`, `pasarelas`, `panel_actualizar/restaurar`, `recaptcha`): ya no piden `clave`; se permiten
+  si `$_SESSION['ok_t']` (hora del ingreso verificado) tiene ≤ 30 min. Causa del «Guardar y enviar no hace nada» en pasarelas: pedía la clave.
+- `X-Robots-Tag: noindex` desde PHP (sirve en nginx). Sistema: ya tenía `robots.txt` (Disallow /) y meta noindex en `index.html` y `seguimiento.html`.
+
+**Cómo se probó:** copia local del panel (`php -S`): sin 2FA muestra «Clave» y «Entrar»; con 2FA + claves reCAPTCHA no hay campo clave,
+aparece `data-sitekey` y «Continuar»; cabeceras CSP y X-Robots-Tag presentes. **No probado:** el envío real del código ni reCAPTCHA real
+(requieren correo/Telegram configurados y claves de Google).
+
+**Aviso:** las sesiones abiertas antes de esta versión no tienen `ok_t`: para guardar pasarelas habrá que cerrar sesión y volver a entrar.
+
+## Pliego 6 (recibido 9 nov 2026) — PENDIENTE, por prioridad sugerida
+
+Ya resuelto antes (decírselo al dueño): visitante anclado a su empresa (1.6.40); destinatarios + buscador en el formulario de clientes (1.6.42).
+1. **GPS bloqueado por muchas peticiones** (límite de peticiones `limite()` / proveedor): revisar `api/index.php?r=gps`, ampliar el límite por
+   equipo y agrupar posiciones; documentar frecuencia recomendada. Alta prioridad.
+2. **Pasarelas de pago** del panel: revisar `pago.php` (no se revisó; las «pasarelas» de mensajes se arreglaron en 1.6.43).
+3. **Fechas dd/mm/aaaa** en todo el sistema (salvo la barra del reloj).
+4. **PDF de custodio/chofer:** foto de perfil a la izquierda; fotos legibles y sin cortes.
+5. **Alertas de GPS ilegibles en modo oscuro** (panel GPS).
+6. **Mapas:** botón para mostrar/ocultar puntos de interés y rutas; al ampliar el mapa, panel lateral con servicios en ruta y buscador
+   (Monitoreo en vivo y Mapa de GPS).
+7. **Guía en PDF** al marcar la salida (primer reporte) con toda la información.
+8. **Vistas de lista** en En ruta, Entregados, Monitoreo en vivo, Choferes, Camiones y Custodios.
+9. **Instalación:** prellenar Configuración de la empresa; dejar solo lo necesario para el primer ingreso.
+10. **Fotos del formulario:** el dueño aún no está conforme; simplificar (p. ej. una sola zona «Subir fotos» con etiquetas).
+11. **Buscador con 100+ servicios:** limitar resultados (prioridad a guía/precinto/placa exacta, atajos; chofer/custodio solo con nombre completo).
+12. **Acerca de:** muestra versión 1.5.0 y el nombre de la empresa; corregir.
+13. **Logo de la app (Android/iOS):** apartado en el panel de licencias para subirlo (revisar si ya existe «Ícono de la app» desde 1.6.5).
+14. **Panel de licencias más profesional** y datos de la empresa desarrolladora prellenados en contacto/soporte.
+15. **Interfaz más profesional** en general y revisión en móvil, tablet, laptop y web.
+
 ## 1.6.42 · 9 de noviembre de 2026 (Claude) — pliego de ajustes 5
 
 **Pedido:** fotos desalineadas y el formulario se mueve al subir; teclado del móvil que no se cierra; custodios y choferes por módulos

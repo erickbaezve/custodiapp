@@ -15628,5 +15628,75 @@
   "Completo",
   "Complete",
   "Completo"
+ ],
+ [
+  "Active la verificación en dos pasos en Seguridad para entrar sin clave.",
+  "Turn on two-step verification in Security to sign in without a password.",
+  "Ative a verificação em duas etapas em Segurança para entrar sem senha."
+ ],
+ [
+  "Cambió el captcha del ingreso",
+  "Changed the sign-in captcha",
+  "Alterou o captcha de acesso"
+ ],
+ [
+  "Captcha del ingreso (Google reCAPTCHA v2)",
+  "Sign-in captcha (Google reCAPTCHA v2)",
+  "Captcha de acesso (Google reCAPTCHA v2)"
+ ],
+ [
+  "Claves de reCAPTCHA v2 guardadas. Pruebe el ingreso en otra ventana antes de cerrar esta sesión.",
+  "reCAPTCHA v2 keys saved. Test signing in in another window before closing this session.",
+  "Chaves do reCAPTCHA v2 salvas. Teste o acesso em outra janela antes de encerrar esta sessão."
+ ],
+ [
+  "Cree las claves en google.com/recaptcha/admin (tipo v2 «No soy un robot») con el dominio de este panel.",
+  "Create the keys at google.com/recaptcha/admin (v2 “I'm not a robot” type) with this panel's domain.",
+  "Crie as chaves em google.com/recaptcha/admin (tipo v2 «Não sou um robô») com o domínio deste painel."
+ ],
+ [
+  "El ingreso muestra la casilla «No soy un robot».",
+  "Sign-in shows the “I'm not a robot” box.",
+  "O acesso mostra a caixa «Não sou um robô»."
+ ],
+ [
+  "El ingreso usa el código en imagen del panel.",
+  "Sign-in uses the panel's image code.",
+  "O acesso usa o código em imagem do painel."
+ ],
+ [
+  "Escriba su usuario; luego confirme con el código que le llega por correo o Telegram, o con su passkey.",
+  "Enter your username; then confirm with the code sent by email or Telegram, or with your passkey.",
+  "Digite seu usuário; depois confirme com o código enviado por e-mail ou Telegram, ou com sua passkey."
+ ],
+ [
+  "Guardada · escriba para cambiarla",
+  "Saved · type to change it",
+  "Salva · digite para alterá-la"
+ ],
+ [
+  "No hay una passkey disponible para ese usuario. Continúe con su usuario y el código.",
+  "There is no passkey for that user. Continue with your username and the code.",
+  "Não há passkey para esse usuário. Continue com seu usuário e o código."
+ ],
+ [
+  "Por seguridad, cierre sesión y vuelva a ingresar (con su código o passkey) para hacer este cambio: pasaron más de 30 minutos desde su ingreso.",
+  "For security, sign out and sign in again (with your code or passkey) to make this change: more than 30 minutes have passed since you signed in.",
+  "Por segurança, saia e entre novamente (com seu código ou passkey) para fazer esta alteração: passaram mais de 30 minutos desde o seu acesso."
+ ],
+ [
+  "Por seguridad, este cambio solo se permite durante 30 minutos después de ingresar con su código o passkey.",
+  "For security, this change is only allowed for 30 minutes after signing in with your code or passkey.",
+  "Por segurança, esta alteração só é permitida durante 30 minutos após entrar com seu código ou passkey."
+ ],
+ [
+  "Se quitó reCAPTCHA: el ingreso vuelve a usar el código en imagen.",
+  "reCAPTCHA removed: sign-in uses the image code again.",
+  "reCAPTCHA removido: o acesso volta a usar o código em imagem."
+ ],
+ [
+  "Usuario incorrecto.",
+  "Incorrect username.",
+  "Usuário incorreto."
  ]
 ]

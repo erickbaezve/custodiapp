@@ -13,9 +13,10 @@ session_name('rcc_super'); session_set_cookie_params(['httponly' => true, 'sames
 header('Cache-Control: no-store, no-cache, must-revalidate, private'); header('Pragma: no-cache'); header('Expires: 0'); header('Vary: Cookie');
 header('X-LiteSpeed-Cache-Control: no-cache'); header('CDN-Cache-Control: no-store'); header('Cloudflare-CDN-Cache-Control: no-store');
 header('X-Frame-Options: DENY'); header('X-Content-Type-Options: nosniff'); $NONCE = base64_encode(random_bytes(16));
-header("Content-Security-Policy: default-src 'self'; script-src 'nonce-$NONCE'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; form-action 'self'; base-uri 'self'");
+header("Content-Security-Policy: default-src 'self'; script-src 'nonce-$NONCE' https://www.google.com https://www.gstatic.com; frame-src https://www.google.com; connect-src 'self' https://www.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.gstatic.com; frame-ancestors 'none'; form-action 'self'; base-uri 'self'");
+header('X-Robots-Tag: noindex, nofollow, noarchive, nosnippet'); // 1.6.43: el panel nunca debe aparecer en buscadores
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') lic_bloquear();
-$d = lic_leer(); $msg = ''; $err = ''; $LIC_COLA = [];
+$d = lic_leer(); $msg = ''; $err = ''; $LIC_COLA = []; $LIC_RC = $d['seg']['recaptcha'] ?? [];
 if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(16));
 $post = $_SERVER['REQUEST_METHOD'] === 'POST';
 if (!empty($_SESSION['ok']) && in_array($_COOKIE['rcc_lang'] ?? '', ['es', 'en', 'pt'], true) && ($d['idioma'] ?? 'es') !== $_COOKIE['rcc_lang']) { $d['idioma'] = $_COOKIE['rcc_lang']; lic_guardar($d); } // los avisos automáticos usan el idioma del panel
@@ -33,7 +34,7 @@ if (!$d['admin']) {
     elseif ($e = lic_clave_debil($c)) $err = $e;
     elseif ($c !== ($_POST['clave2'] ?? '')) $err = 'Las claves no coinciden.';
     elseif (!lic_captcha_ok($_POST['captcha'] ?? '')) $err = 'El código de verificación no coincide. Intente con el nuevo.';
-    else { $d['admin'] = ['usuario' => $u, 'hash' => password_hash($c, PASSWORD_DEFAULT), 'creado' => date('c')]; lic_guardar($d); $_SESSION['ok'] = $u; session_regenerate_id(true); header('Location: ./?bienvenida=1'); exit; }
+    else { $d['admin'] = ['usuario' => $u, 'hash' => password_hash($c, PASSWORD_DEFAULT), 'creado' => date('c')]; lic_guardar($d); $_SESSION['ok'] = $u; $_SESSION['ok_t'] = time(); session_regenerate_id(true); header('Location: ./?bienvenida=1'); exit; }
   }
   pagina('Crear superusuario', '<p class="m">Primer uso: cree el usuario y la clave del superadministrador. Solo usted tendrá este acceso.</p>' . ($err ? '<p class="e">' . h($err) . '</p>' : '') .
     '<form method="post" class="f"><input type="hidden" name="csrf" value="' . h($_SESSION['csrf']) . '"><input type="hidden" name="a" value="crear"><label>Usuario<input name="usuario" required autocomplete="username"></label><label>Clave (mín. 10, con mayúscula, minúscula y número)<input type="password" name="clave" required autocomplete="new-password"></label><label>Repita la clave<input type="password" name="clave2" required autocomplete="new-password"></label' . lic_captcha_html() . '<button>Crear y entrar</button></form>');
@@ -65,7 +66,7 @@ if (empty($_SESSION['ok'])) {
       $okp = false; $r = &lic_mref($d, !empty($P['directo']) ? (int) $P['real'] : $sel); $PKL = $r['passkeys'] ?? [];
       try { lpk_verificar((string) ($P['ch'] ?? ''), $_POST, $PKL, !empty($P['directo'])); $r['passkeys'] = $PKL; $okp = true; } catch (Throwable $e) { $err = $e->getMessage(); }
       unset($r);
-      if ($okp) { unset($_SESSION['pre']); $d['admin']['ultimo_ingreso'] = date('c') . ' ' . $ip; lic_log($d, 'Ingresó con passkey'); lic_guardar($d); $_SESSION['ok'] = $d['admin']['usuario']; session_regenerate_id(true); lic_ingreso_fin($d, $ip); }
+      if ($okp) { unset($_SESSION['pre']); $d['admin']['ultimo_ingreso'] = date('c') . ' ' . $ip; lic_log($d, 'Ingresó con passkey'); lic_guardar($d); $_SESSION['ok'] = $d['admin']['usuario']; $_SESSION['ok_t'] = time(); session_regenerate_id(true); lic_ingreso_fin($d, $ip); }
       $P['n'] = ($P['n'] ?? 0) + 1; $d['intentos'][] = ['ip' => $ip, 't' => time()]; lic_guardar($d); usleep(400000);
       if ($P['n'] >= 5) { unset($_SESSION['pre']); $err = 'Demasiados intentos. Ingrese de nuevo con su usuario y clave.'; }
     }
@@ -74,7 +75,7 @@ if (empty($_SESSION['ok'])) {
       if ($rsp !== '') { foreach ($D2['respaldo'] ?? [] as $i => $hh) if (hash_equals($hh, hash('sha256', $rsp))) { $ok = true; unset($d['admin']['2fa']['respaldo'][$i]); $d['admin']['2fa']['respaldo'] = array_values($d['admin']['2fa']['respaldo']); $msg2 = 'Usó un código de respaldo. Le quedan ' . count($d['admin']['2fa']['respaldo']) . '.'; break; } }
       elseif ($mk === 'app') { $ult = (int) ($SM['ult'] ?? 0); $ok = lic_totp_ok(lic_descifrar($SM['secreto'] ?? ''), $cod, $ult); if ($ok) { $r = &lic_mref($d, $sel); $r['ult'] = $ult; unset($r); } }
       elseif ($mk !== 'passkey') $ok = !empty($P['h']) && time() < ($P['vence'] ?? 0) && hash_equals($P['h'], hash('sha256', $cod));
-      if ($ok) { unset($_SESSION['pre']); $d['admin']['ultimo_ingreso'] = date('c') . ' ' . $ip; lic_log($d, 'Ingresó (verificación en dos pasos)', LIC_METODOS[$mk] ?? ''); lic_guardar($d); $_SESSION['ok'] = $d['admin']['usuario']; $_SESSION['flash'] = $msg2 ?? ''; session_regenerate_id(true); lic_ingreso_fin($d, $ip); }
+      if ($ok) { unset($_SESSION['pre']); $d['admin']['ultimo_ingreso'] = date('c') . ' ' . $ip; lic_log($d, 'Ingresó (verificación en dos pasos)', LIC_METODOS[$mk] ?? ''); lic_guardar($d); $_SESSION['ok'] = $d['admin']['usuario']; $_SESSION['ok_t'] = time(); $_SESSION['flash'] = $msg2 ?? ''; session_regenerate_id(true); lic_ingreso_fin($d, $ip); }
       $P['n'] = ($P['n'] ?? 0) + 1; $d['intentos'][] = ['ip' => $ip, 't' => time()]; lic_guardar($d); usleep(400000);
       if ($P['n'] >= 5) { unset($_SESSION['pre']); $err = 'Demasiados códigos incorrectos. Ingrese de nuevo con su usuario y clave.'; }
       else $err = 'Código incorrecto o vencido.';
@@ -102,13 +103,13 @@ if (empty($_SESSION['ok'])) {
   if ($post && $a === 'entrar_pk') {
     $idxp = -1; foreach (lic_metodos($D2) as $ix => $mx) if (($mx['metodo'] ?? '') === 'passkey' && !empty($mx['passkeys'])) $idxp = $ix;
     if ($n >= 8) $err = 'Demasiados intentos. Espere 15 minutos.';
-    elseif ($idxp < 0 || !hash_equals($d['admin']['usuario'], strtolower(trim($_POST['usuario'] ?? '')))) { $d['intentos'][] = ['ip' => $ip, 't' => time()]; lic_guardar($d); usleep(500000); $err = 'No hay una passkey disponible para ese usuario. Ingrese con su clave.'; }
+    elseif ($idxp < 0 || !hash_equals($d['admin']['usuario'], strtolower(trim($_POST['usuario'] ?? '')))) { $d['intentos'][] = ['ip' => $ip, 't' => time()]; lic_guardar($d); usleep(500000); $err = 'No hay una passkey disponible para ese usuario. Continúe con su usuario y el código.'; }
     else { session_regenerate_id(true); $_SESSION['pre'] = ['t' => time(), 'n' => 0, 'env' => 0, 'sel' => $idxp, 'directo' => 1]; header('Location: ./'); exit; }
   }
   if ($post && $a === 'entrar') {
     if ($n >= 8) $err = 'Demasiados intentos. Espere 15 minutos.';
     elseif (!lic_captcha_ok($_POST['captcha'] ?? '')) $err = 'El código de verificación no coincide. Intente con el nuevo.';
-    elseif (hash_equals($d['admin']['usuario'], strtolower(trim($_POST['usuario'] ?? ''))) && password_verify((string) ($_POST['clave'] ?? ''), $d['admin']['hash'])) {
+    elseif (hash_equals($d['admin']['usuario'], strtolower(trim($_POST['usuario'] ?? ''))) && ($dosOn || password_verify((string) ($_POST['clave'] ?? ''), $d['admin']['hash']))) { // 1.6.43: con verificación en dos pasos no se pide clave
       session_regenerate_id(true);
       if ($dosOn) {
         $_SESSION['pre'] = ['t' => time(), 'n' => 0, 'env' => 0];
@@ -116,12 +117,12 @@ if (empty($_SESSION['ok'])) {
         header('Location: ./'); exit;
       }
       $d['admin']['ultimo_ingreso'] = date('c') . ' ' . $ip; lic_guardar($d);
-      lic_log($d, 'Ingresó'); lic_guardar($d); $_SESSION['ok'] = $d['admin']['usuario']; lic_ingreso_fin($d, $ip);
-    } else { $d['intentos'][] = ['ip' => $ip, 't' => time()]; lic_log($d, 'Intento de ingreso fallido', (string) substr(strtolower(trim($_POST['usuario'] ?? '')), 0, 30)); lic_guardar($d); usleep(500000); $err = 'Usuario o clave incorrectos.'; }
+      lic_log($d, 'Ingresó'); lic_guardar($d); $_SESSION['ok'] = $d['admin']['usuario']; $_SESSION['ok_t'] = time(); lic_ingreso_fin($d, $ip);
+    } else { $d['intentos'][] = ['ip' => $ip, 't' => time()]; lic_log($d, 'Intento de ingreso fallido', (string) substr(strtolower(trim($_POST['usuario'] ?? '')), 0, 30)); lic_guardar($d); usleep(500000); $err = $dosOn ? 'Usuario incorrecto.' : 'Usuario o clave incorrectos.'; }
   }
   if (isset($_GET['salida']) && !$err) $msg = 'Sesión cerrada correctamente.';
-  pagina('Superadministrador', '<p class="m">Acceso exclusivo del dueño del sistema. Es independiente del ingreso de administradores, operadores y custodios.</p>' . ($msg ? '<p class="ok">' . h($msg) . '</p>' : '') . ($err ? '<p class="e">' . h($err) . '</p>' : '') .
-    '<form method="post" class="f"><input type="hidden" name="csrf" value="' . h($_SESSION['csrf']) . '"><input type="hidden" name="a" value="entrar"><label>Usuario<input name="usuario" required autocomplete="username" autofocus></label><label>Clave<input type="password" name="clave" required autocomplete="current-password"></label>' . lic_captcha_html() . '<button>Entrar</button><button type="submit" class="g" name="a" value="entrar_pk" formnovalidate id="pkd" hidden>🔐 Entrar con passkey (sin clave)</button></form><script nonce="' . $NONCE . '">(function(){var b=document.getElementById("pkd");if(b&&window.PublicKeyCredential)b.hidden=false})()</script>');
+  pagina('Superadministrador', '<p class="m">Acceso exclusivo del dueño del sistema. Es independiente del ingreso de administradores, operadores y custodios.' . ($dosOn ? ' Escriba su usuario; luego confirme con el código que le llega por correo o Telegram, o con su passkey.' : ' Active la verificación en dos pasos en Seguridad para entrar sin clave.') . '</p>' . ($msg ? '<p class="ok">' . h($msg) . '</p>' : '') . ($err ? '<p class="e">' . h($err) . '</p>' : '') .
+    '<form method="post" class="f"><input type="hidden" name="csrf" value="' . h($_SESSION['csrf']) . '"><input type="hidden" name="a" value="entrar"><label>Usuario<input name="usuario" required autocomplete="username" autofocus></label>' . ($dosOn ? '' : '<label>Clave<input type="password" name="clave" required autocomplete="current-password"></label>') . lic_captcha_html() . '<button>' . ($dosOn ? 'Continuar' : 'Entrar') . '</button><button type="submit" class="g" name="a" value="entrar_pk" formnovalidate id="pkd" hidden>🔐 Entrar con passkey (sin clave)</button></form><script nonce="' . $NONCE . '">(function(){var b=document.getElementById("pkd");if(b&&window.PublicKeyCredential)b.hidden=false})()</script>');
 }
 
 /* 3) Acciones */
@@ -245,7 +246,13 @@ if ($post) {
     $_GET['seguridad'] = 1;
   }
   if ($a === 'dos_cancelar') { unset($_SESSION['dos_nuevo']); $_GET['seguridad'] = 1; }
-  if (in_array($a, ['dos_quitar', 'dos_quitar_extra', 'dos_quitar_m', 'dos_respaldo', 'pasarelas', 'panel_actualizar', 'panel_restaurar'], true) && !password_verify((string) ($_POST['clave'] ?? ''), $d['admin']['hash'])) { $err = 'La clave actual no es correcta.'; $_GET[$a === 'panel_actualizar' || $a === 'panel_restaurar' ? 'actualizar' : 'seguridad'] = 1; $a = ''; }
+  if ($a === 'recaptcha' && time() - (int) ($_SESSION['ok_t'] ?? 0) <= 1800) {
+    $RC = $d['seg']['recaptcha'] ?? []; $s = trim((string) ($_POST['rc_site'] ?? '')); $k = trim((string) ($_POST['rc_secret'] ?? ''));
+    if (!empty($_POST['quitar'])) { unset($d['seg']['recaptcha']); $msg = 'Se quitó reCAPTCHA: el ingreso vuelve a usar el código en imagen.'; }
+    else { $RC['site'] = $s; if ($k !== '') $RC['secret'] = $k; $d['seg']['recaptcha'] = $RC; $msg = 'Claves de reCAPTCHA v2 guardadas. Pruebe el ingreso en otra ventana antes de cerrar esta sesión.'; }
+    lic_log($d, 'Cambió el captcha del ingreso'); lic_guardar($d); $_GET['seguridad'] = 1; $a = '';
+  }
+  if (in_array($a, ['dos_quitar', 'dos_quitar_extra', 'dos_quitar_m', 'dos_respaldo', 'pasarelas', 'panel_actualizar', 'panel_restaurar', 'recaptcha'], true) && time() - (int) ($_SESSION['ok_t'] ?? 0) > 1800) { $err = 'Por seguridad, cierre sesión y vuelva a ingresar (con su código o passkey) para hacer este cambio: pasaron más de 30 minutos desde su ingreso.'; $_GET[$a === 'panel_actualizar' || $a === 'panel_restaurar' ? 'actualizar' : 'seguridad'] = 1; $a = ''; }
   if ($a === 'dos_quitar_extra') { $i = (int) ($_POST['i'] ?? -1); if (isset($d['admin']['2fa']['extra'][$i])) { array_splice($d['admin']['2fa']['extra'], $i, 1); lic_guardar($d); $msg = 'Método adicional quitado.'; } $_GET['seguridad'] = 1; }
   if ($a === 'dos_quitar_m') { // quita un método por tipo; si era el principal, el primero adicional pasa a ser principal
     $mm = (string) ($_POST['metodo'] ?? ''); $Z = $d['admin']['2fa'] ?? [];
@@ -450,7 +457,7 @@ if (isset($_GET['factura'], $_GET['n'])) { $fc0 = (string) $_GET['factura']; $f0
 $pg = $_GET['pago'] ?? null; $hi = $_GET['historial'] ?? null; $el = $_GET['eliminar'] ?? null;
 $tk = fn($a) => '<input type="hidden" name="csrf" value="' . h($_SESSION['csrf']) . '"><input type="hidden" name="a" value="' . $a . '">';
 $bpago = fn($cid, $p, $vol = '') => '<form method="post" class="in" data-ok="¿Eliminar este pago? El vencimiento del cliente se recalculará.">' . $tk('pago_borrar') . '<input type="hidden" name="id" value="' . h($cid) . '"><input type="hidden" name="pid" value="' . h($p['t'] ?? '') . '"><input type="hidden" name="volver" value="' . $vol . '"><button class="sm rojo">Eliminar</button></form>';
-$claveInp = '<label>Su clave actual (confirmación)<input type="password" name="clave" required autocomplete="current-password"></label>';
+$claveInp = '<p class="m">Por seguridad, este cambio solo se permite durante 30 minutos después de ingresar con su código o passkey.</p>';
 if (isset($_GET['avisos'])) {
   $N = lic_notif_cfg($d); $tgok = !empty($d['msj']['tg']['token']) && !empty($d['msj']['tg']['chat']); $ck = fn($k, $t) => '<label class="ck ckr"><input type="checkbox" name="' . $k . '"' . (!empty($N[$k]) ? ' checked' : '') . '> ' . $t . '</label>';
   $o .= '<h1 class="sec">Avisos</h1><p class="m">Reciba un aviso en su correo y en Telegram cuando un cliente esté por vencer, no haya pagado, haya pagado o reporte un pago desde su sistema. Los recordatorios se revisan solos (como máximo una vez por hora) cuando cualquier sistema consulta la licencia o usted abre el panel; no necesita tarea programada.</p>' .
@@ -565,7 +572,8 @@ if (isset($_GET['avisos'])) {
     ($tr ? '<div class="t"><table><thead><tr><th>Fecha</th><th>Acción</th><th>Detalle</th><th>IP</th></tr></thead><tbody>' . $tr . '</tbody></table></div>' . $pgn : '<p class="m">Sin eventos todavía.</p>');
 } elseif (isset($_GET['seguridad'])) {
   $D2 = $d['admin']['2fa'] ?? []; $N = $_SESSION['dos_nuevo'] ?? null; $M = $d['msj'] ?? []; $S = $M['sms'] ?? []; $W = $M['wa'] ?? [];
-  $o .= '<p class="bk"><a class="b sm g" href="?clientes=1">← Volver</a></p><div class="c2"><section class="card"><h2>Verificación en dos pasos</h2>';
+  $RCv = $d['seg']['recaptcha'] ?? [];
+  $o .= '<p class="bk"><a class="b sm g" href="?clientes=1">← Volver</a></p><section class="card" style="margin-bottom:14px"><h2>Captcha del ingreso (Google reCAPTCHA v2)</h2><p class="m">' . (!empty($RCv['site']) && !empty($RCv['secret']) ? '<span class="p activa">Activo</span> El ingreso muestra la casilla «No soy un robot».' : '<span class="p vencida">Sin configurar</span> El ingreso usa el código en imagen del panel.') . ' Cree las claves en google.com/recaptcha/admin (tipo v2 «No soy un robot») con el dominio de este panel.</p><form method="post" class="f g2" autocomplete="off">' . $tk('recaptcha') . '<label>Clave del sitio<input name="rc_site" value="' . h($RCv['site'] ?? '') . '" autocomplete="off"></label><label>Clave secreta<input name="rc_secret" type="password" placeholder="' . (!empty($RCv['secret']) ? 'Guardada · escriba para cambiarla' : '') . '" autocomplete="new-password"></label><div class="w acc"><button>Guardar</button>' . (!empty($RCv['site']) ? ' <button name="quitar" value="1" class="g">Quitar reCAPTCHA</button>' : '') . '</div></form></section><div class="c2"><section class="card"><h2>Verificación en dos pasos</h2>';
   if (!empty($_SESSION['codigos'])) { $o .= '<div class="up"><b>Guarde estos códigos de respaldo</b><p class="m">Cada uno sirve una sola vez si pierde el teléfono o no le llega el código. No se volverán a mostrar.</p><pre class="cod">' . h(implode("\n", $_SESSION['codigos'])) . '</pre></div>'; unset($_SESSION['codigos']); }
   $o .= '<p class="m">Estado: ' . (!empty($D2['metodo']) ? '<span class="p activa">Activa</span> con <b>' . h(LIC_METODOS[$D2['metodo']]) . '</b>' . (!empty($D2['destino']) ? ' (' . h(lic_oculto($D2['metodo'], $D2['destino'])) . ')' : '') . (!empty($D2['passkeys']) ? ' (' . h(implode(', ', array_map(fn($c) => $c['nombre'] ?? 'passkey', $D2['passkeys']))) . ')' : '') . ' · ' . count($D2['respaldo'] ?? []) . ' códigos de respaldo disponibles' : '<span class="p vencida">Desactivada</span> — cualquiera con su clave podría entrar.') . '</p>';
   if ($N) {

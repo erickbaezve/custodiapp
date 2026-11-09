@@ -46,14 +46,26 @@ function lic_captcha_nuevo(): string
     for ($i = 0; $i < 60; $i++) $svg .= '<circle cx="' . random_int(0, 190) . '" cy="' . random_int(0, 64) . '" r="1" fill="#9aa7b4" opacity=".6"/>';
     return 'data:image/svg+xml;base64,' . base64_encode($svg . '</svg>');
 }
+/* 1.6.43: Google reCAPTCHA v2 si el superadministrador guardó sus claves (Seguridad); si no, el código propio en imagen */
+function lic_rc(): array { $r = $GLOBALS['LIC_RC'] ?? []; return (!empty($r['site']) && !empty($r['secret'])) ? $r : []; }
+function lic_rc_verificar(string $resp, string $secret): bool
+{
+    if ($resp === '') return false;
+    $q = http_build_query(['secret' => $secret, 'response' => $resp, 'remoteip' => $_SERVER['REMOTE_ADDR'] ?? '']); $out = false;
+    if (function_exists('curl_init')) { $ch = curl_init('https://www.google.com/recaptcha/api/siteverify'); curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $q, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10]); $out = curl_exec($ch); curl_close($ch); }
+    else $out = @file_get_contents('https://www.google.com/recaptcha/api/siteverify', false, stream_context_create(['http' => ['method' => 'POST', 'header' => 'Content-Type: application/x-www-form-urlencoded', 'content' => $q, 'timeout' => 10]]));
+    $j = is_string($out) ? json_decode($out, true) : null; return !empty($j['success']);
+}
 function lic_captcha_ok($in): bool
 {
+    if ($rc = lic_rc()) return lic_rc_verificar((string) ($_POST['g-recaptcha-response'] ?? ''), (string) $rc['secret']);
     $c = $_SESSION['cap'] ?? null; unset($_SESSION['cap']);
     if (!$c || time() - (int) $c['t'] > 600) return false;
     return hash_equals($c['h'], hash('sha256', strtoupper(preg_replace('/\s+/', '', (string) $in)) . session_id()));
 }
 function lic_captcha_html(): string
 {
+    if ($rc = lic_rc()) return '<div class="g-recaptcha" data-sitekey="' . htmlspecialchars((string) $rc['site'], ENT_QUOTES) . '" style="margin:4px 0"></div><script src="https://www.google.com/recaptcha/api.js?hl=es" async defer nonce="' . htmlspecialchars((string) ($GLOBALS['NONCE'] ?? ''), ENT_QUOTES) . '"></script>';
     return '<label>Código de verificación<span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><img src="' . lic_captcha_nuevo() . '" width="190" height="64" alt="Código de verificación" style="border-radius:8px;max-width:100%"><a href="./" class="m" style="font-size:12px">Otro código</a></span><input name="captcha" required autocomplete="off" autocapitalize="characters" maxlength="8" placeholder="Escriba las 5 letras o números" style="text-transform:uppercase"></label>';
 }
 function lic_clave_debil(string $c): string
