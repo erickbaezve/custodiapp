@@ -90,7 +90,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.6.47",
+  actual: "1.6.48",
   fechaActual: "8 nov 2026",
   repositorio: { estado: "warn", texto: "Listo en local, GitHub para después" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -140,7 +140,9 @@ var DATOS = {
     { estado: "hecho", version: "1.6.47", texto: "Mapas: mostrar/ocultar puntos y rutas; panel lateral con servicios y buscador al ampliar (Monitoreo; en Mapa de GPS solo las capas)." },
     { estado: "hecho", version: "1.6.47", texto: "Buscador con muchos servicios: exactos primero y máximo 12." },
     { estado: "hecho", version: "1.6.47", texto: "Vista «Lista» compacta en En Ruta, Entregados y Monitoreo." },
-    { estado: "pendiente", texto: "Guía en PDF al marcar la salida." },
+    { estado: "hecho", version: "1.6.48", texto: "Guía en PDF al marcar la salida." },
+    { estado: "hecho", version: "1.6.48", texto: "Visitantes = destinatarios con acceso; «Nuevo visitante» abre el formulario de destinatario." },
+    { estado: "hecho", version: "1.6.48", texto: "Entregados en lista: Filtros y Ordenar junto a «Descargar Excel»." },
     { estado: "hecho", version: "1.6.45", texto: "Vista de lista en En ruta, Entregados, Monitoreo, Choferes, Camiones y Custodios." },
     { estado: "hecho", version: "1.6.45", texto: "Nuevo servicio: calendario que se cierra al elegir y hora en lista; buscadores de chofer, custodio y camión que se cierran." },
     { estado: "hecho", version: "1.6.46", texto: "Ingreso único: un solo campo «Usuario o documento» para todos." },
@@ -160,6 +162,17 @@ var DATOS = {
     "Decidir si se borra la pantalla de ingreso antigua (vLogin) y los formularios «Cambiar clave»."
   ],
   versiones: [
+    {
+      v: "1.6.48", fecha: "9 nov 2026", titulo: "Guía de salida y visitantes como destinatarios",
+      chips: [["info","Entregada"],["warn","Sin probar en navegador"]],
+      hecho: [
+        "Guía de salida en PDF (botón 🧾 en el servicio desde que inicia ruta).",
+        "Destinatario con opción «Darle acceso al sistema como visitante»; «+ Nuevo visitante» abre ese formulario.",
+        "Entregados en lista: Filtros, Ordenar y Descargar Excel en la misma fila."
+      ],
+      problemas: ["Si cambian los clientes de un destinatario que ya es visitante, sus empresas de visitante se cambian aparte en Usuarios."],
+      archivos: ["app/rastreo.html","servidor/app.js","docs/MANUAL.md","docs/BITACORA.md"]
+    },
     {
       v: "1.6.47", fecha: "9 nov 2026", titulo: "Mapas, buscador y listas compactas",
       chips: [["info","Entregada"],["ok","Probado en navegador (laptop y móvil)"]],
