@@ -31,6 +31,40 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.6.38 · 8 de noviembre de 2026 (Claude) — pliego de ajustes 2
+
+**Pedido del dueño:** si los usuarios pueden verificarse con Telegram, pedir Telegram al registrarlos; ayudas y textos genéricos de los
+formularios sin anclarse al país de la empresa; comprimir toda foto que se suba.
+
+**Qué se hizo**
+- Telegram: los usuarios (admin, operador, visitante) ya lo tenían en la invitación. Faltaba en **custodios y choferes**: campo nuevo
+  `telegram` en sus formularios y documentos, se envía en `habilitarEscolta` y `escolta_habilitar` lo guarda en la invitación.
+  `login_escolta` ahora pasa `['telegram' => …]` a `dos_canales`, `dos_enviar` y `dos_destino` (antes pasaba `[]`, y Telegram solo
+  funcionaba si el bot conocía el teléfono). Ayuda en «Verificación de ingreso»: la persona debe abrir el bot y pulsar «Iniciar».
+- Textos genéricos (`app/rastreo.html` y `api/index.php`): placeholders sin números de Venezuela (`584141234567`, `0414-…`, `0212-…`,
+  `+58 …`, `V-12345678`, `J-00000000-0`) → «Código de país + número», «Número de documento», «Número»; ayuda del selector de teléfono
+  sin «Recomendado +58»; ejemplos de Configuración (`CFG_EJ`) sin Caracas/Distrito Capital/Los Ruices; «RIF» → «Identificación fiscal» /
+  «ID fiscal»; «C.C.» → «Doc.»; ~45 textos con «cédula» → «documento» (con concordancia). Se mantienen los nombres de tipos de documento
+  (Cédula venezolana, Cédula de ciudadanía, …) porque son tipos reales, y los datos de ejemplo.
+  Además se corrigieron textos que decían que custodios/choferes entran «solo con su cédula» o «no usan este paso» (desde 1.6.37 usan código).
+- Compresión: `comprimirLogo()` (máx. 800 px; PNG/WebP siguen en PNG). Servidor `foto_subir`: comprime toda imagen > 100 KB (antes 250 KB),
+  GIF se deja igual (animación); PNG/WebP de fotos → JPEG sobre fondo blanco; PNG de `logos`/`firmas` se mantiene PNG. Se corrigió que el tipo
+  pasaba a `image/jpeg` aunque se conservara el archivo original. `optimizar` excluye `logos` y `firmas` y aplana PNG sobre blanco
+  (antes un PNG con transparencia quedaba con fondo negro).
+- 49 traducciones nuevas + regla «ID fiscal %». «i18n OK» (2882 textos).
+
+**Cómo se probó**
+- `pruebas/v1638_telegram_fotos.js` (11/11, servidor limpio): custodio solo con Telegram → la invitación guarda el Telegram, pide código
+  por Telegram y entra; PNG grande en custodios → JPEG de 1280 px; el mismo PNG como logo → sigue PNG.
+- Regresión `pruebas/v1637_documentos.js` (19/19, servidor limpio).
+- Las pruebas comparten base: correrlas siempre sobre un servidor recién preparado (`pruebas/preparar_servidor_local.sh`).
+  Para simular Telegram: `'telegram_token' => '123:prueba'` en `config.local.php` del servidor de pruebas.
+
+**Pendiente / avisos**
+- No se probó en el navegador esta vez (solo API y compilación); los cambios de interfaz son textos y un campo nuevo.
+- El selector de código de país del teléfono sigue arrancando en el país de la empresa (es la opción por defecto, no un texto).
+- Los datos de ejemplo siguen con números venezolanos.
+
 ## 1.6.37 · 8 de noviembre de 2026 (Claude) — pliego de ajustes 1
 
 **Pedido del dueño (textual, resumido):** destinatarios relacionados con un cliente; dos pasos para custodios y choferes;

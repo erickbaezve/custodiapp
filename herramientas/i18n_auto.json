@@ -15183,5 +15183,250 @@
   "Anteriores (sin carpeta)",
   "Earlier (no folder)",
   "Anteriores (sem pasta)"
+ ],
+ [
+  "@miempresa o número con código de país",
+  "@mycompany or number with country code",
+  "@minhaempresa ou número com código do país"
+ ],
+ [
+  "@usuario o número con código de país",
+  "@username or number with country code",
+  "@usuário ou número com código do país"
+ ],
+ [
+  "Buscar por nombre, documento, teléfono, licencia o empresa",
+  "Search by name, ID, phone, license or company",
+  "Buscar por nome, documento, telefone, carteira ou empresa"
+ ],
+ [
+  "Buscar por nombre, documento, teléfono, vehículo o empresa",
+  "Search by name, ID, phone, vehicle or company",
+  "Buscar por nome, documento, telefone, veículo ou empresa"
+ ],
+ [
+  "Buscar por nombre, identificación fiscal, contacto, teléfono o correo",
+  "Search by name, tax ID, contact, phone or email",
+  "Buscar por nome, identificação fiscal, contato, telefone ou e-mail"
+ ],
+ [
+  "Calle, número, edificio y piso",
+  "Street, number, building and floor",
+  "Rua, número, edifício e andar"
+ ],
+ [
+  "Cierra el servicio: pida la firma de quien recibe (o tome una foto de los precintos) y escriba su nombre y documento.",
+  "Closes the service: ask the recipient to sign (or take a photo of the seals) and enter their name and ID.",
+  "Encerra o serviço: peça a assinatura de quem recebe (ou tire uma foto dos lacres) e escreva o nome e o documento."
+ ],
+ [
+  "Confirme para activar su acceso. En adelante ingresará con su número de documento y un código de verificación.",
+  "Confirm to activate your access. From now on you will sign in with your ID number and a verification code.",
+  "Confirme para ativar seu acesso. A partir de agora você entrará com o número do documento e um código de verificação."
+ ],
+ [
+  "Código de país + número",
+  "Country code + number",
+  "Código do país + número"
+ ],
+ [
+  "Código de país, sin +",
+  "Country code, without +",
+  "Código do país, sem +"
+ ],
+ [
+  "Documento no habilitado. Solicite al administrador su registro como custodio.",
+  "ID not enabled. Ask the administrator to register you as an escort.",
+  "Documento não habilitado. Peça ao administrador seu cadastro como custódio."
+ ],
+ [
+  "El GPS queda anclado al documento de la persona (no al camión): su posición aparece en el servicio que tenga en ruta, sin importar qué camión lleve.",
+  "The GPS is tied to the person's ID (not to the truck): its position shows on whatever service they have on the road, no matter which truck they drive.",
+  "O GPS fica vinculado ao documento da pessoa (não ao caminhão): sua posição aparece no serviço que estiver em rota, seja qual for o caminhão."
+ ],
+ [
+  "El administrador debe habilitar su documento: Custodios → editar → Habilitar ingreso. El custodio entra con el tipo y número de documento, sin clave.",
+  "The administrator must enable their ID: Escorts → edit → Enable sign-in. The escort signs in with the ID type and number, without a password.",
+  "O administrador deve habilitar o documento: Custódios → editar → Habilitar acesso. O custódio entra com o tipo e o número do documento, sem senha."
+ ],
+ [
+  "El chofer debe tener un documento válido registrado en la base de Choferes.",
+  "The driver must have a valid ID registered in the Drivers database.",
+  "O motorista deve ter um documento válido cadastrado na base de Motoristas."
+ ],
+ [
+  "El chofer ingresará con su número de documento y un código de verificación, y verá los servicios sin custodio en los que figure. Ingresa por la misma pantalla del custodio.",
+  "The driver will sign in with their ID number and a verification code, and will see the services without an escort they are assigned to. They use the same screen as escorts.",
+  "O motorista entrará com o número do documento e um código de verificação e verá os serviços sem custódio em que figurar. Entra pela mesma tela do custódio."
+ ],
+ [
+  "El custodio debe tener un documento válido registrado en la base de Custodios.",
+  "The escort must have a valid ID registered in the Escorts database.",
+  "O custódio deve ter um documento válido cadastrado na base de Custódios."
+ ],
+ [
+  "El custodio ingresará con su número de documento y un código de verificación.",
+  "The escort will sign in with their ID number and a verification code.",
+  "O custódio entrará com o número do documento e um código de verificação."
+ ],
+ [
+  "El documento del chofer es obligatorio.",
+  "The driver's ID is required.",
+  "O documento do motorista é obrigatório."
+ ],
+ [
+  "El documento del custodio es obligatorio.",
+  "The escort's ID is required.",
+  "O documento do custódio é obrigatório."
+ ],
+ [
+  "El documento del custodio / chofer es obligatorio.",
+  "The escort's / driver's ID is required.",
+  "O documento do custódio / motorista é obrigatório."
+ ],
+ [
+  "El documento es el acceso del custodio / chofer; si lo cambia, entrará con el nuevo.",
+  "The ID is the escort's / driver's sign-in; if you change it, they will sign in with the new one.",
+  "O documento é o acesso do custódio / motorista; se você o mudar, entrará com o novo."
+ ],
+ [
+  "El documento es obligatorio.",
+  "The ID is required.",
+  "O documento é obrigatório."
+ ],
+ [
+  "El documento no corresponde a ningún custodio registrado.",
+  "The ID does not match any registered escort.",
+  "O documento não corresponde a nenhum custódio cadastrado."
+ ],
+ [
+  "Elija el código de país del número. Si los SMS salen por un teléfono Android, use números del mismo país de esa línea; con Twilio o WhatsApp API sirve cualquier país.",
+  "Choose the number's country code. If SMS are sent from an Android phone, use numbers from that line's country; with Twilio or WhatsApp API any country works.",
+  "Escolha o código do país do número. Se os SMS saem de um telefone Android, use números do mesmo país dessa linha; com Twilio ou WhatsApp API qualquer país funciona."
+ ],
+ [
+  "Escriba nombre o documento…",
+  "Type name or ID…",
+  "Digite nome ou documento…"
+ ],
+ [
+  "Escriba nombre, documento o placa (vacío = solo por placa)",
+  "Type name, ID or plate (empty = by plate only)",
+  "Digite nome, documento ou placa (vazio = só pela placa)"
+ ],
+ [
+  "Escriba nombre, documento o placa…",
+  "Type name, ID or plate…",
+  "Digite nome, documento ou placa…"
+ ],
+ [
+  "Escriba una placa, precinto, guía, documento, teléfono, nombre del chofer o del custodio, ciudad o cliente. Se muestran solo los servicios en ruta.",
+  "Type a plate, seal, waybill, ID, phone, driver or escort name, city or client. Only services on the road are shown.",
+  "Digite uma placa, lacre, guia, documento, telefone, nome do motorista ou do custódio, cidade ou cliente. Só aparecem os serviços em rota."
+ ],
+ [
+  "Estado, provincia o departamento",
+  "State, province or department",
+  "Estado, província ou departamento"
+ ],
+ [
+  "Este documento ya fue activado desde otra cuenta. Contacte al administrador.",
+  "This ID was already activated from another account. Contact the administrator.",
+  "Este documento já foi ativado em outra conta. Contate o administrador."
+ ],
+ [
+  "Identificación fiscal",
+  "Tax ID",
+  "Identificação fiscal"
+ ],
+ [
+  "Ingrese con su número de documento en el teléfono nuevo. Si dice que tiene una sesión abierta, cierre sesión en el otro o pida a la sala «Cerrar sesiones».",
+  "Sign in with your ID number on the new phone. If it says you have an open session, sign out on the other one or ask the control room to «Close sessions».",
+  "Entre com o número do documento no telefone novo. Se disser que há uma sessão aberta, saia no outro ou peça à sala «Encerrar sessões»."
+ ],
+ [
+  "Ingrese el número de documento.",
+  "Enter the ID number.",
+  "Digite o número do documento."
+ ],
+ [
+  "Ingrese su documento o el código completo.",
+  "Enter your ID or the full code.",
+  "Digite seu documento ou o código completo."
+ ],
+ [
+  "La persona entra con su documento y un código que le llega por el medio que usted marque (el primero es el principal). Necesita el correo o el teléfono registrado. El SMS solo se usa con una pasarela empresarial. Para Telegram, la persona debe abrir el bot de la empresa y pulsar «Iniciar» una vez.",
+  "The person signs in with their ID and a code sent by the method you check (the first one is the main one). It needs the registered email or phone. SMS is only used with a business gateway. For Telegram, the person must open the company's bot and tap «Start» once.",
+  "A pessoa entra com o documento e um código que chega pelo meio que você marcar (o primeiro é o principal). Precisa do e-mail ou telefone cadastrado. O SMS só é usado com um gateway empresarial. Para o Telegram, a pessoa deve abrir o bot da empresa e tocar em «Iniciar» uma vez."
+ ],
+ [
+  "La sala de control habilita su documento. No necesita clave.",
+  "The control room enables your ID. No password needed.",
+  "A sala de controle habilita seu documento. Não precisa de senha."
+ ],
+ [
+  "Número de identificación fiscal",
+  "Tax ID number",
+  "Número de identificação fiscal"
+ ],
+ [
+  "Ocultar documentos y teléfonos del chofer y el custodio en los correos",
+  "Hide the driver's and escort's IDs and phones in emails",
+  "Ocultar documentos e telefones do motorista e do custódio nos e-mails"
+ ],
+ [
+  "Placa, precinto, guía, documento, teléfono, nombre…",
+  "Plate, seal, waybill, ID, phone, name…",
+  "Placa, lacre, guia, documento, telefone, nome…"
+ ],
+ [
+  "Razón social registrada",
+  "Registered legal name",
+  "Razão social registrada"
+ ],
+ [
+  "Sin choferes habilitados. Entran con su documento y ven los servicios sin custodio.",
+  "No drivers enabled. They sign in with their ID and see services without an escort.",
+  "Sem motoristas habilitados. Entram com o documento e veem os serviços sem custódio."
+ ],
+ [
+  "Ya existe un chofer con ese documento o nombre:",
+  "A driver with that ID or name already exists:",
+  "Já existe um motorista com esse documento ou nome:"
+ ],
+ [
+  "Ya existe un custodio con ese documento o nombre:",
+  "An escort with that ID or name already exists:",
+  "Já existe um custódio com esse documento ou nome:"
+ ],
+ [
+  "Ya existe un custodio con ese documento o nombre: ",
+  "An escort with that ID or name already exists: ",
+  "Já existe um custódio com esse documento ou nome: "
+ ],
+ [
+  "Ingrese con su usuario (los custodios y choferes con su documento).",
+  "Sign in with your username (escorts and drivers with their ID).",
+  "Entre com seu usuário (custódios e motoristas com o documento)."
+ ],
+ [
+  "El custodio y el chofer ingresan con su documento y un código de verificación que se configura en su registro.",
+  "Escorts and drivers sign in with their ID and a verification code set up in their record.",
+  "O custódio e o motorista entram com o documento e um código de verificação configurado no cadastro."
+ ],
+ [
+  " · ingreso con documento",
+  " · ID sign-in",
+  " · acesso com documento"
+ ],
+ [
+  "Documento incorrecto.",
+  "Incorrect ID.",
+  "Documento incorreto."
+ ],
+ [
+  "· ingreso con documento",
+  "· ID sign-in",
+  "· acesso com documento"
  ]
 ]

@@ -327,7 +327,7 @@ case 'login_escolta': {
     if (!$inv || ($inv['rol'] ?? '') !== 'escolta') { auditar('escolta_rechazado', substr($ced, -3)); usleep(300000); err('Documento no habilitado. Solicite su registro a la sala de control.', 401); }
     // Verificación de ingreso: código por WhatsApp, SMS o Telegram al teléfono registrado (los métodos los define la sala de control al registrar a la persona).
     require_once __DIR__ . '/../lib/mensajeria.php'; $nuevoDispE = null;
-    $telE = (string) ($inv['tel'] ?? ''); $correoE = (string) ($inv['correo'] ?? ''); $disponE = dos_canales($correoE, $telE, []);
+    $telE = (string) ($inv['tel'] ?? ''); $correoE = (string) ($inv['correo'] ?? ''); $perE = ['telegram' => (string) ($inv['telegram'] ?? '')]; $disponE = dos_canales($correoE, $telE, $perE);
     $candE = array_values(array_intersect(['correo', 'telegram', 'whatsapp', 'sms'], (array) ($inv['verif'] ?? []))) ?: ['correo', 'telegram', 'whatsapp', 'sms'];
     $canE = array_values(array_filter($candE, fn($c) => in_array($c, $disponE, true)));
     $kE = '2fae:' . substr(hash('sha256', $ced), 0, 40); $kDE = '2fae_d:' . substr(hash('sha256', $ced), 0, 36);
@@ -340,8 +340,8 @@ case 'login_escolta': {
             if ($codE === '') {
                 $c = (string) random_int(100000, 999999);
                 ajuste_guardar($kE, json_encode(['h' => password_hash($c, PASSWORD_DEFAULT), 'e' => time() + 600, 'n' => 0]));
-                if (!dos_enviar($mE, $c, $correoE, $telE, [])) { auditar('dos_pasos_sin_envio', 'escolta ' . substr($ced, -3), '', 'aviso'); err('No se pudo enviar el código por ' . dos_nombre($mE) . '. Intente con otro método o pida ayuda a la sala de control.', 503); }
-                responder(['requiere_codigo' => true, 'metodo' => $mE, 'correo' => dos_destino($mE, $correoE, $telE, []), 'alternos' => array_values(array_diff($canE, [$mE]))]);
+                if (!dos_enviar($mE, $c, $correoE, $telE, $perE)) { auditar('dos_pasos_sin_envio', 'escolta ' . substr($ced, -3), '', 'aviso'); err('No se pudo enviar el código por ' . dos_nombre($mE) . '. Intente con otro método o pida ayuda a la sala de control.', 503); }
+                responder(['requiere_codigo' => true, 'metodo' => $mE, 'correo' => dos_destino($mE, $correoE, $telE, $perE), 'alternos' => array_values(array_diff($canE, [$mE]))]);
             }
             $g = json_decode((string) ajuste($kE, ''), true);
             if (!$g || ($g['e'] ?? 0) < time() || ($g['n'] ?? 0) >= 5) err('El código venció. Vuelva a ingresar para recibir uno nuevo.', 401);
@@ -454,7 +454,7 @@ case 'restablecer': {
     // El administrador genera un código de un solo uso para que el usuario defina una clave nueva.
     solo_post(); $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el administrador.', 403);
     $obj = q1('SELECT * FROM usuarios WHERE id=?', [entrada()['uid'] ?? '']); if (!$obj) err('Usuario no encontrado.', 404);
-    if ($obj['rol'] === 'escolta') err('El custodio ingresa con su cédula; no tiene clave.');
+    if ($obj['rol'] === 'escolta') err('El custodio ingresa con su documento; no tiene clave.');
     $A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; $c = ''; for ($i = 0; $i < 8; $i++) $c .= $A[random_int(0, 31)];
     $code = substr($c, 0, 4) . '-' . substr($c, 4);
     db()->beginTransaction();
@@ -617,14 +617,17 @@ case 'foto_subir': {
         if (!licencia_funcion('chat')) err('El chat no está incluido en el plan contratado.', 402);
     } elseif (!licencia_funcion('fotos')) err('Las fotos no están incluidas en el plan contratado.', 402);
     // Compresión automática en el servidor (por si el equipo envía la foto sin comprimir: app vieja, API, iPhone antiguo)
-    if (strpos($tipo, 'image/') === 0 && strlen($bytes) > 250 * 1024 && function_exists('imagecreatefromstring')) {
+    $carpPre = strtolower(trim((string) ($_POST['carpeta'] ?? '')));
+    if (strpos($tipo, 'image/') === 0 && $tipo !== 'image/gif' && strlen($bytes) > 100 * 1024 && function_exists('imagecreatefromstring')) {
         $cc = (doc_get('config/general')['marca']['fotoCalidad'] ?? 'media'); $Q = ['alta' => [1600, 80], 'media' => [1280, 72], 'ahorro' => [1024, 65]][$cc] ?? [1280, 72];
         $im = @imagecreatefromstring($bytes);
         if ($im) {
             $w = imagesx($im); $h = imagesy($im); $k = min(1, $Q[0] / max($w, $h));
             if ($k < 1) { $nw = (int) round($w * $k); $nh = (int) round($h * $k); $r = imagecreatetruecolor($nw, $nh); imagealphablending($r, false); imagesavealpha($r, true); imagecopyresampled($r, $im, 0, 0, 0, 0, $nw, $nh, $w, $h); imagedestroy($im); $im = $r; }
-            ob_start(); if ($tipo === 'image/png') { imagesavealpha($im, true); imagepng($im, null, 7); } else { imagejpeg($im, null, $Q[1]); $tipo = 'image/jpeg'; } $nb = ob_get_clean(); imagedestroy($im);
-            if ($nb !== '' && strlen($nb) < strlen($bytes) * 0.95) $bytes = $nb;
+            $png = $tipo === 'image/png' && in_array($carpPre, ['logos', 'firmas'], true);
+            if (!$png && $tipo !== 'image/jpeg') { $bg = imagecreatetruecolor(imagesx($im), imagesy($im)); imagefill($bg, 0, 0, imagecolorallocate($bg, 255, 255, 255)); imagecopy($bg, $im, 0, 0, 0, 0, imagesx($im), imagesy($im)); imagedestroy($im); $im = $bg; }
+            ob_start(); if ($png) { imagesavealpha($im, true); imagepng($im, null, 9); $nt = 'image/png'; } else { imagejpeg($im, null, $Q[1]); $nt = 'image/jpeg'; } $nb = ob_get_clean(); imagedestroy($im);
+            if ($nb !== '' && strlen($nb) < strlen($bytes) * 0.95) { $bytes = $nb; $tipo = $nt; }
         }
     }
     // 1.6.37: cada foto va a la carpeta de la sección donde se subió (custodios, choferes, camiones, reportes…)
@@ -769,7 +772,7 @@ case 'usuario_editar': {
     $docTipo = preg_replace('/[^A-Z]/', '', strtoupper((string) ($in['docTipo'] ?? ''))) ?: 'V';
     $doc = trim((string) ($in['documento'] ?? ''));
     if ($e = contacto_invalido($in, $esc)) err($e);
-    if ($esc && strlen(doc_norm($doc, $docTipo)) < 5) err('La cédula del custodio / chofer es obligatoria.');
+    if ($esc && strlen(doc_norm($doc, $docTipo)) < 5) err('El documento del custodio / chofer es obligatorio.');
     $cam = ['nombre' => $nombre, 'tel' => trim((string) ($in['tel'] ?? '')), 'correo' => trim((string) ($in['correo'] ?? '')), 'telegram' => tg_norm($in['telegram'] ?? ''), 'documento' => $doc, 'docTipo' => $docTipo, 'cargo' => trim((string) ($in['cargo'] ?? ($pf['cargo'] ?? ($iv['cargo'] ?? ''))))];
     if (array_key_exists('empresa', $in)) $cam['empresa'] = trim((string) $in['empresa']);
     if (array_key_exists('foto', $in)) $cam['foto'] = preg_replace('/[^A-Za-z0-9_-]/', '', (string) $in['foto']);
@@ -827,10 +830,10 @@ case 'usuario_eliminar': {
 case 'escolta_habilitar': {
     solo_post(); $a = usuario_actual(); if (!in_array($a['rol'], ['admin', 'operador'], true)) err('Sin permiso.', 403);
     $in = entrada(); $ced = doc_norm($in['documento'] ?? '', $in['docTipo'] ?? '');
-    if (strlen($ced) < 5) err('El custodio debe tener una cédula válida registrada en la base de Custodios.');
+    if (strlen($ced) < 5) err('El custodio debe tener un documento válido registrado en la base de Custodios.');
     if (strlen(preg_replace('/\D/', '', (string) ($in['tel'] ?? ''))) < 7) err('El teléfono del custodio / chofer es obligatorio: complételo en su registro.');
     $h = hash('sha256', 'esc:' . $ced); $old = doc_get('invitaciones/' . $h) ?: [];
-    $inv = array_merge($old, ['rol' => 'escolta', 'nombre' => trim((string) ($in['nombre'] ?? 'Custodio')), 'documento' => (string) ($in['documento'] ?? ''), 'escoltaId' => (string) ($in['escoltaId'] ?? ''), 'tel' => (string) ($in['tel'] ?? ''), 'correo' => trim((string) ($in['correo'] ?? '')), 'verif' => array_values(array_intersect((array) ($in['verif'] ?? []), ['correo', 'telegram', 'whatsapp', 'sms'])), 'empresa' => (string) ($in['empresa'] ?? ''), 'cargo' => !empty($in['chofer']) ? 'Chofer' : 'Custodio', 'chofer' => !empty($in['chofer']), 'fin' => substr($ced, -3), 'creado' => $old['creado'] ?? gmdate('c'), 'por' => $a['id']]);
+    $inv = array_merge($old, ['rol' => 'escolta', 'nombre' => trim((string) ($in['nombre'] ?? 'Custodio')), 'documento' => (string) ($in['documento'] ?? ''), 'escoltaId' => (string) ($in['escoltaId'] ?? ''), 'telegram' => trim((string) ($in['telegram'] ?? '')), 'tel' => (string) ($in['tel'] ?? ''), 'correo' => trim((string) ($in['correo'] ?? '')), 'verif' => array_values(array_intersect((array) ($in['verif'] ?? []), ['correo', 'telegram', 'whatsapp', 'sms'])), 'empresa' => (string) ($in['empresa'] ?? ''), 'cargo' => !empty($in['chofer']) ? 'Chofer' : 'Custodio', 'chofer' => !empty($in['chofer']), 'fin' => substr($ced, -3), 'creado' => $old['creado'] ?? gmdate('c'), 'por' => $a['id']]);
     doc_put('invitaciones/' . $h, $inv, $a['id']);
     // Si el custodio cambió de cédula se reemplaza su acceso anterior (no se duplica en Usuarios)
     if (!empty($inv['escoltaId'])) foreach (q("SELECT path, data FROM docs WHERE coll='invitaciones' AND eliminado=0 AND path<>?", ['invitaciones/' . $h])->fetchAll() as $o) {
@@ -908,6 +911,7 @@ case 'optimizar': {
         $antes = 0; $despues = 0; $n = 0; $desde = (int) ($in['desde'] ?? 0); $fin = true; $t0 = microtime(true);
         $cf = strtolower(trim((string) ($in['carpeta'] ?? ''))); $wf = ''; $pf = [$desde];
         if ($cf === 'anteriores') $wf = " AND (carpeta IS NULL OR carpeta = '')"; elseif (in_array($cf, RCC_CARPETAS_FOTOS, true)) { $wf = ' AND carpeta = ?'; $pf[] = $cf; }
+        $wf .= " AND (carpeta IS NULL OR carpeta NOT IN ('logos', 'firmas'))";
         foreach (q("SELECT * FROM fotos WHERE bytes > 200000 AND tipo LIKE 'image/%' AND creado > ?$wf ORDER BY creado LIMIT 400", $pf)->fetchAll() as $f) {
             if (microtime(true) - $t0 > 40) { $fin = false; break; } // por tandas: el navegador vuelve a llamar
             $desde = (int) $f['creado'];
@@ -915,6 +919,7 @@ case 'optimizar': {
             $im = @imagecreatefromstring($b); if (!$im) continue;
             $w = imagesx($im); $h = imagesy($im); $k = min(1, $max / max($w, $h));
             if ($k < 1) { $nw = (int) round($w * $k); $nh = (int) round($h * $k); $r = imagecreatetruecolor($nw, $nh); imagecopyresampled($r, $im, 0, 0, 0, 0, $nw, $nh, $w, $h); imagedestroy($im); $im = $r; }
+            if ($f['tipo'] !== 'image/jpeg') { $bg = imagecreatetruecolor(imagesx($im), imagesy($im)); imagefill($bg, 0, 0, imagecolorallocate($bg, 255, 255, 255)); imagecopy($bg, $im, 0, 0, 0, 0, imagesx($im), imagesy($im)); imagedestroy($im); $im = $bg; }
             ob_start(); imagejpeg($im, null, $cal); $nb = ob_get_clean(); imagedestroy($im);
             if (strlen($nb) >= strlen($b) * 0.9) continue; // no vale la pena
             if ($f['almacen'] === 'local') { $ruta = dir_datos() . '/' . $f['clave']; if (@file_put_contents($ruta, $nb) === false) continue; }
