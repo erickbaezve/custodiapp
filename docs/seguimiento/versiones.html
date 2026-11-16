@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.9",
+  actual: "1.9.10",
   fechaActual: "16 nov 2026",
   repositorio: { estado: "warn", texto: "Listo en local, GitHub para después" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -182,6 +182,13 @@ var DATOS = {
     "Conectar GitHub (gh ya está instalado; el inicio de sesión falló y quedó para después) y subir el repositorio a «custodiapp».",
   ],
   versiones: [
+    {
+      v: "1.9.10", fecha: "16 nov 2026", titulo: "GPS en segundo plano y frecuencia configurable desde el panel",
+      chips: [["ok","pruebas del servidor"],["warn","APK e iPhone sin compilar ni probar en teléfonos reales"]],
+      hecho: ["El GPS del teléfono sigue enviando con la app en segundo plano y con el vehículo detenido.","Frecuencia del GPS (1–60 min) y del SMS sin señal (10–240 min) por teléfono o para todos, desde el Mapa de GPS (coordinador y operador).","El teléfono toma la frecuencia en su próximo envío.","En iPhone se avisa si falta la ubicación «Siempre»."],
+      problemas: ["Con el vehículo detenido no salía ni el GPS ni el SMS: el filtro de 30 m no entregaba posiciones nuevas.","iPhone no permite enviar SMS automáticos (límite de Apple)."],
+      archivos: ["movil/plugins/rcc-gps (Android e iPhone)","servidor/lib/gps.php","servidor/api/extra.php","app/rastreo.html","pruebas/v1910_gps_frecuencia.js"]
+    },
     {
       v: "1.9.9", fecha: "16 nov 2026", titulo: "Informe y cumplido en PDF: hoja carta, sin cortes y con logo",
       chips: [["ok","24/24 prueba del PDF (teléfono oscuro y computador)"],["warn","falta probar en un iPhone real"]],

@@ -82,7 +82,10 @@ function gps_actualizar_servicio($d, $lat, $lon, $vel, $t, $fuente) {
     }
     if (!$s || !$sid) return;
     $prev = $s['gpsVivo']['ms'] ?? 0;
-    if ($t - $prev < 840000) return; // la posición en vivo del servicio se renueva cada ~15 min (el recorrido completo queda en gps_posiciones)
+    // la posición en vivo del servicio se renueva cada ~15 min (el recorrido completo queda en gps_posiciones);
+    // 1.9.10: la de un teléfono de custodio o chofer, al ritmo que configuró el panel (p. ej. cada 5 min)
+    $umbral = ($d['protocolo'] ?? '') === 'app' ? max(50000, gps_min_gps($d['intervalo'] ?? 5) * 48000) : 840000;
+    if ($t - $prev < $umbral) return;
     doc_put('servicios/' . $sid, merge_update(json_decode(json_encode($s)), ['gpsVivo' => ['coords' => round($lat, 6) . ',' . round($lon, 6), 'vel' => $vel, 'ms' => $t, 't' => gmdate('c', (int) ($t / 1000)), 'fuente' => $fuente, 'quien' => !empty($d['asig_tipo']) ? (($d['asig_tipo'] === 'chofer' ? 'Chofer ' : 'Custodio ') . ($d['asig_nombre'] ?? '')) : '', 'disp' => $d['nombre'] ?: $d['imei']]]), 'gps');
 }
 
@@ -96,7 +99,7 @@ function gps_persona_activa($imei) {
     }
     return false;
 }
-function esquema_gps_asig() { static $h = false; if ($h) return; $h = true; foreach (['asig_tipo VARCHAR(12)', 'asig_id VARCHAR(80)', 'asig_nombre VARCHAR(120)', 'plataforma VARCHAR(80)', 'url_externa VARCHAR(500)', 'intervalo INT'] as $c) { try { db()->exec('ALTER TABLE gps_dispositivos ADD COLUMN ' . $c . ' NULL'); } catch (Throwable $e) {} } }
+function esquema_gps_asig() { static $h = false; if ($h) return; $h = true; foreach (['asig_tipo VARCHAR(12)', 'asig_id VARCHAR(80)', 'asig_nombre VARCHAR(120)', 'plataforma VARCHAR(80)', 'url_externa VARCHAR(500)', 'intervalo INT', 'sms_min INT'] as $c) { try { db()->exec('ALTER TABLE gps_dispositivos ADD COLUMN ' . $c . ' NULL'); } catch (Throwable $e) {} } }
 
 /* ----- 1.6.87: ubicación por SMS cuando el custodio o chofer no tiene internet -----
    Formato del mensaje (lo arma la app): «Custodiapp ubicación CU1 <id> <lat> <lon> <hora base36> <firma>»
@@ -112,9 +115,18 @@ function gps_app_equipo($eid, $chofer, $nom, $clave_hash = null) {
         try { q('INSERT INTO gps_dispositivos (id, imei, nombre, protocolo, placa, servicio_id, activo, creado, clave_hash) VALUES (?,?,?,?,?,?,1,?,?)', [nuevo_id(), $imei, 'Teléfono · ' . $nom, 'app', '', '', ahora_ms(), $clave_hash ?: hash('sha256', 'gps:' . bin2hex(random_bytes(12)))]); }
         catch (PDOException $e) { if ($e->getCode() !== '23000') throw $e; if ($clave_hash) q('UPDATE gps_dispositivos SET clave_hash=?, activo=1, protocolo=?, nombre=? WHERE imei=?', [$clave_hash, 'app', 'Teléfono · ' . $nom, $imei]); }
     }
-    q('UPDATE gps_dispositivos SET asig_tipo=?, asig_id=?, asig_nombre=?, intervalo=? WHERE imei=?', [$chofer ? 'chofer' : 'custodio', $eid, $nom, 1, $imei]);
+    // 1.9.10: la frecuencia del teléfono la decide el panel (Mapa de GPS). Un teléfono que aún no la tiene (sms_min vacío) toma
+    // la de la empresa (5 min el GPS y 30 min el SMS); antes se forzaba 1 min en cada registro.
+    [$di, $ds] = gps_app_def();
+    q('UPDATE gps_dispositivos SET asig_tipo=?, asig_id=?, asig_nombre=?, intervalo=CASE WHEN sms_min IS NULL THEN ? ELSE intervalo END, sms_min=COALESCE(sms_min, ?) WHERE imei=?', [$chofer ? 'chofer' : 'custodio', $eid, $nom, $di, $ds, $imei]);
     return $imei;
 }
+/* 1.9.10: frecuencia de los teléfonos de custodios y choferes (app nativa). GPS en minutos (1–60) y SMS sin señal en minutos (10–240). */
+function gps_app_def() { $a = json_decode((string) ajuste('gps_app_def', ''), true) ?: []; return [gps_min_gps($a['gps'] ?? 5), gps_min_sms($a['sms'] ?? 30)]; }
+function gps_min_gps($v) { $v = (int) $v; return $v >= 1 && $v <= 60 ? $v : 5; }
+function gps_min_sms($v) { $v = (int) $v; return $v >= 10 && $v <= 240 ? $v : 30; }
+// Lo que se le dice al teléfono en cada respuesta («X-RCC-Cfg»): segundos entre posiciones y minutos entre SMS
+function gps_app_cfg($d) { [$di, $ds] = gps_app_def(); return ['seg' => gps_min_gps($d['intervalo'] ?? $di) * 60, 'sms' => gps_min_sms($d['sms_min'] ?? $ds)]; }
 // Procesa el texto de un SMS. Devuelve [aceptado(bool), motivo]
 function gps_sms_procesar($txt, $de = '') {
     if (!preg_match('/CU1\s+([A-Za-z0-9_-]{1,40})\s+(-?\d{1,3}\.\d{3,7})\s+(-?\d{1,3}\.\d{3,7})\s+([0-9a-z]{5,8})\s+([0-9a-f]{10})/i', (string) $txt, $m)) return [false, 'formato'];

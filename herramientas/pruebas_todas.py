@@ -96,6 +96,7 @@ P = [
     ("GPS y SMS solo con servicio en curso", ["php", "pruebas/v194_gps_detener.php", str(srv)]),
     ("Push en la app Android (Firebase)", ["node", "pruebas/v197_push_fcm.js"]),
     ("PDF del informe y del cumplido en hoja carta", ["node", "pruebas/v199_pdf_carta.js"]),
+    ("Frecuencia del GPS y del SMS de cada teléfono", ["node", "pruebas/v1910_gps_frecuencia.js"]),
 ]
 res = []
 for nombre, cmd in P:

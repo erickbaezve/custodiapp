@@ -20683,5 +20683,135 @@
 "Notificaciones → activar.",
 "Notifications → turn on.",
 "Notificações → ativar."
+],
+[
+"; sin señal, sale sola por SMS cada",
+"; without signal, it is sent automatically by SMS every",
+"; sem sinal, é enviada automaticamente por SMS a cada"
+],
+[
+"Actualización en segundo plano:",
+"Background App Refresh:",
+"Atualização em segundo plano:"
+],
+[
+"Ajustes → Custodiapp → Ubicación →",
+"Settings → Custodiapp → Location →",
+"Ajustes → Custodiapp → Localização →"
+],
+[
+"Ajustes → Custodiapp → Ubicación → active «Ubicación exacta».",
+"Settings → Custodiapp → Location → turn on «Precise Location».",
+"Ajustes → Custodiapp → Localização → ative «Localização Precisa»."
+],
+[
+"Ajustes → General → Actualización en segundo plano → activada (y Custodiapp activada).",
+"Settings → General → Background App Refresh → on (and Custodiapp on).",
+"Ajustes → Geral → Atualização em segundo plano → ativada (e Custodiapp ativada)."
+],
+[
+"Aplicar a todos los teléfonos de custodios y choferes (y a los nuevos)",
+"Apply to all escort and driver phones (and new ones)",
+"Aplicar a todos os telefones de escoltas e motoristas (e aos novos)"
+],
+[
+"El GPS se envía cada 1 a 60 minutos.",
+"The GPS is sent every 1 to 60 minutes.",
+"O GPS é enviado a cada 1 a 60 minutos."
+],
+[
+"El SMS sin señal sale cada 10 a 240 minutos.",
+"The no-signal SMS is sent every 10 to 240 minutes.",
+"O SMS sem sinal sai a cada 10 a 240 minutos."
+],
+[
+"Enviar el GPS cada",
+"Send the GPS every",
+"Enviar o GPS a cada"
+],
+[
+"Frecuencia del teléfono",
+"Phone frequency",
+"Frequência do telefone"
+],
+[
+"Frecuencia guardada. El teléfono la toma en su próximo envío.",
+"Frequency saved. The phone picks it up on its next send.",
+"Frequência salva. O telefone a recebe no próximo envio."
+],
+[
+"La app de Custodiapp del",
+"The Custodiapp app of the",
+"O app Custodiapp do"
+],
+[
+"Modo de ahorro de batería:",
+"Low Power Mode:",
+"Modo de pouca energia:"
+],
+[
+"SMS sin señal cada",
+"No-signal SMS every",
+"SMS sem sinal a cada"
+],
+[
+"Solo los teléfonos con la app de Custodiapp reciben la frecuencia desde aquí. En otros equipos se configura en el propio equipo.",
+"Only phones with the Custodiapp app receive the frequency from here. Other devices are configured on the device itself.",
+"Somente os telefones com o app Custodiapp recebem a frequência daqui. Em outros equipamentos ela é configurada no próprio equipamento."
+],
+[
+"Ubicación exacta:",
+"Precise Location:",
+"Localização Precisa:"
+],
+[
+"compartiendo su ubicación cada",
+"sharing your location every",
+"compartilhando sua localização a cada"
+],
+[
+"desactívelo durante el servicio (Ajustes → Batería).",
+"turn it off during the trip (Settings → Battery).",
+"desative-o durante o serviço (Ajustes → Bateria)."
+],
+[
+"envía su ubicación cada cierto tiempo, también en segundo plano o con la pantalla apagada. Sin datos ni wifi, en Android sale sola por SMS (iPhone no permite enviar SMS automáticos). El cambio llega al teléfono en su próximo envío.",
+"sends its location at regular intervals, also in the background or with the screen off. Without data or wifi, on Android it is sent automatically by SMS (iPhone does not allow automatic SMS). The change reaches the phone on its next send.",
+"envia sua localização a cada certo tempo, também em segundo plano ou com a tela apagada. Sem dados nem wifi, no Android sai sozinha por SMS (o iPhone não permite enviar SMS automáticos). A mudança chega ao telefone no próximo envio."
+],
+[
+"min, también con la app cerrada o en segundo plano",
+"min, also with the app closed or in the background",
+"min, também com o app fechado ou em segundo plano"
+],
+[
+"para que el GPS funcione con la app en segundo plano:",
+"so the GPS works with the app in the background:",
+"para que o GPS funcione com o app em segundo plano:"
+],
+[
+"teléfonos.",
+"phones.",
+"telefones."
+],
+[
+"«Ubicación exacta»",
+"«Precise Location»",
+"«Localização Precisa»"
+],
+[
+"Con «Mientras se usa» el GPS se detiene al salir de la app.",
+"With «While Using the App» the GPS stops when you leave the app.",
+"Com «Durante o uso do app» o GPS para ao sair do app."
+],
+[
+"«Siempre»",
+"«Always»",
+"«Sempre»"
+],
+[
+"minutos)",
+"minutes)",
+"minutos)"
 ]
 ]

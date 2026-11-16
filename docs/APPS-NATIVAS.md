@@ -45,3 +45,11 @@ Complemento propio en `movil/plugins/rcc-gps` (sin licencias de terceros), insta
 - Se identifica al iniciar sesión (`r=gps_app`); si la clave cambia, la app la renueva y reinicia el servicio.
 - **Importante:** este código no se pudo compilar en este equipo (no hay Android Studio ni Xcode completo). Al compilar por primera vez revise los errores que marque Android Studio/Xcode y pruebe en teléfonos reales: cerrar la app, apagar la pantalla, reiniciar el teléfono y quedarse sin señal.
 - Android 14+: tras reiniciar el teléfono, Android puede impedir reanudar el GPS en segundo plano sin el permiso de ubicación «Permitir todo el tiempo»; en ese caso se reanuda al abrir la app.
+
+## Frecuencia del GPS y del SMS desde el panel · 1.9.10
+- **Mapa de GPS** → toque el teléfono del custodio o chofer → «Frecuencia del teléfono»: cada cuánto envía el GPS (1 a 60 min, 5 por defecto) y cada cuánto sale el SMS sin señal (10 a 240 min, 30 por defecto). Lo pueden cambiar el coordinador y el operador. «Aplicar a todos los teléfonos» lo fija también para los teléfonos nuevos.
+- El teléfono recibe la frecuencia en la respuesta de cada envío (cabecera `X-RCC-Cfg: seg=300;sms=30`) y al registrarse (`r=gps_app`, `r=gps_sms_clave`). No hace falta reinstalar ni volver a entrar.
+- **Android:** sin distancia mínima (antes 30 m: con el vehículo detenido no llegaba ninguna posición y por eso dejaban de salir el GPS y el SMS). Un latido cada minuto pide la ubicación si pasó el intervalo, reintenta lo pendiente y manda el SMS sin datos ni wifi. Una alarma permitida en reposo (`setAndAllowWhileIdle`) despierta el servicio en el reposo profundo (Doze). Para que funcione con la pantalla apagada mucho tiempo, la app debe estar **sin restricciones de batería** (botón «Evitar que el teléfono lo detenga»); en Xiaomi, Huawei, Oppo y Samsung además «Inicio automático» y «Sin restricciones» en los ajustes de batería del fabricante.
+- **iPhone:** sin filtro de distancia; toma la frecuencia del panel. Necesita la ubicación **«Siempre»** y «Ubicación exacta» (con «Mientras se usa», iOS corta el GPS al salir de la app: la app ahora lo avisa). **iPhone no permite que una app envíe SMS sola**: sin señal el custodio debe tocar «Enviar ubicación por SMS».
+- Requiere compilar e instalar el APK / la app de iPhone 1.9.10.
+

@@ -31,6 +31,54 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.10 · 16 de noviembre de 2026 (Claude) — GPS del teléfono en segundo plano y frecuencia desde el panel
+
+**Problema del dueño:** con la app nativa (Android y iPhone) en segundo plano, a veces el teléfono dejaba de mandar la ubicación y tampoco salían los SMS, aunque tenía los permisos. Pidió GPS cada 5 min, SMS cada 30 min y poder configurarlos desde el panel del operador o del coordinador, para cada teléfono.
+
+**Causas encontradas:**
+1. **Android:** `LocationRequest` con `setMinUpdateDistanceMeters(30)`. Con el vehículo detenido no llega ninguna posición nueva, y el envío y el SMS (`smsSinRed`) solo corrían al llegar una. Resultado: ni GPS ni SMS mientras el camión está parado o en una alcabala.
+2. **Android:** no había un temporizador propio. En reposo profundo (Doze) Android retrasa la ubicación y nada volvía a intentar.
+3. **iPhone:** `distanceFilter = 30`, el mismo efecto con el vehículo detenido. Además el servidor no le podía decir que parara (`X-RCC-Detener` solo lo leía Android).
+4. **iPhone:** con permiso «Mientras se usa», iOS corta el GPS al salir de la app, y la app no lo avisaba (la revisión de permisos era solo de Android).
+5. El registro del teléfono (`gps_app_equipo`) forzaba `intervalo=1` en cada ingreso, y el aviso del custodio decía siempre «cada 15 minutos».
+
+**Qué se hizo:**
+- **Android** (`RccGpsService`, `RccGpsBoot`, `RccGpsPlugin`):
+  - sin distancia mínima;
+  - latido cada minuto (HandlerThread + `PARTIAL_WAKE_LOCK` renovado): pide la ubicación si pasó el intervalo (`getCurrentLocation`), reintenta lo pendiente y, sin datos ni wifi, manda el SMS;
+  - alarma `setAndAllowWhileIdle` (no necesita permiso de alarmas exactas) que despierta el servicio en Doze por medio de `RccGpsBoot` (acción `LATIDO`);
+  - un punto por intervalo;
+  - lee `X-RCC-Cfg` (seg y sms), vuelve a pedir la ubicación con el nuevo intervalo y actualiza la notificación con los minutos reales;
+  - el tope de SMS depende de los minutos;
+  - `estado()` devuelve `segundos` y `smsMin`.
+- **iPhone** (`RccGpsPlugin.swift`):
+  - `kCLDistanceFilterNone` y un envío por intervalo;
+  - reintento de lo pendiente cada 60 s;
+  - lee `X-RCC-Cfg` y `X-RCC-Detener`;
+  - métodos nuevos `estadoPermisos` («Siempre», ubicación exacta, actualización en segundo plano, modo de ahorro) y `ajustesApp`.
+- **Servidor:**
+  - columna `sms_min`;
+  - `gps_app_def()` con el valor de la empresa (ajuste `gps_app_def`, 5 y 30 min);
+  - `gps_app_equipo` ya no pisa la frecuencia;
+  - el receptor `r=gps` envía `X-RCC-Cfg` a los teléfonos `app-…`;
+  - `gps_app` y `gps_sms_clave` devuelven la frecuencia;
+  - ruta nueva `gps_frecuencia` (coordinador y operador; un teléfono o `todos`; rangos 1–60 y 10–240; solo equipos `app`; auditada);
+  - `gps_dispositivos` lista `sms_min` y `app_def`;
+  - la posición en vivo del servicio de un teléfono se renueva al ritmo configurado (antes cada 14 min).
+- **Panel** (`app/rastreo.html`):
+  - Mapa de GPS → detalle del teléfono → «Frecuencia del teléfono» (`gpsFrecHtml`), con la casilla «Aplicar a todos los teléfonos»;
+  - el custodio ve los minutos reales;
+  - aviso de permisos para iPhone.
+  - Textos en los 3 idiomas.
+- Prueba nueva `pruebas/v1910_gps_frecuencia.js`, agregada a `pruebas_todas.py`.
+
+**Pendiente:**
+- **Compilar el APK y la app de iPhone 1.9.10.** El código nativo no se pudo compilar aquí (no hay Android SDK ni Xcode): revisar los errores al compilar y probar en teléfonos reales con la app en segundo plano, la pantalla apagada 30 min, el vehículo detenido y en modo avión (SMS).
+- En Xiaomi, Huawei, Oppo y Samsung puede hacer falta «Inicio automático» y batería «Sin restricciones» en los ajustes del fabricante.
+- iPhone no puede enviar SMS solo (límite de Apple).
+
+---
+
 ## 1.9.9 · 16 de noviembre de 2026 (Claude) — Informe y cumplido en PDF: hoja carta, sin cortes y con logo
 
 **Problema del dueño** (capturas desde el iPhone): al descargar el cumplido o el informe en PDF, a veces no se veía el logo ni parte de la información porque se salía del margen. Pidió hoja carta sin letras cortadas; sospechaba del modo claro/oscuro.

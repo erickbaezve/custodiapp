@@ -40,7 +40,7 @@ public class RccGpsPlugin extends Plugin {
         if (url.isEmpty() || imei.isEmpty() || clave.isEmpty()) { call.reject("Faltan datos del equipo"); return; }
         Context c = getContext();
         prefs(c).edit().putString("url", url).putString("imei", imei).putString("clave", clave)
-            .putInt("seg", Math.max(10, call.getInt("segundos", 30))).putBoolean("activo", true).putBoolean("clave_mala", false).apply();
+            .putInt("seg", Math.max(30, Math.min(3600, call.getInt("segundos", 300)))).putBoolean("activo", true).putBoolean("clave_mala", false).apply();
         ContextCompat.startForegroundService(c, new Intent(c, RccGpsService.class));
         call.resolve();
     }
@@ -50,7 +50,7 @@ public class RccGpsPlugin extends Plugin {
     public void smsConfig(PluginCall call) {
         String num = call.getString("numero", ""), eid = call.getString("eid", ""), sk = call.getString("sk", "");
         if (num.isEmpty() || eid.isEmpty() || sk.isEmpty()) { prefs(getContext()).edit().putString("sms_num", "").apply(); call.resolve(); return; }
-        prefs(getContext()).edit().putString("sms_num", num).putString("sms_eid", eid).putString("sms_sk", sk).putInt("sms_min", Math.max(5, call.getInt("minutos", 30))).apply();
+        prefs(getContext()).edit().putString("sms_num", num).putString("sms_eid", eid).putString("sms_sk", sk).putInt("sms_min", Math.max(5, Math.min(240, call.getInt("minutos", 30)))).apply();
         if (getPermissionState("sms") != PermissionState.GRANTED) { requestPermissionForAlias("sms", call, "permisoSms"); return; }
         JSObject r = new JSObject(); r.put("sms", true); call.resolve(r);
     }
@@ -148,6 +148,7 @@ public class RccGpsPlugin extends Plugin {
         r.put("ultimo", p.getLong("ultimo_ok", 0));
         r.put("ultimoSms", p.getLong("sms_ultimo", 0));
         r.put("sms", !p.getString("sms_num", "").isEmpty() && getPermissionState("sms") == PermissionState.GRANTED);
+        r.put("segundos", RccGpsService.intervalo(getContext())); r.put("smsMin", RccGpsService.smsMin(getContext())); // 1.9.10: lo que configuró el panel
         call.resolve(r);
     }
 
