@@ -1,5 +1,9 @@
 [
 {
+"v": "v328 · 1.9.10",
+"t": "**GPS del teléfono (app de Android y iPhone):** sigue enviando la ubicación en segundo plano y con el vehículo detenido (antes se quedaba sin enviar). **Frecuencia configurable desde el panel:** en **Mapa de GPS** toque el teléfono del custodio o chofer → «Frecuencia del teléfono»: GPS cada 1 a 60 min (5 por defecto) y SMS sin señal cada 10 a 240 min (30 por defecto); el coordinador y el operador pueden cambiarla, para un teléfono o para todos, y el teléfono la toma en su próximo envío. En iPhone la app avisa si falta la ubicación «Siempre». iPhone no permite enviar SMS automáticos. Requiere el APK y la app de iPhone 1.9.10."
+},
+{
 "v": "v327 · 1.9.9",
 "t": "**Informe y cumplido en PDF:** salen en **hoja carta**, siempre en modo claro y sin que el texto ni la tabla del historial se salgan del margen, aunque se descarguen desde el teléfono o en modo oscuro. El **logo** conserva su proporción y ya no sale en blanco ni recortado en iPhone (tampoco la firma ni las fotos). Las páginas se cortan entre filas, nunca a mitad de una línea."
 },
