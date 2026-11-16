@@ -1,5 +1,9 @@
 [
 {
+"v": "v329 · 1.9.11",
+"t": "**Ubicación del reporte más precisa:** al tocar la ubicación del GPS, si el custodio o chofer está **a 200 m o menos** de un punto de referencia registrado (alcabala, peaje, estación, base…) se escribe **el nombre exacto de ese punto**. Si está más lejos se escribe la **dirección exacta** (calle, sector y ciudad, por ejemplo «Calle 1 N, La Parada, Villa del Rosario») y, si hay un punto a menos de 5 km, se agrega como referencia («· a 610 m de Peaje …»). Ya no dice «cerca de» cuando la persona está dentro del pueblo. Las distancias de menos de 1 km se muestran en metros."
+},
+{
 "v": "v328 · 1.9.10",
 "t": "**GPS del teléfono (app de Android y iPhone):** sigue enviando la ubicación en segundo plano y con el vehículo detenido (antes se quedaba sin enviar). **Frecuencia configurable desde el panel:** en **Mapa de GPS** toque el teléfono del custodio o chofer → «Frecuencia del teléfono»: GPS cada 1 a 60 min (5 por defecto) y SMS sin señal cada 10 a 240 min (30 por defecto); el coordinador y el operador pueden cambiarla, para un teléfono o para todos, y el teléfono la toma en su próximo envío. En iPhone la app avisa si falta la ubicación «Siempre». iPhone no permite enviar SMS automáticos. Requiere el APK y la app de iPhone 1.9.10."
 },
