@@ -1,5 +1,9 @@
 [
 {
+"v": "v327 · 1.9.9",
+"t": "**Informe y cumplido en PDF:** salen en **hoja carta**, siempre en modo claro y sin que el texto ni la tabla del historial se salgan del margen, aunque se descarguen desde el teléfono o en modo oscuro. El **logo** conserva su proporción y ya no sale en blanco ni recortado en iPhone (tampoco la firma ni las fotos). Las páginas se cortan entre filas, nunca a mitad de una línea."
+},
+{
 "v": "v326 · 1.9.8",
 "t": "**App de Android:** las notificaciones (servicio en curso, sin señal / SMS y avisos de la sala) salen en el idioma del teléfono (español, inglés o portugués). **Guía para la otra IA** al día hasta esta versión (CRM de WhatsApp, Firebase, SMS automático, permisos, planes). Requiere el APK 1.9.8."
 },
