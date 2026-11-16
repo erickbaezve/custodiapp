@@ -31,6 +31,33 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.9 · 16 de noviembre de 2026 (Claude) — Informe y cumplido en PDF: hoja carta, sin cortes y con logo
+
+**Problema del dueño** (capturas desde el iPhone): al descargar el cumplido o el informe en PDF, a veces no se veía el logo ni parte de la información porque se salía del margen. Pidió hoja carta sin letras cortadas; sospechaba del modo claro/oscuro.
+
+**Causas encontradas:**
+1. `pdfDesdeHtml` armaba el documento dentro de la misma página y copiaba los **estilos calculados de la pantalla** de quien descargaba. En el teléfono entraban las reglas `@media (max-width:…)` y en modo oscuro las del tema. La rejilla del historial solo existía en `@media print`, así que en pantalla quedaba una tabla que se desbordaba y se cortaba a la derecha.
+2. **Safari (iPhone)** dibuja la primera vez un SVG con `foreignObject` sin sus imágenes, por eso el logo, la firma y las fotos salían en blanco «a veces».
+3. El logo usaba `height` fijo con `object-fit:contain`, que no se respeta al dibujar, y por eso se recortaba.
+4. La hoja era A4 y se cortaba cada página a altura fija, aunque partiera una línea a la mitad.
+
+**Qué se hizo** (`app/rastreo.html`):
+- `pdfMarco(816)`: el documento se arma en un **iframe aparte de 816 px** (ancho carta a 96 ppp) con las mismas hojas de estilo, `data-theme="light"` fijo y sin las clases del `body` de la pantalla. Las reglas de celular y del modo oscuro ya no lo tocan. El iframe se quita al terminar.
+- CSS `.pdfdoc …`: la misma rejilla del historial que en la impresión, columnas `minmax(0,…)` y `overflow-wrap:anywhere`, así nada pasa del margen.
+- `pdfTraducir`: aplica el idioma a mano, porque el traductor de la pantalla (MutationObserver del `body`) no ve el iframe.
+- `pdfDibujar`: dibuja el SVG tres veces (0, 300 y 450 ms) para que Safari incluya las imágenes.
+- `pdfCortes` y paginación: corta entre filas, cuadros y líneas (`tr`, `.ibox`, `dt`, `p`…). Margen de 34 px arriba y abajo en cada página.
+- `pdfArmar`: hoja **carta 612 × 792 pt** y desplazamiento superior por página. `@page` de la impresión de respaldo también en `letter`.
+- `cabBrandDoc`: el logo usa `width/height:auto` con `max-height`/`max-width` (proporción real, sin recorte).
+- `pdfClonarEstilos` calcula los estilos con la ventana del iframe.
+- Prueba nueva `pruebas/v199_pdf_carta.js` (Playwright + Chromium, sin servidor PHP): emula un iPhone en modo oscuro y un computador en modo claro. Comprueba que nada pase del margen derecho, el tema claro, la proporción de un logo 4:1, el PDF carta válido, la rejilla del historial y las varias páginas. Resultado: 24/24. Se agregó a `herramientas/pruebas_todas.py`.
+
+**Pendiente:**
+- Probar en un iPhone real. Chromium no reproduce la falla de las imágenes de Safari: el redibujado es la solución conocida, pero no se pudo verificar aquí.
+- El GPS en PDF (`gpsPdf`), la ficha del perfil y la de la cámara usan el mismo `pdfDesdeHtml`, así que también pasan a carta. No se revisaron una por una.
+
+---
+
 ## 1.9.8 · 15 de noviembre de 2026 (Claude) — Notificaciones de Android en 3 idiomas, guía al día y GitHub
 
 **Qué se hizo:**

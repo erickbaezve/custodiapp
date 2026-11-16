@@ -96,8 +96,8 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.8",
-  fechaActual: "9 nov 2026",
+  actual: "1.9.9",
+  fechaActual: "16 nov 2026",
   repositorio: { estado: "warn", texto: "Listo en local, GitHub para después" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
   pliego: [
@@ -182,6 +182,13 @@ var DATOS = {
     "Conectar GitHub (gh ya está instalado; el inicio de sesión falló y quedó para después) y subir el repositorio a «custodiapp».",
   ],
   versiones: [
+    {
+      v: "1.9.9", fecha: "16 nov 2026", titulo: "Informe y cumplido en PDF: hoja carta, sin cortes y con logo",
+      chips: [["ok","24/24 prueba del PDF (teléfono oscuro y computador)"],["warn","falta probar en un iPhone real"]],
+      hecho: ["El informe y el cumplido en PDF salen en hoja carta, en modo claro y dentro del margen, también desde el teléfono en modo oscuro.","El logo conserva su proporción (no se recorta).","Las páginas se cortan entre filas y cuadros, nunca a mitad de una línea.","En iPhone el documento se dibuja varias veces para que aparezcan el logo, la firma y las fotos."],
+      problemas: ["La tabla del historial se salía del margen: el PDF tomaba los estilos de la pantalla del teléfono (resuelto con un marco aparte de ancho carta).","Logo y firma en blanco a veces: Safari dibuja la primera vez sin imágenes (resuelto dibujando de nuevo)."],
+      archivos: ["app/rastreo.html (PDF)","pruebas/v199_pdf_carta.js"]
+    },
     {
       v: "1.9.8", fecha: "15 nov 2026", titulo: "Notificaciones de Android en 3 idiomas y guía al día",
       chips: [["ok","APK 1.9.8"]],

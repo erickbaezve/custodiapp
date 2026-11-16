@@ -212,7 +212,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 
 **Iconos**: favicon (.ico + PNG 192) también en la página pública de seguimiento; ícono de iPhone 180 px sin transparencia; ícono «maskable» con 10 % de margen; favicon por defecto en el panel.
 
-### 5.3 Agregado en la versión PHP 1.9.1 a 1.9.8 (paridad obligatoria)
+### 5.3 Agregado en la versión PHP 1.9.1 a 1.9.9 (paridad obligatoria)
 
 **Usuarios y formularios**
 - «Editar» un usuario (operador, coordinador, visitante) abre siempre el formulario de edición del mismo usuario; nunca uno de alta. Si es visitante, su destinatario (mismo correo) se actualiza con los mismos datos. (Error de la 1.9.0: el visitante abría «Agregar destinatario» y al guardar se creaba otro usuario.)
@@ -255,6 +255,11 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 - **Pruebas antes de cada versión**: como en la versión PHP (`herramientas/pruebas_todas.py`, 197 comprobaciones incluidas 30 de ataque), el empaquetado debe **negarse** a salir si las pruebas no pasaron en esa versión y si el código no está minificado.
 - **Instalable** desde el navegador en Android, iPhone, Windows y Mac (manifiesto con `start_url`, `scope`, `id` e íconos con fondo).
 
+
+**Documentos PDF (1.9.9)**
+- El informe de servicio y el cumplido de entrega se descargan en **hoja carta** (612 × 792 pt), siempre en modo claro, con todo el texto dentro del margen, sin importar el dispositivo ni el tema de quien los descarga.
+- El logo conserva su proporción (alto y ancho máximos, sin recortar). Las páginas se cortan entre filas o cuadros, nunca a mitad de una línea de texto.
+- En Custodiapp 2 genere el PDF en el servidor (p. ej. Playwright/Chromium con `page.pdf({format:"Letter"})`) a partir de una plantilla propia; no lo arme con los estilos de la pantalla del usuario.
 ## 7. Fases (cada una termina con versión, bitácora y demostración)
 
 | Fase | Contenido | Se da por terminada cuando |
@@ -298,7 +303,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 13. **Reglas generales de estilo pisan las específicas** (el Pánico salía blanco en una plantilla). Con tokens por componente no pasa.
 14. **Permisos del servidor del dueño**: la carpeta del panel pertenece a otro usuario y PHP (`www`) no puede crear archivos nuevos. Las funciones nuevas del panel van en archivos existentes o el actualizador debe saltar los nuevos y avisar.
 
-## 11. Estado al 15-nov-2026 (versión PHP 1.9.8)
+## 11. Estado al 16-nov-2026 (versión PHP 1.9.9)
 
 - Hecho y probado: todo lo de las secciones 5, 5.1 y 5.2. Detalle versión por versión en `docs/BITACORA.md` y `docs/seguimiento/versiones.html`.
 - Pendiente del dueño (no es código): revocar el token del bot de Telegram que se compartió en un chat; endurecer el VPS (llave SSH, firewall, fail2ban, MySQL cerrado); reglas de Nginx si se usa; SPF/DKIM/DMARC; almacenamiento S3 para respaldos; correr las pruebas en el VPS con MySQL.
@@ -313,3 +318,4 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 20. **Android restringe SMS y accesibilidad** en apps instaladas fuera de la tienda: explique el paso «Permitir ajustes restringidos» dentro de la app.
 21. **Capacitor 8 exige Java 21** y compileSdk 36; con Java 17 falla con «invalid source release: 21».
 22. **Nombres de métodos del plugin**: un `@PluginMethod` no puede llamarse igual que un `@PermissionCallback` existente (la compilación falla).
+23. **Un documento no puede depender de la pantalla de quien lo descarga**: el PDF se armaba con los estilos calculados en la pantalla; en el teléfono entraban las reglas de pantallas angostas y en modo oscuro los colores del tema, y la tabla se salía del margen. Además Safari dibuja la primera vez un SVG con `foreignObject` sin sus imágenes (logo y firma en blanco). Plantilla propia, ancho fijo de la hoja y tema claro fijo.
