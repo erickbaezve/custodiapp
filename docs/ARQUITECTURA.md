@@ -287,3 +287,18 @@ Entregable esperado: informe con severidad (CVSS), pruebas de concepto y retest 
 5. Pruebas de carga con MySQL + PHP-FPM; decidir SSE/WebSocket para `espera`.
 6. Dividir `index.php`; después modularizar `rastreo.html` y comenzar TypeScript.
 7. Contratar la prueba de penetración independiente.
+
+## 12. Agregado en 1.7.8 – 1.8.8
+
+- **Bibliotecas nuevas:** `lib/centro.php` (Centro de seguridad, integridad, compatibilidad), `lib/difusion.php` (listas, campañas, envíos por tandas, baja), `lib/push.php` (Web Push sin librerías: VAPID ES256 + aes128gcm).
+- **Funciones agregadas:**
+  - `lib/respaldo.php`: copia externa y prueba de restauración.
+  - `lib/licencia.php`: punto de regreso y deshacer actualización.
+- **Tablas nuevas** (se crean al primer uso): `dif_listas`, `dif_contactos`, `dif_campanas`, `dif_envios`, `push_subs`, `push_envios`.
+- **Archivos nuevos en `datos/`:** `datos/versiones/codigo-*.zip` (puntos de regreso) y `lib/integridad.json` (manifiesto SHA-256, generado al empaquetar).
+- **Rol `admin`:** se muestra como «Coordinador»; el valor interno no cambió.
+- **Endpoints nuevos:** lista completa en `docs/API.md` → «Agregadas en 1.7.8 – 1.8.7».
+- **Herramientas:**
+  - `herramientas/pruebas_todas.py` (servidores limpios y todas las pruebas; obligatoria para empaquetar);
+  - `herramientas/integridad.py` (manifiesto);
+  - `empaquetar.py` exige pruebas al día y `app.js` minificado.

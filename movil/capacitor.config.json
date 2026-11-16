@@ -7,11 +7,11 @@
       "*"
     ],
     "androidScheme": "https",
-    "cleartext": true
+    "cleartext": false
   },
   "android": {
     "backgroundColor": "#16202b",
-    "allowMixedContent": true
+    "allowMixedContent": false
   },
   "ios": {
     "contentInset": "always",

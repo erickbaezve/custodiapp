@@ -1,0 +1,315 @@
+# Custodiapp 2 · Guía de construcción en TypeScript (para la IA que la desarrolla)
+
+> Escrita el 10-nov-2026 a partir del sistema actual (PHP 1.6.84). **Actualizada el 14-nov-2026 con la versión PHP 1.8.8** (secciones 4, 5.2, 6, 10 y 11). Léala completa antes de escribir código: aquí está **todo** lo que el sistema hace hoy; no tiene que adivinar nada.
+> Dueño del producto: el propietario de Custodiapp. Usted (la IA) trabaja para él, en español.
+
+---
+
+## 0. Qué se va a hacer y qué NO
+
+- **Se construye un producto nuevo, «Custodiapp 2», desde cero, en TypeScript**, para **clientes nuevos**.
+- **La versión PHP actual (carpetas `servidor/`, `app/`, `licencias/`) NO se toca.** Sigue atendiendo a los clientes de hoy y la mantiene otro agente. Úsela solo como **referencia de lo que el sistema debe hacer**, no como modelo de código.
+- La carpeta `ts/` es un intento anterior en alfa (Node + Next.js con la misma base documental). **No la continúe**: puede leerla para ideas, pero Custodiapp 2 va en un repositorio/monorepo nuevo, con base de datos relacional.
+- Objetivo de calidad: **cero errores conocidos al salir**. Eso se logra con tipos estrictos, pruebas automáticas en cada cambio, revisión de seguridad y entregas pequeñas; no con prisa.
+- Más adelante (fase 8) se hará un **importador** para pasar clientes de la versión PHP a Custodiapp 2. Diseñe pensando en eso, pero no es prioridad.
+
+## 1. Reglas de trabajo (obligatorias, las mismas del proyecto actual)
+
+1. **Bitácora**: todo cambio se anota en `docs/BITACORA.md` del repositorio nuevo (qué, archivos, problemas, pendientes), en la misma tanda.
+2. **Versión nueva en cada entrega** (SemVer, empezando en `2.0.0-alfa.1`), con nota de cambios (`CHANGELOG.md`) y paquete/etiqueta de Git.
+3. **Tres idiomas**: español (base), inglés y portugués. Ningún texto visible sin traducción; la prueba de CI falla si falta una clave.
+4. **Interfaz compacta**: el dueño pide expresamente que no se abuse de espacios ni tamaños. Respete tamaños de letra 12–15 px en listas, botones de 32–36 px de alto en escritorio, márgenes de 8–16 px. Cuando dude, más compacto.
+5. **No pida confirmación para avanzar en el plan**; sí avise y pregunte antes de algo irreversible o que afecte a producción.
+6. **Seguridad**: nunca escriba credenciales en el chat ni en el repositorio; nunca use datos reales de producción para pruebas; no modifique servidores sin documentar el impacto antes.
+7. **Mostrar cada versión**: al terminar una entrega, resuma qué cambió, cómo se probó y qué falta.
+8. Escriba código, comentarios de negocio y documentación en **español**; nombres técnicos (variables, tablas) en **inglés**, consistentes.
+
+## 2. Tecnología (decidida; no la cambie sin consultar)
+
+| Capa | Elección | Motivo |
+|---|---|---|
+| Lenguaje | **TypeScript 5.x** con `strict: true`, `noUncheckedIndexedAccess` | Errores de tipos antes de producción |
+| Entorno | **Node.js 22 LTS** | Soporte largo |
+| Monorepo | **pnpm + Turborepo** | `apps/api`, `apps/web`, `packages/shared`, `packages/ui` |
+| Backend | **NestJS 11** con adaptador **Fastify** | Estructura por módulos, inyección de dependencias, WebSockets |
+| Validación | **Zod** en `packages/shared` (mismos esquemas en servidor y cliente) + OpenAPI generado | Un solo contrato |
+| Base de datos | **PostgreSQL 16 + PostGIS** | Relacional, geoespacial, JSONB cuando haga falta |
+| ORM / migraciones | **Drizzle ORM** (migraciones SQL versionadas) | SQL explícito y tipado |
+| Caché, límites, colas | **Redis 7** + **BullMQ** | Correos, bots, informes y purgas en cola |
+| Tiempo real | **Socket.IO** (gateway NestJS, adaptador Redis) | GPS, alertas, chats y tableros en vivo |
+| Frontend | **Next.js 16 (App Router) + React 19** | |
+| Estilos | **Tailwind CSS 4 + shadcn/ui** (Radix) | Componentes accesibles y temas |
+| Datos en cliente | **TanStack Query** + **Zustand** | Caché y estado |
+| Sin conexión | PWA con **Serwist** (service worker) + **Dexie** (IndexedDB) con cola de salida | Debe funcionar sin señal |
+| Mapas | **MapLibre GL** (o Leaflet) + rutas **OSRM** | Igual que hoy, ruta real por carretera |
+| i18n | **next-intl** (web) y archivos JSON compartidos para correos/bots | |
+| Móvil | **Capacitor 8** envolviendo la misma web (Android/iOS) | Una sola base de código |
+| Escritorio | PWA instalable (Windows/Mac); Electron solo si se pide | |
+| Correo | **Nodemailer** + plantillas **React Email** | |
+| Bots | **grammY** (Telegram, webhook), **WhatsApp Cloud API** (Meta), SMS por proveedor configurable | |
+| Archivos | Almacén compatible con **S3** (S3, R2, MinIO); disco local solo en desarrollo | |
+| Pruebas | **Vitest** (unidad), **Supertest** (API), **Playwright** (extremo a extremo, 3 tamaños de pantalla), **k6** (carga) | |
+| Observabilidad | **pino** (logs JSON), **OpenTelemetry**, métricas **Prometheus**, **Sentry** (errores), Grafana/Loki | |
+| Infraestructura | **Docker Compose**, **Caddy** (HTTPS automático), **GitHub Actions** (CI/CD) | |
+| Entornos | `desarrollo`, `pruebas` (staging) y `producción`, con variables de entorno, nunca secretos en el código | |
+
+## 3. Arquitectura
+
+- **Multiempresa desde el primer día**: tabla `tenants`; toda tabla de negocio lleva `tenant_id`; **Row Level Security** de PostgreSQL además del filtro en código. Un mismo despliegue sirve a muchas empresas; para un cliente grande se puede desplegar aparte con el mismo código.
+- **API REST** versionada (`/api/v1/...`) documentada con OpenAPI, más **WebSocket** para eventos en vivo. Nada de rutas `?r=`.
+- **Módulos NestJS** (uno por carpeta, con su controlador, servicio, esquemas Zod y pruebas): `auth`, `tenants`, `users`, `catalog` (clientes, destinatarios, choferes, custodios, camiones, rutas y puntos), `services`, `reports`, `deliveries`, `incidents` (novedades, pánico, avisos de vía), `gps`, `realtime`, `messaging` (chats), `shifts` (minutas, bitácora, asistencia), `notifications` (correo, Telegram, WhatsApp, SMS), `analytics` (estadísticas, Excel, PDF), `files`, `audit`, `billing` (planes y licencias), `admin` (configuración, respaldos, monitoreo), `public-tracking` (enlace público).
+- **Sincronización sin conexión**: el cliente guarda operaciones en una cola (Dexie) con `id` generado en el cliente (UUID v7) para que reintentar no duplique. El servidor aplica cada operación de forma idempotente. Conflictos: marca de tiempo por campo (como la 1.6.74 actual) y aviso al usuario cuando su cambio se rechaza. Descarga inicial limitada (servicios activos + últimos 60 días; lo viejo bajo demanda, como la 1.6.82).
+- **Tiempo real**: el servidor emite por sala (`tenant:<id>`, `service:<id>`) los cambios de servicios, reportes, GPS y alertas. Si el WebSocket cae, el cliente vuelve a consultar cada pocos segundos.
+- **Trabajos en cola** (BullMQ): envío de correos y mensajes con reintentos, imágenes de ruta para correos, informes PDF/Excel, purga de GPS, respaldos, revisión de monitoreo.
+
+## 4. Modelo de datos (relacional; reemplaza la tabla única `docs` de la versión PHP)
+
+Tablas mínimas (todas con `tenant_id`, `created_at`, `updated_at`, `deleted_at` cuando aplique, y `version` para concurrencia optimista):
+
+- `tenants`, `plans`, `tenant_features` (funciones activables por plan: GPS, Monitoreo en vivo, Modo TV, Analítica, Excel, PDF, WhatsApp…), `branding` (nombre, logo, colores, **fondo del ícono de la app**).
+- `users` (rol: `admin` —**en pantalla se llama «Coordinador»**; el único «Administrador» del producto es el dueño en el panel de licencias—, `operator`, `custodian`, `driver`, `recipient` [antes «visitante»]), `sessions` (token opaco con hash), `passkeys`, `totp_secrets` (cifrados), `trusted_devices`, `invitations` (código de un solo uso con vencimiento), `login_codes`.
+- `clients`, `recipients` (destinatarios y sus canales), `drivers`, `custodians`, `trucks`, `routes`, `points` (con geometría PostGIS).
+- `services` (guía, cliente, origen, destino, paradas, placa, precintos, chofer, custodio, frecuencia de reporte, estado: `scheduled` → `in_route` → `delivered`, más `stopped`/`incident`), `service_stops`.
+- `reports` (fecha y hora **editables**, ubicación, nivel `ok`/`caution`/`critical`, texto, autor), `report_media` (fotos y notas de voz), `deliveries` (firma, fotos, recibido por), `approvals` (reportes de custodio que el operador aprueba), `incidents`, `panic_events`.
+- `gps_devices` (protocolo, clave con hash, intervalo, asignación a camión/chofer/custodio), `gps_positions` (**particionada por mes**, índice por dispositivo y tiempo; purga automática configurable).
+- `chats`, `messages`, `shift_minutes` (minutas de turno), `logbook`, `attendance`.
+- `notifications_outbox` (cola con estado y reintentos), `bot_links` (chat de Telegram/WhatsApp vinculado a usuario), `api_keys`, `webhooks`.
+- `audit_log` **encadenado con SHA-256** (cada fila guarda el hash de la anterior; se puede verificar que nadie lo alteró), con rol, antes y después.
+- `consents` (aceptación de tratamiento de datos, con versión), `settings`.
+- **Agregadas en PHP 1.7.8–1.8.7 (llévelas también):** `broadcast_lists`, `broadcast_contacts` (nombre, correo, telegram, `unsubscribed`, token de baja de 128 bits), `broadcast_campaigns` (asunto, título, cuerpo, botón, lista, canal correo/telegram/ambos, estado borrador/enviando/enviada, contadores), `broadcast_sends` (una fila por destinatario y canal, estado y error); `push_subscriptions` (usuario, endpoint, p256dh, auth, agente) y `push_sends` (historial); `update_restore_points` (archivos reemplazados por cada actualización, para deshacer); `security_events` (o vistas sobre `audit_log`) para el Centro de seguridad.
+
+## 5. Funciones que debe tener (paridad con la versión PHP)
+
+La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `docs/BITACORA.md` (decisiones y errores ya resueltos). Lista de control:
+
+**Ingreso y seguridad**
+- Ingreso **sin contraseña**: código de 6 dígitos por correo, Telegram, WhatsApp o SMS; **passkeys** (huella/rostro/PIN); app de códigos (TOTP). Pedir registrar un segundo método.
+- **No revelar si un usuario existe** (respuesta señuelo con la misma forma y demora). Máximo 3 códigos cada 15 minutos.
+- Custodios y choferes entran con su **cédula** y siempre con código; no ven pantallas intermedias.
+- Activación de cuentas nuevas con **código de invitación**.
+- Límite de intentos por usuario e IP, captcha configurable, sesiones con vencimiento, cierre de sesiones remoto, equipos de confianza.
+- Permisos por rol aplicados **en el servidor** y probados para que nadie vea datos de otra empresa o de otro servicio (pruebas IDOR).
+- Proxies de confianza configurables para leer la IP real.
+
+**Operación**
+- Itinerario (servicios programados), En ruta, Entregados (lista y tabla con barra de avance), Reportes en ruta (aprobación), Monitoreo en vivo, Mapa de GPS, Modo TV.
+- Crear/editar servicio; reportes con foto y nota de voz; avisos de vía; registrar entrega (botón **verde**); botón de pánico.
+- **Contador de reporte atrasado** que se reinicia al enviar un reporte.
+- Identificar servicios con **la misma ruta** (insignia «Misma ruta ×N» junto a la ruta) y color por servicio.
+- Detalle del servicio: «Ubicación actual» arriba; luego en fila: **Ingresar reporte** primero, **Ver en el mapa** al lado, **Aviso en la vía**; Registrar entrega junto a Ver en el mapa; el resto debajo.
+- «Ver en el mapa»: GPS del chofer y del custodio, o la última ubicación reportada; ruta trazada de origen a destino y en qué parte va. Al seleccionar un servicio o punto el mapa hace zoom.
+- Aviso de **inicio y cierre de turno** con envío de minuta para el operador.
+- Panel de custodios y choferes: en celular los botones van **uno encima del otro**; entregados compactos.
+
+**Comunicación**
+- Correos de inicio, reporte y entrega con el diseño de la empresa e **imagen del mapa con la ruta real** (OSRM) ajustada para que se vea toda la ruta.
+- Telegram con botones dentro del mensaje que **editan el mismo mensaje**; webhook automático con HTTPS. WhatsApp con botones y listas. SMS.
+- Enlace público de seguimiento por servicio. Darse de baja de correos.
+
+**GPS**
+- Recepción de OwnTracks, Traccar Client, GPSLogger, Traccar servidor, Teltonika/Concox (pasarela) y webhook genérico; clave por equipo.
+- **Límite correcto**: no bloquear a un equipo válido que envía seguido (descartar el exceso sin error); bloquear solo claves equivocadas repetidas (lección de la 1.6.83).
+- Un punto guardado por intervalo configurado; posición en vivo del servicio; purga automática.
+
+**Administración**
+- Usuarios, catálogos, configuración de marca y país, integraciones, plantillas de interfaz (clara/oscura y estilos), preferencia de menú (arriba, lateral, abajo).
+- Estadísticas con calendario, filtros, Excel e informe PDF.
+- Respaldos diarios cifrados **también fuera del servidor**, restauración probada, monitoreo con alertas (servidor sin señal, cron detenido, disco, GPS).
+- Planes y licencias por empresa (reemplaza el panel de licencias actual dentro del mismo producto, con rol `superadmin`).
+- Privacidad: consentimiento con versión, descarga y supresión de datos, términos.
+
+### 5.1 Agregado entre la 1.6.85 y la 1.7.0 (también debe estar en Custodiapp 2)
+
+**Plantillas y marca**
+- Plantilla «Moderna» (menú lateral con nombres, encabezado claro, indicadores con ícono, franja de color por estado, tablas con filas alternas). La **elige el administrador para toda la empresa** (o «cada equipo elige») y se aplica a todos los roles, a la pantalla de ingreso, a la página pública de seguimiento y a los **correos** (con sus colores si no hay colores propios).
+- La plantilla respeta los **colores de Personalización** (acento y color de barra de la empresa). Nunca texto claro sobre fondo claro: haga una prueba automática de contraste (todas las letras e íconos ≥ 3:1) en modo claro y oscuro, en cada versión.
+- **Dos logos** del proveedor: para fondo oscuro y para fondo claro; cada pantalla y correo usa el que corresponde a su fondo.
+- Interruptor para mostrar u ocultar «Tengo un código de invitación» en el ingreso.
+
+**Planes y licencias (30 funciones, 4 planes escalonados; redistribuidos en 1.9.0)**
+- Básico (9): correo, fotos, panel de custodios, Excel, dashboard, minutas, enlace público, cumplido, detalle de carga.
+- Profesional (19): + Telegram, WhatsApp, chat, notificaciones push, analítica, informes PDF, monitoreo en vivo, panel de destinatarios, archivo mensual, Centro de seguridad.
+- Empresarial (24): + GPS, mapa de GPS, SMS, entrega pactada, difusión.
+- Total (30): + modo TV, plantilla Moderna, alertas de GPS, bot de consultas, API externa, auditoría verificable.
+- **Toda función de la licencia se cumple en el servidor** (no basta con ocultar el botón): la API responde 402 si el plan no la incluye; la baja de push y de difusión siempre se permite. Una licencia guardada antes de existir una función la conserva activa hasta que se edite la ficha del cliente.
+- «Mi membresía» muestra **todas** las funciones con ✓/✕.
+- Panel de licencias (superadministrador): métricas del negocio (ingreso mensual recurrente, proyección anual, promedio por cliente, tasa de bloqueo, en prueba, instalaciones desactualizadas, ingreso por plan); prueba gratis de 14 días; versión instalada de cada cliente con aviso «Desactualizada»; exportar/importar clientes CSV (celdas que empiezan con = + - @ neutralizadas); ficha del cliente con pestañas; lista de clientes con clave oculta y botón copiar; mensajes de contacto en lista con ventana de detalle; **actualizaciones por grupos** (piloto primero, luego liberar; los demás no la ven ni la descargan).
+- **Pago en línea con Mercado Pago** (Checkout Pro): el cliente paga 1/3/6/12 meses desde Mi membresía; el webhook verifica la firma `x-signature`, consulta el pago en la API (fuente de verdad), exige estado «approved», cobro pendiente con el mismo monto y moneda, y no registra dos veces el mismo pago; luego renueva, emite factura y avisa. Token y clave del webhook cifrados.
+
+**GPS del custodio y del chofer**
+- Se identifica **al iniciar sesión**: el teléfono se registra solo como equipo GPS asignado a esa persona (clave nueva en cada registro; la vieja deja de servir).
+- Tres formas de enviar: (1) app web instalada desde el navegador: solo con la app abierta (botón «Mantener GPS activo» = Wake Lock); (2) app compilada con **servicio nativo propio**: Android servicio en primer plano que envía directo al servidor, sigue con la app cerrada, se reanuda al reiniciar el teléfono, botón de optimización de batería; iPhone ubicación en segundo plano + cambios significativos; (3) **SMS firmado sin internet** (HMAC con clave estable por persona, anti-repetición por hora, recibido por app pasarela Android o número virtual tipo Twilio).
+- Sin señal: cola local de hasta 500 puntos enviada en orden.
+- Una persona puede tener **varios GPS** (la app y Traccar): el mapa muestra todos y la ubicación usa la señal más reciente.
+- Límite de envíos: **no bloquear** a un equipo válido que envía seguido (aceptar y descartar el exceso); bloquear solo claves equivocadas repetidas.
+- En el mapa aparece «Teléfono · nombre»; las posiciones por SMS se marcan «SMS».
+
+**Sesión e ingreso**
+- En las apps de Android/iPhone (compilada o instalada en la pantalla de inicio) la sesión **no caduca**; solo se cierra al salir, desde «Sesiones» o al desactivar al usuario. En el navegador, 30 días renovables.
+- Custodios y choferes entran con su cédula **sin ver nunca** un formulario de tipo de documento; si hay error vuelven a la pantalla normal.
+
+**Operación y pantallas**
+- Guía automática: **ABR-AAMMDD-NNN** (abreviatura del cliente, editable en su ficha; consecutivo del día para todos los clientes; la guía escrita a mano se respeta).
+- Pánico: se registra solo como novedad crítica; la alerta del operador abre **el servicio** (no una lista de aprobación).
+- Detalle del servicio: «Ubicación actual» debajo de guía y precintos. En el celular: Ingresar reporte (línea), Registrar entrega verde (línea), Ver en el mapa + Aviso de vía (misma línea), Editar + Duplicar, Informe PDF (línea).
+- Entregados: todas las vistas muestran todos los servicios juntos; el mes se elige con el filtro.
+- Monitoreo: botones de vista a la derecha del título; rutas abreviadas alineadas (letra de ancho fijo).
+- Usuarios en vista de lista en el celular: lista compacta real (filas con línea divisoria), distinta de las vistas de tarjetas.
+- Modo TV en el celular: pantalla completa y Salir juntos arriba a la derecha; hora pequeña.
+- «Requieren atención» del Dashboard: guía y precinto, **sin placa**.
+- **Centro de seguridad** (1.7.8, solo admin): salud del servidor en tarjetas de colores, actividad sospechosa de 7 días (por IP y usuarios con 3+ IP), sesiones abiertas con cierre individual (id = 12 caracteres de la huella, nunca el token), integridad de archivos con manifiesto SHA-256 generado al empaquetar + revisión diaria con aviso, y errores con número de incidente E-AAMMDD-XXXX visible al usuario y buscable en el Centro.
+
+### 5.2 Agregado en la versión PHP 1.7.8 a 1.9.0 (paridad obligatoria)
+
+**Nombres**
+- Los administradores de cada empresa se llaman **«Coordinador / Coordinadores»** en todas las pantallas, correos, mensajes y el instalador (en/pt: *Coordinator* / *Coordenador*). «Superadministrador» es solo el dueño en el panel de licencias. No cambie la palabra en «administrador de archivos», «administrador del servidor» ni «administrador de Microsoft 365».
+
+**Centro de seguridad** (solo coordinador)
+- Tarjetas verde/amarillo/rojo: base de datos, versión del motor, disco libre, RAM, carga de CPU, última tarea programada (cron), último respaldo, correos atascados, licencia, HTTPS, integridad de archivos, bitácora sellada, **copia de respaldo fuera del servidor** y **prueba de restauración**.
+- Actividad sospechosa de 7 días: conteo por tipo (código incorrecto, captcha, custodio rechazado, sesión rechazada, GPS/SMS rechazado), IP con 3+ intentos, usuarios que entraron desde 3+ IP, eventos críticos.
+- Sesiones abiertas (usuario, equipo, IP, último uso) con «Cerrar» por sesión; la propia se marca y no se puede cerrar desde ahí. El id que viaja al navegador son los 12 primeros caracteres del hash del token, nunca el token.
+- Integridad: manifiesto SHA-256 de los archivos de código generado al empaquetar; revisión diaria con aviso crítico (máx. 1 cada 12 h); el hash del manifiesto se fija la primera vez por versión. `instalar.php` y `config.ejemplo.php` son opcionales (el instalador se borra solo).
+- Errores con **número de incidente** `E-AAMMDD-XXXX`: el usuario lo ve en el mensaje; queda en la bitácora y en el log con archivo:línea; el Centro lista los últimos 30.
+- Tabla de **compatibilidad del servidor** contra la matriz (`docs/COMPATIBILIDAD.md`).
+
+**Difusión por correo y Telegram** (solo coordinador; también en el panel de licencias para que el dueño escriba a sus clientes)
+- Listas **automáticas** que se llenan solas desde los registros: Destinatarios de reportes, Custodios (activos), Choferes (activos), Clientes (correo de la ficha + contactos guardados del cliente). No se editan a mano; quien se borra del sistema sale; quien se dio de baja sigue de baja. Panel de licencias: «Todos los clientes».
+- Listas propias: se crean con nombre y se llenan **eligiendo con casillas de la base de datos** (pestañas por tipo, buscador, «marcar todos los visibles») o pegando líneas (`nombre, correo, @telegram/teléfono`, columnas de Excel). Sin duplicados.
+- Campaña con **formato ya definido** (plantilla con la marca de la empresa): asunto, título, mensaje (`**negrita**`, `{nombre}`, enlaces https automáticos), botón opcional (solo `https://`), lista y canal. Vista previa de correo (iframe aislado) y de Telegram, envío de prueba, confirmación para enviar, envío por tandas con barra de avance (lo continúa el cron), duplicar, borrar.
+- Cada persona recibe su propio mensaje (nunca CC/BCC masivo) con **enlace de baja de un clic** (página pública en 3 idiomas).
+
+**Notificaciones push a custodios y choferes** (coordinador y operador)
+- Web Push estándar: VAPID ES256 + cifrado aes128gcm (RFC 8291/8292). El teléfono se suscribe solo al aceptar «Permitir notificaciones». Envío a todos, solo custodios, solo choferes o personas elegidas; historial con entregadas/total. Suscripción vencida (404/410) se borra.
+- Solo se aceptan endpoints de FCM, Mozilla, Apple y Windows con **formato estricto** (sin `@`, `\`, `#`, puerto ni credenciales) y el host escrito igual al que lee el parser (lección 11).
+- iPhone: solo desde iOS 16.4 con la app en la pantalla de inicio. Apps nativas: requieren Firebase (pendiente).
+
+**Fotos y firma de custodios y choferes**
+- Fotos **solo de la cámara** (`capture="environment"`) y se rechaza un archivo con fecha de más de 3 minutos (galería).
+- Cada foto lleva **sellada** una franja: nombre · Custodio/Chofer, fecha y hora de la empresa, latitud/longitud ± precisión (o «Ubicación no disponible (GPS apagado)»).
+- La **firma de entrega** se dibuja en un recuadro que con el teléfono vertical aparece **girado 90° (apaisado)** para firmar a lo ancho; se recorta el blanco; al subirla se le agrega debajo (sin taparla) «Firma tomada por: nombre · rol», fecha/hora y ubicación.
+
+**Sesiones (1.9.0)**: en el Centro de seguridad, «Cerrar todas las demás sesiones» borra todas las sesiones abiertas menos la del coordinador que lo pide (queda en la bitácora de seguridad).
+
+**Bot de Telegram propio de cada empresa (1.9.0)**: cada empresa usa su propio bot (token en el instalador o Integraciones). Al guardar el token y cada vez que cambian los datos de la empresa (cron, con huella para no repetir), el servidor llama `setMyName` (64), `setMyShortDescription` (120), `setMyDescription` (512, con teléfono, WhatsApp, correo y web), `deleteMyCommands` y `setChatMenuButton` por defecto. El menú del bot usa el nombre de la empresa.
+
+**Notificaciones push (1.9.0)**: listas propias de custodios/choferes (tabla `push_listas`: id, nombre, ids JSON); solo se guardan ids de custodios/choferes activos; se envía a una lista o a una sola persona.
+
+**Plantilla «Moderna» (1.9.0)**: antes se llamaba «Centro de mando» (valor interno `moderna`).
+
+**Bot de Telegram**: solo botones dentro de los mensajes (inline); al primer contacto se retira el teclado fijo antiguo («1 2 3 4 5 Menú») con `remove_keyboard` y se borra ese mensaje.
+
+**Plantilla «Moderna»**: logo blanco sobre encabezado blanco → el logo va sobre una placa oscura si no hay «logo para fondo claro»; con colores de Personalización (combinaciones listas) el encabezado toma el color de barra. Botón Pánico siempre rojo con texto blanco.
+
+**Nuevo servicio**: al elegir el cliente se marcan solos sus destinatarios; si se cambia de cliente se quitan los agregados por el anterior (no los manuales).
+
+**Mapa de GPS (lista)**: nombre arriba; «Guía · origen → destino» abajo en 12 px con «…». Los controles del mapa nunca pasan sobre la barra superior.
+
+**Instalador**: el bloque del primer usuario se llama «Coordinador»; la app de códigos (TOTP) se comprueba al escribir los 6 dígitos o con «Probar código de la app» y **queda guardada** (no se vuelve a pedir el código al final, que ya habría vencido). La prueba de Telegram distingue: webhook activo en otro servidor (token válido, lo explica), sin mensajes en 24 h (pide /start), toques de botón, número de chat (ID).
+
+**Actualizaciones**: antes de instalar se guarda un **punto de regreso** con los archivos que se reemplazan (2 últimos). Si falla a la mitad, se revierte solo. Botón **«Deshacer actualización»** (pide código de confirmación; no toca datos).
+
+**Respaldos**: diario y cifrado (AES-256-GCM); copia automática a almacenamiento S3/R2/Wasabi si está configurado; **prueba de restauración semanal** sin tocar la base (descifra, cuenta registros/servicios/usuarios, alerta crítica si falla).
+
+**Iconos**: favicon (.ico + PNG 192) también en la página pública de seguimiento; ícono de iPhone 180 px sin transparencia; ícono «maskable» con 10 % de margen; favicon por defecto en el panel.
+
+### 5.3 Agregado en la versión PHP 1.9.1 a 1.9.8 (paridad obligatoria)
+
+**Usuarios y formularios**
+- «Editar» un usuario (operador, coordinador, visitante) abre siempre el formulario de edición del mismo usuario; nunca uno de alta. Si es visitante, su destinatario (mismo correo) se actualiza con los mismos datos. (Error de la 1.9.0: el visitante abría «Agregar destinatario» y al guardar se creaba otro usuario.)
+- **Orden único de campos** en todo formulario de personas (operador, coordinador, visitante, destinatario, custodio, chofer, edición): Nombre · Usuario · Documento · Correo · Teléfono · Telegram · (cargo, empresa, horario). Es memoria muscular del operador: no lo cambie.
+- En el celular, vista de lista/cuadrícula/tarjetas de Custodios, Choferes y Clientes: teléfono, correo y GPS alineados con el nombre y el documento.
+- Centro de seguridad: «Cerrar todas las demás sesiones» (todas menos la del coordinador que lo pide; queda en la bitácora de seguridad).
+
+**Planes y licencia (31 funciones)**: Básico 9 · Profesional 19 · Empresarial 25 · Total 31 (cada uno incluye el anterior). Toda función se cumple **en el servidor** (402 si el plan no la incluye), no solo ocultando el botón; la baja de push y de difusión siempre se permite. Funciones nuevas: `push`, `difusion`, `centro_seguridad`, `wa_crm`. Una licencia guardada antes de existir una función la conserva activa hasta editar la ficha. La plantilla «Moderna» se muestra como **beta**.
+
+**CRM de WhatsApp** (coordinador y operador; API oficial de Meta, nunca WhatsApp Web)
+- El mismo webhook firmado (`X-Hub-Signature-256`) guarda cada mensaje entrante (texto, botones, ubicación, contacto, archivos como texto con ícono) sin duplicar por `wamid`, y los estados enviado → entregado → leído (nunca retroceden; fallido aparte).
+- Bandeja con filtros (abiertos, sin leer, mis chats, cerrados, etiquetas) y búsqueda; ficha con nombre, hasta 8 etiquetas, asignado (solo coordinador/operador) y nota interna; cerrar/reabrir (se reabre sola si el contacto escribe); reconoce custodios, choferes, clientes y destinatarios por los últimos 9 dígitos.
+- Texto libre solo dentro de las 24 h desde el último mensaje del contacto; fuera de esa ventana o a un número nuevo, **plantilla aprobada** (nombre `[a-z0-9_]`, idioma, hasta 10 parámetros). Las respuestas del bot también quedan en la conversación. Actualización cada 8 s; en el celular, lista o chat con «←».
+
+**Correo de entrega**: debajo del mapa, la **firma de quien recibe** (nombre y documento, fecha y hora, ubicación con coordenadas y quién la tomó) y la **foto de la entrega**; se publican con el enlace del servicio (solo ids incluidos en su lista pública).
+
+**PDF** (cumplido, informes, fichas): cada imagen se carga como en pantalla y se reduce a 1400 px con canvas antes de armar el documento; si falla, se intenta descargar.
+
+**Sesiones de custodios y choferes**: no vencen en ningún equipo (app nativa ni navegador); se cierran al salir, desde Sesiones, al desactivar el usuario o tras 90 días sin uso. Sin datos en la vía no podrían volver a entrar.
+
+**App nativa de Android** (Capacitor 8, compileSdk 36, **Java 21**; plugin propio `rcc-gps`)
+- **GPS solo con servicio en curso** (no programado, no entregado). Toma un punto cada 30 s (recorrido y alertas); la sala ve la posición en vivo renovada cada 15 min. Al recibir un punto, el servidor responde `X-RCC-Detener: 1` si la persona ya no tiene servicio activo y el teléfono apaga GPS y SMS aunque la app esté cerrada.
+- **SMS automático sin señal**: sin internet validado, durante un servicio, un SMS firmado (`CU1 equipo lat lon hora firma`, HMAC-SHA256 con clave por persona) cada **30 min**, solo si el corte dura 30 min o más, máximo 48 por corte. Requiere `SEND_SMS`; en Android 13+ ese permiso está **restringido** en apps instaladas fuera de Play Store (Ajustes de la app → ⋮ → «Permitir ajustes restringidos»). Google Play no acepta la app con ese permiso: para la tienda, compilar sin él. En iPhone no existe envío automático de SMS.
+- **Notificación fija** (lo que se ve con la app cerrada): «la sala ve su ubicación cada 15 minutos; sin señal, SMS cada 30 minutos»; sin señal muestra la hora del último SMS. En el idioma del teléfono (es/en/pt).
+- **Permisos al iniciar**: ubicación, notificaciones y SMS de una vez; si falta alguno (incluida ubicación «Permitir siempre» y batería sin restricciones), la app muestra los pasos y «Abrir ajustes de la app».
+- En la app nativa no hay botones «Mantener GPS activo» ni «Enviar ubicación por SMS» (todo es automático); en la app web sí, porque el navegador no puede hacerlo solo. Sin servicio en curso no se muestra ningún aviso de GPS.
+
+**Notificaciones push en la app nativa (Firebase Cloud Messaging, API HTTP v1)**
+- La vista web de Android no admite Web Push: en la app nativa se usa FCM. Cada empresa configura su propio proyecto de Firebase en Integraciones subiendo `google-services.json` (datos públicos: proyecto, remitente, appId, apiKey del cliente con el paquete de la app) y la **clave de la cuenta de servicio** (secreto cifrado; nunca vuelve al navegador). Botón «Probar conexión con Google».
+- **Un solo APK para todas las empresas**: la app pide al servidor los datos públicos de Firebase y lo inicializa en tiempo de ejecución (`FirebaseOptions`); sin `google-services.json` dentro del APK.
+- El servidor firma un JWT RS256 y lo cambia por un token de acceso **siempre** en `oauth2.googleapis.com` (nunca el `token_uri` del archivo subido: SSRF); guarda el token cifrado ~55 min. Mensajes de **datos** con prioridad alta (la app los muestra aunque esté cerrada); token `UNREGISTERED`/404 → se borra el teléfono.
+
+
+
+- **Seguridad**: cumplir OWASP ASVS nivel 2. Cookies `HttpOnly`, `Secure`, `SameSite=Lax`; protección CSRF; cabeceras (CSP estricta, HSTS); consultas siempre parametrizadas (Drizzle); escape de salida (React); secretos cifrados en la base; dependencias revisadas en CI (`pnpm audit`, Dependabot, CodeQL).
+- **Rendimiento**: p95 de la API < 300 ms con 10.000 servicios al mes y 50 usuarios conectados en un VPS de 2 vCPU / 8 GB. Probarlo con k6 antes de cada versión mayor.
+- **Disponibilidad**: reinicio automático (Docker `restart: unless-stopped`), comprobación de salud `/health`, respaldo diario fuera del VPS, plan de recuperación escrito y probado.
+- **Accesibilidad**: WCAG 2.2 AA (contraste, teclado, etiquetas).
+- **Pantallas**: celular (375 px), tableta (768 px) y computador (1366 px), modo claro y oscuro. Playwright toma capturas de las tres en cada versión.
+- **Pruebas antes de cada versión**: como en la versión PHP (`herramientas/pruebas_todas.py`, 197 comprobaciones incluidas 30 de ataque), el empaquetado debe **negarse** a salir si las pruebas no pasaron en esa versión y si el código no está minificado.
+- **Instalable** desde el navegador en Android, iPhone, Windows y Mac (manifiesto con `start_url`, `scope`, `id` e íconos con fondo).
+
+## 7. Fases (cada una termina con versión, bitácora y demostración)
+
+| Fase | Contenido | Se da por terminada cuando |
+|---|---|---|
+| 0 · Base | Monorepo, CI (lint, tipos, pruebas, auditoría), Docker Compose, entornos, OpenAPI, i18n, diseño base compacto | CI en verde; `docker compose up` levanta todo |
+| 1 · Acceso | Empresas, usuarios, roles, ingreso sin contraseña, passkeys, TOTP, invitaciones, auditoría encadenada, límites | Pruebas de seguridad e IDOR pasan |
+| 2 · Operación | Catálogos, servicios, reportes, fotos, entregas, aprobaciones, pánico, atrasados, sin conexión | Playwright recorre crear → reportar → entregar sin señal y al volver la señal |
+| 3 · En vivo | GPS (todos los protocolos), WebSocket, mapa, Monitoreo, Modo TV, Dashboard | Prueba de carga de GPS (1 posición/5 s × 200 equipos) sin errores |
+| 4 · Comunicación | Correos con mapa, Telegram, WhatsApp, SMS, enlace público, chats, minutas, turnos | Pruebas con cuentas de prueba de cada canal |
+| 5 · Administración | Configuración, marca, plantillas, estadísticas, Excel/PDF, respaldos, monitoreo, privacidad | Restauración de respaldo probada |
+| 6 · Planes | Planes, funciones por plan, cobros y avisos (pasarela de pagos con webhooks idempotentes) | Pruebas de cobro en modo de prueba del proveedor |
+| 7 · Apps | Capacitor Android/iOS, firma, fichas de tienda | Instalación en teléfonos reales |
+| 8 · Importador | Pasar una empresa de la versión PHP (tabla `docs`) a Custodiapp 2 sin pérdida | Importación de una copia de prueba coincide 100 % en conteos |
+
+## 8. Definición de «terminado» para cada entrega
+
+- Tipos sin errores, lint sin avisos, pruebas en verde, cobertura ≥ 80 % en módulos de negocio.
+- Sin textos sin traducir; capturas de celular/tableta/computador revisadas.
+- `docs/BITACORA.md` y `CHANGELOG.md` actualizados; versión subida; paquete o etiqueta creada.
+- Nada de secretos en el código; `.env.example` al día.
+
+## 9. Primeros pasos para usted
+
+1. Leer `docs/MANUAL.md`, `docs/ARQUITECTURA.md`, `docs/SEGURIDAD.md`, `docs/HARDENING.md`, `docs/BOT.md` y las últimas 30 entradas de `docs/BITACORA.md` de la versión PHP.
+2. Crear el monorepo de la fase 0 en una carpeta o repositorio nuevo (`custodiapp2/`) y su `docs/BITACORA.md`.
+3. Proponer al dueño, en una página, el esquema de base de datos y la lista de pantallas antes de empezar la fase 1.
+
+## 10. Lecciones de la versión PHP (no las repita)
+1. Nunca un comentario de línea (`//`) a mitad de una línea de código: dos veces dejó sin funcionar el manifiesto de la app y el guardado de la licencia, y una vez rompió el panel. Use linters y pruebas que fallen ante esto.
+2. Las reglas de estilo con `!important` y especificidad alta se pisan entre sí: en Custodiapp 2 use un sistema de diseño con tokens (variables) por tema y componente, sin sobrescrituras.
+3. Toda función nueva visible debe pasar: traducción en 3 idiomas, captura en celular/tableta/computador, claro y oscuro, y prueba de contraste.
+4. Lo que el dueño no pidió explícitamente se propone y se espera su visto bueno; «continúa con todo» no autoriza ideas propias.
+5. Pruebas de concurrencia en un servidor que atienda varias peticiones a la vez (el servidor PHP de pruebas atendía una sola y daba falsos «tardando»).
+6. **Revise la palabra «administrador»**: el dueño la reservó para sí; los de cada empresa son «coordinadores».
+7. **Probar con datos limpios**: la primera corrida automática encontró una prueba que limpiaba una tabla antes de que existiera. Las pruebas deben armar su servidor desde cero.
+8. **Pruebas honestas**: nunca una comprobación fija en `true` ni «leer el código» en vez de ejecutarlo; ambas se colaron y se corrigieron en 1.8.6.
+9. **Herramientas de compilación en carpetas temporales se pierden**: la 1.8.3 salió sin minificar porque se borró `terser`. El empaquetado debe fallar si falta un paso.
+10. **Sesión al abrir con datos guardados**: una carrera entre «sesión lista» y «la pantalla pregunta si está lista» dejaba la app en «Esto está tardando». Resuelva la sesión con una promesa que ya resuelta responda de inmediato.
+11. **SSRF por diferencia entre lectores de URL**: `https://malo.com\@fcm.googleapis.com/` engañaba a `parse_url`. Valide con una expresión estricta y compare el host escrito con el que lee el parser; sin redirecciones; lista blanca de hosts.
+12. **Alarmas que no lo son**: un archivo que se borra a propósito (instalador) no puede disparar un aviso crítico diario. Defina qué es opcional.
+13. **Reglas generales de estilo pisan las específicas** (el Pánico salía blanco en una plantilla). Con tokens por componente no pasa.
+14. **Permisos del servidor del dueño**: la carpeta del panel pertenece a otro usuario y PHP (`www`) no puede crear archivos nuevos. Las funciones nuevas del panel van en archivos existentes o el actualizador debe saltar los nuevos y avisar.
+
+## 11. Estado al 15-nov-2026 (versión PHP 1.9.8)
+
+- Hecho y probado: todo lo de las secciones 5, 5.1 y 5.2. Detalle versión por versión en `docs/BITACORA.md` y `docs/seguimiento/versiones.html`.
+- Pendiente del dueño (no es código): revocar el token del bot de Telegram que se compartió en un chat; endurecer el VPS (llave SSH, firewall, fail2ban, MySQL cerrado); reglas de Nginx si se usa; SPF/DKIM/DMARC; almacenamiento S3 para respaldos; correr las pruebas en el VPS con MySQL.
+- Pendiente de probar en dispositivos reales: coordenadas en sellos, push en el teléfono, retiro del teclado de Telegram, apps nativas compiladas, Mercado Pago con credenciales TEST-.
+- Propuestas no pedidas (no las construya sin visto bueno): renombrar «Superadministrador» a «Administrador» en el panel. (Firebase ya fue aprobado y hecho en 1.9.7.)
+- Pendiente de probar en real (1.9.x): cumplido con fotos, correo de entrega con firma y foto, CRM con el número real, Firebase real, APK en teléfono (permisos, SMS en modo avión, apagado al entregar). App de iPhone: requiere Xcode y cuenta de Apple Developer.
+15. **Códigos que vencen**: un TOTP dura ~30–90 s. Si se comprueba en un paso, guarde que quedó comprobado; no lo vuelva a pedir al final del formulario.
+16. **Telegram con webhook** no entrega `getUpdates` (409) y no guarda mensajes de más de 24 h: un diagnóstico debe distinguir esos casos en vez de decir «no inició el bot».
+17. **Ocultar no es desactivar**: funciones apagadas en la licencia seguían respondiendo en la API. Toda función licenciable se valida en el servidor.
+18. **Un botón «Editar» que abre un alta** crea duplicados: la edición debe ir siempre al mismo registro.
+19. **Web Push no existe dentro de la vista web de Android**: para la app nativa use FCM desde el principio.
+20. **Android restringe SMS y accesibilidad** en apps instaladas fuera de la tienda: explique el paso «Permitir ajustes restringidos» dentro de la app.
+21. **Capacitor 8 exige Java 21** y compileSdk 36; con Java 17 falla con «invalid source release: 21».
+22. **Nombres de métodos del plugin**: un `@PluginMethod` no puede llamarse igual que un `@PermissionCallback` existente (la compilación falla).

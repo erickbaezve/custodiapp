@@ -5,6 +5,8 @@
 /* ----- Cifrado en reposo (AES-256-GCM) para tokens de pasarelas y el secreto TOTP ----- */
 function lic_llave(): string
 {
+    // 1.7.4: la llave maestra puede vivir fuera de datos/ (variable de entorno RCC_LIC_LLAVE = base64 de 32 bytes; debe ser la misma que datos/clave.php si ya hay secretos guardados)
+    $env = (string) getenv('RCC_LIC_LLAVE'); if ($env !== '') { $k = base64_decode($env, true); if ($k !== false && strlen($k) === 32) return $k; }
     $f = __DIR__ . '/datos/clave.php';
     if (!is_file($f)) {
         file_put_contents($f, LIC_PREF . base64_encode(random_bytes(32)), LOCK_EX);
@@ -52,12 +54,13 @@ function lic_rc_verificar(string $resp, string $secret): bool
 {
     if ($resp === '') return false;
     $q = http_build_query(['secret' => $secret, 'response' => $resp, 'remoteip' => $_SERVER['REMOTE_ADDR'] ?? '']); $out = false;
-    if (function_exists('curl_init')) { $ch = curl_init('https://www.google.com/recaptcha/api/siteverify'); curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $q, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10]); $out = curl_exec($ch); curl_close($ch); }
+    if (function_exists('curl_init')) { $ch = curl_init('https://www.google.com/recaptcha/api/siteverify'); curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $q, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10]); $out = curl_exec($ch); if (PHP_VERSION_ID < 80000) curl_close($ch); /* 1.8.6: obsoleta en PHP 8.5, sin efecto desde PHP 8 */ }
     else $out = @file_get_contents('https://www.google.com/recaptcha/api/siteverify', false, stream_context_create(['http' => ['method' => 'POST', 'header' => 'Content-Type: application/x-www-form-urlencoded', 'content' => $q, 'timeout' => 10]]));
     $j = is_string($out) ? json_decode($out, true) : null; return !empty($j['success']);
 }
 function lic_captcha_ok($in): bool
 {
+    if (is_file(__DIR__ . '/datos/sin_captcha.txt')) return true; // 1.6.67: interruptor de emergencia / pruebas (solo quien tiene acceso a los archivos del servidor)
     if ($rc = lic_rc()) return lic_rc_verificar((string) ($_POST['g-recaptcha-response'] ?? ''), (string) $rc['secret']);
     $c = $_SESSION['cap'] ?? null; unset($_SESSION['cap']);
     if (!$c || time() - (int) $c['t'] > 600) return false;
@@ -207,7 +210,7 @@ function lic_post(string $url, string $body, array $headers = [], ?string $basic
     $out = (string) curl_exec($ch);
     $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
     $e = curl_error($ch);
-    curl_close($ch);
+    if (PHP_VERSION_ID < 80000) curl_close($ch); /* 1.8.6: obsoleta en PHP 8.5, sin efecto desde PHP 8 */
     if ($code === 0) throw new RuntimeException('Sin conexión con la pasarela: ' . $e);
     return [$code, $out];
 }
@@ -286,7 +289,8 @@ function lic_respaldo_nuevos(): array
 }
 
 /* ----- Actualizador del propio panel ----- */
-const LIC_ARCHIVOS = ['index.php', 'api.php', 'lib.php', 'descargar.php', 'seguridad.php', '.htaccess', 'robots.txt'];
+// 1.7.4: todos los archivos del panel (antes solo 7: mp.php, pago.php, contacto.php, logo.php y las traducciones no se instalaban al actualizar)
+const LIC_ARCHIVOS = ['index.php', 'api.php', 'lib.php', 'descargar.php', 'seguridad.php', 'contacto.php', 'pago.php', 'mp.php', 'logo.php', 'i18n_correo.php', 'rcc-i18n.js', 'geo.json', 'historial.json', '.htaccess', 'robots.txt'];
 
 /** Lee un ZIP del panel: devuelve [nombre => contenido] solo de los archivos permitidos (nunca toca datos/). */
 function lic_zip_leer(string $ruta): array
@@ -303,7 +307,7 @@ function lic_zip_leer(string $ruta): array
         if (str_starts_with($base, 'datos/')) continue;                       // los datos del panel nunca se reemplazan
         if (!in_array($base, LIC_ARCHIVOS, true)) continue;
         $c = $z->getFromIndex($i);
-        if ($c === false || strlen($c) > 2 * 1024 * 1024) throw new RuntimeException('Archivo dañado o demasiado grande: ' . $base);
+        if ($c === false || strlen($c) > 4 * 1024 * 1024) throw new RuntimeException('Archivo dañado o demasiado grande: ' . $base);
         if (str_ends_with($base, '.php') && !str_starts_with(ltrim($c), '<?php')) throw new RuntimeException('Archivo PHP no válido: ' . $base);
         $out[$base] = $c;
     }
@@ -351,15 +355,26 @@ function lic_escribir(string $dest, string $c): bool
     } elseif (@file_put_contents($dest, $c) === strlen($c)) return true;
     return false;
 }
-function lic_instalar(array $archivos): void
+function lic_datos_proteger(): void
 {
+    // 1.7.4: datos/ siempre con su .htaccess (aunque el panel se haya instalado sin él)
+    $f = __DIR__ . '/datos/.htaccess';
+    if (is_dir(__DIR__ . '/datos') && !is_file($f)) @file_put_contents($f, "<IfModule mod_authz_core.c>\n  Require all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\n  Deny from all\n</IfModule>\n");
+}
+function lic_instalar(array $archivos): array
+{
+    lic_datos_proteger();
     // Respaldo en memoria: si algo falla a la mitad, se restaura lo ya reemplazado
-    $previo = []; $fallo = null;
+    $previo = []; $fallo = null; $pend = [];
     foreach ($archivos as $n => $c) {
         $dest = __DIR__ . '/' . $n;
-        if (is_file($dest)) $previo[$n] = @file_get_contents($dest);
+        $existe = is_file($dest);
+        if ($existe) $previo[$n] = @file_get_contents($dest);
         if (!lic_escribir($dest, (string) $c)) {
             if ($n === '.htaccess') continue; // protección opcional del servidor web: se conserva la actual
+            // 1.7.6: un archivo NUEVO que el servidor no deja crear (carpeta de otro usuario) no cancela la actualización:
+            // los archivos nuevos son opcionales para que el panel funcione; se avisa cuáles subir a mano
+            if (!$existe) { $pend[] = $n; continue; }
             $u = function_exists('posix_getpwuid') && function_exists('posix_geteuid') ? (posix_getpwuid(posix_geteuid())['name'] ?? '?') : get_current_user();
             $pe = is_file($dest) ? substr(sprintf('%o', @fileperms($dest)), -4) : 'no existe';
             $pd = substr(sprintf('%o', @fileperms(__DIR__)), -4);
@@ -373,6 +388,7 @@ function lic_instalar(array $archivos): void
         throw new RuntimeException($fallo);
     }
     if (function_exists('opcache_reset')) @opcache_reset();
+    return $pend;
 }
 function lic_respaldos_panel(): array
 {
@@ -419,10 +435,26 @@ function lpk_pem($k) {
     } else return null;
     return "-----BEGIN PUBLIC KEY-----\n" . chunk_split(base64_encode($der), 64, "\n") . "-----END PUBLIC KEY-----\n";
 }
-function lpk_host() { return preg_replace('/:\d+$/', '', strtolower((string) ($_SERVER['HTTP_X_FORWARDED_HOST'] ?? $_SERVER['HTTP_HOST'] ?? 'localhost'))); }
+function lic_ip_en_rangos($ip, array $rangos) {
+    $a = @inet_pton((string) $ip); if ($a === false) return false;
+    foreach ($rangos as $r) { $r = trim((string) $r); if ($r === '') continue;
+        if (strpos($r, '/') === false) { $b = @inet_pton($r); if ($b !== false && $a === $b) return true; continue; }
+        [$net, $bits] = explode('/', $r, 2); $b = @inet_pton($net); if ($b === false || strlen($a) !== strlen($b)) continue;
+        $bits = (int) $bits; $n = intdiv($bits, 8); $rem = $bits % 8;
+        if (substr($a, 0, $n) !== substr($b, 0, $n)) continue;
+        if ($rem === 0) return true; $m = (0xff << (8 - $rem)) & 0xff; if ((ord($a[$n]) & $m) === (ord($b[$n]) & $m)) return true; }
+    return false;
+}
+const LIC_RANGOS_LOCALES = ['127.0.0.0/8', '::1', '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', 'fc00::/7'];
+const LIC_RANGOS_CF = ['173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22', '141.101.64.0/18', '108.162.192.0/18', '190.93.240.0/20', '188.114.96.0/20', '197.234.240.0/22', '198.41.128.0/17', '162.158.0.0/15', '104.16.0.0/13', '104.24.0.0/14', '172.64.0.0/13', '131.0.72.0/22', '2400:cb00::/32', '2606:4700::/32', '2803:f800::/32', '2405:b500::/32', '2405:8100::/32', '2a06:98c0::/29', '2c0f:f248::/32'];
+/* 1.6.72 (auditoría §3): X-Forwarded-Host / -Proto solo si la conexión viene del mismo servidor, la red privada o Cloudflare */
+function lic_proxy_ok(): bool { $r = (string) ($_SERVER['REMOTE_ADDR'] ?? ''); return $r !== '' && lic_ip_en_rangos($r, array_merge(LIC_RANGOS_LOCALES, LIC_RANGOS_CF)); }
+function lic_host(): string { $h = lic_proxy_ok() && !empty($_SERVER['HTTP_X_FORWARDED_HOST']) ? trim(explode(',', (string) $_SERVER['HTTP_X_FORWARDED_HOST'])[0]) : (string) ($_SERVER['HTTP_HOST'] ?? 'localhost'); return strtolower(preg_replace('/[^A-Za-z0-9.:\-\[\]]/', '', $h)) ?: 'localhost'; }
+function lic_https(): bool { return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (lic_proxy_ok() && strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https'); }
+function lpk_host() { return preg_replace('/:\d+$/', '', lic_host()); }
 function lpk_origen_ok($o) {
-    $h = strtolower((string) ($_SERVER['HTTP_X_FORWARDED_HOST'] ?? $_SERVER['HTTP_HOST'] ?? ''));
-    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
+    $h = lic_host();
+    $https = lic_https();
     $esp = [($https ? 'https' : 'http') . '://' . $h];
     return in_array(strtolower((string) $o), array_map('strtolower', $esp), true) && ($https || preg_match('/^(localhost|127\.0\.0\.1)(:\d+)?$/', $h));
 }

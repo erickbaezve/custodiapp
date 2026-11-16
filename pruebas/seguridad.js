@@ -1,9 +1,9 @@
 const fs=require('fs'),{execSync}=require('child_process'),crypto=require('crypto');
 const B='http://localhost:8095/api/index.php';let ok=0,bad=0;const T=(n,c,x)=>{c?(ok++,console.log('  ✓',n)):(bad++,console.log('  ✗',n,x?JSON.stringify(x).slice(0,300):''))};
-const rs=()=>execSync('php '+process.env.S+'/srv/rs.php');
+const {rs,entrarCon}=require('./_entrar'); // 1.6.78: ingreso sin clave
 async function raw(r,{body,tok,method,form,qs=''}={}){const h={Origin:'http://localhost:8095'};if(tok)h.Authorization='Bearer '+tok;let b;if(form)b=form;else if(body){h['Content-Type']='application/json';b=JSON.stringify(body)}const res=await fetch(B+'?r='+r+qs,{method:method||((body||form)?'POST':'GET'),headers:h,body:b});const buf=Buffer.from(await res.arrayBuffer());let j={};try{j=JSON.parse(buf.toString())}catch(e){}return Object.assign({_s:res.status,_buf:buf,_h:res.headers},j)}
-const cap=()=>fs.readFileSync('/tmp/cap.txt','utf8').trim().split('\n').pop().split(' ')[1];
-async function entrar(u){fs.writeFileSync('/tmp/cap.txt','');rs();await raw('login',{body:{usuario:u,clave:'Clave12345x'}});rs();const r=await raw('login',{body:{usuario:u,clave:'Clave12345x',codigo:cap()}});return r.token}
+
+async function entrar(u){return entrarCon(u)}
 const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==','base64');
 (async()=>{
  console.log('1) Inyección SQL / autenticación');

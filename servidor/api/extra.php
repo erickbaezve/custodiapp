@@ -2,12 +2,19 @@
 /* Acciones agregadas en 1.4.0 (se incluye desde api/index.php; no se abre directo). */
 if (!defined('RCC_API')) { http_response_code(403); exit; }
 
-function solo_admin() { $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el administrador.', 403); return $u; }
+function solo_admin() { $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403); return $u; }
 
+// 1.9.0: Notificaciones push, Difusión y Centro de seguridad se activan o desactivan por cliente en el panel de licencias.
+// La baja (de push o de una lista de difusión) siempre se permite.
+if (preg_match('/^(push|difusion|centro|wa_crm)_/', (string) $r) && !in_array($r, ['push_baja', 'difusion_baja'], true)) {
+    require_once __DIR__ . '/../lib/licencia.php';
+    $fl = str_starts_with($r, 'push_') ? 'push' : (str_starts_with($r, 'difusion_') ? 'difusion' : (str_starts_with($r, 'wa_crm_') ? 'wa_crm' : 'centro_seguridad'));
+    if (!licencia_funcion($fl)) err(['push' => 'Las notificaciones push no están incluidas en el plan contratado.', 'difusion' => 'La difusión no está incluida en el plan contratado.', 'centro_seguridad' => 'El Centro de seguridad no está incluido en el plan contratado.', 'wa_crm' => 'El CRM de WhatsApp no está incluido en el plan contratado.'][$fl], 402);
+}
 switch ($r) {
 
 case 'seguridad_prueba': {
-    // Revisión de seguridad (solo administrador): comprueba desde el propio servidor que los archivos privados NO se pueden descargar.
+    // Revisión de seguridad (solo coordinador): comprueba desde el propio servidor que los archivos privados NO se pueden descargar.
     // Importante en nginx/OpenLiteSpeed/Apache sin AllowOverride, donde .htaccess puede no aplicarse.
     solo_admin();
     $https = (($_SERVER['HTTPS'] ?? '') && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
@@ -19,8 +26,8 @@ case 'seguridad_prueba': {
     if ($db) $pruebas[] = ['datos/' . $db, 'Base de datos']; elseif ($rf) $pruebas[] = ['datos/' . $rf, 'Archivo de datos'];
     $res = [];
     foreach ($pruebas as $t) {
-        $ch = curl_init($base . $t[0]); curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 6, CURLOPT_FOLLOWLOCATION => false, CURLOPT_RANGE => '0-399', CURLOPT_SSL_VERIFYPEER => false, CURLOPT_SSL_VERIFYHOST => 0, CURLOPT_USERAGENT => 'rcc-autoprueba']);
-        $b = curl_exec($ch); $c = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE); $er = curl_errno($ch); curl_close($ch);
+        $ch = curl_init($base . $t[0]); curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 6, CURLOPT_FOLLOWLOCATION => false, CURLOPT_RANGE => '0-399', CURLOPT_SSL_VERIFYPEER => true, CURLOPT_SSL_VERIFYHOST => 2, /* 1.7.6: certificado verificado */ CURLOPT_USERAGENT => 'rcc-autoprueba']);
+        $b = curl_exec($ch); $c = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE); $er = curl_errno($ch); if (PHP_VERSION_ID < 80000) curl_close($ch); /* 1.8.6: obsoleta en PHP 8.5, sin efecto desde PHP 8 */
         $b = (string) $b; $expuesto = false; $nota = '';
         if ($er) $nota = 'No se pudo comprobar desde el servidor.';
         elseif ($c >= 200 && $c < 300) { $expuesto = (strpos($b, '<?php') !== false || strpos($b, 'SQLite format') === 0 || stripos($b, 'Index of') !== false || ($t[0] === 'datos/' && $b !== '')) ; $nota = $expuesto ? 'SE PUEDE DESCARGAR: bloquéelo en el servidor web.' : 'Responde, pero no entrega el contenido.'; }
@@ -44,11 +51,67 @@ case 'gps': {
     require_once __DIR__ . '/../lib/gps.php';
     // 1.6.44: límite por equipo (no por IP): Traccar o una pasarela envían todos los equipos desde la misma IP
     $idg = (string) ($_GET['id'] ?? $_GET['imei'] ?? $_GET['deviceid'] ?? $_POST['id'] ?? $_POST['imei'] ?? '');
-    limite('gps:' . ip_cliente(), 20000, 10); if ($idg !== '') limite('gpsd:' . $idg, 300, 10);
+    limite('gps:' . ip_cliente(), 20000, 10);
+    // 1.6.83: solo se bloquea al equipo que falla la clave (20 fallas en 10 min). Un equipo válido que envía muy seguido
+    // (cada segundo, o vacía su memoria al recuperar señal) ya no se bloquea: el exceso se acepta y se descarta, así el equipo no reintenta en bucle
+    if ($idg !== '') { $f = limite_contar('gpsf:' . $idg, 20, 10, false); if ($f) limite('gpsf:' . $idg, 20, 10); }
+    if ($idg !== '' && limite_contar('gpsd:' . $idg, 600, 10)) { echo '[]'; exit; }
     if (!licencia_funcion('gps')) err('El rastreo GPS no está incluido en el plan contratado.', 402);
     [$code, $msg] = gps_recibir();
+    if ($code === 401 && $idg !== '') limite('gpsf:' . $idg, 20, 10);
     if ($code !== 200) err($msg, $code);
+    // 1.9.4: al teléfono del custodio o chofer se le avisa cuando ya no tiene servicios en curso (la app apaga el GPS y los SMS)
+    if (str_starts_with($idg, 'app-') && !gps_persona_activa($idg)) header('X-RCC-Detener: 1');
     echo '[]'; exit; // OwnTracks espera un arreglo JSON
+}
+case 'gps_app': {
+    // 1.6.86: la app de Android/iPhone del custodio o chofer registra el teléfono como equipo GPS al iniciar sesión.
+    // Queda asignado a esa persona (la posición se pega a su servicio activo) y recibe una clave nueva en cada registro.
+    solo_post(); $u = usuario_actual(); if ($u['rol'] !== 'escolta') err('Solo para custodios y choferes.', 403);
+    require_once __DIR__ . '/../lib/gps.php';
+    if (!licencia_funcion('gps')) err('El rastreo GPS no está incluido en el plan contratado.', 402);
+    $ctx = ctx_usuario($u); $eid = preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($ctx['perfil']['escoltaId'] ?? ''));
+    if ($eid === '') err('Su usuario no está asociado a un custodio o chofer.');
+    $chofer = !empty($ctx['perfil']['chofer']); $imei = 'app-' . $eid; $nom = mb_substr(trim((string) ($ctx['perfil']['nombre'] ?? $u['nombre'] ?? $u['usuario'])), 0, 100);
+    $clave = rtrim(strtr(base64_encode(random_bytes(12)), '+/', 'AB'), '='); $h = hash('sha256', 'gps:' . $clave);
+    gps_app_equipo($eid, $chofer, $nom, $h);
+    auditar('gps_app', $imei, $u['id']);
+    responder(['imei' => $imei, 'clave' => $clave, 'url' => url_base() . 'api/index.php?r=gps&id=' . rawurlencode($imei)]);
+}
+case 'gps_sms_clave': {
+    // 1.6.87: clave para firmar los SMS de ubicación (estable por persona) y número que los recibe. No cambia la clave del GPS por internet.
+    solo_post(); $u = usuario_actual(); if ($u['rol'] !== 'escolta') err('Solo para custodios y choferes.', 403);
+    require_once __DIR__ . '/../lib/gps.php';
+    if (!licencia_funcion('gps')) err('El rastreo GPS no está incluido en el plan contratado.', 402);
+    $num = preg_replace('/[^0-9+]/', '', (string) ajuste('gps_sms_num', '')); if ($num === '') responder(['sms' => '']);
+    $ctx = ctx_usuario($u); $eid = preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($ctx['perfil']['escoltaId'] ?? '')); if ($eid === '') err('Su usuario no está asociado a un custodio o chofer.');
+    gps_app_equipo($eid, !empty($ctx['perfil']['chofer']), mb_substr(trim((string) ($ctx['perfil']['nombre'] ?? $u['nombre'] ?? $u['usuario'])), 0, 100));
+    responder(['sms' => $num, 'eid' => $eid, 'sk' => gps_sms_clave($eid)]);
+}
+case 'gps_sms_cfg': {
+    // 1.6.87: número que recibe los SMS de ubicación y dirección (con clave) para la app pasarela o el proveedor de SMS
+    $u = solo_admin(); require_once __DIR__ . '/../lib/gps.php';
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') { $in = entrada();
+        if (array_key_exists('numero', $in)) ajuste_guardar('gps_sms_num', preg_replace('/[^0-9+]/', '', (string) $in['numero']));
+        if (!empty($in['nuevo_token'])) ajuste_guardar('gps_sms_token', '');
+        auditar('gps_sms_config', null, $u['id']); }
+    responder(['numero' => (string) ajuste('gps_sms_num', ''), 'url' => url_base() . 'api/index.php?r=sms_entrante&t=' . gps_sms_token(), 'ultimo' => (int) ajuste('gps_sms_ultimo', 0)]);
+}
+case 'sms_entrante': {
+    // 1.6.87: SMS recibidos en el número de la empresa, reenviados por una app pasarela (Android) o un proveedor (Twilio, etc.).
+    // Acepta JSON {message|text|body, phoneNumber|from} (también {payload:{...}}) o formulario Body/From. Requiere ?t=<clave>.
+    require_once __DIR__ . '/../lib/gps.php';
+    limite('smsin:' . ip_cliente(), 600, 10);
+    $tok = (string) ajuste('gps_sms_token', ''); if (strlen($tok) < 20 || !hash_equals($tok, (string) ($_GET['t'] ?? ''))) err('No autorizado', 403);
+    if (!licencia_funcion('gps')) err('El rastreo GPS no está incluido en el plan contratado.', 402);
+    $j = json_decode((string) file_get_contents('php://input'), true); $L = [];
+    $uno = function ($x) use (&$L) { if (!is_array($x)) return; $p = isset($x['payload']) && is_array($x['payload']) ? $x['payload'] : $x; $m = $p['message'] ?? $p['text'] ?? $p['body'] ?? $p['Body'] ?? $p['msg'] ?? $p['content'] ?? null; if (is_string($m)) $L[] = [$m, (string) ($p['phoneNumber'] ?? $p['from'] ?? $p['From'] ?? $p['sender'] ?? '')]; };
+    if (is_array($j)) { if (array_is_list($j)) foreach ($j as $x) $uno($x); else $uno($j); } else $uno($_POST + $_GET);
+    $ok = 0; $mot = [];
+    foreach (array_slice($L, 0, 50) as [$m, $de]) { [$a, $why] = gps_sms_procesar($m, $de); if ($a) $ok++; else $mot[] = $why; }
+    if ($ok) ajuste_guardar('gps_sms_ultimo', (string) ahora_ms());
+    if (isset($_POST['Body'])) { header('Content-Type: text/xml'); echo '<Response></Response>'; exit; } // Twilio espera TwiML
+    responder(['ok' => true, 'aceptados' => $ok, 'rechazados' => $mot]);
 }
 case 'gps_dispositivos': {
     require_once __DIR__ . '/../lib/gps.php';
@@ -59,11 +122,11 @@ case 'gps_dispositivos': {
         $L = q('SELECT id, imei, nombre, protocolo, placa, servicio_id, activo, ultimo, lat, lon, vel, asig_tipo, asig_id, asig_nombre, plataforma, url_externa, intervalo FROM gps_dispositivos ORDER BY nombre')->fetchAll();
         responder(['dispositivos' => $L, 'url' => url_base() . 'api/index.php?r=gps']);
     }
-    if ($u['rol'] !== 'admin') err('Solo el administrador.', 403);
+    if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);
     $in = entrada(); $imei = preg_replace('/[^A-Za-z0-9_.:-]/', '', (string) ($in['imei'] ?? ''));
     if (!empty($in['borrar'])) { q('DELETE FROM gps_dispositivos WHERE imei=?', [$imei]); auditar('gps_borrar', $imei, $u['id']); responder(['ok' => true]); }
     if (strlen($imei) < 3) err('Escriba el identificador del equipo (IMEI o el ID que muestra la app).');
-    $prot = in_array($in['protocolo'] ?? '', ['owntracks', 'traccar-client', 'gpslogger', 'traccar-servidor', 'teltonika', 'concox', 'webhook', 'externa'], true) ? $in['protocolo'] : 'webhook';
+    $prot = in_array($in['protocolo'] ?? '', ['app', 'owntracks', 'traccar-client', 'gpslogger', 'traccar-servidor', 'teltonika', 'concox', 'webhook', 'externa'], true) ? $in['protocolo'] : 'webhook';
     $d = q1('SELECT id FROM gps_dispositivos WHERE imei=?', [$imei]); $clave = null;
     $placa = strtoupper(preg_replace('/\s+/', '', (string) ($in['placa'] ?? '')));
     if ($d) q('UPDATE gps_dispositivos SET nombre=?, protocolo=?, placa=?, servicio_id=?, activo=? WHERE imei=?', [mb_substr((string) ($in['nombre'] ?? ''), 0, 120), $prot, $placa, (string) ($in['servicio_id'] ?? ''), empty($in['inactivo']) ? 1 : 0, $imei]);
@@ -80,7 +143,7 @@ case 'gps_dispositivos': {
     responder(['ok' => true, 'clave' => $clave, 'url' => url_base() . 'api/index.php?r=gps']);
 }
 case 'gps_ruta': {
-    $u = usuario_actual(); if ($u['rol'] === 'escolta') err('Sin permiso', 403);
+    $u = usuario_actual(); if (!in_array($u['rol'], ['admin', 'operador'], true)) err('Sin permiso', 403); // 1.7.5: antes un destinatario podía ver el recorrido de cualquier equipo
     if (!licencia_funcion('gps')) err('El rastreo GPS no está incluido en el plan contratado.', 402);
     $imei = (string) ($_GET['imei'] ?? ''); $desde = (int) ($_GET['desde'] ?? (ahora_ms() - 86400000)); $hasta = (int) ($_GET['hasta'] ?? 0);
     if ($hasta > $desde) { $pts = q('SELECT t, lat, lon, vel FROM gps_posiciones WHERE imei=? AND t>? AND t<=? ORDER BY t LIMIT 12000', [$imei, $desde, $hasta])->fetchAll(); responder(['puntos' => $pts]); }
@@ -100,10 +163,10 @@ case 'limpieza_ejecutar': {
 }
 case 'usuario_dos_reset': {
     // Para quien perdió su teléfono, su app de códigos o su passkey: borra su verificación en dos pasos y los equipos de confianza. En el próximo ingreso recibe el código por correo/Telegram/SMS y puede elegir otro método.
-    solo_post(); $a = usuario_actual(); if ($a['rol'] !== 'admin') err('Solo el administrador.', 403);
+    solo_post(); $a = usuario_actual(); if ($a['rol'] !== 'admin') err('Solo el coordinador.', 403);
     $in = entrada(); $u = q1('SELECT * FROM usuarios WHERE id=?', [(string) ($in['uid'] ?? '')]);
     if (!$u || $u['rol'] === 'escolta') err('Usuario no encontrado.', 404);
-    if ($u['rol'] === 'admin' && $u['id'] !== $a['id'] && $a['id'] !== primer_admin_id()) err('Solo el administrador principal puede restablecer a otro administrador.', 403);
+    if ($u['rol'] === 'admin' && $u['id'] !== $a['id'] && $a['id'] !== primer_admin_id()) err('Solo el coordinador principal puede restablecer a otro coordinador.', 403);
     foreach (['2fa:', '2fa_disp:', '2fa_canal:', 'totp_p:', '2fa_metodo:', '2fa_cfg:', 'passkeys:'] as $k) { try { ajuste_guardar($k . $u['id'], ''); } catch (Throwable $e) {} }
     q('UPDATE usuarios SET totp=NULL, intentos=0, bloqueado_hasta=0 WHERE id=?', [$u['id']]); q('DELETE FROM sesiones WHERE usuario_id=?', [$u['id']]);
     auditar('dos_pasos_restablecido', $u['usuario'], $a['id'], 'aviso'); responder(['ok' => true]);
@@ -197,7 +260,7 @@ case 'dos_pasos': {
     err('Acción no válida.');
 }
 
-/* ----- Sesiones: el administrador cierra las sesiones de un usuario (p. ej. perdió el teléfono) ----- */
+/* ----- Sesiones: el coordinador cierra las sesiones de un usuario (p. ej. perdió el teléfono) ----- */
 case 'sesiones_cerrar': {
     solo_post(); $a = solo_admin(); $uid = (string) (entrada()['uid'] ?? '');
     $n = q('DELETE FROM sesiones WHERE usuario_id=?', [$uid])->rowCount();
@@ -213,12 +276,251 @@ case 'sesiones_info': {
     responder(['sesiones' => $o, 'app' => $app, 'metodos' => $met]);
 }
 
+/* ----- 1.9.0: el bot de Telegram de la empresa toma su nombre y datos ----- */
+case 'telegram_personalizar': { solo_post(); $a = solo_admin(); require_once __DIR__ . '/../lib/telegram.php'; $r0 = tg_personalizar(true); auditar('telegram_personalizado', $r0['ok'] ? 'ok' : 'con errores', $a['id']); responder($r0); }
+
+/* ----- 1.9.2: CRM de WhatsApp (coordinador y operador) ----- */
+case 'wa_crm_lista': case 'wa_crm_chat': case 'wa_crm_enviar': case 'wa_crm_plantilla': case 'wa_crm_contacto': {
+    $u = usuario_actual(); if (!in_array($u['rol'], ['admin', 'operador'], true)) err('Sin permiso.', 403); require_once __DIR__ . '/../lib/wa_crm.php'; wa_crm_esquema();
+    if ($r === 'wa_crm_lista') {
+        $f = (string) ($_GET['f'] ?? 'abiertos'); if (!preg_match('/^(abiertos|todos|no_leidos|mios|cerrados|et:[^,]{1,40})$/u', $f)) $f = 'abiertos';
+        $ops = []; foreach (q("SELECT id, nombre FROM usuarios WHERE rol IN ('admin','operador') AND activo=1 ORDER BY nombre")->fetchAll() as $x) $ops[] = ['id' => $x['id'], 'nombre' => $x['nombre']];
+        $et = []; foreach (q("SELECT etiquetas FROM wa_contactos WHERE etiquetas IS NOT NULL AND etiquetas<>''")->fetchAll() as $x) foreach (explode(',', $x['etiquetas']) as $e) if ($e !== '') $et[$e] = 1;
+        $w = wa_cfg(); $listo = !empty($w['phoneId']) && cfg('wa_token') && cfg('wa_app_secreto');
+        responder(['chats' => wa_crm_lista($f, mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 80), $u['id']), 'operadores' => $ops, 'etiquetas' => array_keys($et), 'listo' => (bool) $listo, 'webhook' => url_base() . 'api/index.php?r=wa_webhook', 'yo' => $u['id']]);
+    }
+    if ($r === 'wa_crm_chat') {
+        $tel = wa_crm_tel($_GET['tel'] ?? ''); $c = $tel ? q1('SELECT * FROM wa_contactos WHERE tel=?', [$tel]) : null; if (!$c) err('Conversación no encontrada.', 404);
+        $antes = (int) ($_GET['antes'] ?? 0); $M = array_reverse(q('SELECT id, dir, tipo, texto, t, estado, autor FROM wa_mensajes WHERE tel=?' . ($antes ? ' AND id<?' : '') . ' ORDER BY id DESC LIMIT 80', $antes ? [$tel, $antes] : [$tel])->fetchAll());
+        if (!$antes && (int) $c['no_leidos']) q('UPDATE wa_contactos SET no_leidos=0 WHERE tel=?', [$tel]);
+        $nom = []; foreach (q('SELECT id, nombre FROM usuarios')->fetchAll() as $x) $nom[$x['id']] = $x['nombre'];
+        foreach ($M as &$m) { $m['id'] = (int) $m['id']; $m['t'] = (int) $m['t']; $m['autor_nombre'] = $m['autor'] === 'bot' ? 'Bot' : ($nom[$m['autor']] ?? ''); unset($m['autor']); } unset($m);
+        responder(['contacto' => wa_crm_fila($c, ahora_ms()), 'mensajes' => $M]);
+    }
+    solo_post(); $in = entrada(); $tel = wa_crm_tel($in['tel'] ?? '');
+    if ($r === 'wa_crm_contacto') {
+        if (!$tel) err('Número no válido.'); $ex = q1('SELECT tel FROM wa_contactos WHERE tel=?', [$tel]);
+        if (!$ex) { if (empty($in['nuevo'])) err('Conversación no encontrada.', 404); q('INSERT INTO wa_contactos (tel, ultimo) VALUES (?,?)', [$tel, ahora_ms()]); }
+        $set = []; $val = [];
+        if (array_key_exists('nombre', $in)) { $set[] = 'nombre=?'; $val[] = mb_substr(trim(strip_tags((string) $in['nombre'])), 0, 120) ?: null; }
+        if (array_key_exists('etiquetas', $in)) { $E = array_slice(array_values(array_unique(array_filter(array_map(fn($e) => mb_substr(trim(str_replace(',', ' ', strip_tags((string) $e))), 0, 40), (array) $in['etiquetas']), 'strlen'))), 0, 8); $set[] = 'etiquetas=?'; $val[] = implode(',', $E); }
+        if (array_key_exists('asignado', $in)) { $as = (string) $in['asignado']; if ($as !== '' && !q1("SELECT id FROM usuarios WHERE id=? AND rol IN ('admin','operador')", [$as])) err('Ese usuario no puede atender chats.'); $set[] = 'asignado=?'; $val[] = $as ?: null; }
+        if (array_key_exists('nota', $in)) { $set[] = 'nota=?'; $val[] = mb_substr(strip_tags((string) $in['nota']), 0, 2000); }
+        if (array_key_exists('estado', $in)) { $set[] = 'estado=?'; $val[] = $in['estado'] === 'cerrado' ? 'cerrado' : 'abierto'; }
+        if ($set) { $val[] = $tel; q('UPDATE wa_contactos SET ' . implode(', ', $set) . ' WHERE tel=?', $val); }
+        responder(['ok' => true, 'contacto' => wa_crm_fila(q1('SELECT * FROM wa_contactos WHERE tel=?', [$tel]), ahora_ms())]);
+    }
+    limite('wa_crm:' . $u['id'], 40, 60);
+    try {
+        if ($r === 'wa_crm_enviar') { $id = wa_crm_enviar_texto($tel, $in['texto'] ?? '', $u['id']); auditar('wa_crm_enviado', substr($tel, 0, 4) . '…', $u['id']); responder(['ok' => true, 'id' => $id]); }
+        $id = wa_crm_enviar_plantilla($tel, (string) ($in['plantilla'] ?? ''), (string) ($in['idioma'] ?? 'es'), (array) ($in['parametros'] ?? []), $u['id']);
+        if (!empty($in['nuevo']) && !q1('SELECT tel FROM wa_contactos WHERE tel=? AND nombre IS NOT NULL', [$tel]) && trim((string) ($in['nombre'] ?? '')) !== '') q('UPDATE wa_contactos SET nombre=? WHERE tel=?', [mb_substr(trim(strip_tags((string) $in['nombre'])), 0, 120), $tel]);
+        auditar('wa_crm_plantilla', substr($tel, 0, 4) . '… · ' . mb_substr((string) ($in['plantilla'] ?? ''), 0, 40), $u['id']); responder(['ok' => true, 'id' => $id]);
+    } catch (RuntimeException $e) { err($e->getMessage()); }
+}
+
+/* ----- 1.8.1: Notificaciones push a custodios y choferes ----- */
+case 'push_clave': { usuario_actual(); require_once __DIR__ . '/../lib/push.php'; push_esquema(); responder(['clave' => push_vapid()['pub']]); }
+case 'push_suscribir': case 'push_baja': {
+    solo_post(); $u = usuario_actual(); require_once __DIR__ . '/../lib/push.php'; push_esquema(); $in = entrada(); $ep = (string) ($in['endpoint'] ?? '');
+    if ($r === 'push_baja') { q('DELETE FROM push_subs WHERE endpoint=? AND usuario_id=?', [$ep, $u['id']]); responder(['ok' => true]); }
+    $k = (array) ($in['keys'] ?? []);
+    if (strlen($ep) > 600 || !push_host_ok($ep)) err('Servicio de notificaciones no admitido.');
+    if (strlen(b64u_dec($k['p256dh'] ?? '') ?: '') !== 65 || strlen(b64u_dec($k['auth'] ?? '') ?: '') < 16) err('Suscripción no válida.');
+    q('DELETE FROM push_subs WHERE endpoint=?', [$ep]); // el mismo teléfono pudo ser de otra persona antes
+    if ((int) q1('SELECT COUNT(*) n FROM push_subs WHERE usuario_id=?', [$u['id']])['n'] >= 10) q('DELETE FROM push_subs WHERE id=?', [(int) q1('SELECT MIN(id) m FROM push_subs WHERE usuario_id=?', [$u['id']])['m']]); // máx. 10 equipos por persona
+    q('INSERT INTO push_subs (usuario_id, endpoint, p256dh, auth, agente, creado) VALUES (?,?,?,?,?,?)', [$u['id'], $ep, $k['p256dh'], $k['auth'], mb_substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 160), ahora_ms()]);
+    responder(['ok' => true]);
+}
+/* 1.9.7: Firebase Cloud Messaging para la app nativa de Android */
+case 'push_fcm_cfg': {
+    $a = solo_admin(); require_once __DIR__ . '/../lib/fcm.php'; require_once __DIR__ . '/../lib/push.php';
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+        $in = entrada();
+        if (!empty($in['quitar'])) { ajuste_guardar('fcm_app', ''); ajuste_guardar('fcm_tok', ''); if (!cfg_guardar(['fcm_cuenta' => ''])) err('No se pudo guardar config.local.php (permiso de escritura).'); auditar('push_fcm', 'quitado', $a['id']); }
+        try {
+            if (trim((string) ($in['google_services'] ?? '')) !== '') { $o = fcm_leer_google_services($in['google_services']); ajuste_guardar('fcm_app', json_encode($o)); }
+            if (trim((string) ($in['cuenta'] ?? '')) !== '') { $c = fcm_leer_cuenta($in['cuenta']); if (!cfg_guardar(['fcm_cuenta' => json_encode($c)])) err('No se pudo guardar config.local.php (permiso de escritura).'); ajuste_guardar('fcm_tok', ''); }
+            if (fcm_app() && fcm_cuenta() && fcm_cuenta()['project_id'] !== fcm_app()['projectId']) err('Los dos archivos son de proyectos distintos de Firebase (' . fcm_app()['projectId'] . ' y ' . fcm_cuenta()['project_id'] . ').');
+            if (!empty($in['probar'])) { if (!fcm_listo()) err('Suba primero los dos archivos.'); fcm_acceso(true); }
+        } catch (RuntimeException $e) { err($e->getMessage()); }
+        if (empty($in['quitar'])) auditar('push_fcm', fcm_listo() ? 'listo' : 'parcial', $a['id']);
+    }
+    $ap = fcm_app(); $cu = fcm_cuenta(); push_esquema();
+    responder(['app' => $ap ? ['projectId' => $ap['projectId'], 'appId' => $ap['appId']] : null, 'cuenta' => $cu ? ['correo' => $cu['client_email'], 'proyecto' => $cu['project_id']] : null, 'listo' => fcm_listo(), 'paquete' => FCM_PAQUETE,
+        'telefonos' => (int) q1("SELECT COUNT(*) n FROM push_subs WHERE endpoint LIKE 'fcm:%'")['n']]);
+}
+case 'push_fcm_app': { usuario_actual(); require_once __DIR__ . '/../lib/fcm.php'; responder(fcm_listo() ? ['firebase' => fcm_app()] : ['firebase' => null]); }
+case 'push_fcm_registrar': {
+    solo_post(); $u = usuario_actual(); require_once __DIR__ . '/../lib/fcm.php'; require_once __DIR__ . '/../lib/push.php'; push_esquema(); $in = entrada(); $tk = (string) ($in['token'] ?? '');
+    if (!fcm_token_ok($tk)) err('Identificador de notificaciones no válido.');
+    $ep = 'fcm:' . $tk; q('DELETE FROM push_subs WHERE endpoint=?', [$ep]);
+    if (!empty($in['anterior']) && fcm_token_ok((string) $in['anterior'])) q('DELETE FROM push_subs WHERE endpoint=? AND usuario_id=?', ['fcm:' . $in['anterior'], $u['id']]);
+    if ((int) q1('SELECT COUNT(*) n FROM push_subs WHERE usuario_id=?', [$u['id']])['n'] >= 10) q('DELETE FROM push_subs WHERE id=?', [(int) q1('SELECT MIN(id) m FROM push_subs WHERE usuario_id=?', [$u['id']])['m']]);
+    q('INSERT INTO push_subs (usuario_id, endpoint, p256dh, auth, agente, creado) VALUES (?,?,?,?,?,?)', [$u['id'], $ep, '', '', 'App Android (Firebase)', ahora_ms()]);
+    responder(['ok' => true]);
+}
+case 'push_panel': {
+    $u = usuario_actual(); if (!in_array($u['rol'], ['admin', 'operador'], true)) err('Sin permiso.', 403); require_once __DIR__ . '/../lib/push.php'; push_esquema();
+    $S = []; foreach (q('SELECT usuario_id, COUNT(*) n, MAX(COALESCE(ultimo, creado)) t FROM push_subs GROUP BY usuario_id')->fetchAll() as $x) $S[$x['usuario_id']] = ['n' => (int) $x['n'], 't' => (int) $x['t']];
+    $P = []; foreach (push_destinatarios('todos') as $id => $x) $P[] = ['id' => $id, 'nombre' => $x['nombre'], 'chofer' => $x['chofer'], 'equipos' => $S[$id]['n'] ?? 0];
+    usort($P, fn($a, $b) => strcmp((string) $a['nombre'], (string) $b['nombre']));
+    $LS = array_map(fn($x) => ['id' => $x['id'], 'nombre' => $x['nombre'], 'ids' => json_decode($x['ids'], true) ?: []], q('SELECT id, nombre, ids FROM push_listas ORDER BY nombre')->fetchAll());
+    responder(['personas' => $P, 'listas' => $LS, 'historial' => q('SELECT t, grupo, titulo, texto, personas, ok, fallos FROM push_envios ORDER BY id DESC LIMIT 30')->fetchAll()]);
+}
+case 'push_lista_guardar': case 'push_lista_borrar': {
+    // 1.9.0: listas propias de custodios y choferes para notificaciones push
+    solo_post(); $u = usuario_actual(); if (!in_array($u['rol'], ['admin', 'operador'], true)) err('Sin permiso.', 403); require_once __DIR__ . '/../lib/push.php'; push_esquema(); $in = entrada();
+    $id = preg_replace('/[^a-f0-9]/', '', (string) ($in['id'] ?? ''));
+    if ($r === 'push_lista_borrar') { q('DELETE FROM push_listas WHERE id=?', [$id]); responder(['ok' => true]); }
+    $n = mb_substr(trim(strip_tags((string) ($in['nombre'] ?? ''))), 0, 120); if ($n === '') err('Escriba el nombre de la lista.');
+    $validos = array_keys(push_destinatarios('todos')); $ids = array_values(array_intersect(array_unique(array_map('strval', (array) ($in['ids'] ?? []))), $validos));
+    if (!$ids) err('Elija al menos una persona.');
+    if ($id && q1('SELECT id FROM push_listas WHERE id=?', [$id])) q('UPDATE push_listas SET nombre=?, ids=? WHERE id=?', [$n, json_encode($ids), $id]);
+    else { $id = bin2hex(random_bytes(8)); q('INSERT INTO push_listas (id, nombre, ids, creado) VALUES (?,?,?,?)', [$id, $n, json_encode($ids), ahora_ms()]); }
+    responder(['ok' => true, 'id' => $id, 'n' => count($ids)]);
+}
+case 'push_enviar': {
+    solo_post(); $u = usuario_actual(); if (!in_array($u['rol'], ['admin', 'operador'], true)) err('Sin permiso.', 403); require_once __DIR__ . '/../lib/push.php'; push_esquema(); $in = entrada();
+    $g = in_array($in['grupo'] ?? '', ['todos', 'custodios', 'choferes', 'personas', 'lista'], true) ? $in['grupo'] : 'todos'; $ids = array_values(array_filter(array_map('strval', (array) ($in['ids'] ?? []))));
+    if ($g === 'lista') { $l = q1('SELECT ids FROM push_listas WHERE id=?', [preg_replace('/[^a-f0-9]/', '', (string) ($in['lista'] ?? ''))]); if (!$l) err('La lista no existe.'); $ids = json_decode($l['ids'], true) ?: []; $g = 'personas'; if (!$ids) err('La lista está vacía.'); }
+    $t = trim(strip_tags((string) ($in['titulo'] ?? ''))); $x = trim(strip_tags((string) ($in['texto'] ?? '')));
+    if ($t === '') err('Escriba el título.'); if ($g === 'personas' && !$ids) err('Elija al menos una persona.');
+    limite('push:' . $u['id'], 30, 60);
+    $res = push_enviar_grupo($g, $ids, $t, $x, $u['id']); auditar('push_enviado', $g . ' · ' . $res['ok'] . '/' . $res['personas'], $u['id']);
+    responder($res);
+}
+
+/* ----- 1.8.0: Difusión por correo y Telegram (solo coordinador; la baja es pública con su enlace único) ----- */
+case 'difusion_baja': {
+    require_once __DIR__ . '/../lib/difusion.php'; dif_esquema(); $t = (string) ($_GET['t'] ?? '');
+    $k = preg_match('/^[a-f0-9]{32}$/', $t) ? q1('SELECT id, correo FROM dif_contactos WHERE token=?', [$t]) : null;
+    if ($k) { q('UPDATE dif_contactos SET baja=1 WHERE token=?', [$t]); auditar('difusion_baja', substr((string) $k['correo'], 0, 3) . '…'); }
+    $L = strtolower(substr((string) ($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? 'es'), 0, 2));
+    $TT = ['es' => [$k ? 'Listo: no recibirá más mensajes de esta lista.' : 'El enlace no es válido o ya fue usado.', 'Puede cerrar esta ventana.'], 'en' => [$k ? 'Done: you will not receive more messages from this list.' : 'The link is not valid or was already used.', 'You can close this window.'], 'pt' => [$k ? 'Pronto: você não receberá mais mensagens desta lista.' : 'O link não é válido ou já foi usado.', 'Pode fechar esta janela.']]; $T = $TT[$L] ?? $TT['es'];
+    header('Content-Type: text/html; charset=utf-8'); header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'");
+    echo '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>' . htmlspecialchars($T[0]) . '</title></head><body style="font-family:Arial,sans-serif;background:#eef1f4;margin:0;padding:40px 16px"><div style="max-width:460px;margin:0 auto;background:#fff;border:1px solid #d5dce3;border-radius:12px;padding:24px"><h1 style="font-size:19px;margin:0 0 8px">' . htmlspecialchars($T[0]) . '</h1><p style="color:#5b6876;margin:0">' . htmlspecialchars($T[1]) . '</p></div></body></html>';
+    exit;
+}
+case 'difusion_base': {
+    // 1.8.2: contactos de la base de datos del sistema para elegirlos con casillas al armar una lista propia
+    solo_admin(); require_once __DIR__ . '/../lib/difusion.php'; dif_esquema(); $o = []; $vis = [];
+    foreach (['destinatarios', 'custodios', 'choferes', 'clientes'] as $tipo) foreach (dif_fuente($tipo) as [$n, $c, $t]) {
+        $c = dif_correo_ok($c) ? strtolower(trim($c)) : ''; $t = dif_tg_norm($t); if ($c === '' && $t === '') continue;
+        $k = $tipo . '|' . $c . '|' . strtolower($t); if (isset($vis[$k])) continue; $vis[$k] = 1; $o[] = ['tipo' => $tipo, 'nombre' => mb_substr(strip_tags($n), 0, 120), 'correo' => $c, 'telegram' => $t];
+    }
+    responder(['contactos' => $o]);
+}
+case 'difusion_datos': { solo_admin(); require_once __DIR__ . '/../lib/difusion.php'; dif_esquema(); responder(dif_resumen()); }
+case 'difusion_contactos': {
+    solo_admin(); require_once __DIR__ . '/../lib/difusion.php'; dif_esquema(); if (dif_es_auto((string) ($_GET['lista'] ?? ''))) dif_sync_auto();
+    responder(['contactos' => array_map(fn($r) => ['id' => (int) $r['id'], 'nombre' => $r['nombre'], 'correo' => $r['correo'], 'telegram' => $r['telegram'], 'baja' => (int) $r['baja']], q('SELECT id, nombre, correo, telegram, baja FROM dif_contactos WHERE lista_id=? ORDER BY id DESC LIMIT 5000', [(string) ($_GET['lista'] ?? '')])->fetchAll())]);
+}
+case 'difusion_lista_guardar': case 'difusion_lista_borrar': case 'difusion_contactos_agregar': case 'difusion_contacto_borrar':
+case 'difusion_campana_guardar': case 'difusion_campana_borrar': case 'difusion_vista': case 'difusion_prueba': case 'difusion_enviar': case 'difusion_procesar': {
+    solo_post(); $a = solo_admin(); require_once __DIR__ . '/../lib/difusion.php'; dif_esquema(); $in = entrada();
+    $id = preg_replace('/[^a-f0-9]/', '', (string) ($in['id'] ?? ''));
+    $camp = function () use ($in) {
+        $c = ['asunto' => mb_substr(trim((string) ($in['asunto'] ?? '')), 0, 200), 'titulo' => mb_substr(trim((string) ($in['titulo'] ?? '')), 0, 200), 'cuerpo' => mb_substr((string) ($in['cuerpo'] ?? ''), 0, 20000),
+            'boton_txt' => mb_substr(trim((string) ($in['boton_txt'] ?? '')), 0, 80), 'boton_url' => mb_substr(trim((string) ($in['boton_url'] ?? '')), 0, 400), 'lista_id' => preg_replace('/[^a-f0-9]/', '', (string) ($in['lista_id'] ?? '')), 'canal' => in_array($in['canal'] ?? '', ['correo', 'telegram', 'ambos'], true) ? $in['canal'] : 'correo'];
+        if ($c['boton_url'] !== '' && !preg_match('#^https?://#i', $c['boton_url'])) err('El enlace del botón debe empezar por https://');
+        return $c;
+    };
+    switch ($r) {
+    case 'difusion_lista_guardar': {
+        $n = mb_substr(trim(strip_tags((string) ($in['nombre'] ?? ''))), 0, 120); if ($n === '') err('Escriba el nombre de la lista.');
+        if ($id && q1('SELECT id FROM dif_listas WHERE id=?', [$id])) q('UPDATE dif_listas SET nombre=? WHERE id=?', [$n, $id]); else { $id = dif_id(); q('INSERT INTO dif_listas (id, nombre, creado) VALUES (?,?,?)', [$id, $n, ahora_ms()]); }
+        responder(['ok' => true, 'id' => $id]);
+    }
+    case 'difusion_lista_borrar': {
+        if (dif_es_auto($id)) err('Las listas automáticas no se borran: se llenan solas desde el sistema.');
+        if (q1("SELECT id FROM dif_campanas WHERE lista_id=? AND estado='enviando'", [$id])) err('Hay una campaña enviándose a esta lista. Espere a que termine.');
+        q('DELETE FROM dif_contactos WHERE lista_id=?', [$id]); q('DELETE FROM dif_listas WHERE id=?', [$id]); auditar('difusion_lista_borrada', $id, $a['id']); responder(['ok' => true]);
+    }
+    case 'difusion_contactos_agregar': {
+        $l = preg_replace('/[^a-f0-9]/', '', (string) ($in['lista'] ?? '')); if (!q1('SELECT id FROM dif_listas WHERE id=?', [$l])) err('La lista no existe.');
+        if (dif_es_auto($l)) err('Esta lista es automática: se llena sola con los registros del sistema.');
+        $txt = (string) ($in['texto'] ?? '');
+        // Importar del propio sistema: destinatarios de reportes (con su cliente) o personas que ya escribieron al bot de Telegram
+        if (($in['importar'] ?? '') === 'destinatarios') { $g = doc_get('config/general') ?: []; $D = array_merge((array) ($g['destinatarios'] ?? []), (array) ((doc_get('directorio/destinatarios') ?: [])['lista'] ?? [])); $txt = implode("\n", array_map(fn($x) => str_replace([',', ';', "\n"], ' ', (string) ($x['nombre'] ?? '')) . ',' . ($x['correo'] ?? '') . ',' . ($x['telegram'] ?? ''), array_filter($D, 'is_array'))); }
+        elseif (($in['importar'] ?? '') === 'telegram') { try { $txt = implode("\n", array_map(fn($x) => str_replace([',', ';'], ' ', trim(($x['nombre'] ?? '') ?: ($x['usuario'] ?? ''))) . ',' . $x['chat_id'], q('SELECT * FROM telegram_chats')->fetchAll())); } catch (Throwable $e) { $txt = ''; } }
+        if (is_array($in['seleccion'] ?? null)) $txt = implode("\n", array_map(fn($x) => str_replace([',', ';', "\t", "\n"], ' ', (string) ($x['nombre'] ?? '')) . ',' . str_replace([',', ';'], '', (string) ($x['correo'] ?? '')) . ',' . str_replace([',', ';'], '', (string) ($x['telegram'] ?? '')), array_slice(array_filter($in['seleccion'], 'is_array'), 0, 5000)));
+        if (trim($txt) === '') err('No hay contactos para agregar.');
+        responder(dif_agregar_texto($l, $txt));
+    }
+    case 'difusion_contacto_borrar': { $k = q1('SELECT lista_id FROM dif_contactos WHERE id=?', [(int) ($in['id'] ?? 0)]); if ($k && dif_es_auto($k['lista_id'])) err('Esta lista es automática: quite a la persona desde su registro en el sistema.'); q('DELETE FROM dif_contactos WHERE id=?', [(int) ($in['id'] ?? 0)]); responder(['ok' => true]); }
+    case 'difusion_campana_guardar': {
+        $c = $camp(); if ($c['asunto'] === '') err('Escriba el asunto.');
+        $x = $id ? q1('SELECT estado FROM dif_campanas WHERE id=?', [$id]) : null;
+        if ($x && $x['estado'] !== 'borrador') err('Esta campaña ya se envió; duplíquela para cambiarla.');
+        if ($x) q('UPDATE dif_campanas SET asunto=?, titulo=?, cuerpo=?, boton_txt=?, boton_url=?, lista_id=?, canal=? WHERE id=?', [$c['asunto'], $c['titulo'], $c['cuerpo'], $c['boton_txt'], $c['boton_url'], $c['lista_id'] ?: null, $c['canal'], $id]);
+        else { $id = dif_id(); q('INSERT INTO dif_campanas (id, asunto, titulo, cuerpo, boton_txt, boton_url, lista_id, canal, estado, creado, autor) VALUES (?,?,?,?,?,?,?,?,?,?,?)', [$id, $c['asunto'], $c['titulo'], $c['cuerpo'], $c['boton_txt'], $c['boton_url'], $c['lista_id'] ?: null, $c['canal'], 'borrador', ahora_ms(), $a['id']]); }
+        responder(['ok' => true, 'id' => $id]);
+    }
+    case 'difusion_campana_borrar': {
+        if (q1("SELECT id FROM dif_campanas WHERE id=? AND estado='enviando'", [$id])) err('No se puede borrar mientras se envía.');
+        q('DELETE FROM dif_envios WHERE campana_id=?', [$id]); q('DELETE FROM dif_campanas WHERE id=?', [$id]); responder(['ok' => true]);
+    }
+    case 'difusion_vista': { $c = $camp(); responder(['html' => dif_html_correo($c, 'Ana Pérez', str_repeat('0', 32)), 'telegram' => dif_tg_cuerpo($c, 'Ana Pérez')]); }
+    case 'difusion_prueba': {
+        $c = $camp(); if ($c['asunto'] === '') err('Escriba el asunto.');
+        $k = ['nombre' => trim((string) ($in['nombre'] ?? '')), 'correo' => trim((string) ($in['correo'] ?? '')), 'telegram' => dif_tg_norm($in['telegram'] ?? ''), 'token' => ''];
+        limite('difprueba:' . $a['id'], 20, 60); $hecho = [];
+        if ($k['correo'] !== '') { if (!dif_correo_ok($k['correo'])) err('El correo de prueba no es válido.'); dif_enviar_uno('correo', ['asunto' => '[Prueba] ' . $c['asunto']] + $c, $k); $hecho[] = 'correo'; }
+        if ($k['telegram'] !== '') { dif_enviar_uno('telegram', $c, $k); $hecho[] = 'telegram'; }
+        if (!$hecho) err('Escriba un correo o un Telegram para la prueba.');
+        responder(['ok' => true, 'enviado' => $hecho]);
+    }
+    case 'difusion_enviar': { try { $n = dif_campana_enviar($id); } catch (RuntimeException $e) { err($e->getMessage()); } auditar('difusion_enviada', $id . ' · ' . $n . ' mensajes', $a['id']); dif_procesar(10, 15); responder(['ok' => true, 'total' => $n] + (q1('SELECT ok, fallos, estado FROM dif_campanas WHERE id=?', [$id]) ?: [])); }
+    case 'difusion_procesar': { $h = dif_procesar(20, 20); $c = $id ? q1('SELECT ok, fallos, total, estado FROM dif_campanas WHERE id=?', [$id]) : null; responder(['hechos' => $h, 'campana' => $c]); }
+    }
+}
+
+/* ----- 1.7.8: Centro de Seguridad y Estado del Sistema (solo coordinador) ----- */
+case 'centro_seguridad': {
+    solo_admin(); require_once __DIR__ . '/../lib/centro.php';
+    responder(['salud' => centro_salud(), 'sospechosos' => centro_sospechosos(7), 'sesiones' => centro_sesiones(token_actual()), 'errores' => centro_errores(30)]);
+}
+case 'respaldo_probar': case 'respaldo_externo_ahora': {
+    // 1.8.6: prueba de restauración (no toca la base) y copia del último respaldo al almacenamiento externo
+    solo_post(); $a = solo_admin(); require_once __DIR__ . '/../lib/respaldo.php';
+    if ($r === 'respaldo_probar') { $x = respaldo_probar(); auditar('respaldo_probado', ($x['ok'] ? 'OK ' : 'FALLA ') . $x['archivo'], $a['id']); responder($x); }
+    if (!respaldo_externo_disponible()) err('Configure primero un almacenamiento externo compatible con S3 (Integraciones → Almacenamiento).');
+    $L = respaldo_glob(); usort($L, fn($p, $q) => filemtime($q) <=> filemtime($p)); if (!$L) err('No hay respaldos todavía.');
+    $x = respaldo_externo(basename($L[0])); if (!$x || !$x['ok']) err('No se pudo copiar: ' . ($x['error'] ?? 'error desconocido'));
+    auditar('respaldo_externo', $x['archivo'], $a['id']); responder($x);
+}
+case 'centro_integridad': {
+    solo_post(); $a = solo_admin(); require_once __DIR__ . '/../lib/centro.php';
+    $r = centro_integridad(true); auditar('integridad_revisada', $r['ok'] ? 'Sin cambios (' . $r['revisados'] . ' archivos)' : 'Cambiados: ' . count($r['cambiados']) . ' · faltan: ' . count($r['faltan']) . ' · manifiesto: ' . $r['manifiesto'], $a['id'] ?? null, $r['ok'] ? 'info' : 'aviso');
+    responder($r);
+}
+case 'centro_sesion_cerrar': {
+    solo_post(); $a = solo_admin(); require_once __DIR__ . '/../lib/centro.php'; $in = entrada();
+    $id = strtolower((string) ($in['id'] ?? '')); if (!preg_match('/^[a-f0-9]{12}$/', $id)) err('Sesión no válida.');
+    $n = centro_sesion_cerrar($id); auditar('sesiones_cerradas', 'Sesión ' . $id . ' · ' . $n, $a['id'] ?? null, 'aviso');
+    responder(['ok' => true, 'cerradas' => $n]);
+}
+case 'centro_sesiones_cerrar_otras': {
+    solo_post(); $a = solo_admin(); require_once __DIR__ . '/../lib/centro.php';
+    $n = centro_sesiones_cerrar_otras(token_actual()); auditar('sesiones_cerradas', 'Todas menos la del coordinador · ' . $n, $a['id'] ?? null, 'aviso');
+    responder(['ok' => true, 'cerradas' => $n]);
+}
+
 /* ----- Bitácora de seguridad ----- */
 case 'auditoria': {
     $a = solo_admin(); $niv = (string) ($_GET['nivel'] ?? '');
-    $sql = 'SELECT a.t, a.accion, a.detalle, a.ip, a.nivel, u.nombre, u.usuario FROM auditoria a LEFT JOIN usuarios u ON u.id=a.usuario_id';
+    $sql = 'SELECT a.t, a.accion, a.detalle, a.ip, a.nivel, a.rol, a.antes, a.despues, u.nombre, u.usuario FROM auditoria a LEFT JOIN usuarios u ON u.id=a.usuario_id';
     $p = []; if (in_array($niv, ['aviso', 'critico'], true)) { $sql .= ' WHERE a.nivel=?'; $p[] = $niv; }
-    responder(['eventos' => q($sql . ' ORDER BY a.id DESC LIMIT 300', $p)->fetchAll()]);
+    try { $ev = q($sql . ' ORDER BY a.id DESC LIMIT 300', $p)->fetchAll(); }
+    catch (Throwable $e) { $ev = q(str_replace(', a.rol, a.antes, a.despues', '', $sql) . ' ORDER BY a.id DESC LIMIT 300', $p)->fetchAll(); }
+    responder(['eventos' => $ev]);
+}
+case 'auditoria_verificar': {
+    // 1.6.65: comprueba la cadena de sellos de la bitácora (detecta registros borrados o cambiados)
+    $a = solo_admin(); if (!licencia_funcion('auditoria')) err('La auditoría verificable no está incluida en el plan contratado.', 402); $v = auditoria_verificar(); ajuste_guardar('aud_verif', json_encode($v + ['cuando' => time()]));
+    if (!$v['ok']) auditar('bitacora_alterada', 'Registro ' . $v['roto'] . ': ' . $v['motivo'], $a['id'] ?? null, 'critico');
+    responder($v);
 }
 
 /* ----- Protección de datos (Ley 1581 de Colombia / GDPR): consentimiento, portabilidad y supresión ----- */

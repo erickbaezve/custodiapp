@@ -25,6 +25,15 @@ if destino.exists():
     sys.exit(f"Ya existe {destino.name}. Suba la versión antes de empaquetar (cada entrega lleva número nuevo).")
 
 # Comprobaciones mínimas de coherencia antes de empaquetar
+# 1.8.6 (auditoría: pruebas automatizadas): no se empaqueta sin haber corrido TODAS las pruebas en esta versión y sin fallas
+import json as _json
+_rp = R / "pruebas/ultimo_resultado.json"
+_res = _json.loads(_rp.read_text(encoding="utf-8")) if _rp.exists() else {}
+if _res.get("version") != ver or not _res.get("todas_bien"):
+    sys.exit(f"Corra primero las pruebas: python3 herramientas/pruebas_todas.py (último resultado: versión {_res.get('version', '—')}, {_res.get('ok', 0)}/{_res.get('total', 0)}).")
+# 1.8.4: la app debe ir minificada (si faltó terser/clean-css, construir_app.py la deja sin minificar y pesa ~12 % más)
+if sum(1 for _ in open(R / "servidor/app.js", encoding="utf-8")) > 50:
+    sys.exit("servidor/app.js no está minificado: instale terser y clean-css (npm) y corra herramientas/construir_app.py antes de empaquetar.")
 bit = (R / "docs/BITACORA.md").read_text(encoding="utf-8")
 if f"{ver}" not in bit:
     sys.exit(f"docs/BITACORA.md no tiene una entrada para la versión {ver}. Regístrela antes de empaquetar.")
@@ -56,12 +65,15 @@ def zip_de(destino_zip, base, excluir=(), prefijo=""):
 
 # Archivos del servidor que nunca deben viajar en el instalador
 ex_servidor = {"config.local.php"} | {"datos/" + r for _, r in archivos(R / "servidor/datos") if r not in (".htaccess", ".gitkeep")}
-ex_licencias = {".htaccess", "datos/.htaccess"} | {"datos/" + r for _, r in archivos(R / "licencias/datos") if r != ".gitignore"}
+ex_licencias = set() | {"datos/" + r for _, r in archivos(R / "licencias/datos") if r not in (".gitignore", ".htaccess")}  # 1.7.4: .htaccess del panel y de datos/ viajan en el ZIP (auditoría externa)
 
+import subprocess, sys
+subprocess.run([sys.executable, str(R / "herramientas/historial_json.py")], check=True)  # 1.7.3: historial completo para el panel de licencias
 tmp = SALIDA / f".tmp-{nombre}"
 carpeta = tmp / nombre
 carpeta.mkdir(parents=True, exist_ok=False)
 try:
+    subprocess.run([sys.executable, str(R / "herramientas/integridad.py")], check=True)  # 1.7.8: huellas SHA-256 para el Centro de Seguridad
     zip_de(carpeta / "rastreo-instalador.zip", R / "servidor", ex_servidor)
     zip_de(carpeta / "rastreo-licencias.zip", R / "licencias", ex_licencias)
     with zipfile.ZipFile(carpeta / "rastreo-apps.zip", "w", zipfile.ZIP_DEFLATED) as z:

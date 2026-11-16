@@ -10,7 +10,7 @@ try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = n
     try {
       var C = JSON.parse(localStorage.getItem("rcc_col") || "null"), el = document.documentElement;
       if (C && C.v && /^#[0-9a-f]{6}$/i.test(C.v["--accent"] || "")) {
-        for (var k in C.v) if (/^--(accent|accent-ink|bar|bar-ink|acc-bar|acc-txt)$/.test(k) && /^#[0-9a-f]{6}$/i.test(C.v[k])) el.style.setProperty(k, C.v[k]);
+        for (var k in C.v) if (/^--(accent|accent-ink|bar|bar-ink|acc-bar|acc-txt|c-bar|c-bar-ink|c-acc-bar)$/.test(k) && /^#[0-9a-f]{6}$/i.test(C.v[k])) el.style.setProperty(k, C.v[k]);
         if (C.d === "claro" || C.d === "oscuro") el.setAttribute("data-bar", C.d);
       }
     } catch (e) {}
@@ -33,6 +33,7 @@ try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = n
     }
   })();
   try { window.__rccCol = JSON.parse(localStorage.getItem("rcc_colpub") || "null"); } catch (x) {}
+  try { if (localStorage.getItem("rcc_tple") === "moderna") { var tpE = function () { document.body && document.body.classList.add("tpl-mod"); }; if (document.body) tpE(); else document.addEventListener("DOMContentLoaded", tpE); } } catch (x) {} // 1.6.95: plantilla de la empresa también en la pantalla de ingreso
   var API = new URL("api/index.php", location.href).href;
   var BLOB = new URL("api/index.php?r=foto&id=", location.href).href; // directo por la API: no depende de reglas .htaccess/nginx
   var FOTOS = "rcc-fotos-v1";
@@ -49,8 +50,10 @@ try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = n
         d.createObjectStore("docs");
         d.createObjectStore("outbox", { keyPath: "seq", autoIncrement: true });
       };
-      r.onsuccess = function () { idb = r.result; ok(idb); };
+      r.onsuccess = function () { idb = r.result; idb.onversionchange = function () { try { idb.close(); } catch (x) {} }; ok(idb); };
       r.onerror = function () { ko(r.error); };
+      // 1.7.0: si otra pestaña de la app tiene la base bloqueada, se avisa en vez de quedarse «Cargando…» sin explicación
+      r.onblocked = function () { try { var m = document.querySelector("#app main .empty"); if (m) m.textContent = "Cierre las otras pestañas de la app y vuelva a abrirla."; } catch (x) {} };
     });
   }
   function tx(store, mode, fn) {
@@ -181,10 +184,13 @@ try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = n
       d.querySelector("form").onsubmit = function (e) { e.preventDefault(); var v = i.value.replace(/\D/g, ""); if (v.length < 6) return; d.remove(); ok(v); };
     });
   }
+  // 1.6.91: app de Android/iPhone (compilada con Capacitor o instalada en la pantalla de inicio del teléfono)
+  function esAppMovil() { try { if (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) return true; var st = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true; return !!st && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent); } catch (e) { return false; } }
   function api(r, body, opts) {
     opts = opts || {};
     var h = {};
     if (S.token) h.Authorization = "Bearer " + S.token;
+    if (esAppMovil()) h["X-RCC-App"] = "1"; // 1.6.91: sesión que no caduca en la app de Android/iPhone
     var init = { method: body === undefined ? "GET" : "POST", headers: h, credentials: "same-origin", cache: "no-store" };
     if (body instanceof FormData) init.body = body;
     else if (body !== undefined) { h["Content-Type"] = "application/json"; init.body = JSON.stringify(body); }
@@ -196,11 +202,12 @@ try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = n
         if (!res.ok && j.error === "confirmar" && !opts.conf) {
           return pedirConf(j.mensaje).then(function (cod) {
             if (!cod) { var e0 = new Error("Confirmación cancelada."); e0.status = 400; throw e0; }
+            if (opts.alConfirmar) try { opts.alConfirmar(); } catch (x) {} // 1.6.53: avisa que ya se escribió el código (la actualización empieza a mostrar el avance)
             var b2 = body; if (body instanceof FormData) { body.set("conf", cod); } else b2 = Object.assign({}, body || {}, { conf: cod });
             return api(r, b2, Object.assign({}, opts, { conf: 1 }));
           });
         }
-        if (!res.ok) { var e = new Error(j.mensaje || ("Error " + res.status)); e.status = res.status; e.code = j.error; throw e; }
+        if (!res.ok) { var e = new Error((j.mensaje || ("Error " + res.status)) + (j.incidente ? " Código: " + j.incidente : "")); e.incidente = j.incidente || ""; e.status = res.status; e.code = j.error; throw e; }
         return j;
       });
     }, function (e) { clearTimeout(to); var x = new Error("Sin conexión con el servidor"); x.offline = true; throw x; });
@@ -253,7 +260,7 @@ try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = n
             .then(function () {
               if (res.usuario) { S.user = Object.assign({}, S.user, res.usuario); kvSet("user", S.user); }
               if (S.conf) { S.conf = 0; aviso("Atención: su cambio reemplazó una modificación reciente de otra persona en el mismo dato."); }
-              if (rech.length) aviso(rech.length === 1 ? "Un cambio no se guardó en el servidor: " + (rech[0].error || "rechazado") + "." : rech.length + " cambios no se guardaron en el servidor (sin permiso o registro eliminado).");
+              if (rech.length) aviso(rech.length === 1 ? "Un cambio no se guardó en el servidor: " + (rech[0].error || "rechazado") + "." : rech.length + " cambios no se guardaron en el servidor (sin permiso, registro eliminado o cambiado por otra persona).");
               var rest = ops.slice(lote.length);
               if (rest.length || res.mas) return ronda(rest);
             });
@@ -359,7 +366,10 @@ try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = n
 
   /* ---------- ingreso ---------- */
   var listo = null, resolverListo = null;
-  function sesionLista() { return listo || (listo = new Promise(function (ok) { resolverListo = ok; })); }
+  // 1.7.7: si la sesión ya arrancó antes de que la app pregunte (datos guardados + servidor rápido), se responde «lista» al instante.
+  // Antes el aviso se perdía y la app quedaba para siempre en «Esto está tardando más de lo normal».
+  var arrancado = false;
+  function sesionLista() { if (arrancado) return Promise.resolve(); return listo || (listo = new Promise(function (ok) { resolverListo = ok; })); }
   function overlayCss() {
     if (document.getElementById("rcc-login-css")) return;
   }
@@ -372,11 +382,11 @@ try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = n
     try { var bI = document.createElement("a"); bI.href = "instalar.php"; bI.textContent = "Instalar Custodiapp"; bI.style.cssText = "display:inline-block;margin-top:16px;background:#e08a00;color:#1b1200;font-weight:700;padding:12px 18px;border-radius:10px;text-decoration:none"; (d.firstElementChild || d).appendChild(bI); } catch (e) {}
       document.body.appendChild(d);
   }
-  function estadoServidor() { return api("estado").then(function (e) { if (e && e.instalado === false && (e.ok !== false || e.sinconf)) noInstalado(); RC.key = e.recaptcha || ""; RC.v = e.recaptcha_v || "v2"; window.__rccTg = !!e.tg; window.__rccCap = !!e.recaptcha; window.__rccCorreo = !!e.correo; if (+e.hora > 0) window.__rccOff = +e.hora - Date.now(); try { var cj = e.colores ? JSON.stringify(e.colores) : "", co = localStorage.getItem("rcc_colpub") || ""; window.__rccCol = e.colores || null; if (cj) localStorage.setItem("rcc_colpub", cj); else localStorage.removeItem("rcc_colpub"); if (co !== cj && window.__rccRefrescar) setTimeout(function () { try { window.__rccRefrescar(); } catch (x) {} }, 0); } catch (x) {} if (e.marca) { var mj = JSON.stringify(e.marca), mo = ""; try { mo = localStorage.getItem("rcc_marca") || ""; } catch (x) {} window.__rccMarca = e.marca; window.__rccVer = e.version || ""; try { var vv = e.version || "", vo = localStorage.getItem("rcc_ver"); if (vv) { localStorage.setItem("rcc_ver", vv); if (vo && vo !== vv && !sessionStorage.getItem("rcc_ver_rl")) { sessionStorage.setItem("rcc_ver_rl", "1"); purgarCache(false).then(function () { location.reload(); }); } } } catch (x) {} try { localStorage.setItem("rcc_marca", mj); } catch (x) {} if (mo && mo !== mj && window.__rccRefrescar) { try { window.__rccRefrescar(); } catch (x) {} } } licencia(e.licencia); return e; }, function () { return {}; }); }
+  function estadoServidor() { return api("estado").then(function (e) { if (e && e.instalado === false && (e.ok !== false || e.sinconf)) noInstalado(); RC.key = e.recaptcha || ""; RC.v = e.recaptcha_v || "v2"; RC.propio = !RC.key && !!e.captcha_propio; window.__rccTg = !!e.tg; window.__rccCap = !!e.recaptcha; window.__rccCorreo = !!e.correo; if (+e.hora > 0) window.__rccOff = +e.hora - Date.now(); try { var cj = e.colores ? JSON.stringify(e.colores) : "", co = localStorage.getItem("rcc_colpub") || ""; try { localStorage.setItem("rcc_noinv", e.sin_invitacion ? "1" : ""); localStorage.setItem("rcc_tple", e.plantilla === "moderna" ? "moderna" : ""); if (document.body) document.body.classList.toggle("tpl-mod", e.plantilla === "moderna" || (!e.plantilla && false)); } catch (x) {} window.__rccCol = e.colores || null; if (cj) localStorage.setItem("rcc_colpub", cj); else localStorage.removeItem("rcc_colpub"); if (co !== cj && window.__rccRefrescar) setTimeout(function () { try { window.__rccRefrescar(); } catch (x) {} }, 0); } catch (x) {} if (e.marca) { var mj = JSON.stringify(e.marca), mo = ""; try { mo = localStorage.getItem("rcc_marca") || ""; } catch (x) {} window.__rccMarca = e.marca; window.__rccVer = e.version || ""; try { var vv = e.version || "", vo = localStorage.getItem("rcc_ver"); if (vv) { localStorage.setItem("rcc_ver", vv); if (vo && vo !== vv && !sessionStorage.getItem("rcc_ver_rl")) { sessionStorage.setItem("rcc_ver_rl", "1"); purgarCache(false).then(function () { location.reload(); }); } } } catch (x) {} try { localStorage.setItem("rcc_marca", mj); } catch (x) {} if (mo && mo !== mj && window.__rccRefrescar) { try { window.__rccRefrescar(); } catch (x) {} } } licencia(e.licencia); return e; }, function () { return {}; }); }
   try { window.__rccMarca = JSON.parse(localStorage.getItem("rcc_marca") || "null"); } catch (x) {}
   /* Licencia: avisos de pago, bloqueo y funciones habilitadas por el proveedor */
   function licencia(L) {
-    window.__rccLic = L || null; try { if (L) localStorage.setItem("rcc_lic", JSON.stringify(L)); } catch (x) {} try { notify(); } catch (x) {}
+    window.__rccLic = L || null; try { var PV = (L && L.proveedor) || {}, NM = String(PV.app_nombre || PV.sistema || "").trim(); if (NM) { var MT = document.querySelector("meta[name=apple-mobile-web-app-title]"); if (MT) MT.setAttribute("content", NM.slice(0, 30)); } } catch (x) {} /* 1.6.68: nombre de la app en iPhone */ try { if (L) localStorage.setItem("rcc_lic", JSON.stringify(L)); } catch (x) {} try { notify(); } catch (x) {}
     var b = document.getElementById("rcc-lic"); if (b) b.remove(); document.body.classList.remove("lic-on");
     if (!L || !L.estado || L.estado === "activa" || L.estado === "sin_servidor") return;
     var bloq = ["vencida", "suspendida", "invalida"].indexOf(L.estado) >= 0;
@@ -394,10 +404,15 @@ try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = n
   }
   // v2: muestra la casilla "No soy un robot" dentro del formulario
   function pintarCasilla() {
-    var box = document.getElementById("rl_cap"); if (!box || !RC.key || RC.v === "v3") return;
+    var box = document.getElementById("rl_cap"); if (!box) return;
+    // 1.6.62: captcha propio (código en imagen) cuando no hay reCAPTCHA de Google
+    if (RC.propio) { RC.pid = ""; api("captcha_img").then(function (r) { var b2 = document.getElementById("rl_cap"); if (!b2 || !r || !r.id) return; RC.pid = r.id;
+      b2.style.cssText = "display:block;width:100%;grid-column:1/-1;min-height:0"; b2.innerHTML = '<label class="small" for="rl_capt" style="display:block;margin-bottom:6px;font-weight:600">Escriba el código de la imagen</label><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">' + (r.img ? '<img src="' + r.img + '" alt="Código de verificación" width="150" height="48" style="border-radius:8px;border:1px solid var(--line,#d5dce3);background:#f6f7f9">' : '<b class="mono" style="font-size:20px;letter-spacing:.2em">' + esc(r.texto) + '</b>') + '<button type="button" class="linkb" data-capnuevo="1">↻ Otro código</button></div><input id="rl_capt" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" style="display:block;width:100%;box-sizing:border-box;margin-top:8px;text-transform:uppercase;letter-spacing:.15em" placeholder="Código">'; }).catch(function () {}); return; }
+    if (!RC.key || RC.v === "v3") return;
     cargarRC().then(function () { RC.wid = window.grecaptcha.render(box, { sitekey: RC.key, hl: "es" }); }).catch(function () {});
   }
   function captcha(accion) {
+    if (RC.propio) { var ct = document.getElementById("rl_capt"), vt = ct ? String(ct.value || "").trim() : ""; if (!vt) return Promise.reject(new Error("Escriba el código de la imagen.")); return Promise.resolve("propio:" + (RC.pid || "") + ":" + vt); }
     if (!RC.key) return Promise.resolve("");
     if (RC.v !== "v3") {
       var t = RC.wid != null ? window.grecaptcha.getResponse(RC.wid) : "";
@@ -420,40 +435,41 @@ try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = n
   }
   function pedirIngreso(vencida) {
     overlayCss();
-    var escPaso = "", rolIng = "custodio", modo = "clave", paso = 0, act = null, info = "", dos = null, usr = "", cl = "", pt = "", mt = null, otros = false, escD = null;
+    var escCed = "", escTipo = "", escPaso = "", rolIng = "custodio", modo = "clave", paso = 0, act = null, info = "", dos = null, usr = "", cl = "", pt = "", mt = null, otros = false, escD = null;
     estadoServidor().then(function () { pinta(); });
     var el = document.getElementById("rcc-login");
     if (!el) { el = document.createElement("div"); el.id = "rcc-login"; document.body.appendChild(el); }
     function pinta(err, busy) {
       var rec = lsGet("rcc_recordar") !== "0";
-      var f = modo === "codigo" && dos && dos.metodo === "passkey" ? '<div class="f"><p class="hint" style="font-size:14px">Use su <b>passkey</b> o llave de seguridad (huella, rostro, PIN del equipo o llave física USB/NFC). Pulse «Verificar» y siga las instrucciones del navegador.</p></div><p class="hint"><button type="button" class="linkb" data-m="' + (dos && dos.esc ? "escolta" : "metodo") + '">Volver</button></p>' : modo === "codigo" ? '<div class="f"><label for="rl_2c">' + (dos && dos.metodo === "app" ? "Código de 6 dígitos de su app (Google o Microsoft Authenticator)" : (dos && dos.metodo === "sms" ? "Código enviado por SMS al " : dos && dos.metodo === "whatsapp" ? "Código enviado por WhatsApp al " : dos && dos.metodo === "telegram" ? "Código enviado por Telegram a " : "Código enviado a ") + esc(dos && dos.correo || "su correo")) + '</label><input id="rl_2c" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 dígitos"></div><p class="hint">' + (dos && dos.metodo === "app" ? "El código cambia cada 30 segundos. La hora del teléfono debe ser automática." : "Verificación en dos pasos: revise su " + (dos && (dos.metodo === "sms" || dos.metodo === "whatsapp") ? "teléfono" : dos && dos.metodo === "telegram" ? "Telegram" : "correo (y la carpeta de spam)") + ". El código vence en 10 minutos.") + " Este equipo quedará como confiable." + '</p><p class="hint"><button type="button" class="linkb" data-m="' + (dos && dos.esc ? "escolta" : "metodo") + '">Volver</button></p>'
-        : modo === "clave"
+      var f = modo === "codigo" && dos && dos.metodo === "passkey" ? '<div class="f"><p class="hint" style="font-size:14px">Use su <b>passkey</b> o llave de seguridad (huella, rostro, PIN del equipo o llave física USB/NFC). Pulse «Verificar» y siga las instrucciones del navegador.</p></div><p class="hint"><button type="button" class="linkb" data-m="' + (dos && dos.esc ? "escolta" : "metodo") + '">Volver</button></p>' : modo === "codigo" ? '<div class="f"><label for="rl_2c">' + (dos && dos.metodo === "app" ? "Código de 6 dígitos de su app (Google o Microsoft Authenticator)" : (dos && dos.metodo === "sms" ? "Código enviado por SMS al " : dos && dos.metodo === "whatsapp" ? "Código enviado por WhatsApp al " : dos && dos.metodo === "telegram" ? "Código enviado por Telegram a " : "Código enviado a ") + esc(dos && dos.correo || "su correo")) + '</label><input id="rl_2c" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 dígitos"></div><p class="hint">' + (dos && dos.metodo === "app" ? "El código cambia cada 30 segundos. La hora del teléfono debe ser automática." : "Verificación en dos pasos: revise su " + (dos && (dos.metodo === "sms" || dos.metodo === "whatsapp") ? "teléfono" : dos && dos.metodo === "telegram" ? "Telegram" : "correo (y la carpeta de spam)") + ". El código vence en 10 minutos.") + (dos && dos.esc ? " Por seguridad se pide en cada ingreso." : " Este equipo quedará como confiable.") + '</p><p class="hint"><button type="button" class="linkb" data-m="' + (dos && dos.esc ? "escolta" : "metodo") + '">Volver</button></p>'
+        : modo === "clave" || modo === "escolta" /* 1.6.88: el custodio o chofer ve la misma pantalla de ingreso (sin formulario de identificación) */
         ? '<div class="f"><label for="rl_u">Usuario o documento</label><input id="rl_u" name="username" autocomplete="username webauthn" autocapitalize="none" spellcheck="false" value="' + esc(lsGet("rcc_usr") || "") + '"></div><label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="rl_rec" style="width:auto"' + (rec ? " checked" : "") + '> Recordarme en este equipo</label>'
         : modo === "metodo"
-        ? '<div class="kv"><span class="lbl">Usuario</span><b>' + esc(usr) + '</b> <button type="button" class="linkb" data-m="clave">Cambiar</button></div>' + (mt && mt.metodos && mt.metodos.length ? '<p class="hint" style="margin-top:12px">Elija cómo verificar su identidad:</p><div class="mtd">' + mt.metodos.map(function (k) { return '<button type="button" class="btn big-btn" data-sc="' + k + '" style="width:100%;margin-top:8px">' + ({ app: "📱 App de códigos", passkey: "🔐 Passkey o llave (huella, rostro, PIN)", correo: "✉️ Código por correo", sms: "💬 Código por SMS", whatsapp: "🟢 Código por WhatsApp", telegram: "✈️ Código por Telegram" }[k] || k) + '</button>'; }).join("") + '</div>' : '<p class="hint">Este usuario no tiene un método de acceso disponible. Contacte al administrador.</p>')
+        ? '<div class="kv"><span class="lbl">Usuario</span><b>' + esc(usr) + '</b> <button type="button" class="linkb" data-m="clave">Cambiar</button></div>' + (mt && mt.metodos && mt.metodos.length ? '<p class="hint" style="margin-top:12px">Elija cómo verificar su identidad:</p><div class="mtd">' + mt.metodos.map(function (k) { return '<button type="button" class="btn big-btn" data-sc="' + k + '" style="width:100%;margin-top:8px">' + ({ app: "📱 App de códigos", passkey: "🔐 Passkey o llave (huella, rostro, PIN)", correo: "✉️ Código por correo", sms: "💬 Código por SMS", whatsapp: "🟢 Código por WhatsApp", telegram: "✈️ Código por Telegram" }[k] || k) + '</button>'; }).join("") + '</div>' : '<p class="hint">Este usuario no tiene un método de acceso disponible. Contacte al coordinador.</p>')
         : modo === "escolta"
         ? '<div class="f"><label for="rl_tdoc">Tipo de documento</label><select id="rl_tdoc">' + [["V", "Cédula venezolana (V)"], ["E", "Cédula de extranjero (E)"], ["CC", "Cédula de ciudadanía (CC)"], ["CE", "Cédula de extranjería (CE)"], ["PA", "Pasaporte"], ["PPT", "Permiso por protección temporal"], ["OT", "Otro documento"]].map(function (o) { return '<option value="' + o[0] + '"' + ((lsGet("rcc_tdoc") || "V") === o[0] ? " selected" : "") + '>' + o[1] + '</option>'; }).join("") + '</select></div><div class="f"><label for="rl_ced">Número de documento</label><input id="rl_ced" autocomplete="username" placeholder="12345678"></div><p class="hint">La sala de control habilita su cédula. Le enviaremos un código a su teléfono registrado.</p>'
         : paso === 0
-        ? '<div class="f"><label for="rl_cod">Código de invitación o de acceso</label><input id="rl_cod" class="mono up" placeholder="XXXX-XXXX" autocomplete="one-time-code"></div><p class="hint">Lo entrega el administrador o le llega por correo. Sirve una sola vez.</p>'
+        ? '<div class="f"><label for="rl_cod">Código de invitación o de acceso</label><input id="rl_cod" class="mono up" placeholder="XXXX-XXXX" autocomplete="one-time-code"></div><p class="hint">Lo entrega el coordinador o le llega por correo. Sirve una sola vez.</p>'
         : '<div class="kv"><span class="lbl">Bienvenido</span><b>' + esc(act.nombre || "") + '</b>' + (act.usuario ? '<span class="hint">Su usuario de acceso: <b class="mono">' + esc(act.usuario) + '</b></span>' : "") + '</div><div class="f"><label for="rl_p1">Defina su clave (mínimo 10, con mayúscula, minúscula y número)</label><input id="rl_p1" type="password" autocomplete="new-password"></div><div class="f"><label for="rl_p2">Repita la clave</label><input id="rl_p2" type="password" autocomplete="new-password"></div>';
       var KM = window.__rccMarca || {}, kLogo = /^data:image\/(png|jpeg|webp);base64,/.test(KM.logo || "") ? KM.logo : "", kSis = KM.sistema || "Custodiapp", kPie = KM.pie_on === false ? "" : String(KM.pie_txt || ("© {año} " + kSis + (KM.lema ? " – " + KM.lema : "") + (KM.dev ? " · Desarrollado por " + KM.dev : ""))).replace(/\{año\}/g, String(new Date().getFullYear()));
       var kHead = '<div class="brand sys m-' + esc(KM.modo || "ambos") + '">' + (kLogo && KM.modo !== "texto" ? '<img class="slogo' + (KM.fondo ? " fd" : "") + '" src="' + kLogo + '" alt="' + esc(kSis) + '">' : "<i></i>") + (KM.modo === "logo" && kLogo ? "" : '<span class="snm"><span>' + esc(kSis) + "</span>" + (KM.lema ? '<small class="slema">' + esc(KM.lema) + "</small>" : "") + "</span>") + "</div>";
       el.innerHTML = '<header class="top"><div class="top-in">' + kHead + (window.__rccVer ? '<span class="muted small" style="margin-left:auto">v' + esc(window.__rccVer) + "</span>" : "") + '</div></header><div class="wrap"><section class="login card"><form id="rl_f" class="form pad" autocomplete="on">' +
-        '<div><span class="lbl">Inicio de sesión</span><h2>' + (modo === "codigo" ? "Verificación en dos pasos" : modo === "clave" || modo === "metodo" ? "Ingreso al sistema" : modo === "escolta" ? (rolIng === "chofer" ? "Ingreso de chofer" : "Ingreso de custodio") : "Código de invitación") + '</h2></div>' +
+        '<div><span class="lbl">Inicio de sesión</span><h2>' + (modo === "codigo" ? "Verificación en dos pasos" : modo === "clave" || modo === "metodo" || modo === "escolta" ? "Ingreso al sistema" : false ? (rolIng === "chofer" ? "Ingreso de chofer" : "Ingreso de custodio") : "Código de invitación") + '</h2></div>' +
         
         (vencida ? '<div class="note warn">Su sesión venció. Ingrese de nuevo; los cambios guardados en este equipo se enviarán después.</div>' : "") +
         (info ? '<div class="note info" role="status">' + esc(info) + "</div>" : "") + f +
-        (RC.key && RC.v !== "v3" && modo !== "metodo" && modo !== "codigo" && !(modo === "activar" && paso === 1) ? '<div id="rl_cap" style="min-height:78px"></div>' : "") +
+        (!busy && (RC.key && RC.v !== "v3" || RC.propio) && modo !== "metodo" && modo !== "codigo" && !(modo === "escolta" && escPaso) && !(modo === "activar" && paso === 1) ? '<div id="rl_cap" style="min-height:78px"></div>' : "") +
         (err ? '<div class="note bad" role="alert">' + esc(err) + "</div>" : "") +
         '<div class="actions"' + (modo === "metodo" ? ' style="display:none"' : "") + '><button class="btn primary big-btn" type="submit"' + (busy ? " disabled" : "") + ">" + (busy ? "Verificando…" : modo === "clave" ? "Continuar" : modo === "activar" && paso === 0 ? "Continuar" : modo === "activar" ? "Guardar clave e ingresar" : "Ingresar") + "</button></div>" +
         (modo === "codigo" && dos && (dos.alternos && dos.alternos.length) ? '<p class="hint"><button type="button" class="linkb" data-otros="1">' + (otros ? "Ocultar otros métodos" : "Verificar con otro método") + '</button></p>' + (otros ? '<div class="mtd">' + (dos.alternos || []).map(function (k) { return '<button type="button" class="btn" data-alt="' + k + '" style="width:100%;margin-top:6px">' + esc({ app: "📱 App de códigos", passkey: "🔐 Passkey o llave", correo: "✉️ Código por correo", sms: "💬 Código por SMS", whatsapp: "🟢 Código por WhatsApp", telegram: "✈️ Código por Telegram" }[k] || k) + "</button>"; }).join("")  + "</div>" : "") : "") +
-        (modo === "activar" ? '<p class="hint"><button type="button" class="linkb" data-m="clave">Volver al ingreso</button></p>' : modo === "clave" ? '<p class="hint"><button type="button" class="linkb" data-m="activar">Tengo un código de invitación</button></p>': modo === "olvido" ? '<p class="hint"><button type="button" class="linkb" data-m="activar">Ya tengo un código</button> · <button type="button" class="linkb" data-m="clave">Volver al ingreso</button></p>' : "") +
+        (modo === "activar" ? '<p class="hint"><button type="button" class="linkb" data-m="clave">Volver al ingreso</button></p>' : modo === "clave" ? (lsGet("rcc_noinv") === "1" ? "" : '<p class="hint"><button type="button" class="linkb" data-m="activar">Tengo un código de invitación</button></p>'): modo === "olvido" ? '<p class="hint"><button type="button" class="linkb" data-m="activar">Ya tengo un código</button> · <button type="button" class="linkb" data-m="clave">Volver al ingreso</button></p>' : "") +
         (RC.key ? '<p class="hint" style="font-size:11px">Protegido por reCAPTCHA de Google: <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacidad</a> · <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Condiciones</a>.</p>' : "") +
         "</form></section>" + '<footer class="cr"><span>' + esc(kPie) + '</span><span class="lgft" role="group" aria-label="Idioma / Language">' + [["es", "Español"], ["en", "English"], ["pt", "Português"]].map(function (x, i) { return (i ? '<i aria-hidden="true">·</i>' : "") + '<button type="button" class="lnk" data-rlang="' + x[0] + '" aria-pressed="' + ((window.rccLang || "es") === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</span></footer>" + "</div>";
       var first = el.querySelector("input"); if (first && !busy) first.focus();
       RC.wid = null; pintarCasilla();
     }
     el.onclick = function (e) {
+      if (e.target.closest("[data-capnuevo]")) { pintarCasilla(); return; }
       if (e.target.closest("[data-otros]")) { otros = !otros; pinta(); return; }
       var al = e.target.closest("[data-alt]");
       if (al && dos && dos.esc) { otros = false; pinta(null, true); api("login_escolta", { cedula: dos.ced, tipo: dos.tipo, metodo: al.dataset.alt, dispositivo: lsGet("rcc_dispe") || "" }).then(function (r) { if (r && r.requiere_codigo) { dos = { esc: 1, ced: dos.ced, tipo: dos.tipo, correo: r.correo, metodo: r.metodo, alternos: r.alternos || [] }; pinta(); } else pinta(); }, function (er) { pinta(er.offline ? "Sin conexión." : er.message); }); return; }
@@ -484,12 +500,12 @@ try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = n
         lsSet("rcc_recordar", rec ? "1" : "0"); lsSet("rcc_usr", rec ? usr.toLowerCase() : null);
         pinta(null, true); cap("login", function (t) { return api("login_paso", { usuario: usr, captcha: t }); }).then(function (r) { pt = r.paso;
           // 1.6.46: si es el documento de un custodio o chofer, sigue su ingreso con código (sin volver a pedir el captcha)
-          if (r.escolta) { modo = "escolta"; escPaso = r.paso; pinta(); var ic = document.getElementById("rl_ced"), it = document.getElementById("rl_tdoc"); if (ic) ic.value = usr; if (it && r.tipo) it.value = r.tipo; el.requestSubmit ? el.requestSubmit() : el.dispatchEvent(new Event("submit", { cancelable: true })); return; } mt = { clave: false, metodos: r.metodos || [] }; otros = false; info = ""; if (!mt.metodos.length) { modo = "metodo"; pinta(); return; } pinta(null, true); return api("login", { usuario: usr, sin_clave: 1, paso: pt, dispositivo: lsGet("rcc_disp") || "" }).then(function (q) { if (q && q.requiere_codigo) { dos = { u: usr, c: "", sc: 1, pt: pt, correo: q.correo, metodo: q.metodo, opciones: q.opciones || null, alternos: q.alternos || [] }; modo = "codigo"; pinta(); } else { modo = "metodo"; pinta(); } }, function (er) { modo = "metodo"; pinta(er.offline ? "Sin conexión." : er.message); }); }, function (er) { pinta(er.offline ? "Sin conexión. El primer ingreso necesita internet." : er.message); }); return;
+          if (r.escolta) { modo = "escolta"; escPaso = r.paso; escCed = usr; escTipo = r.tipo || lsGet("rcc_tdoc") || "V"; /* 1.6.79: sin pantalla intermedia: sigue directo con el código */ el.requestSubmit ? el.requestSubmit() : el.dispatchEvent(new Event("submit", { cancelable: true })); return; } mt = { clave: false, metodos: r.metodos || [] }; otros = false; info = ""; if (!mt.metodos.length) { modo = "metodo"; pinta(); return; } pinta(null, true); return api("login", { usuario: usr, sin_clave: 1, paso: pt, dispositivo: lsGet("rcc_disp") || "" }).then(function (q) { if (q && q.requiere_codigo) { dos = { u: usr, c: "", sc: 1, pt: pt, correo: q.correo, metodo: q.metodo, opciones: q.opciones || null, alternos: q.alternos || [] }; modo = "codigo"; pinta(); } else { modo = "metodo"; pinta(); } }, function (er) { modo = "metodo"; pinta(er.offline ? "Sin conexión." : er.message); }); }, function (er) { pinta(er.offline ? "Sin conexión. El primer ingreso necesita internet." : er.message); }); return;
       }
       else if (modo === "codigo" && dos.metodo === "passkey") { p = passkeyObtener(dos.opciones).then(function (a) { return api("login", { usuario: dos.u, clave: dos.c, sin_clave: dos.sc ? 1 : 0, paso: dos.pt || "", passkey: a, metodo: "passkey", dispositivo: lsGet("rcc_disp") || "" }); }); }
       else if (modo === "codigo" && dos.esc) { p = api("login_escolta", { cedula: dos.ced, tipo: dos.tipo, codigo: v("rl_2c").trim(), metodo: dos.metodo, dispositivo: lsGet("rcc_dispe") || "" }); }
       else if (modo === "codigo") { p = api("login", { usuario: dos.u, clave: dos.c, sin_clave: dos.sc ? 1 : 0, paso: dos.pt || "", codigo: v("rl_2c").trim(), metodo: dos.metodo, dispositivo: lsGet("rcc_disp") || "" }); }
-      else if (modo === "escolta") { var ced = v("rl_ced"), tdoc = v("rl_tdoc") || "V"; lsSet("rcc_recordar", "1"); lsSet("rcc_tdoc", tdoc); p = escPaso ? api("login_escolta", { cedula: ced, tipo: tdoc, paso: escPaso, usuario: ced, dispositivo: lsGet("rcc_dispe") || "" }) : cap("escolta", function (t) { return api("login_escolta", { cedula: ced, tipo: tdoc, captcha: t, dispositivo: lsGet("rcc_dispe") || "" }); }); escPaso = ""; escD = { ced: ced, tipo: tdoc }; }
+      else if (modo === "escolta") { var ced = escCed || v("rl_ced") || v("rl_u").trim(), tdoc = escTipo || v("rl_tdoc") || "V"; escCed = ""; escTipo = ""; lsSet("rcc_recordar", "1"); lsSet("rcc_tdoc", tdoc); p = escPaso ? api("login_escolta", { cedula: ced, tipo: tdoc, paso: escPaso, usuario: ced, dispositivo: lsGet("rcc_dispe") || "" }) : cap("escolta", function (t) { return api("login_escolta", { cedula: ced, tipo: tdoc, captcha: t, dispositivo: lsGet("rcc_dispe") || "" }); }); escPaso = ""; escD = { ced: ced, tipo: tdoc }; }
       else if (paso === 0) { var cod = v("rl_cod"); pinta(null, true); cap("activar", function (t) { return api("activar", { codigo: cod, captcha: t }); }).then(function (r) { act = r; act.codigo = cod; if (r.usuario) lsSet("rcc_usr", r.usuario); lsSet("rcc_recordar", "1"); return api("activar", { codigo: cod, sin_clave: 1, dispositivo: lsGet("rcc_disp") || "" }).then(function (q) { if (q && q.dispositivo) lsSet("rcc_disp", q.dispositivo); return iniciarSesion(q.token, q.usuario).then(function () { el.remove(); }); }); }, function (er) { pinta(er.offline ? "Necesita internet para activar la cuenta." : er.message); }); return; }
       else { var cp = v("rl_p1"); if (cp.length < 10 || !/[A-Z]/.test(cp) || !/[a-z]/.test(cp) || !/\d/.test(cp)) return pinta("La clave debe tener al menos 10 caracteres, con mayúscula, minúscula y número."); if (v("rl_p1") !== v("rl_p2")) return pinta("Las claves no coinciden."); lsSet("rcc_recordar", "1"); if (act.usuario) lsSet("rcc_usr", act.usuario); p = api("activar", { codigo: act.codigo, clave: v("rl_p1") }); }
       pinta(null, true);
@@ -499,7 +515,7 @@ try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = n
         if (r && r.dispositivo) lsSet((dos && dos.esc) || modo === "escolta" ? "rcc_dispe" : "rcc_disp", r.dispositivo);
         if (modo === "codigo") { dos = null; modo = "clave"; }
         return iniciarSesion(r.token, r.usuario);
-      }).then(function (x) { if (x !== "2fa") el.remove(); }, function (er) { pinta(er.offline ? "Sin conexión. El primer ingreso necesita internet." : er.message); });
+      }).then(function (x) { if (x !== "2fa") el.remove(); }, function (er) { if (modo === "escolta") { modo = "clave"; escD = null; } pinta(er.offline ? "Sin conexión. El primer ingreso necesita internet." : er.message); });
     };
     pinta();
   }
@@ -526,7 +542,7 @@ try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = n
     var app = document.getElementById("app"); if (app) app.innerHTML = '<main></main>', app.querySelector("main").appendChild(el);
     return syncNow().then(arrancar);
   }
-  function arrancar() { if (resolverListo) { resolverListo(); resolverListo = null; } }
+  function arrancar() { arrancado = true; if (resolverListo) { resolverListo(); resolverListo = null; } }
   function borrarLocal() {
     S.docs.clear(); ++S.ver; S.cursor = 0; S.pend = 0;
     return Promise.all([tx("docs", "readwrite", function (s) { s.clear(); }), tx("outbox", "readwrite", function (s) { s.clear(); }), tx("kv", "readwrite", function (s) { s.clear(); }), caches.delete(FOTOS).catch(function () {})]);
@@ -542,6 +558,7 @@ try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = n
   };
   var assetsApi = {
     list: function (carpeta) { return api("fotos_lista", carpeta ? { carpeta: carpeta } : undefined); },
+    deleteMany: function (ids) { return api("fotos_borrar", { ids: ids }).then(function (r) { return caches.open(FOTOS).then(function (c) { return Promise.all(ids.map(function (id) { return c.delete(BLOB + id); })); }).catch(function () {}).then(function () { return r; }); }); },
     delete: function (id) { return api("foto_borrar", { id: id }).then(function () { return caches.open(FOTOS).then(function (c) { return c.delete(BLOB + id); }).catch(function () {}); }); },
     upload: function (blob, carpeta) {
       var id = hex(16);
@@ -584,6 +601,7 @@ try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = n
     licencia: function () { return api("licencia"); },
     correoConfig: function (d) { return d ? api("correo_config", d, { timeout: 60000 }) : api("correo_config"); },
     usoServidor: function () { return api("uso_servidor"); },
+    traerReportes: function (id) { return api("reportes_servicio", { id: id }).then(function (r) { return aplicar({ docs: r.docs || [] }, []).then(function () { notify(); return (r.docs || []).length; }); }); }, // 1.6.82
     optimizar: function (d) { return api("optimizar", d, { timeout: 120000 }); },
     telegram: function (x) { return api("telegram_prueba", x || {}); },
     captcha: function (x) { return api("captcha_cfg", x || {}); },
@@ -598,7 +616,7 @@ try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = n
     restablecer: function (x) { return api("sistema_restablecer", x).then(function (r) { soon(50); return r; }); },
     telegramReenviar: function (x) { return api("telegram_reenviar", x); },
     panico: function (x) { return api("panico", x); },
-    actualizar: function (clave) { return api("actualizar", { clave: clave, fondo: 1 }, { timeout: 900000 }); },
+    actualizar: function (clave, alConfirmar) { return api("actualizar", { clave: clave, fondo: 1 }, { timeout: 900000, alConfirmar: alConfirmar }); },
     contacto: function (datos, web) { return api("contacto", { datos: datos, web: web || "" }); },
     actEstado: function () { return api("act_estado", undefined, { timeout: 15000 }); },
     respaldos: function () { return api("respaldo_lista"); },
@@ -628,7 +646,6 @@ try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = n
     },
     sincronizar: function () { return syncNow().then(function () { return pendDetalle(); }); },
     pendientes: function () { return pendDetalle(); },
-    cambiarClave: function (actual, nueva) { return api("clave", { actual: actual, nueva: nueva }); },
     restablecerUsuario: function (uid) { return api("restablecer", { uid: uid }); },
     // Acciones nuevas (1.4): seguridad, GPS, mensajería, datos personales. GET si no hay datos.
     llamar: function (accion, datos, qs) { return api(String(accion).replace(/[^a-z_]/g, "") + (qs ? "&" + qs : ""), datos); }
@@ -678,7 +695,8 @@ try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = n
     r[5].forEach(function (k, i) { S.docs.set(k, { d: r[4][i], v: ++S.ver }); });
     var viva = false; try { viva = sessionStorage.getItem("rcc_viva") === "1"; } catch (e) {}
     // "Recordarme" desmarcado: al cerrar el navegador se pide la clave otra vez (los datos guardados se conservan)
-    if (S.token && lsGet("rcc_recordar") === "0" && !viva) { S.token = null; kvSet("token", null); }
+    // 1.9.2: custodios y choferes nunca pierden la sesión al cerrar el navegador (sin datos en la vía no podrían volver a entrar)
+    if (S.token && lsGet("rcc_recordar") === "0" && !viva && !esAppMovil() && !(S.user && S.user.rol === "escolta")) { S.token = null; kvSet("token", null); }
     // Antes de mostrar datos guardados en este equipo se confirma con el servidor que la sesión sigue vigente (sin conexión se usa lo guardado).
     function go() {
       if (!(S.token && S.user)) { pedirIngreso(false); return; }

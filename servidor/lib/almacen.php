@@ -47,7 +47,7 @@ function s3_req($metodo, $clave, $cuerpo = '', $tipo = 'application/octet-stream
     $ch = curl_init($endpoint . $uri);
     curl_setopt_array($ch, [CURLOPT_CUSTOMREQUEST => $metodo, CURLOPT_HTTPHEADER => $h, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 60]);
     if ($metodo === 'PUT') curl_setopt($ch, CURLOPT_POSTFIELDS, $cuerpo);
-    $res = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+    $res = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); if (PHP_VERSION_ID < 80000) curl_close($ch); /* 1.8.6: obsoleta en PHP 8.5, sin efecto desde PHP 8 */
     if ($metodo === 'GET' && $code === 404) return null;
     if ($code < 200 || $code >= 300) throw new RuntimeException("Almacenamiento de fotos respondió $code");
     return $res;

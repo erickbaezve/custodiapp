@@ -76,6 +76,12 @@ footer{font-size:.82rem;color:var(--muted)}
   </section>
 
   <section>
+    <h2>Auditoría de seguridad y calidad</h2>
+    <p class="muted" id="audres"></p>
+    <div class="lista" id="auditoria"></div>
+  </section>
+
+  <section>
     <h2>Pendientes abiertos</h2>
     <div class="ver"><div class="cuerpo" style="border-top:0"><ul id="pendientes"></ul></div></div>
   </section>
@@ -90,8 +96,8 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.6.48",
-  fechaActual: "8 nov 2026",
+  actual: "1.9.8",
+  fechaActual: "9 nov 2026",
   repositorio: { estado: "warn", texto: "Listo en local, GitHub para después" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
   pliego: [
@@ -146,22 +152,697 @@ var DATOS = {
     { estado: "hecho", version: "1.6.45", texto: "Vista de lista en En ruta, Entregados, Monitoreo, Choferes, Camiones y Custodios." },
     { estado: "hecho", version: "1.6.45", texto: "Nuevo servicio: calendario que se cierra al elegir y hora en lista; buscadores de chofer, custodio y camión que se cierran." },
     { estado: "hecho", version: "1.6.46", texto: "Ingreso único: un solo campo «Usuario o documento» para todos." },
-    { estado: "pendiente", texto: "Instalación con Configuración de la empresa prellenada." },
-    { estado: "pendiente", texto: "Simplificar el formulario de fotos." },
-    { estado: "pendiente", texto: "Logo de la app (Android/iOS) desde el panel de licencias." },
-    { estado: "pendiente", texto: "Panel de licencias más profesional y datos del desarrollador prellenados." },
-    { estado: "pendiente", texto: "Interfaz más profesional y revisión en móvil, tablet, laptop y web." }
+    { estado: "hecho", version: "1.6.52", texto: "Panel lateral en el Mapa de GPS ampliado." },
+    { estado: "hecho", version: "1.6.52", texto: "Empresas del visitante se actualizan al cambiar los clientes del destinatario." },
+    { estado: "hecho", version: "1.6.56", texto: "Instalación con los datos de la empresa prellenados desde la licencia." },
+    { estado: "hecho", version: "1.6.56", texto: "Formulario de fotos simple: un recuadro por foto." },
+    { estado: "hecho", version: "1.6.56", texto: "Ícono de la app desde el panel de licencias y descarga de íconos para Android/iOS." },
+    { estado: "hecho", version: "1.6.56", texto: "Panel de licencias: tabla de clientes más limpia y acciones ordenadas." },
+    { estado: "hecho", version: "1.6.56", texto: "Revisión en móvil, tablet (768/1024), laptop y web." }
   ],
+  auditoria: [
+    { p: "1", v: "1.6.65", titulo: "Bitácora a prueba de alteraciones", hecho: ["Cada registro guarda quién, con qué rol, qué cambió (antes y después) y un sello SHA-256 encadenado con el anterior.", "Botón «Verificar integridad»: detecta registros borrados o modificados y avisa como crítico.", "Limpieza de registros viejos sin romper la cadena."], prueba: "18/18" },
+    { p: "2", v: "1.6.67", titulo: "Panel de licencias sin clave y con control de sesiones", hecho: ["El primer usuario se crea sin clave, con app de códigos (TOTP) y códigos de respaldo.", "Sesiones y dispositivos: ver dónde hay sesión abierta y cerrar las demás.", "Interruptor de emergencia del captcha por archivo."], prueba: "11/11" },
+    { p: "3", v: "1.6.72", titulo: "Proxies de confianza y dominio de la petición", hecho: ["La IP real del visitante solo se toma de proxies configurados (Cloudflare, balanceador); nadie puede falsificarla con encabezados.", "El dominio de la petición se valida antes de usarlo en enlaces y correos."], prueba: "9/9" },
+    { p: "4", v: "1.6.74", titulo: "Conflictos de sincronización sin sobrescribir", hecho: ["Cada campo lleva su sello de cambio: si dos equipos editan lo mismo sin conexión, el cambio viejo se rechaza en vez de borrar el nuevo.", "El usuario ve el aviso y el conflicto queda en la bitácora (aunque se deshaga la transacción)."], prueba: "13/13" },
+    { p: "5", v: "1.6.76 · 1.6.82", titulo: "Dependencias al día", hecho: ["App de escritorio Electron 45.", "Versión TypeScript: Next 16, React 19, Express 4.22, Multer 2.5, Nodemailer 10, MySQL2 3.24.", "Apps del teléfono: Capacitor 8.6 solo con conexiones cifradas.", "Todas con 0 vulnerabilidades conocidas."], prueba: "npm audit: 0" },
+    { p: "6", v: "1.6.77", titulo: "Monitoreo y limpieza del historial GPS", hecho: ["Alertas automáticas: servidor sin conexión, cron detenido, disco casi lleno, GPS sin señal.", "Limpieza automática del historial GPS viejo e índice para consultas rápidas.", "Registro de la última ejecución del cron."], prueba: "8/8" },
+    { p: "7", v: "1.6.73 – 1.6.81", titulo: "Pruebas antiguas actualizadas, acceso a datos ajenos y concurrencia", hecho: ["Las pruebas antiguas se adaptaron al ingreso sin clave.", "Se comprobó que un usuario no puede ver ni cambiar datos de otra empresa u otro servicio (IDOR) y que las operaciones simultáneas no se pisan."], prueba: "API 33/33 · seguridad 60/60 · verificación en dos pasos 40/40 · IDOR y concurrencia 16/16 · contacto 14/14 · instalable 15/15 · conflictos 11/11 · usuarios 6/6" },
+    { p: "E", v: "1.7.4", titulo: "Auditoría externa (revisión estática): correcciones", hecho: ["El panel de licencias trae y recrea su .htaccess (raíz y datos/).", "El actualizador del panel instala todos sus archivos (antes faltaban Mercado Pago, pagos, contacto, logo y traducciones).", "El endpoint público «estado» ya no modifica datos.", "La clave de licencia ya no viaja en la dirección (no queda en registros).", "Mercado Pago: firma obligatoria y vigente (30 min).", "Llave del panel fuera de datos/ y guía de copias de las llaves.", "Instalador: ya se bloqueaba y se borraba solo desde 1.6.49."], prueba: "Mercado Pago 6/6 · GPS 8/8 · SMS 14/14 · IDOR 16/16" },
+    { p: "E2", v: "1.7.5", titulo: "Auditoría externa, puntos 6 a 10", hecho: ["Permisos: el pánico solo lo activa el custodio asignado; el recorrido GPS solo la sala de control.", "Revisados fotos, documentos, GPS y almacenamiento.", "SSRF: conexiones a la IP ya revisada.", "Respaldo cifrado creado, dañado y restaurado con éxito.", "Acceso cruzado entre empresas: denegado."], prueba: "Permisos 8/8 · respaldo 7/7 · IDOR 16/16" },
+    { p: "E3", v: "1.7.6", titulo: "Segunda auditoría externa (P0, P1 y pruebas obligatorias)", hecho: ["Instalador con protección CSRF y bloqueado si la base se cae.", "Panel de licencias: bloqueo de escritura obligatorio, copia .bak y sin pérdidas con escrituras simultáneas.", "Mercado Pago: identificador de solicitud y cuenta receptora obligatorios; cada aviso queda registrado.", "Sesiones del teléfono: caducan tras 90 días sin uso.", "Límite de consultas de licencia y verificación TLS.", "Probado con Apache real: nada privado se puede descargar.", "Actualización manipulada: rechazada."], prueba: "14/14 pruebas obligatorias · regresión completa" },
+    { p: "+", v: "1.6.79 – 1.6.98", titulo: "Refuerzos después de la auditoría", hecho: ["Ingreso que no revela qué usuarios o cédulas existen y máximo 3 códigos cada 15 minutos (1.6.79).", "Primera sincronización liviana para equipos nuevos (1.6.82).", "GPS: solo se bloquean claves equivocadas, no equipos válidos (1.6.83).", "GPS del teléfono (8/8) y ubicación por SMS firmada (14/14) (1.6.86–1.6.87).", "Revisión automática de contraste en claro y oscuro (1.6.90).", "Mercado Pago con firma verificada, sin pagos duplicados ni montos distintos (6 pruebas) (1.6.98)."], prueba: "Aprobadas" }
+  ],
+  auditoriaExterna: true,
+  auditoriaPendiente: "Repetir la prueba de concurrencia en el VPS real; las pruebas cruzadas y de respaldo deben repetirse en la instalación real.",
   pendientes: [
     "Al actualizar a 1.6.40: asignar empresas a cada visitante (Usuarios → Editar datos); sin empresas no verán servicios.",
     "Probar en tu servidor. Antes de actualizar: revisar que custodios y choferes tengan correo o Telegram (si no, ya no podrán entrar).",
     "Editar los destinatarios existentes para asignarles su cliente (aparecen como «Sin cliente»).",
     "Conectar GitHub (gh ya está instalado; el inicio de sesión falló y quedó para después) y subir el repositorio a «custodiapp».",
-    "Regenerar los PDF del manual: siguen siendo los anteriores.",
-    "Excel de custodios, choferes y camiones: aún no trae los campos nuevos.",
-    "Decidir si se borra la pantalla de ingreso antigua (vLogin) y los formularios «Cambiar clave»."
   ],
   versiones: [
+    {
+      v: "1.9.8", fecha: "15 nov 2026", titulo: "Notificaciones de Android en 3 idiomas y guía al día",
+      chips: [["ok","APK 1.9.8"]],
+      hecho: ["Notificaciones de la app Android en español, inglés o portugués según el teléfono.","Guía para la otra IA actualizada con todo lo de 1.9.1 a 1.9.8.","Proyecto subido a GitHub (repositorio privado)."],
+      problemas: [],
+      archivos: ["movil/plugins/rcc-gps (Android)","docs/GUIA-CUSTODIAPP-2-TYPESCRIPT.md"]
+    },
+    {
+      v: "1.9.7", fecha: "14 nov 2026", titulo: "Push en la app Android (Firebase) y permisos al iniciar",
+      chips: [["ok","20/20 Firebase con Google simulado"],["warn","sin probar con un Firebase real ni en un teléfono"]],
+      hecho: ["Avisos push en la app Android con Firebase, configurado desde Integraciones.","La clave de la cuenta de servicio se guarda cifrada.","La app pide todos los permisos al iniciar y guía los que falten.","Pasos para el SMS bloqueado («ajuste restringido») en Android 13+."],
+      problemas: ["Las push no llegaban a la app Android: la vista web de Android no admite Web Push (resuelto con Firebase).","El permiso de SMS no se podía activar: restricción de Android para apps fuera de Play Store (se explica cómo habilitarlo)."],
+      archivos: ["servidor/lib/fcm.php","servidor/lib/push.php","servidor/api/extra.php","movil/plugins/rcc-gps (Android)","app/rastreo.html","pruebas/v197_push_fcm.js"]
+    },
+    {
+      v: "1.9.6", fecha: "14 nov 2026", titulo: "Aviso de GPS cada 15 min y SMS cada 30 min, también con la app cerrada",
+      chips: [["ok","APK 1.9.6"],["warn","sin probar en un teléfono real"]],
+      hecho: ["El aviso dice: GPS cada 15 minutos y, sin señal, SMS cada 30 minutos.","La notificación fija del teléfono lo dice con la app cerrada.","Sin señal, la notificación muestra la hora del último SMS."],
+      problemas: [],
+      archivos: ["app/rastreo.html","movil/plugins/rcc-gps (Android)"]
+    },
+    {
+      v: "1.9.5", fecha: "14 nov 2026", titulo: "Panel del custodio más limpio",
+      chips: [["ok","sin botones de más"]],
+      hecho: ["Sin servicio en curso no aparece el aviso del GPS.","En la app de Android, sin botón de SMS: al perder la señal dice solo «su ubicación se está enviando por SMS», con la hora del último."],
+      problemas: [],
+      archivos: ["app/rastreo.html"]
+    },
+    {
+      v: "1.9.4", fecha: "14 nov 2026", titulo: "Android: SMS automático sin señal y GPS solo con servicio",
+      chips: [["ok","6/6 detener"],["ok","SMS de Java aceptado por el servidor"],["warn","sin probar en un teléfono real"]],
+      hecho: ["Sin datos ni wifi, la app de Android manda sola un SMS con la ubicación cada 30 min.","GPS y SMS solo mientras haya un servicio en curso; el servidor avisa cuando ya no hay.","Tope de 48 SMS por corte de señal."],
+      problemas: [],
+      archivos: ["movil/plugins/rcc-gps (Android)","servidor/lib/gps.php","servidor/api/extra.php","app/rastreo.html","pruebas/v194_gps_detener.php"]
+    },
+    {
+      v: "1.9.3", fecha: "14 nov 2026", titulo: "Firma y foto en el correo de entrega, sesión del custodio sin vencimiento",
+      chips: [["ok","3/3 sesión"],["warn","correo sin probar con un envío real"]],
+      hecho: ["Correo de entrega: firma de quien recibe con fecha, hora, ubicación y quién la tomó, bajo el mapa.","Foto de la entrega en el mismo correo.","Custodios y choferes no pierden la sesión en el navegador."],
+      problemas: [],
+      archivos: ["app/rastreo.html","servidor/lib/auth.php","servidor/rcc-offline.js","pruebas/v192_sesion_escolta.php"]
+    },
+    {
+      v: "1.9.2", fecha: "14 nov 2026", titulo: "CRM de WhatsApp",
+      chips: [["ok","26/26 CRM"],["warn","PDF sin probar con fotos reales"]],
+      hecho: ["Bandeja de WhatsApp con la API oficial de Meta: filtros, etiquetas, asignación, nota, cerrar y reabrir.","Responder dentro de 24 h; plantilla aprobada fuera de la ventana o a números nuevos.","Estados enviado, entregado y leído; reconoce custodios, choferes y clientes por su número.","Moderna marcada como beta.","PDF: fotos y logo cargados como en pantalla y reducidos."],
+      problemas: ["Cumplido sin fotos ni logo: se cambió la carga de imágenes del PDF (falta confirmarlo con fotos reales)."],
+      archivos: ["servidor/lib/wa_crm.php","servidor/api/extra.php","servidor/api/index.php","servidor/lib/bot.php","licencias/lib.php","app/rastreo.html","pruebas/v192_wa_crm.js"]
+    },
+    {
+      v: "1.9.1", fecha: "14 nov 2026", titulo: "Editar sin duplicar y mismo orden en los formularios",
+      chips: [["ok","edición probada en el navegador"]],
+      hecho: ["«Editar» en un visitante edita al mismo usuario (antes creaba otro).","Orden único: Nombre · Usuario · Documento · Correo · Teléfono · Telegram.","Lista de custodios en el celular: teléfono alineado con el documento."],
+      problemas: ["El botón Editar de visitantes abría «Agregar destinatario» (corregido).","No se pudo reproducir que el menú se esconda en Destinatarios (pedida captura)."],
+      archivos: ["app/rastreo.html"]
+    },
+    {
+      v: "1.9.0", fecha: "14 nov 2026", titulo: "Planes redistribuidos, bot propio por empresa y cierre de sesiones",
+      chips: [["ok","20/20 licencia"],["ok","12/12 sesiones"],["ok","10/10 bot"],["ok","8/8 listas push"]],
+      hecho: ["Planes: Básico 9 · Profesional 19 · Empresarial 24 · Total 30 funciones.","Push, Difusión y Centro de seguridad se activan o desactivan por cliente y el servidor lo cumple.","Cerrar todas las demás sesiones desde el Centro de seguridad.","Bot de Telegram con el nombre y los datos de cada empresa.","Listas propias en notificaciones push y envío a una persona.","«Centro de mando» ahora se llama «Moderna».","Celular: teléfono, correo y GPS alineados; selector de plantilla a todo el ancho."],
+      problemas: ["Empresarial era casi igual a Total (redistribuido).","Funciones nuevas no se podían apagar desde la licencia (corregido).","El teléfono quedaba corrido 46 px en la cuadrícula del celular (corregido)."],
+      archivos: ["licencias/lib.php","servidor/api/extra.php","servidor/lib/telegram.php","servidor/lib/push.php","servidor/lib/centro.php","servidor/cron.php","app/rastreo.html"]
+    },
+    {
+      v: "1.8.9", fecha: "14 nov 2026", titulo: "Instalador: app de códigos y prueba de Telegram",
+      chips: [["ok","10/10 instalación completa"]],
+      hecho: ["La app de códigos se guarda al comprobarla.","Ya no sale «no coincide» al terminar el formulario.","La prueba de Telegram explica webhook y límite de 24 h y acepta el número de chat."],
+      problemas: ["El código vencía antes de terminar el formulario (corregido).","Telegram decía «no inició el bot» por un webhook activo (corregido)."],
+      archivos: ["servidor/instalar.php","pruebas/v189_instalador_totp.sh"]
+    },
+    {
+      v: "1.8.8", fecha: "14 nov 2026", titulo: "Documentación al día",
+      chips: [["ok","manual 1.7 + PDF"],["ok","guía de la otra IA completa"]],
+      hecho: ["Manual con todas las funciones nuevas y «coordinador».","Guía para la IA de Custodiapp 2 con todo lo agregado hasta hoy.","API, seguridad, respaldos y arquitectura actualizados.","Reglas del proyecto con las pruebas obligatorias."],
+      problemas: ["Los PDF del manual eran del 9 de noviembre (regenerados)."],
+      archivos: ["docs/MANUAL.md","docs/GUIA-CUSTODIAPP-2-TYPESCRIPT.md","docs/API.md","docs/SEGURIDAD.md","docs/HARDENING.md","docs/RESPALDOS.md","docs/ARQUITECTURA.md","CLAUDE.md"]
+    },
+    {
+      v: "1.8.7", fecha: "14 nov 2026", titulo: "Auditoría interna de seguridad",
+      chips: [["ok","197/197 pruebas"],["ok","30 ataques simulados"]],
+      hecho: ["Cerrado un posible SSRF en las suscripciones push.","Sin falsa alarma de integridad al borrar el instalador.","Remitente de los correos entre comillas.","Pruebas de ataque incluidas en cada versión."],
+      problemas: ["Filtro de push engañable con «\\@» (corregido)."],
+      archivos: ["servidor/lib/push.php","servidor/lib/centro.php","servidor/lib/correo.php","pruebas/v187_auditoria.js","pruebas/v187_auditoria.php","pruebas/v187_lic_auditoria.sh"]
+    },
+    {
+      v: "1.8.6", fecha: "13 nov 2026", titulo: "Cierre de las recomendaciones de auditoría",
+      chips: [["ok","167/167 pruebas automáticas"],["ok","deshacer 9/9 · respaldos 9/9"]],
+      hecho: ["Deshacer una actualización con un clic.","Respaldos copiados fuera del servidor y prueba semanal de restauración.","Matriz de compatibilidad revisada en el Centro de seguridad.","Pruebas automáticas obligatorias antes de cada versión."],
+      problemas: ["Aviso curl_close en PHP 8.5 (corregido)."],
+      archivos: ["servidor/lib/licencia.php","servidor/lib/respaldo.php","servidor/lib/centro.php","herramientas/pruebas_todas.py","herramientas/empaquetar.py","docs/COMPATIBILIDAD.md"]
+    },
+    {
+      v: "1.8.5", fecha: "13 nov 2026", titulo: "Mapa bajo la barra y detalle del custodio",
+      chips: [["ok","probado en celular"]],
+      hecho: ["Los botones del mapa ya no tapan la barra superior.","Sin raya suelta en «Última ubicación»."],
+      problemas: ["Botones del mapa encima de la barra al desplazarse (corregido)."],
+      archivos: ["app/rastreo.html"]
+    },
+    {
+      v: "1.8.4", fecha: "13 nov 2026", titulo: "Sello en la firma de entrega",
+      chips: [["ok","probado en el navegador"]],
+      hecho: ["La firma lleva quién la tomó, fecha, hora y ubicación.","El paquete exige la app minificada."],
+      problemas: ["La 1.8.3 salió sin minificar (funciona igual; corregido en el empaquetado)."],
+      archivos: ["app/rastreo.html","herramientas/empaquetar.py"]
+    },
+    {
+      v: "1.8.3", fecha: "13 nov 2026", titulo: "Fotos con sello y «coordinador»",
+      chips: [["ok","regresión sin fallas"],["ok","probado en el navegador"]],
+      hecho: ["Fotos de custodios y choferes solo de cámara, con nombre, fecha y ubicación.","Instalador: botón para probar el código de la app.","Administrador pasa a llamarse coordinador en todo el sistema."],
+      problemas: ["Se podían subir fotos de la galería (corregido)."],
+      archivos: ["app/rastreo.html","servidor/instalar.php","servidor/api/index.php","servidor/lib","licencias/index.php"]
+    },
+    {
+      v: "1.8.2", fecha: "13 nov 2026", titulo: "Elegir contactos de la base de datos e iconos",
+      chips: [["ok","15/15 + regresión"],["ok","recorrido por roles"]],
+      hecho: ["Listas propias armadas eligiendo contactos del sistema.","Iconos: favicon, iPhone 180 px y maskable con margen.","Encabezado del celular sin nombre cortado.","Pánico rojo en Centro de mando."],
+      problemas: ["El ícono de iPhone salía transparente y el botón Pánico blanco (corregido)."],
+      archivos: ["app/rastreo.html","servidor/api/index.php","servidor/api/extra.php","servidor/seguimiento.html","licencias/index.php"]
+    },
+    {
+      v: "1.8.1", fecha: "13 nov 2026", titulo: "Notificaciones push y listas automáticas",
+      chips: [["ok","push 15/15 + cifrado 7/7"],["ok","Google aceptó la firma VAPID"],["ok","panel 16/16"]],
+      hecho: ["Notificaciones push a custodios y choferes con la app cerrada.","Listas automáticas: destinatarios, custodios, choferes y clientes.","Difusión por correo y Telegram en el panel de licencias.","La firma de entrega queda horizontal."],
+      problemas: ["La firma quedaba vertical con el giro automático bloqueado (corregido)."],
+      archivos: ["servidor/lib/push.php","servidor/lib/difusion.php","servidor/api/extra.php","servidor/sw.js","app/rastreo.html","licencias/lib.php","licencias/index.php"]
+    },
+    {
+      v: "1.8.0", fecha: "13 nov 2026", titulo: "Difusión por correo y Telegram",
+      chips: [["ok","21/21 pruebas nuevas"],["ok","regresión sin fallas"]],
+      hecho: ["Listas de contactos y campañas con el formato de la empresa.","Vista previa, prueba y envío por tandas con baja en un clic.","El bot ya no muestra el teclado 1 2 3 4 5 Menú.","Centro de mando: logo blanco visible y colores en el encabezado."],
+      problemas: ["En Centro de mando el color de barra de las combinaciones no se veía (corregido)."],
+      archivos: ["servidor/lib/difusion.php","servidor/api/extra.php","servidor/cron.php","servidor/lib/bot.php","app/rastreo.html","pruebas/v180_difusion.js"]
+    },
+    {
+      v: "1.7.9", fecha: "13 nov 2026", titulo: "Destinatarios del cliente, lista de GPS e icono",
+      chips: [["ok","probado en el navegador"]],
+      hecho: ["Al elegir el cliente se marcan solos sus destinatarios.","Al cambiar de cliente se quitan los del anterior.","Mapa de GPS en lista: guía y ruta en segunda línea.","Icono del Centro de seguridad."],
+      problemas: ["Los destinatarios del cliente dejaron de agregarse cuando el campo cliente pasó a ser un selector (corregido)."],
+      archivos: ["app/rastreo.html"]
+    },
+    {
+      v: "1.7.8", fecha: "13 nov 2026", titulo: "Centro de Seguridad y Estado del Sistema",
+      chips: [["ok","24/24 pruebas"],["ok","regresión sin fallas"]],
+      hecho: ["Pantalla Centro de seguridad: salud del servidor en tarjetas.","Actividad sospechosa de 7 días por IP y por usuario.","Sesiones abiertas con cierre individual.","Integridad de archivos SHA-256 con revisión diaria y aviso.","Errores con número de incidente visible para el usuario."],
+      problemas: ["Panel de licencias: el error de historial.json se resuelve subiendo seguridad.php a mano una vez."],
+      archivos: ["servidor/lib/centro.php","servidor/api/extra.php","servidor/api/index.php","servidor/cron.php","servidor/rcc-offline.js","app/rastreo.html","herramientas/integridad.py","pruebas/v178_centro.js"]
+    },
+    {
+      v: "1.7.7", fecha: "10 nov 2026", titulo: "Fin de «Esto está tardando», aviso de GPS y celular",
+      chips: [["ok","6/6 recargas sin atascarse"]],
+      hecho: ["La app ya no se queda cargando para siempre.","Sin error de equipo GPS duplicado.","Intinerario, listas, camiones y clientes ordenados en el celular.","Firma de entrega en pantalla completa."],
+      problemas: ["La app podía quedarse cargando para siempre (corregido)."],
+      archivos: ["servidor/rcc-offline.js","servidor/lib/gps.php","app/rastreo.html"]
+    },
+    {
+      v: "1.7.6", fecha: "10 nov 2026", titulo: "Segunda auditoría externa",
+      chips: [["ok","14/14 pruebas obligatorias"]],
+      hecho: ["Instalador con CSRF y bloqueo con base caída.","Panel: bloqueo de escritura y actualizador que no se cancela por permisos.","Mercado Pago, sesiones, límites y TLS reforzados."],
+      problemas: ["El actualizador fallaba si la carpeta del panel no deja crear archivos (corregido)."],
+      archivos: ["servidor/instalar.php","licencias/lib.php","licencias/seguridad.php","licencias/index.php","licencias/mp.php","licencias/api.php","servidor/lib/auth.php","servidor/api/extra.php","pruebas/v176_sesiones.js"]
+    },
+    {
+      v: "1.7.5", fecha: "10 nov 2026", titulo: "Auditoría externa, puntos 6 a 10",
+      chips: [["ok","Permisos 8/8 · respaldo 7/7 · IDOR 16/16"]],
+      hecho: ["Pánico y recorrido GPS con permisos correctos.","SSRF: IP fija tras validar.","Respaldo restaurado con éxito."],
+      problemas: ["Dos fallas de permisos encontradas y corregidas."],
+      archivos: ["servidor/api/index.php","servidor/api/extra.php","servidor/lib/seguridad.php","servidor/lib/mensajeria.php","servidor/lib/apiext.php","pruebas/v175_*"]
+    },
+    {
+      v: "1.7.4", fecha: "10 nov 2026", titulo: "Correcciones de la auditoría externa",
+      chips: [["ok","5 hallazgos verificados; 4 corregidos, 1 ya resuelto"]],
+      hecho: ["Protección de archivos del panel y actualizador completo.","Estado público sin cambios de datos.","Clave de licencia fuera de los registros.","Mercado Pago con firma obligatoria."],
+      problemas: ["El actualizador del panel no instalaba sus archivos nuevos (corregido)."],
+      archivos: ["licencias/seguridad.php","licencias/lib.php","licencias/api.php","licencias/mp.php","licencias/index.php","servidor/api/index.php","servidor/lib/auth.php","servidor/lib/licencia.php","servidor/cron.php","herramientas/empaquetar.py","docs/HARDENING.md"]
+    },
+    {
+      v: "1.7.3", fecha: "10 nov 2026", titulo: "Historial completo en el panel Actualizar",
+      chips: [["ok","205 versiones con buscador y paginación"]],
+      hecho: ["El panel de licencias muestra todo lo que se hizo en cada versión."],
+      problemas: [],
+      archivos: ["licencias/index.php","herramientas/historial_json.py","herramientas/empaquetar.py"]
+    },
+    {
+      v: "1.7.2", fecha: "10 nov 2026", titulo: "La auditoría en el historial de versiones",
+      chips: [["ok","Solo documentación"]],
+      hecho: ["Nueva sección «Auditoría de seguridad y calidad» con los 7 puntos, sus versiones y pruebas."],
+      problemas: [],
+      archivos: ["docs/seguimiento/versiones.html"]
+    },
+    {
+      v: "1.7.1", fecha: "10 nov 2026", titulo: "Guía de Custodiapp 2 al día",
+      chips: [["ok","Solo documentación"]],
+      hecho: ["La guía de la otra IA incluye todo lo hecho hasta la 1.7.0 y las lecciones aprendidas."],
+      problemas: [],
+      archivos: ["docs/GUIA-CUSTODIAPP-2-TYPESCRIPT.md"]
+    },
+    {
+      v: "1.7.0", fecha: "10 nov 2026", titulo: "Pendientes cerrados",
+      chips: [["ok","Ajustes del VPS en el manual"]],
+      hecho: ["Guía de ajustes del VPS.","Aviso si otra pestaña bloquea la app.","Código del GPS nativo revisado."],
+      problemas: ["El GPS nativo sigue sin compilar."],
+      archivos: ["docs/MANUAL.md","servidor/rcc-offline.js","movil/plugins/rcc-gps/*"]
+    },
+    {
+      v: "1.6.99", fecha: "10 nov 2026", titulo: "Guía con la abreviatura del cliente",
+      chips: [["ok","ACM-261110-003"]],
+      hecho: ["La guía automática lleva las letras del cliente, la fecha y el consecutivo del día.","Abreviatura editable en la ficha del cliente."],
+      problemas: [],
+      archivos: ["app/rastreo.html"]
+    },
+    {
+      v: "1.6.98", fecha: "10 nov 2026", titulo: "Pago en línea con Mercado Pago",
+      chips: [["ok","6 pruebas con Mercado Pago simulado"]],
+      hecho: ["El cliente paga desde Mi membresía y la licencia se renueva sola.","Dos GPS por persona: se usa la señal más reciente."],
+      problemas: ["Falta probar con una cuenta real de Mercado Pago."],
+      archivos: ["licencias/mp.php","licencias/index.php","licencias/api.php","servidor/api/index.php","app/rastreo.html"]
+    },
+    {
+      v: "1.6.97", fecha: "10 nov 2026", titulo: "Panel de licencias: ficha con pestañas y actualizaciones por grupos",
+      chips: [["ok","Grupo piloto probado: ve y descarga; el resto no hasta liberar"]],
+      hecho: ["Ficha del cliente con pestañas.","Publicar primero para el grupo piloto y luego liberar para todos."],
+      problemas: ["Faltan usuarios del panel con permisos y cobro con pasarela."],
+      archivos: ["licencias/index.php","licencias/api.php","licencias/descargar.php"]
+    },
+    {
+      v: "1.6.96", fecha: "10 nov 2026", titulo: "Servicio GPS nativo propio",
+      chips: [["warn","Sin compilar aquí: probar en Android Studio/Xcode y teléfonos reales"]],
+      hecho: ["Android: GPS con la app cerrada y al reiniciar el teléfono.","iPhone: GPS en segundo plano y reapertura automática."],
+      problemas: ["No se pudo compilar en este equipo."],
+      archivos: ["movil/plugins/rcc-gps/*","app/rastreo.html","docs/APPS-NATIVAS.md"]
+    },
+    {
+      v: "1.6.95", fecha: "10 nov 2026", titulo: "Plantilla de la empresa en todo el sistema",
+      chips: [["ok","Ingreso, paneles, seguimiento y correos con la misma plantilla"]],
+      hecho: ["El administrador fija la plantilla para todos.","Entregados sin separar por mes.","Interruptor del enlace de invitación."],
+      problemas: [],
+      archivos: ["app/rastreo.html","servidor/rcc-offline.js","servidor/api/index.php","servidor/lib/correo.php"]
+    },
+    {
+      v: "1.6.94", fecha: "10 nov 2026", titulo: "Funciones completas, Usuarios en lista y mensajes en ventana",
+      chips: [["ok","Mi membresía muestra las 27 funciones"]],
+      hecho: ["Mi membresía con todas las funciones de cada plan.","Usuarios en lista compacta en el celular.","Mensajes de contacto en lista con ventana de detalle."],
+      problemas: [],
+      archivos: ["app/rastreo.html","licencias/index.php"]
+    },
+    {
+      v: "1.6.93", fecha: "10 nov 2026", titulo: "Monitoreo, Entregados, Modo TV y Usuarios en el celular",
+      chips: [["ok","Medido en vista de celular"]],
+      hecho: ["Botones de vista a la derecha y rutas alineadas.","Entregados en lista: una sola tabla.","Modo TV y Usuarios ordenados en el celular."],
+      problemas: [],
+      archivos: ["app/rastreo.html"]
+    },
+    {
+      v: "1.6.92", fecha: "10 nov 2026", titulo: "Orden del detalle del servicio",
+      chips: [["ok","Medido en vista de celular"]],
+      hecho: ["«Ubicación actual» debajo de la guía y los precintos.","Botones del celular en el orden pedido."],
+      problemas: [],
+      archivos: ["app/rastreo.html"]
+    },
+    {
+      v: "1.6.91", fecha: "10 nov 2026", titulo: "Sesión que no caduca en las apps del teléfono",
+      chips: [["ok","App del teléfono: sesión de 10 años; navegador: 30 días"]],
+      hecho: ["El custodio abre la app y ya está dentro.","Botón «Mantener GPS activo»."],
+      problemas: ["GPS con la app cerrada: necesita servicio nativo propio o plugin comercial."],
+      archivos: ["servidor/rcc-offline.js","servidor/lib/auth.php","app/rastreo.html"]
+    },
+    {
+      v: "1.6.90", fecha: "10 nov 2026", titulo: "Centro de mando sin textos invisibles en modo claro",
+      chips: [["ok","Medición de contraste: 0 textos invisibles en las vistas principales"]],
+      hecho: ["Menú «Más», idioma y botones legibles en claro y oscuro.","«Mantener pantalla encendida» es opcional."],
+      problemas: [],
+      archivos: ["app/rastreo.html","servidor/rcc-offline.js"]
+    },
+    {
+      v: "1.6.89", fecha: "10 nov 2026", titulo: "Pánico: la alerta abre el servicio",
+      chips: [["ok","«Ver el servicio» en lugar de una lista vacía"]],
+      hecho: ["La alerta de pánico abre el servicio con la novedad crítica y apaga la alarma."],
+      problemas: ["Falta probarlo con un pánico real."],
+      archivos: ["app/rastreo.html"]
+    },
+    {
+      v: "1.6.88", fecha: "10 nov 2026", titulo: "Ingreso con cédula sin formulario de identificación",
+      chips: [["ok","Probado en el navegador: la pantalla «Tipo de documento» ya no aparece"]],
+      hecho: ["Custodios y choferes ven solo la pantalla de ingreso y luego el código."],
+      problemas: ["Pendiente: pánico que no se ve al pulsar Revisar."],
+      archivos: ["servidor/rcc-offline.js"]
+    },
+    {
+      v: "1.6.87", fecha: "10 nov 2026", titulo: "GPS en la app web y ubicación por SMS sin internet",
+      chips: [["ok","SMS: 14/14 pruebas del servidor"]],
+      hecho: ["La app instalada desde el navegador comparte el GPS de custodios y choferes mientras está abierta.","Sin internet: ubicación por SMS firmado que aparece en el servicio."],
+      problemas: ["Falta probar en teléfonos reales y con una pasarela real."],
+      archivos: ["app/rastreo.html","servidor/api/extra.php","servidor/lib/gps.php"]
+    },
+    {
+      v: "1.6.86", fecha: "10 nov 2026", titulo: "GPS del teléfono en la app y métricas del panel de licencias",
+      chips: [["ok","GPS del teléfono: 8/8 pruebas del servidor"]],
+      hecho: ["El custodio solo inicia sesión y la app comparte su ubicación durante el servicio.","Panel: métricas del negocio, prueba gratis, versión instalada, exportar e importar clientes."],
+      problemas: ["Falta compilar las apps y probar en teléfonos reales."],
+      archivos: ["servidor/api/extra.php","app/rastreo.html","movil/*","licencias/index.php"]
+    },
+    {
+      v: "1.6.85", fecha: "10 nov 2026", titulo: "Centro de mando personalizable, planes escalonados y panel de licencias",
+      chips: [["ok","Barra flotante legible y colores propios en Centro de mando"]],
+      hecho: ["Planes: Básico 8, Profesional 16, Empresarial 24, Total todas.","Lista de clientes del panel más limpia.","Requieren atención con guía y precinto, sin placa."],
+      problemas: ["Los clientes Empresarial cambian de funciones al editar su ficha."],
+      archivos: ["app/rastreo.html","licencias/index.php","licencias/lib.php","servidor/api/extra.php"]
+    },
+    {
+      v: "1.6.84", fecha: "10 nov 2026", titulo: "Guía para construir Custodiapp 2 en TypeScript",
+      chips: [["ok","Solo documentación; el sistema actual no cambia"]],
+      hecho: ["Indicaciones completas para la IA que hará la versión nueva para clientes nuevos."],
+      problemas: [],
+      archivos: ["docs/GUIA-CUSTODIAPP-2-TYPESCRIPT.md"]
+    },
+    {
+      v: "1.6.83", fecha: "10 nov 2026", titulo: "Plantilla «Centro de mando» y GPS sin bloqueos falsos",
+      chips: [["ok","GPS: 650 envíos seguidos aceptados; solo se bloquean claves equivocadas"]],
+      hecho: ["Nueva plantilla «Centro de mando» en lugar de «Logística moderna».","Un GPS válido que envía muy seguido ya no se bloquea."],
+      problemas: ["Falta revisarla en una tableta real."],
+      archivos: ["app/rastreo.html","servidor/api/extra.php","servidor/lib/seguridad.php"]
+    },
+    {
+      v: "1.6.82", fecha: "10 nov 2026", titulo: "Sincronización liviana, webhook automático y apps nativas al día",
+      chips: [["ok","Primera sincronización: 1.094 en vez de 2.204 documentos en la prueba"]],
+      hecho: ["Un equipo nuevo no baja los reportes de más de 60 días; se traen al abrir el servicio.","Webhook de Telegram automático con https.","Apps nativas: Capacitor 8.6, solo conexiones cifradas, guía de compilación."],
+      problemas: ["Compilar y firmar las apps requiere Android Studio y Xcode."],
+      archivos: ["servidor/api/index.php","servidor/lib/telegram.php","servidor/rcc-offline.js","app/rastreo.html","movil/*","docs/APPS-NATIVAS.md"]
+    },
+    {
+      v: "1.6.81", fecha: "10 nov 2026", titulo: "Auditoría completa: todas las pruebas al día",
+      chips: [["ok","Verificación en dos pasos 40/40"]],
+      hecho: ["Última prueba antigua portada: correo, app de códigos y passkeys.","Auditoría puntos 1 a 7 terminados."],
+      problemas: ["Faltan pruebas con equipos y cuentas reales (app instalada, bot, correos)."],
+      archivos: ["pruebas/dos_pasos.js","pruebas/_entrar.js"]
+    },
+    {
+      v: "1.6.80", fecha: "10 nov 2026", titulo: "Zoom en mapas y correos, botón Salir, pruebas de IDOR y concurrencia",
+      chips: [["ok","Probada en navegador"],["ok","IDOR y concurrencia 16/16"]],
+      hecho: ["Al elegir un servicio el mapa se acerca a la ruta; tocar un camión o un punto también acerca.","La ruta de los correos de inicio y entrega llena toda la imagen.","Botón «Salir» visible en la barra superior.","Auditoría punto 7: pruebas de acceso a datos ajenos y de concurrencia."],
+      problemas: ["La concurrencia real conviene repetirla en el VPS (el servidor local atiende una petición a la vez)."],
+      archivos: ["app/rastreo.html","pruebas/v1680_idor_concurrencia.js"]
+    },
+    {
+      v: "1.6.79", fecha: "10 nov 2026", titulo: "Ingreso que no revela usuarios y límite de códigos",
+      chips: [["ok","Probado por la API y en navegador"]],
+      hecho: ["No se revela si un usuario o una cédula existe: misma respuesta para todos.","Máximo 3 códigos cada 15 minutos; al cuarto indica cuánto esperar.","Cédula de custodio/chofer: sin pantalla intermedia.","«Tengo un código de invitación» funciona.","«Misma ruta ×N» junto a la ruta."],
+      problemas: ["Quien escriba mal su cédula ve «código enviado» (no se revela si existe)."],
+      archivos: ["servidor/api/index.php","servidor/lib/seguridad.php","servidor/rcc-offline.js"]
+    },
+    {
+      v: "1.6.78", fecha: "10 nov 2026", titulo: "Botones de Telegram, Entregados en tabla y plantilla en todo el sistema",
+      chips: [["ok","Probada en navegador"],["ok","Pruebas antiguas 91/91"],["warn","Bot: probar con cuenta real"]],
+      hecho: ["Telegram: los botones actualizan el mismo mensaje; webhook viejo corregido solo.","Entregados en lista con el formato de la tabla de avance.","La plantilla moderna cambia toda la interfaz (letra, botones, campos, tarjetas, colores).","Auditoría punto 7: 4 pruebas antiguas portadas (91/91)."],
+      problemas: ["Pendiente: portar dos_pasos.js y pruebas de IDOR y concurrencia."],
+      archivos: ["servidor/lib/bot.php","servidor/lib/telegram.php","app/rastreo.html","pruebas/_entrar.js","pruebas/*.js"]
+    },
+    {
+      v: "1.6.77", fecha: "9 nov 2026", titulo: "Monitoreo automático, historial GPS y fondo del ícono",
+      chips: [["ok","Monitoreo 8/8"]],
+      hecho: ["Auditoría punto 6: avisos automáticos de disco, respaldos, correos, errores, cron y memoria.","El historial GPS se limpia solo cada día (con índice por fecha).","Panel de licencias: fondo del ícono de la app; un logo blanco ya no queda invisible."],
+      problemas: [],
+      archivos: ["servidor/lib/monitor.php","servidor/cron.php","servidor/api/index.php","licencias/index.php","app/rastreo.html"]
+    },
+    {
+      v: "1.6.76", fecha: "9 nov 2026", titulo: "Dependencias al día, plantilla moderna visible y GPS alineado",
+      chips: [["ok","Backend y frontend TS: 0 vulnerabilidades"],["ok","Probada en navegador"]],
+      hecho: ["Auditoría punto 5: Electron 45, multer 2, nodemailer 10, Next.js 16 con archivos de versiones fijas.","Plantilla «Logística moderna» rehecha: menú lateral de íconos, barra clara, indicadores con ícono, acento azul. Selector en Menú → Preferencias.","Custodios y choferes: GPS pegado a la identificación en todas las vistas."],
+      problemas: ["La app móvil (Capacitor 6) queda para cuando se compilen las apps nativas."],
+      archivos: ["escritorio/package*.json","ts/backend/package*.json","ts/frontend/package*.json","app/rastreo.html"]
+    },
+    {
+      v: "1.6.75", fecha: "9 nov 2026", titulo: "Espacios en custodios, usuarios y vista media",
+      chips: [["ok","Probada en navegador"]],
+      hecho: ["Custodios y choferes: foto alineada con nombre y documento, menos espacio.","Usuarios: «Activo» y «Sesión abierta» arriba a la derecha.","Vista media: fecha y hora en lugar de la placa."],
+      problemas: [],
+      archivos: ["app/rastreo.html"]
+    },
+    {
+      v: "1.6.74", fecha: "9 nov 2026", titulo: "Cambios simultáneos sin pisarse y revisión por dispositivo",
+      chips: [["ok","Conflictos 13/13 · API 33/33 · Bitácora 18/18"],["ok","Revisado en 375 / 768 / 1366 / 1600 px"]],
+      hecho: ["Auditoría punto 4: si dos personas cambian el mismo dato, se conserva el más reciente y se avisa (antes se pisaba en silencio).","Un reporte viejo no cambia la ubicación actual del servicio.","Interfaz revisada en celular, tablet, laptop y PC: sin desbordes; el «atrasado» siempre visible en la vista media."],
+      problemas: [],
+      archivos: ["servidor/api/index.php","servidor/lib/docs.php","servidor/rcc-offline.js","app/rastreo.html","pruebas/v1674_conflictos.js"]
+    },
+    {
+      v: "1.6.73", fecha: "9 nov 2026", titulo: "Corrección: la app se vuelve a poder instalar",
+      chips: [["ok","Prueba de instalación 15/15"],["warn","Probar en el celular con https"]],
+      hecho: ["El manifiesto salía sin start_url/scope/id desde la 1.6.68: corregido (Android ya permite instalar).","La licencia se vuelve a guardar en el equipo.","Prueba automática de que la app es instalable."],
+      problemas: ["Error introducido en la 1.6.68 por un comentario en medio de una línea."],
+      archivos: ["servidor/api/index.php","servidor/rcc-offline.js","pruebas/v1673_instalable.js"]
+    },
+    {
+      v: "1.6.72", fecha: "9 nov 2026", titulo: "Plantilla moderna, avance en el Dashboard y proxies de confianza",
+      chips: [["ok","Probada en navegador"],["ok","Proxies 9/9 · API 33/33 · Bitácora 18/18"]],
+      hecho: ["Plantilla «Logística moderna» elegible por equipo (la Clásica queda igual).","Dashboard: tabla compacta de servicios en ruta con barra de avance.","Auditoría punto 3: la IP real, HTTPS y el dominio solo se toman de proxies de confianza.","GPS y tarjetas medianas más compactas."],
+      problemas: [],
+      archivos: ["app/rastreo.html","servidor/lib/seguridad.php","licencias/seguridad.php","docs/HARDENING.md","pruebas/v1672_proxies.sh"]
+    },
+    {
+      v: "1.6.71", fecha: "9 nov 2026", titulo: "Tres tamaños de vista claros y vistas en GPS",
+      chips: [["ok","Probada en navegador"]],
+      hecho: ["En Ruta y Entregados: la vista media es una tarjeta mediana (103 px) entre las grandes (205 px) y la lista (50 px).","GPS: botones de vista (grande, mediana y lista).","Monitoreo en Vivo (lista): fecha y hora en dos líneas.","Botones del detalle con su tamaño normal."],
+      problemas: [],
+      archivos: ["app/rastreo.html"]
+    },
+    {
+      v: "1.6.70", fecha: "9 nov 2026", titulo: "Prueba de carga, capacidad, identificación de servicios y API",
+      chips: [["ok","Probada en navegador"],["ok","API 33/33"],["ok","Carga: 3.000/mes y 36.000/año"]],
+      hecho: [
+        "Cada servicio con color propio y aviso «Misma ruta ×N»; ficha grande al reportar con guía, placa, cliente, chofer y atraso.",
+        "Detalle: ubicación actual sobre los botones; Ingresar reporte, Registrar entrega, Ver en el mapa y Aviso de vía en la primera fila.",
+        "Servidor y recursos: tarjeta de capacidad con «Cumple / Al límite / No cumple» y servidor recomendado.",
+        "Respaldo automático por partes: ya no se cae con un año de datos.",
+        "API: probada (33/33) y nuevo resumen de la operación."
+      ],
+      problemas: ["Con 36.000 servicios el respaldo agotaba la memoria: corregido.","Primera sincronización de un equipo nuevo con un año de datos ≈ 117 MB: queda propuesta para reducirla."],
+      archivos: ["app/rastreo.html","servidor/lib/respaldo.php","servidor/lib/apiext.php","servidor/api/index.php","pruebas/carga_*.{php,js}","pruebas/api_externa.js"]
+    },
+    {
+      v: "1.6.69", fecha: "9 nov 2026", titulo: "Bot de consultas con formato y botones",
+      chips: [["ok","Probado por línea de comandos"],["warn","Falta probar con cuentas reales"]],
+      hecho: ["Mensajes con negritas, íconos y separadores.","Telegram: botones por guía y de opciones dentro del mensaje.","WhatsApp: menú en lista y hasta 3 botones por respuesta."],
+      problemas: ["Hay que volver a guardar el bot de Telegram para que el webhook acepte los botones."],
+      archivos: ["servidor/lib/bot.php","servidor/lib/telegram.php","servidor/api/index.php"]
+    },
+    {
+      v: "1.6.68", fecha: "9 nov 2026", titulo: "Ver en el mapa, tarjetas y listas alineadas, minutas y nombre de la app",
+      chips: [["ok","Probada en navegador"]],
+      hecho: [
+        "«🗺 Ver en el mapa»: mapa grande con ruta real, avance y GPS del chofer y del custodio (o el último reporte).",
+        "Custodios, choferes y clientes: sin hueco bajo el nombre; clientes con Teléfono | Correo en 2 columnas.",
+        "Celular, vista de lista: botones a la derecha, filas más compactas.",
+        "Usuarios alineados; «Destinatario» en vez de «Visitante» al crear usuarios.",
+        "Minutas: filtro corregido (página, contador y columnas).",
+        "Nombre de la app instalada configurable en el panel de licencias."
+      ],
+      problemas: [],
+      archivos: ["app/rastreo.html","licencias/index.php","licencias/api.php","servidor/api/index.php","servidor/rcc-offline.js"]
+    },
+    {
+      v: "1.6.67", fecha: "9 nov 2026", titulo: "Panel de licencias sin clave y control de sesiones",
+      chips: [["ok","Prueba automática 11/11"],["ok","Imagen del mapa probada"]],
+      hecho: [
+        "Auditoría punto 2: el superusuario se crea sin clave (usuario + app de códigos + códigos de respaldo).",
+        "Sesiones y dispositivos: ver equipos con sesión abierta y cerrarlos (uno o todos los demás).",
+        "No se puede quitar el último método de verificación si la cuenta no tiene clave.",
+        "Imagen del mapa del correo probada: ruta real, zoom y JPEG liviano."
+      ],
+      problemas: ["El aviso de sesión cerrada por inactividad no se veía en la pantalla de ingreso: corregido."],
+      archivos: ["licencias/index.php","licencias/lib.php","licencias/seguridad.php","app/rastreo.html","pruebas/v1667_licencias.sh"]
+    },
+    {
+      v: "1.6.66", fecha: "9 nov 2026", titulo: "Reporte atrasado, fecha y hora de reportes, aviso de turno y celular",
+      chips: [["ok","Probada en navegador"],["warn","Imagen del correo sin probar"]],
+      hecho: [
+        "El conteo de reporte atrasado se reinicia con cada reporte enviado.",
+        "Fecha y hora al ingresar un reporte y al editar uno enviado.",
+        "Custodios y choferes confirman el código en cada ingreso.",
+        "Celular: botones apilados en paneles de custodio/chofer, entregados compactos, «Registrar entrega» verde, lista de Clientes/Choferes/Custodios/Camiones ordenada.",
+        "Operador: aviso para iniciar y cerrar el turno con la minuta.",
+        "Dashboard: mapa a la altura de «Requieren atención».",
+        "Correo: mapa con la ruta real y zoom al origen y destino."
+      ],
+      problemas: ["Coordenadas guardadas como lista bloqueaban el detalle del servicio: corregido."],
+      archivos: ["app/rastreo.html","servidor/api/index.php","servidor/rcc-offline.js","herramientas/i18n_*"]
+    },
+    {
+      v: "1.6.65", fecha: "9 nov 2026", titulo: "Bitácora a prueba de alteraciones, tarjetas alineadas y capas en el Dashboard",
+      chips: [["ok","Probada en navegador"],["ok","Prueba automática 18/18"]],
+      hecho: [
+        "Auditoría punto 1: cada registro guarda rol, valor antes → después y un sello encadenado.",
+        "En listas (clientes, rutas…) solo el elemento que cambió: «clientes › Empresa A › tel».",
+        "«🔒 Verificar integridad» y revisión diaria: si borran o cambian un registro, aviso crítico a los administradores.",
+        "Tarjetas en tablet y PC: nombre alineado con la foto; teléfono y correo en su propia línea.",
+        "Dashboard: botones «Puntos de interés» y «Rutas» en el mapa en vivo."
+      ],
+      problemas: ["El antes/después salía vacío o como «{…}»: corregido comparando dentro de las listas."],
+      archivos: ["servidor/lib/db.php","servidor/lib/docs.php","servidor/api/extra.php","servidor/cron.php","app/rastreo.html","pruebas/v1665_bitacora.js"]
+    },
+    {
+      v: "1.6.64", fecha: "9 nov 2026", titulo: "Servicio con buscadores, 2.º custodio y ruta real en el mapa",
+      chips: [["ok","Probada en navegador (web y celular)"]],
+      hecho: [
+        "Nuevo servicio: chofer, custodio y camión con buscador y tarjeta del seleccionado; «+ Agregar segundo custodio».",
+        "Buscadores para cliente, ruta guardada, origen y destino.",
+        "Monitoreo: ruta real por carretera, origen, destino y dónde va el camión.",
+        "Ingreso: ya no aparece otro captcha antes del código.",
+        "Celular: Custodios, Choferes, Clientes y Camiones con tarjetas grandes, cuadrícula mediana y lista pequeña.",
+        "Manuales PDF regenerados."
+      ],
+      problemas: ["El manual de instalación nuevo es solo texto (el anterior tenía capturas)."],
+      archivos: ["app/rastreo.html","servidor/rcc-offline.js","servidor/lib/docs.php","servidor/.htaccess","herramientas/gen_pdf_manual.py","docs/*.pdf"]
+    },
+    {
+      v: "1.6.63", fecha: "9 nov 2026", titulo: "Buzón de errores, avisos de seguridad y paneles revisados",
+      chips: [["ok","Probada en navegador"]],
+      hecho: [
+        "Paneles revisados: administrador, operador, visitante, custodio y chofer sin errores.",
+        "Buzón «Reportar un error» para administradores y operadores: llega al panel de licencias → Mensajes.",
+        "Avisos de seguridad por Telegram y correo a todos los administradores (ataques y eventos críticos).",
+        "Bot: opciones 3 (próximas salidas), 4 (últimos reportes) y 5 (contacto de la sala).",
+        "Dashboard con botones del mismo tamaño; Itinerario en lista con fechas."
+      ],
+      problemas: ["Para recibir avisos por Telegram, cada administrador debe tener su Telegram en el perfil y pulsar «Iniciar» en el bot."],
+      archivos: ["servidor/lib/avisos.php","servidor/lib/db.php","servidor/lib/bot.php","app/rastreo.html"]
+    },
+    {
+      v: "1.6.62", fecha: "9 nov 2026", titulo: "Captcha siempre en el ingreso y selector de color",
+      chips: [["ok","Probada en navegador y API"]],
+      hecho: [
+        "Ingreso con captcha siempre: casilla «No soy un robot» (v2) con claves de Google, o código en imagen propio sin ellas.",
+        "Panel de licencias: selector de color con muestras, «Otro color» y vista previa.",
+        "Panel de operador revisado: 14 pantallas sin errores."
+      ],
+      problemas: ["Falta revisar los paneles de visitante, custodio y chofer."],
+      archivos: ["servidor/lib/seguridad.php","servidor/api/index.php","servidor/rcc-offline.js","licencias/lib.php","licencias/index.php"]
+    },
+    {
+      v: "1.6.61", fecha: "9 nov 2026", titulo: "Limpieza del ingreso antiguo, visitante = destinatario y planes al día",
+      chips: [["ok","Pruebas automáticas y navegador"]],
+      hecho: [
+        "Se quitaron la pantalla de ingreso con clave/PIN y los formularios «Cambiar clave».",
+        "«Editar» de un visitante abre su formulario de destinatario.",
+        "Planes: nuevas funciones Panel de visitantes, Bot de consultas y API externa, y el sistema las respeta.",
+        "5 baterías de pruebas automáticas pasan completas."
+      ],
+      problemas: ["Las 6 baterías antiguas de pruebas son de cuando había clave: hay que adaptarlas al ingreso con código."],
+      archivos: ["app/rastreo.html","servidor/rcc-offline.js","servidor/api/index.php","servidor/lib/bot.php","licencias/lib.php"]
+    },
+    {
+      v: "1.6.60", fecha: "9 nov 2026", titulo: "Bot al día, Excel completo y correo del desarrollador",
+      chips: [["ok","Probada en servidor local"]],
+      hecho: [
+        "Bot de consultas: ya no pide configurar Telegram si ya está; botón «Volver a revisar» y aviso exacto de lo que falta en WhatsApp.",
+        "Excel de custodios, choferes y camiones con los campos nuevos (armado, modelo, vencimientos, correo y Telegram).",
+        "Asistente del panel de licencias con tu correo."
+      ],
+      problemas: [],
+      archivos: ["app/rastreo.html","servidor/api/index.php","licencias/desarrollador.json"]
+    },
+    {
+      v: "1.6.59", fecha: "9 nov 2026", titulo: "Vistas en celular y asistente de licencias prellenado",
+      chips: [["ok","Probada en celular, tablet y computador"]],
+      hecho: [
+        "Itinerario en celular: compacta en 2 líneas y lista en 1 línea (antes el texto quedaba aplastado).",
+        "Entregados en lista en celular: 2 líneas por servicio.",
+        "Botones de vista alineados y del mismo alto que los demás en cada dispositivo.",
+        "Asistente del panel de licencias con los datos del desarrollador ya escritos."
+      ],
+      problemas: ["Falta tu correo, teléfono, WhatsApp y Telegram en licencias/desarrollador.json."],
+      archivos: ["app/rastreo.html","licencias/lib.php","licencias/index.php","licencias/desarrollador.json"]
+    },
+    {
+      v: "1.6.58", fecha: "9 nov 2026", titulo: "Listas ordenadas, GPS ampliado con detalle y destinatario = visitante",
+      chips: [["ok","Probada en el navegador"]],
+      hecho: [
+        "Vista lista de servicios: columnas alineadas y filas más bajas (más servicios a la vista).",
+        "Clientes, Choferes, Custodios y Camiones: tabla con encabezados en la vista lista; tarjetas con margen, etiquetas y teléfono / correo separados.",
+        "Mapa de GPS ampliado: trazabilidad, reproducción, historial y PDF a la derecha; periodo compacto (Servicio · Hoy · 24 h · 7 días · 📅).",
+        "Agregar destinatario pide el usuario y crea el visitante."
+      ],
+      problemas: ["Para crear el acceso el servidor exige celular y Telegram del destinatario."],
+      archivos: ["app/rastreo.html","servidor/app.js","servidor/app.css"]
+    },
+    {
+      v: "1.6.57", fecha: "9 nov 2026", titulo: "Bot de consultas por WhatsApp y Telegram",
+      chips: [["ok","Probado en servidor local"],["warn","Falta probar con Meta/Telegram reales"]],
+      hecho: [
+        "Los visitantes escriben al bot: «1» en ruta, «2» entregados, o la guía/placa para ver estado y enlace.",
+        "Solo responde a personas registradas y solo sobre los servicios de sus empresas.",
+        "Gratis: Telegram siempre; WhatsApp cuando la persona escribe primero (conversación de servicio).",
+        "Se configura en Integraciones → Bot de consultas; guía en docs/BOT.md."
+      ],
+      problemas: ["Para WhatsApp hay que pegar en Meta la URL y el token, y en el sistema la clave secreta de la app."],
+      archivos: ["servidor/lib/bot.php","servidor/lib/telegram.php","servidor/api/index.php","servidor/cron.php","app/rastreo.html","docs/BOT.md"]
+    },
+    {
+      v: "1.6.56", fecha: "9 nov 2026", titulo: "Instalación prellenada, fotos simples e íconos de la app",
+      chips: [["ok","Probada en el navegador"]],
+      hecho: [
+        "Instalador: la licencia va primero y llena empresa, contacto, correo y teléfono (con país).",
+        "Fotos: un recuadro por foto («＋ Agregar foto», luego «Cambiar» y ✕).",
+        "Panel de licencias: «Descargar íconos para Android/iOS» y tabla de clientes más limpia.",
+        "Tablet: el Itinerario ya no se sale de la pantalla."
+      ],
+      problemas: ["Siguiente: chatbot de WhatsApp y Telegram para visitantes."],
+      archivos: ["servidor/instalar.php","licencias/api.php","licencias/index.php","app/rastreo.html"]
+    },
+    {
+      v: "1.6.55", fecha: "9 nov 2026", titulo: "Vista lista: guía, fecha, cliente, ruta y estado",
+      chips: [["ok","Probada en el navegador"]],
+      hecho: ["En Ruta, Monitoreo y Entregados en vista lista muestran Guía · Fecha · Cliente · Ruta · Estado (sin placa)."],
+      problemas: [],
+      archivos: ["app/rastreo.html","servidor/app.js","servidor/app.css"]
+    },
+    {
+      v: "1.6.54", fecha: "9 nov 2026", titulo: "Visitante = formulario de destinatario",
+      chips: [["ok","Probada en el navegador"]],
+      hecho: ["En Usuarios → Nuevo usuario, «Visitante» abre el formulario de destinatario con el acceso ya marcado."],
+      problemas: [],
+      archivos: ["app/rastreo.html","servidor/app.js"]
+    },
+    {
+      v: "1.6.53", fecha: "9 nov 2026", titulo: "Actualizar con código, borrar fotos en lote y botones de vista",
+      chips: [["ok","Probada en el navegador"]],
+      hecho: [
+        "Actualizar el sistema: primero el código y después la ventana de avance (ya no se cierra antes de escribirlo).",
+        "Almacenamiento de fotos: «Seleccionar todas» por carpeta y «Borrar seleccionadas» (con confirmación y código).",
+        "Botones de vista del mismo alto y alineados; Itinerario con lista compacta; En Ruta/Entregados en 2 líneas.",
+        "Clientes con vistas; tarjetas de choferes, custodios y camiones más compactas.",
+        "Entregados en lista: Filtros, Ordenar y Excel en una fila; alertas de GPS legibles en modo oscuro."
+      ],
+      problemas: ["La actualización real con tu servidor de licencias no se probó (aquí no hay versión nueva publicada)."],
+      archivos: ["app/rastreo.html","servidor/rcc-offline.js","servidor/api/index.php","herramientas/i18n_auto.json","herramientas/i18n_extra.py"]
+    },
+    {
+      v: "1.6.52", fecha: "9 nov 2026", titulo: "Panel lateral en Mapa de GPS",
+      chips: [["ok","Probada en escritorio y móvil"]],
+      hecho: [
+        "Mapa de GPS ampliado: lista de equipos con buscador a la izquierda, queda abierta al elegir uno.",
+        "Visitantes: sus empresas siguen a los clientes del destinatario (ya no hay que cambiarlas en Usuarios).",
+        "Paquete minificado otra vez (1.6.50 y 1.6.51 salieron sin minificar, funcionan igual)."
+      ],
+      problemas: ["El globo del marcador GPS aún muestra «· →» si la ciudad no tiene abreviatura."],
+      archivos: ["app/rastreo.html","servidor/app.js","herramientas/i18n_auto.json","herramientas/i18n_extra.py"]
+    },
+    {
+      v: "1.6.51", fecha: "9 nov 2026", titulo: "Monitoreo: la lista ya no se cierra",
+      chips: [["ok","Probada en escritorio, tablet y móvil"]],
+      hecho: [
+        "Monitoreo ampliado: la lista de servicios queda abierta al elegir uno; el elegido se resalta y «← Ver todos en el mapa» vuelve a la vista general.",
+        "En móvil la lista es compacta y no queda tapada por «Cerrar»; en tablet, lista a la izquierda y mapa a la derecha.",
+        "Panel de custodios y choferes: rutas de «Servicios entregados» más pequeñas."
+      ],
+      problemas: [],
+      archivos: ["app/rastreo.html","servidor/app.js","servidor/app.css"]
+    },
+    {
+      v: "1.6.50", fecha: "9 nov 2026", titulo: "Respaldos cifrados",
+      chips: [["ok","Probada en servidor local"],["info","Auditoría §7"]],
+      hecho: [
+        "Copias de seguridad cifradas con AES-256-GCM (archivo .rccenc), también las que van por correo.",
+        "Un archivo alterado o de otra clave no se restaura; las copias .json.gz antiguas sí.",
+        "Guía docs/RESPALDOS.md: cómo guardar la clave maestra y restaurar en un servidor nuevo.",
+        "Decisión: custodios siguen con documento + código, sin PIN."
+      ],
+      problemas: ["Sin la clave maestra (datos/.clave_maestra) las copias no se abren: guárdala fuera del servidor."],
+      archivos: ["servidor/lib/respaldo.php","servidor/api/index.php","app/rastreo.html","docs/RESPALDOS.md","pruebas/v1650_respaldo_cifrado.js"]
+    },
+    {
+      v: "1.6.49", fecha: "9 nov 2026", titulo: "Auditoría fase 1: captcha e instalador",
+      chips: [["ok","Probada en servidor local"]],
+      hecho: [
+        "El captcha falla cerrado si Google no responde.",
+        "El instalador se borra solo al terminar; botón «Instalar Custodiapp» en la pantalla de sistema no instalado.",
+        "Diagnóstico de la auditoría en la bitácora."
+      ],
+      problemas: [],
+      archivos: ["servidor/lib/seguridad.php","servidor/instalar.php","servidor/rcc-offline.js","docs/BITACORA.md"]
+    },
     {
       v: "1.6.48", fecha: "9 nov 2026", titulo: "Guía de salida y visitantes como destinatarios",
       chips: [["info","Entregada"],["warn","Sin probar en navegador"]],
@@ -414,6 +1095,11 @@ if (!DATOS.pliego.length) {
     return '<li><span class="pill '+(cls[p.estado]||"info")+'">'+esc(p.estado)+(p.version?' · '+esc(p.version):"")+'</span> '+esc(p.texto)+'</li>';
   }).join("")+'</ul></div></div>';
 }
+
+document.getElementById("audres").textContent = "Los 7 puntos de la auditoría están hechos. Pendiente: " + DATOS.auditoriaPendiente;
+document.getElementById("auditoria").innerHTML = DATOS.auditoria.map(function(a){
+  return '<details class="ver"><summary><span class="num">'+(a.p==="+"?"+":"§"+esc(a.p))+'</span><span class="tit"><h2>'+esc(a.titulo)+'</h2><span class="fecha muted">Versión '+esc(a.v)+'</span></span><span class="flecha" aria-hidden="true">▸</span><span class="chips"><span class="pill ok">Hecho</span><span class="pill info">Pruebas: '+esc(a.prueba)+'</span></span></summary><div class="cuerpo"><div class="bloque"><h3>Qué se hizo</h3>'+lista(a.hecho)+'</div></div></details>';
+}).join("");
 
 document.getElementById("pendientes").innerHTML = DATOS.pendientes.map(function(x){return "<li>"+esc(x)+"</li>"}).join("");
 

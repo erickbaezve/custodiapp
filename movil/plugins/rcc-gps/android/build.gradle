@@ -1,0 +1,19 @@
+// 1.6.96: plugin local de Capacitor (Java, sin Kotlin) · GPS nativo propio de Custodiapp
+apply plugin: 'com.android.library'
+android {
+    namespace "com.custodiapp.gps"
+    compileSdk project.hasProperty('compileSdkVersion') ? rootProject.ext.compileSdkVersion : 36
+    defaultConfig {
+        minSdkVersion project.hasProperty('minSdkVersion') ? rootProject.ext.minSdkVersion : 24
+        targetSdkVersion project.hasProperty('targetSdkVersion') ? rootProject.ext.targetSdkVersion : 36
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_21; targetCompatibility JavaVersion.VERSION_21 }
+}
+repositories { google(); mavenCentral() }
+dependencies {
+    implementation project(':capacitor-android')
+    implementation "androidx.core:core:1.15.0"
+    implementation "com.google.android.gms:play-services-location:21.3.0"
+    // 1.9.7: notificaciones push nativas (Firebase se arranca con los datos que da el servidor: sin google-services.json en el APK)
+    implementation "com.google.firebase:firebase-messaging:24.1.0"
+}

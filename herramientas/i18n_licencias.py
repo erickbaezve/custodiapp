@@ -659,4 +659,9 @@ REGLAS_L = [
 ("Meta rechazó los datos: % Verifique el ID del número y el token permanente.", "Meta rejected the details: $1 Check the number ID and the permanent token.", "A Meta rejeitou os dados: $1 Verifique o ID do número e o token permanente."),
 ('# desactivado.', '$1 turned off.', '$1 desativado.'),
 ('# es ahora el método principal.', '$1 is now the primary method.', '$1 agora é o método principal.'),
+("Para las apps nativas (Android/iOS compiladas) descargue los íconos en todos los tamaños:", "For the native apps (compiled Android/iOS) download the icons in every size:", "Para os apps nativos (Android/iOS compilados) baixe os ícones em todos os tamanhos:"),
+("Descargar íconos para Android/iOS", "Download Android/iOS icons", "Baixar ícones para Android/iOS"),
+("Descargó los íconos de la app", "Downloaded the app icons", "Baixou os ícones do app"),
+("Vista previa", "Preview", "Pré-visualização"),("Botón principal", "Main button", "Botão principal"),("Enlace", "Link", "Link"),("Otro color", "Other colour", "Outra cor"),
+("Primero suba el «Ícono de la app en el celular» (PNG cuadrado de 512 × 512 px). Se necesitan las extensiones GD y ZIP de PHP.", "First upload the «App icon on the phone» (512 × 512 px square PNG). The PHP GD and ZIP extensions are required.", "Primeiro envie o «Ícone do app no celular» (PNG quadrado de 512 × 512 px). São necessárias as extensões GD e ZIP do PHP."),
 ]

@@ -1,10 +1,10 @@
 const fs=require('fs'),{execSync}=require('child_process');
 const B='http://localhost:8095/api/index.php';let ok=0,bad=0;const T=(n,c,x)=>{c?(ok++,console.log('  ✓',n)):(bad++,console.log('  ✗',n,x?JSON.stringify(x).slice(0,300):''))};
 const I=(n,x)=>console.log('  ·',n,x?JSON.stringify(x).slice(0,300):'');
-const rs=()=>execSync('php '+process.env.S+'/srv/rs.php');
+const {rs,entrarCon}=require('./_entrar'); // 1.6.78: ingreso sin clave
 async function api(r,body,tok){const h={'Content-Type':'application/json',Origin:'http://localhost:8095'};if(tok)h.Authorization='Bearer '+tok;const res=await fetch(B+'?r='+r,{method:body?'POST':'GET',headers:h,body:body?JSON.stringify(body):undefined});const j=await res.json().catch(()=>({}));j._s=res.status;return j}
-const cap=()=>fs.readFileSync('/tmp/cap.txt','utf8').trim().split('\n').pop().split(' ')[1];
-async function entrar(u){fs.writeFileSync('/tmp/cap.txt','');rs();await api('login',{usuario:u,clave:'Clave12345x'});rs();return (await api('login',{usuario:u,clave:'Clave12345x',codigo:cap()})).token}
+
+async function entrar(u){return entrarCon(u)}
 const doc=(p)=>JSON.parse(execSync(`php -r "chdir('${process.env.S}/srv');require 'lib/auth.php';echo json_encode(doc_get('${p}'));"`).toString());
 let n=0;const op=(k,path,data)=>({id:'t'+Date.now()+'_'+(n++),k,path,data});
 (async()=>{
@@ -26,7 +26,7 @@ let n=0;const op=(k,path,data)=>({id:'t'+Date.now()+'_'+(n++),k,path,data});
  // 3b) aviso de conflicto: el operador edita offline (t antiguo) un campo que el admin cambió después
  await api('sync',{cursor:0,ops:[op('update',P,{nota:'cambio-del-admin'})]},A);
  const oc=op('update',P,{nota:'cambio-offline-oper'});oc.t=Date.now()-60000;r=await api('sync',{cursor:0,ops:[oc]},O);
- T('aviso de conflicto al sobrescribir un cambio ajeno reciente',r.resultados[0].ok&&Array.isArray(r.resultados[0].conflicto)&&r.resultados[0].conflicto.includes('nota'),r.resultados);
+ T('cambio viejo sobre un campo que otra persona cambió después: se rechaza sin pisar (1.6.74, auditoría §4)',r.resultados[0].ok===false&&/conflicto/.test(r.resultados[0].error)&&doc(P).nota==='cambio-del-admin',r.resultados);
  const on=op('update',P,{nota:'sin-conflicto'});on.t=Date.now()+1000;r=await api('sync',{cursor:0,ops:[on]},O);T('sin aviso si nadie más cambió después',r.resultados[0].ok&&!r.resultados[0].conflicto,r.resultados);
  // 4) idempotencia: reenviar la misma operación (reintento tras corte de red)
  const o1=op('update',P,{contador:1});await api('sync',{cursor:0,ops:[o1]},A);r=await api('sync',{cursor:0,ops:[o1]},A);T('reintento de la misma op se marca dup',r.resultados[0].dup===true,r);

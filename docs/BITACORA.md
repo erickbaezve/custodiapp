@@ -31,6 +31,1621 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.8 · 15 de noviembre de 2026 (Claude) — Notificaciones de Android en 3 idiomas, guía al día y GitHub
+
+**Qué se hizo:**
+- **Plugin Android:** `RccGpsService.tr(es, en, pt)` elige el texto por `Locale.getDefault()`. Se usa en el canal y título del servicio en curso, el texto normal, el aviso sin señal (último SMS) y el canal «Avisos de la sala de control» de Firebase. El texto del SMS («CU1 …») no se traduce: es el protocolo que lee el servidor.
+- **Guía de la otra IA** (`docs/GUIA-CUSTODIAPP-2-TYPESCRIPT.md`):
+  - sección 5.3 (1.9.1 a 1.9.8);
+  - lecciones 17 a 22;
+  - estado al 15 de noviembre.
+- **GitHub:** el dueño pidió subir el proyecto para editarlo desde el celular sin el Mac.
+  - Repositorio **privado**.
+  - Quedan fuera `config.local.php`, `datos/`, las bases de datos y `node_modules`.
+  - `licencias/desarrollador.json` (datos de contacto del dueño) sí va: por eso el repositorio es privado.
+
+**Remote Control:** activado en la sesión del Mac. Deja de verse en el celular cuando el Mac se apaga (normal): para trabajar sin el Mac, usar el repositorio.
+
+---
+
+## 1.9.7 · 14 de noviembre de 2026 (Claude) — Push en la app Android con Firebase y permisos al iniciar
+
+**Problemas del dueño:**
+1. Al enviar una push salía «Enviada a 0 de 1 personas. 1 sin avisos activos».
+   - Causa: la vista web de Android (Capacitor) no admite Web Push, así que el teléfono nunca se suscribía.
+2. Pidió Firebase Cloud Messaging, configurable desde el panel.
+3. La app debe pedir todos los permisos al iniciar.
+4. El permiso de SMS no se podía activar.
+   - Causa: desde Android 13, el sistema bloquea el permiso de SMS («ajuste restringido») en apps instaladas fuera de Play Store. No se puede saltar: se habilita a mano en Ajustes de la app → ⋮ → «Permitir ajustes restringidos».
+
+**Qué se hizo:**
+- **`lib/fcm.php`:**
+  - `fcm_leer_google_services` toma proyecto, número de remitente, appId y apiKey del cliente con el paquete `com.rastreocargacritica.app`.
+  - `fcm_leer_cuenta` valida la cuenta de servicio y su clave privada. Se guarda cifrada como secreto `fcm_cuenta` (`RCC_SECRETOS`).
+  - `fcm_acceso`: JWT RS256 → `oauth2.googleapis.com` (fijo; nunca el `token_uri` del archivo subido). El token se guarda cifrado unos 55 min.
+  - `fcm_enviar`: API v1 con mensaje de datos de prioridad alta. 404 o UNREGISTERED → 404, y el teléfono se borra.
+  - `RCC_FCM_OAUTH` y `RCC_FCM_BASE` solo se usan en pruebas.
+- **`push.php`:** los endpoints `fcm:<token>` se envían por Firebase.
+- **API** (licencia `push`):
+  - `push_fcm_cfg` (coordinador): estado, guardar, probar y quitar.
+  - `push_fcm_app`: solo los datos públicos.
+  - `push_fcm_registrar`: guarda el token del teléfono.
+- **Android** (plugin `rcc-gps`):
+  - Dependencia `firebase-messaging`.
+  - `pushRegistrar` arranca Firebase en tiempo de ejecución con `FirebaseOptions` que entrega el servidor (sin `google-services.json` en el APK: un APK para todas las empresas) y devuelve el token.
+  - `RccFcmService` muestra el aviso (canal «Avisos de la sala de control»), también con la app cerrada.
+  - `pedirPermisos()` pide ubicación, notificaciones y SMS de una vez (no se llama `permisos`: ese nombre ya lo usa el callback interno de `start`); `estadoPermisos`, `ajustesApp` y `sinOptimizar`.
+  - Manifiesto: `ACCESS_BACKGROUND_LOCATION` y `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`.
+- **App web:**
+  - `pushNativo()` registra el teléfono en la app nativa.
+  - `permIniciar()` pide los permisos al entrar el custodio. `permHtml()` lista lo que falta con pasos (ubicación «Permitir siempre», notificaciones, SMS con «ajustes restringidos», batería) y los botones «Abrir ajustes de la app», «Quitar ahorro de batería» y «Pedir permisos otra vez». Se revisa al volver a la app.
+- **Integraciones:** tarjeta «Notificaciones push en la app Android» con los pasos, la subida de los dos .json, «Probar conexión con Google» y «Quitar».
+
+**Prueba nueva:** `v197_push_fcm.js` (20), con un Google simulado. Comprueba que el JWT se verifica con la clave pública y que la clave privada nunca vuelve al navegador.
+
+**Sin probar:** con un proyecto real de Firebase y en un teléfono.
+
+**APK:** 1.9.7.
+
+---
+
+## 1.9.6 · 14 de noviembre de 2026 (Claude) — Aviso de GPS cada 15 min y SMS cada 30 min, también con la app cerrada
+
+**Pedido del dueño:**
+- El aviso debe decir que la ubicación por GPS se envía cada 15 min y por SMS cada 30 min.
+- Todo debe ser automático aunque la app esté cerrada.
+
+**Aclaración:**
+- El teléfono sigue tomando un punto cada 30 s: recorrido completo y alertas de velocidad y desvío.
+- La posición en vivo del servicio, la que ve la sala, se renueva cada 15 min (`gps_actualizar_servicio`).
+- El servicio nativo ya funcionaba con la app cerrada (servicio en primer plano, `stopWithTask=false`, `START_STICKY`, arranque al encender el teléfono).
+
+**Qué se hizo:**
+- **`gtChip`:** el texto dice «la sala de control la ve actualizada cada 15 minutos; sin señal, sale sola por SMS cada 30 minutos».
+- **Plugin Android:**
+  - La notificación fija usa `BigTextStyle` con el mismo texto.
+  - Al enviar un SMS cambia a «Sin señal… Último SMS: hh:mm».
+  - Al volver la señal regresa al texto normal (`avisoTexto`).
+  - La notificación nativa está solo en español (como antes).
+
+**Archivos:** `app/rastreo.html` y `RccGpsService.java`. APK 1.9.6.
+
+---
+
+## 1.9.5 · 14 de noviembre de 2026 (Claude) — Panel del custodio sin botones de más
+
+**Pregunta del dueño:** ¿hace falta «Mantener GPS activo» y el botón de SMS en la app del custodio, si sin servicio no se envía nada?
+
+**Qué se hizo** (en `gtChip`):
+- Sin servicio en curso (`gtDebe()` falso) no se muestra nada.
+- En la app de Android (motor «propio») ya no aparece el botón «Enviar ubicación por SMS».
+- Pedido del dueño: al perder la señal, aparece solo «Sin señal: su ubicación se está enviando por SMS (cada 30 minutos) · último SMS hh:mm».
+  - El aviso se redibuja con los eventos `online` y `offline`.
+  - La hora sale de `RccGps.estado().ultimoSms`, que se consulta cada 60 s.
+- En la app web siguen el botón de SMS y «Mantener GPS activo», porque el navegador no puede enviar SMS ni mantener el GPS con la pantalla apagada.
+
+**Archivos:** `app/rastreo.html`.
+
+**No requiere un APK nuevo:** la app carga las pantallas desde el servidor.
+
+---
+
+## 1.9.4 · 14 de noviembre de 2026 (Claude) — Android: SMS automático sin señal; GPS y SMS solo con servicio en curso
+
+**Pedido del dueño:**
+- En la app de Android, sin datos ni wifi, los SMS con la ubicación deben salir solos cada 30 min.
+- Sin servicio activo, la app no debe enviar ni SMS ni GPS.
+
+**Qué se hizo:**
+- **Plugin `rcc-gps` (Android):**
+  - Permiso `SEND_SMS` y método `smsConfig({numero, eid, sk, minutos})`.
+  - El servicio llama a `smsSinRed()` cuando falla el envío por red. Solo envía si:
+    - no hay internet validado;
+    - el servicio está activo;
+    - hay permiso;
+    - el corte dura 30 min o más;
+    - pasaron 30 min desde el último SMS;
+    - van menos de 48 SMS en este corte.
+  - El SMS usa el mismo formato y la misma firma HMAC que la app web («CU1 equipo lat lon hora firma»). Comprobado: un SMS armado en Java fue aceptado por `gps_sms_procesar`.
+  - `detener()`: si la respuesta trae `X-RCC-Detener: 1`, apaga el servicio, vacía la cola y deja `activo=false`.
+- **Servidor:**
+  - `gps_persona_activa($imei)` revisa si el dueño del equipo `app-…` tiene un servicio que no esté ni entregado ni programado.
+  - `r=gps` agrega `X-RCC-Detener: 1` cuando no lo tiene. Un equipo sin dueño (GPS de un camión) nunca se corta.
+- **App web:** `gtSmsNativo()` pasa al plugin el número y la clave (intervalo de 30 min) al arrancar el GPS nativo y al cargar la clave SMS. Ya existía `gtDebe()`, que arranca y detiene el GPS según los servicios en curso.
+
+**Prueba nueva:** `v194_gps_detener.php` (6).
+
+**Sin probar:** en un teléfono real (corte de datos, envío del SMS, apagado al entregar).
+
+**Nota:** con `SEND_SMS`, Google Play no aceptará la app tal cual. Para publicarla habría que quitar esta parte en esa compilación.
+
+---
+
+## 1.9.3 · 14 de noviembre de 2026 (Claude) — Firma y foto en el correo de entrega; sesión del custodio sin vencimiento
+
+**Pedidos del dueño:**
+1. En el reporte de entregado, debajo del mapa, la firma de quien recibe con fecha, hora y ubicación.
+2. La foto de entrega si el custodio la tomó (la posición la elegí yo).
+3. Que en la web app (Android, iPhone, Windows y Mac) la sesión del custodio o chofer no se cierre: sin datos en la vía no podrían volver a entrar.
+
+**Qué se hizo:**
+- `imgsCorreo`: en la entrega publica también la firma (`r.firma`) y la primera foto del reporte en `pubImgs` del servicio. Así se ven en el correo con el enlace público del servicio, que el servidor solo sirve si el id está en esa lista.
+- `firmaMailHtml`, insertado justo después del mapa: firma, nombre y documento, fecha y hora, ubicación con coordenadas y quién la tomó; debajo, la foto de la entrega.
+- `sesion_ms($rol)`: el rol `escolta` (custodio y chofer) recibe 3650 días también en el navegador. La regla de 90 días sin uso se mantiene.
+- `rcc-offline.js`: «Recordarme» desmarcado ya no borra la sesión del custodio al cerrar el navegador.
+
+**Prueba nueva:** `v192_sesion_escolta.php` (3).
+
+**Sin probar:** el correo de entrega con una firma y una foto reales (requiere un envío real con Gmail o SMTP).
+
+**APK de Android (prueba):** `entregas/Custodiapp-Android-1.9.3-prueba.apk`, firmado con la clave de depuración; sirve para instalarlo directo en el teléfono, no para Play Store.
+- Cómo se compiló: copia de `movil/`, luego `node preparar.js`, `npx cap add android`, `node configurar-nativo.js` y `npx cap sync android`.
+- Herramientas: SDK `platforms;android-36` y `build-tools;36.0.0`, y **Java 21** (Capacitor 8 no compila con Java 17). Comando: `JAVA_HOME=…openjdk@21 ./gradlew assembleDebug`.
+- Sin `RCC_SERVIDOR`, la app pregunta la dirección del servidor al abrir.
+- Para Play Store falta firmarlo con una clave de publicación (keystore) del dueño y armar un AAB con `bundleRelease`.
+
+**iPhone:** no se puede compilar aquí: este Mac no tiene Xcode y hace falta una cuenta de Apple Developer.
+
+**Pendiente:**
+- Notificaciones push nativas (Firebase).
+- Captura del menú en Destinatarios.
+
+---
+
+## 1.9.2 · 14 de noviembre de 2026 (Claude) — CRM de WhatsApp, Moderna beta y fotos del PDF
+
+**Pedido del dueño:** CRM de WhatsApp en el panel (aprobado con la API oficial de Meta, no con WhatsApp Web, que arriesga el bloqueo del número).
+
+**Qué se hizo:**
+- `lib/wa_crm.php`:
+  - Tablas `wa_contactos` (tel, nombre, perfil, etiquetas, asignado, nota, estado, ultimo, ultimo_in, no_leidos, resumen) y `wa_mensajes` (dir in/out, tipo, texto, t, wamid, estado, autor).
+  - `wa_crm_registrar` (lo llama el webhook firmado): guarda los mensajes que entran (texto, botones, ubicación, contacto, archivos como texto con ícono), sin duplicar por `wamid` (Meta reintenta), y los estados enviado, entregado, leído y fallido, que nunca retroceden. Si el contacto escribe, la conversación se reabre sola.
+  - `wa_crm_enviar_texto`: solo dentro de las 24 h desde `ultimo_in`.
+  - `wa_crm_enviar_plantilla`: valida el nombre de la plantilla y hasta 10 parámetros.
+  - `wa_graph`: Graph API, con `RCC_WA_BASE` solo para pruebas.
+  - `wa_crm_conocidos`: nombre por número desde destinatarios, clientes, custodios, choferes y perfiles.
+- Las respuestas del bot (`bot_wa_enviar`) también quedan en la conversación (autor «bot»).
+- API (coordinador y operador, licencia `wa_crm` con 402): `wa_crm_lista` (filtros), `wa_crm_chat` (marca leído), `wa_crm_enviar`, `wa_crm_plantilla` (también a un número nuevo) y `wa_crm_contacto` (nombre, etiquetas máx. 8, asignado solo a coordinador/operador, nota y estado). Límite de 40 envíos por minuto por usuario; queda en la bitácora de seguridad.
+- Pantalla «WhatsApp (conversaciones)»:
+  - lista y chat lado a lado en PC; en el celular, uno u otro con «←»;
+  - se actualiza cada 8 s;
+  - si falta configurar, muestra el aviso con la dirección del webhook.
+- Licencia: función nueva `wa_crm` en Comunicación, incluida en Empresarial (25) y Total (31).
+- **Moderna (beta)** en el selector y aviso en Configuración.
+- **PDF:** `pdfImgUna` carga cada imagen con `new Image()` (usa la cookie de fotos, igual que la pantalla), la reduce a 1400 px con canvas y, si falla, intenta con fetch.
+  - Causa probable del cumplido sin fotos ni logo: antes se usaba solo fetch, y si fallaba o la foto era muy pesada quedaba un GIF transparente.
+  - **Falta confirmarlo con un cumplido real con fotos.**
+
+**Prueba nueva:** `pruebas/v192_wa_crm.js` (26), que usa un Meta simulado y webhooks firmados con HMAC.
+
+**Pendiente:**
+- Firma con fecha, hora y ubicación bajo el mapa, y foto de entrega en el correo de «entregado».
+- App nativa / APK de Android.
+- Captura del menú en Destinatarios.
+
+---
+
+## 1.9.1 · 14 de noviembre de 2026 (Claude) — Editar sin duplicar, mismo orden en los formularios y lista del celular
+
+**Reportes del dueño:**
+1. Al editar un visitante (u operador) se agregaba uno nuevo.
+2. En Destinatarios, «nuevo usuario» escondía el menú.
+3. Los formularios de personas deben tener el mismo orden (memoria muscular del operador).
+4. Celular, Custodios en vista de lista: el teléfono no estaba en el margen del documento.
+
+**Causas y arreglos:**
+- **(1)** El botón «Editar» de un visitante abría el formulario de **destinatario** (`visEditDest`); si el correo no coincidía con un destinatario, o se cambiaba, se abría como destinatario nuevo y al guardar creaba otro visitante. Se quitó `visEditDest`: «Editar» abre siempre «Editar datos» (`usuario_editar`, que ya editaba bien) y luego `visDestSync` actualiza el destinatario con el correo anterior (nombre, correo, teléfono, Telegram y clientes = empresas). Probado en el navegador: se renombró el visitante y el total de usuarios no cambió. Los operadores ya usaban «Editar datos».
+- **(2)** No se reprodujo: en celular y PC el formulario «Agregar destinatario» se abre como los demás (Choferes, Custodios). Se pidió una captura al dueño.
+- **(3)** Orden único: Nombre · Usuario · Documento · Correo · Teléfono · Telegram · (Cargo/Empresa/horario). Aplica a operador, coordinador y visitante (`invForm`), «Editar datos» (`editUsrForm`), custodio (`escForm`), chofer (`conForm`) y destinatario (`destForm`; el usuario de acceso pasó justo después del nombre: `destUsrInp`).
+- **(4)** En filas con placa, una regla dejaba el teléfono con 0 px de sangría. Regla más específica (`tr:has(.pcell)>td:nth-child(3)`, 46 px, avatar 36 + 10) solo en vista de lista ≤ 700 px.
+
+**Archivos:** `app/rastreo.html`, docs.
+
+**Pendiente:**
+- CRM de WhatsApp (aprobado por el dueño; se hace a continuación).
+- Captura del problema del menú en Destinatarios.
+
+---
+
+## 1.9.0 · 14 de noviembre de 2026 (Claude) — Planes redistribuidos, bot de Telegram propio por empresa, listas push y cierre de sesiones
+
+**Pedidos del dueño:**
+1. El selector de plantilla del menú se veía como si le faltara un botón.
+2. Cada empresa cliente debe tener su propio bot de Telegram, con la configuración de la empresa.
+3. Cambiar el nombre «Centro de mando» (elegido: «Moderna»).
+4. Listas propias en notificaciones push y envío a un solo custodio.
+5. Que el coordinador pueda cerrar sesiones para evitar fugas de información.
+6. Celular: teléfono, correo y GPS desalineados en Choferes, Custodios y Clientes.
+7. Redistribuir los planes (Empresarial era casi igual a Total) y que las funciones que active o desactive en el panel de licencias funcionen de verdad.
+
+**Qué se hizo:**
+- **Menú:** el selector usa columnas iguales y el renglón `.mi-sel` ocupa todo el ancho (`grid-template-columns:minmax(0,1fr)`); antes la columna medía lo del contenido (130 de 256 px).
+- **Bot por empresa** (`lib/telegram.php`: `tg_empresa`, `tg_perfil_textos`, `tg_personalizar`): nombre, descripción corta y larga con contactos; borra los comandos; se aplica al guardar el token, con el botón «Bot con los datos de su empresa» y en el cron cuando cambian los datos (huella `tg_perfil_hash`). `RCC_TG_BASE` permite un Telegram simulado en pruebas.
+- **Push:**
+  - tabla `push_listas` (esquema «2»);
+  - `push_lista_guardar` y `push_lista_borrar` solo aceptan ids de custodios/choferes activos;
+  - `push_enviar` acepta `grupo:'lista'`;
+  - en la pantalla: buscador, «Mis listas», editar y borrar.
+- **Sesiones:** `centro_sesiones_cerrar_otras` (solo coordinador, POST) borra todas las sesiones menos la propia y queda en la bitácora de seguridad; botón «Cerrar todas las demás sesiones (N)» en el Centro de seguridad.
+- **Celular:** en la cuadrícula se quitó la sangría de 46 px del teléfono/correo (la foto va arriba del nombre); en tarjetas el teléfono, el correo y el GPS empiezan en la columna del nombre; cada dato del cliente en su línea.
+- **Planes** (`licencias/lib.php`):
+  - Básico 9 · Profesional 19 · Empresarial 24 · Total 30;
+  - Total suma Modo TV, Moderna, alertas de GPS, bot, API externa y auditoría.
+- **Funciones nuevas de la licencia:** `push`, `difusion` y `centro_seguridad`, en grupos del panel. El servidor las cumple: la API responde 402 y el cron no envía difusión si está apagada. La app oculta el menú y redirige la vista. La baja de push o de difusión siempre se permite.
+- Las funciones ya existentes se revisaron: cada una oculta su parte en la app (`nof-*`, `VISTA_LIC`) y las que tocan datos sensibles también se bloquean en el servidor.
+
+**Archivos:**
+- `app/rastreo.html`
+- `servidor/lib/telegram.php`, `servidor/lib/bot.php`, `servidor/lib/push.php`, `servidor/lib/centro.php`
+- `servidor/api/index.php`, `servidor/api/extra.php`, `servidor/cron.php`
+- `licencias/lib.php`
+- i18n
+- docs
+
+**Pruebas nuevas** (en `pruebas_todas.py`):
+- `v190_telegram_bot.php` (10)
+- `v190_push_listas.js` (8)
+- `v190_sesiones_otras.js` (12)
+- `v190_licencia_funciones.js` (20)
+
+**Ojo al editar clientes:** un cliente Empresarial guardado antes conserva Modo TV y Moderna hasta que se edite su ficha; al guardarla, el plan fija las funciones nuevas (perdería esas dos). Si no se quiere, use «A medida».
+
+**Pendiente:**
+- CRM de WhatsApp (propuesto, sin aprobar).
+- Lo de 1.8.9: revocar el token de Telegram pegado en el chat, endurecer el VPS, configurar SPF/DKIM/DMARC y S3.
+
+---
+
+## 1.8.9 · 14 de noviembre de 2026 (Claude) — Instalador: la app de códigos se guarda al comprobarla y prueba de Telegram con diagnóstico claro
+
+**Problemas reportados por el dueño:**
+1. **App de códigos:** al terminar el formulario del instalador salía «El código de la app de códigos no coincide…» aunque el código estaba bien.
+   - **Causa:** el código de 6 dígitos dura unos 30 a 90 segundos y el instalador lo volvía a comprobar al final, cuando ya había vencido.
+2. **Prueba de Telegram:** decía «@usuario todavía no inició el bot» aunque sí lo había iniciado.
+   - **Causas:** Telegram no entrega los mensajes del bot si este tiene un **webhook** activo (el bot del dueño está conectado a `app.custodiapp.tech`) y no guarda mensajes de más de 24 horas. Además, solo se miraban los mensajes escritos, no los toques de botones.
+
+**Qué se hizo:**
+- **App de códigos:**
+  - **Se guarda al comprobarla:** al tocar «Probar código de la app», **al escribir los 6 dígitos** (se comprueba sola) o al tocar «Guardar» del bloque Coordinador, se comprueba y, si está bien, queda guardada en la sesión del instalador (`inst_totp_ok`, ligada a ese QR). El bloque queda «Guardado y comprobado».
+  - **Al instalar** ya no se vuelve a exigir el código: el coordinador se crea con la app vinculada.
+  - **Seguridad:** sin comprobar antes, un código equivocado se sigue rechazando, y la comprobación sirve solo para el mismo QR.
+- **Prueba de Telegram:**
+  - si el bot tiene webhook, dice que el token es válido, a qué servidor está conectado y que el bot ya funciona allí;
+  - si no hay mensajes recientes, pide escribir /start y explica el límite de 24 horas;
+  - reconoce al usuario también por toques de botones y sin importar mayúsculas;
+  - acepta el **número de chat (ID)** en lugar de @usuario;
+  - con todo bien dice «Todo bien: bot @… conectado y mensaje de prueba enviado».
+  - `RCC_TG_BASE` permite apuntar a un Telegram simulado (solo pruebas).
+
+**Archivos:** `servidor/instalar.php`, `pruebas/v189_instalador_totp.sh` (nuevo), `herramientas/pruebas_todas.py`, `herramientas/i18n_auto.json`, `herramientas/i18n_extra.py`.
+
+**Pruebas:**
+- **`v189_instalador_totp.sh` 10/10:** es una instalación completa con un panel de licencias de prueba y un Telegram simulado.
+  - **App de códigos:** comprobada → instalación con el código vencido sin error → coordinador creado con la app vinculada. Un código equivocado sin comprobar se rechaza y la comprobación no sirve para otro QR.
+  - **Telegram:** webhook, toque de botón, sin mensajes, número de chat y número que no inició el bot.
+- **Navegador:** al escribir los 6 dígitos apareció «✓ Código correcto…» y el bloque quedó «Guardado y comprobado».
+- **Corrida completa:** `pruebas_todas.py` (ver `pruebas/ultimo_resultado.json`).
+
+## 1.8.8 · 14 de noviembre de 2026 (Claude) — Documentación al día (manual, guía de la otra IA, API y seguridad)
+
+**Qué se hizo (pedido del dueño: «las indicaciones para que la otra AI no tenga que pensar sino que sepa lo que hay»):**
+- **`docs/GUIA-CUSTODIAPP-2-TYPESCRIPT.md` (para la otra IA):**
+  - **Sección 5.2 nueva:** todo lo agregado entre 1.7.8 y 1.8.7, escrito como reglas concretas:
+    - el nombre coordinador;
+    - Centro de seguridad, Difusión con listas automáticas y selección de la base;
+    - notificaciones push;
+    - fotos solo de cámara con sello y firma apaisada con sello;
+    - bot sin teclado viejo y plantilla Centro de mando;
+    - destinatarios al elegir cliente;
+    - instalador, deshacer actualización, respaldos externos e iconos.
+  - **Modelo de datos:** tablas nuevas.
+  - **Calidad:** pruebas obligatorias.
+  - **Lecciones:** de la 6 a la 14 (SSRF por lectores de URL, alarmas falsas, pruebas honestas, carrera de sesión…).
+  - **Sección 11 nueva:** estado y pendientes al día.
+- **`docs/MANUAL.md` (manual 1.7):**
+  - **Secciones nuevas:** 11.7 Difusión, 11.8 Notificaciones push y 17.1 Centro de seguridad.
+  - **Secciones ampliadas:** 9.5 Entrega (fotos y firma con sello) y 18 Mantenimiento (deshacer actualización, respaldos fuera, pruebas).
+  - **Otros cambios:** nota en 8 sobre el nombre «Coordinador», índice con enlaces y «coordinador» en el cuerpo (22 cambios). El historial (§23) se dejó como estaba, porque registra cómo se llamaba en cada época.
+- **Otros documentos:**
+  - **`docs/API.md`:** 22 acciones nuevas con método y permiso, número de incidente en errores, baja pública e íconos.
+  - **`docs/HARDENING.md`, `docs/SEGURIDAD.md` y `docs/RESPALDOS.md`:** secciones 1.8.x (auditoría interna, copia externa, prueba de restauración, tareas abiertas del dueño).
+  - **`docs/ARQUITECTURA.md`:** sección 12 (bibliotecas, tablas, archivos y herramientas nuevas).
+  - **`CLAUDE.md`:** reglas de «coordinador», pruebas obligatorias, herramientas npm y actualizar la guía de la otra IA.
+- **PDF del manual:** regenerados con `herramientas/gen_pdf_manual.py` (estaban del 9 de noviembre).
+
+**Pruebas:** `pruebas_todas.py`, ver el resultado en `pruebas/ultimo_resultado.json`. En esta versión el código no cambió, solo los documentos y la versión.
+
+## 1.8.7 · 14 de noviembre de 2026 (Claude) — Auditoría interna de seguridad de lo agregado en 1.7.8–1.8.6
+
+**Alcance:** todo lo nuevo que no había pasado por las auditorías externas:
+- Centro de seguridad;
+- Difusión (sistema y panel) y listas automáticas;
+- notificaciones push;
+- respaldos externos y prueba de restauración;
+- deshacer actualización;
+- prueba del código en el instalador.
+
+Se revisaron permisos por rol, método, inyección SQL, XSS, CSRF, SSRF, inyección de cabeceras de correo, rutas trampa en zip, enlaces públicos y fuga de detalles en errores.
+
+**Hallazgos y correcciones:**
+1. **SSRF en suscripciones push (corregido).**
+   - **Problema:** `parse_url` y otros lectores de direcciones no siempre coinciden. Con `https://malo.com\@fcm.googleapis.com/` PHP veía Google como destino; además se aceptaban puertos (`:8080`).
+   - **Arreglo:** `push_host_ok()` exige un formato estricto (sin `@`, `\`, `#`, espacios ni puerto) y que el host escrito sea el mismo que lee PHP. Siguen aceptadas las direcciones reales de Google, Mozilla, Apple y Windows (con su `?token=`).
+2. **Falsa alarma diaria de integridad (corregido).** El instalador se borra solo al terminar y `config.ejemplo.php` se puede borrar por seguridad. La revisión diaria los habría reportado como «faltan» y habría mandado un aviso crítico cada día. Ahora esos dos son opcionales: si están se revisan, y si faltan no es alarma.
+3. **Nombre del remitente sin comillas en los correos (mejorado).** No había inyección de cabeceras, pero un nombre con `:` o `@` podía confundir a clientes de correo estrictos. Ahora va entre comillas y sin `" \ < >`.
+
+**Verificado sin fallas:**
+- Las 15 acciones de coordinador responden 403 a operador, visitante y custodio, y 401 sin sesión.
+- Push: visitante y custodio no ven el panel ni envían.
+- Las acciones que cambian datos rechazan GET (405).
+- Diez direcciones trampa de SSRF fueron rechazadas (incluida la de metadatos de la nube 169.254.169.254) y ninguna quedó guardada.
+- HTML inyectado en asunto, título, mensaje y botón no se ejecuta en la vista previa del correo; Telegram solo deja `<b>` y `<a>`; los botones con `javascript:` o `data:` se rechazan.
+- Los tokens trampa en la baja pública (comillas, `%`, `_`, `../`) no dan de baja a nadie.
+- Cerrar sesiones con comodines `%` y `_` se rechaza sin borrar nada.
+- Push a «personas» con el id de un coordinador no llega a nadie.
+- Un token falso responde 401 sin detalles internos.
+- Saltos de línea en asunto, remitente y destinatario no crean cabeceras: el destinatario trampa se descarta.
+- Deshacer con un zip trampa (`../`, rutas absolutas) no escribe ni borra fuera del sistema.
+- Panel de licencias:
+  - sin sesión no se crean listas ni campañas, aun con token CSRF válido;
+  - `?difusion` y `?enviando` muestran el ingreso;
+  - sin CSRF responde 400;
+  - la baja pública rechaza tokens trampa;
+  - el HTML inyectado no se ejecuta en la lista de campañas, el editor ni las vistas previas.
+
+**Limitaciones conocidas (no son fallas del servidor):**
+- **«Solo cámara» y GPS del sello:** dependen del teléfono. Alguien con conocimientos técnicos podría falsificar la fecha del archivo o usar un GPS simulado.
+- **Bloqueo en la baja del panel:** cada intento usa el bloqueo de datos; con tokens de formato válido un atacante podría hacer muchas peticiones (impacto bajo).
+
+**Archivos:**
+- Corregidos: `servidor/lib/push.php`, `servidor/lib/centro.php`, `servidor/lib/correo.php`.
+- Pruebas nuevas: `pruebas/v187_auditoria.js`, `pruebas/v187_auditoria.php`, `pruebas/v187_lic_auditoria.sh`. También se actualizó `herramientas/pruebas_todas.py`.
+
+**Pruebas:** `pruebas_todas.py`, **197/197**. Ataques a la API 16/16, correo, integridad y deshacer 7/7, panel 7/7, y todas las anteriores.
+
+## 1.8.6 · 13 de noviembre de 2026 (Claude) — Lo que faltaba de las auditorías: deshacer actualización, respaldos fuera, compatibilidad y pruebas automáticas
+
+**Qué se hizo (el dueño aprobó «continúa con todo» sobre la lista de pendientes de las auditorías):**
+- **Aviso `curl_close` de PHP 8.5:** las 13 llamadas solo se hacen en PHP anterior a 8 (en PHP 8+ no hacen nada).
+- **Deshacer actualización con un clic:**
+  - **Punto de regreso:** antes de instalar, `act_punto_crear()` guarda en `datos/versiones/` un zip con los archivos que se van a reemplazar, más un manifiesto (versión anterior y nueva, archivos nuevos). Se guardan los 2 últimos.
+  - **Falla a la mitad:** si la instalación falla, se vuelve sola al estado anterior.
+  - **Botón:** «Deshacer actualización» en Mi membresía → Actualizaciones. Pide el código de confirmación y llama a `actualizacion_deshacer`, que repone los archivos, borra los nuevos y vuelve a la versión anterior.
+  - **Datos:** no se tocan (queda el respaldo «antesactualizar»). El endpoint `act_estado` informa el punto.
+- **Respaldos fuera del servidor y prueba de restauración:**
+  - **Copia externa:** `respaldo_externo()` sube cada respaldo automático, ya cifrado, a «respaldos/» del almacenamiento compatible con S3 configurado (S3, R2, Wasabi…).
+  - **Prueba de restauración:** `respaldo_probar()` abre el último respaldo, lo descifra y cuenta registros, servicios y usuarios sin tocar la base. Corre cada semana sola y también con el botón «Probar restauración». Si falla, queda como evento crítico.
+  - **Centro de seguridad:** tarjetas «Copia fuera del servidor» y «Prueba de restauración», y botones «Probar restauración» y «Copiar fuera ahora».
+- **Matriz de compatibilidad:**
+  - **Documento:** `docs/COMPATIBILIDAD.md` (PHP 8.1 a 8.5, MySQL 5.7+ / MariaDB 10.3+ / SQLite 3.31+, servidores web, extensiones y navegadores).
+  - **Mínimo PHP 8.1:** el código usa `array_is_list`.
+  - **Revisión automática:** `centro_compat()` compara el servidor con la matriz y el Centro de seguridad muestra la tabla.
+- **Pruebas automáticas antes de cada versión:** `herramientas/pruebas_todas.py` arma servidores limpios (sistema y panel), captura correos y códigos, corre las 13 pruebas y deja `pruebas/ultimo_resultado.json`. `empaquetar.py` se niega a empaquetar si ese resultado no es de la versión actual o tiene fallas.
+
+**Archivos:**
+- `servidor/lib/licencia.php`, `servidor/lib/respaldo.php`, `servidor/lib/centro.php`, `servidor/api/index.php`, `servidor/api/extra.php`, `servidor/lib/*.php` y `licencias/seguridad.php` (curl_close), `app/rastreo.html`.
+- `herramientas/pruebas_todas.py` (nuevo), `herramientas/empaquetar.py`, `docs/COMPATIBILIDAD.md` (nuevo).
+- Pruebas nuevas `pruebas/v186_deshacer.php` y `pruebas/v186_respaldo.php`; `pruebas/v181_push.js` corregida.
+
+**Pruebas:**
+- **`pruebas_todas.py`: 167/167 comprobaciones en 28 s.** Incluye sesiones 5/5, permisos 8/8, GPS 8/8 y 14/14, datos ajenos y concurrencia 16/16, Centro 24/24, Difusión 21/21, listas 15/15, push 15/15 (con Google), cifrado 7/7, deshacer 9/9, respaldos 9/9 y panel 16/16.
+- **Deshacer:** repone el archivo cambiado, borra el nuevo y vuelve a la versión anterior. No se puede deshacer dos veces y el punto no incluye `datos/`.
+- **Respaldos:** contra un «S3 de mentira» local que exige firma AWS4 y comprueba el hash:
+  - la copia es idéntica y sigue cifrada;
+  - si el almacenamiento rechaza, queda el error;
+  - el respaldo automático diario también se copia;
+  - un respaldo dañado se detecta.
+- **Navegador:** el Centro de seguridad muestra la tarjeta de respaldos, el aviso de que no hay copia externa y la tabla de compatibilidad.
+
+**Problemas encontrados:**
+- La primera corrida automática encontró que mi prueba de push limpiaba la tabla de suscripciones antes de que existiera en un servidor nuevo (era un error de la prueba, no del sistema). Se corrigió.
+- Una comprobación de la prueba de deshacer era un `true` fijo y la de respaldo diario leía el código en lugar de probarlo. Ambas se cambiaron por comprobaciones reales.
+
+**No verificado:**
+- MySQL/MariaDB real, PHP 8.1 a 8.4 y Nginx: en esta máquina solo hay PHP 8.5 con SQLite.
+- Una cuenta S3 real (se probó con un servidor S3 simulado).
+- El botón «Deshacer actualización» en la pantalla (solo aparece en la instalación con licencia; las funciones se probaron directo).
+
+## 1.8.5 · 13 de noviembre de 2026 (Claude) — Mapa bajo la barra superior y fecha vacía en el panel del custodio
+
+**Qué se hizo (detalles encontrados en el recorrido por roles, aprobados por el dueño):**
+- **Mapa de GPS, Monitoreo y mapa del Dashboard en el celular:**
+  - **Problema:** al desplazarse, los botones «Puntos de interés», «Rutas» y el zoom pasaban por encima de la barra superior. Leaflet usa z-index de 400 a 1000 y la barra tiene 5.
+  - **Arreglo:** el recuadro del mapa queda en su propia capa (`isolation:isolate`, salvo en pantalla completa) y ahora se mete por debajo de la barra.
+- **Panel del custodio:** bajo «Última ubicación» aparecía una raya «—» sola cuando el servicio no tenía fecha de actualización. Ahora la fecha solo se muestra si existe.
+
+**Archivos:** `app/rastreo.html`.
+
+**Pruebas (navegador a 375 px, coordinador):** con el mapa desplazado bajo la barra, el punto donde quedan los botones de zoom (y = 31, la barra llega a 55) muestra la barra encima. Compilación minificada y traducciones completas.
+
+## 1.8.4 · 13 de noviembre de 2026 (Claude) — Sello en la firma de entrega
+
+**Qué se hizo (pedido del dueño):**
+- **Sello en la firma:** la firma de quien recibe lleva debajo, sin taparla, una franja con:
+  - «Firma tomada por: nombre · Custodio / Chofer» (o Operador / Coordinador si la registra la sala);
+  - fecha y hora en la zona de la empresa;
+  - ubicación GPS con su precisión, o «Ubicación no disponible (GPS apagado)».
+- **Dónde se aplica:** se sella justo antes de subirla (`firmaSellada()`), tanto al registrar la entrega o un reporte como al editarlo. La firma sellada es la que aparece después en el informe y en el cumplido.
+- **Paquete:** `empaquetar.py` ahora se niega a empaquetar si `app.js` no está minificado. Por eso, la 1.8.3 salió sin minificar: se borró la carpeta temporal con terser y la app quedó un 12 % más pesada, aunque funciona igual.
+
+**Archivos:** `app/rastreo.html`, `herramientas/empaquetar.py`, `herramientas/i18n_auto.json`.
+
+**Pruebas:**
+- Página de prueba con las funciones reales de la app, a 375 px, como chofer: firma de 600×200 → imagen de 600×281 con la firma intacta arriba y la franja con «Hugo Chofer · Chofer», la fecha y hora y la ubicación.
+- El navegador de pruebas no tiene GPS: tardó los 9 s de espera máxima y escribió «no disponible».
+- Compilación minificada: `app.js` de 911 KB en 2 líneas.
+
+**No verificado:** las coordenadas reales en la franja (se necesita un teléfono con GPS).
+
+## 1.8.3 · 13 de noviembre de 2026 (Claude) — Fotos solo de cámara con sello, prueba del código en el instalador y «coordinador»
+
+**Qué se hizo (pedidos del dueño):**
+- **Fotos de custodios y choferes:**
+  - **Solo cámara:** el campo abre la cámara directo (`capture="environment"`) con el botón «📷 Tomar foto». Además se rechaza una foto tomada hace más de 3 minutos, porque viene de la galería: «Tome la foto con la cámara en este momento…».
+  - **Sello:** cada foto lleva una franja con el nombre (y si es custodio o chofer), la fecha y hora en la zona de la empresa, y la ubicación GPS con su precisión. Si el GPS está apagado, dice «Ubicación no disponible (GPS apagado)».
+  - **Funciones:** `fotoPos()` y `fotoSellada()`.
+  - **Operadores y coordinadores** siguen pudiendo adjuntar desde archivos.
+- **Instalador:**
+  - El bloque «Super administrador» ahora es «Coordinador».
+  - Nuevo botón **«Probar código de la app»** junto a «Guardar» (acción `probar_totp`): confirma si el código de 6 dígitos de la app de códigos coincide antes de instalar.
+- **«Administrador» → «Coordinador»** en todo lo que se ve: app, mensajes del servidor, correos, instalador y textos del panel sobre los usuarios de cada instalación.
+  - **Cambio:** 191 textos y 74 traducciones nuevas (en: coordinator, pt: coordenador). El rol interno sigue siendo `admin`, así que las instalaciones actuales no cambian.
+  - **No se tocó:** «superadministrador» (dueño del panel de licencias), «administrador de archivos», «administrador del servidor» y «administrador de Microsoft 365».
+- **PHP 8.5:** el instalador usaba `$http_response_header`, que ahora es obsoleta; se cambió por `http_get_last_response_headers()` cuando existe.
+
+**Archivos:**
+- `app/rastreo.html`, `servidor/instalar.php`, `servidor/api/index.php`, `servidor/api/extra.php`, `servidor/lib/*.php` (textos), `servidor/rcc-offline.js`, `servidor/cron.php`.
+- `licencias/index.php`, `licencias/pago.php`.
+- `herramientas/i18n_auto.json`, `herramientas/i18n_extra.py`.
+
+**Pruebas:**
+- **Navegador (custodio, 375 px):**
+  - el campo trae `capture=environment` y el botón «📷 Tomar foto»;
+  - una foto «de galería» (de hace 2 días) se rechazó con el aviso;
+  - una foto recién tomada se aceptó con la franja: «Carlos Pérez · Custodio», «13/11/2026, 04:00:10 p. m.» y «Ubicación no disponible (GPS apagado)». El navegador de pruebas no tiene GPS; en el teléfono saldrán las coordenadas.
+- **Instalador:** código correcto → «Código correcto…», código errado → «El código no coincide…», vacío → pide el código. En pantalla: «Su empresa y el coordinador», bloque «Coordinador» con «Guardar» y «Probar código de la app».
+- **Regresión:** v178 24/24, listas 15/15, push 15/15, Difusión 21/21, v176 5/5, v175 8/8, v1686 8/8, v1687 14/14, v1680 16/16.
+
+**No verificado:** las coordenadas reales en el sello (se necesita un teléfono con GPS).
+
+## 1.8.2 · 13 de noviembre de 2026 (Claude) — Elegir contactos de la base de datos, iconos y recorrido por roles
+
+**Qué se hizo (pedidos del dueño):**
+- **Difusión, listas propias armadas desde la base de datos:**
+  - **Cómo se usa:** al crear una lista se abre «Elegir de la base de datos» con casillas, pestañas por tipo (Destinatarios, Custodios, Choferes y Clientes), buscador y «Marcar todos los visibles». Quien ya está en la lista aparece marcado y bloqueado.
+  - **Por dentro:** endpoint `difusion_base` (solo administrador) y `difusion_contactos_agregar` con `seleccion`. No repite contactos.
+- **Iconos (pack web, manifest, favicon):**
+  - **Seguimiento público:** la página de seguimiento no tenía favicon ni ícono de iPhone; ahora los tiene.
+  - **Ícono de iPhone:** sin ícono propio de la empresa salía de 192 px con fondo transparente (iOS lo pinta negro). Ahora sale de 180 px real con fondo.
+  - **Manifest:** con ícono propio, la versión «maskable» (Android) ahora tiene el margen seguro de 10 % (antes repetía el normal y Android le cortaba los bordes). Se agregó el tamaño de 180.
+  - **Favicon:** favicon PNG de 192 de respaldo en `index.html` y en el seguimiento.
+  - **Panel de licencias:** ícono por defecto (rombo) cuando no se subió favicon. Va en línea, sin archivos nuevos.
+- **Recorrido como operador** (celular 375 px):
+  - El nombre de la empresa en el encabezado tenía 32 px de los 94 que necesita y se veía «C…». Ahora en el celular con sesión iniciada queda solo el logo o el rombo.
+  - Texto del buscador acortado («Guía, placa, precinto o cliente…»), antes se cortaba.
+- **Recorrido como custodio:** en Centro de mando el botón **Pánico** salía blanco porque la regla general de botones le quitaba el rojo. Ahora es rojo con texto blanco.
+- **Recorrido como cliente** (enlace de seguimiento): se ve completo y con la marca; no hubo cambios aparte del favicon.
+
+**Archivos:** `app/rastreo.html`, `servidor/api/index.php`, `servidor/api/extra.php`, `servidor/seguimiento.html`, `herramientas/construir_app.py`, `licencias/index.php`, `herramientas/i18n_auto.json`, `herramientas/i18n_extra.py`, `pruebas/v181_listas_auto.js`.
+
+**Pruebas:**
+- **Listas automáticas y base de datos 15/15:** la base trae cada tipo, un operador no la ve, solo se agregan los elegidos sin repetir y en una lista propia se puede quitar a alguien.
+- **Regresión:** push 15/15, Difusión 21/21, panel 16/16, v176 5/5, v175 8/8, v1686 8/8, v1687 14/14, v1680 16/16.
+- **Iconos:** `?r=icono` entrega 180×180 RGB, 192, 512 y 512 «maskable». El panel muestra el favicon por defecto.
+- **Navegador a 375 px:**
+  - selector de contactos sin desplazamiento lateral;
+  - encabezado del operador con solo el rombo;
+  - Pánico rojo (rgb 198,40,40) con texto blanco;
+  - seguimiento público con favicon.
+
+**Problemas encontrados (en mis pruebas):**
+- El ingreso del custodio de prueba fallaba porque el campo de usuario recordaba el valor anterior y lo que escribía se sumaba al final. No es un error del sistema.
+- Mi token de prueba tenía letras no válidas.
+
+**Pendiente:** compilar las apps nativas para capturas reales de Android y iPhone.
+
+## 1.8.1 · 13 de noviembre de 2026 (Claude) — Notificaciones push, listas automáticas, Difusión en el panel y firma horizontal
+
+**Qué se hizo (pedidos del dueño):**
+- **Notificaciones push a custodios y choferes** (Más → Notificaciones push; administrador y operador).
+  - **Envío:** a «Custodios y choferes», «Solo custodios», «Solo choferes» o «Elegir personas», con título y mensaje. Llegan aunque la app esté cerrada. El panel muestra quién tiene la app con avisos activos y el historial de envíos.
+  - **Activación:** el teléfono del custodio o chofer se suscribe solo al aceptar «Permitir notificaciones» (`pushSuscribir`).
+  - **Cómo funciona por dentro** (`lib/push.php`, sin librerías):
+    - firma VAPID ES256 (RFC 8292) y cifrado aes128gcm (RFC 8291) con OpenSSL;
+    - claves VAPID creadas una vez y guardadas en `ajustes`;
+    - suscripciones solo hacia servicios push conocidos (FCM, Mozilla, Apple, Windows), lo que evita SSRF;
+    - la suscripción vencida (404/410) se borra.
+  - `sw.js` muestra la notificación y la abre al tocarla.
+  - Tablas nuevas `push_subs` y `push_envios`.
+- **Difusión, listas automáticas** (el dueño pidió que los contactos salgan de destinatarios, choferes, escoltas y clientes):
+  - **Las 4 listas:** «Destinatarios de reportes», «Custodios», «Choferes» y «Clientes». La de clientes toma el correo de la ficha más los contactos guardados de cada cliente.
+  - **Actualización:** se llenan solas desde los registros cada vez que se abre Difusión o se envía. Quien entra aparece y quien se borra o desactiva sale. Quien se dio de baja sigue de baja.
+  - **Bloqueo:** no se borran ni se editan a mano.
+- **Difusión en el panel de licencias** (Comunicación → Difusión):
+  - **Listas:** lista automática «Todos los clientes» (contacto y correo de cada licencia) más listas propias para pegar contactos.
+  - **Campañas** con la plantilla de correo del panel. Tienen vista previa de correo y de Telegram, prueba y confirmación obligatoria para enviar.
+  - **Envío por tandas:** la página se recarga sola hasta terminar y al final muestra los errores.
+  - **Baja pública** con `?baja=` y enlace único.
+  - **Dónde vive:** datos en `datos/difusion.php` (con prefijo que impide descargarlo). Va en archivos existentes (`lib.php`, `index.php`): no crea archivos nuevos, por el problema de permisos del servidor del dueño.
+- **Firma de entrega horizontal:**
+  - **Causa:** con el teléfono vertical y el giro automático bloqueado, la persona giraba el teléfono, la pantalla no giraba y la firma quedaba vertical.
+  - **Cambio:** con el teléfono vertical el recuadro se dibuja girado 90° (apaisado), así la firma siempre queda a lo ancho. Además se recorta el blanco para que llene el recuadro del formulario.
+
+**Archivos:**
+- Nuevos: `servidor/lib/push.php` y las pruebas `v181_push.js`, `v181_push_cripto.php`, `v181_listas_auto.js` y `v180_lic_difusion.sh`.
+- Modificados: `servidor/api/extra.php`, `servidor/lib/difusion.php`, `servidor/sw.js`, `app/rastreo.html`, `licencias/lib.php`, `licencias/index.php`, `herramientas/i18n_auto.json`, `herramientas/i18n_extra.py`, `herramientas/i18n_ignorar.txt`.
+
+**Pruebas reales:**
+- **Cifrado push 7/7.** El «navegador» simulado descifra el mensaje y otra clave no puede. La firma VAPID se verifica con la clave pública. Solo acepta servicios push conocidos.
+- **Google (FCM):**
+  - Con la firma VAPID real respondió 410 («la suscripción no existe», es decir, la firma es válida).
+  - Con la firma alterada respondió 403 «invalid JWT».
+- **API push 15/15:**
+  - permisos: un custodio no ve el panel; el operador sí;
+  - rechaza endpoints internos y claves inválidas;
+  - «Solo choferes» va solo a choferes;
+  - borra la suscripción vencida, deja el historial y el custodio puede quitar su teléfono.
+- **Listas automáticas 11/11.**
+- **Panel de licencias, Difusión 16/16:** lista automática de clientes, baja pública, prueba, confirmación obligatoria, envío por tandas con un error simulado, sin reenvío.
+- **Regresión:** Difusión 21/21, v176 5/5, v175 8/8, v1686 8/8, v1687 14/14, v1680 16/16.
+- **Firma (navegador a 375×812):** el recuadro se gira y un trazo «a lo ancho» quedó de 585×29 px en el formulario.
+
+**Problemas encontrados:**
+- `b64u_dec` ya existía en `seguridad.php` (se reutilizó).
+- PHP 8.5 marca obsoleto el largo en `openssl_pkey_derive` (se quitó).
+- `DELETE … ORDER BY … LIMIT` no existe en SQLite (se cambió por MIN(id)).
+- En la prueba del panel, la página de Difusión sin campañas no trae token CSRF (la prueba lo toma de Listas).
+
+**No verificado:**
+- La notificación llegando a un teléfono real (el navegador de pruebas no tiene servicio push).
+- La pantalla de Difusión del panel en el navegador: la sesión del panel está atada al equipo; sí se probó por HTTP.
+- Las apps nativas (Capacitor) no reciben Web Push: para ellas hace falta Firebase (pendiente si el dueño lo pide).
+
+**Pendiente:**
+- Revisión de iconos (favicon, manifest, apps).
+- Recorrido como operador, escolta y cliente.
+
+## 1.8.0 · 13 de noviembre de 2026 (Claude) — Difusión por correo y Telegram, bot sin teclado viejo, logo y colores en Centro de mando
+
+**Qué se hizo (pedidos del dueño):**
+- **Difusión por correo y Telegram** (Más → Difusión, solo administrador). Es el «panel de Email Service Provider y Telegram Service Provider» pedido para Custodiapp.
+  - **Listas:** se crean, se borran y se les pegan contactos (una persona por línea: nombre, correo, @telegram o teléfono; acepta columnas copiadas de Excel). No repite contactos. También importa los destinatarios del sistema o las personas que ya escribieron al bot.
+  - **Campañas con formato ya definido:** asunto, título, mensaje (**negrita**, {nombre}, enlaces automáticos), botón opcional y canal (correo, Telegram o ambos).
+  - **Herramientas de la campaña:** vista previa del correo con la plantilla de la empresa y vista previa de Telegram, envío de prueba, envío a la lista por tandas con barra de avance (lo continúa el cron si se cierra la pantalla), duplicar y borrar.
+  - **Privacidad y baja:** cada persona recibe su propio mensaje con su enlace de baja público (`?r=difusion_baja&t=…`, página en es/en/pt).
+  - **Datos:** tablas nuevas `dif_listas`, `dif_contactos`, `dif_campanas` y `dif_envios`, creadas al primer uso (`dif_esquema`).
+  - **Envío:** el correo sale por `enviar_correo` y Telegram por el bot (`tg_api`, respeta el plan).
+- **Bot de Telegram:** quita el teclado fijo de versiones anteriores («1 2 3 4 5 Menú»), que Telegram conserva en el teléfono. Se hace una vez por chat con un mensaje `remove_keyboard` que se borra enseguida. Quedan solo los botones dentro de los mensajes.
+- **Centro de mando, logo blanco sobre encabezado blanco:** si no se subió «logo para fondo claro», el logo va sobre una placa oscura redondeada.
+- **Centro de mando, combinaciones listas:**
+  - **Causa:** sí cambiaban el color principal, pero el color de barra no se veía en ningún lado porque el encabezado de esta plantilla siempre era blanco (menú arriba).
+  - **Cambio:** con colores de Personalización el encabezado toma el color de barra de la empresa (nombre, buscador, iconos y pestañas con tinta que contrasta). Sin colores sigue blanco. Los menús desplegables no cambian.
+- **Vista de Telegram en Difusión:** muestra el texto como llega al teléfono (antes se veía escapado dos veces).
+
+**Archivos:**
+- Nuevos: `servidor/lib/difusion.php`, `pruebas/v180_difusion.js`.
+- Modificados: `servidor/api/extra.php`, `servidor/cron.php`, `servidor/lib/bot.php`, `app/rastreo.html`, `herramientas/i18n_auto.json`, `herramientas/i18n_extra.py`.
+
+**Pruebas reales:**
+- **`v180_difusion.js`: 21/21.** Cubre:
+  - un operador no puede entrar (403);
+  - contactos pegados: 4 agregados y 2 omitidos (repetido y sin datos); la fila de títulos de Excel no cuenta;
+  - reconoce `@luisg`;
+  - el enlace de baja funciona sin sesión y uno falso no da de baja a nadie;
+  - el botón con `javascript:` se rechaza;
+  - la vista previa escapa `<script>`;
+  - la prueba llega solo a quien se indica;
+  - envío a la lista: 3 mensajes (sin el dado de baja), 2 entregados y 1 con error simulado;
+  - un correo por persona, con {nombre} y enlace de baja propio;
+  - una campaña enviada no se edita ni se reenvía.
+- **Regresión:** v178 24/24, v176 5/5, v175 8/8, v1686 8/8, v1687 14/14, v1680 16/16.
+- **Navegador:**
+  - Difusión: lista de campañas, editor y vista previa del correo con la marca.
+  - Logo blanco con placa en el encabezado blanco.
+  - Combinación «Azul» en Centro de mando: encabezado azul marino y menú ⚙ legible.
+
+**Problemas encontrados:**
+- En mis pruebas hice clics con la escala equivocada (página de 1024 px contra captura de 800 px) y creí que las combinaciones no respondían. Lo verifiqué de nuevo y sí responden.
+- El título no reemplazaba {nombre} (corregido).
+
+**No verificado:** el envío real por Telegram (no hay bot en el servidor de prueba) y el retiro del teclado viejo en un teléfono real.
+
+**Pendiente (pedido por el dueño en esta tanda):**
+- Difusión en el panel de licencias.
+- Panel de notificaciones push para choferes y custodios.
+- Revisión de la app como operador, escolta y cliente.
+- Revisión de favicon, iconos del manifest e iconos de app.
+
+## 1.7.9 · 13 de noviembre de 2026 (Claude) — Destinatarios del cliente al crear servicio, lista de GPS e icono
+
+**Qué se hizo (pedidos del dueño):**
+- **Nuevo servicio → destinatarios del cliente:** al elegir el cliente se agregan y quedan marcados sus destinatarios (los que tienen ese cliente asignado en Destinatarios y los que el sistema recordó de servicios anteriores), además de los de «todos los servicios». **Causa:** `aplicarCliDest()` solo se llamaba desde el antiguo campo de texto `srv.cliente`; cuando el cliente pasó a ser un selector con búsqueda (`PKS.s_cli`) dejó de llamarse. Ahora `PKS.s_cli` la llama. Si se cambia de cliente, se quitan los destinatarios que se habían agregado solos por el cliente anterior (`r._cliAuto`, no se guarda en el servicio); los agregados a mano se conservan.
+- **Mapa de GPS, vista Lista:** el nombre va arriba y «Guía · origen → destino» abajo, en 12 px y recortado con «…» dentro del margen (antes iba en la misma línea y se salía).
+- **Icono de «Centro de seguridad»** en el menú Más (escudo con visto, `IC.centro`).
+
+**Archivos:** `app/rastreo.html`.
+
+**Pruebas (navegador, servidor local, 375 px):**
+- Cliente Demo marcó a Sala de control y a Ana (aviso «1 correo(s) de Cliente Demo agregados automáticamente»).
+- Al cambiar a Otro Cliente se fue Ana, entró Luis y Sala de control siguió marcada.
+- GPS en Lista: guía a 29 px debajo del nombre, en 12 px, dentro del ancho de la lista (20–355 px).
+- El icono se ve en Más.
+
+**Aclaraciones al dueño:**
+- «Tarea programada: Nunca» = el cron de `cron.php` nunca ha corrido en su servidor (falta crearlo en aaPanel → Tareas programadas, cada 5 minutos).
+- «Integridad: Sin revisar» = todavía no se ha hecho la primera revisión (botón «Revisar ahora», o la hace el cron una vez al día).
+
+**Pendiente:**
+- Capturas del panel del custodio: el código del ingreso de custodio no se guarda en el servidor de prueba.
+- El dueño pidió un panel de envío de correos (listas, edición, plantilla definida). Antes de construirlo hay que confirmar dónde va.
+
+## 1.7.8 · 13 de noviembre de 2026 (Claude) — Centro de Seguridad y Estado del Sistema
+
+**Qué se hizo (pedido del dueño, «Recomendaciones adicionales»):** nueva pantalla de administrador **Más → Centro de seguridad** (pestaña `centro`, vista `vCentro()`). No cambia la arquitectura: lee las tablas que ya existen (`auditoria`, `sesiones`, `ajustes`) y reúne lo que estaba disperso.
+- **Estado del sistema:** base de datos, PHP, disco, RAM, carga de CPU, cron, último respaldo, correos atascados, licencia, HTTPS, integridad y bitácora sellada, más los avisos de `monitor_revisar()`. Cada tarjeta en verde, amarillo o rojo.
+- **Actividad sospechosa (7 días):** códigos incorrectos, captcha, custodios rechazados, sesiones rechazadas, GPS y SMS rechazados. Muestra las IP con 3 o más intentos, los usuarios que entraron desde 3 o más IP y los eventos críticos.
+- **Sesiones abiertas:** usuario, equipo, IP y último uso. Botón para cerrar una sesión sola: el id es de 12 caracteres de la huella y nunca se expone el token. Para cerrar todas las de un usuario sigue `sesiones_cerrar` en Usuarios.
+- **Integridad de archivos (SHA-256):** `herramientas/integridad.py` genera `servidor/lib/integridad.json` (38 archivos) al empaquetar. `centro_integridad()` compara los archivos instalados y detecta los cambiados, los que faltan y un manifiesto alterado (su huella se fija en `ajustes` la primera vez que se ve cada versión). El cron lo revisa una vez al día y avisa por Telegram y correo (evento crítico `integridad_alterada`, máximo 1 cada 12 h). Se excluyen `datos/`, `config.local.php` y `lib/version.php`, que el actualizador reescribe.
+- **Errores con número de incidente:** el manejador de excepciones de `api/index.php` genera `E-AAMMDD-XXXX`. El número va en la respuesta (`incidente`), en la bitácora y en el log de PHP con archivo:línea. La app lo muestra en el mensaje («Error interno del servidor. Código: E-…») y el Centro lista los últimos 30.
+- **Endpoints nuevos** (solo admin): `centro_seguridad` (GET), `centro_integridad` (POST), `centro_sesion_cerrar` (POST).
+
+**Archivos:** `servidor/lib/centro.php` (nuevo), `servidor/api/extra.php`, `servidor/api/index.php`, `servidor/cron.php`, `servidor/rcc-offline.js`, `app/rastreo.html`, `herramientas/integridad.py` (nuevo), `herramientas/empaquetar.py`, `herramientas/i18n_auto.json`, `herramientas/i18n_extra.py`, `pruebas/v178_centro.js` (nuevo).
+
+**Pruebas reales:**
+- `v178_centro.js`: **24/24**. Cubre permisos (admin 200, operador 403, sin sesión 401), 4 códigos incorrectos detectados y agrupados por IP, cierre de una sesión (la cerrada da 401 y la propia sigue), id inválido 400, integridad (archivo cambiado, archivo faltante, manifiesto alterado y restaurado) y error inyectado en la copia de prueba (500 con E-…, sin detalle interno, visible en el Centro y en el log).
+- Regresión: v176 5/5, v175_permisos 8/8, v1686 8/8, v1687 14/14, v1680 16/16.
+- `cron.php`: «Integridad: sin cambios (38 archivos)», y detectó 2 archivos copiados sin regenerar huellas.
+- Pantalla revisada en escritorio y celular (375 px, sin desplazamiento lateral). «Revisar ahora» funciona.
+
+**Problemas encontrados:** en las pruebas, opcache del servidor PHP local guarda los archivos 2 s, así que la prueba espera 3 s tras inyectar el error. Mis primeras pruebas usaban «contraseña incorrecta», pero el sistema no usa contraseñas; se cambió a códigos incorrectos.
+
+**Panel de licencias (mensaje del dueño):** el error «No se pudo escribir historial.json (… archivo no existe, carpeta 0755, usuario PHP www)» sale porque en su servidor sigue el actualizador anterior a 1.7.6. Hay que subir a mano `licencias/seguridad.php` una vez, o dar la carpeta `licencias` al usuario `www` (755) en aaPanel.
+
+**Pendiente:** si un administrador cambia a propósito un `.htaccess` u otro archivo, el Centro lo marcará como alterado (es lo esperado). Quedan para después (propuestas, no pedidas una a una): rollback de actualizaciones con un clic, matriz de compatibilidad y respaldos inteligentes fuera del servidor.
+
+## 1.7.7 · 10 de noviembre de 2026 (Claude) — «Esto está tardando», aviso de GPS duplicado y ajustes del celular
+
+**Hallazgo importante:** la pantalla «Esto está tardando más de lo normal» era un error real: `rcc-offline.js` resolvía la sesión (`arrancar()`) antes de que `app.js` llamara a `sesionLista()` cuando había datos guardados y el servidor respondía rápido; el aviso se perdía y `init()` esperaba para siempre. Ahora `arrancado` recuerda que ya arrancó. Probado: 6 de 6 recargas seguidas abren bien (antes se atascaba).
+**Aviso de seguridad del correo** (`Duplicate entry 'app-…' for key`): el teléfono pedía `gps_app` y `gps_sms_clave` a la vez y ambos insertaban el equipo. `gps_app_equipo()` atrapa el duplicado (23000) y actualiza.
+**Celular (pedidos del dueño):** Intinerario (hora y AM/PM en una línea, columna de hora `max-content` y 12 px de separación para «Demorado», fecha `dd/mm/aaaa` en el celular); listas de En ruta y Entregados con columna de guía de 118 px recortada con «…» (Entregados usa la misma fila que En ruta en las tres vistas); Entregados en lista (`entlx`) igual; Camiones en lista (`tr:has(.plate)`: placa, tipo y marca a la izquierda, botones a la derecha; quitada la sangría de 46 px heredada de custodios); Clientes en vista media (teléfono y correo apilados; la tarjeta pasó de 812 a 257 px de alto); Cumplido PDF a fila completa como Informe PDF, Cumplido con el color principal e Informe en azul suave.
+**Firma en pantalla completa** (`firmaGrande()`): botón «⤢ Firmar en pantalla completa», lienzo de casi toda la pantalla (351×688 px en un teléfono de 375×812), Borrar/Cancelar/Listo; al terminar se copia ajustada a la firma del formulario. Probado con trazo simulado.
+
+## 1.7.6 · 10 de noviembre de 2026 (Claude) — segunda auditoría externa (P0, P1 y pruebas obligatorias)
+
+**Reglas recibidas:** no reconstruir, no cambiar arquitectura ni rutas, no quitar funciones, compatibilidad con instalaciones actuales, probar cada corrección, no inventar resultados.
+**Además (reporte del dueño):** al actualizar el panel salió «No se pudo escribir historial.json (… carpeta 0755, usuario PHP www)». Causa: desde 1.7.4 el actualizador instala archivos nuevos y la carpeta es de otro usuario. `lic_instalar()` ahora omite los archivos nuevos que no puede crear (los existentes sí se actualizan) y avisa cuáles subir a mano. Probado con carpeta 0555: actualizó y listó 8 archivos. **El panel ya instalado usa su actualizador viejo: esta vez hay que subir a mano `seguridad.php` (o el ZIP completo).**
+
+| Punto | Estado antes | Acción |
+|---|---|---|
+| P0-1 datos/ del panel | Hecho en 1.7.4 | Probado con **Apache 2.4 real**: `datos/actualizacion.zip`, `.json`, `licencias.php`, `clave.php`, `.tmp`, `lib.php`, `seguridad.php`, `historial.json`, `.htaccess` → 403; sistema: SQLite, `.clave_maestra`, respaldos, fotos, `config.local.php`, `lib/` → 403. Temporales y copia del panel ahora terminan en `.php` con prefijo de salida (protegidos aun sin `.htaccess`/Nginx). |
+| P0-2 CSRF instalador | **No había** | Token por sesión en todos los formularios y en las pruebas por fetch + origen del mismo sitio. |
+| P0-3 bloqueo del instalador | Hecho (1.6.49) | Nuevo: con `config.local.php` y la base caída, el instalador no deja reconfigurar (503); reinstalar exige `datos/reinstalar.txt`. |
+| P1-4 bloqueo de licencias | Fallaba en silencio | `lic_bloquear()` se detiene si no puede bloquear; `lic_leer()` bloquea siempre (cubre `pago.php`, `contacto.php`, `mp.php`, `api.php`); `lic_guardar()` comprueba escritura, temporal único y copia `.bak`. |
+| P1-5 Mercado Pago | Mayoría en 1.7.4 | `x-request-id` obligatorio, cuenta receptora (`collector_id` = usuario del token), registro de cada aviso. |
+| P1-6 cifrado de credenciales | `cfg_guardar` ya cifra secretos; `RCC_CLAVE_MAESTRA` | Sin cambios: el instalador guarda la clave de la base en `config.local.php` (protegido); rotación de llaves queda como mejora. |
+| P1-7 estado público | Hecho en 1.7.4 | — |
+| P1-8 claves de licencia | Hecho en 1.7.4 | — |
+| P1-9 sesiones del teléfono | 10 años sin control de inactividad | Caducan tras 90 días sin uso; revocar = acceso denegado. |
+| P1-10 límites | Ingreso, GPS, SMS, pagos ya limitados | Panel: 120 consultas de licencia/min por IP. |
+| P1-11 TLS | `extra.php` desactivaba la verificación | Activada (VERIFYPEER + VERIFYHOST 2). |
+| P2-12 a 15 | Hechos en 1.7.5 | — |
+| P2-16 registros | Bitácora del sistema encadenada (1.6.65); actividad del panel | Sin cambios. |
+| P2-17 actualizaciones | SHA-256 dentro de la respuesta firmada Ed25519, rutas validadas, respaldo previo | Probado: ZIP manipulado → «no coincide con la huella publicada», nada instalado. |
+
+**Pruebas obligatorias (tabla 18), resultados reales:** acceso directo a datos/ → 403 (Apache); ZIP de actualización → 403; POST sin CSRF → 403 (también con token de otra sesión u otro origen); reinstalación → 404/403 tras instalar y 503 con base caída; firma de webhook incorrecta → 401; pago duplicado → `ya`; clave de licencia en GET → ya no viaja (registro: `POST /api.php?dominio=…`); sesión revocada → 401; datos ajenos → 403 (permisos 8/8, IDOR 16/16); archivo no autorizado → rechazado (tipo por contenido, 1.6.x); solicitudes excesivas → 5 de 125 limitadas (429); certificado TLS inválido → rechazado (curl 60); 40 escrituras simultáneas → 40/40 sin pérdida; actualización ZIP manipulada → rechazada. Regresión: GPS 8/8, SMS 14/14, sesiones 5/5, respaldo 6/6.
+**Pendiente:** compatibilidad PHP 8.2–8.4/MySQL/Nginx en el VPS real; Nginx necesita reglas manuales (HARDENING.md); en PHP 8.5 aparece un aviso de `curl_close()` obsoleto (sin efecto).
+
+## 1.7.5 · 10 de noviembre de 2026 (Claude) — auditoría externa, puntos 6 a 10
+
+**§6 Permisos y roles:** inventario de los 67 puntos de entrada de `api/index.php` y `api/extra.php` (todos piden sesión o clave salvo ingreso y recepción GPS/webhooks firmados). Fallas encontradas y corregidas: `gps_ruta` dejaba a un destinatario ver el recorrido de cualquier equipo (ahora solo admin/operador); `panico` lo podía activar cualquier usuario sobre cualquier servicio y con el nombre que mandara (ahora solo el custodio/chofer asignado o la sala, nombre del perfil, límite 6/10 min, 404 si el servicio no existe).
+**§7 Archivos, fotos, GPS:** revisado sin cambios: tipo por contenido, 12 MB, nombres generados, permiso por foto, WhatsApp con firma, GPS con clave por equipo.
+**§8 SSRF:** ya había validación (webhooks https públicos; pasarelas sin redes reservadas ni metadatos). Nuevo `url_ip_fija()` (`lib/seguridad.php`): resuelve una vez, valida y fija la IP con `CURLOPT_RESOLVE` en `http_post` (pasarelas) y `webhook_enviar` (que ahora revalida al enviar).
+**§9 Respaldos:** `pruebas/v175_respaldo.php` 7/7 (cifrado, daño de 50 servicios, restauración exacta de 497 documentos, 6 usuarios y 123 servicios, respaldo alterado rechazado).
+**§10 Acceso cruzado:** `pruebas/v175_permisos.js` 8/8 y `v1680_idor_concurrencia.js` 16/16. Falta repetirlo en el VPS real.
+
+## 1.7.4 · 10 de noviembre de 2026 (Claude) — correcciones de la auditoría externa
+
+**Origen:** el dueño trajo una revisión estática de otra evaluación (instalador y panel de licencias). Verificado punto por punto:
+| Hallazgo | Verificación | Acción |
+|---|---|---|
+| 1. ZIP del panel sin `.htaccess` | Cierto (`empaquetar.py` lo excluía) | Se incluyen `.htaccess` y `datos/.htaccess`; `lic_datos_proteger()` lo recrea en cada petición si falta. **Además:** `LIC_ARCHIVOS` solo tenía 7 archivos → el actualizador no instalaba `mp.php`, `pago.php`, `contacto.php`, `logo.php`, `i18n_correo.php`, `rcc-i18n.js`, `geo.json`, `historial.json`. Corregido (15 archivos, máx. 4 MB c/u). |
+| 2. `r=estado` migra sin autenticación | Cierto (migración «sin claves») | Movida a `migrar_sin_claves()` (`lib/auth.php`), llamada por `cron.php` y al crear sesión de un administrador. `estado` solo lee. |
+| 3. Instalador expuesto tras instalar | Ya resuelto desde 1.6.49 (bloqueo `datos/.instalado` + autoborrado) | Sin cambios. |
+| 4. Firma de Mercado Pago opcional | Cierto | Firma obligatoria, antigüedad ≤ 30 min (segundos o milisegundos), activar exige token + clave secreta. Idempotencia ya existía (`mp_hechos` + cobro pendiente bajo bloqueo). |
+| 5. Llaves maestras junto a los datos | Sistema ya admitía `RCC_CLAVE_MAESTRA`; el panel no | `RCC_LIC_LLAVE` en el panel; procedimiento de copia y recuperación en `HARDENING.md`. |
+| Clave de licencia en registros HTTP | Cierto (GET `?clave=`) | `licencia_estado()` usa POST + `X-Licencia`; `api.php` acepta POST/encabezado (GET solo para instalaciones antiguas). |
+**Pruebas:** licencia por POST → activa (registro de acceso sin clave); `estado` OK; Mercado Pago: sin firma, otra clave y vencida → 401, vigente → registrado, repetido → ignorado, milisegundos → OK, sin clave secreta → 401; actualizador lee 15 archivos del ZIP; `datos/.htaccess` recreado; GPS 8/8, SMS 14/14, IDOR y concurrencia 16/16.
+**Pendiente de la auditoría externa (puntos 6–10, no hechos):** revisión de permisos y roles completa, endpoints de GPS/fotos/documentos/almacenamiento, SSRF en integraciones externas, prueba real de respaldos, pruebas cruzadas entre empresas en una instalación real.
+
+## 1.7.3 · 10 de noviembre de 2026 (Claude) — historial completo en el panel Actualizar
+
+**Pedido del dueño:** en el panel de Actualizar, el historial de versiones completo con todo lo que se hizo, con paginación.
+**Hecho:** `herramientas/historial_json.py` genera `licencias/historial.json` desde `docs/MANUAL.md` §23 (ordenado por número de versión, la más nueva primero) y `empaquetar.py` lo ejecuta en cada paquete. `licencias/index.php` (Actualizar): tarjeta «Historial de versiones» con buscador (`hq`), paginación `lic_pag` de 12 y negritas/código del manual (texto escapado). Probado: 205 versiones, página 17, búsqueda «Mercado» → 2.
+
+## 1.7.2 · 10 de noviembre de 2026 (Claude) — la auditoría en el historial de versiones
+
+**Pedido del dueño:** poner en el historial de versiones lo que se hizo de las auditorías.
+**Hecho:** `docs/seguimiento/versiones.html`: `DATOS.auditoria` (7 puntos + refuerzos posteriores, versión, qué se hizo, resultado de pruebas) y `auditoriaPendiente`; sección «Auditoría de seguridad y calidad» antes de «Pendientes abiertos». Comprobado que la página dibuja los 8 bloques. Sin cambios de código del sistema.
+
+## 1.7.1 · 10 de noviembre de 2026 (Claude) — guía de Custodiapp 2 al día
+
+**Pedido del dueño:** actualizar las indicaciones para la otra IA.
+**Hecho:** `docs/GUIA-CUSTODIAPP-2-TYPESCRIPT.md`: nueva sección 5.1 (todo lo de 1.6.85–1.7.0 que Custodiapp 2 también debe tener) y sección 10 «Lecciones de la versión PHP». Sin cambios de código.
+**Riesgos abiertos (conocidos):** GPS nativo sin compilar; Mercado Pago sin probar con cuenta real; la causa de «Esto está tardando» en pruebas no se reprodujo (se agregó aviso de base bloqueada); la app del navegador no puede enviar GPS con la app cerrada.
+
+## 1.7.0 · 10 de noviembre de 2026 (Claude) — pendientes que dependían de Claude
+
+**Pedido del dueño:** hacer todo lo pendiente que depende de Claude.
+**Hecho:**
+- `docs/MANUAL.md` §3.1: ajustes de PHP (`memory_limit` 256M, OPcache…), PHP-FPM (`pm.max_children` 10…), MySQL (`innodb_buffer_pool_size` 2G…) y cron para un VPS de 2 vCPU/8 GB, y valores para 1 vCPU (prometido en la conversación del VPS y no hecho).
+- `rcc-offline.js` `idbOpen`: `onblocked` avisa «Cierre las otras pestañas…» y `onversionchange` cierra la conexión vieja. Causa posible de las pantallas «Esto está tardando» vistas en pruebas; no se pudo reproducir de forma segura.
+- GPS nativo: los 3 archivos Java pasan un analizador de sintaxis (`java-parser`); Swift pasa `swiftc -parse` y se agregó `import UIKit`. Sigue sin compilarse con los SDK de Android/iOS.
+- Íconos tenues en modo oscuro: revisado con medición de contraste en En ruta (0 íconos bajo 3:1); lo había resuelto la 1.6.90.
+**Sigue dependiendo del dueño:** revocar el token de Telegram, instalar en el VPS y aplicar §3.1, compilar las apps, SPF/DKIM/DMARC, pruebas con teléfonos y cuentas reales.
+
+## 1.6.99 · 10 de noviembre de 2026 (Claude) — guía con la abreviatura del cliente
+
+**Pedido del dueño:** que la guía automática lleve 2 o 3 letras del cliente antes de los números (se aprobó la propuesta ACM-AAMMDD-NNN).
+**Hecho (`app/rastreo.html`):** `abrevAuto()` (iniciales de las 3 primeras palabras si hay 3 o más; si no, las 3 primeras letras; ignora S.A., C.A., SAS, SRL, LTDA…), `abrevCliente()` (usa `abrev` del catálogo de clientes si existe), `nuevaGuia(cliente)` con consecutivo diario de 3 cifras que continúa también las guías del formato anterior del mismo día. `newSrv`/`duplicarSrv` guardan `guiaAuto`; `saveSrv` pone las letras del cliente elegido solo si la guía no se editó. Ficha del cliente: campo «Abreviatura para la guía» (máx. 4, se muestra la automática de ejemplo).
+**Nota:** `licencias/desarrollador.json` ya tiene los datos de contacto del dueño (correo, teléfono, WhatsApp, Telegram); el pendiente anotado en 1.6.4x quedó resuelto. Mercado Pago (1.6.98) y el grupo piloto (1.6.97) salieron de la lista de mejoras propuestas por Claude en 1.6.85; el dueño pidió «continúa con todo» y eligió Mercado Pago, pero no pidió cada función por separado.
+**Probado (node):** Acme Logística → ACM-261110-010, Transportes del Caribe → TDC, Custodias C.A. → CUS, Seguridad Vial Express S.A. → SVE, 3M Colombia → 3MC, abreviatura fijada EAN respetada, sin cliente → 261110-NNN.
+
+## 1.6.98 · 10 de noviembre de 2026 (Claude) — pago en línea con Mercado Pago
+
+**Pedido del dueño:** cobro con pasarela: Mercado Pago. También preguntó si custodios y choferes pueden tener 2 GPS (la app y Traccar).
+**Hecho:**
+- `licencias/mp.php` (nuevo): `a=crear` (POST con la clave de licencia; límite por IP; moneda soportada por Mercado Pago; monto del plan × 1/3/6/12 meses; `external_reference` cliente|meses|aleatorio; vuelta solo al dominio https del cliente; guarda el cobro pendiente) y `a=webhook` (firma `x-signature` HMAC con la clave del webhook; consulta el pago en la API de Mercado Pago; solo «approved», con cobro pendiente y mismo monto y moneda; sin duplicados por id de pago; `lic_registrar_pago` + factura + aviso).
+- `licencias/index.php`: Pasarelas → «Cobro en línea · Mercado Pago» (activar, Access Token y clave cifrados, dirección del webhook, quitar), con la misma ventana de 30 min tras ingresar que las demás pasarelas. `api.php`: `pago_online` cuando está activo, la moneda sirve y el plan tiene monto.
+- `servidor`: `r=pago_online` (solo administrador; pide el enlace al panel; solo acepta enlaces de mercadopago.*); `licencia_publica` incluye `pago_online`; Mi membresía con «Pagar en línea» (meses + botón).
+- GPS: con varios equipos por persona se toma el de señal más reciente (`rvGpsBtns`, `rvGpsTraer`); el mapa ya mostraba todos.
+**Probado (servidor simulado de Mercado Pago):** cobro de 3 meses = 297 USD con vuelta y webhook correctos; firma falsa → 401; aprobado → pago registrado, vencimiento +3 meses, factura emitida; aviso repetido → ignorado; monto distinto → no se registra. La instalación recibe `pago_online: true`.
+**Pendiente:** probar con una cuenta real de Mercado Pago (primero con credenciales TEST-).
+
+## 1.6.97 · 10 de noviembre de 2026 (Claude) — panel de licencias: ficha con pestañas y actualizaciones por grupos
+
+**Hecho:** `licencias/index.php`: la ficha (editar cliente) muestra una sección a la vez con pestañas generadas de sus títulos y un acceso a «Pagos y facturas»; si un campo obligatorio falla, salta a su pestaña; recuerda la última pestaña. Campo `grupo` del cliente («Piloto» o todos) en la pestaña Instalación (más versión instalada y última conexión). Al publicar una actualización, casilla «Publicar primero solo para el grupo piloto» (`actualizacion.piloto`) y botón «Liberar para todos». `api.php` y `descargar.php` respetan el grupo. Probado: con piloto, el cliente piloto ve 9.9.9 y descarga (200); el normal no la ve y recibe 403; liberada, la ven los dos. Pestañas probadas en el navegador.
+**Pendiente:** usuarios del panel con permisos (cambia el ingreso y la verificación en dos pasos del panel: se hará aparte con sus pruebas); cobro con pasarela (requiere elegir proveedor según el país: Stripe, Mercado Pago, PayPal…); portal del cliente (hoy Mi membresía muestra plan, pagos e informa pagos).
+
+## 1.6.96 · 10 de noviembre de 2026 (Claude) — servicio GPS nativo propio
+
+**Pedido del dueño:** servicio propio (en vez del plugin comercial) para que la app siga enviando el GPS con la app cerrada, como Traccar.
+**Hecho:** plugin local `movil/plugins/rcc-gps` (dependencia `file:`): Android Java (`RccGpsPlugin` start/stop/estado/bateria con permisos de ubicación y notificaciones; `RccGpsService` en primer plano tipo location, `stopWithTask=false`, `START_STICKY`, FusedLocation 30 s/30 m, cola de 500 puntos en SharedPreferences, envío por HttpURLConnection, 401 → `clave_mala`; `RccGpsBoot` al reiniciar o actualizar). iOS Swift con SPM (`Package.swift`): `allowsBackgroundLocationUpdates`, sin pausa automática, cambios significativos, cola en UserDefaults, envío con tarea en segundo plano. `app/rastreo.html`: motor «propio» (prioridad sobre el plugin comunitario y el navegador), revisa el estado cada minuto y renueva la clave si el servidor la rechazó; aviso «también con la app cerrada» y botón de batería en Android.
+**Verificado:** sintaxis Swift (`swiftc -parse`); `npm install` con el plugin local: 0 vulnerabilidades.
+**No verificado:** compilación Android/iOS (no hay Android Studio, JDK ni Xcode completo en este equipo) y funcionamiento en teléfonos reales.
+
+## 1.6.95 · 10 de noviembre de 2026 (Claude) — plantilla de la empresa en todo el sistema
+
+**Pedidos del dueño:** al cambiar la interfaz a Centro de mando debe cambiar todo el sistema (custodios, choferes, operadores, visitantes, ingreso y correos); Entregados sin separar por mes en ninguna vista; (ofrecido) ocultar «Tengo un código de invitación».
+**Hecho:**
+- `app/rastreo.html`: `tplEmp()` lee `config/general · marca.plantilla`; `tplSel()` la usa sobre la elección del equipo y guarda `rcc_tple`; los selectores por equipo se ocultan cuando la fija el administrador. Personalización: tarjeta «Plantilla de la interfaz para toda la empresa» (Cada equipo elige / Clásica / Centro de mando, esta última con la función `plantillas`) y tarjeta «Pantalla de ingreso» (casilla del enlace de invitación, `marca.sinInvitacion`).
+- `servidor/api/index.php` `estado`: `plantilla` y `sin_invitacion`; `rcc-offline.js` aplica `tpl-mod` en la pantalla de ingreso (también antes de cargar, con `rcc_tple`) y oculta el enlace con `rcc_noinv`.
+- `lib/correo.php` `marca_paleta()`: con Centro de mando y sin colores propios, acento #4f46e5 y barra #1f1d4e, fondo #f4f5f9, bordes redondeados; la usan `correo_plantilla`, el correo de reportes (`api/index.php`) y la página pública de seguimiento.
+- `vEntregados`: una sola lista/tabla en las tres vistas (título solo con mes elegido).
+**Probado:** `estado` devuelve `plantilla: moderna`; el correo de prueba sale con los colores de Centro de mando; en el navegador la app aplica la plantilla de la empresa aunque el equipo no la eligió; Entregados sin títulos por mes.
+
+## 1.6.94 · 10 de noviembre de 2026 (Claude) — funciones completas en Mi membresía, Usuarios en lista, mensajes del panel en ventana
+
+**Pedidos del dueño:** ¿están completas las funciones del plan en Mi membresía? deben salir en todos los planes; Usuarios en lista en el celular debe ser una lista real (distinta de las 2 vistas de tarjeta); en el panel de licencias los mensajes de contacto en lista y al abrirlos una ventana con la información.
+**Hecho:** `app/rastreo.html` `FN` con las 27 funciones (faltaban dashboard, carga_detalle, entrega_pactada, alertas_gps, visitantes, bot, api_externa, plantillas, auditoria); ayuda con los 5 planes. Usuarios ≤700 px: contenedor único con borde, filas con línea divisoria, sin contacto ni texto de sesión, botones pequeños. `licencias/index.php` «Mensajes»: tabla (punto de no leído, de, extracto, motivo, empresa, fecha) y `<dialog>` por mensaje (datos, texto, Responder por correo, Marcar leído, Borrar); se cierra con ✕ o tocando fuera. Probado en el navegador (ventana abierta con los datos). `LIC_VERSION` 1.6.94.
+
+## 1.6.93 · 10 de noviembre de 2026 (Claude) — Monitoreo, Entregados, Modo TV y Usuarios en el celular
+
+**Pedidos del dueño:** botones de vista de Monitoreo a la derecha en el celular; rutas abreviadas desalineadas; Entregados en lista se veía en módulos por mes (debe ser uno solo y filtrar por mes); Modo TV en el celular con Ampliar y Salir separados y la fecha muy grande; Usuarios en lista en el celular solo mostraba botones.
+**Hecho (`app/rastreo.html`):** `.toolbar:has(>.vsel)` sin salto de línea y `.vsel` con `margin-left:auto`; clase `.rab` (y `.mapa-l .l-r`) con letra monoespaciada para que «CCS → MYC» y «MAR → CCS» midan igual; `vEntregados` en lista usa una sola `entTabla(list)` (título solo si hay mes elegido); Modo TV ≤700 px: `#tvFs` y Salir en posición absoluta arriba a la derecha, hora 15 px; Usuarios ≤700 px (filas sin `.pcell`): nombre | estado, contacto, botones con salto de línea.
+**Medido en el navegador (375 px):** vista x=239–355 (a la derecha), flechas de 5 filas en x=148, Entregados en lista 1 tabla; Modo TV y Usuarios revisados en captura.
+**Nota de pruebas:** el servidor PHP de pruebas atiende de a una petición y la espera en vivo bloqueaba la carga; se arranca con `PHP_CLI_SERVER_WORKERS=4`. En el navegador de pruebas el service worker no se registra, y con la versión guardada distinta la app se queda en «tardando» hasta borrar `rcc_ver` (no pasa con el service worker activo).
+
+## 1.6.92 · 10 de noviembre de 2026 (Claude) — orden del detalle del servicio
+
+**Pedidos del dueño:** en el celular, «Ingresar reporte» y «Registrar entrega» cada uno en una línea, «Ver en el mapa» y «Aviso en la vía» juntos, «Informe PDF» en una sola línea; y en En ruta y Entregados, «Ubicación actual» debajo de los precintos y la guía.
+**Hecho:** `app/rastreo.html`: `%%NOW%%` se inserta justo después de `.dh2` (guía + precintos) en vez de antes de `.dact`; regla para `max-width:700px` (`.btn.primary`, `#regEntrega` y `[data-inf]` ocupan toda la fila). Medido en el navegador (375 px): reporte y=272 ancho completo, entrega y=324 completo, mapa y aviso juntos (y=381, 149 px cada uno), Editar/Duplicar juntos, Informe PDF completo; orden guía/precintos → ubicación actual → botones.
+**Pendiente:** servicio GPS nativo propio (el dueño lo eligió frente al plugin comercial).
+
+## 1.6.91 · 10 de noviembre de 2026 (Claude) — sesión permanente en las apps del teléfono
+
+**Pedidos del dueño:** en las apps de Android e iOS la sesión no debe caducar (el custodio abre la app y ya está dentro); el botón «Mantener pantalla encendida» asusta por la batería: cambiarlo por algo como «Mantener GPS activo». También preguntó si se puede pedir permiso para que la app web no se cierre, como Traccar.
+
+**Hecho:**
+- `rcc-offline.js` `esAppMovil()` (Capacitor nativo, o PWA en modo standalone en Android/iPhone): envía `X-RCC-App: 1` y nunca descarta el token guardado. `lib/auth.php` `sesion_app()`/`sesion_ms()`: esas sesiones duran 3.650 días con renovación deslizante; en el navegador siguen los 30 días de `sesion_dias`. Probado: navegador 29 días, app del teléfono 3.649 días. Salir, «Sesiones y dispositivos» y desactivar al usuario siguen cerrándola.
+- Botón «📍 Mantener GPS activo» (Wake Lock) y estado «📍 GPS activo».
+- Regresión: `v1687_gps_sms.js` 14/14 y `v1686_gps_app.js` 8/8 en un servidor de pruebas nuevo (el espacio temporal se había borrado).
+
+**Respuesta sobre Traccar:** un navegador no permite GPS con la app cerrada (ni con permisos). Traccar es una app nativa con un servicio propio en segundo plano. La app compilada de Custodiapp ya usa un servicio en primer plano (sigue con la pantalla apagada); para seguir aun si el custodio la cierra deslizándola falta un servicio nativo propio o el plugin comercial de Transistorsoft (envío nativo con la app cerrada y al reiniciar el teléfono).
+
+## 1.6.90 · 10 de noviembre de 2026 (Claude) — Centro de mando: textos invisibles en modo claro
+
+**Reporte del dueño:** en modo claro algunos botones salen con texto blanco (o se vuelven blancos al pasar el mouse); en el menú «Más» no se ven los íconos ni «Español».
+**Causa:** en la 1.6.85, al hacer personalizable Centro de mando, se quitó `--bar:var(--hdr);--bar-ink:var(--ink)` de `body.tpl-mod`; todo lo que usa la tinta de la barra (`.tab`, engranaje, idioma, pestañas dentro del menú «Más») volvió a ser claro sobre fondo claro.
+**Hecho:** `body.tpl-mod` vuelve a fijar `--bar`/`--bar-ink` al encabezado claro y `--acc-bar` al acento legible; los colores de la empresa para el menú lateral viajan en `--c-bar`, `--c-bar-ink`, `--c-acc-bar` (los fija `aplicarColores()` y los recuerda `rcc-offline.js`). Reglas de respaldo: pestañas dentro de modales/menús con tinta del panel, botones normales con tinta del panel y acento al pasar el mouse, primarios siempre con `--accent-ink`. Auditoría automática de contraste (letras e íconos visibles con contraste < 2,2) en Dashboard, En ruta, Itinerario, Entregados, Reportes, Monitoreo, Clientes, Custodios, Usuarios y menú «Más», en claro y oscuro: 0 casos (solo íconos decorativos de 2,2 en oscuro). Botón «Mantener pantalla encendida (opcional)».
+
+## 1.6.89 · 10 de noviembre de 2026 (Claude) — pánico: «Revisar» no mostraba nada
+
+**Reporte del dueño:** el custodio activó el pánico, le llegó al operador, pero al darle «Revisar» no salió nada.
+**Causa:** `autoPanico()` aprueba solo la propuesta de pánico y la guarda como reporte crítico del servicio; el botón de la alerta llevaba a «Reportes por aprobar» (`data-go="aprobar"`), donde ya no está.
+**Hecho:** `app/rastreo.html` `alarmHtml`: para pánico el botón es «Ver el servicio» (`alarmGoP`), que apaga la alarma, va a En ruta y abre el servicio. Los demás reportes siguen con «Revisar ahora».
+**Pendiente:** probarlo con un pánico real desde el teléfono.
+
+## 1.6.88 · 10 de noviembre de 2026 (Claude) — sin formulario de identificación al ingresar con cédula
+
+**Reporte del dueño:** al escribir el usuario (cédula) de un custodio aparecía el formulario de identificación.
+
+**Causa:** `rcc-offline.js` pasaba a `modo="escolta"` y el `pinta(null,true)` del envío dibujaba la pantalla «Tipo de documento» mientras se pedía el código; ante cualquier error (límite de códigos, red) se quedaba ahí. Además, tras «Volver» el primer intento podía mandar la cédula vacía («Ingrese su número de documento»).
+
+**Hecho:** `modo "escolta"` usa la misma pantalla de «Usuario o documento» y el título «Ingreso al sistema»; en error vuelve a `modo "clave"`; la cédula se toma también de `rl_u`. Probado en el navegador (observador de cambios del DOM): nunca aparece «Tipo de documento».
+
+**Pendiente:** revisar el reporte de pánico «Revisar no muestra nada» (siguiente versión).
+
+## 1.6.87 · 10 de noviembre de 2026 (Claude) — GPS en la app web y ubicación por SMS sin internet
+
+**Pedidos del dueño:** el GPS es para custodios y choferes y debe funcionar en la app que se instala desde el navegador, identificándose al iniciar sesión; si no hay internet, que la app mande la ubicación por SMS y se vea en el sistema.
+
+**Hecho:**
+- `app/rastreo.html` módulo GT: dos motores, «web» (`navigator.geolocation.watchPosition` mientras la app está abierta; botón Wake Lock «Mantener pantalla encendida») y «nativo» (plugin de segundo plano). Registro al iniciar sesión con servicio en curso (`gps_app`). Limitación honesta: un navegador no da GPS con la app cerrada o pantalla apagada.
+- SMS: `r=gps_sms_clave` (escolta) entrega número y clave SMS estable por persona (`smsk:<id>`) y asegura el equipo `app-<id>` sin cambiar su clave (`gps_app_equipo`). La app firma «CU1 <id> <lat> <lon> <hora36> <HMAC 10 hex>» con WebCrypto y abre `sms:` con el texto listo cuando lleva 5 min sin enviar o sin red. `r=sms_entrante&t=<clave>` (pasarela Android JSON, `{payload:{message}}`, Twilio `Body/From` con TwiML, o lista) → `gps_sms_procesar()`: firma, hora (máx. 7 días, sin futuro), anti-repetición (`smst:<id>`), guarda con fuente «sms» y actualiza el servicio. `r=gps_sms_cfg` (admin) y pantalla en Integraciones → «Ubicación por SMS». `lib/gps.php`: `gps_punto()` compartido por HTTP y SMS.
+- Pruebas: `pruebas/v1687_gps_sms.js` 14/14 (chofer, número y clave estable, pasarela JSON, posición en el servicio con fuente sms, repetido y firma falsa rechazados, Twilio, dirección sin clave 403, el GPS por internet sigue) y `v1686_gps_app.js` 8/8 tras el cambio.
+
+**Pendiente:** probar en teléfonos reales (permiso de ubicación en la app web, SMS en Android e iPhone, pasarela real).
+
+## 1.6.86 · 10 de noviembre de 2026 (Claude) — GPS del teléfono en la app y funciones nuevas del panel de licencias
+
+**Pedido del dueño:** integrar en las apps de Android/iPhone un rastreo tipo Traccar/OwnTracks: el custodio solo inicia sesión, la app pide permisos y queda configurada. Y agregar al panel de licencias las funciones propuestas, funcionando.
+
+**Hecho:**
+- `servidor/api/extra.php` `r=gps_app` (solo rol escolta, requiere función GPS): crea o actualiza el equipo `app-<escoltaId>` (protocolo `app`, asignado a custodio o chofer, intervalo 1 min) con clave nueva en cada registro y devuelve imei, clave y URL. Prueba `pruebas/v1686_gps_app.js`: 8/8 (registro, 403 para admin, posición aceptada, clave mala 401, la posición llega al `gpsVivo` del servicio del custodio, asignación correcta, la clave vieja deja de servir).
+- `app/rastreo.html`: módulo `GT` (`gtSync` en cada `render`): solo en la app nativa con el plugin, rol escolta, función GPS y un servicio en curso; `addWatcher` con notificación fija y `distanceFilter` 40 m, un punto cada 20 s como mínimo, cola en `localStorage` (`rcc_gtq`, máx. 500) enviada en orden; 401 → se registra de nuevo; sin permiso → aviso con «Abrir ajustes». Aviso de estado arriba del panel del custodio.
+- `movil/`: `@capacitor-community/background-geolocation` 1.3.1 (0 vulnerabilidades); `configurar-nativo.js` agrega permisos de Android (ubicación, servicio en primer plano, notificaciones) y textos/`UIBackgroundModes` de iOS sin duplicar (probado sobre proyectos de ejemplo; `plutil -lint` OK). Guía en `docs/APPS-NATIVAS.md`.
+- `licencias/index.php`: Resumen con «Métricas del negocio» (ingreso mensual recurrente, proyección anual, promedio por cliente, tasa de bloqueo, en prueba, instalaciones desactualizadas e ingreso por plan); casilla «Prueba gratis de 14 días» al crear cliente (se quita al registrar un pago; chip «Prueba»); versión instalada en la lista con chip «Desactualizada»; «Exportar (Excel)» (CSV con BOM y `;`, celdas que empiezan con = + - @ neutralizadas) e «Importar» (CSV `;` o `,`, máx. 1.000 filas, omite repetidos, plan válido o Básico). Probado: exportación 200, importación 2 nuevos/1 omitido, cliente con prueba vence a 14 días, métricas correctas.
+
+**Pendiente:** compilar las apps y probar el GPS en teléfonos reales (Android e iPhone); ficha del cliente con pestañas, cobro automático por pasarela, portal del cliente, equipo de usuarios del panel y actualizaciones por grupos.
+
+## 1.6.85 · 10 de noviembre de 2026 (Claude) — Centro de mando personalizable, planes escalonados y panel de licencias
+
+**Pedidos del dueño:** la barra flotante de Centro de mando no se veía; la plantilla debe ser personalizable; revisar y mejorar el panel de licencias; redistribuir los 4 planes (Empresarial era igual a Total); en «Requieren atención» quitar la placa y mostrar guía/precinto.
+
+**Hecho:**
+- `app/rastreo.html`: la pestaña activa de la barra flotante tenía texto índigo sobre fondo índigo → reglas propias de `nav-dock` (fondo del panel, ícono gris, activa con acento). Los valores índigo solo aplican sin colores propios (`html:not([data-bar])`); con Personalización el menú lateral usa `--bar`/`--bar-ink` y el acento de la empresa (especificidad `html:root[data-bar]`, porque `:root[data-theme]` ganaba). `navModo()` marca `navMElegido` si hay `rcc_nav` guardado (antes Centro de mando volvía a «lateral» al recargar). «Requieren atención»: sin placa; guía y hasta 2 precintos. `tplSel()` y los selectores respetan `lic("plantillas")`; el botón «Verificar integridad» respeta `lic("auditoria")`.
+- `servidor/api/extra.php`: `auditoria_verificar` exige la función `auditoria` (402). Las funciones nuevas quedan encendidas en licencias existentes (si no están en la ficha se consideran incluidas).
+- `licencias/lib.php`: funciones `plantillas` y `auditoria` (grupo «Marca y seguridad»); «visitantes» → «destinatarios»; PLANES: Básico (8), Profesional (16), Empresarial (24), Total (todas). `LIC_VERSION` 1.6.85.
+- `licencias/index.php`: lista de clientes con columna Plan (y monto), clave oculta con botón Copiar (portapapeles), acciones: Registrar pago, Editar, «N por aprobar» si hay, Reactivar si está bloqueado, y ⋯ con Pagos/Suspender/Nueva clave/Eliminar; indicadores del Resumen en una fila de 6; barra del menú fina.
+
+- Dos logos (pedido del dueño: el logo blanco no se veía en modo claro): `licencias/index.php` campo `logo_claro` (subir/quitar en los dos formularios de marca), `licencias/api.php` lo envía, `servidor/lib/licencia.php` `marca_sistema()` lo valida y entrega, `app/rastreo.html` `marcaSis()`/`sysBrand()` pintan los dos (`lg-osc`/`lg-cla`) y el CSS muestra el claro cuando el encabezado es claro (Centro de mando en modo claro o barra clara en Personalización). `logo.php?c=1` y `lic_correo_html()` usan el logo claro si la barra del correo es clara.
+
+**Atención:** los clientes con plan Empresarial conservan sus funciones hasta que se edite y guarde su ficha; al guardarla se aplica el plan nuevo (pierden alertas de GPS y API externa si no se pasan a Total o «A medida»).
+**Pendiente:** más mejoras del panel propuestas al dueño (ver respuesta de esta versión).
+
+## 1.6.84 · 10 de noviembre de 2026 (Claude) — guía para Custodiapp 2 (TypeScript)
+
+**Pedido del dueño:** no empezar la migración; dejar anotadas las indicaciones para otra IA que hará el sistema de nuevo en TypeScript/framework, para clientes nuevos y sin errores.
+
+**Hecho:** `docs/GUIA-CUSTODIAPP-2-TYPESCRIPT.md`: producto nuevo desde cero (la versión PHP y `ts/` no se tocan), reglas de trabajo del dueño, tecnología decidida (Node 22, NestJS + Fastify, PostgreSQL + PostGIS, Drizzle, Redis/BullMQ, Socket.IO, Next.js 16 + React 19, Tailwind + shadcn/ui, PWA sin conexión con Dexie, Capacitor 8, Vitest/Playwright/k6, Docker + Caddy + GitHub Actions), arquitectura multiempresa con RLS, modelo de datos relacional, lista de funciones a igualar con las lecciones ya aprendidas (GPS 1.6.83, sincronización 1.6.74/1.6.82, ingreso sin contraseña 1.6.79), requisitos de calidad, 9 fases con criterio de cierre y definición de «terminado». Sin cambios de código.
+
+## 1.6.83 · 10 de noviembre de 2026 (Claude) — plantilla «Centro de mando» y bloqueo de GPS
+
+**Pedido del dueño:** la plantilla moderna casi no se diferenciaba de la clásica y tenía detalles feos; proponer y poner otra. Además: el sistema avisaba «Demasiados intentos (gpsd)» de un GPS que no actualizaba su ubicación.
+
+**Hecho:**
+- `app/rastreo.html`: se borraron todas las reglas `body.tpl-mod` anteriores y se escribió la plantilla «Centro de mando» (misma clave interna `moderna`, así quien la tenía elegida pasa a la nueva): menú lateral índigo con nombres fijos desde 1280 px (224 px; en tableta sigue abriéndose al pasar el mouse), encabezado del color del panel, indicadores con ícono en recuadro arriba a la derecha y etiquetas que bajan de línea (antes se partían en pastillas), franja de estado a la izquierda de cada servicio, botones con borde fino, tablas con encabezado gris y filas alternas, acento índigo #4f46e5 (#6c63ff en oscuro). Revisado en PC claro/oscuro y celular. Textos nuevos en `i18n_auto.json`.
+- GPS (`api/extra.php`, `lib/seguridad.php`): la causa del aviso era el límite por equipo (300 envíos / 10 min = uno cada 2 s): un equipo que envía cada segundo o que vacía su memoria al recuperar señal quedaba bloqueado, y los que fallan la clave reintentan en bucle. Nuevo `limite_contar()`. Ahora: equipo válido hasta 600 envíos / 10 min y el exceso se responde «[]» (200) y se descarta, sin bloqueo; solo las claves equivocadas cuentan para el bloqueo (20 en 10 min → 429). Prueba: 650 envíos válidos → 650 × 200; 25 con clave mala → 20 × 401 y 5 × 429; el equipo válido siguió funcionando.
+
+**Pendiente:** revisar la plantilla en tableta real.
+
+## 1.6.82 · 10 de noviembre de 2026 (Claude) — sincronización liviana, webhook de Telegram automático, apps nativas al día
+
+**Pregunta del dueño:** ¿por qué no se activaron los webhooks de Telegram, ni se redujo la primera sincronización, ni se actualizaron las apps nativas?
+
+**Respuesta y hecho:**
+- Webhook: se activa en el servidor real (https + token del bot); desde aquí no hay acceso al VPS. Ahora `tg_webhook_al_dia()` lo activa solo si hay https y no hay webhook (crea `telegram_secreto` si falta), salvo que el administrador lo haya apagado (`tg_wh_off`).
+- Sincronización (`api/index.php`, `sync` de administradores y operadores): no se envían reportes con `actualizado` de más de 60 días. Nuevo `r=reportes_servicio` (respeta `puede_leer`); `rcc-offline.js` `traerReportes()` los guarda en el equipo; `app/rastreo.html` `traerViejos()` los pide al abrir un servicio sin reportes locales. Prueba: 200 servicios / 2.000 reportes con 1.110 viejos → un equipo nuevo bajó 1.094 documentos (antes 2.204); `reportes_servicio` devolvió los 10 reportes del servicio viejo.
+- Apps nativas (`movil/`): Capacitor 6.2 → **8.6.0** con `package-lock.json` (0 vulnerabilidades); `cleartext` y `allowMixedContent` apagados (solo https). No hay proyectos nativos guardados (se generan al compilar), así que no hubo migración de código. Guía: `docs/APPS-NATIVAS.md`. La compilación y firma se hacen con Android Studio / Xcode.
+
+## 1.6.81 · 10 de noviembre de 2026 (Claude) — última prueba antigua portada (auditoría §7 completa)
+
+**Hecho:** `pruebas/dos_pasos.js` portada al ingreso sin clave (usa `login_paso` + `paso`, `metodo` para elegir la app o la passkey como alternativa, y quitar una passkey se confirma con código en vez de clave). Los canales SMS/WhatsApp/Telegram se omiten si el servidor de pruebas no los tiene configurados. Resultado: **40/40** (correo, app de códigos con no reutilización del código, passkeys ES256 y RS256: origen falso, firma falsa, contador repetido, llave no registrada y desafío viejo rechazados). `_entrar.js` reinicia también el límite de 3 códigos.
+
+**Estado de la auditoría:** puntos 1 a 7 hechos. Pruebas: bitácora 18/18, licencias 11/11, proxies 9/9, instalable 15/15, conflictos 13/13, monitoreo 8/8, IDOR y concurrencia 16/16, API 33/33, contacto 14/14, seguridad 60/60, sync_conflictos 11/11, usuario_editar 6/6, dos_pasos 40/40.
+
+**Pendiente fuera de la auditoría:** probar con equipos y cuentas reales (instalación de la app con https, botones del bot de Telegram y WhatsApp, correos con la imagen del mapa); repetir concurrencia en el VPS; reducir la primera sincronización con mucho historial; apps nativas (Capacitor 8) cuando se compilen.
+
+## 1.6.80 · 10 de noviembre de 2026 (Claude) — zoom en mapas y en la imagen del correo, botón Salir, pruebas de IDOR y concurrencia (auditoría §7)
+
+**Pedidos:** al seleccionar un servicio, ruta o punto en el mapa debe hacerse zoom (rutas cortas); la ruta en los correos de inicio y entrega debe verse en todo el espacio; ¿dónde poner «Cerrar sesión» para que se vea?; seguir con la auditoría.
+
+**Hecho (`app/rastreo.html`):**
+- `pintarMapa`: con servicio elegido `fitBounds` hasta zoom 16 y relleno 24 px (antes máx. 9). Probado: Caracas → Los Teques pasa de zoom 6 a 11 y ocupa el mapa. Puntos de interés: al tocarlos se acerca a zoom 15. Dashboard: tocar un camión acerca a origen–posición–destino.
+- `rutaPng`: además del zoom entero, escala proporcional hasta 1,9× (`K`) y margen 36 px: la ruta llena la imagen (antes podía ocupar la mitad).
+- Marcadores de origen/destino: si la sigla coincide (CCS/CCS) se muestra el nombre de la ciudad.
+- Botón «Salir» (`#hdrSalir`) en la barra superior con confirmación; en el celular solo el ícono. El «Cerrar sesión» del menú sigue.
+- Prueba `pruebas/v1680_idor_concurrencia.js`: **16/16** — custodio solo ve y toca sus servicios; destinatario solo su empresa y sin escritura; operador sin perfiles ajenos, sin usuario_editar, bitácora ni respaldos; 40 cambios simultáneos sin errores; la misma operación 10 veces se registra una vez; bitácora íntegra tras 30 escrituras en paralelo; 20 códigos malos a la vez sin entrar y con límite. Nota: el servidor local de PHP atiende una petición a la vez; la concurrencia real conviene repetirla en el VPS.
+
+**Pendiente (auditoría §7):** portar `dos_pasos.js` (gestión de métodos de verificación).
+
+## 1.6.79 · 10 de noviembre de 2026 (Claude) — ingreso sin enumeración de usuarios, límite de códigos, cédula sin pantalla intermedia
+
+**Pedidos:** límite de reenvío de códigos (más de 3 → esperar); ¿funciona «Tengo un código»?; al ingresar la cédula se ve otra pantalla unos segundos; no anunciar que un usuario no existe.
+
+**Hecho:**
+- `lib/seguridad.php`: `dest_generico()`, `envio_limite()` (3 códigos / 15 min por usuario o cédula, mensaje con los minutos que faltan) e `ingreso_senuelo()` (misma respuesta y demora que un usuario real; no envía nada).
+- `api/index.php`: `login_paso` responde `metodos:["correo"]` también a usuarios inexistentes y trata como custodio cualquier texto con forma de cédula; `login` y `login_escolta` usan el señuelo para usuarios/cédulas inexistentes o inactivos y el destino genérico («su correo registrado») en vez del correo enmascarado. Antes: inexistente → «Vuelva a escribir su usuario» / «Documento no habilitado» (permitía saber qué usuarios y cédulas existen).
+- `rcc-offline.js`: con la cédula se llama directo a `login_escolta` (sin dibujar la pantalla de custodio).
+- Probado por la API: respuestas idénticas para usuario real, inexistente y cédula no registrada (pedir 3 veces, cuarto bloqueado, código malo). «Tengo un código de invitación» probado en el navegador: activa y entra.
+
+- «Misma ruta ×N» pasa al lado de la ruta (pedido del dueño): detalle (`dh-names`), ficha del reporte (`idc2`), vista media (`c2`) y «Requieren atención».
+
+**Nota:** quien escriba mal su cédula ya no ve «Documento no habilitado»: verá que se envió un código que no le llega (es el costo de no revelar qué cédulas existen).
+
+## 1.6.78 · 10 de noviembre de 2026 (Claude) — botones del bot de Telegram, Entregados en tabla, plantilla en toda la interfaz, pruebas portadas (auditoría §7)
+
+**Pedidos:** «los botones del bot de Telegram no funcionan del todo bien»; «la plantilla logística moderna prácticamente no hace nada, solo cambia el Dashboard; quiero que cambie toda la interfaz»; «el formato de Servicios en ruta · avance adaptarlo a los Entregados en lista»; auditoría §7.
+
+**Telegram (`lib/bot.php`, `lib/telegram.php`):** causa principal: los webhooks registrados antes de la 1.6.69 solo pedían `message`, así que Telegram no enviaba los toques. `tg_webhook_al_dia()` (una vez, desde `tg_actualizar`) los vuelve a registrar con `callback_query`. Al tocar un botón: `answerCallbackQuery` inmediato y `editMessageText` del mismo mensaje (antes un mensaje nuevo por toque); si Telegram rechaza el HTML, se reenvía en texto simple. Sin webhook (sin https) el toque se atiende cuando alguien usa el sistema o corre el cron: se recomienda activar el webhook. Probado con Telegram simulado.
+
+**Entregados en lista:** `entTabla()` (misma tabla `.davt` que el Dashboard) por mes; con consultas de contenedor oculta Duración/Estado en columnas angostas y Cliente en muy angostas; filas abren el servicio.
+
+**Plantilla:** bloque CSS «1.6.78» con `body.tpl-mod`: letra Inter (Google Fonts), superficies sin borde con sombra (tarjetas, listas, tablas, formularios, avisos, menús), botones de relleno suave, segmentos, campos con fondo y anillo de foco azul, píldoras de estado suaves, paleta azul marino en oscuro.
+
+**Pruebas (auditoría §7):** `pruebas/_entrar.js` (ingreso sin clave). Portadas: `contacto.js` 14/14 (cambio de contacto con código), `seguridad.js` 60/60, `sync_conflictos.js` 11/11 (ahora espera el rechazo de la 1.6.74), `usuario_editar.js` 6/6. `preparar_servidor_local.sh` crea también `vis1` (visitante). Falta portar `dos_pasos.js` y agregar pruebas específicas de acceso a datos ajenos (IDOR) y concurrencia.
+
+**Incidente:** al cambiar el día se borró la carpeta temporal (servidores de prueba y herramientas de compilación); se reinstalaron terser/clean-css. El proyecto y las entregas no se afectaron.
+
+## 1.6.77 · 9 de noviembre de 2026 (Claude) — monitoreo y limpieza del historial GPS (auditoría §6), fondo del ícono de la app
+
+**Pedidos:** auditoría §6; «el logo de la aplicación no se ve porque es en blanco, prevenir esto configurando el fondo del ícono de la app en el panel de licencias».
+
+**Hecho:**
+- `servidor/lib/monitor.php` (nuevo): `monitor_revisar()` (cada 30 min desde `cron.php` y al terminar una sincronización): disco (< 2 GB o < 8 %), respaldo de más de 48 h, ≥ 5 correos sin enviar > 1 h, ≥ 10 errores del sistema en 1 h, cron sin correr > 3 h (`cron_ultimo`), memory_limit < 256M; registra `monitor_*` en la bitácora y avisa con `aviso_critico` (máx. 1 cada 12 h por tema). `gps_purgar_auto()`: una vez al día borra posiciones GPS más viejas que `gps_dias` (mín. 7) en tandas de 5.000, aunque la limpieza general esté en «manual» (antes el historial crecía sin límite).
+- `lib/db.php`: índice `gps_pos_t` (esquema 8, también en instalaciones existentes). `api/index.php`: `uso_servidor` devuelve `mon`; «Servidor y recursos» muestra «Monitoreo: todo en orden» o la lista de problemas.
+- Ícono: `icono_fondo()` en `api/index.php` (color de `app_icono_fondo` o, si el logo es claro sobre transparente, fondo #16202b automático); manifiesto con `background_color`; panel de licencias → Marca: color y casilla «Fondo transparente»; el paquete de íconos para apps nativas usa el mismo fondo.
+- Prueba `pruebas/v1677_monitor.php`: 8/8.
+
+**Pendiente (auditoría):** 7) pruebas antiguas restantes + IDOR/concurrencia. Escala: primera sincronización con mucho historial.
+
+## 1.6.76 · 9 de noviembre de 2026 (Claude) — dependencias (auditoría §5), plantilla moderna visible, GPS alineado
+
+**Pedidos:** seguir con la auditoría; «la plantilla de logística moderna o no funciona o no la implementaste»; «el espacio entre el GPS y la identificación no tiene que haber, alinear con el texto (custodios y choferes)».
+
+**Dependencias (auditoría §5):**
+- `escritorio/`: Electron 33.2.1 → **45.2.3**, electron-builder 25.1.8 → 26.18.0; nuevo `package-lock.json`. `main.js` ya usaba contextIsolation, sandbox y sin nodeIntegration: sin cambios de código. `npm audit`: 6 moderadas de `minimatch` dentro de electron-builder (solo al compilar el instalador).
+- `ts/backend/`: multer 1.4.5-lts → **2.5.0**, @types/multer 2.3.0, express 4.22.3, nodemailer 6.9.16 → **10.4.0** (había una vulnerabilidad alta hasta la 10.1.3), mysql2 3.24.6, tsx 4.23.15, @types/nodemailer 8.0.2. `tsc --noEmit` sin errores; `npm audit`: 0.
+- `ts/frontend/`: Next.js 14.2.35 (vulnerabilidad crítica) → **16.4.6**, React 19.3.1; `tsc` y `next build` correctos; `npm audit`: 0. `tsconfig.json`/`next-env.d.ts` actualizados por Next.
+- Sin cambiar: `movil/` (Capacitor 6.2 → la 8 es un salto mayor que exige recompilar en Android Studio/Xcode; pendiente cuando se compilen las apps nativas).
+
+**Plantilla:** la de 1.6.72 solo cambiaba fondo/sombras (casi no se notaba) y el selector estaba solo en «Vista del menú». Ahora: selector también en Menú → Preferencias; con «Logística moderna» el menú pasa a lateral de íconos (salvo que la persona elija otro); en modo claro barra y menú blancos con texto oscuro y la sección activa en azul; indicadores con ícono (`.kic`) y subtítulo en etiqueta; tarjetas 14 px de radio sin borde; encabezados de tabla suaves; acento azul (botones, barras, ruta del mapa).
+
+**GPS de custodios/choferes:** en la tabla de PC se mantenía el salto de línea y el margen del chip; ahora igual que en tarjetas (sin hueco, alineado con el texto).
+
+## 1.6.75 · 9 de noviembre de 2026 (Claude) — espacios en custodios/choferes, usuarios y vista media
+
+**Pedido (con capturas):** espacios y márgenes en Choferes, Custodios y Usuarios; en Usuarios (vista del medio) «Activo» y «Sesión abierta» arriba a la derecha; en la vista media de En Ruta y Entregados falta la fecha, la placa sobra, ajustar espacios.
+
+**Hecho (`app/rastreo.html`, bloque CSS «1.6.75»):** foto de 36 px alineada arriba con nombre + documento (18 + 17 px), GPS 3 px debajo, teléfono/correo en la columna del texto (46 px); usuarios: `td.ust` en posición absoluta arriba a la derecha de la tarjeta; `srowComp`: fecha y hora (`cfh`) en lugar de la placa, relleno 7/10 px (89 px de alto).
+
+## 1.6.74 · 9 de noviembre de 2026 (Claude) — conflictos de sincronización sin sobrescritura (auditoría §4) y revisión de interfaz por dispositivo
+
+**Pedidos:** auditoría §4; «échale un ojo a las versiones web, tablet, móvil y laptop … ya sabes cómo quiero las cosas»; pregunta del dueño sobre su VPS (1 vCPU, 4 GB, 50 GB NVMe) para 3000 servicios/mes.
+
+**Hecho:**
+- `servidor/api/index.php` (`sync`): cada registro de servicios, catálogo, conductores, escoltas, camiones, config e invitaciones guarda `_c` = {campo: [ms, usuario]} con el último cambio por campo (lo pone solo el servidor; el que manda el cliente se descarta). Una operación vieja (hecha antes, p. ej. sin conexión) que cambia un campo que **otra persona** cambió después se rechaza con la versión vigente y el mensaje «conflicto: otra persona cambió «…» mientras usted lo editaba…»; se registra `conflicto_sync` en la bitácora (fuera de la transacción). Campos de resumen (ubicación, estado, actualizado, último reporte, GPS…) de un reporte viejo simplemente no se aplican, sin error. Antes: se aplicaba igual y solo se avisaba (y la detección marcaba también campos que nadie más había tocado).
+- `lib/docs.php`: `_c` excluido del antes/después de la bitácora. `rcc-offline.js`: mensaje de rechazo menciona «cambiado por otra persona».
+- Prueba `pruebas/v1674_conflictos.js`: 13/13 (también API 33/33 y bitácora 18/18).
+- Interfaz: barrido automático en 375 / 768 / 1366 / 1600 px de Dashboard, Itinerario, En Ruta y Entregados (3 vistas), Monitoreo, GPS (3 vistas), Reportes en ruta, Clientes, Choferes, Custodios, Camiones (3 vistas), Usuarios, Minutas y detalle: sin desbordes horizontales. Corregido: en la vista media del celular el «atrasado» quedaba oculto; ahora se recorta la ubicación y el atraso siempre se ve.
+
+**VPS del dueño (1 vCPU, 4 GB RAM, 50 GB NVMe):** según la prueba de carga, para 3000 servicios/mes la base crece ~16 MB/mes y las consultas tardan 10–20 ms: la RAM y el disco alcanzan (las fotos son lo que más ocupa). El punto justo es 1 vCPU con muchos usuarios a la vez (sincronización cada 20 s + GPS); recomendado 2 vCPU.
+
+**Pendiente (auditoría):** 5) dependencias; 6) alertas de monitoreo y purga/índices del historial GPS; 7) pruebas antiguas restantes + IDOR/concurrencia.
+
+## 1.6.73 · 9 de noviembre de 2026 (Claude) — la app no se podía instalar (manifiesto) y licencia sin guardar en el equipo
+
+**Reporte del dueño:** en Android, al instalar, «no se puede instalar esta app»; debe instalarse en Mac, Windows, Android e iPhone desde Chrome u otro navegador.
+
+**Causa (error introducido en 1.6.68):** en `servidor/api/index.php` (manifiesto) un comentario `// 1.6.68 …` quedó en la misma línea antes de `$base = …`, que quedó comentado: el manifiesto salía con `start_url`, `scope` e `id` en `null` y Chrome no permite instalar así. Mismo error en `servidor/rcc-offline.js` (`licencia()`): el comentario anuló `localStorage.setItem("rcc_lic", …)` y `notify()` (la licencia no se guardaba en el equipo).
+
+**Hecho:** ambos comentarios pasados a `/* … */`; revisión con script de todas las líneas con comentarios de las versiones 1.6.64–1.6.72: no hay más casos. Nueva prueba `pruebas/v1673_instalable.js` (manifiesto completo, íconos 192/512 PNG del tamaño declarado, ícono y modo app de iPhone, service worker con `fetch`): 15/15.
+
+**Nota:** el navegador integrado de pruebas no permite service workers (ni uno mínimo); en Chrome/Edge/Safari reales con https sí. **Lección:** no agregar comentarios `//` en medio de una línea de código.
+
+## 1.6.72 · 9 de noviembre de 2026 (Claude) — plantilla «Logística moderna», avance en el Dashboard, proxies de confianza (auditoría §3)
+
+**Pedidos:** plantillas de estilo inspiradas en la interfaz de logística que envió el dueño (sin dañar ni quitar lo que existe); mejoras al Dashboard; «todo debe quedar compacto, no abusar de espacios ni tamaños»; auditoría punto 3.
+
+**Hecho:**
+- `app/rastreo.html`: `tplSel()` (localStorage `rcc_tpl`), selector en el modal «Vista del menú» (Clásica / Logística moderna); `body.tpl-mod` cambia solo fondo, superficie, líneas, acento y sombras (mismos tamaños y espacios); la Clásica queda igual.
+- Dashboard: `dashAvance()` tabla compacta (filas de 6 px de relleno) con barra de avance por servicio en ruta; filas con `data-sel` abren el servicio (el manejador de clics ahora atiende `tr[data-sel]`).
+- Compacto: tarjetas grandes de GPS con relleno 12/14 px; vista media de servicios con relleno 8/10 px.
+- Auditoría §3 (`servidor/lib/seguridad.php`): `ip_en_rangos`, `proxies_confianza`, `proxy_confiable`, `ip_cliente` (X-Forwarded-For de derecha a izquierda, CF-Connecting-IP solo desde Cloudflare), `host_peticion`, `es_https` solo cree X-Forwarded-Proto de un proxy de confianza; `url_base`, `wa_host`, `wa_origen_ok`, `auth.php` (cookie segura), `correo.php` (remitente de respaldo) y `apiext.php` (OpenAPI usa `url_base()`). Licencias: `lic_host`, `lic_https`, `lpk_host`, `lpk_origen_ok`, `lic_url_base`. Documentado en `docs/HARDENING.md`.
+- Pruebas: `pruebas/v1672_proxies.sh` 9/9; `api_externa.js` 33/33; `v1665_bitacora.js` 18/18.
+
+**Pendiente (auditoría):** 4) conflictos de sincronización; 5) dependencias; 6) alertas de monitoreo y purga/índices del historial GPS; 7) pruebas antiguas restantes + IDOR/concurrencia. De escala: primera sincronización con un año de datos (≈117 MB).
+
+## 1.6.71 · 9 de noviembre de 2026 (Claude) — vista media distinta, vistas en GPS, fecha/hora en monitoreo, tamaño de botones
+
+**Pedido:** la vista del medio casi igual a la lista (En Ruta y Entregados); botones de vista en GPS; en Monitoreo en Vivo (lista) fecha y hora no alineadas; los botones del detalle no deben agrandarse.
+
+**Hecho (`app/rastreo.html`):**
+- `srowComp` (vista media) ahora es una tarjeta mediana de 4 líneas: color + guía + placa + estado; cliente + «Misma ruta»; ruta con nombres completos; 📍 última ubicación, hace cuánto y atraso. Medido en PC: tarjetas 205 px, media 103 px, lista 50 px (antes media 53 px y lista 50 px). Entregados usa las mismas filas (187 / 103 / 50).
+- GPS: `vistaToggle()` en la lista de equipos (`.gpslist.gv-*`): 115 / 68 / 37 px.
+- Monitoreo en Vivo, vista lista: fecha arriba y hora debajo (`.mapa-l .srow.lst .l-t`).
+- Detalle: se quitó el estiramiento de 1.6.70 (los botones toman su ancho normal); en el celular, 2 por fila.
+
+## 1.6.70 · 9 de noviembre de 2026 (Claude) — API revisada, prueba de carga, respaldo por partes, capacidad, identificación de servicios y detalle
+
+**Pedidos:** ¿la API externa está bien y funcional, qué mejorarle?; prueba de almacenamiento y consultas con 3000 servicios (mes/año) y mostrar en «Servicios y recursos» si cumple y qué servidor se necesita; identificar el servicio al reportar (atrasados y normal); diferenciar servicios con la misma ruta; en el detalle, «Ubicación actual» encima de los botones y orden de botones.
+
+**API externa:** `pruebas/api_externa.js` portada al ingreso sin clave (era una de las suites antiguas): **33/33** en servidor limpio. Nuevo `GET ?r=v1&p=resumen` (en ruta, detenidos, con novedad, programados, entregados hoy y 7 días) en `lib/apiext.php`, OpenAPI y `docs/API.md`.
+
+**Prueba de carga** (`pruebas/carga_generar.php` y `pruebas/carga_medir.js`, solo en servidor de pruebas; SQLite local):
+| Volumen | Base | Sincronización inicial (admin) | API lista | Bot | Lectura de servicios |
+|---|---|---|---|---|---|
+| 3.000 servicios + 30.000 reportes (1 mes) | 16 MB | 33.003 docs, 9,7 MB | 16 ms | 10 ms | — |
+| 36.000 servicios + 360.000 reportes (1 año) | 193 MB | 396.003 docs, 117 MB; entrar en un equipo nuevo tardó 35 s en local | 206 ms | 114 ms | 109 ms |
+
+**Problema encontrado y corregido:** con un año de datos el **respaldo automático agotaba los 256 MB de PHP** (`lib/respaldo.php` armaba todo en memoria) y cortaba la sincronización. Ahora `respaldo_gz_por_partes()` escribe fila por fila a un .gz temporal (MySQL sin búfer); mismo formato (verificado idéntico); con un año: 0,6 s y 19 MB.
+
+**Pendiente de escala:** la primera sincronización de un equipo nuevo de administrador/operador baja todos los documentos (con un año ≈ 117 MB). Propuesta: no enviar en la sincronización inicial los reportes de servicios entregados hace más de 60 días (se consultan al abrirlos). Queda para una próxima versión.
+
+**Capacidad** (`uso_servidor` devuelve `vol`; `volHtml` en «Servidor y recursos»): servicios 30 días / año, lectura en ms, memory_limit, RAM, núcleos y MB de la primera sincronización con semáforo, y servidor recomendado por volumen (hasta 1.000/3.000/10.000/más servicios al mes).
+
+**Identificación:** `srvColor`, `srvDot`, `gemelos`, `gemBadge`, `idCard` (ficha del formulario de reporte); punto de color y «Misma ruta ×N» en En Ruta (tarjetas y lista), detalle y «Requieren atención» (con placa y chofer).
+
+**Detalle:** «Ubicación actual» pasa encima de los botones; `.dact1` (Ingresar reporte, Registrar entrega, Ver en el mapa, Aviso de vía) y `.dact2` (Editar, Duplicar, Informe PDF, Cumplido).
+
+## 1.6.69 · 9 de noviembre de 2026 (Claude) — bot con formato y botones en el mensaje
+
+**Pedido:** «el chat bot de consultas puede tener un mejor formato? … los botones del bot incluirlos en el mensaje».
+
+**Hecho (`servidor/lib/bot.php`, `telegram.php`, `api/index.php`):**
+- Respuestas con formato (`*negrita*`, `_cursiva_`), separador, íconos por dato y por estado (`bot_ico`), filas de lista con 2 líneas (`bot_linea`); el detalle incluye la novedad.
+- Telegram: `parse_mode=HTML` (`bot_tg_html` escapa y convierte) y `inline_keyboard` (`bot_tg_botones`): hasta 6 guías de la respuesta + 6 opciones. `tg_registrar_update` atiende `callback_query` (responde `answerCallbackQuery` y contesta como si se hubiera escrito). `getUpdates` y `setWebhook` piden `callback_query`. **Hay que volver a guardar el bot de Telegram** (Integraciones) para que el webhook acepte los botones.
+- WhatsApp: `bot_wa_cuerpo`: menú como lista interactiva (5 opciones); respuestas ≤ 1000 caracteres con hasta 3 botones (2 guías o En ruta/Entregados + Menú); las más largas, texto. El webhook usa el `id` del botón.
+- Probado desde la línea de comandos (menú, En ruta, detalle de guía, botones de Telegram y WhatsApp). Falta probar con cuentas reales.
+
+## 1.6.68 · 9 de noviembre de 2026 (Claude) — «Ver en el mapa», tarjetas y lista en celular, usuarios, minutas, nombre de la app
+
+**Pedidos:** botón «Ver en el mapa» en servicios en ruta con GPS del chofer y del custodio (o el último reporte), ruta y avance; custodios/choferes con hueco entre el nombre y los datos; lista del celular con botones a la derecha; clientes con Teléfono / Correo en 2 columnas; panel de usuarios desalineado y «Visitante» → «Destinatario»; filtro de minutas; botón de compactar; nombre y logo de la app instalada desde el panel de licencias.
+
+**Hecho:**
+- `app/rastreo.html`: botón `data-vmapa` en `.dact` del detalle (servicio no entregado, sala de control) → Monitoreo en Vivo ampliado con el servicio. `gpsPanel()` en el panel izquierdo: avance (`mprogHtml`), GPS del servicio (`gpsDelServicio`: custodio, chofer o placa) con «hace N min» y velocidad, aviso si la señal tiene más de 30 min, y «Último reporte»; cada uno centra el mapa (`data-gfoco`). `pintarMapa` dibuja un marcador por GPS (🛡 custodio, 📡 equipo).
+- Tarjetas: el salto de línea después del nombre dejaba un renglón vacío; ahora nombre, documento y GPS van juntos y centrados con la foto. Las reglas de 1.6.65 se limitan a tarjetas con foto (`tr:has(.pcell)`), por eso las tarjetas de usuarios ya no se corren.
+- Clientes: la celda de contacto lleva `.cv` con etiqueta (`.cvl`): en tarjetas/cuadrícula se ve «Teléfono | Correo» en 2 columnas; en la tabla de PC igual que antes.
+- Celular, vista de lista: botones a la derecha (2 columnas en la fila, botones de 28 px).
+- Nuevo usuario: opción «Destinatario» (rol `visitante` internamente).
+- Minutas: `minOp`/`minTipo`/«Quitar filtros» vuelven a la página 1; el contador muestra turnos; con filtro de tipo se ve solo esa columna.
+- Compactar base de datos: probado por la API (responde bien y usa `auditoria_purgar` con ancla).
+- Nombre de la app: `licencias/index.php` (Marca → «Nombre de la app instalada», `app_nombre`, máx. 30), `licencias/api.php` lo envía, el manifiesto (`servidor/api/index.php`) lo usa (si no, el nombre del sistema) y `rcc-offline.js` lo pone en `apple-mobile-web-app-title` para iPhone. El ícono ya existía («Ícono de la app en el celular»).
+
+**Problemas:** durante la prueba el mapa caía al esquema sin internet: fue una variable `L` creada por el propio script de prueba en la consola del navegador, no un error del sistema.
+
+**Pendiente (pedidos de esta tanda):** bot con mejor formato y botones en el mensaje; revisar la API para clientes externos; prueba de carga con 3000 servicios y recomendaciones de servidor en «Servicios y recursos»; plantillas de estilo del Dashboard. Auditoría puntos 3 a 7.
+
+## 1.6.67 · 9 de noviembre de 2026 (Claude) — auditoría punto 2: panel de licencias sin clave y sesiones; prueba de la imagen del mapa del correo
+
+**Pedidos:** probar la imagen del mapa de los correos y seguir con la auditoría (punto 2).
+
+**Hecho:**
+- Imagen del mapa (`app/rastreo.html`, `rutaPng`): probada con Caracas → Valencia y con una ruta corta (Caracas → Los Teques): ruta real por carretera y zoom ajustado. Arreglos: si origen y destino tienen la misma sigla (CCS / CCS) se escriben los nombres de las ciudades; la imagen sale en JPEG (~185 KB en vez de ~1,2 MB en PNG; `pngDe` acepta el tipo).
+- `licencias/index.php` — primer uso sin clave: paso 1 usuario + captcha; paso 2 QR de la app de códigos y código de 6 dígitos (vence en 15 min, máx. 8 intentos). Se crea `admin` con `hash` vacío, `2fa` = app y 8 códigos de respaldo (se muestran una vez en Seguridad).
+- Sin clave no se puede quitar el último método de verificación (`dos_quitar`, `dos_quitar_m`). «Mi clave» permite crear una clave sin pedir la actual si la cuenta no tiene (solo dentro de 30 min del ingreso).
+- Sesiones: `lic_sesion_nueva()` (en `lib.php`, llamada desde `lic_ingreso_fin` y al crear el superusuario) registra cada sesión en `sesiones` (inicio, última actividad, IP, navegador); se guardan máx. 20 y se olvidan a los 30 días sin uso. En cada solicitud se valida: si la sesión fue cerrada, el equipo sale con «Su sesión se cerró desde otro equipo». Sesiones abiertas antes de actualizar se registran solas. «Salir» borra su registro.
+- Seguridad: tarjeta «Sesiones y dispositivos» (`lic_sesiones_html`, `lic_equipo`) con «Cerrar» por equipo y «Cerrar todas las demás sesiones» (`ses_cerrar`, `ses_otras`), registradas en Actividad.
+- El aviso de sesión cerrada (por inactividad o desde otro equipo) ahora se ve en la pantalla de ingreso (antes solo después de entrar).
+- `licencias/seguridad.php`: interruptor `datos/sin_captcha.txt` (igual que el sistema) para emergencias y pruebas.
+- Prueba: `pruebas/v1667_licencias.sh` (11 pasos, todos bien).
+
+**Pendiente (auditoría):** 3) proxies de confianza y `HTTP_HOST` (en licencias `lpk_host` usa `HTTP_X_FORWARDED_HOST`); 4) conflictos de sincronización; 5) dependencias; 6) alertas de monitoreo y purga/índices del historial GPS; 7) pruebas antiguas + IDOR/concurrencia.
+
+## 1.6.66 · 9 de noviembre de 2026 (Claude) — reporte atrasado, fecha/hora de reportes, código en cada ingreso de custodios, celular, aviso de turno, mapa del correo
+
+**Pedidos:** conteo de reporte atrasado que se reinicie con cada reporte; fecha y hora al crear y editar reportes; mapa del Dashboard a la altura de «Requieren atención»; vista de lista en el celular (Clientes, Choferes, Custodios, Camiones); custodios/choferes entraban sin confirmar el código; botones uno encima del otro en sus paneles en el celular; entregados compactos; «Registrar entrega» verde; aviso de inicio y cierre de turno con minuta para el operador; imagen del mapa del correo con la ruta real y zoom.
+
+**Hecho (`app/rastreo.html` salvo indicación):**
+- `proxRep` usa `baseRep()`: último envío (`ultimoEnvio`), inicio de ruta o reporte del custodio pendiente (`ultPend`); servicios viejos sin `ultimoEnvio` usan `actualizado`. «Sin reportar hace N min» cuenta desde el último reporte.
+- `saveUbi`: campo «Fecha y hora del reporte» (`fhCampo`, `isoAInput`/`inputAIso` en la zona horaria de la empresa). Si se cambia, `rep.t` es esa hora y `rep.cargado` guarda cuándo y quién lo cargó («Cargado después» en la lista). Un reporte con hora anterior al último no cambia la ubicación actual del servicio. No se aceptan horas futuras. `aprobar` y pánico guardan `ultimoEnvio` / `ultimoRep`.
+- `repEditForm` / `saveRepEdit`: se puede cambiar el día y la hora; la hora anterior queda en `ediciones[].antes.t`.
+- `mapUrl`: acepta coordenadas guardadas como lista (con datos así el detalle del servicio fallaba con «a.trim is not a function»).
+- Dashboard: `.dmap .dmbox` flexible; el mapa llena la tarjeta.
+- CSS del celular: lista de Clientes/Choferes/Custodios/Camiones (foto + nombre + documento, contacto debajo, botones pequeños); `body.esc-ui` apila los botones de los paneles de custodio y chofer; entregados del custodio en filas de ~80 px (antes ~230); `.btn.okb` verde para «Registrar entrega».
+- `servidor/api/index.php` (`login_escolta`): ya no se confía en el equipo; el código se pide en cada ingreso. `servidor/rcc-offline.js`: texto «Por seguridad se pide en cada ingreso».
+- Aviso de turno: `turnoAvisoTipo` / `turnoAvisoRevisar` / `turnoAvisoHtml` con el `horario` del perfil del operador (también turnos nocturnos): desde 30 min antes de la entrada si no ha marcado entrada, y desde 10 min antes de la salida (hasta 4 h después) si sigue en turno. «Recordar en 15 min» o abre la minuta. Revisa al entrar y cada 15 s.
+- `rutaPng`: pide la ruta real (`osrmP`, espera máx. 8 s), la dibuja continua (punteada solo si no hay ruta) y el encuadre usa toda la ruta con zoom hasta 16, imagen 840×420.
+- Traducciones nuevas en `i18n_auto.json` e `i18n_extra.py`.
+
+**Probado en el navegador:** reporte con hora actual (sale de atrasados), reporte con hora anterior (no cambia la ubicación actual), edición de hora, código en cada ingreso del custodio, botones apilados, entregados compactos, botón verde, avisos de inicio y cierre de turno, lista en el celular, mapa del Dashboard.
+**Sin probar:** la imagen nueva del mapa en un correo real (se empaquetó a pedido antes de probarla).
+
+**Pendiente:** probar la imagen del correo; auditoría puntos 2 a 7.
+
+## 1.6.65 · 9 de noviembre de 2026 (Claude) — bitácora a prueba de alteraciones (auditoría punto 1), tarjetas alineadas, capas en el mapa del Dashboard
+
+**Pedidos:**
+- Auditoría §6.3: bitácora con rol, valor antes/después y protección contra alteraciones.
+- «los nombres no se ven alineados con la foto de perfil, el celular a veces se pega» (tarjetas en tablet/PC).
+- «los ajustes de los mapas no se ven en el dashboard, colocar botones de rutas y puntos de interés».
+
+**Hecho:**
+- `servidor/lib/db.php`: columnas `rol`, `antes`, `despues`, `hash` en `auditoria` (esquema 7). `auditar()` guarda el rol y el antes/después y sella cada registro con SHA-256 del sello anterior + todos los campos; la inserción va en transacción (`BEGIN IMMEDIATE` en SQLite, `FOR UPDATE` en MySQL). `auditoria_sellar_previos()` sella los registros viejos al actualizar; `auditoria_verificar()` detecta registros modificados, borrados o insertados sin sello; `auditoria_purgar()` guarda el ancla `aud_ancla` antes de borrar.
+- `servidor/lib/docs.php`: `doc_auditar_cambio()` en `doc_put` para config, perfiles, catálogo, directorio y borrado de servicios. `doc_aud_diff()` compara campo por campo y en las listas empareja por id y solo registra el elemento que cambió, con su nombre («clientes › Empresa A › tel»). Claves, tokens, PIN, etc. salen como •••; fotos como [imagen]. Cambio de rol o empresas = aviso.
+- `servidor/api/extra.php`: `auditoria` devuelve rol/antes/después; nuevo `auditoria_verificar` (solo admin; si está rota registra `bitacora_alterada` crítico → Telegram y correo a los administradores). `cron.php`: verificación diaria. `limpieza.php` e `index.php` usan `auditoria_purgar`.
+- `app/rastreo.html`: botón «🔒 Verificar integridad», resultado, rol de cada registro y «campo: antes → después».
+- Tarjetas (≥701 px): el nombre ocupa la línea de la foto (alto 32 px, centrado con la foto) y la 3.ª celda (teléfono / correo) baja a su propia línea con cada dato en una línea.
+- Dashboard: el mapa en vivo lleva `capasHtml()` (Puntos de interés, Rutas); con «Rutas» se dibuja origen → posición → destino punteado.
+- Traducciones: «(nuevo)», «(borrado)», «(existía)».
+- Prueba: `pruebas/v1665_bitacora.js` (18/18). `preparar_servidor_local.sh` crea `sin_captcha.txt` en el servidor de pruebas.
+
+**Problemas encontrados:**
+- El antes/después salía vacío porque los datos del app llegan como objetos: se convierten a arreglo antes de comparar.
+- En el catálogo (un solo documento con listas) salía «{…}» en vez del dato: ahora se compara dentro de las listas.
+
+**Pendiente (auditoría, en orden):** 2) panel de licencias: primer registro sin clave y gestión de sesiones/dispositivos; 3) proxies de confianza y `HTTP_HOST`; 4) conflictos de sincronización; 5) dependencias; 6) alertas de monitoreo y purga/índices del historial GPS; 7) pruebas antiguas + IDOR/concurrencia.
+
+## 1.6.64 · 9 de noviembre de 2026 (Claude) — servicio con buscadores y 2.º custodio, ruta real en el mapa, captcha, vistas en celular, PDF
+
+**Pedidos:**
+- Nuevo servicio: solo buscador y tarjeta del seleccionado para chofer, custodio y camión;
+- segundo custodio;
+- buscadores para cliente, rutas guardadas, origen y destino;
+- en el ingreso salía otro captcha antes del código;
+- el mapa marca una línea recta (se quiere la ruta real, el origen, el destino y dónde va);
+- celular: Custodios, Choferes, Clientes y Camiones desordenados; 3 vistas grande / mediana / pequeña;
+- botones de vista bien en todos los dispositivos;
+- pedidos anteriores: PDF del manual.
+
+**Hecho (`app/rastreo.html`):**
+
+*Formulario de servicio*
+- `selCard`, `camBloque`, `conBloque` y `escBloque(r,inp,n)`: tarjeta con «Cambiar» (`data-pkclr`).
+- «No está en la lista» (`data-srvman`) abre los campos manuales; «Buscar en la lista» vuelve al buscador.
+- `cliPick` (`s_cli`, con «+ Nuevo cliente…»), `ciuPick` (`s_origen` / `s_destino`, con «Otra ciudad…») y `rutaPick` con `pkHtml("s_rut")`.
+
+*Segundo custodio*
+- `esc2Id` y `e2_*` en el formulario; `escolta2{…}` en `saveSrv` y al editar.
+- `datosBox` muestra «Custodio 2».
+- `misServicios` y `docs.php` (`servicios_de_escolta`, `puede_leer`) incluyen `escolta2.escId`: el 2.º custodio ve el servicio en su panel.
+
+*Mapa*
+- `pintarMapa` con servicio elegido: `osrmRuta([origen, paradas, destino])` dibuja la ruta real; si OSRM no responde, línea punteada.
+- Causa de la línea recta: la CSP (`.htaccess`, `HARDENING.md`) no permitía `router.project-osrm.org`; ahora está en `connect-src`.
+
+*Captcha*
+- `rcc-offline.js` no dibuja ni pide captcha mientras verifica (`!busy`); solo reaparece si hubo error.
+
+*Celular (≤700px)*
+- Bloque `html body section.uvc.uv-cards` / `uv-grid` / `uv-list`:
+  - tarjetas: grandes, 1 por fila, datos con etiqueta en 2 columnas;
+  - cuadrícula: mediana, 2 por fila, botones de 28px;
+  - lista: 1 línea, botones a la derecha.
+- Se quitó la etiqueta encimada sobre el teléfono.
+
+*PDF*
+- `herramientas/gen_pdf_manual.py` (Markdown → HTML → Chrome sin ventana) genera:
+  - `Manual-Custodiapp.pdf` (37 págs.);
+  - `Custodiapp-Manual-de-instalacion.pdf` (14 págs., secciones 1–7 y 21, más RESPALDOS y BOT).
+- **Ojo:** el manual de instalación anterior tenía capturas de pantalla; el nuevo es solo texto.
+
+**Probado en navegador:**
+- servicio G-777 registrado con buscadores y guardado con `escolta2` (María Ruiz);
+- ruta real CCS→VLN (64 puntos, no punteada) con el camión encima;
+- captcha: «Verificando… sin captcha»;
+- celular: 12 combinaciones vista × catálogo sin desborde ni celdas fuera.
+
+## 1.6.63 · 9 de noviembre de 2026 (Claude) — revisión de paneles, buzón de errores, avisos de seguridad, bot ampliado
+
+**Pedidos:**
+- seguir revisando paneles;
+- «en Telegram deberían llegar las notificaciones de seguridad, el menú del bot puede tener más cosas»;
+- «los botones del dashboard no tienen el mismo tamaño»;
+- «en lista de itinerario no salen las fechas»;
+- «buzón de errores donde admins y operadores reportan fallas al desarrollador».
+
+**Revisión de paneles** (servidor local, captcha apagado solo ahí con `datos/sin_captcha.txt`):
+- Visitante: solo «Buscar servicio» y solo ve sus empresas (ABC110 de Empresa A no aparece; sí la de Empresa B). Sin errores.
+- Custodio: ve su servicio y los botones Enviar reporte, Registrar entrega, Pánico y Ver historial. El envío de reporte funciona.
+- Chofer: «Chofer · Doc.», su servicio y los mismos botones. Sin errores.
+- Lo que parecían fallas eran datos de prueba mal armados (`escolta.escId` / `conductor.conId`, `chofer:true`); la app los envía bien.
+
+**Hecho:**
+- `avisos.php`:
+  - `av_admins()` reúne a todos los administradores activos;
+  - `aviso_ataque` avisa a todos;
+  - `aviso_critico` se llama desde `auditar()` cuando el nivel es «crítico»: Telegram y correo, máximo 1 cada 10 min por tipo, se apaga con `seguridad.avisoCritico=false`;
+  - críticos nuevos: `respaldo_restaurado`, `fotos_borradas` y `actualizacion_fallida`.
+- `bot.php`: opciones 3, 4 y 5, y teclado de Telegram de 2 filas.
+- Dashboard: `.dper .btn.sm` con 40px (44px en móvil).
+- Itinerario `.flist`: `.fd` visible (en móvil, debajo de la hora).
+- Buzón:
+  - `fallaHtml` / `enviarFalla` con el modal `falla`, en el menú «Soporte» para operador y administrador;
+  - `window.__rccErrs` guarda los últimos errores de JavaScript;
+  - se envía por `claude.contacto` → `licencias/contacto.php` (Mensajes).
+
+**Probado:**
+- Dashboard: 5 botones de 40px en la misma línea.
+- Itinerario lista: muestra las fechas.
+- Bot: 3, 4 y 5 por CLI.
+- `aviso_critico`: registrado y antirrepetición; el envío real de correo falla en local, como se espera.
+- Buzón de punta a punta: el reporte llega al panel de licencias local con licencia, pantalla, pasos y datos técnicos.
+
+## 1.6.62 · 9 de noviembre de 2026 (Claude) — captcha siempre en el ingreso; selector de color en licencias; revisión del panel de operador
+
+**Pedido:**
+- «el formulario de ingreso debía llevar captcha v2»: antes solo aparecía con claves de Google configuradas;
+- «la selección de colores en el panel de licencias no me gusta»;
+- revisar errores en todos los paneles.
+
+**Hecho:**
+
+*Captcha propio (`lib/seguridad.php`)*
+- Funciones: `captcha_propio_activo`, `captcha_propio_nuevo` y `captcha_propio_verificar`.
+- Código de 5 caracteres en una imagen GD de 150×48 con ruido; si no hay GD, se usa texto.
+- Se guarda solo el hash en `ajustes 'capi:<exp>:<id>'`.
+- Dura 10 min, es de un solo uso y se purga al crear uno nuevo.
+- `exigir_recaptcha` lo usa cuando no hay reCAPTCHA.
+- Nueva ruta `r=captcha_img` (limitada) y `estado.captcha_propio`.
+- `rcc-offline.js` (`pintarCasilla` / `captcha`): imagen, campo, «↻ Otro código» y token `propio:<id>:<texto>`. También aparece en el ingreso de custodio si no viene del paso unificado.
+
+*Colores (`licencias/lib.php`, `lic_color_js`)*
+- Cada `input[type=color]` lleva 12 muestras (acentos o tonos de encabezado), «Otro color» (selector nativo oculto), código y vista previa del encabezado y del botón.
+- En Personalización no se duplica la vista previa.
+
+*Revisión del panel de operador*
+- 14 pantallas sin errores de JavaScript ni respuestas fallidas del servidor.
+
+**Probado:**
+- captcha en navegador: aparece, un código erróneo da error y trae imagen nueva;
+- por API: código correcto → 200; reusado → rechazado; sin captcha → rechazado;
+- selector de color en el asistente: 26 muestras, vista previa y el clic cambia el valor.
+
+**Pendiente:** paneles de visitante, custodio y chofer.
+
+## 1.6.61 · 9 de noviembre de 2026 (Claude) — fuera ingreso antiguo y «Cambiar clave»; visitante = destinatario; planes con funciones nuevas
+
+**Pedidos:**
+- «Sí, bórralos» (pantalla de ingreso antigua y «Cambiar clave»);
+- planes del panel de licencias con las funciones nuevas;
+- «los visitantes eran los destinatarios, el mismo formulario»;
+- revisar errores en todos los paneles.
+
+**Hecho:**
+
+*Código eliminado (`app/rastreo.html`)*
+- Funciones: `vLogin` / `doLogin` (clave y PIN), `vRegistro` / `operLogin` / `f_ced`, `claveForm` / `saveClave`, `claveUsrForm` / `saveClaveUsr`, `claveFields`.
+- Manejadores `openClave`, `cuser` y `rtab`; modales `clave` y `cu`.
+- `rcc-offline.js`: `cambiarClave`, que llamaba a la ruta `clave` inexistente.
+- `vLogin` / `vRegistro` quedan como un aviso «Abra el sistema instalado…» (solo si se abre sin `rcc-offline`).
+- Respaldo del archivo anterior en el scratchpad (`rastreo_antes_1661.html`).
+
+*Visitante = destinatario*
+- `visEditDest()`: `data-uedit` de un visitante abre `st.modal="dest"`.
+- Si existe el destinatario, se edita ese; si es un visitante antiguo sin destinatario, se prellena para registrarlo.
+
+*Planes*
+- `FUNCIONES` suma `visitantes`, `bot` y `api_externa`, y se agregan a los grupos.
+- `PLANES`: Básico + excel; Profesional + visitantes y bot; Empresarial + visitantes, bot y api_externa.
+- Servidor:
+  - `r=v1` exige `api_externa` (402);
+  - `usuario_crear` de visitante exige `visitantes`;
+  - `bot_config` exige `bot`;
+  - `bot_wa_webhook` y `bot_tg_mensaje` revisan `bot_licencia()`.
+- App:
+  - `INTEG_LIC` con bot y api;
+  - `xlsBtn` según `lic("excel")`;
+  - el usuario de visitante y «+ Nuevo visitante» según `lic("visitantes")`.
+- Una función sin marcar en la licencia cuenta como permitida (`lic_estado` y `lic()`): los clientes actuales no pierden nada.
+
+**Pruebas automáticas** (servidor limpio cada una):
+- v1637 19/19, v1638 11/11 (requiere `telegram_token` en la configuración, como dice el archivo), v1639 11/11, v1640 12/12, v1650 11/11.
+- Las 6 suites antiguas (`dos_pasos`, `seguridad`, `usuario_editar`, `sync_conflictos`, `api_externa`, `contacto`) son de cuando había clave (`login` con `clave`, rutas `/tmp/claude-0/…`). No corren y hay que portarlas al ingreso con código (pendiente, va con la auditoría §14).
+
+**Probado en navegador:**
+- ingreso con código, Dashboard, Usuarios, Choferes, Integraciones y En Ruta sin errores en la consola;
+- «Editar» del visitante pgomez abre «Editar destinatario».
+
+## 1.6.60 · 9 de noviembre de 2026 (Claude) — bot: estado al día; Excel con campos nuevos; correo del desarrollador
+
+**Pedido:** «el bot me pide primero configurar… ya tengo configurado el bot de Telegram». Además: correo del desarrollador en el asistente (aprobado por el dueño: «Sí, ponlo») y pendiente «Excel sin los campos nuevos».
+
+**Causa del bot:**
+- `st.botD` se cargaba una sola vez: si la pantalla se abrió antes de poner el token, quedaba el estado viejo.
+- El servidor sí respondía `tg_listo:true` (verificado con token de prueba).
+
+**Hecho:**
+
+*Bot*
+- `data-integ==='bot'` borra `st.botD` al abrir.
+- Botón `#botRefresh` «Volver a revisar».
+- Si `getMe` falla se muestra «Bot de Telegram configurado.» en lugar de «@».
+- `bot_config` devuelve `wa_motivo` (falta ID o token / apagada / plan).
+
+*Excel*
+- Custodios: correo, Telegram, armado (Sí/No), vehículo, modelo, vencimientos de licencia, SOAT, tecnomecánica y porte de arma.
+- Choferes: correo, Telegram, licencia y vencimientos de licencia y certificado médico.
+- Camiones: vencimientos de SOAT y tecnomecánica.
+- Fechas en dd/mm/aaaa.
+
+*Licencias*
+- `licencias/desarrollador.json` lleva el correo erickbaezpf@gmail.com.
+
+**Probado:**
+- pantalla del bot con token puesto: «Bot de Telegram configurado.» y motivo de WhatsApp;
+- exportación del Excel de custodios sin errores en la consola.
+
+## 1.6.59 · 9 de noviembre de 2026 (Claude) — vistas en celular, botones de vista alineados, asistente de licencias prellenado
+
+**Pedidos:**
+- Itinerario en móvil: la vista lista igual a la compacta;
+- Entregados en lista no compacta en móvil;
+- modos de vista mal en cada dispositivo;
+- botones de vista no alineados;
+- asistente del panel de licencias con datos del desarrollador ya escritos.
+
+**Hecho:**
+
+*Itinerario (≤640px)*
+- `.fids.fcomp` reescrito sin `display:contents`: la regla vieja dejaba la ruta en 2 px de ancho y el texto vertical.
+- Compacta: 2 líneas y botones apilados a la derecha.
+- `.fids.flist`: 1 línea (hora | ruta · cliente · guía | estado | botón).
+
+*Entregados en lista*
+- `.entlx` en ≤760: grid de 2 líneas, sin etiquetas.
+- Se ocultan información, custodio y precintos (siguen en el Excel).
+
+*Botones de vista*
+- 44px junto a Filtros, Ordenar y Programar, y en móvil; 40px en las barras de catálogos.
+- Se quitó el margen inferior de `.uvsel`, que lo desalineaba 5px.
+- Medido en 375, 768 y 1366: misma altura y misma línea en todas las pantallas.
+
+*Auditoría automática de vistas*
+- 25 combinaciones vista/modo en móvil: sin desborde y sin texto aplastado.
+
+*Licencias*
+- `lic_desarrollador_def()`: valores fijos más `licencias/desarrollador.json`.
+- `lic_leer` los aplica a `proveedor` mientras falte `setup_hecho` (no pisa lo guardado).
+- El paso «Super administrador» también se prellena.
+- Probado: «Empresa desarrolladora» y «Super administrador» muestran Erick Baez, Custodiapp y el lema.
+
+**Pendiente:** completar correo, teléfono, WhatsApp y Telegram en `licencias/desarrollador.json` (no se pusieron sin confirmación del dueño).
+
+## 1.6.58 · 9 de noviembre de 2026 (Claude) — formato de listas, GPS ampliado con detalle, destinatario = visitante
+
+**Pedidos:**
+- vista lista desalineada y apretada; ver más servicios;
+- Clientes, Choferes y Custodios desordenados, sin margen, número y correo pegados;
+- GPS ampliado: al tocar un equipo, ver trazabilidad, reproducción y PDF, con periodo en calendario compacto o por servicio;
+- al agregar un destinatario pedir usuario (es un visitante nuevo).
+
+**Hecho (`app/rastreo.html`):**
+
+*Vista lista*
+- `.srow.lst` en contenedor ≤760: columnas `76px 1fr auto` (guía, cliente, estado / fecha, ruta) con elipsis y separación de 4px.
+
+*Clientes, Choferes, Custodios y Camiones*
+- `section.uv-list .tusr` vuelve a ser `table`, con `thead` visible y `vertical-align:middle`; en móvil, bloques.
+- Tarjetas `.uvc`:
+  - margen 14/16;
+  - etiqueta `attr(data-l)` en los datos intermedios;
+  - los `br` de la 3.ª celda visibles (teléfono / correo).
+- `vClientes`: teléfono y correo con `filter(Boolean)` (ya no queda una línea vacía).
+
+*GPS*
+- `gpsRango` / `gpsPerTxt` / `gpsPerHtml`: botones `data-gper` y `input#gp_dia`.
+- `gpsCargarRuta` usa el periodo (con `hasta`).
+- El PDF usa el mismo periodo (se quitó su selector propio).
+- Ampliado con equipo elegido: `.gpsbox.big.cside.cdet` en 3 columnas con `<aside class="gdet">`; en ≤1000 y ≤700 se reacomoda.
+- El botón «Cerrar» se movió para no tapar «Ver todos».
+
+*Destinatarios*
+- `destVisHtml` sin casilla: «Usuario de acceso al panel de visitantes», obligatorio si es nuevo.
+- `addDest` crea el visitante (valida usuario, duplicado, clientes, celular y Telegram, que el servidor exige en `contacto_invalido`).
+- Alta rápida en el cliente (`cl2_nusr`): `cliDestGuardar` crea el visitante con `empresas:[cliente]`.
+
+**Probado en navegador:**
+- Clientes lista, Choferes tarjetas, En Ruta lista;
+- GPS ampliado: 3 columnas, «Hoy» redibuja «Trayecto de hoy», reproducir e historial presentes;
+- destinatario nuevo con usuario: toast «Acceso de visitante creado: pgomez»; sin usuario: no guarda.
+
+**Pendiente de la auditoría:** igual que en 1.6.57.
+
+## 1.6.57 · 9 de noviembre de 2026 (Claude) — bot de consultas WhatsApp y Telegram
+
+**Pedido:** «chat bot de WhatsApp y de Telegram para cuando los visitantes quieran información… que el cliente lo pueda configurar… que sea gratuito».
+
+**Hecho:**
+- `lib/bot.php`:
+  - identifica a la persona por los últimos 10 dígitos del teléfono o por el usuario de Telegram;
+  - busca en perfiles de visitante activos y, opcionalmente, en `config/general.destinatarios[].clientes`;
+  - responde menú, en ruta, entregados 24 h y búsqueda por guía o placa, filtrando por sus empresas (`emp_norm`).
+- `telegram.php`: `tg_registrar_update` delega en `bot_tg_mensaje` (teclado 1 / 2 / menu, o «Compartir mi número»).
+- Lectura de Telegram sin webhook en `sync` (cada 20 s, en `shutdown`) y en `cron.php`.
+- `bot_config` permite activar el webhook (`setWebhook` con `secret_token`).
+- WhatsApp:
+  - `r=wa_webhook` hace la verificación GET (`hub.verify_token`) y el POST con firma HMAC (`wa_app_secreto`);
+  - responde 200 antes de procesar y envía texto libre (`type:text`).
+- Pantalla: Integraciones → «Bot de consultas».
+- `RCC_SECRETOS` suma `wa_app_secreto` y `telegram_secreto`.
+- Documentación: `docs/BOT.md`.
+
+**Probado (servidor local):**
+- respuestas: menú, 1, 2, guía, guía sin guion, placa, guía de otra empresa (no la muestra), número no registrado y Telegram por usuario;
+- webhook: verificación buena (devuelve el challenge), verificación mala 403, sin firma 403, con firma 200;
+- secreto cifrado en `config.local.php`;
+- pantalla en el navegador.
+
+**No probado:** envío real a Meta o Telegram (sin credenciales reales).
+
+**Pendiente (pedido nuevo):**
+- vista lista de En Ruta y Entregados más angosta y alineada;
+- Clientes, Choferes y Custodios: mejorar formato (correo y número pegados), quedar solo con la vista lista o arreglar las otras.
+
+**Pendiente de la auditoría:**
+- bitácora con cadena de integridad;
+- panel de licencias: registro sin clave y gestión de sesiones;
+- lista de proxies confiables y `HTTP_HOST`;
+- conflictos de sincronización;
+- dependencias;
+- monitoreo y purga de GPS;
+- más pruebas.
+
+## 1.6.56 · 9 de noviembre de 2026 (Claude) — pliego: instalación prellenada, fotos simples, íconos de la app, panel de licencias
+
+**Hecho:**
+
+*Instalación prellenada*
+- `licencias/api.php` con `datos=1` agrega `cliente {nombre, contacto, correo, telefono}` dentro del cuerpo firmado.
+- `instalar.php` `probar_licencia` lo pide y lo devuelve.
+- El JS `instLlenar()` llena solo campos vacíos: `empresa`, `admin_nombre`, `admin_correo`, `emp_correo` y `admin_tel_num`.
+- Si el teléfono viene con «+», detecta el indicativo y fija `admin_tel_cc`, `pais` y los demás `_cc` vacíos.
+- El módulo «Licencia» se mueve al principio del formulario.
+- Probado con panel local (8096) e instalador limpio (8097): se llenó «Transportes Andinos SAS / María Pérez / correo / 310 555 1234 +57 / Colombia».
+
+*Fotos simples*
+- `fotoSlot`: vacía = `<label class="th vacio fsadd">` con input oculto («＋ Agregar foto»).
+- Con foto: miniatura, ✕ y `<label class="fscam">Cambiar</label>`.
+- Probado con subida real en Camiones; la miniatura no carga en el servidor de pruebas porque falta el service worker que sirve el BLOB.
+
+*Íconos de la app*
+- Ya existía «Ícono de la app en el celular» (PWA: manifest e `icono` de la API).
+- Nuevo `?iconos_app=1` (solo con sesión): zip con `android/res/mipmap-*/ic_launcher*.png`, `play-store-512.png`, `ios/AppIcon.appiconset` (1024 sin transparencia y `Contents.json`) y `LEEME.txt`.
+- Probado: 19 archivos.
+
+*Panel de licencias*
+- Tabla de clientes con avatar de inicial, contacto en una línea y clave en chip.
+- «Suspender» pasa a «Más»; «Reactivar» queda visible; «Pagos» resaltado si hay por aprobar.
+
+*Tablet*
+- `.fids .fru{min-width:0;overflow:hidden}` y `.fcli` con elipsis en la vista lista (salían 36 px a 768).
+- Revisadas las vistas principales a 768 y 1024: sin desborde.
+
+*Globo GPS*
+- Ya quedó con el nombre de la ciudad (cambio global de 1.6.52).
+
+**Pendiente:**
+- chatbot de WhatsApp y Telegram para visitantes (pedido nuevo, 1.6.57);
+- captcha condicional tras intentos fallidos (sugerido, sin confirmar).
+
+## 1.6.55 · 9 de noviembre de 2026 (Claude) — vista lista: Guía, Fecha, Cliente, Ruta, Estado
+
+**Pedido:** la vista de lista de En Ruta, Monitoreo y Entregados «no convence, esa placa no me gusta». Debe llevar guía, fecha, cliente, ruta y estado.
+**Hecho:** `srowLista(c)` reescrita:
+- columnas `.l-g` (guía), `.l-t` (fecha y hora: `entregadoEn` si está entregado; si no, `inicioRuta`, `salidaProg` o `actualizado`), `.l-e` (cliente), `.l-r` (ruta) y `.pill` (estado);
+- sin placa ni chofer ni custodio;
+- grid ancho `96px 128px 1.4fr 1.2fr auto`;
+- en contenedor ≤760px: 2 líneas (guía, cliente, estado / fecha, ruta).
+**Probado en navegador:** En Ruta (columna angosta) y Monitoreo (ancho).
+**Pregunta del dueño sobre captcha en el ingreso:**
+- ya existe: `login_paso` llama `exigir_recaptcha` (v2 casilla o v3 invisible) cuando hay claves en Integraciones, y aplica `limite('lp:'+IP, 30, 15)`;
+- recomendado: activarlo con claves propias de Google.
+**Pendiente del pliego:** instalación prellenada, logo de la app, formulario de fotos simple, panel de licencias más profesional, márgenes en tablet, globo GPS «· →».
+
+## 1.6.54 · 9 de noviembre de 2026 (Claude) — «Visitante» en Nuevo usuario abre el formulario de destinatario
+
+**Pedido:** en el panel de nuevo usuario, cambiar el visitante por el formulario de destinatario («el visitante es el mismo destinatario»).
+**Hecho:** handler `data-ivrol`: con `visitante` abre `st.modal="dest"` con `{vis:true, clientes:[]}`. Conserva nombre, correo y teléfono si ya se habían escrito. El resto de roles no cambia.
+**Probado en navegador:** Usuarios → + Nuevo operador → Visitante → «Agregar destinatario» con la casilla de acceso marcada.
+
+## 1.6.53 · 9 de noviembre de 2026 (Claude) — actualización con código, borrar fotos en lote, botones de vista
+
+**Pedidos:**
+- al actualizar, la ventana se salía antes de escribir el código;
+- seleccionar todas las fotos de una sección y borrarlas;
+- botones de vista de distinto tamaño o desalineados; Itinerario: la 1.ª y la 3.ª vista eran iguales; la última vista de Rutas/Entregados más compacta;
+- alerta GPS en modo oscuro; vistas en Clientes; tarjetas de choferes y custodios más compactas;
+- Entregados en lista: botones uno al lado del otro.
+
+**Hecho:**
+
+*Actualización*
+- `actIniciar` ya no abre el modal `act` ni la consulta cada 2,5 s hasta que se escribe el código.
+- `rcc-offline.js` `api(..., {alConfirmar})` avisa tras `pedirConf`; `claude.actualizar(clave, alConfirmar)`.
+- Si se cancela el código, vuelve sin abrir nada.
+
+*Fotos*
+- `fotos_borrar` (api/index.php): hasta 600 ids, `confirmar_accion` (código), borra archivo o S3 y la fila, y audita `fotos_borradas`.
+- Cliente: `assets.deleteMany(ids)`.
+- `almSel()`, `almSelBar()`, casillas `data-almck` (escucha `change`, porque el `click` de la app solo resuelve `button`), `#almTodas`, `#almBorrarSel` con 2 toques.
+- Avisa cuántas están en uso en servicios.
+
+*Vistas*
+- `.vsel` 40px, alineado al centro.
+- `.fids.flist` (vista lista del Itinerario).
+- `.srow.lst` en columna angosta: 2 líneas.
+- `vClientes` con `uvToggle()` y `tbl stk tcards tusr`.
+- Tarjetas `.uvc .tusr` más compactas: nombre 55%, datos a izquierda y derecha, acciones a la derecha.
+- `.entlt .fbar2:has(#openSortE)` en fila (la regla `:has(#openSortE){display:grid}` ganaba por especificidad).
+
+*Alertas GPS*
+- `.gpsal` usa `--bad-bg`, `--panel` y `--warn-bg`.
+
+**Probado en navegador** (servidor local):
+- código pedido antes del avance (`alConfirmar` llega tras escribirlo);
+- carpeta Custodios: 4 fotos borradas con código, Camiones intactas;
+- Itinerario lista, Entregados en lista, Choferes en tarjetas y cuadrícula, Clientes en tarjetas, alerta GPS oscura.
+
+**Ojo (pruebas):** `php -S` sin `PHP_CLI_SERVER_WORKERS` se quedó colgado con una petición. Usar `PHP_CLI_SERVER_WORKERS=4`.
+
+**Pendiente del pliego:**
+- instalación prellenada;
+- logo de la app Android/iOS;
+- formulario de fotos más simple;
+- panel de licencias más profesional;
+- márgenes en tablet;
+- globo GPS «· →».
+
+## 1.6.52 · 9 de noviembre de 2026 (Claude) — panel lateral en Mapa de GPS; empresas del visitante sincronizadas
+
+**Hecho (`app/rastreo.html`):**
+- `gpsSide(L)` (lista `.mside` con `#gps_q2`, mismo `st.gpsQ`) dentro de `.gpsbox.big.cside` del Mapa de GPS.
+- Elegido con `.msi.on` (otro toque o «← Ver todos» → `data-gpsver=""`); bordes por estado `.gpsm-ok/warn/off`.
+- `visSync(list)` tras `saveDests` (solo admin, instalado):
+  - por cada destinatario con correo de un visitante (`visDeCorreo`) y clientes distintos de sus empresas, llama `editarUsuario({uid, empresas})`;
+  - con 0 clientes no toca al visitante.
+- Ruta con nombre de ciudad cuando no hay abreviatura (antes salía «· →»).
+- Textos traducidos.
+
+**Problema encontrado:** 1.6.50 y 1.6.51 se empaquetaron **sin minificar**: `NODE_PATH` apuntaba a la carpeta global sin terser. Funcionan igual, solo pesan más. Usar `NODE_PATH=<scratchpad>/npm/node_modules`; `construir_app.py` lo avisa con «Sin minificar».
+
+**Probado:** Mapa de GPS ampliado con 9 equipos, en escritorio y móvil. La sincronización de visitante no se probó en el navegador; usa `usuario_editar`, ya probado en `v1640_visitantes.js`.
+
+**Pendiente:**
+- tooltip del marcador GPS muestra «· →» si la ciudad no tiene abreviatura;
+- pedido nuevo de botones de vista (1.6.53).
+
+## 1.6.51 · 9 de noviembre de 2026 (Claude) — Monitoreo: lista lateral fija; rutas de entregados más pequeñas
+
+**Pedido:** al elegir un servicio en la lista del mapa ampliado la lista se cerraba y no se podía elegir otro. ¿Se ve bien en móvil/tablet? Rutas de «Servicios entregados» del panel de custodios/choferes muy grandes.
+
+**Hecho (`app/rastreo.html`):**
+- `mapSide()` ya no se oculta con `st.mapSel`.
+- `.gpsbox.big.cside` siempre que esté ampliado.
+- `.msi.on` resalta el elegido; botón `#mapBack` «← Ver todos en el mapa».
+- Tocar el mismo servicio lo deselecciona (solo ampliado).
+- `render()` conserva el `scrollTop` de `.mside` y, si el elegido queda fuera de vista, lo centra (`.mside` con `position:relative` para `offsetTop`).
+- Móvil (≤700px): fila 34%, `padding-top:44px` para no quedar bajo «Cerrar», tarjetas compactas sin saltos de línea.
+- Rutas de `.entx`: `.iata` 22/18/17px → 13/12.5px; `.entx .sroute` 14px.
+
+**Probado en navegador** (servidor local, 12 servicios): escritorio 1280, tablet 768 y móvil 375. La lista sigue abierta y el elegido está visible y resaltado. Entregados: comprobado con una fila de muestra con las mismas clases (no hay vista previa de custodio para el admin).
+
+## 1.6.50 · 9 de noviembre de 2026 (Claude) — auditoría §7: respaldos cifrados
+
+**Decisión del dueño:** custodios sin PIN: «Queda el código» (documento + código por correo/Telegram/WhatsApp, ya obligatorio desde 1.6.37). Auditoría §4 cerrada así.
+
+**Hecho:** `lib/respaldo.php` cifra los respaldos nuevos con AES-256-GCM:
+- formato `RCCENC1` + iv + tag + gzip cifrado, con AAD `RCCENC1`; extensión `.rccenc`;
+- clave `hmac_sha256('custodiapp-respaldo-v1', clave_maestra())`;
+- `respaldo_glob()` lista `.json.gz` (antiguos) y `.rccenc`;
+- `respaldo_leer_gz` descifra si ve la marca, y falla con mensaje claro si la clave es otra o el archivo está alterado;
+- descarga y adjunto del correo como `application/octet-stream`;
+- texto de la pantalla de copias avisa de la clave; `accept=".rccenc,.gz,.json"`.
+Documentación: `docs/RESPALDOS.md` (formato, custodia de la clave, restaurar en servidor nuevo).
+Prueba: `pruebas/v1650_respaldo_cifrado.js` (11/11 en servidor limpio: crear, no legible, restaurar, alterado, otra clave, antiguos).
+
+**Ojo:** si se pierde `datos/.clave_maestra` (o `RCC_CLAVE_MAESTRA`), los `.rccenc` no se pueden abrir. Al migrar de servidor hay que copiar la clave antes de restaurar.
+
+**Pendiente del pliego** (pedido antes de la auditoría; siguiente entrega 1.6.51):
+- panel lateral en Mapa de GPS;
+- instalación prellenada;
+- logo app Android/iOS desde licencias;
+- fotos más simples;
+- licencias e interfaz más profesionales;
+- márgenes en tablet;
+- sincronizar las empresas del visitante al cambiar los clientes del destinatario.
+
 ## 1.6.49 · 9 de noviembre de 2026 (Claude) — auditoría externa: diagnóstico y primeras correcciones
 
 **Hecho:** `exigir_recaptcha` falla cerrada (503 + auditoría crítica; escape `recaptcha_falla_abierta`). `instalar.php` se borra con

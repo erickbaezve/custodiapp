@@ -27,3 +27,22 @@
 - **Baja de correo:** cualquiera puede darse de baja con un correo ajeno (abuso limitado a 20 intentos/10 min por IP). Opción futura: enlace firmado en el correo.
 - **Composer:** el proyecto no usa dependencias de Composer (`composer audit` no aplica). Mantener PHP ≥ 8.2 con soporte.
 - Cualquier usuario con sesión puede pedir una foto por su ID de 128 bits (no adivinable); si se desea, restringir por servicio.
+
+## Auditoría interna 1.8.7 (14-nov-2026) — lo agregado en 1.7.8 a 1.8.6
+
+Alcance: Centro de seguridad, Difusión (sistema y panel), listas automáticas, notificaciones push, respaldos externos, deshacer actualización, prueba de código en el instalador.
+
+**Corregido:**
+- SSRF en suscripciones push: `https://malo.com\@fcm.googleapis.com/` engañaba a `parse_url`. Ahora el formato es estricto y se compara el host escrito con el leído.
+- Falsa alarma crítica diaria de integridad al borrarse el instalador.
+- Nombre del remitente de los correos entre comillas.
+
+**Verificado con ataques automáticos** (`pruebas/v187_*`, 30 comprobaciones dentro de las 197 de `herramientas/pruebas_todas.py`):
+- **Permisos:** las 15 acciones de coordinador responden 403/401 a otros roles y sin sesión. Los cambios de datos rechazan GET.
+- **SSRF:** 10 direcciones trampa rechazadas.
+- **XSS:** el HTML inyectado en campañas y en el panel no se ejecuta; los botones `javascript:` y `data:` se rechazan.
+- **Tokens y comodines:** la baja pública rechaza tokens trampa y los comodines SQL al cerrar sesiones no borran nada.
+- **Correo y archivos:** no hay inyección de cabeceras de correo y el zip trampa al deshacer no sale del sistema.
+- **Panel:** sin sesión no se crean listas ni campañas.
+
+**Limitaciones conocidas:** «solo cámara» y el GPS del sello dependen del teléfono (se pueden falsificar con conocimientos técnicos).

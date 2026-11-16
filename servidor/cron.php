@@ -7,9 +7,27 @@ if (PHP_SAPI !== 'cli' && ($__ck === '' || strlen($__ck) < 16 || !hash_equals($_
 require_once __DIR__ . '/lib/correo.php';
 require_once __DIR__ . '/lib/respaldo.php';
 require_once __DIR__ . '/lib/licencia.php';
+try { migrar_sin_claves(); } catch (Throwable $e) {} // 1.7.4
 if (!instalado()) exit("No instalado\n");
+ajuste_guardar('cron_ultimo', (string) time()); // 1.6.77: el monitoreo avisa si el cron se detiene
 $r = correo_procesar_cola(20); echo 'Correos procesados: ' . count($r) . "\n";
 $b = respaldo_auto(); echo 'Respaldo: ' . ($b ?: 'al día') . "\n";
 require_once __DIR__ . '/lib/limpieza.php'; $lm = limpieza_auto(); $cp = chats_purgar_auto(); echo 'Chats borrados (48 h): ' . $cp . "\n";
 echo 'Limpieza: ' . ($lm ? 'ejecutada' : 'no toca') . "\n";
 $l = licencia_estado(); echo 'Licencia: ' . ($l['estado'] ?? '-') . "\n";
+// 1.6.65: verificación diaria de la cadena de la bitácora de seguridad (avisa a los coordinadores si fue alterada)
+if ((int) ajuste('aud_verif_dia', 0) < time() - 86000) { ajuste_guardar('aud_verif_dia', (string) time()); try { $av = auditoria_verificar(); ajuste_guardar('aud_verif', json_encode($av + ['cuando' => time()])); echo 'Bitácora: ' . ($av['ok'] ? 'íntegra (' . $av['n'] . ' registros)' : 'ALTERADA en el registro ' . $av['roto']) . "\n"; if (!$av['ok']) auditar('bitacora_alterada', 'Registro ' . $av['roto'] . ': ' . $av['motivo'], null, 'critico'); } catch (Throwable $e) { echo 'Bitácora: ' . $e->getMessage() . "\n"; } }
+// 1.6.57: bot de Telegram sin webhook: lee y responde los mensajes pendientes
+$bc = json_decode((string) ajuste('bot_cfg', ''), true); if (!empty($bc['tg']) && cfg('telegram_token')) { require_once __DIR__ . '/lib/telegram.php'; try { tg_actualizar(); echo "Bot Telegram: mensajes leídos\n"; } catch (Throwable $e) { echo 'Bot Telegram: ' . $e->getMessage() . "\n"; } }
+
+// 1.9.0: si cambian los datos de la empresa, el bot de Telegram se actualiza solo (nombre, descripción y contactos)
+require_once __DIR__ . '/lib/telegram.php'; try { if (tg_token()) { $pz = tg_personalizar(); if (empty($pz['sin_cambios'])) echo 'Bot de Telegram: ' . ($pz['mensaje'] ?? '') . "\n"; } } catch (Throwable $e) { echo 'Bot de Telegram: ' . $e->getMessage() . "\n"; }
+
+// 1.8.0: difusión por correo y Telegram: envía lo pendiente de las campañas en curso (por tandas, máx. 50 s)
+require_once __DIR__ . '/lib/difusion.php'; require_once __DIR__ . '/lib/licencia.php'; try { if (ajuste('dif_esq', '') === '1' && licencia_funcion('difusion')) { $dn = 0; $t0 = time(); do { $h = dif_procesar(25, 20); $dn += $h; } while ($h > 0 && time() - $t0 < 50); if ($dn) echo 'Difusión: ' . $dn . " mensajes\n"; } } catch (Throwable $e) { echo 'Difusión: ' . $e->getMessage() . "\n"; }
+
+// 1.7.8: verificación diaria de integridad de archivos (avisa a los coordinadores si algo cambió)
+require_once __DIR__ . '/lib/centro.php'; try { $ig = centro_integridad_auto(); if ($ig) echo 'Integridad: ' . ($ig['ok'] ? 'sin cambios (' . $ig['revisados'] . ' archivos)' : 'ALTERADA · cambiados ' . count($ig['cambiados']) . ' · faltan ' . count($ig['faltan']) . ' · manifiesto ' . $ig['manifiesto']) . "\n"; } catch (Throwable $e) { echo 'Integridad: ' . $e->getMessage() . "\n"; }
+
+// 1.6.77 (auditoría §6): monitoreo y limpieza diaria del historial GPS
+require_once __DIR__ . '/lib/monitor.php'; try { $mp = monitor_revisar(); echo 'Monitoreo: ' . ($mp ? implode(', ', array_keys($mp)) : 'todo en orden') . "\n"; echo 'GPS purgado: ' . gps_purgar_auto() . " posiciones\n"; } catch (Throwable $e) { echo 'Monitoreo: ' . $e->getMessage() . "\n"; }

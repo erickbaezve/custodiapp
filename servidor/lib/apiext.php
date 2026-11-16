@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/seguridad.php'; // 1.7.5: url_ip_fija()
 /* API pública (solo lectura) para clientes externos + webhooks.
    Claves: se guardan solo como hash (sha256) en ajustes['api_claves']. Uso: GET index.php?r=v1&p=<recurso> con el encabezado
    Authorization: Bearer rcc_xxxxxxxx. */
@@ -99,9 +100,10 @@ function api_reportes(string $id, int $lim = 100): array {
 function api_openapi(): array {
     $sec = [['bearer' => []]]; $id = [['name' => 'id', 'in' => 'query', 'required' => true, 'schema' => ['type' => 'string'], 'description' => 'Id o número del servicio']];
     return ['openapi' => '3.0.3', 'info' => ['title' => 'Custodiapp API', 'version' => '1.0', 'description' => 'Lectura de servicios, reportes y ubicación; creación y edición de servicios programados solo con el permiso escritura. Autenticación: Authorization: Bearer <clave>. Límite: 120 peticiones por minuto por clave.'],
-        'servers' => [['url' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost') . strtok($_SERVER['SCRIPT_NAME'] ?? '', '?')]],
+        'servers' => [['url' => url_base() . 'api/index.php']],
         'components' => ['securitySchemes' => ['bearer' => ['type' => 'http', 'scheme' => 'bearer']]],
         'paths' => ['?r=v1&p=ping' => ['get' => ['summary' => 'Comprobar la clave', 'security' => $sec]],
+            '?r=v1&p=resumen' => ['get' => ['summary' => 'Conteos: en ruta, detenidos, con novedad, programados y entregados (hoy y 7 días)', 'security' => $sec]],
             '?r=v1&p=servicios' => ['get' => ['summary' => 'Listar servicios', 'security' => $sec, 'parameters' => [['name' => 'estado', 'in' => 'query', 'schema' => ['type' => 'string', 'enum' => ['activos', 'programados', 'entregados', 'todos']]], ['name' => 'desde', 'in' => 'query', 'schema' => ['type' => 'string', 'format' => 'date-time']], ['name' => 'limite', 'in' => 'query', 'schema' => ['type' => 'integer', 'maximum' => 200]], ['name' => 'pagina', 'in' => 'query', 'schema' => ['type' => 'integer']]]]],
             '?r=v1&p=servicio' => ['get' => ['summary' => 'Detalle de un servicio (con reportes si la clave lo permite)', 'security' => $sec, 'parameters' => $id]],
             '?r=v1&p=servicios (POST)' => ['post' => ['summary' => 'Crear un servicio programado (permiso escritura). Campos: cliente, origen, destino, placa (obligatorios), carga, precintos[], conductor{nombre,tel,cedula}, frecuencia, numero', 'security' => $sec]],
@@ -136,6 +138,13 @@ function api_v1(): void {
     }
     if ($p === 'ping') responder(['ok' => true, 'clave' => $k['nombre'], 'permisos' => $al, 'hora' => gmdate('c'), 'version' => 'v1']);
     $need('servicios');
+    if ($p === 'resumen') { // 1.6.70: conteos para el tablero del cliente (solo sus servicios)
+        $c = ['en_ruta' => 0, 'detenidos' => 0, 'con_novedad' => 0, 'programados' => 0, 'entregados_hoy' => 0, 'entregados_7d' => 0]; $hoy = gmdate('Y-m-d', time() - 4 * 3600); $l7 = gmdate('c', time() - 7 * 86400);
+        foreach (q("SELECT data FROM docs WHERE coll='servicios' AND eliminado=0") as $r) { $s = json_decode($r['data'], true); if (!is_array($s) || !api_srv_permitido($s, $k)) continue; $e = $s['estado'] ?? '';
+            if (!empty($s['entregadoEn'])) { if (substr((string) $s['entregadoEn'], 0, 10) >= $hoy) $c['entregados_hoy']++; if ((string) $s['entregadoEn'] >= $l7) $c['entregados_7d']++; continue; }
+            if ($e === 'programado') $c['programados']++; elseif ($e === 'detenido') { $c['detenidos']++; $c['en_ruta']++; } elseif ($e === 'novedad') { $c['con_novedad']++; $c['en_ruta']++; } elseif ($e === 'ruta' || !empty($s['inicioRuta'])) $c['en_ruta']++; }
+        responder($c + ['hora' => gmdate('c')]);
+    }
     if ($p === 'servicios') {
         $est = (string) ($_GET['estado'] ?? 'activos'); $des = (string) ($_GET['desde'] ?? ''); $lim = max(1, min(200, (int) ($_GET['limite'] ?? 50))); $pag = max(1, (int) ($_GET['pagina'] ?? 1));
         $o = []; foreach (q("SELECT path, data FROM docs WHERE coll='servicios' AND eliminado=0") as $r) {
@@ -213,13 +222,16 @@ function limite_api(string $clave, int $max, int $min): void {
 /* ---------------- Webhooks ---------------- */
 function webhook_enviar(array $k, string $evento, array $datos): array {
     $w = $k['webhook'] ?? []; if (empty($w['url']) || !function_exists('curl_init')) return [false, 0];
+    // 1.7.5: se vuelve a revisar al enviar (no solo al guardar) y curl usa la IP revisada
+    $fija = (strtolower((string) parse_url((string) $w['url'], PHP_URL_SCHEME)) === 'https') ? url_ip_fija($w['url'], true) : null; if ($fija === null) return [false, 0];
     $body = json_encode(['evento' => $evento, 't' => gmdate('c'), 'datos' => $datos], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     $firma = 'sha256=' . hash_hmac('sha256', $body, (string) ($w['secreto'] ?? ''));
     $ch = curl_init($w['url']);
     curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 5, CURLOPT_CONNECTTIMEOUT => 3, CURLOPT_FOLLOWLOCATION => false,
         CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'User-Agent: Custodiapp-Webhook/1', 'X-Custodiapp-Evento: ' . $evento, 'X-Custodiapp-Firma: ' . $firma]]);
     if (defined('CURLOPT_PROTOCOLS')) curl_setopt($ch, CURLOPT_PROTOCOLS, CURLPROTO_HTTPS);
-    curl_exec($ch); $cod = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+    if ($fija) curl_setopt($ch, CURLOPT_RESOLVE, $fija);
+    curl_exec($ch); $cod = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE); if (PHP_VERSION_ID < 80000) curl_close($ch); /* 1.8.6: obsoleta en PHP 8.5, sin efecto desde PHP 8 */
     return [$cod >= 200 && $cod < 300, $cod];
 }
 $GLOBALS['__wh_cola'] = [];

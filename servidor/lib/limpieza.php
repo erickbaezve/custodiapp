@@ -45,7 +45,7 @@ function limpieza_ejecutar($simular, $uid = null) {
     $n = 0; try { $n = (int) q1('SELECT COUNT(*) n FROM gps_posiciones WHERE t < ?', [$lim])['n']; if (!$simular && $n) q('DELETE FROM gps_posiciones WHERE t < ?', [$lim]); } catch (Throwable $e) {}
     $R[] = ['k' => 'gps', 'n' => $n, 'bytes' => 0];
     $lim = $ms - $c['bitacora_meses'] * 30 * 86400000;
-    $n = 0; try { $n = (int) q1('SELECT COUNT(*) n FROM auditoria WHERE t < ?', [$lim])['n']; if (!$simular && $n) q('DELETE FROM auditoria WHERE t < ?', [$lim]); } catch (Throwable $e) {}
+    $n = 0; try { $n = auditoria_purgar($lim, $simular); } catch (Throwable $e) {}
     $R[] = ['k' => 'bitacora', 'n' => $n, 'bytes' => 0];
     require_once __DIR__ . '/respaldo.php';
     [$nv, $b] = respaldo_podar($simular);

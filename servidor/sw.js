@@ -1,5 +1,5 @@
 /* Service worker: la aplicación abre sin internet y las fotos se ven aunque no se hayan subido. */
-var VER = "rcc-app-v247";
+var VER = "rcc-app-v326";
 var FOTOS = "rcc-fotos-v1";
 var EXT = "rcc-ext-v1";
 var SHELL = ["./", "index.html", "rcc-offline.js", "rcc-i18n.js", "rcc-offline.css", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
@@ -72,7 +72,12 @@ function foto(req) {
   });
 }
 // Al tocar una notificación (chat, alertas) se abre o enfoca la app
+// 1.8.1: notificaciones push del panel «Notificaciones push» (custodios y choferes). Llegan aunque la app esté cerrada.
+self.addEventListener("push", function (e) {
+  var d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { t: e.data ? e.data.text() : "" }; }
+  e.waitUntil(self.registration.showNotification(d.t || "Custodiapp", { body: d.b || "", icon: "icons/icon-192.png", badge: "icons/icon-192.png", tag: d.id || undefined, renotify: true, requireInteraction: true, data: { u: d.u || "./" } }));
+});
 self.addEventListener("notificationclick", function (e) {
   e.notification.close();
-  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (L) { for (var i = 0; i < L.length; i++) { if ("focus" in L[i]) return L[i].focus(); } return self.clients.openWindow ? self.clients.openWindow("./") : null; }));
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (L) { for (var i = 0; i < L.length; i++) { if ("focus" in L[i]) return L[i].focus(); } return self.clients.openWindow ? self.clients.openWindow((e.notification.data && e.notification.data.u) || "./") : null; }));
 });

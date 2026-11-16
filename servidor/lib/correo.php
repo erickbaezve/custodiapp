@@ -7,13 +7,15 @@ require_once __DIR__ . '/seguridad.php';
 
 function mime_hdr($s) { return preg_match('/[^\x20-\x7E]/', $s) ? '=?UTF-8?B?' . base64_encode($s) . '?=' : $s; }
 
+/* 1.8.7 (auditoría interna): el nombre del remitente va entre comillas (RFC 5322) y sin comillas, barras ni <> internos */
+function correo_nombre_hdr($n) { $n = trim(str_replace(['"', '\\', '<', '>'], '', sin_saltos((string) $n))); return preg_match('/[^\x20-\x7E]/', $n) ? mime_hdr($n) : '"' . $n . '"'; }
 function armar_mensaje($de, $deNombre, $para, $asunto, $texto, $html, $adjuntos, $responder = null) {
     $asunto = sin_saltos($asunto); $deNombre = sin_saltos($deNombre); $de = sin_saltos($de); $responder = $responder ? sin_saltos($responder) : null;
     $para = array_values(array_filter(array_map('sin_saltos', $para), fn($x) => filter_var($x, FILTER_VALIDATE_EMAIL)));
     $b1 = 'b1_' . bin2hex(random_bytes(8)); $b2 = 'b2_' . bin2hex(random_bytes(8));
     $dom = substr(strrchr($de, '@'), 1) ?: 'localhost';
     $h = [
-        'From: ' . mime_hdr($deNombre ?: $de) . " <$de>",
+        'From: ' . correo_nombre_hdr($deNombre ?: $de) . " <$de>",
         'To: ' . implode(', ', $para),
         'Subject: ' . mime_hdr($asunto),
         'Date: ' . date('r'),
@@ -52,7 +54,7 @@ function armar_mensaje($de, $deNombre, $para, $asunto, $texto, $html, $adjuntos,
 
 function enviar_correo($para, $asunto, $texto, $html, $adjuntos = []) {
     $modo = cfg('correo_modo', cfg('smtp_host') ? 'smtp' : 'mail');
-    $de = cfg('correo_remitente', cfg('smtp_usuario', 'no-responder@' . ($_SERVER['HTTP_HOST'] ?? 'localhost')));
+    $de = cfg('correo_remitente', cfg('smtp_usuario', 'no-responder@' . (function_exists('host_peticion') ? preg_replace('/:\d+$/', '', host_peticion()) : 'localhost')));
     correo_transporte($modo, ['host' => cfg('smtp_host'), 'puerto' => (int) cfg('smtp_puerto', 465), 'seg' => cfg('smtp_seguridad', 'ssl'), 'usuario' => cfg('smtp_usuario'), 'clave' => cfg('smtp_clave'),
         'api_proveedor' => cfg('api_proveedor', 'brevo'), 'api_clave' => cfg('api_clave')], $de, cfg('nombre_remitente', 'Sala de control'), $para, $asunto, $texto, $html, $adjuntos, cfg('responder_a'));
 }
@@ -173,19 +175,24 @@ function correo_cabecera($m, $nom, $ini, $bc, $bar, $barI) {
     $txt = ($md === 'logo' && $lg !== '') ? '' : '<td style="vertical-align:middle"><div style="font-size:17px;font-weight:bold;line-height:1.2">' . $e($nom) . '</div><div style="font-size:12px;color:#5b6876;margin-top:2px">' . ($md === 'completo' && !empty($m['eslogan']) ? $e($m['eslogan']) : 'Sala de control 24 h' . (!empty($m['tel']) ? ' · ' . $e($m['tel']) : '')) . '</div></td>';
     return '<tr><td style="padding:14px 20px;border-bottom:4px solid ' . $bc . '"><table cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr>' . $img . $txt . '</tr></table></td></tr>';
 }
+// 1.6.95: colores de la marca según la plantilla de la empresa (Moderna: acento índigo y barra índigo oscura si no hay colores propios)
+function marca_paleta($m) {
+    $mod = (($m['plantilla'] ?? '') === 'moderna'); $col = is_array($m['colores'] ?? null) ? $m['colores'] : [];
+    $acc = correo_hex($col['accent'] ?? '', $mod ? '#4f46e5' : correo_hex($m['color'] ?? '', '#e08a00'));
+    return [$acc, correo_hex($col['bar'] ?? '', $mod ? '#1f1d4e' : '#16202b')];
+}
 function correo_plantilla($titulo, $cuerpo, $tono = 'info', $filas = [], $boton = null) {
     $m = []; try { if (function_exists('doc_get')) $m = (doc_get('config/general') ?: [])['marca'] ?? []; } catch (Throwable $x) { $m = []; }
     if (!empty($GLOBALS['correo_marca']) && is_array($GLOBALS['correo_marca'])) $m = $GLOBALS['correo_marca'];
     $e = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
-    $bc = correo_hex($m['colores']['accent'] ?? '', correo_hex($m['color'] ?? '', '#e08a00'));
-    $bar = correo_hex($m['colores']['bar'] ?? '', '#16202b'); $barI = correo_tinta($bar); $bcI = correo_tinta($bc);
+    [$bc, $bar] = marca_paleta($m); $mod = ($m['plantilla'] ?? '') === 'moderna'; $barI = correo_tinta($bar); $bcI = correo_tinta($bc);
     $col = ['alerta' => '#b3261e', 'ok' => '#1f7a4d', 'info' => $bar][$tono] ?? $bar;
     $colI = $tono === 'info' ? $barI : '#ffffff';
     $nom = trim((string) ($m['nombre'] ?? '')); if ($nom === '') { try { require_once __DIR__ . '/licencia.php'; $nom = trim((string) (licencia_estado()['empresa'] ?? '')); } catch (Throwable $x) {} } if ($nom === '') $nom = 'Sala de control';
     $ini = strtoupper(implode('', array_map(fn($w) => mb_substr($w, 0, 1), array_slice(preg_split('/\s+/', trim($nom)), 0, 2))));
     $tab = '';
     foreach ($filas as $f) $tab .= '<tr><td style="padding:8px 0;color:#5b6876;width:36%;border-bottom:1px solid #e3e8ed;font-size:13px">' . $e($f[0]) . '</td><td style="padding:8px 0;border-bottom:1px solid #e3e8ed;font-size:14px;font-weight:bold">' . $e($f[1]) . '</td></tr>';
-    return '<div style="background-color:#e9edf1;padding:16px 6px;font-family:Arial,Helvetica,sans-serif;color:#16202b"><table width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;margin:0 auto;background-color:#ffffff;border-radius:10px;overflow:hidden;border-collapse:collapse">'
+    return '<div style="background-color:' . ($mod ? '#f4f5f9' : '#e9edf1') . ';padding:16px 6px;font-family:' . ($mod ? 'Inter,Segoe UI,' : '') . 'Arial,Helvetica,sans-serif;color:#16202b"><table width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;margin:0 auto;background-color:#ffffff;border-radius:' . ($mod ? '14' : '10') . 'px;overflow:hidden;border-collapse:collapse' . ($mod ? ';border:1px solid #e5e7ef' : '') . '">'
         . correo_cabecera($m, $nom, $ini, $bc, $bar, $barI)
         . '<tr><td style="background-color:' . $col . ';color:' . $colI . ';padding:18px 20px;font-size:20px;font-weight:bold;letter-spacing:.3px">' . $e($titulo) . '</td></tr>'
         . '<tr><td style="padding:18px 20px;font-size:15px;line-height:1.55">' . $cuerpo . ($tab ? '<table width="100%" cellpadding="0" cellspacing="0" style="margin-top:12px;border-collapse:collapse">' . $tab . '</table>' : '')

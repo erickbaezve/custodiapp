@@ -25,7 +25,7 @@ client_max_body_size 16m;
 Cabeceras de seguridad en nginx (el `.htaccess` no las aplica). Desde la v96 la política **ya no usa `unsafe-inline` en scripts**:
 
 ```
-add_header Content-Security-Policy "default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://www.google.com https://www.gstatic.com; style-src 'self' https://fonts.googleapis.com https://cdnjs.cloudflare.com; style-src-attr 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://nominatim.openstreetmap.org; frame-src https://www.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests" always;
+add_header Content-Security-Policy "default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://www.google.com https://www.gstatic.com; style-src 'self' https://fonts.googleapis.com https://cdnjs.cloudflare.com; style-src-attr 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://nominatim.openstreetmap.org https://router.project-osrm.org; frame-src https://www.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests" always;
 add_header X-Content-Type-Options "nosniff" always;
 add_header X-Frame-Options "DENY" always;
 add_header Referrer-Policy "same-origin" always;
@@ -80,3 +80,33 @@ chmod 600 /ruta/del/sitio/config.local.php
 ## 8. Pendiente (no se hizo por riesgo de romper la app)
 - Quitar `unsafe-inline` de la CSP: requiere separar los scripts en línea del archivo único; se hará por fases.
 - Separar la clave de firma de la licencia de la clave de la licencia.
+
+## Proxies de confianza (1.6.72, auditoría §3)
+
+- Por defecto el sistema usa la IP de la conexión (`REMOTE_ADDR`) y no cree en encabezados `X-Forwarded-*` ni `CF-Connecting-IP`.
+- Si el sistema está detrás de un proxy (Nginx del mismo servidor, balanceador o Cloudflare), active `confiar_proxy` en `config.local.php` (o `RCC_CONFIAR_PROXY=1`).
+  - Sin más datos se confía solo en la red local/privada (127.0.0.0/8, 10/8, 172.16/12, 192.168/16, fc00::/7) y en los rangos oficiales de Cloudflare.
+  - Para limitarlo a sus proxies, defina `proxies_confianza` con IPs o rangos separados por coma (ej. `'proxies_confianza' => '10.0.0.5, 10.0.1.0/24'`).
+- La IP real se toma de `X-Forwarded-For` de derecha a izquierda (la primera que no es de un proxy de confianza); `CF-Connecting-IP` solo si la conexión viene de Cloudflare.
+- `X-Forwarded-Proto` y `X-Forwarded-Host` solo se aceptan desde un proxy de confianza (antes cualquiera podía enviarlos).
+- **Configure `url_publica`** (ej. `https://rastreo.suempresa.com/`): los enlaces de los correos, del bot y de la API se arman con ella y no con el `Host` que envía el navegador.
+- Panel de licencias: `X-Forwarded-Host` / `-Proto` solo desde el mismo servidor, la red privada o Cloudflare (afecta las passkeys y los enlaces).
+- Prueba: `zsh pruebas/v1672_proxies.sh` (9 casos).
+
+
+## Claves maestras y respaldos (1.7.4, auditoría externa)
+- **Sistema:** los secretos (tokens, claves SMTP) y los respaldos se cifran con AES-256-GCM usando la clave maestra `datos/.clave_maestra`. Para sacarla de la carpeta de datos defina la variable de entorno **`RCC_CLAVE_MAESTRA`** en el servidor (PHP-FPM: `env[RCC_CLAVE_MAESTRA]=...` en el pool). Si ya hay secretos guardados, use el **mismo valor** que hoy está en el archivo; si no, esos secretos y los respaldos cifrados no se podrán leer.
+- **Panel de licencias:** la llave está en `datos/clave.php`. Puede moverse a la variable **`RCC_LIC_LLAVE`** (base64 de 32 bytes, el mismo contenido del archivo sin el prefijo `<?php exit; ?>`).
+- **Copia de las llaves:** guarde una copia de `datos/.clave_maestra` y `licencias/datos/clave.php` **fuera del servidor y separada de los respaldos** (por ejemplo, un gestor de contraseñas). Un respaldo sin su llave no se puede restaurar; una llave junto al respaldo lo deja sin protección.
+- **Prueba de recuperación:** una vez al mes restaure un respaldo en un servidor de pruebas con la llave guardada.
+- La clave de licencia de cada instalación viaja en el cuerpo POST y en el encabezado `X-Licencia`, nunca en la dirección: no aparece en los registros de acceso del panel.
+- El ZIP del panel incluye `.htaccess` (raíz y `datos/`); además el panel recrea `datos/.htaccess` si falta y todos sus datos llevan el prefijo `<?php exit; ?>`.
+- Mercado Pago: el aviso de pago exige la firma `x-signature` (clave secreta obligatoria) con menos de 30 minutos de antigüedad; además se consulta el pago en la API, se compara monto y moneda y no se registra dos veces.
+
+## 1.8.x · Agregado después de la auditoría externa
+
+- **Nginx**: además de las reglas de la sección 2, `datos/versiones/` (puntos de regreso de actualizaciones) y `datos/respaldos/` quedan bajo `location ^~ /datos/ { deny all; }`.
+- **Respaldos fuera del VPS**: configure almacenamiento S3/R2/Wasabi (Integraciones → Almacenamiento); cada respaldo diario se copia cifrado y cada semana se prueba la restauración (Centro de seguridad).
+- **Integridad**: la tarea programada revisa a diario las huellas SHA-256 de los archivos de código y avisa si cambian. Si edita un archivo a propósito, el aviso es esperado.
+- **Notificaciones push**: el servidor solo llama a FCM, Mozilla, Apple y Windows, con formato de dirección estricto (sin `@`, `\`, puerto). No requiere abrir puertos de entrada.
+- **Tareas del dueño todavía abiertas**: revocar el token del bot de Telegram compartido en un chat; SSH solo con llave, firewall (80/443/SSH), fail2ban, actualizaciones automáticas, MySQL sin acceso desde internet; SPF/DKIM/DMARC.

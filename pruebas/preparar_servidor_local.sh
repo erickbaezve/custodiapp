@@ -3,6 +3,8 @@
 SRC="$1"; W="$2"; PORT="${3:-8095}"; PHP=/opt/homebrew/bin/php
 pkill -f "php -S 127.0.0.1:$PORT" 2>/dev/null; sleep 0.5
 rm -rf "$W/srv"; mkdir -p "$W/srv"; cp -R "$SRC/." "$W/srv/"; rm -rf "$W/srv/datos"; mkdir -p "$W/srv/datos"
+# 1.6.65: el captcha propio (1.6.62) se apaga solo en el servidor de pruebas (las pruebas de API no pueden resolverlo)
+touch "$W/srv/datos/sin_captcha.txt"
 cat > "$W/srv/config.local.php" <<PHPC
 <?php return ['db_dsn' => 'sqlite:$W/srv/datos/t.sqlite', 'telegram_token' => '', 'url_publica' => 'http://localhost:$PORT/'];
 PHPC
@@ -18,9 +20,9 @@ cat > "$W/srv/mk.php" <<'PHPM'
 <?php
 chdir(__DIR__); require __DIR__ . '/lib/auth.php'; require __DIR__ . '/lib/almacen.php';
 crear_esquema(); $t = ahora_ms();
-foreach ([['admin1','Admin Uno','admin','a@x.com','04141234567'],['oper1','Oper Uno','operador','o@x.com','04247654321']] as $r) {
+foreach ([['admin1','Admin Uno','admin','a@x.com','04141234567','@adminuno'],['oper1','Oper Uno','operador','o@x.com','04247654321','@operuno'],['vis1','Visita Uno','visitante','v@x.com','04161112222','@visuno']] as $r) { // 1.6.78: con visitante, como el servidor de pruebas antiguo
   $id = nuevo_id(); q('INSERT INTO usuarios (id, rol, usuario, clave_hash, nombre, creado) VALUES (?,?,?,?,?,?)', [$id, $r[2], $r[0], '', $r[1], $t]);
-  doc_put('perfiles/' . $id, ['rol' => $r[2], 'usuario' => $r[0], 'nombre' => $r[1], 'correo' => $r[3], 'tel' => $r[4]], 'test');
+  doc_put('perfiles/' . $id, ['rol' => $r[2], 'usuario' => $r[0], 'nombre' => $r[1], 'correo' => $r[3], 'tel' => $r[4], 'telegram' => $r[5]], 'test');
 }
 doc_put('config/general', ['seguridad' => ['sesionUnica' => false]], 'test');
 echo "ok\n";

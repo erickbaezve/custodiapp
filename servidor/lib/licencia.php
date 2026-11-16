@@ -26,8 +26,9 @@ function licencia_estado($forzar = false) {
     $cache = json_decode((string) ajuste('licencia_cache', ''), true);
     if (!$forzar && is_array($cache) && ($cache['_t'] ?? 0) > time() - 90) return $cache; // se revisa cada ~90 s: suspensiones y cambios de marca del panel se aplican casi de inmediato
     $dom = $_SERVER['HTTP_HOST'] ?? '';
-    $u = $url . (str_contains($url, '?') ? '&' : '?') . http_build_query(['clave' => $clave, 'dominio' => $dom, 'v' => RCC_VERSION]);
-    $ctx = stream_context_create(['http' => ['timeout' => 6, 'ignore_errors' => true], 'ssl' => ['verify_peer' => true]]);
+    // 1.7.4 (auditoría externa): la clave viaja en el cuerpo POST y en un encabezado, no en la dirección (no queda en los registros de acceso)
+    $u = $url . (str_contains($url, '?') ? '&' : '?') . http_build_query(['dominio' => $dom, 'v' => RCC_VERSION]);
+    $ctx = stream_context_create(['http' => ['method' => 'POST', 'timeout' => 6, 'ignore_errors' => true, 'header' => "Content-Type: application/x-www-form-urlencoded\r\nX-Licencia: " . $clave . "\r\n", 'content' => http_build_query(['clave' => $clave])], 'ssl' => ['verify_peer' => true]]);
     $raw = @file_get_contents($u, false, $ctx);
     $j = $raw ? json_decode($raw, true) : null;
     if (is_array($j) && licencia_firma_ok($j, $clave)) {
@@ -46,15 +47,16 @@ function licencia_estado($forzar = false) {
 // Marca del programa definida por el proveedor en el panel de licencias (nombre, lema, logo y cómo se muestra)
 function marca_sistema() { $c = json_decode((string) ajuste('licencia_cache', ''), true); $P = is_array($c) ? ($c['proveedor'] ?? []) : []; if (!is_array($P)) $P = [];
     $logo = (string) ($P['logo'] ?? ''); if (!preg_match('#^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$#', $logo)) $logo = '';
+    $logoC = (string) ($P['logo_claro'] ?? ''); if (!preg_match('#^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$#', $logoC)) $logoC = '';
     $lk = isset($P['pie_links']) && is_array($P['pie_links']) ? array_values(array_intersect(['ayuda', 'acerca', 'wa', 'contacto'], $P['pie_links'])) : ['ayuda', 'acerca', 'wa', 'contacto'];
     return ['dev' => mb_substr((string) ($P['nombre'] ?? ''), 0, 80), 'pie_on' => !isset($P['pie_on']) || !empty($P['pie_on']), 'pie_docs' => !isset($P['pie_docs']) || !empty($P['pie_docs']), 'pie_txt' => mb_substr((string) ($P['pie_txt'] ?? ''), 0, 200), 'pie_links' => $lk,
-        'sistema' => mb_substr((string) ($P['sistema'] ?? ''), 0, 60), 'lema' => mb_substr((string) ($P['lema'] ?? ''), 0, 80), 'logo' => $logo, 'favicon' => (preg_match('#^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$#', (string) ($P['favicon'] ?? '')) && strlen((string) $P['favicon']) < 60000) ? (string) $P['favicon'] : '', 'modo' => in_array($P['modo'] ?? '', ['ambos', 'logo', 'texto'], true) ? $P['modo'] : 'ambos', 'fondo' => !empty($P['fondo'])]; }
+        'sistema' => mb_substr((string) ($P['sistema'] ?? ''), 0, 60), 'lema' => mb_substr((string) ($P['lema'] ?? ''), 0, 80), 'logo' => $logo, 'logo_claro' => $logoC, 'favicon' => (preg_match('#^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$#', (string) ($P['favicon'] ?? '')) && strlen((string) $P['favicon']) < 60000) ? (string) $P['favicon'] : '', 'modo' => in_array($P['modo'] ?? '', ['ambos', 'logo', 'texto'], true) ? $P['modo'] : 'ambos', 'fondo' => !empty($P['fondo'])]; }
 // Crédito pequeño para informes, PDF, enlace público y correos ('' si el proveedor lo quitó)
 function credito_txt() { $K = marca_sistema(); if (!$K['pie_docs']) return '';
     $t = $K['pie_txt'] !== '' ? $K['pie_txt'] : '© {año} ' . ($K['sistema'] ?: 'Custodiapp') . ($K['lema'] ? ' – ' . $K['lema'] : '') . ' · Desarrollado por ' . ($K['dev'] ?: 'Erick Baez');
     return str_replace('{año}', date('Y'), $t); }
 function licencia_bloqueada($e = null) { $e = $e ?: licencia_estado(); return in_array($e['estado'] ?? '', ['vencida', 'suspendida', 'invalida'], true); }
-function licencia_publica() { $e = licencia_estado(); $o = []; foreach (['estado', 'aviso', 'vence', 'dias', 'funciones', 'plan', 'monto', 'gracia', 'desde', 'pagos', 'empresa', 'actualizacion', 'proveedor', 'reportes'] as $k) $o[$k] = $e[$k] ?? null; $o['version'] = RCC_VERSION; $o['verificado'] = isset($e['_ok']) ? gmdate('c', $e['_ok']) : null; return $o; }
+function licencia_publica() { $e = licencia_estado(); $o = []; foreach (['estado', 'aviso', 'vence', 'dias', 'funciones', 'plan', 'monto', 'gracia', 'desde', 'pagos', 'empresa', 'actualizacion', 'proveedor', 'reportes', 'pago_online'] as $k) $o[$k] = $e[$k] ?? null; $o['version'] = RCC_VERSION; $o['verificado'] = isset($e['_ok']) ? gmdate('c', $e['_ok']) : null; return $o; }
 /* ¿La función está incluida en el plan? (el superadministrador la puede apagar desde el panel de licencias) */
 function licencia_funcion($f) { $e = licencia_estado(); return !is_array($e['funciones'] ?? null) || ($e['funciones'][$f] ?? true) !== false; }
 function licencia_resumen() { $e = licencia_estado(); return ['estado' => $e['estado'] ?? '', 'aviso' => $e['aviso'] ?? '', 'funciones' => $e['funciones'] ?? null]; }
@@ -67,6 +69,48 @@ function actualizar_sistema() {
     try { $r = actualizar_sistema_0(); act_estado_guardar('listo', 'Actualización completada.', $r); return $r; }
     catch (Throwable $e) { act_estado_guardar('error', $e->getMessage()); throw new RuntimeException($e->getMessage()); }
 }
+/* 1.8.6: «Deshacer actualización». Antes de instalar se guarda en datos/versiones/ un zip con los archivos que se van a reemplazar
+   (manifiesto.json: versión anterior, versión nueva, archivos nuevos). Deshacer los repone, borra los nuevos y vuelve a la versión anterior.
+   Los datos no se tocan: la copia de la base «antesactualizar» queda en Respaldos por si hiciera falta. Se guardan los 2 últimos puntos. */
+function act_dir() { $d = realpath(__DIR__ . '/..') . '/datos/versiones'; if (!is_dir($d)) @mkdir($d, 0750, true); return $d; }
+function act_punto_crear(ZipArchive $z, $base, $verAnt, $verNueva) {
+    $d = act_dir(); $f = $d . '/codigo-' . preg_replace('/[^0-9.]/', '', $verAnt) . '-' . gmdate('YmdHis') . '.zip'; $o = new ZipArchive();
+    if ($o->open($f, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) return null;
+    $nuevos = [];
+    for ($i = 0; $i < $z->numFiles; $i++) {
+        $name = str_replace('\\', '/', $z->getNameIndex($i));
+        if ($name === '' || substr($name, -1) === '/' || strpos($name, '..') !== false || $name[0] === '/' || $name === 'config.local.php' || $name === 'lib/version.php' || strpos($name, 'datos/') === 0 || strpos($name, 'licencias/') === 0) continue;
+        $src = $base . '/' . $name; if (is_file($src)) $o->addFile($src, 'f/' . $name); else $nuevos[] = $name;
+    }
+    if (is_file($base . '/lib/version.php')) $o->addFile($base . '/lib/version.php', 'f/lib/version.php');
+    $o->addFromString('manifiesto.json', json_encode(['anterior' => $verAnt, 'nueva' => $verNueva, 'creado' => time(), 'nuevos' => $nuevos]));
+    $o->close(); @chmod($f, 0600);
+    $L = glob($d . '/codigo-*.zip') ?: []; usort($L, fn($a, $b) => filemtime($b) <=> filemtime($a)); foreach (array_slice($L, 2) as $x) @unlink($x);
+    return $f;
+}
+function act_punto_info() {
+    $L = glob(act_dir() . '/codigo-*.zip') ?: []; if (!$L) return null; usort($L, fn($a, $b) => filemtime($b) <=> filemtime($a));
+    $z = new ZipArchive(); if ($z->open($L[0]) !== true) return null; $m = json_decode((string) $z->getFromName('manifiesto.json'), true); $z->close();
+    return is_array($m) ? $m + ['archivo' => basename($L[0])] : null;
+}
+function act_deshacer($f = null, $borrarPunto = true) {
+    if ($f === null) { $i = act_punto_info(); if (!$i) throw new RuntimeException('No hay una actualización para deshacer.'); $f = act_dir() . '/' . $i['archivo']; }
+    $base = realpath(__DIR__ . '/..'); $z = new ZipArchive(); if ($z->open($f) !== true) throw new RuntimeException('La copia de la versión anterior está dañada.');
+    $m = json_decode((string) $z->getFromName('manifiesto.json'), true) ?: []; $n = 0;
+    for ($i = 0; $i < $z->numFiles; $i++) {
+        $name = $z->getNameIndex($i); if (strpos($name, 'f/') !== 0) continue; $rel = substr($name, 2);
+        if ($rel === '' || strpos($rel, '..') !== false || $rel[0] === '/') continue;
+        $dest = $base . '/' . $rel; @mkdir(dirname($dest), 0755, true);
+        if (@file_put_contents($dest, $z->getFromIndex($i)) === false) { $z->close(); throw new RuntimeException('No se pudo reponer ' . $rel . '. Revise los permisos de la carpeta.'); }
+        $n++;
+    }
+    $z->close();
+    foreach ((array) ($m['nuevos'] ?? []) as $rel) { if (is_string($rel) && strpos($rel, '..') === false && is_file($base . '/' . $rel)) @unlink($base . '/' . $rel); }
+    if ($borrarPunto) @unlink($f);
+    if (function_exists('opcache_reset')) @opcache_reset();
+    ajuste_guardar('licencia_cache', '');
+    return ['version' => (string) ($m['anterior'] ?? ''), 'desde' => (string) ($m['nueva'] ?? ''), 'archivos' => $n];
+}
 function actualizar_sistema_0() {
     act_estado_guardar('revisar', 'Verificando la versión publicada…');
     if (!class_exists('ZipArchive')) throw new RuntimeException('Su hosting no tiene la extensión ZIP de PHP. Actívela en cPanel → Seleccionar versión de PHP → Extensiones → zip.');
@@ -78,8 +122,8 @@ function actualizar_sistema_0() {
     act_estado_guardar('descargar', 'Descargando la versión ' . $a['version'] . '…', ['version' => $a['version']]);
     $zipBytes = false;
     if (function_exists('curl_init')) { // 1.º por POST (la clave no queda en registros); si el servidor es antiguo, 2.º por GET
-        $ch = curl_init($base); curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => http_build_query(['clave' => $kl]), CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 20, CURLOPT_TIMEOUT => 300]); $zipBytes = curl_exec($ch); if (curl_getinfo($ch, CURLINFO_HTTP_CODE) !== 200) $zipBytes = false; curl_close($ch); }
-    if (!$zipBytes && function_exists('curl_init')) { $ch = curl_init($url); curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_CONNECTTIMEOUT => 20, CURLOPT_TIMEOUT => 300]); $zipBytes = curl_exec($ch); if (curl_getinfo($ch, CURLINFO_HTTP_CODE) !== 200) $zipBytes = false; curl_close($ch); }
+        $ch = curl_init($base); curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => http_build_query(['clave' => $kl]), CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 20, CURLOPT_TIMEOUT => 300]); $zipBytes = curl_exec($ch); if (curl_getinfo($ch, CURLINFO_HTTP_CODE) !== 200) $zipBytes = false; if (PHP_VERSION_ID < 80000) curl_close($ch); /* 1.8.6: obsoleta en PHP 8.5, sin efecto desde PHP 8 */ }
+    if (!$zipBytes && function_exists('curl_init')) { $ch = curl_init($url); curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_CONNECTTIMEOUT => 20, CURLOPT_TIMEOUT => 300]); $zipBytes = curl_exec($ch); if (curl_getinfo($ch, CURLINFO_HTTP_CODE) !== 200) $zipBytes = false; if (PHP_VERSION_ID < 80000) curl_close($ch); /* 1.8.6: obsoleta en PHP 8.5, sin efecto desde PHP 8 */ }
     if (!$zipBytes) $zipBytes = @file_get_contents($url, false, stream_context_create(['http' => ['timeout' => 300]]));
     if (!$zipBytes) throw new RuntimeException('No se pudo descargar la actualización.');
     if (!hash_equals($a['sha256'], hash('sha256', $zipBytes))) throw new RuntimeException('El archivo descargado no coincide con la huella publicada. Actualización cancelada.');
@@ -90,15 +134,22 @@ function actualizar_sistema_0() {
     file_put_contents($tmp, $zipBytes); $z = new ZipArchive();
     if ($z->open($tmp) !== true) { @unlink($tmp); throw new RuntimeException('El archivo de actualización está dañado.'); }
     $n = 0;
+    // 1.8.6: punto de regreso: copia de cada archivo que se va a reemplazar (y lista de los nuevos) para «Deshacer actualización»
+    $punto = act_punto_crear($z, $base, RCC_VERSION, (string) $a['version']);
     for ($i = 0; $i < $z->numFiles; $i++) {
         $name = str_replace('\\', '/', $z->getNameIndex($i));
         if ($name === '' || substr($name, -1) === '/' || strpos($name, '..') !== false || $name[0] === '/') continue;
         if (in_array(basename($name), ['.user.ini', 'php.ini', '.user.ini.bak'], true)) continue; // los ajustes de PHP los administra el hosting
         if ($name === 'config.local.php' || $name === 'lib/version.php' || strpos($name, 'datos/') === 0 || strpos($name, 'licencias/') === 0) continue;
-        // Si el administrador borró el instalador o el ejemplo de configuración por seguridad, no se vuelven a crear
+        // Si el coordinador borró el instalador o el ejemplo de configuración por seguridad, no se vuelven a crear
         if (in_array($name, ['instalar.php', 'config.ejemplo.php'], true) && !is_file($base . '/' . $name)) continue;
         $dest = $base . '/' . $name; @mkdir(dirname($dest), 0755, true);
-        if (@file_put_contents($dest, $z->getFromIndex($i)) === false) { $z->close(); @unlink($tmp); throw new RuntimeException('No se pudo escribir ' . $name . '. Revise los permisos de la carpeta.'); }
+        if (@file_put_contents($dest, $z->getFromIndex($i)) === false) {
+            $z->close(); @unlink($tmp);
+            // si falla a la mitad, se vuelve solo al estado anterior (no queda un sistema con archivos mezclados)
+            try { if ($punto) act_deshacer($punto, false); } catch (Throwable $x) {}
+            throw new RuntimeException('No se pudo escribir ' . $name . '. Revise los permisos de la carpeta. Se dejaron los archivos como estaban.');
+        }
         $n++;
     }
     $z->close(); @unlink($tmp);
@@ -120,7 +171,7 @@ function pagos_reenviar($forzar = false) {
         if (!$forzar && ($it['ult'] ?? 0) > $ahora - 60) continue;
         $it['ult'] = $ahora; $it['n'] = ($it['n'] ?? 0) + 1; $cambio = true;
         $body = json_encode(['clave' => $clave, 'datos' => $it['f'] + ['id' => $it['id']]], JSON_UNESCAPED_UNICODE); $r = null; $code = 0;
-        if (function_exists('curl_init')) { $ch = curl_init($dest); curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body, CURLOPT_HTTPHEADER => ['Content-Type: application/json'], CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 8, CURLOPT_CONNECTTIMEOUT => 4, CURLOPT_FOLLOWLOCATION => true]); $r = curl_exec($ch); $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch); }
+        if (function_exists('curl_init')) { $ch = curl_init($dest); curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body, CURLOPT_HTTPHEADER => ['Content-Type: application/json'], CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 8, CURLOPT_CONNECTTIMEOUT => 4, CURLOPT_FOLLOWLOCATION => true]); $r = curl_exec($ch); $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE); if (PHP_VERSION_ID < 80000) curl_close($ch); /* 1.8.6: obsoleta en PHP 8.5, sin efecto desde PHP 8 */ }
         else { $r = @file_get_contents($dest, false, stream_context_create(['http' => ['method' => 'POST', 'header' => "Content-Type: application/json\r\n", 'content' => $body, 'timeout' => 8, 'ignore_errors' => true]])); $code = $r && strpos($r, '"ok":true') !== false ? 200 : 0; }
         $j = $r ? json_decode((string) $r, true) : null;
         if ($code === 200 && !empty($j['ok'])) { unset($L[$i]); continue; }

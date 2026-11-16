@@ -1,0 +1,164 @@
+package com.custodiapp.gps;
+
+import android.Manifest;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.provider.Settings;
+import androidx.core.content.ContextCompat;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.PermissionState;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
+
+/** 1.6.96: GPS nativo propio. La app web lo arranca con la dirección, el equipo y la clave que da el servidor (r=gps_app). */
+@CapacitorPlugin(name = "RccGps", permissions = {
+    @Permission(alias = "location", strings = { Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION }),
+    @Permission(alias = "notifications", strings = { "android.permission.POST_NOTIFICATIONS" }),
+    @Permission(alias = "sms", strings = { Manifest.permission.SEND_SMS })
+})
+public class RccGpsPlugin extends Plugin {
+    static SharedPreferences prefs(Context c) { return c.getSharedPreferences("rcc_gps", Context.MODE_PRIVATE); }
+
+    @PluginMethod
+    public void start(PluginCall call) {
+        if (getPermissionState("location") != PermissionState.GRANTED) { requestPermissionForAliases(new String[] { "location", "notifications" }, call, "permisos"); return; }
+        iniciar(call);
+    }
+
+    @PermissionCallback
+    private void permisos(PluginCall call) {
+        if (getPermissionState("location") == PermissionState.GRANTED) iniciar(call); else call.reject("Permiso de ubicación negado", "NOT_AUTHORIZED");
+    }
+
+    private void iniciar(PluginCall call) {
+        String url = call.getString("url", ""), imei = call.getString("imei", ""), clave = call.getString("clave", "");
+        if (url.isEmpty() || imei.isEmpty() || clave.isEmpty()) { call.reject("Faltan datos del equipo"); return; }
+        Context c = getContext();
+        prefs(c).edit().putString("url", url).putString("imei", imei).putString("clave", clave)
+            .putInt("seg", Math.max(10, call.getInt("segundos", 30))).putBoolean("activo", true).putBoolean("clave_mala", false).apply();
+        ContextCompat.startForegroundService(c, new Intent(c, RccGpsService.class));
+        call.resolve();
+    }
+
+    /** 1.9.4: número de la sala (pasarela SMS), equipo y clave para firmar. Sin datos ni wifi, el servicio manda solo un SMS con la ubicación cada «minutos». */
+    @PluginMethod
+    public void smsConfig(PluginCall call) {
+        String num = call.getString("numero", ""), eid = call.getString("eid", ""), sk = call.getString("sk", "");
+        if (num.isEmpty() || eid.isEmpty() || sk.isEmpty()) { prefs(getContext()).edit().putString("sms_num", "").apply(); call.resolve(); return; }
+        prefs(getContext()).edit().putString("sms_num", num).putString("sms_eid", eid).putString("sms_sk", sk).putInt("sms_min", Math.max(5, call.getInt("minutos", 30))).apply();
+        if (getPermissionState("sms") != PermissionState.GRANTED) { requestPermissionForAlias("sms", call, "permisoSms"); return; }
+        JSObject r = new JSObject(); r.put("sms", true); call.resolve(r);
+    }
+
+    @PermissionCallback
+    private void permisoSms(PluginCall call) { JSObject r = new JSObject(); r.put("sms", getPermissionState("sms") == PermissionState.GRANTED); call.resolve(r); }
+
+    /** 1.9.7: registra el teléfono para avisos push con el proyecto de Firebase de la empresa (datos que entrega el servidor). Devuelve el token. */
+    @PluginMethod
+    public void pushRegistrar(PluginCall call) {
+        if (getPermissionState("notifications") != PermissionState.GRANTED && android.os.Build.VERSION.SDK_INT >= 33) { requestPermissionForAlias("notifications", call, "permisoPush"); return; }
+        registrarFcm(call);
+    }
+    @PermissionCallback
+    private void permisoPush(PluginCall call) { registrarFcm(call); }
+
+    private void registrarFcm(PluginCall call) {
+        String apiKey = call.getString("apiKey", ""), appId = call.getString("appId", ""), proyecto = call.getString("projectId", ""), remitente = call.getString("senderId", "");
+        if (apiKey.isEmpty() || appId.isEmpty() || proyecto.isEmpty()) { call.reject("Firebase no está configurado en el servidor"); return; }
+        try {
+            Context c = getContext(); com.google.firebase.FirebaseApp app = null;
+            for (com.google.firebase.FirebaseApp a : com.google.firebase.FirebaseApp.getApps(c)) if (com.google.firebase.FirebaseApp.DEFAULT_APP_NAME.equals(a.getName())) app = a;
+            if (app != null && !proyecto.equals(app.getOptions().getProjectId())) { app.delete(); app = null; } // otro proyecto (cambió la empresa o el servidor)
+            if (app == null) com.google.firebase.FirebaseApp.initializeApp(c, new com.google.firebase.FirebaseOptions.Builder().setApiKey(apiKey).setApplicationId(appId).setProjectId(proyecto).setGcmSenderId(remitente).build());
+            RccFcmService.canal(c);
+            com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken().addOnCompleteListener(t -> {
+                if (!t.isSuccessful() || t.getResult() == null) { call.reject("No se pudo registrar el teléfono en Firebase: " + (t.getException() != null ? t.getException().getMessage() : "sin respuesta")); return; }
+                JSObject r = new JSObject(); r.put("token", t.getResult()); r.put("permiso", getPermissionState("notifications") == PermissionState.GRANTED); call.resolve(r);
+            });
+        } catch (Exception e) { call.reject("Firebase: " + e.getMessage()); }
+    }
+
+    /** 1.9.7: pide de una vez, al iniciar la app, ubicación, notificaciones y SMS. Devuelve cómo quedó cada permiso. */
+    @PluginMethod
+    public void pedirPermisos(PluginCall call) {
+        java.util.List<String> faltan = new java.util.ArrayList<>();
+        if (getPermissionState("location") != PermissionState.GRANTED) faltan.add("location");
+        if (android.os.Build.VERSION.SDK_INT >= 33 && getPermissionState("notifications") != PermissionState.GRANTED) faltan.add("notifications");
+        if (getPermissionState("sms") != PermissionState.GRANTED) faltan.add("sms");
+        if (faltan.isEmpty()) { call.resolve(estadoPermisosObj()); return; }
+        requestPermissionForAliases(faltan.toArray(new String[0]), call, "permisosListo");
+    }
+    @PermissionCallback
+    private void permisosListo(PluginCall call) { call.resolve(estadoPermisosObj()); }
+
+    @PluginMethod
+    public void estadoPermisos(PluginCall call) { call.resolve(estadoPermisosObj()); }
+
+    private JSObject estadoPermisosObj() {
+        Context c = getContext(); JSObject r = new JSObject();
+        r.put("ubicacion", getPermissionState("location") == PermissionState.GRANTED);
+        r.put("siempre", android.os.Build.VERSION.SDK_INT < 29 || ContextCompat.checkSelfPermission(c, "android.permission.ACCESS_BACKGROUND_LOCATION") == android.content.pm.PackageManager.PERMISSION_GRANTED);
+        r.put("notificaciones", android.os.Build.VERSION.SDK_INT < 33 || getPermissionState("notifications") == PermissionState.GRANTED);
+        r.put("sms", getPermissionState("sms") == PermissionState.GRANTED);
+        boolean bat = true; try { android.os.PowerManager pm = (android.os.PowerManager) c.getSystemService(Context.POWER_SERVICE); bat = pm.isIgnoringBatteryOptimizations(c.getPackageName()); } catch (Exception ignored) {}
+        r.put("bateria", bat); r.put("android", android.os.Build.VERSION.SDK_INT);
+        return r;
+    }
+
+    /** Abre la pantalla de la app en Ajustes (permisos, «Permitir ajustes restringidos» para SMS, ubicación «Permitir siempre»). */
+    @PluginMethod
+    public void ajustesApp(PluginCall call) {
+        try {
+            Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + getContext().getPackageName()));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); getContext().startActivity(i);
+        } catch (Exception ignored) {}
+        call.resolve();
+    }
+
+    /** Pide quitar la optimización de batería solo para esta app (diálogo del sistema). */
+    @PluginMethod
+    public void sinOptimizar(PluginCall call) {
+        try {
+            Intent i = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, android.net.Uri.parse("package:" + getContext().getPackageName()));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); getContext().startActivity(i);
+        } catch (Exception e) { bateria(call); return; }
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void stop(PluginCall call) {
+        Context c = getContext();
+        prefs(c).edit().putBoolean("activo", false).apply();
+        c.stopService(new Intent(c, RccGpsService.class));
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void estado(PluginCall call) {
+        SharedPreferences p = prefs(getContext());
+        JSObject r = new JSObject();
+        r.put("activo", p.getBoolean("activo", false));
+        r.put("claveMala", p.getBoolean("clave_mala", false));
+        r.put("pendientes", RccGpsService.pendientes(getContext()));
+        r.put("ultimo", p.getLong("ultimo_ok", 0));
+        r.put("ultimoSms", p.getLong("sms_ultimo", 0));
+        r.put("sms", !p.getString("sms_num", "").isEmpty() && getPermissionState("sms") == PermissionState.GRANTED);
+        call.resolve(r);
+    }
+
+    /** Abre la lista de optimización de batería para que el teléfono no detenga el GPS (Xiaomi, Huawei, Samsung…). */
+    @PluginMethod
+    public void bateria(PluginCall call) {
+        try {
+            Intent i = new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+        } catch (Exception e) { /* algunos teléfonos no tienen esta pantalla */ }
+        call.resolve();
+    }
+}

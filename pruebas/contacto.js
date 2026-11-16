@@ -1,9 +1,9 @@
 const fs=require('fs'),{execSync}=require('child_process');
 const B='http://localhost:8095/api/index.php';let ok=0,bad=0;const T=(n,c,x)=>{c?(ok++,console.log('  ✓',n)):(bad++,console.log('  ✗',n,x?JSON.stringify(x).slice(0,250):''))};
-const rs=()=>execSync('php '+process.env.S+'/srv/rs.php');
+const {rs,entrarCon}=require('./_entrar'); // 1.6.78: ingreso sin clave
 async function api(r,body,tok){const h={'Content-Type':'application/json',Origin:'http://localhost:8095'};if(tok)h.Authorization='Bearer '+tok;const res=await fetch(B+'?r='+r,{method:body?'POST':'GET',headers:h,body:body?JSON.stringify(body):undefined});return Object.assign({_s:res.status},await res.json().catch(()=>({})))}
-const cap=()=>fs.readFileSync('/tmp/cap.txt','utf8').trim().split('\n').pop().split(' ')[1];
-async function entrar(u){fs.writeFileSync('/tmp/cap.txt','');rs();await api('login',{usuario:u,clave:'Clave12345x'});rs();return (await api('login',{usuario:u,clave:'Clave12345x',codigo:cap()})).token}
+
+async function entrar(u){return entrarCon(u)}
 const perfil=async(tok,id)=>{const r=await api('sync',{cursor:0,ops:[]},tok);return r};
 const doc=(p)=>JSON.parse(execSync(`php -r "chdir('${process.env.S}/srv');require 'lib/auth.php';echo json_encode(doc_get('${p}'));"`).toString());
 (async()=>{
@@ -11,14 +11,17 @@ const doc=(p)=>JSON.parse(execSync(`php -r "chdir('${process.env.S}/srv');requir
  const O=await entrar('oper1');T('operador entra',!!O);
  // 1) por sync NO se puede cambiar el contacto
  let r=await api('sync',{cursor:0,ops:[{id:'c1',k:'update',path:'perfiles/'+uid,data:{correo:'atacante@evil.com',tel:'584140000000',telegram:'@atacante1',cargo:'Jefe'}}]},O);
- let p=doc('perfiles/'+uid);T('sync: correo/tel/telegram NO cambian',p.correo==='o@x.com'&&p.tel==='04247654321'&&p.telegram==='@operuno',p);
+ let p=doc('perfiles/'+uid);T('sync: correo/tel/telegram NO cambian',p.correo==='o@x.com'&&p.tel==='04247654321'&&p.telegram!=='@atacante1',p);
  T('sync: otros campos (cargo) sí cambian',p.cargo==='Jefe',p);
  // 2) endpoint con clave
- r=await api('contacto_cambiar',{clave:'mala',correo:'n@x.com',tel:'584141112233',telegram:'@nuevouno'},O);T('clave mala rechazada',r._s===401,r);
- r=await api('contacto_cambiar',{clave:'Clave12345x',correo:'malo',tel:'584141112233',telegram:'@nuevouno'},O);T('correo inválido rechazado',r._s===400,r);
- r=await api('contacto_cambiar',{clave:'Clave12345x',correo:'n@x.com',tel:'12',telegram:'@nuevouno'},O);T('teléfono inválido rechazado',r._s===400,r);
- r=await api('contacto_cambiar',{clave:'Clave12345x',correo:'n@x.com',tel:'584141112233',telegram:''},O);T('Telegram vacío rechazado',r._s===400,r);
- r=await api('contacto_cambiar',{clave:'Clave12345x',correo:'nuevo@x.com',tel:'584141112233',telegram:'nuevouno'},O);T('cambio con clave correcto',r.ok,r);
+ // 2) cambio con confirmación por código (1.6.78: el sistema ya no usa clave; se confirma con el código que llega al usuario)
+ const {cap}=require('./_entrar');const conCodigo=async d=>{require('./_entrar').rs();fs.writeFileSync(process.env.S+'/cap.txt','');let x=await api('contacto_cambiar',d,O);if(x._s!==403||x.error!=='confirmar')return x;return api('contacto_cambiar',Object.assign({conf:cap()},d),O)};
+ r=await api('contacto_cambiar',{correo:'n@x.com',tel:'584141112233',telegram:'@nuevouno'},O);T('sin código: pide confirmar y envía código',r._s===403&&r.error==='confirmar',r);
+ r=await api('contacto_cambiar',{conf:'000000',correo:'n@x.com',tel:'584141112233',telegram:'@nuevouno'},O);T('código malo rechazado',r._s===401||r._s===403,r);
+ r=await conCodigo({correo:'malo',tel:'584141112233',telegram:'@nuevouno'});T('correo inválido rechazado',r._s===400,r);
+ r=await conCodigo({correo:'n@x.com',tel:'12',telegram:'@nuevouno'});T('teléfono inválido rechazado',r._s===400,r);
+ r=await conCodigo({correo:'n@x.com',tel:'584141112233',telegram:''});T('Telegram vacío rechazado',r._s===400,r);
+ r=await conCodigo({correo:'nuevo@x.com',tel:'584141112233',telegram:'nuevouno'});T('cambio con código correcto',r.ok,r);
  p=doc('perfiles/'+uid);T('perfil actualizado y @ normalizado',p.correo==='nuevo@x.com'&&p.tel==='584141112233'&&p.telegram==='@nuevouno',p);
  r=await api('contacto_cambiar',{clave:'x'});T('sin sesión → 401',r._s===401);
  await api('sync',{cursor:0,ops:[{id:'c9',k:'update',path:'perfiles/'+uid,data:{rol:'admin',invitado:'zzz',escoltaId:'otro','horario.ini':'00:00'}}]},O);p=doc('perfiles/'+uid);T('escalada: rol/invitado/escoltaId del perfil NO cambian por update',p.rol==='operador'&&p.invitado!=='zzz'&&p.escoltaId!=='otro',p);

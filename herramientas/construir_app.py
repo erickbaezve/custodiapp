@@ -17,7 +17,8 @@ head = """<!doctype html>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Custodiapp">
 <link rel="manifest" href="api/index.php?r=manifest">
-<link rel="icon" href="icons/favicon.ico">
+<link rel="icon" href="icons/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="api/index.php?r=icono&s=180">
 <style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 <link rel="stylesheet" href="rcc-offline.css">

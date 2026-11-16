@@ -6,16 +6,22 @@ require_once __DIR__ . '/db.php';
 
 function tg_token() { return cfg('telegram_token'); }
 function tg_api($metodo, $params = [], $multipart = false) {
-    $ch = curl_init('https://api.telegram.org/bot' . tg_token() . '/' . $metodo);
+    $ch = curl_init(rtrim(getenv('RCC_TG_BASE') ?: 'https://api.telegram.org', '/') . '/bot' . tg_token() . '/' . $metodo); // RCC_TG_BASE: solo pruebas
     curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 30,
         CURLOPT_POSTFIELDS => $multipart ? $params : http_build_query($params)]);
-    $r = json_decode((string) curl_exec($ch), true); curl_close($ch);
+    $r = json_decode((string) curl_exec($ch), true); if (PHP_VERSION_ID < 80000) curl_close($ch); /* 1.8.6: obsoleta en PHP 8.5, sin efecto desde PHP 8 */
     return $r ?: ['ok' => false, 'description' => 'sin respuesta'];
 }
 function tg_esquema() {
     db()->exec('CREATE TABLE IF NOT EXISTS telegram_chats (chat_id VARCHAR(30) PRIMARY KEY, usuario VARCHAR(64) NULL, telefono VARCHAR(30) NULL, nombre VARCHAR(120) NULL, actualizado BIGINT NOT NULL)');
 }
 function tg_registrar_update($u) {
+    // 1.6.68: botón tocado dentro de un mensaje del bot
+    if (isset($u['callback_query']['message']['chat']['id'])) {
+        $cq = $u['callback_query']; $chat = (string) $cq['message']['chat']['id']; tg_api('answerCallbackQuery', ['callback_query_id' => $cq['id'] ?? '', 'text' => '⏳']);
+        $old = q1('SELECT * FROM telegram_chats WHERE chat_id=?', [$chat]); $usr = strtolower($cq['from']['username'] ?? '') ?: ($old['usuario'] ?? '');
+        require_once __DIR__ . '/bot.php'; bot_tg_mensaje($chat, (string) ($cq['data'] ?? 'menu'), $usr, (string) ($old['telefono'] ?? ''), $cq['message']['message_id'] ?? null); return;
+    }
     $m = $u['message'] ?? null; if (!$m || !isset($m['chat']['id'])) return;
     $chat = (string) $m['chat']['id']; $from = $m['from'] ?? [];
     $tel = isset($m['contact']['phone_number']) && ($m['contact']['user_id'] ?? null) == ($from['id'] ?? -1) ? preg_replace('/[^0-9]/', '', $m['contact']['phone_number']) : null;
@@ -26,16 +32,32 @@ function tg_registrar_update($u) {
     if ($old) q('UPDATE telegram_chats SET usuario=?, telefono=?, nombre=?, actualizado=? WHERE chat_id=?', [$usr, $tel, $nom, ahora_ms(), $chat]);
     else q('INSERT INTO telegram_chats (chat_id, usuario, telefono, nombre, actualizado) VALUES (?,?,?,?,?)', [$chat, $usr, $tel, $nom, ahora_ms()]);
     $txt = $m['text'] ?? '';
+    // 1.6.57: bot de consultas (si está activado): todo lo que no sea /start ni compartir número lo responde el bot
+    if ($txt !== '' && strpos($txt, '/start') !== 0 && !isset($m['contact'])) { require_once __DIR__ . '/bot.php'; if (bot_tg_mensaje($chat, $txt, $usr, $tel)) return; }
     if (strpos($txt, '/start') === 0 || isset($m['contact'])) {
         tg_api('sendMessage', ['chat_id' => $chat, 'text' => isset($m['contact']) ? 'Número registrado. Recibirá aquí los reportes de sus servicios.' : 'Listo. Recibirá aquí los reportes de sus servicios. Si la sala de control lo registró por su número de teléfono, toque el botón para compartirlo.',
-            'reply_markup' => json_encode(isset($m['contact']) ? ['remove_keyboard' => true] : ['keyboard' => [[['text' => 'Compartir mi número', 'request_contact' => true]]], 'resize_keyboard' => true, 'one_time_keyboard' => true])]);
+            'reply_markup' => json_encode(isset($m['contact']) ? ['remove_keyboard' => true] : ['keyboard' => [[['text' => 'Compartir mi número', 'request_contact' => true]]], 'resize_keyboard' => true, 'one_time_keyboard' => true])]);        require_once __DIR__ . '/bot.php'; if (!empty(bot_cfg()['tg']) && bot_persona('telegram', (string) $tel, (string) $usr)) bot_tg_mensaje($chat, 'menu', $usr, $tel);
     }
 }
 // Sin webhook (lo normal en cPanel) se leen los mensajes nuevos del bot antes de enviar
+/* 1.6.78: los webhooks registrados antes de la 1.6.69 solo pedían «message»: Telegram no enviaba los toques de los botones. Se corrige solo una vez. */
+function tg_webhook_al_dia() {
+    if (ajuste('tg_wh_v', '') === '3') return;
+    $i = tg_api('getWebhookInfo'); $url = (string) ($i['result']['url'] ?? '');
+    if ($url === '') { // 1.6.82: sin webhook y con https se activa solo (respuesta inmediata del bot y de sus botones)
+        if (ajuste('tg_wh_off', '') === '1' || !function_exists('es_https') || !es_https()) return; // sin https se reintenta luego
+        $sec = (string) cfg('telegram_secreto', ''); if ($sec === '') { $sec = bin2hex(random_bytes(16)); if (!cfg_guardar(['telegram_secreto' => $sec])) return; }
+        $r = tg_api('setWebhook', ['url' => url_base() . 'api/index.php?r=telegram', 'secret_token' => $sec, 'allowed_updates' => json_encode(['message', 'callback_query'])]);
+        if (!empty($r['ok'])) { ajuste_guardar('tg_wh_v', '3'); auditar('bot_tg_webhook', 'activado solo (https)'); } return; }
+    ajuste_guardar('tg_wh_v', '3');
+    $al = (array) ($i['result']['allowed_updates'] ?? []); if ($al && in_array('callback_query', $al, true)) return;
+    $sec = (string) cfg('telegram_secreto', ''); $q = ['url' => $url, 'allowed_updates' => json_encode(['message', 'callback_query'])]; if ($sec !== '') $q['secret_token'] = $sec;
+    tg_api('setWebhook', $q);
+}
 function tg_actualizar() {
-    tg_esquema();
+    tg_esquema(); try { tg_webhook_al_dia(); } catch (Throwable $e) {}
     $off = (int) ajuste('telegram_offset', 0);
-    $r = tg_api('getUpdates', ['offset' => $off, 'timeout' => 0, 'allowed_updates' => json_encode(['message'])]);
+    $r = tg_api('getUpdates', ['offset' => $off, 'timeout' => 0, 'allowed_updates' => json_encode(['message', 'callback_query'])]);
     if (empty($r['ok'])) return;
     foreach ($r['result'] as $u) { tg_registrar_update($u); $off = $u['update_id'] + 1; }
     ajuste_guardar('telegram_offset', (string)$off);
@@ -95,4 +117,34 @@ function tg_diagnostico($destino = '') {
         }
     }
     return $o;
+}
+
+/* 1.9.0 (pedido del dueño): cada empresa tiene SU bot (su token en config.local.php) y el bot toma los datos de la empresa:
+   nombre visible, descripción («¿Qué puede hacer este bot?»), descripción corta (perfil) con sus contactos, y sin el menú de
+   comandos (solo botones dentro de los mensajes). Se aplica al guardar el token, con el botón de Integraciones y solo
+   cuando cambian los datos (revisión en el cron). La foto del bot solo se cambia desde @BotFather (Telegram no lo permite por API). */
+function tg_empresa() {
+    $m = []; try { if (function_exists('doc_get')) $m = (doc_get('config/general') ?: [])['marca'] ?? []; } catch (Throwable $e) {}
+    $nom = trim((string) ($m['nombre'] ?? '')) ?: trim((string) cfg('nombre_remitente', ''));
+    if ($nom === '') { try { require_once __DIR__ . '/licencia.php'; $nom = trim((string) (licencia_estado()['empresa'] ?? '')); } catch (Throwable $e) {} }
+    return ['nombre' => $nom !== '' ? $nom : 'Custodiapp', 'eslogan' => trim((string) ($m['eslogan'] ?? '')), 'tel' => trim((string) ($m['tel'] ?? '')), 'wa' => trim((string) ($m['wa'] ?? '')), 'correo' => trim((string) ($m['correo'] ?? '')), 'web' => trim((string) ($m['web'] ?? ''))];
+}
+function tg_perfil_textos() {
+    $E = tg_empresa(); $c = [];
+    if ($E['tel'] !== '') $c[] = '☎ ' . $E['tel']; if ($E['wa'] !== '') $c[] = 'WhatsApp ' . $E['wa']; if ($E['correo'] !== '') $c[] = '✉ ' . $E['correo']; if ($E['web'] !== '') $c[] = $E['web'];
+    $nombre = mb_substr($E['nombre'], 0, 64);
+    $corta = mb_substr($E['nombre'] . ($E['eslogan'] !== '' ? ' · ' . $E['eslogan'] : '') . ' — avisos y consultas de sus servicios.', 0, 120);
+    $larga = mb_substr('Bot oficial de ' . $E['nombre'] . ($E['eslogan'] !== '' ? ' — ' . $E['eslogan'] : '') . ".\n\nConsulte sus servicios en ruta, entregas, próximas salidas y el último reporte, y reciba los avisos de la sala de control.\n\nToque «Iniciar» para comenzar." . ($c ? "\n\nContacto: " . implode(' · ', $c) : ''), 0, 512);
+    return ['nombre' => $nombre, 'corta' => $corta, 'larga' => $larga];
+}
+function tg_personalizar($forzar = false) {
+    if (!tg_token()) return ['ok' => false, 'mensaje' => 'No hay bot de Telegram configurado.'];
+    $T = tg_perfil_textos(); $h = hash('sha256', json_encode($T) . substr(hash('sha256', (string) tg_token()), 0, 16));
+    if (!$forzar && ajuste('tg_perfil_hash', '') === $h) return ['ok' => true, 'sin_cambios' => true, 'perfil' => $T];
+    $R = ['nombre' => tg_api('setMyName', ['name' => $T['nombre']]), 'corta' => tg_api('setMyShortDescription', ['short_description' => $T['corta']]), 'larga' => tg_api('setMyDescription', ['description' => $T['larga']]),
+          'comandos' => tg_api('deleteMyCommands'), 'menu' => tg_api('setChatMenuButton', ['menu_button' => json_encode(['type' => 'default'])])];
+    $mal = []; foreach ($R as $k => $r) if (empty($r['ok'])) $mal[$k] = (string) ($r['description'] ?? 'error');
+    if (!$mal) ajuste_guardar('tg_perfil_hash', $h);
+    $me = tg_api('getMe'); $u = (string) ($me['result']['username'] ?? '');
+    return ['ok' => !$mal, 'errores' => $mal, 'perfil' => $T, 'bot' => $u, 'mensaje' => !$mal ? 'Bot @' . $u . ' personalizado con los datos de ' . $T['nombre'] . '.' : 'Telegram rechazó parte de la personalización: ' . implode(' · ', array_map(fn($k, $v) => $k . ': ' . $v, array_keys($mal), $mal))];
 }

@@ -56,11 +56,32 @@ $PAISES = ['Venezuela' => ['58', 'America/Caracas'], 'Colombia' => ['57', 'Ameri
 $porEntorno = getenv('RCC_DB_DSN') || getenv('RCC_DB_HOST') || getenv('RCC_DB_SOCKET');
 $err = ''; $ok = false; $paso = 1;
 
+/* 1.7.6 (auditoría externa): protección CSRF de todo el instalador. Token por sesión en cada formulario y en las pruebas (fetch),
+   y el origen de la petición debe ser este mismo sitio. */
+if (session_status() !== PHP_SESSION_ACTIVE) { session_name('rcc_inst'); session_start(['cookie_httponly' => true, 'cookie_samesite' => 'Strict', 'cookie_secure' => es_https(), 'use_strict_mode' => true]); }
+if (empty($_SESSION['inst_csrf'])) $_SESSION['inst_csrf'] = bin2hex(random_bytes(32));
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $orig = (string) ($_SERVER['HTTP_ORIGIN'] ?? $_SERVER['HTTP_REFERER'] ?? ''); $hOrig = strtolower((string) parse_url($orig, PHP_URL_HOST)); $hEste = strtolower(preg_replace('/:\d+$/', '', (string) ($_SERVER['HTTP_HOST'] ?? '')));
+    if (!hash_equals($_SESSION['inst_csrf'], (string) ($_POST['csrf'] ?? '')) || ($orig !== '' && $hOrig !== $hEste)) {
+        http_response_code(403);
+        if (!empty($_POST['accion'])) { header('Content-Type: application/json; charset=utf-8'); exit(json_encode(['ok' => false, 'msg' => 'La sesión del instalador venció. Recargue la página e intente de nuevo.'], JSON_UNESCAPED_UNICODE)); }
+        exit('La sesión del instalador venció o la petición no viene de esta página. Recargue instalar.php e intente de nuevo.');
+    }
+}
+ob_start(function ($html) { return str_replace('</form>', '<input type="hidden" name="csrf" value="' . htmlspecialchars($_SESSION['inst_csrf'] ?? '', ENT_QUOTES) . '"></form>', $html); });
+
 $conecta = false;
 try { if (cfg('db_dsn') || cfg('db_nombre')) { db(); $conecta = true; } } catch (Throwable $e) { $conecta = false; }
+/* 1.7.6: si ya existe config.local.php pero la base no responde (caída temporal), el instalador NO deja reconfigurar nada:
+   así una caída de la base no reabre el asistente. Reinstalar exige crear a mano el archivo datos/reinstalar.txt (por FTP/SSH). */
+if (is_file($cfgFile) && !$conecta && !is_file(__DIR__ . '/datos/reinstalar.txt')) {
+    http_response_code(503);
+    if (!empty($_POST['accion'])) { header('Content-Type: application/json; charset=utf-8'); exit(json_encode(['ok' => false, 'msg' => 'La base de datos configurada no responde. Revise el servidor de base de datos.'], JSON_UNESCAPED_UNICODE)); }
+    exit('Instalador bloqueado: ya existe una configuración (config.local.php) pero la base de datos no responde. Revise el servidor de base de datos. Para reinstalar, un administrador del servidor debe crear el archivo datos/reinstalar.txt.');
+}
 if ($conecta && instalado()) {
     $paso = 3; @file_put_contents($lockFile, gmdate('c'));
-    // 1.6.49 (auditoría): con la instalación verificada (base conectada, tablas y administrador creados, bloqueo escrito) el instalador se borra solo.
+    // 1.6.49 (auditoría): con la instalación verificada (base conectada, tablas y coordinador creados, bloqueo escrito) el instalador se borra solo.
     // Si no se pudo borrar (permisos), sigue desactivado por el bloqueo datos/.instalado y la pantalla final pide borrarlo a mano.
     if (is_file($lockFile)) register_shutdown_function(function () { @unlink(__FILE__); });
 }
@@ -101,9 +122,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $paso === 2 && empty($_POST['accion
     if ($porEntorno && (!cfg('clave_instalacion') || !hash_equals((string)cfg('clave_instalacion'), (string)($v['clave_instalacion'] ?? '')))) $err = 'Clave de instalación incorrecta. Es el valor de la variable RCC_CLAVE_INSTALACION que definió en su nube.';
     elseif (!$nombre || !$an) $err = 'Escriba el nombre de la empresa y el suyo.';
     elseif (!preg_match('/^[a-z0-9._-]{4,30}$/', $au)) $err = 'Usuario no válido: 4 a 30 caracteres (letras, números, punto o guion).';
-    elseif (trim($v['totp_cod'] ?? '') !== '' && !(function ($sec, $cod) { $cod = preg_replace('/\D/', '', $cod); $p = (int) floor(time() / 30); for ($i = -1; $i <= 1; $i++) if (preg_match('/^[A-Z2-7]{32}$/', $sec) && hash_equals(totp_codigo($sec, $p + $i), $cod)) return true; return false; })((string) ($v['totp_sec'] ?? ''), (string) $v['totp_cod'])) $err = 'El código de la app de códigos no coincide. Revise que la hora del teléfono sea automática o deje el campo vacío para configurarla después.';
+    // 1.8.9: si la app de códigos ya se comprobó (botón Probar o al escribir el código), queda vinculada aunque el código haya vencido
+    elseif (trim($v['totp_cod'] ?? '') !== '' && !inst_totp_ok($v) && !(function ($sec, $cod) { $cod = preg_replace('/\D/', '', $cod); $p = (int) floor(time() / 30); for ($i = -1; $i <= 1; $i++) if (preg_match('/^[A-Z2-7]{32}$/', $sec) && hash_equals(totp_codigo($sec, $p + $i), $cod)) return true; return false; })((string) ($v['totp_sec'] ?? ''), (string) $v['totp_cod'])) $err = 'El código de la app de códigos no coincide. Revise que la hora del teléfono sea automática o deje el campo vacío para configurarla después.';
     elseif (!filter_var(trim($v['admin_correo'] ?? ''), FILTER_VALIDATE_EMAIL)) $err = 'Escriba su correo: allí se envía la prueba de conexión.';
-    elseif (!preg_match('/^\+?[\d\s().-]{7,20}$/', trim($v['admin_tel'] ?? '')) || trim($v['admin_doc'] ?? '') === '') $err = 'Escriba su documento (tipo y número), su teléfono / WhatsApp (indicativo y número): son obligatorios para el administrador.';
+    elseif (!preg_match('/^\+?[\d\s().-]{7,20}$/', trim($v['admin_tel'] ?? '')) || trim($v['admin_doc'] ?? '') === '') $err = 'Escriba su documento (tipo y número), su teléfono / WhatsApp (indicativo y número): son obligatorios para el coordinador.';
     if (!$err) { $wd = preg_replace('/\D/', '', (string) ($v['emp_wa'] ?? '')); if (strlen($wd) < 10 || strlen($wd) > 15) $err = 'El WhatsApp de la sala de control no es válido: escriba el código de país y el número completo.'; }
     if (!$err && trim($v['emp_tel'] ?? '') !== '' && strlen(preg_replace('/\D/', '', (string) $v['emp_tel'])) < 8) $err = 'El teléfono de la empresa no es válido: incluya indicativo y número.';
     if (!$err && trim($v['emp_correo'] ?? '') !== '' && !filter_var(trim($v['emp_correo']), FILTER_VALIDATE_EMAIL)) $err = 'El correo de la empresa no es válido.';
@@ -159,9 +181,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $paso === 2 && empty($_POST['accion
             db()->beginTransaction();
             $id = nuevo_id(); $t = ahora_ms();
             q('INSERT INTO usuarios (id, rol, usuario, clave_hash, nombre, creado) VALUES (?,?,?,?,?,?)', [$id, 'admin', $au, null, $an, $t]);
-            if ($pkR) { passkeys_guardar($id, [['id' => $pkR['id'], 'pem' => $pkR['pem'], 'cnt' => $pkR['cnt'], 'alg' => $pkR['alg'], 'nombre' => 'Passkey del administrador', 'creado' => time()]]); }
-            if (trim($v['totp_cod'] ?? '') !== '') q('UPDATE usuarios SET totp=? WHERE id=?', [cifrar((string) $v['totp_sec']), $id]); // segunda verificación: app de códigos
-            doc_put('perfiles/' . $id, ['rol' => 'admin', 'usuario' => $au, 'nombre' => $an, 'documento' => trim($v['admin_doc'] ?? ''), 'empresa' => $nombre, 'cargo' => 'Administrador', 'tel' => preg_replace('/[^\d+]/', '', trim($v['admin_tel'] ?? '')), 'telegram' => trim($v['admin_tg'] ?? ''), 'correo' => trim($v['admin_correo'] ?? ''), 'creado' => gmdate('c')], 'instalador');
+            if ($pkR) { passkeys_guardar($id, [['id' => $pkR['id'], 'pem' => $pkR['pem'], 'cnt' => $pkR['cnt'], 'alg' => $pkR['alg'], 'nombre' => 'Passkey del coordinador', 'creado' => time()]]); }
+            if (trim($v['totp_cod'] ?? '') !== '' || inst_totp_ok($v)) q('UPDATE usuarios SET totp=? WHERE id=?', [cifrar((string) $v['totp_sec']), $id]); // segunda verificación: app de códigos (comprobada antes o ahora)
+            doc_put('perfiles/' . $id, ['rol' => 'admin', 'usuario' => $au, 'nombre' => $an, 'documento' => trim($v['admin_doc'] ?? ''), 'empresa' => $nombre, 'cargo' => 'Coordinador', 'tel' => preg_replace('/[^\d+]/', '', trim($v['admin_tel'] ?? '')), 'telegram' => trim($v['admin_tg'] ?? ''), 'correo' => trim($v['admin_correo'] ?? ''), 'creado' => gmdate('c')], 'instalador');
             $cfg = doc_get('config/general') ?: ['correos' => [], 'destinatarios' => []];
             $pa = $PAISES[$v['pais'] ?? ''] ?? $PAISES['Venezuela']; $pn = isset($PAISES[$v['pais'] ?? '']) ? $v['pais'] : 'Venezuela';
             $cfg['marca'] = array_merge($cfg['marca'] ?? [], ['nombre' => $nombre, 'pais' => $pn, 'cc' => $pa[0], 'tz' => $pa[1], 'wa' => trim((string) ($v['emp_wa'] ?? '')), 'tel' => trim((string) ($v['emp_tel'] ?? '')), 'rif' => trim((string) ($v['emp_doc'] ?? '')), 'tgu' => trim((string) ($v['emp_tg'] ?? '')),
@@ -192,14 +214,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $paso === 2 && empty($_POST['accion
             }
             auditar('instalacion', $nombre, $id);
             $paso = 3; $ok = true;
-            // Correo con los datos de acceso y de la instalación para el super administrador (no incluye la clave)
+            // Correo con los datos de acceso y de la instalación para el coordinador (no incluye la clave)
             $mailEst = '';
             if (!$porEntorno) {
                 try {
                     require_once __DIR__ . '/lib/correo.php';
                     $url = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? '') . rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? '/'), '/') . '/';
                     $filas = [['Sistema', $url], ['Usuario', $au], ['Ingreso', 'Con código de verificación enviado a su correo'], ['Empresa', $nombre . (trim($v['emp_doc'] ?? '') !== '' ? ' · ' . trim($v['emp_doc']) : '')],
-                        ['Super administrador', $an . ' · ' . trim($v['admin_doc'] ?? '')], ['Teléfono / WhatsApp', trim($v['admin_tel'] ?? '')], ['Telegram', trim($v['admin_tg'] ?? '')],
+                        ['Coordinador', $an . ' · ' . trim($v['admin_doc'] ?? '')], ['Teléfono / WhatsApp', trim($v['admin_tel'] ?? '')], ['Telegram', trim($v['admin_tg'] ?? '')],
                         ['WhatsApp de la sala', trim($v['emp_wa'] ?? '')], ['Telegram de la sala', trim($v['emp_tg'] ?? '')], ['País y zona horaria', $pn . ' · ' . $pa[1]],
                         ['Correo de salida', ($v['correo_modo'] ?? 'smtp') === 'api' ? 'API ' . ($v['api_proveedor'] ?? '') : (($v['correo_modo'] ?? 'smtp') === 'mail' ? 'Correo interno del hosting' : trim($v['smtp_host'] ?? '') . ':' . trim($v['smtp_puerto'] ?? ''))],
                         ['Instalado el', gmdate('Y-m-d H:i') . ' UTC']];
@@ -269,7 +291,7 @@ details.sub{margin-top:10px;border:1px dashed var(--line);border-radius:10px;pad
 </style></head><body>
 <header><b>CUSTODIAPP</b> · Instalación</header>
 <main>
-<div class="steps"><span class="<?= $paso > 1 ? 'done' : 'on' ?>">1 · Base de datos</span><span class="<?= $paso > 2 ? 'done' : ($paso === 2 ? 'on' : '') ?>">2 · Empresa y administrador</span><span class="<?= $paso === 3 ? 'on' : '' ?>">3 · Listo</span></div>
+<div class="steps"><span class="<?= $paso > 1 ? 'done' : 'on' ?>">1 · Base de datos</span><span class="<?= $paso > 2 ? 'done' : ($paso === 2 ? 'on' : '') ?>">2 · Empresa y coordinador</span><span class="<?= $paso === 3 ? 'on' : '' ?>">3 · Listo</span></div>
 <?php if ($err): ?><div class="err"><?= $err ?></div><?php endif; ?>
 
 <?php if ($paso === 1): ?>
@@ -291,7 +313,7 @@ details.sub{margin-top:10px;border:1px dashed var(--line);border-radius:10px;pad
 <?php elseif ($paso === 2): ?>
 <form method="post" class="card" autocomplete="off" enctype="multipart/form-data">
   <?php $bq = false; $rqh = requisitos_html($bq); if ($bq) echo $rqh; ?>
-  <h1>Su empresa y el administrador</h1>
+  <h1>Su empresa y el coordinador</h1>
   <p class="small muted">Cada módulo tiene su botón <b>Guardar</b> (queda guardado en este navegador mientras instala) y <b>Editar</b> por si algo quedó mal. Los bloques con <b>Probar</b> verifican la conexión antes de instalar.</p>
   <?php
   $ccDef = ($PAISES[$v['pais'] ?? 'Venezuela'] ?? $PAISES['Venezuela'])[0];
@@ -318,7 +340,7 @@ details.sub{margin-top:10px;border:1px dashed var(--line);border-radius:10px;pad
       <label>Sitio web (opcional)<input name="emp_web" value="<?= h($v['emp_web'] ?? '') ?>" placeholder="https://sudominio.com"></label>
     </div>
   </fieldset>
-  <fieldset class="mod" data-mod="admin" data-mt="Super administrador"><legend>Super administrador</legend>
+  <fieldset class="mod" data-mod="admin" data-probar="probar_totp" data-pl="Probar código de la app" data-mt="Coordinador"><legend>Coordinador</legend>
     <p class="small muted"><b>Recomendado:</b> al ingresar por primera vez registre también una passkey o una app de códigos como segundo método, por si el servidor de correo falla. El correo de salida (más abajo) es obligatorio.</p>
     <p class="small muted">Es la persona con acceso total. El sistema no usa claves: ingresará con un código que le llega a su correo (y luego puede sumar app de códigos, passkey, SMS o Telegram). Al terminar le llegará un correo con sus datos de acceso.</p>
     <div class="g2">
@@ -342,6 +364,7 @@ details.sub{margin-top:10px;border:1px dashed var(--line);border-radius:10px;pad
         </div>
       </div>
       <label>Código de 6 dígitos de la app (opcional)<input name="totp_cod" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="123456" value="<?= h($v['totp_cod'] ?? '') ?>"></label>
+      <p class="small muted">Escriba el código y toque <b>«Probar código de la app»</b> (abajo, junto a «Guardar»): le confirma si la app quedó bien vinculada antes de instalar.</p>
       <div class="pkbox" style="margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line,#d5dce3)">
         <?php $pkCh = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '='); ?>
         <input type="hidden" name="pk_ch" id="pk_ch" value="<?= h($pkCh) ?>"><input type="hidden" name="pk_sig" id="pk_sig" value="<?= h(hash_hmac('sha256', $pkCh . '|' . wa_host(), clave_maestra())) ?>">
@@ -357,7 +380,7 @@ details.sub{margin-top:10px;border:1px dashed var(--line);border-radius:10px;pad
   <label>Clave de instalación (variable RCC_CLAVE_INSTALACION de su nube)<input name="clave_instalacion" type="password" required></label>
   <?php endif; ?>
   <?php if (!$porEntorno): ?>
-  <fieldset class="mod lic" data-mod="licencia" data-probar="probar_licencia" data-pl="Comprobar licencia" data-mt="Licencia"><legend>Licencia</legend><p class="small muted">Datos que le entrega su proveedor. Sin una licencia válida el sistema no se instala.</p><div class="g2">
+  <fieldset class="mod lic" data-mod="licencia" data-probar="probar_licencia" data-pl="Comprobar licencia y llenar datos" data-mt="Licencia"><legend>Licencia</legend><p class="small muted">Datos que le entrega su proveedor. Sin una licencia válida el sistema no se instala. Al comprobarla se llenan solos el nombre de la empresa, el contacto y el correo que su proveedor registró (puede cambiarlos).</p><div class="g2">
     <label>URL del servidor de licencias<input name="licencia_url" value="<?= h($v['licencia_url'] ?? '') ?>" placeholder="https://proveedor.com/licencias/api.php" required></label>
     <label>Clave de licencia<input name="licencia_clave" value="<?= h($v['licencia_clave'] ?? '') ?>" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" required autocapitalize="characters"></label></div></fieldset>
   <details open data-mod="correo" data-probar="probar_correo" data-pl="Enviar correo de prueba" data-mt="Correo de salida"><summary>Correo de salida para los reportes (obligatorio)</summary>
@@ -405,7 +428,7 @@ details.sub{margin-top:10px;border:1px dashed var(--line);border-radius:10px;pad
     <ol class="small muted"><li>En Telegram hable con <b>@BotFather</b>, envíe <b>/newbot</b> y siga los pasos.</li><li>Copie el <b>token</b> (123456789:AA…) y péguelo aquí.</li><li>Para probar: abra el bot desde su Telegram personal y toque <b>Iniciar</b>.</li></ol>
     <div class="g2" style="margin-top:10px">
       <label>Token del bot (de @BotFather)<input name="telegram_token" type="password" placeholder="123456:ABC…"></label>
-      <label>Su Telegram personal (verificación y avisos, opcional)<input name="admin_tg" value="<?= h($v['admin_tg'] ?? '') ?>" placeholder="@usuario"></label>
+      <label>Su Telegram personal (verificación y avisos, opcional)<input name="admin_tg" value="<?= h($v['admin_tg'] ?? '') ?>" placeholder="@usuario o número de chat"></label>
     </div>
   </details>
   <details data-mod="sms" data-probar="probar_sms" data-pl="Enviar SMS de prueba" data-mt="SMS automáticos"><summary>SMS automáticos (opcional · puede omitirlo)</summary>
@@ -493,8 +516,22 @@ function guardado(ok){lock(m,true);bg.style.display='none';be.style.display='';e
 bg.onclick=function(){var bad=[].filter.call(m.querySelectorAll('input,select'),function(el){return el.required&&!el.value});if(bad.length){bad[0].focus();msg.textContent='Complete los campos obligatorios.';msg.className='small modmsg bad';return}msg.textContent='';msg.className='small modmsg';guardado(false)};
 be.onclick=function(){lock(m,false);bg.style.display='';be.style.display='none';estado('Editando','warn');D.m[id]=0;sv()};
 var bp=bar.querySelector('[data-p]');if(bp)bp.onclick=function(){msg.textContent='Probando…';msg.className='small modmsg';bp.disabled=true;var fd=new URLSearchParams();[].forEach.call(F.elements,function(el){if(!el.name||el.disabled||el.type==='file'||el.type==='submit'||el.type==='button')return;if((el.type==='checkbox'||el.type==='radio')&&!el.checked)return;fd.append(el.name,el.value)});fd.set('accion',m.dataset.probar);
-var go=function(){return fetch('instalar.php',{method:'POST',body:fd,credentials:'same-origin',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'}})};go().catch(function(){return new Promise(function(ok){setTimeout(ok,1200)}).then(go)}).then(function(r){return r.text().then(function(t){try{return JSON.parse(t)}catch(e){return{ok:false,msg:'El servidor respondió algo inesperado ('+r.status+'): '+t.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,160)}}})}).then(function(j){var _t=window.rccTr?window.rccTr(j.msg):null;msg.textContent=(j.ok?'✓ ':'✕ ')+(_t||j.msg);msg.className='small modmsg '+(j.ok?'ok':'bad');bp.disabled=false;if(j.ok)guardado(true);else estado('Falló la prueba','bad')}).catch(function(){msg.textContent='✕ No se pudo hacer la prueba: el servidor no respondió (cortó la conexión o tardó demasiado). Si su hosting bloquea las conexiones salientes, omita este módulo y configúrelo después en el sistema.';msg.className='small modmsg bad';bp.disabled=false})};
+var go=function(){return fetch('instalar.php',{method:'POST',body:fd,credentials:'same-origin',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'}})};go().catch(function(){return new Promise(function(ok){setTimeout(ok,1200)}).then(go)}).then(function(r){return r.text().then(function(t){try{return JSON.parse(t)}catch(e){return{ok:false,msg:'El servidor respondió algo inesperado ('+r.status+'): '+t.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,160)}}})}).then(function(j){var _t=window.rccTr?window.rccTr(j.msg):null;var _ll=j.ok&&j.cliente&&window.instLlenar?window.instLlenar(j.cliente):0;msg.textContent=(j.ok?'✓ ':'✕ ')+(_t||j.msg)+(_ll?' '+(window.rccTr?window.rccTr('Se llenaron los datos de la empresa.'):'Se llenaron los datos de la empresa.'):'');msg.className='small modmsg '+(j.ok?'ok':'bad');bp.disabled=false;if(j.ok)guardado(true);else estado('Falló la prueba','bad')}).catch(function(){msg.textContent='✕ No se pudo hacer la prueba: el servidor no respondió (cortó la conexión o tardó demasiado). Si su hosting bloquea las conexiones salientes, omita este módulo y configúrelo después en el sistema.';msg.className='small modmsg bad';bp.disabled=false})};
 if(D.m[id]===1||D.m[id]===2){guardado(D.m[id]===2)}});
+/* 1.8.9: la app de códigos se comprueba sola al escribir los 6 dígitos y al tocar «Guardar» del bloque Coordinador; si está bien, queda guardada (no hay que esperar a llenar todo el formulario) */
+(function(){var m=F.querySelector('[data-mod=admin]'),tc=F.elements['totp_cod'];if(!m||!tc)return;var pr=function(){var b=m.querySelector('[data-p]');if(b&&!b.disabled)b.click()};
+  tc.addEventListener('input',function(){var v=tc.value.replace(/\D/g,'');if(v.length===6)pr()});
+  var g=m.querySelector('[data-g]');if(g)g.addEventListener('click',function(e){if(tc.value.replace(/\D/g,'').length===6){e.stopImmediatePropagation();pr()}},true)})();
+/* 1.6.56: la licencia va primero y, al comprobarla, llena los campos vacíos con los datos del panel de licencias */
+(function(){var L=F.querySelector('[data-mod=licencia]'),E=F.querySelector('[data-mod=empresa]');if(L&&E&&E.parentNode===L.parentNode)E.parentNode.insertBefore(L,E)})();
+window.instLlenar=function(c){if(!c)return;var n=0,put=function(nm,v){var el=F.elements[nm];if(!el||!v||el.value)return;el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));n++};
+  put('empresa',c.nombre);put('admin_nombre',c.contacto);put('admin_correo',c.correo);put('emp_correo',c.correo);
+  var tel=String(c.telefono||'').replace(/[^\d]/g,'');var tn=F.elements['admin_tel_num'],tc=F.elements['admin_tel_cc'];if(tel&&tn&&!tn.value){var cc='';
+    if(/^\s*(\+|00)/.test(String(c.telefono))&&tc){[].forEach.call(tc.options,function(o){if(tel.indexOf(o.value)===0&&o.value.length>cc.length&&tel.length>o.value.length+6)cc=o.value});
+      if(cc){tc.value=cc;var pn=(tc.options[tc.selectedIndex]||{}).title,ps=F.elements['pais'];if(pn&&ps&&[].some.call(ps.options,function(o){return o.text===pn})){ps.value=pn;ps.dispatchEvent(new Event('change',{bubbles:true}))}[].forEach.call(F.querySelectorAll('select[name$="_cc"]'),function(s){if(s!==tc&&!((F.elements[s.name.replace(/_cc$/,'_num')]||{}).value))s.value=cc})}}
+    else if(tc&&tel.indexOf(String(tc.value))===0&&tel.length>String(tc.value).length+6)cc=String(tc.value);
+    if(cc)tel=tel.slice(cc.length);tn.value=tel;n++}
+  return n};
 F.addEventListener('submit',function(){/* al instalar se limpia el borrador */try{localStorage.removeItem(KEY)}catch(e){}});
 })();
 </script>
@@ -630,18 +667,19 @@ function sembrar_ejemplos() {
         doc_put('perfiles/' . $uid, ['rol' => $x[0], 'usuario' => $x[1], 'nombre' => $x[2], 'cargo' => $x[0] === 'operador' ? 'Operador de sala' : 'Cliente', 'ejemplo' => true, 'creado' => $T], 'instalador');
     }
     doc_put('invitaciones/' . hash('sha256', 'esc:00000002'), ['rol' => 'escolta', 'nombre' => 'Custodio Ejemplo', 'documento' => 'V-00000002', 'escoltaId' => 'ejemplo-escolta', 'tel' => '0424-0000002', 'empresa' => 'Seguridad Ejemplo', 'cargo' => 'Custodio', 'fin' => '002', 'creado' => $T, 'ejemplo' => true], 'instalador');
-    // El volumen de ejemplo (30 servicios, choferes, custodios, minutas y destinatarios) lo genera la app al primer ingreso del administrador
+    // El volumen de ejemplo (30 servicios, choferes, custodios, minutas y destinatarios) lo genera la app al primer ingreso del coordinador
     $cg = doc_get('config/general') ?: []; $cg['ejemplosMasivos'] = true; doc_put('config/general', $cg, 'instalador');
     doc_put('chats/ejemplo-escolta/msgs/m1', ['t' => $t(0.3), 'de' => 'escolta', 'nombre' => '', 'texto' => 'Buenas, vamos saliendo de Barquisimeto.', 'audio' => '', 'ejemplo' => true], 'instalador');
 }
 
 /* ---- Pruebas por módulo del instalador (responden JSON; solo mientras el sistema no está instalado) ---- */
+function inst_totp_ok($v) { $s = (string) ($v['totp_sec'] ?? ''); return $s !== '' && !empty($_SESSION['inst_totp_ok']) && hash_equals((string) $_SESSION['inst_totp_ok'], hash('sha256', $s)); }
 function inst_json($ok, $msg, $extra = []) { while (ob_get_level()) ob_end_clean(); header('Content-Type: application/json; charset=utf-8'); echo json_encode(['ok' => $ok, 'msg' => $msg] + $extra, JSON_UNESCAPED_UNICODE); exit; }
 function inst_http($url, $post = null, $headers = [], $basic = null) {
     if (!function_exists('curl_init')) { // hosting sin cURL: flujo de PHP
         $o = ['http' => ['method' => $post === null ? 'GET' : 'POST', 'timeout' => 9, 'ignore_errors' => true, 'header' => implode("\r\n", array_merge($post !== null && !$headers ? ['Content-Type: application/x-www-form-urlencoded'] : [], $headers, $basic ? ['Authorization: Basic ' . base64_encode($basic)] : []))]];
         if ($post !== null) $o['http']['content'] = is_array($post) ? http_build_query($post) : $post;
-        $r = @file_get_contents($url, false, stream_context_create($o)); $c = 0; if (!empty($http_response_header[0]) && preg_match('/\s(\d{3})\s/', $http_response_header[0], $m)) $c = (int) $m[1];
+        $r = @file_get_contents($url, false, stream_context_create($o)); $c = 0; $hh = function_exists('http_get_last_response_headers') ? (http_get_last_response_headers() ?: []) : ($http_response_header ?? []); /* 1.8.3: PHP 8.5 marca obsoleta la variable */ if (!empty($hh[0]) && preg_match('/\s(\d{3})\s/', $hh[0], $m)) $c = (int) $m[1];
         $GLOBALS['INST_HTTP_CODE'] = $c; return [$r === false ? null : $r, $r === false ? 'sin respuesta del servidor remoto (¿el hosting bloquea conexiones salientes?)' : ''];
     }
     $ch = curl_init($url);
@@ -650,7 +688,7 @@ function inst_http($url, $post = null, $headers = [], $basic = null) {
     if ($post !== null) { curl_setopt($ch, CURLOPT_POST, true); curl_setopt($ch, CURLOPT_POSTFIELDS, is_array($post) ? http_build_query($post) : $post); }
     if ($headers) curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
     if ($basic) curl_setopt($ch, CURLOPT_USERPWD, $basic);
-    $r = curl_exec($ch); $e = curl_error($ch); $GLOBALS['INST_HTTP_CODE'] = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch); return [$r === false ? null : $r, $e];
+    $r = curl_exec($ch); $e = curl_error($ch); $GLOBALS['INST_HTTP_CODE'] = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE); if (PHP_VERSION_ID < 80000) curl_close($ch); /* 1.8.6: obsoleta en PHP 8.5, sin efecto desde PHP 8 */ return [$r === false ? null : $r, $e];
 }
 function inst_ajax($v, $porEntorno) {
     @ini_set('display_errors', '0'); error_reporting(0); @set_time_limit(40); ignore_user_abort(true); ob_start(); // un aviso de PHP no debe romper la respuesta JSON
@@ -658,6 +696,14 @@ function inst_ajax($v, $porEntorno) {
     if (time() - $t > 600) $n = 0; @file_put_contents($f, (string) ($n + 1)); if ($n > 60) inst_json(false, 'Demasiadas pruebas seguidas. Espere unos minutos.');
     if ($porEntorno && (!cfg('clave_instalacion') || !hash_equals((string) cfg('clave_instalacion'), (string) ($v['clave_instalacion'] ?? '')))) inst_json(false, 'Escriba primero la clave de instalación (variable RCC_CLAVE_INSTALACION).');
     $a = (string) $v['accion'];
+    // 1.8.3: probar el código de la app de códigos del coordinador antes de instalar
+    if ($a === 'probar_totp') {
+        $sec = (string) ($v['totp_sec'] ?? ''); $cod = preg_replace('/\D/', '', (string) ($v['totp_cod'] ?? ''));
+        if ($cod === '') inst_json(false, 'Escriba el código de 6 dígitos que muestra su app de códigos (o deje el campo vacío y configúrela después).');
+        if (!preg_match('/^[A-Z2-7]{32}$/', $sec)) inst_json(false, 'Recargue la página para generar un QR nuevo.');
+        $p = (int) floor(time() / 30); foreach ([-1, 0, 1] as $i) if (strlen($cod) === 6 && hash_equals(totp_codigo($sec, $p + $i), $cod)) { $_SESSION['inst_totp_ok'] = hash('sha256', $sec); inst_json(true, 'Código correcto: la app de códigos quedó vinculada y guardada. Ya no tiene que volver a escribir el código.', ['totp_ok' => true]); }
+        inst_json(false, 'El código no coincide. Revise que escaneó este QR y que la hora del teléfono esté en automático, y escriba el código actual.');
+    }
     if ($a === 'probar_licencia') {
         $lu = trim($v['licencia_url'] ?? ''); $lc = strtoupper(trim($v['licencia_clave'] ?? ''));
         if ($lu === '' || $lc === '') inst_json(false, 'Escriba la URL del servidor de licencias y la clave.');
@@ -668,12 +714,17 @@ function inst_ajax($v, $porEntorno) {
         if (!isset($j['firma'], $j['datos']) || !hash_equals(hash_hmac('sha256', $j['datos'], $lc), $j['firma'])) inst_json(false, $j['aviso'] ?? 'Clave de licencia no válida para este dominio.');
         $le = json_decode($j['datos'], true) ?: [];
         if (in_array($le['estado'] ?? '', ['vencida', 'suspendida'], true)) inst_json(false, $le['aviso'] ?? 'La licencia está vencida o suspendida.');
-        inst_json(true, 'Licencia válida' . (!empty($le['empresa']) ? ' · ' . $le['empresa'] : '') . (!empty($le['plan']) ? ' · plan ' . $le['plan'] : '') . '.');
+        // 1.6.56: también trae los datos de la empresa registrados en el panel de licencias para llenar el formulario
+        $cli = [];
+        [$raw2] = inst_http($lu . (str_contains($lu, '?') ? '&' : '?') . http_build_query(['clave' => $lc, 'dominio' => $_SERVER['HTTP_HOST'] ?? '', 'v' => '1.1.0', 'datos' => 1]));
+        $j2 = $raw2 ? json_decode($raw2, true) : null;
+        if (is_array($j2) && isset($j2['firma'], $j2['datos']) && hash_equals(hash_hmac('sha256', $j2['datos'], $lc), $j2['firma'])) { $l2 = json_decode($j2['datos'], true) ?: []; if (!empty($l2['cliente']) && is_array($l2['cliente'])) $cli = array_map(fn($x) => mb_substr(trim((string) $x), 0, 160), $l2['cliente']); }
+        inst_json(true, 'Licencia válida' . (!empty($le['empresa']) ? ' · ' . $le['empresa'] : '') . (!empty($le['plan']) ? ' · plan ' . $le['plan'] : '') . '.', $cli ? ['cliente' => $cli] : []);
     }
     if ($a === 'probar_correo') {
         $modo = $v['correo_modo'] ?? 'smtp'; $sh = trim($v['smtp_host'] ?? ''); $su = trim($v['smtp_usuario'] ?? ''); $sc = (string) ($v['smtp_clave'] ?? ''); $para = trim($v['admin_correo'] ?? '');
         $rem = trim($v['correo_remitente'] ?? '') ?: $su;
-        if (!filter_var($para, FILTER_VALIDATE_EMAIL)) inst_json(false, 'Escriba su correo en «Empresa y administrador»: allí llega la prueba.');
+        if (!filter_var($para, FILTER_VALIDATE_EMAIL)) inst_json(false, 'Escriba su correo en «Empresa y coordinador»: allí llega la prueba.');
         if ($modo === 'smtp' && ($sh === '' || $su === '' || $sc === '')) inst_json(false, 'Complete servidor, correo y clave.');
         if ($modo === 'api' && (trim($v['api_clave'] ?? '') === '' || !filter_var($rem, FILTER_VALIDATE_EMAIL))) inst_json(false, 'Escriba la clave API y el correo remitente.');
         if ($modo === 'mail' && !filter_var($rem, FILTER_VALIDATE_EMAIL)) inst_json(false, 'Escriba el correo remitente.');
@@ -688,17 +739,32 @@ function inst_ajax($v, $porEntorno) {
         }
     }
     if ($a === 'probar_telegram') {
+        // 1.8.9: diagnóstico claro. Telegram no entrega los mensajes del bot (getUpdates) si el bot tiene un webhook activo (por ejemplo,
+        // conectado a la instalación actual) ni guarda mensajes de más de 24 h: en esos casos ya no se dice «no inició el bot» por error.
+        $TG = rtrim(getenv('RCC_TG_BASE') ?: 'https://api.telegram.org', '/'); // RCC_TG_BASE solo para pruebas
         $tk = trim($v['telegram_token'] ?? ''); $dest = ltrim(trim($v['admin_tg'] ?? ''), '@');
         if (!preg_match('/^\d{6,12}:[A-Za-z0-9_-]{30,}$/', $tk)) inst_json(false, 'El token no tiene el formato correcto (123456789:AA…). Cópielo de @BotFather.');
-        [$raw, $e] = inst_http("https://api.telegram.org/bot$tk/getMe"); $j = json_decode((string) $raw, true);
+        [$raw, $e] = inst_http("$TG/bot$tk/getMe"); $j = json_decode((string) $raw, true);
         if (empty($j['ok'])) inst_json(false, 'Telegram rechazó el token' . ($e ? ' (' . $e . ')' : '') . '. Verifique que esté completo.');
         $bot = $j['result']['username'] ?? '';
         if ($dest === '') inst_json(true, 'Token válido: bot @' . $bot . '. Escriba su Telegram personal (módulo 2) e inicie el bot para recibir un mensaje de prueba.');
-        [$raw] = inst_http("https://api.telegram.org/bot$tk/getUpdates?limit=100&timeout=0"); $u = json_decode((string) $raw, true); $chat = null;
-        foreach (($u['result'] ?? []) as $x) { $m = $x['message'] ?? ($x['my_chat_member'] ?? null); $fr = $m['from'] ?? ($m['chat'] ?? []); if (strcasecmp($fr['username'] ?? '', $dest) === 0 || (string) ($fr['id'] ?? '') === $dest) $chat = $m['chat']['id'] ?? ($fr['id'] ?? null); }
-        if (!$chat) inst_json(false, 'Token válido (bot @' . $bot . '), pero @' . $dest . ' todavía no inició el bot. Pídale que abra @' . $bot . ' en Telegram y toque «Iniciar».');
-        [$raw] = inst_http("https://api.telegram.org/bot$tk/sendMessage", ['chat_id' => $chat, 'text' => '✅ Prueba de Custodiapp: el bot quedó conectado.']); $r = json_decode((string) $raw, true);
-        inst_json(!empty($r['ok']), !empty($r['ok']) ? 'Mensaje de prueba enviado a @' . $dest . '.' : 'No se pudo enviar el mensaje: ' . ($r['description'] ?? 'error'));
+        $chat = preg_match('/^-?\d{5,}$/', $dest) ? $dest : null; // también acepta el número de chat (ID) de Telegram
+        if (!$chat) {
+            [$raw] = inst_http("$TG/bot$tk/getUpdates?limit=100&timeout=0"); $u = json_decode((string) $raw, true);
+            if (empty($u['ok'])) {
+                [$rw] = inst_http("$TG/bot$tk/getWebhookInfo"); $wi = json_decode((string) $rw, true); $wh = (string) ($wi['result']['url'] ?? '');
+                if ($wh !== '') inst_json(true, 'Token válido: bot @' . $bot . '. Este bot está conectado por webhook a ' . (parse_url($wh, PHP_URL_HOST) ?: $wh) . ': allí llegan sus mensajes, por eso esta prueba no puede ver si usted lo inició. Si es su instalación actual, el bot ya funciona y puede continuar. Para recibir aquí el mensaje de prueba, escriba su número de chat (ID) en lugar de @usuario.');
+                inst_json(false, 'Token válido (bot @' . $bot . '), pero Telegram no entregó los mensajes del bot: ' . ($u['description'] ?? 'sin respuesta') . '.');
+            }
+            foreach (($u['result'] ?? []) as $x) {
+                $m = $x['message'] ?? ($x['edited_message'] ?? ($x['callback_query'] ?? ($x['my_chat_member'] ?? null))); if (!$m) continue;
+                $fr = $m['from'] ?? ($m['chat'] ?? []); $ch = $m['chat']['id'] ?? ($m['message']['chat']['id'] ?? ($fr['id'] ?? null));
+                if (strcasecmp((string) ($fr['username'] ?? ''), $dest) === 0) $chat = $ch;
+            }
+            if (!$chat) inst_json(false, 'Token válido (bot @' . $bot . '), pero no hay un mensaje reciente de @' . $dest . ': Telegram solo guarda las últimas 24 horas. Abra @' . $bot . ', escriba /start (aunque ya lo haya iniciado antes) y vuelva a tocar «Probar». Revise también que su usuario sea @' . $dest . '.');
+        }
+        [$raw] = inst_http("$TG/bot$tk/sendMessage", ['chat_id' => $chat, 'text' => '✅ Prueba de Custodiapp: el bot quedó conectado.']); $r = json_decode((string) $raw, true);
+        inst_json(!empty($r['ok']), !empty($r['ok']) ? 'Todo bien: bot @' . $bot . ' conectado y mensaje de prueba enviado a ' . (preg_match('/^-?\d+$/', $dest) ? 'su chat' : '@' . $dest) . '.' : 'Token válido (bot @' . $bot . '), pero no se pudo enviar el mensaje: ' . ($r['description'] ?? 'error') . '. Si escribió su número de chat, abra el bot y toque «Iniciar».');
     }
     if ($a === 'probar_captcha') {
         $si = trim($v['recaptcha_sitio'] ?? ''); $se = trim($v['recaptcha_secreto'] ?? '');
@@ -714,7 +780,7 @@ function inst_ajax($v, $porEntorno) {
         $p = in_array($v['sms_prov'] ?? '', ['android', 'traccar', 'textbee', 'twilio', 'http'], true) ? $v['sms_prov'] : 'android';
         $url = trim($v['sms_url'] ?? ''); $us = trim($v['sms_usuario'] ?? ''); $cl = trim($v['sms_clave'] ?? ''); $des = trim($v['sms_desde'] ?? '');
         $to = preg_replace('/[^\d+]/', '', (string) ($v['admin_tel'] ?? '')); if ($to !== '' && $to[0] !== '+') $to = '+' . $to;
-        if (strlen($to) < 8) inst_json(false, 'Escriba su teléfono (con indicativo) en «Super administrador»: allí llega el SMS de prueba.');
+        if (strlen($to) < 8) inst_json(false, 'Escriba su teléfono (con indicativo) en «Coordinador»: allí llega el SMS de prueba.');
         $txt = 'Prueba de Custodiapp: el SMS quedó conectado.';
         if ($cl === '') inst_json(false, 'Escriba la clave o el token de la pasarela.');
         if ($p === 'twilio') { if ($us === '' || $des === '') inst_json(false, 'Twilio necesita el SID (usuario) y el número remitente.'); [$raw, $e] = inst_http("https://api.twilio.com/2010-04-01/Accounts/$us/Messages.json", http_build_query(['To' => $to, 'From' => $des, 'Body' => $txt]), [], $us . ':' . $cl); }

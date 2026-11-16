@@ -1,0 +1,127 @@
+"""1.8.6: corre TODAS las pruebas automáticas antes de cada versión (auditoría: «pruebas automatizadas»).
+
+Arma servidores de prueba limpios en una carpeta temporal:
+  - sistema en http://127.0.0.1:8095 (SQLite), con los códigos de ingreso y los correos capturados en archivos;
+  - panel de licencias en http://127.0.0.1:8098.
+Corre cada prueba de pruebas/ y deja el resultado en pruebas/ultimo_resultado.json.
+herramientas/empaquetar.py se niega a empaquetar si ese resultado no es de la versión actual o tiene fallas.
+
+Uso: python3 herramientas/pruebas_todas.py
+Necesita: php y node en el PATH. La prueba de push consulta a Google (FCM), así que necesita internet.
+"""
+import json, os, pathlib, re, shutil, subprocess, sys, tempfile, time, urllib.request
+
+R = pathlib.Path(__file__).resolve().parent.parent
+VER = re.search(r"RCC_VERSION\s*=\s*'([\d.]+)'", (R / "servidor/lib/version.php").read_text(encoding="utf-8")).group(1)
+W = pathlib.Path(tempfile.mkdtemp(prefix="rcc-pruebas-"))
+L = W / "lic"
+procs = []
+
+
+def sh(cmd, **kw):
+    return subprocess.run(cmd, capture_output=True, text=True, **kw)
+
+
+def esperar(url, seg=10):
+    for _ in range(seg * 10):
+        try:
+            urllib.request.urlopen(url, timeout=1)
+            return True
+        except Exception:
+            time.sleep(0.1)
+    return False
+
+
+def parche(archivo, ancla, extra):
+    s = archivo.read_text(encoding="utf-8")
+    assert ancla in s, f"No encontré el punto de captura en {archivo.name}"
+    archivo.write_text(s.replace(ancla, ancla + extra, 1), encoding="utf-8")
+
+
+# ---- servidor del sistema (el script de preparación ya captura los códigos de ingreso en cap.txt) ----
+r = sh(["bash", str(R / "pruebas/preparar_servidor_local.sh"), str(R / "servidor"), str(W), "8095"], env=dict(os.environ, PHP_CLI_SERVER_WORKERS="4"))
+if r.returncode:
+    sys.exit("No se pudo preparar el servidor de pruebas: " + r.stderr[-400:])
+srv = W / "srv"
+# los correos no salen: se guardan en correos.txt; «falla@demo.test» simula un buzón que rechaza
+parche(srv / "lib/correo.php", "function enviar_correo($para, $asunto, $texto, $html, $adjuntos = []) {\n",
+       "    if (in_array('falla@demo.test', (array) $para, true)) throw new RuntimeException('buzón inexistente (prueba)');\n"
+       f"    file_put_contents('{W}/correos.txt', json_encode(['para'=>$para,'asunto'=>$asunto,'html'=>$html,'texto'=>$texto]).\"\\n\", FILE_APPEND); return;\n")
+(W / "correos.txt").write_text("")
+# huellas de integridad de esta copia (lleva dos archivos de captura cambiados a propósito)
+sh([sys.executable, str(R / "herramientas/integridad.py")])
+shutil.copy(R / "servidor/lib/integridad.json", srv / "lib/integridad.json")
+sh(["php", "-r", '$a=json_decode(file_get_contents("lib/integridad.json"),true);foreach(["lib/mensajeria.php","lib/correo.php"] as $f)$a["archivos"][$f]=hash_file("sha256",$f);file_put_contents("lib/integridad.json",json_encode($a));'], cwd=srv)
+
+# ---- panel de licencias ----
+shutil.copytree(R / "licencias", L)
+for f in (L / "datos").glob("*"):
+    if f.name not in (".htaccess", ".gitignore"):
+        f.unlink() if f.is_file() else shutil.rmtree(f)
+(L / "datos/sin_captcha.txt").write_text("")
+parche(L / "seguridad.php", "function lic_mail(array $d, string $para, string $asunto, string $html, string $responder = '', string $nombre = ''): void\n{\n",
+       "    if ($para === 'falla@demo.test') throw new RuntimeException('buzón inexistente (prueba)');\n"
+       f"    file_put_contents('{W}/lic_correos.txt', json_encode(['para'=>$para,'asunto'=>$asunto,'html'=>$html]).\"\\n\", FILE_APPEND); return;\n")
+sh(["pkill", "-f", "php -S 127.0.0.1:8098"])
+procs.append(subprocess.Popen(["php", "-S", "127.0.0.1:8098", "-t", str(L)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+if not esperar("http://127.0.0.1:8095/") or not esperar("http://127.0.0.1:8098/"):
+    sys.exit("Los servidores de prueba no respondieron.")
+
+# ---- pruebas ----
+env = dict(os.environ, S=str(W), P=str(R))
+P = [
+    ("Sesiones del teléfono", ["node", "pruebas/v176_sesiones.js"]),
+    ("Permisos por rol", ["node", "pruebas/v175_permisos.js"]),
+    ("GPS de la app", ["node", "pruebas/v1686_gps_app.js"]),
+    ("GPS por SMS", ["node", "pruebas/v1687_gps_sms.js"]),
+    ("Datos ajenos y concurrencia", ["node", "pruebas/v1680_idor_concurrencia.js"]),
+    ("Centro de seguridad", ["node", "pruebas/v178_centro.js"]),
+    ("Difusión", ["node", "pruebas/v180_difusion.js"]),
+    ("Listas automáticas", ["node", "pruebas/v181_listas_auto.js"]),
+    ("Notificaciones push (API + Google)", ["node", "pruebas/v181_push.js"]),
+    ("Cifrado push", ["php", "pruebas/v181_push_cripto.php", str(srv)]),
+    ("Deshacer actualización", ["php", "pruebas/v186_deshacer.php", str(srv)]),
+    ("Respaldos: prueba de restauración", ["php", "pruebas/v186_respaldo.php", str(srv)]),
+    ("Panel de licencias: Difusión", ["zsh", "pruebas/v180_lic_difusion.sh", str(L), str(W / "lic_correos.txt")]),
+    ("Auditoría interna: ataques a la API", ["node", "pruebas/v187_auditoria.js"]),
+    ("Auditoría interna: correo, integridad y deshacer", ["php", "pruebas/v187_auditoria.php", str(srv)]),
+    ("Auditoría interna: panel de licencias", ["zsh", "pruebas/v187_lic_auditoria.sh", str(L)]),
+    ("Instalador: app de códigos y Telegram", ["zsh", "pruebas/v189_instalador_totp.sh", str(R / "servidor"), str(W / "inst"), str(R / "licencias")]),
+    ("Bot de Telegram propio de cada empresa", ["php", "pruebas/v190_telegram_bot.php", str(srv)]),
+    ("Notificaciones push: listas propias", ["node", "pruebas/v190_push_listas.js"]),
+    ("Licencia: funciones activables y planes", ["node", "pruebas/v190_licencia_funciones.js"]),
+    ("Cerrar todas las demás sesiones", ["node", "pruebas/v190_sesiones_otras.js"]),
+    ("CRM de WhatsApp", ["node", "pruebas/v192_wa_crm.js"]),
+    ("Sesión de custodios y choferes sin vencimiento", ["php", "pruebas/v192_sesion_escolta.php", str(srv)]),
+    ("GPS y SMS solo con servicio en curso", ["php", "pruebas/v194_gps_detener.php", str(srv)]),
+    ("Push en la app Android (Firebase)", ["node", "pruebas/v197_push_fcm.js"]),
+]
+res = []
+for nombre, cmd in P:
+    if "panel de licencias" in nombre and "Auditoría" in nombre:
+        for f in (L / "datos").glob("*"):
+            if f.is_file() and f.name not in (".htaccess", ".gitignore", "sin_captcha.txt"): f.unlink()
+    sh(["php", "-r", "require 'lib/auth.php'; q(\"DELETE FROM ajustes WHERE clave LIKE 'lim:%' OR clave LIKE 'envio:%'\");"], cwd=srv)
+    t0 = time.time()
+    r = subprocess.run(cmd, cwd=R, env=env, capture_output=True, text=True, timeout=600)
+    salida = (r.stdout + r.stderr).strip()
+    m = re.search(r"(\d+)/(\d+)\s*$", salida) or re.search(r"(\d+) correctas, (\d+) fallidas\s*$", salida)
+    if m and "correctas" in m.group(0):
+        ok, total = int(m.group(1)), int(m.group(1)) + int(m.group(2))
+    elif m:
+        ok, total = int(m.group(1)), int(m.group(2))
+    else:
+        ok, total = 0, 1
+    fallas = [l.strip() for l in salida.splitlines() if l.strip().startswith(("FALLA", "✗", "ERROR"))]
+    res.append({"prueba": nombre, "ok": ok, "total": total, "segundos": round(time.time() - t0, 1), "fallas": fallas[:10]})
+    print(("OK   " if ok == total else "FALLA") + f" {nombre}: {ok}/{total}" + ("" if ok == total else "  " + " | ".join(fallas[:3])))
+
+for p in procs:
+    p.terminate()
+sh(["pkill", "-f", "php -S 127.0.0.1:8095"])
+shutil.rmtree(W, ignore_errors=True)
+T = sum(x["total"] for x in res); O = sum(x["ok"] for x in res)
+salida = {"version": VER, "fecha": time.strftime("%Y-%m-%d %H:%M:%S"), "php": sh(["php", "-r", "echo PHP_VERSION;"]).stdout, "ok": O, "total": T, "todas_bien": O == T, "pruebas": res}
+(R / "pruebas/ultimo_resultado.json").write_text(json.dumps(salida, ensure_ascii=False, indent=1), encoding="utf-8")
+print(f"\n{O}/{T} comprobaciones · versión {VER} · resultado en pruebas/ultimo_resultado.json")
+sys.exit(0 if O == T else 1)

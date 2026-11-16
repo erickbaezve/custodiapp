@@ -1,0 +1,922 @@
+[
+{
+"v": "v326 · 1.9.8",
+"t": "**App de Android:** las notificaciones (servicio en curso, sin señal / SMS y avisos de la sala) salen en el idioma del teléfono (español, inglés o portugués). **Guía para la otra IA** al día hasta esta versión (CRM de WhatsApp, Firebase, SMS automático, permisos, planes). Requiere el APK 1.9.8."
+},
+{
+"v": "v325 · 1.9.7",
+"t": "**Notificaciones push en la app de Android** con Firebase Cloud Messaging: se configura en **Integraciones → Notificaciones push en la app Android** subiendo el `google-services.json` y la clave de la cuenta de servicio del proyecto de Firebase de la empresa (la clave se guarda cifrada y no se vuelve a mostrar; botón «Probar conexión con Google»). El mismo APK sirve para cualquier empresa: la app toma los datos de Firebase del servidor. Los avisos llegan con la app cerrada. **Permisos al iniciar:** la app pide de una vez ubicación, notificaciones y SMS, y si falta alguno muestra los pasos y «Abrir ajustes de la app». **SMS en Android 13 o superior:** el permiso aparece bloqueado («ajuste restringido») en apps instaladas fuera de Play Store; se habilita en Ajustes de la app → ⋮ → «Permitir ajustes restringidos» → Permisos → SMS → Permitir. Requiere el APK 1.9.7."
+},
+{
+"v": "v324 · 1.9.6",
+"t": "**Custodio o chofer, app de Android:** el aviso del GPS dice que la sala de control ve su ubicación **cada 15 minutos** y que, sin señal, sale sola **por SMS cada 30 minutos**. La **notificación fija** del teléfono dice lo mismo, así se ve con la **app cerrada**. Sin señal, la notificación cambia a «Sin señal: su ubicación se está enviando por SMS cada 30 minutos. Último SMS: hh:mm» y vuelve al texto normal al recuperar la señal. Requiere el APK 1.9.6."
+},
+{
+"v": "v323 · 1.9.5",
+"t": "**Panel del custodio o chofer:** sin servicio en curso ya no se muestra el aviso del GPS (no se envía nada). En la app de Android desaparece el botón «Enviar ubicación por SMS»: al perder la señal aparece solo «Sin señal: su ubicación se está enviando por SMS» (cada 30 minutos) con la hora del último SMS, y desaparece al volver la señal. En la app web siguen el botón de SMS y «Mantener GPS activo», que allí sí hacen falta."
+},
+{
+"v": "v322 · 1.9.4",
+"t": "**App de Android: SMS automático sin señal.** Si el custodio o chofer se queda sin datos ni wifi durante un servicio en curso, la app envía sola un SMS firmado con su ubicación al número de GPS por SMS de la empresa, **cada 30 minutos** (máximo 48 por corte). Pide el permiso «Enviar SMS» una vez; cada SMS lo cobra la línea del teléfono. Solo en el APK instalado directo (Google Play limita este permiso); en iPhone sigue el SMS listo para tocar «Enviar». **GPS y SMS solo con servicio en curso:** al recibir un punto, el servidor avisa al teléfono si la persona ya no tiene servicios activos y la app apaga el GPS y los SMS, aunque la entrega se haya marcado desde la sala con la app cerrada."
+},
+{
+"v": "v321 · 1.9.3",
+"t": "**Correo de entrega:** debajo del mapa va la **firma de quien recibe** con nombre y documento, fecha y hora, ubicación y quién la tomó, y la **foto de la entrega** (si el custodio la tomó). **Sesión de custodios y choferes:** no vence tampoco en el navegador (web app en Android, iPhone, Windows y Mac); solo se cierra al salir, desde Sesiones, al desactivar el usuario o tras 90 días sin uso."
+},
+{
+"v": "v320 · 1.9.2",
+"t": "**CRM de WhatsApp** (menú → WhatsApp (conversaciones), coordinador y operador; plan Empresarial y Total): bandeja de conversaciones del número de WhatsApp Business de la empresa con la **API oficial de Meta** (no WhatsApp Web). Filtros (abiertos, sin leer, mis chats, cerrados, etiquetas), búsqueda, ficha con nombre, etiquetas, asignado y nota interna, cerrar y reabrir (se reabre sola si el contacto vuelve a escribir), reconoce custodios, choferes, clientes y destinatarios por su número, respuestas con ✓ enviado, ✓✓ entregado y ✓✓ azul leído. Texto libre dentro de las 24 h desde el último mensaje del contacto; fuera de esa ventana o a un número nuevo, plantilla aprobada en Meta. Las respuestas del bot también quedan en la conversación. **Moderna** queda marcada como **beta**. **PDF (cumplido, informes, fichas):** las fotos y el logo se cargan como en pantalla y se reducen antes de armar el documento."
+},
+{
+"v": "v319 · 1.9.1",
+"t": "**Editar un visitante ya no crea otro usuario:** «Editar» abre siempre «Editar datos» y su destinatario (mismo correo) se actualiza solo. **Mismo orden en todos los formularios de personas** (operador, coordinador, visitante, destinatario, custodio y chofer): Nombre · Usuario · Documento · Correo · Teléfono · Telegram. **Celular, vista de lista:** el teléfono del custodio o chofer empieza en el mismo margen que el documento."
+},
+{
+"v": "v318 · 1.9.0",
+"t": "**Planes redistribuidos** (Básico 9 · Profesional 19 · Empresarial 24 · Total 30 funciones): Empresarial ya no es casi igual a Total; Modo TV, plantilla «Moderna», alertas de GPS, bot de consultas, API externa y auditoría verificable quedan en Total. **Nuevas funciones de la licencia** que se activan o desactivan por cliente y se cumplen en el servidor: Notificaciones push, Difusión y Centro de seguridad. **Cerrar todas las demás sesiones** desde el Centro de seguridad (evita fugas de información). **Bot de Telegram propio de cada empresa:** toma su nombre, descripción y contactos y se actualiza solo. **Notificaciones push:** listas propias y envío a una sola persona. La plantilla «Centro de mando» ahora se llama **«Moderna»**. **Celular:** teléfono, correo y GPS alineados con el nombre en Choferes, Custodios y Clientes; el selector de plantilla del menú ocupa todo el ancho."
+},
+{
+"v": "v317 · 1.8.9",
+"t": "**Instalador:** la app de códigos se comprueba al escribir los 6 dígitos y queda guardada (ya no sale «no coincide» al terminar el formulario). **Prueba de Telegram:** reconoce si el bot está conectado a otra instalación (webhook), pide /start si no hay mensajes recientes y acepta el número de chat."
+},
+{
+"v": "v316 · 1.8.8",
+"t": "**Documentación al día:** manual con Difusión, Notificaciones push, Centro de seguridad, fotos y firma con sello, deshacer actualización y respaldos fuera; «coordinador» en todo el texto; API, seguridad, respaldos y arquitectura actualizados; guía completa para la IA de Custodiapp 2; PDF regenerados."
+},
+{
+"v": "v315 · 1.8.7",
+"t": "**Auditoría interna de seguridad** de todo lo nuevo (Difusión, push, Centro de seguridad, respaldos, deshacer): se cerró un posible SSRF en las notificaciones push, se quitó una falsa alarma diaria de integridad tras borrar el instalador y el remitente de los correos va entre comillas. 197 comprobaciones automáticas, incluidas pruebas de ataque."
+},
+{
+"v": "v314 · 1.8.6",
+"t": "**Deshacer actualización** con un clic (Mi membresía → Actualizaciones; los datos no se tocan). **Respaldos:** copia automática fuera del servidor si hay almacenamiento S3/R2/Wasabi y prueba semanal de restauración (Centro de seguridad). **Compatibilidad:** el Centro de seguridad compara su servidor con la matriz (`docs/COMPATIBILIDAD.md`, PHP 8.1–8.5). **Pruebas automáticas** obligatorias antes de cada versión (167 comprobaciones)."
+},
+{
+"v": "v313 · 1.8.5",
+"t": "**Celular:** los botones del mapa ya no pasan por encima de la barra superior al desplazarse; en el panel del custodio ya no aparece una raya suelta bajo «Última ubicación»."
+},
+{
+"v": "v312 · 1.8.4",
+"t": "**Firma de entrega con sello:** debajo de la firma queda quién la tomó (custodio o chofer), la fecha y hora y la ubicación GPS."
+},
+{
+"v": "v311 · 1.8.3",
+"t": "**Fotos de custodios y choferes:** solo con la cámara del teléfono (no galería) y con sello de nombre, fecha y hora y ubicación. **Instalador:** el bloque se llama «Coordinador» y tiene el botón «Probar código de la app». **En todo el sistema** los administradores ahora se llaman **coordinadores** (el único administrador es el del panel de licencias)."
+},
+{
+"v": "v310 · 1.8.2",
+"t": "**Difusión:** al crear una lista propia se eligen los contactos de la base de datos (destinatarios, custodios, choferes y clientes) con casillas, buscador y «marcar todos». **Iconos:** favicon en la página de seguimiento, ícono de iPhone de 180 px con fondo, ícono «maskable» con margen para Android y favicon por defecto en el panel. **Celular:** encabezado sin nombre cortado, buscador más corto y botón Pánico rojo en Centro de mando."
+},
+{
+"v": "v309 · 1.8.1",
+"t": "**Notificaciones push** a custodios y choferes (Más → Notificaciones push): a todos, solo custodios, solo choferes o personas elegidas; llegan con la app cerrada. **Difusión:** listas automáticas de Destinatarios, Custodios, Choferes y Clientes que se llenan solas desde el sistema. **Panel de licencias:** Difusión por correo y Telegram a sus clientes. **Firma de entrega** siempre horizontal."
+},
+{
+"v": "v308 · 1.8.0",
+"t": "**Difusión por correo y Telegram** (Más → Difusión): listas de contactos (pegar desde Excel o importar destinatarios y chats del bot), campañas con el formato de la empresa, vista previa, prueba, envío por tandas con avance y baja con un clic. **Bot de Telegram:** desaparece el teclado viejo «1 2 3 4 5 Menú». **Centro de mando:** el logo blanco se ve sobre una placa oscura y las combinaciones de colores pintan el encabezado."
+},
+{
+"v": "v307 · 1.7.9",
+"t": "**Nuevo servicio:** al elegir el cliente se marcan solos sus destinatarios (y si cambia de cliente se quitan los del anterior). **Mapa de GPS en Lista:** guía y ruta en una segunda línea más pequeña, sin salirse del margen. **Icono** del Centro de seguridad en el menú Más."
+},
+{
+"v": "v306 · 1.7.8",
+"t": "**Centro de seguridad** (Más → Centro de seguridad, solo administrador): estado del servidor en tarjetas de colores, actividad sospechosa de 7 días (IP con varios intentos, usuarios con muchas IP, eventos críticos), sesiones abiertas con botón para cerrar una, **integridad de archivos SHA-256** (revisión diaria con aviso) y **errores con número de incidente** E-AAMMDD-XXXX que el usuario ve en el mensaje. Prueba v178: 24/24."
+},
+{
+"v": "v305 · 1.7.7",
+"t": "**Corrige «Esto está tardando más de lo normal»:** la app podía quedarse cargando para siempre al abrir con datos guardados (carrera entre la sesión y la pantalla). **Aviso de seguridad «Duplicate entry app-…»:** el teléfono se registraba dos veces a la vez como GPS; ya no falla. **Celular:** Intinerario con la hora en una línea, «Demorado» separado y fecha dd/mm/aaaa; listas de En ruta y Entregados con la guía alineada (Entregados igual a En ruta); Entregados en lista sin que la guía tape al cliente; Camiones con botones a la derecha y tipo alineado; Clientes en vista media ordenados; Cumplido PDF del mismo tamaño que Informe PDF y con color por importancia. **Firma de entrega en pantalla completa** para custodios y choferes."
+},
+{
+"v": "v304 · 1.7.6",
+"t": "**Segunda auditoría externa:** instalador con protección CSRF y bloqueado si la base de datos se cae (reinstalar solo con `datos/reinstalar.txt`); el panel de licencias bloquea sus datos o se detiene (sin escrituras perdidas) y guarda con copia `.bak`; el actualizador del panel ya no se cancela si el servidor no deja crear archivos nuevos (avisa cuáles subir a mano); Mercado Pago exige el identificador de solicitud y que el pago sea de la cuenta propia, y registra cada aviso; máximo 120 consultas de licencia por minuto por IP; las sesiones del teléfono caducan tras 90 días sin uso; la autoprueba de seguridad verifica certificados TLS."
+},
+{
+"v": "v303 · 1.7.5",
+"t": "**Auditoría externa, puntos 6 a 10:** el pánico solo lo activa el custodio o chofer asignado al servicio (o la sala de control) y con su nombre real; el recorrido GPS solo lo consultan administradores y operadores; los webhooks y pasarelas se conectan a la IP ya revisada (sin «DNS rebinding»); prueba real de crear, dañar y restaurar un respaldo cifrado."
+},
+{
+"v": "v302 · 1.7.4",
+"t": "**Correcciones de la auditoría externa:** el ZIP del panel de licencias trae su `.htaccess` (raíz y `datos/`) y el panel lo recrea si falta; el actualizador del panel instala **todos** sus archivos (antes no instalaba Mercado Pago, pagos, contacto, logo ni traducciones); el endpoint público `estado` ya no modifica datos; la clave de licencia viaja por POST y encabezado (no queda en los registros); el aviso de Mercado Pago exige firma vigente (máx. 30 min) y la clave secreta es obligatoria; la llave del panel puede vivir fuera de `datos/` (`RCC_LIC_LLAVE`). Guía de llaves y respaldos en HARDENING.md."
+},
+{
+"v": "v301 · 1.7.3",
+"t": "**Panel de licencias → Actualizar:** historial completo de versiones (todo lo que se hizo en cada una, la más nueva primero), con buscador y paginación de 12 en 12. Se genera solo del manual en cada paquete."
+},
+{
+"v": "v300 · 1.7.2",
+"t": "**Historial de versiones con la auditoría:** nueva sección «Auditoría de seguridad y calidad» con los 7 puntos (bitácora a prueba de alteraciones, panel de licencias sin clave, proxies de confianza, conflictos de sincronización, dependencias, monitoreo y limpieza de GPS, pruebas de IDOR y concurrencia), la versión de cada uno, lo que se hizo, sus pruebas y los refuerzos posteriores. Sin cambios en el sistema."
+},
+{
+"v": "v299 · 1.7.1",
+"t": "**Guía para Custodiapp 2 (TypeScript) actualizada** con todo lo agregado entre la 1.6.85 y la 1.7.0 (plantilla de la empresa, planes de 27 funciones, panel de licencias, Mercado Pago, GPS del teléfono con servicio nativo y SMS, sesión sin caducar, guía con letras del cliente, orden de botones) y lecciones a no repetir. Sin cambios en el sistema."
+},
+{
+"v": "v298 · 1.7.0",
+"t": "**Pendientes cerrados:** ajustes recomendados del VPS (PHP, PHP-FPM, MySQL, cron) en §3.1; si otra pestaña de la app bloquea la base del navegador, la app lo avisa en vez de quedarse en «Cargando…»; código del GPS nativo revisado (sintaxis Java y Swift correctas; falta compilarlo)."
+},
+{
+"v": "v297 · 1.6.99",
+"t": "**Guía con las letras del cliente:** la guía automática de un servicio nuevo queda como **ACM-261110-003** (abreviatura del cliente + fecha AAMMDD + consecutivo del día). La abreviatura sale sola del nombre (3 palabras o más: sus iniciales, «Transportes del Caribe» → TDC; si no, las 3 primeras letras, «Acme Logística» → ACM) y se puede fijar en la ficha del cliente («Abreviatura para la guía», 2 a 4 letras). Las guías existentes no cambian y la guía escrita a mano se respeta."
+},
+{
+"v": "v296 · 1.6.98",
+"t": "**Pago en línea con Mercado Pago:** en el panel de licencias (Pasarelas → Cobro en línea) se guarda el Access Token y la clave del webhook; cada cliente ve en Mi membresía «Pagar con Mercado Pago» (1, 3, 6 o 12 meses). Cuando Mercado Pago aprueba el pago, el panel lo registra solo: renueva la licencia, emite la factura y avisa. **GPS:** si un custodio o chofer tiene dos GPS (la app y Traccar), el sistema usa la señal más reciente y el mapa muestra los dos."
+},
+{
+"v": "v295 · 1.6.97",
+"t": "**Panel de licencias:** ficha del cliente con pestañas (Datos, Plan y cobro, Instalación, Avisos y notas, Funciones, Pagos y facturas); **actualizaciones por grupos**: cada cliente puede ser «Piloto» y una versión se puede publicar primero solo para ese grupo y luego «Liberar para todos» (los demás ni la ven ni la pueden descargar hasta liberarla)."
+},
+{
+"v": "v294 · 1.6.96",
+"t": "**Servicio GPS nativo propio** (como Traccar, sin licencias): en la app compilada de Android el GPS sigue enviando aunque el custodio o chofer cierre la app y se reanuda al reiniciar el teléfono; en iPhone sigue en segundo plano y iOS reabre la app tras un reinicio. Botón «Evitar que el teléfono lo detenga» (batería) en Android. Requiere compilar y probar en teléfonos reales (docs/APPS-NATIVAS.md)."
+},
+{
+"v": "v293 · 1.6.95",
+"t": "**Plantilla para toda la empresa:** en Personalización el administrador elige «Clásica», «Centro de mando» o «Cada equipo elige»; se aplica a administradores, operadores, custodios, choferes y destinatarios, a la pantalla de ingreso, a la página de seguimiento y a los correos (Centro de mando: acento y barra índigo si no hay colores propios). **Entregados:** en todas las vistas se ven todos los servicios juntos; para un mes se usa el selector de mes. **Ingreso:** interruptor para mostrar u ocultar «Tengo un código de invitación»."
+},
+{
+"v": "v292 · 1.6.94",
+"t": "**Mi membresía:** se muestran todas las funciones de cada plan (antes faltaban 9: Dashboard, Detalle de la carga, Entrega pactada, Alertas de GPS, Panel de destinatarios, Bot, API externa, Plantilla Centro de mando y Auditoría verificable). **Usuarios en lista (celular):** lista compacta con línea divisoria, distinta de las dos vistas de tarjetas. **Panel de licencias:** los mensajes de contacto se ven en lista y al abrir uno aparece una ventana con todos los datos, «Responder por correo», «Marcar leído» y «Borrar»."
+},
+{
+"v": "v291 · 1.6.93",
+"t": "**Monitoreo en vivo:** botones de vista a la derecha del título (también en el celular) y rutas abreviadas alineadas (letra de ancho fijo; también en Entregados y Dashboard). **Entregados en lista:** una sola tabla; para ver un mes se usa el selector de mes. **Modo TV en el celular:** pantalla completa y Salir juntos arriba a la derecha, hora más pequeña. **Usuarios en lista (celular):** nombre y estado arriba, contacto debajo y botones en su fila."
+},
+{
+"v": "v290 · 1.6.92",
+"t": "**Detalle del servicio (En ruta y Entregados):** «Ubicación actual» pasa debajo de la guía y los precintos. **En el celular:** «Ingresar reporte» y «Registrar entrega» cada uno en su línea, «Ver en el mapa» y «Aviso de vía» juntos en una línea, «Informe PDF» en su propia línea."
+},
+{
+"v": "v289 · 1.6.91",
+"t": "**Sesión que no caduca en Android y iPhone:** en la app compilada o instalada en la pantalla de inicio del teléfono, la sesión de custodios, choferes, operadores y administradores dura indefinidamente (solo se cierra al pulsar Salir, desde «Sesiones y dispositivos» o si se desactiva el usuario); en el navegador sigue en 30 días renovables. El botón del custodio ahora dice «📍 Mantener GPS activo»."
+},
+{
+"v": "v288 · 1.6.90",
+"t": "**Centro de mando en modo claro:** ya no hay textos ni íconos en blanco sobre blanco (menú «Más», selector de idioma, botones del aviso de atrasados y al pasar el mouse). Revisado con una medición automática de contraste en todas las vistas principales, en claro y oscuro. «Mantener pantalla encendida» del custodio queda marcado como opcional."
+},
+{
+"v": "v287 · 1.6.89",
+"t": "**Botón de pánico:** en la alerta del operador, «Ver el servicio» abre directamente el servicio con la novedad crítica (antes «Revisar ahora» llevaba a Reportes por aprobar, donde el pánico no aparece porque se registra solo) y apaga la alarma."
+},
+{
+"v": "v286 · 1.6.88",
+"t": "**Ingreso de custodios y choferes:** con la cédula ya no aparece en ningún momento el formulario de identificación (tipo de documento); si hay un error se vuelve a la pantalla normal de ingreso, y tras «Volver» el siguiente intento funciona a la primera."
+},
+{
+"v": "v285 · 1.6.87",
+"t": "**GPS del teléfono también en la app instalada desde el navegador** (custodios y choferes; se identifica al iniciar sesión): comparte la ubicación mientras la app está abierta durante un servicio, con opción «Mantener pantalla encendida»; con la pantalla apagada solo funciona la app compilada de Android/iPhone. **Ubicación por SMS sin internet:** si el custodio o chofer pierde internet, la app le ofrece «Enviar ubicación por SMS» (mensaje firmado) al número de la empresa; el sistema lo recibe por una app pasarela en un Android de la oficina o un número virtual (Integraciones → Ubicación por SMS) y la posición aparece en el servicio como «SMS»."
+},
+{
+"v": "v284 · 1.6.86",
+"t": "**GPS del teléfono en la app de Android/iPhone:** el custodio o chofer solo inicia sesión; el teléfono se registra solo como equipo GPS asignado a él, pide permiso de ubicación y comparte su posición mientras tenga un servicio en curso (también con la pantalla apagada); sin señal guarda los puntos y los envía al volver. Requiere compilar la app (docs/APPS-NATIVAS.md). **Panel de licencias:** métricas del negocio (ingreso mensual recurrente, proyección anual, promedio por cliente, tasa de bloqueo, pruebas, instalaciones desactualizadas e ingreso por plan), prueba gratis de 14 días, versión instalada con aviso «Desactualizada», exportar e importar clientes en CSV (Excel)."
+},
+{
+"v": "v283 · 1.6.85",
+"t": "**Centro de mando:** barra flotante legible en claro y oscuro; toma los colores de Personalización (acento y color del menú); el menú elegido se recuerda. **Dashboard:** «Requieren atención» muestra guía y precinto, sin placa. **Planes escalonados:** Básico 8 funciones, Profesional 16, Empresarial 24, Total todas (27; suma alertas de GPS, API externa y auditoría verificable). Funciones nuevas: plantilla «Centro de mando» y auditoría verificable. **Panel de licencias:** lista de clientes con columna de plan, clave oculta con botón Copiar, acciones agrupadas en ⋯, indicadores en una fila. **Dos logos:** en el panel de licencias (Personalización → Marca) se sube un logo para fondo oscuro y otro para fondo claro; cada instalación muestra el que corresponde al color de su encabezado (y los correos del panel según su barra)."
+},
+{
+"v": "v282 · 1.6.84",
+"t": "**Guía para Custodiapp 2 en TypeScript** (`docs/GUIA-CUSTODIAPP-2-TYPESCRIPT.md`): instrucciones para la IA que construirá desde cero la versión nueva para clientes nuevos (tecnología, arquitectura, datos, funciones, calidad, fases). La versión PHP no cambia."
+},
+{
+"v": "v281 · 1.6.83",
+"t": "**Nueva plantilla «Centro de mando»** (reemplaza a «Logística moderna»; se elige en Menú → Preferencias): menú lateral índigo con nombres siempre visibles en pantallas anchas, encabezado claro, indicadores con ícono, servicios con franja de color por estado, tablas con filas alternas; mismos tamaños. **GPS:** un equipo con su clave correcta ya no se bloquea por enviar muy seguido (el exceso se descarta sin error); solo se bloquea 10 min el equipo que falla la clave 20 veces."
+},
+{
+"v": "v280 · 1.6.82",
+"t": "**Primera sincronización más liviana:** un equipo nuevo de administrador u operador ya no descarga los reportes de más de 60 días; se traen solos al abrir ese servicio (con mucho historial, entrar en un equipo nuevo pasa de bajar todo a bajar solo lo reciente). **Bot de Telegram:** con https el webhook se activa solo (respuesta inmediata del bot y de sus botones), salvo que el administrador lo apague. **Apps nativas:** Capacitor 8.6, sin conexiones sin cifrar; guía en docs/APPS-NATIVAS.md."
+},
+{
+"v": "v279 · 1.6.81",
+"t": "**Auditoría completa (§7):** todas las pruebas automáticas antiguas funcionan con el ingreso sin clave, incluida la de verificación en dos pasos (correo, app de códigos y passkeys con firma real: 40/40). Sin cambios visibles en el sistema."
+},
+{
+"v": "v278 · 1.6.80",
+"t": "**Mapas con zoom:** al elegir un servicio en Monitoreo en Vivo el mapa se acerca hasta ver bien la ruta (antes se quedaba lejos y las rutas cortas casi no se veían); tocar un camión en el mapa del Dashboard o un punto de interés acerca el mapa. **Imagen de la ruta en los correos de inicio y entrega:** la ruta llena todo el espacio de la imagen. Si origen y destino tienen la misma sigla se muestran los nombres. **Botón «Salir»** en la barra superior, junto al engranaje (pide confirmación). **Seguridad (auditoría §7):** pruebas de acceso a datos ajenos y de concurrencia."
+},
+{
+"v": "v277 · 1.6.79",
+"t": "**Ingreso más seguro:** el sistema ya no revela si un usuario o una cédula existe: siempre responde «Le enviamos un código a su correo registrado» y, si el código es incorrecto, «Código incorrecto» (antes un usuario inexistente recibía otro mensaje). El destino se muestra en forma genérica. **Máximo 3 códigos cada 15 minutos** por usuario o cédula; al cuarto se indica cuántos minutos esperar. **Custodios y choferes:** al escribir la cédula ya no aparece por unos segundos otra pantalla; pasa directo a pedir el código. «Tengo un código de invitación» probado: activa la cuenta y entra. **«Misma ruta ×N»** ahora va junto a la ruta (detalle, ficha del reporte, vista media y «Requieren atención»)."
+},
+{
+"v": "v276 · 1.6.78",
+"t": "**Bot de Telegram:** al tocar un botón se actualiza el mismo mensaje (no se llena el chat); los bots con webhook anterior se actualizan solos para recibir los toques; si Telegram rechaza el formato, se envía como texto simple. **Entregados, vista de lista:** tabla compacta como «Servicios en ruta · avance» (guía, cliente, ruta, entregado, duración y estado; se adapta al ancho). **Plantilla «Logística moderna» en todo el sistema:** letra Inter, botones de relleno suave, campos con fondo y anillo azul, etiquetas de estado suaves, tarjetas y listas sin borde con sombra, paleta azul marino en modo oscuro (mismos tamaños). **Pruebas (auditoría §7):** las pruebas antiguas portadas al ingreso sin clave."
+},
+{
+"v": "v275 · 1.6.77",
+"t": "**Monitoreo automático (auditoría §6):** cada 30 minutos revisa disco, respaldos, correos atascados, errores repetidos, la tarea programada (cron) y la memoria de PHP; si algo falla avisa a los administradores por Telegram y correo (máx. uno cada 12 h por tema) y lo muestra en Servidor y recursos. **Historial GPS:** se limpia solo cada día (posiciones de más de los días de «Limpieza», 30 por defecto) aunque la limpieza general esté en manual, con índice por fecha. **Ícono de la app:** nuevo «Fondo del ícono de la app» en el panel de licencias → Marca; si el logo es blanco y no se elige color se pone un fondo oscuro automático (antes quedaba invisible)."
+},
+{
+"v": "v274 · 1.6.76",
+"t": "**Plantilla «Logística moderna» rehecha** (Menú → Preferencias → Plantilla de la interfaz, o Vista del menú): menú lateral de íconos, barra y menú claros en modo claro, indicadores del Dashboard con ícono y etiqueta de tendencia, tarjetas redondeadas sin borde, encabezados de tabla suaves, acento azul en botones, barras de avance y ruta del mapa. La Clásica queda igual. **Custodios y choferes:** el GPS pegado a la identificación y alineado con el texto en todas las vistas (también la tabla de PC). **Dependencias (auditoría §5):** app de escritorio Electron 45.2.3 (antes 33, sin soporte) con archivo de versiones fijas; backend TypeScript con multer 2.5, express 4.22.3, nodemailer 10.4 y mysql2 3.24 (0 vulnerabilidades); frontend TypeScript con Next.js 16.4.6 y React 19 (0 vulnerabilidades)."
+},
+{
+"v": "v273 · 1.6.75",
+"t": "**Custodios y choferes:** la foto queda arriba, del alto del nombre y el documento; GPS y teléfono debajo en la misma columna, con menos espacio. **Usuarios (tarjetas y cuadrícula):** «Activo» y «Sesión abierta» arriba a la derecha. **En Ruta y Entregados, vista media:** fecha y hora (salida o entrega) en vez de la placa, espacios más justos."
+},
+{
+"v": "v272 · 1.6.74",
+"t": "**Cambios de dos personas sobre el mismo dato (auditoría §4):** si alguien cambia un campo de un servicio, cliente, chofer, custodio, camión o configuración mientras otra persona (por ejemplo, sin conexión) cambiaba ese mismo campo, ya no se pisa en silencio: se conserva la versión más reciente, el otro equipo recibe «otra persona cambió … mientras usted lo editaba; revísela y vuelva a guardar» y queda en la bitácora de seguridad. Los reportes nunca se pierden y un reporte viejo no cambia la ubicación actual. **Interfaz revisada** en celular (375 px), tablet (768 px), laptop (1366 px) y PC (1600 px) en todas las secciones y vistas: sin desbordes; en la vista media el «atrasado» siempre se ve."
+},
+{
+"v": "v271 · 1.6.73",
+"t": "**Corrección: la app no se podía instalar** (Android decía «no se puede instalar esta app»): desde la 1.6.68 el manifiesto salía sin `start_url`, `scope` e `id`. Corregido. Instalación: **Android** (Chrome, Edge, Samsung Internet) menú ⋮ → «Instalar app»; **iPhone/iPad** (Safari) Compartir → «Agregar a inicio»; **Windows y Mac** (Chrome o Edge) ícono de instalar en la barra de direcciones o menú → «Instalar Custodiapp»; **Mac con Safari** Archivo → «Agregar al Dock». Requiere el sitio con **https**. Firefox de computador no instala apps web. También se corrigió que la licencia no se guardaba en el equipo (para abrir sin internet)."
+},
+{
+"v": "v270 · 1.6.72",
+"t": "**Plantilla de la interfaz** (Menú → Vista del menú, por equipo): «Clásica» o «Logística moderna» (tarjetas sin borde con sombra suave, fondo más limpio y acento azul; mismos tamaños). **Dashboard:** tabla compacta «Servicios en ruta · avance» (guía, cliente, ruta, estado, llegada estimada y barra de avance; tocar una fila abre el servicio). **Seguridad (auditoría §3):** proxies de confianza; la IP real, HTTPS y el dominio solo se toman de los encabezados del proxy si la conexión viene de un proxy de confianza (ver HARDENING.md). Vistas de GPS y tarjetas medianas más compactas."
+},
+{
+"v": "v269 · 1.6.71",
+"t": "**Vistas con 3 tamaños claros:** En Ruta y Entregados — tarjetas grandes, **tarjetas medianas** (guía, placa y estado; cliente; ruta; última ubicación) y lista de una línea. **GPS:** la lista de equipos ahora tiene los mismos 3 botones de vista. **Monitoreo en Vivo, vista lista:** fecha y hora en dos líneas alineadas. **Detalle del servicio:** los botones conservan su tamaño normal (en el celular, 2 por fila)."
+},
+{
+"v": "v268 · 1.6.70",
+"t": "**Identificar el servicio sin equivocarse:** cada servicio tiene un color propio (punto junto a la guía en listas, detalle y Dashboard); si hay otros servicios activos con la misma ruta aparece «Misma ruta ×N»; al ingresar un reporte, una ficha grande muestra guía, placa, cliente, ruta, chofer, custodio, salida y el atraso, y avisa qué otros servicios tienen la misma ruta (guía, placa, cliente y chofer). «Requieren atención» muestra también placa y chofer. **Detalle del servicio:** «Ubicación actual» justo encima de los botones; primera fila: Ingresar reporte, Registrar entrega, Ver en el mapa y Aviso de vía; debajo Editar, Duplicar e Informe PDF. **Capacidad (Más → Integraciones y sistema → Servidor y recursos):** servicios del mes y del año, tiempo real de lectura, memoria de PHP y del servidor, núcleos y tamaño de la primera sincronización, con «Cumple / Al límite / No cumple» y el servidor recomendado para su volumen. **Respaldo automático** por partes: ya no se queda sin memoria con muchos datos. **API:** nuevo `p=resumen` con los conteos de la operación."
+},
+{
+"v": "v267 · 1.6.69",
+"t": "**Bot de consultas con mejor formato:** títulos en negrita, una línea por dato con ícono, separadores e ícono por estado (🟢 en ruta, 🟡 detenido, 🔴 novedad, ✅ entregado), novedad y enlace de seguimiento en el detalle. **Botones dentro del mensaje:** en Telegram, un botón por cada guía de la lista más En ruta, Entregados, Salidas, Reportes, Contacto y Menú (tocar una guía abre su detalle); en WhatsApp el menú es una lista de opciones y cada respuesta trae hasta 3 botones (límite de WhatsApp)."
+},
+{
+"v": "v266 · 1.6.68",
+"t": "**«🗺 Ver en el mapa»** en el detalle de un servicio en ruta: abre el mapa en grande con la ruta real, origen, destino y el avance; a la izquierda el GPS del chofer y del custodio (hace cuánto y velocidad; tocar centra el mapa) y la última ubicación reportada; si no hay GPS se usa el último reporte. **Tarjetas** de Custodios, Choferes y Clientes sin hueco entre el nombre y los datos; **Clientes:** Teléfono y Correo en 2 columnas con su etiqueta; **celular, vista de lista:** botones a la derecha (filas más compactas). **Usuarios:** tarjetas alineadas; el rol «Visitante» se muestra como «Destinatario» al crear usuarios. **Minutas:** el filtro vuelve a la página 1, cuenta turnos y con «Solo entrada / Solo salida» muestra solo esa columna. **Nombre de la app instalada** (panel de licencias → Marca) para Android, iPhone, Windows y Mac, junto al ícono ya existente."
+},
+{
+"v": "v265 · 1.6.67",
+"t": "**Panel de licencias sin clave:** el primer uso crea el superusuario solo con usuario y captcha; luego se vincula la app de códigos (QR) y se entregan códigos de respaldo. La clave pasa a ser opcional («Mi clave» → «Crear una clave») y no se puede quitar el último método de verificación si la cuenta no tiene clave. **Sesiones y dispositivos** (Seguridad): lista de equipos con sesión abierta (navegador, sistema, IP, inicio y última actividad), botón para cerrar cada una o todas las demás; el otro equipo queda fuera de inmediato con el aviso «Su sesión se cerró desde otro equipo». El aviso de cierre por inactividad ahora se ve en la pantalla de ingreso. **Correo de inicio y entrega:** imagen del mapa probada (ruta real, zoom al origen y destino, JPEG liviano)."
+},
+{
+"v": "v264 · 1.6.66",
+"t": "**Reporte atrasado:** el conteo se reinicia con cada reporte enviado (también el del custodio pendiente de aprobar); no hay que reponer los reportes que no se hicieron. **Fecha y hora del reporte:** al ingresar un reporte se puede elegir otro día y hora (para cargar un servicio que no se pudo monitorear) y al editar un reporte enviado se corrige su día y hora; queda registrado. **Custodios y choferes** confirman el código de verificación en cada ingreso. **Celular:** paneles de custodio y chofer con los botones uno encima del otro, «Registrar entrega» en verde y servicios entregados compactos; vista de lista de Clientes, Choferes, Custodios y Camiones ordenada. **Operador:** aviso para iniciar el turno y enviar la minuta al llegar su hora de entrada, y para cerrarlo a la hora de salida. **Dashboard:** el mapa tiene la misma altura que «Requieren atención». **Correo de inicio y entrega:** la imagen del mapa muestra la ruta real por carretera y se acerca para que se vean bien el origen y el destino."
+},
+{
+"v": "v263 · 1.6.65",
+"t": "**Bitácora de seguridad a prueba de alteraciones:** cada registro guarda el rol de quien hizo el cambio, el valor antes y después (en listas como clientes o rutas solo el elemento que cambió, p. ej. «clientes › Empresa A › tel: 0212-5550888 → 0212-5550999»; las claves se ocultan) y un sello encadenado con el anterior. «🔒 Verificar integridad» (Configuración → Bitácora) y una revisión diaria detectan registros borrados o modificados y avisan a los administradores como evento crítico. La limpieza programada guarda un ancla para que la cadena siga íntegra. **Tarjetas** de Custodios, Choferes, Clientes y Camiones en tablet y PC: el nombre queda alineado con la foto y el teléfono y el correo van en su propia línea. **Dashboard:** el mapa en vivo tiene los botones «Puntos de interés» y «Rutas»."
+},
+{
+"v": "v262 · 1.6.64",
+"t": "**Nuevo servicio más simple:** chofer, custodio y camión se eligen con el buscador y aparecen como una tarjeta (nombre, documento, placa, teléfono) con «Cambiar»; sus datos completos están en sus registros. Si no está en la lista, «No está en la lista» permite escribirlo. **Segundo custodio:** «+ Agregar segundo custodio» (también ve el servicio en su panel y aparece en el detalle). **Buscadores** para cliente, ruta guardada, origen y destino. **Monitoreo:** el servicio elegido muestra la ruta real por carretera (no una línea recta), el origen, el destino y dónde va el camión. **Ingreso:** al escribir el captcha ya no aparece otro antes del código de verificación. **Celular:** Custodios, Choferes, Clientes y Camiones con 3 tamaños claros (tarjetas grandes, cuadrícula mediana de 2 por fila, lista pequeña). **Manuales PDF** regenerados."
+},
+{
+"v": "v261 · 1.6.63",
+"t": "**Buzón de errores:** menú → Soporte → «Reportar un error» (administradores y operadores): tipo, urgencia, pantalla, qué pasó y cómo repetirlo; se adjuntan solos la versión, el equipo y los últimos errores técnicos. Llega al panel de licencias → Mensajes, con aviso por correo y Telegram al desarrollador. **Avisos de seguridad por Telegram y correo** a todos los administradores: intentos de ataque y eventos críticos (restaurar copia, actualizar, cambio de rol, borrado de datos o fotos, errores del sistema). Para Telegram, cada administrador debe tener su Telegram en su perfil y haber pulsado «Iniciar» en el bot. **Bot:** opciones nuevas 3 (próximas salidas), 4 (último reporte de cada servicio en ruta) y 5 (contacto de la sala de control). **Dashboard:** botones Hoy / 7 días / 30 días del mismo tamaño que los demás. **Itinerario en lista:** muestra la fecha de salida."
+},
+{
+"v": "v260 · 1.6.62",
+"t": "**Captcha siempre en el ingreso:** con las claves de Google se muestra la casilla «No soy un robot» (v2); sin claves, un captcha propio con código en imagen (vale 10 minutos y una sola vez, botón «↻ Otro código»). Apagado de emergencia: archivo `datos/sin_captcha.txt`. **Panel de licencias:** selector de color con muestras listas, «Otro color», código y vista previa (asistente y personalización)."
+},
+{
+"v": "v259 · 1.6.61",
+"t": "**Se quitaron** la pantalla de ingreso antigua (usuario + clave / PIN) y los formularios «Cambiar clave»: el ingreso es solo usuario o documento + código. **Visitantes = destinatarios:** «Editar» de un visitante en Usuarios abre su formulario de destinatario. **Planes del panel de licencias:** funciones nuevas «Panel de visitantes», «Bot de consultas por WhatsApp y Telegram» y «API para clientes externos y webhooks»; Básico suma Excel; Profesional suma visitantes y bot; Empresarial suma visitantes, bot y API. El sistema respeta estas funciones (las licencias ya emitidas las conservan hasta editar la ficha del cliente)."
+},
+{
+"v": "v258 · 1.6.60",
+"t": "**Bot de consultas:** la pantalla vuelve a revisar Telegram y WhatsApp cada vez que se abre (antes seguía pidiendo configurar el bot de Telegram aunque ya estuviera); botón «Volver a revisar» y aviso exacto de lo que falta en WhatsApp. **Excel** de custodios (correo, Telegram, armado, modelo del vehículo y vencimientos de licencia, SOAT, tecnomecánica y porte de arma), choferes (correo, Telegram, vencimientos de licencia y certificado médico) y camiones (vencimientos de SOAT y tecnomecánica). **Panel de licencias:** el asistente trae también el correo del desarrollador."
+},
+{
+"v": "v257 · 1.6.59",
+"t": "**Vistas en el celular:** Itinerario «compacta» = 2 líneas por salida con los botones a la derecha (antes el texto quedaba aplastado en una columna) y «lista» = 1 línea por salida; Entregados en lista = 2 líneas por servicio (guía, empresa, fecha / ruta, chofer). **Botones de vista** del mismo alto y alineados con los botones de su fila en celular, tablet y computador. **Panel de licencias:** el asistente de configuración viene con los datos del desarrollador ya escritos (nombre, sistema, lema y los que se completen en `licencias/desarrollador.json`), también en «Super administrador»."
+},
+{
+"v": "v256 · 1.6.58",
+"t": "**Vista lista (En Ruta, Entregados, Monitoreo):** columnas fijas y alineadas, filas más bajas: caben más servicios. **Clientes, Choferes, Custodios y Camiones:** la vista lista es una tabla con encabezados y celdas alineadas; las tarjetas tienen margen, una etiqueta en cada dato y teléfono / correo en líneas separadas. **Mapa de GPS ampliado:** al tocar un equipo se abre a la derecha toda la información (trazabilidad, reproducir recorrido, historial y PDF); un solo periodo compacto (Servicio · Hoy · 24 h · 7 días · 📅 un día) filtra el mapa, la reproducción, el historial y el PDF. **Destinatarios:** al agregar uno se pide el usuario de acceso (obligatorio): todo destinatario nuevo queda creado también como visitante (también al agregarlo desde el formulario del cliente)."
+},
+{
+"v": "v255 · 1.6.57",
+"t": "**Bot de consultas por WhatsApp y Telegram** (Integraciones → Bot de consultas). Los visitantes (y, si lo elige, los destinatarios) escriben al WhatsApp o al Telegram de la empresa: «menu», «1» (servicios en ruta), «2» (entregados en 24 h) o el número de guía/placa (estado, ruta, último reporte y enlace de seguimiento). Solo responde a personas registradas y solo sobre los servicios de sus empresas. **Gratis:** Telegram siempre; WhatsApp usa la misma API de Meta y, como la persona escribe primero, la conversación no se cobra. Pasos en `docs/BOT.md`."
+},
+{
+"v": "v254 · 1.6.56",
+"t": "**Instalación prellenada:** la licencia va primero en el instalador; al pulsar «Comprobar licencia y llenar datos» se llenan solos el nombre de la empresa, el contacto, el correo y el teléfono (con su país) que el proveedor registró en el panel de licencias. **Fotos más simples:** cada casilla es un solo recuadro: «＋ Agregar foto» si está vacía; con foto, «Cambiar» y ✕ encima. **Panel de licencias:** botón «Descargar íconos para Android/iOS» (todos los tamaños para compilar las apps nativas, a partir del ícono de la app); tabla de clientes más limpia (inicial, contacto en una línea, clave aparte, «Suspender» dentro de «Más»). **Tablet:** el Itinerario ya no se sale de la pantalla en 768 px."
+},
+{
+"v": "v253 · 1.6.55",
+"t": "**Vista de lista (En Ruta, Monitoreo en Vivo, Entregados):** cada fila muestra Guía, Fecha (salida o entrega), Cliente, Ruta y Estado; ya no lleva la placa ni el chofer. En columnas angostas ocupa 2 líneas: guía, cliente y estado arriba; fecha y ruta abajo."
+},
+{
+"v": "v252 · 1.6.54",
+"t": "**Usuarios → Nuevo usuario:** al elegir «Visitante» se abre el formulario de destinatario con «Darle acceso al sistema como visitante» ya marcado (el visitante es el mismo destinatario: sus clientes son las empresas que puede ver)."
+},
+{
+"v": "v251 · 1.6.53",
+"t": "**Actualizar el sistema:** primero se pide el código de confirmación y después se abre la ventana de avance (antes la ventana se abría a la vez y no dejaba escribir el código). **Almacenamiento de fotos:** casilla en cada foto, «Seleccionar todas» de la carpeta que está viendo y «Borrar seleccionadas» (pide confirmar y el código; es definitivo). **Botones de vista:** mismo alto y alineados con los demás botones; Itinerario: la 3.ª vista es una lista compacta; En Ruta/Entregados: la vista lista ocupa 2 líneas. **Clientes:** tarjetas, cuadrícula o lista. **Choferes, custodios, camiones y clientes:** tarjetas más compactas, datos a izquierda y derecha. **Entregados en lista:** Filtros, Ordenar y Excel uno al lado del otro. **Alertas de GPS** legibles en modo oscuro."
+},
+{
+"v": "v250 · 1.6.52",
+"t": "**Mapa de GPS ampliado:** lista de equipos a la izquierda con buscador (igual que Monitoreo), que queda abierta al elegir un equipo; el elegido se resalta y «← Ver todos en el mapa» vuelve a la vista general. **Visitantes:** si un destinatario ya es visitante, al cambiar sus clientes se actualizan solas las empresas que puede ver."
+},
+{
+"v": "v249 · 1.6.51",
+"t": "**Monitoreo en Vivo ampliado:** la lista de servicios de la izquierda ya no se cierra al elegir uno; el elegido queda resaltado, la lista conserva su posición y «← Ver todos en el mapa» vuelve a mostrarlos todos (tocar de nuevo el mismo servicio también). En móvil la lista es compacta y no queda debajo de «Cerrar». **Panel de custodios y choferes:** las rutas de «Servicios entregados» son más pequeñas, acordes a la lista."
+},
+{
+"v": "v248 · 1.6.50",
+"t": "**Respaldos cifrados (auditoría, fase 2):** las copias nuevas se guardan y se envían por correo cifradas con AES-256-GCM (archivo `.rccenc`); solo se abren en un servidor con la misma clave maestra (`datos/.clave_maestra`). Guarde una copia de esa clave fuera del servidor (ver `docs/RESPALDOS.md`). Las copias `.json.gz` antiguas se siguen restaurando. Custodios: siguen entrando con documento + código (sin PIN, decisión del dueño)."
+},
+{
+"v": "v247 · 1.6.49",
+"t": "**Seguridad (auditoría, fase 1):** el captcha falla cerrado (si Google no responde o las claves están mal, no deja pasar; emergencia: `'recaptcha_falla_abierta' => true` en config.local.php). El instalador se borra solo al verificar la instalación (además del bloqueo `datos/.instalado`). La pantalla «sistema no instalado» tiene el botón «Instalar Custodiapp»."
+},
+{
+"v": "v246 · 1.6.48",
+"t": "**Entregados en lista:** Filtros y Ordenar al lado de «Descargar Excel». **Guía de salida en PDF:** botón 🧾 en el servicio desde que inicia ruta, con toda la información del servicio y el reporte de salida. **Visitantes = destinatarios con acceso:** en el formulario de destinatario, «Darle acceso al sistema como visitante» con su usuario (verá los servicios en ruta de sus clientes); «+ Nuevo visitante» en Usuarios abre ese mismo formulario."
+},
+{
+"v": "v245 · 1.6.47",
+"t": "**Mapas:** botones «Puntos de interés» y «Rutas» para mostrarlos u ocultarlos (Monitoreo en Vivo y Mapa de GPS; se recuerda en cada equipo). Con el mapa de Monitoreo ampliado, a la izquierda aparecen los servicios en ruta con buscador para irlos seleccionando. **Buscador:** con muchos servicios muestra primero las coincidencias exactas de guía, placa o precinto, luego las parciales, y por empresa/chofer/custodio solo con 4 o más letras; máximo 12 resultados. **Vista «Lista»** más compacta (guía, placa y estado arriba; empresa y ruta debajo) en En Ruta, Entregados y Monitoreo; en Monitoreo el botón compacto ya no repite la lista."
+},
+{
+"v": "v244 · 1.6.46",
+"t": "**Ingreso único:** una sola pantalla con «Usuario o documento» para todos (se quitaron las pestañas Usuario / Custodio / Chofer). Si es un usuario, pide su código o passkey; si es el documento de un custodio o chofer habilitado, le envía el código a su correo, Telegram o WhatsApp sin volver a pedir el captcha."
+},
+{
+"v": "v243 · 1.6.45",
+"t": "**Nuevo servicio:** salida estimada y entrega pactada con fecha (el calendario se cierra al elegir el día) y hora en lista de 15 en 15 minutos; los buscadores de chofer, custodio y camión se cierran al elegir. **Vistas:** En Ruta, Entregados y Monitoreo en Vivo con vista «Lista» (una línea por servicio: guía, empresa, ruta, placa, chofer/custodio, estado y fecha); Custodios, Choferes y Camiones con el selector de vista (tarjetas, cuadrícula, lista)."
+},
+{
+"v": "v242 · 1.6.44",
+"t": "**GPS:** el límite de peticiones era por IP (600 cada 10 min) y bloqueaba cuando un servidor Traccar o una pasarela envía todos los equipos desde la misma IP; ahora es por equipo (300 cada 10 min) con un tope por IP mucho mayor. **Correo del reporte:** placa con marca/modelo, tipo y color del camión; chofer con documento, teléfono, licencia y empresa; custodio «Armado / No armado», vehículo y teléfono (respeta «Ocultar documentos y teléfonos»). **Acerca de:** muestra la versión real y ya no el nombre de la empresa. **Fechas** en formato dd/mm/aaaa. **PDF de custodio/chofer:** foto de perfil a la izquierda; fotos completas y más grandes (sin recortar). **Modo nocturno:** alertas de GPS y la ventana del código de confirmación (al actualizar) legibles. **Clientes:** el nuevo destinatario también lleva WhatsApp/SMS y Telegram."
+},
+{
+"v": "v241 · 1.6.43",
+"t": "**Panel de licencias sin clave:** con la verificación en dos pasos activa, el ingreso pide solo el usuario y el captcha; luego se confirma con el código por correo o Telegram, o con la passkey (sin verificación configurada sigue pidiendo la clave, para no quedar fuera). **Captcha v2:** en Seguridad se guardan las claves de Google reCAPTCHA v2 y el ingreso muestra «No soy un robot» (sin claves usa el código en imagen). **Acciones sensibles** (pasarelas, actualizar el panel, quitar verificación…): ya no piden la clave; se permiten durante 30 minutos después de ingresar con código o passkey (antes, con la clave vacía, «Guardar y enviar» parecía no hacer nada). **Buscadores:** el panel envía `X-Robots-Tag: noindex` también en servidores nginx (ya tenía robots.txt y meta noindex, igual que el sistema)."
+},
+{
+"v": "v240 · 1.6.42",
+"t": "**Custodios y choferes por módulos (acordeón):** cada módulo se llena y «Guardar y continuar» guarda y abre el siguiente (custodio: datos personales, vehículo y armamento, licencia y documentos, fotos del vehículo, acceso y verificación; chofer: datos personales, licencia y certificado, acceso). **Fotos alineadas** y sin saltos al subir (la ventana ya no vuelve arriba); dos por fila en el celular. **Celular:** el teclado ya no se reabre solo al cerrarlo. **Clientes:** sus destinatarios de reportes dentro del formulario, con buscador y «Nuevo correo». **Camiones:** botón PDF por camión. **Entregados en lista:** filtros, ordenar y «Descargar Excel» con lo filtrado. **Analítica:** «Filtros» y «Ordenar» junto a las pestañas; calendario del período más compacto. **Usuarios:** «Restablecer verificación» no hacía nada (error en la pantalla); corregido. Buscador: los atajos encuentran sin importar tildes."
+},
+{
+"v": "v239 · 1.6.41",
+"t": "**Alta de usuarios sin clave:** se quitó el campo «Clave» del formulario de nuevo usuario (operador, visitante, administrador), que quedaba de la época con contraseña. La ventana final muestra solo el usuario y explica que la persona entra con un código de verificación por correo o Telegram; «Copiar datos» copia el usuario."
+},
+{
+"v": "v238 · 1.6.40",
+"t": "**Buscador con accesos directos:** el buscador de operadores y administradores también encuentra funciones (escriba «custodios», «usuarios», «nuevo servicio»…) y lleva a ellas; las de administración solo aparecen al administrador. **Visitantes por empresa:** al crear o editar un visitante se eligen las empresas que puede ver (obligatorio); el servidor solo le envía los servicios en ruta de esas empresas y sus reportes, así que solo puede ver y buscar esos. El visitante no puede cambiarse sus empresas. **Selector de empresas con buscador** (mismo diseño que los destinatarios del servicio) en Destinatarios y en Visitantes."
+},
+{
+"v": "v237 · 1.6.39",
+"t": "**Destinatarios y empresas:** al editar un destinatario se ven marcadas todas sus empresas (las elegidas y las de sus servicios) y se pueden quitar o agregar; al guardar un servicio, sus correos quedan vinculados de una vez a esa empresa, y si la empresa es nueva se registra sola en Clientes. **Usuarios:** se quitó «Suprimir datos» porque hacía lo mismo que «Eliminar usuario»; «Restablecer verificación» probado (borra el método, los equipos de confianza y cierra sus sesiones). **Modo nocturno:** las tarjetas de usuarios y el fondo de los mapas pequeños salían en blanco (colores sin definir); el ingreso aplica el tema antes de que cargue la app (el cuadro del código salía blanco al actualizar). **Nuevo menú «Entregados en lista»** con icono: guía, empresa, información, fecha de entrega, ruta, chofer, custodio y precintos, con buscador. **Camiones:** fotos del camión (adelante, atrás y ambos lados) además de los documentos. **Instalador:** el mensaje de WhatsApp inválido ya no muestra un ejemplo de Venezuela."
+},
+{
+"v": "v236 · 1.6.38",
+"t": "**Telegram al registrar custodios y choferes:** nuevo campo «Telegram (usuario o número)»; el código de ingreso puede llegar por Telegram aunque la persona no tenga correo (antes solo se buscaba por el teléfono). **Textos genéricos:** ayudas y ejemplos de los formularios ya no dependen del país (sin +58, 0414, V-, J-, «RIF» ni «C.C.»): «Código de país + número», «Identificación fiscal», «documento». **Toda foto se comprime:** el logo también se reduce al subirlo (máx. 800 px, PNG conserva transparencia) y el servidor comprime cualquier foto de más de 100 KB (antes 250 KB); los PNG de fotos pasan a JPEG con fondo blanco. «Comprimir fotos guardadas» ya no toca logos ni firmas."
+},
+{
+"v": "v235 · 1.6.37",
+"t": "**Pliego de ajustes 1:** destinatarios relacionados con clientes (se agregan solos al servicio de ese cliente); verificación en dos pasos **obligatoria** para custodios y choferes (sin correo, WhatsApp ni Telegram ya no se entra solo con el documento); custodio armado (en el custodio y en cada servicio); marca y modelo exacto y fotos del vehículo del custodio (adelante, atrás y lados); fotos de licencia (adelante y atrás), tarjeta de propiedad, SOAT y revisión tecnomecánica; SOAT y revisión tecnomecánica también en camiones; vencidos a la vista en las listas; ficha en PDF de cada custodio o chofer; fotos guardadas en carpetas por sección con filtro y compresión por carpeta."
+},
+{
+"v": "v234 · 1.6.36",
+"t": "Mantenimiento interno, sin cambios en el funcionamiento: bitácora de trabajo (`docs/BITACORA.md`) con lo hecho y los problemas de cada versión, empaquetador `herramientas/empaquetar.py` (exige versión nueva en cada entrega) y página de seguimiento de versiones. El paquete incluye `BITACORA.md`."
+},
+{
+"v": "v233 · 1.6.35",
+"t": "Textos de la época con clave: el ingreso con passkey y la falta de método de verificación ya no dicen «Ingrese con su clave»; el ingreso del custodio dice «Documento no habilitado» en lugar de «Cédula»; la pregunta «Olvidé mi clave» de la Ayuda pasa a «No me llega el código de ingreso». Manual: historial de versiones reunido en la sección 23 y en orden, versiones y nombres de archivos al día. API.md actualizada al ingreso sin clave."
+},
+{
+"v": "v232 · 1.6.34",
+"t": "Custodios y choferes: código de ingreso por correo o Telegram (según lo registrado). Nuevo campo correo. SMS solo con pasarela empresarial (Twilio/HTTP)."
+},
+{
+"v": "v231 · 1.6.33",
+"t": "Sin contraseñas: se eliminan el ingreso con clave, «olvidé mi clave», cambio de clave y claves al crear usuarios; las acciones delicadas (restablecer sistema, restaurar respaldo, actualizar, suprimir datos, cambiar contacto, quitar passkey/app) piden un código de confirmación. Al iniciar sesión, quien no tiene passkey registrada la ve ofrecida cada vez (botón «Más tarde»)."
+},
+{
+"v": "v230 · 1.6.32",
+"t": "Custodios y choferes: ingreso con documento + código por WhatsApp, SMS o Telegram (a su teléfono registrado), con «Verificar con otro método»; la sala de control elige los métodos al registrarlos («Verificación de ingreso»); el equipo queda como confiable. Sin canal configurado conserva el ingreso solo con documento."
+},
+{
+"v": "v229 · 1.6.31",
+"t": "Instalación: el registro de passkey va debajo del código de la app de códigos, separado para no confundirse con el campo de 6 dígitos."
+},
+{
+"v": "v228 · 1.6.30",
+"t": "Corrección: error interno al ingresar en servidores MySQL (clave de ajuste demasiado larga en el paso de usuario). Instalación: el administrador puede registrar una passkey (huella, rostro, PIN o llave) además de la app de códigos."
+},
+{
+"v": "v227 · 1.6.29",
+"t": "Instalación: el administrador puede registrar de una vez su segunda verificación con app de códigos (QR, clave manual y código de confirmación, opcional). La passkey, SMS y Telegram se agregan al primer ingreso con el aviso."
+},
+{
+"v": "v226 · 1.6.28",
+"t": "Recomendación de seguridad: el instalador indica que el correo de salida es obligatorio y que se registre un segundo método; el administrador que solo tiene el correo ve un aviso «Agregue un segundo método de verificación» (passkey o app de códigos)."
+},
+{
+"v": "v225 · 1.6.27",
+"t": "Instalación sin clave de administrador (ingresa con código a su correo); se quita «Mi clave» de Seguridad; migración automática que borra las claves guardadas de los usuarios que ya tienen un método de verificación (los demás la conservan hasta configurarlo)."
+},
+{
+"v": "v224 · 1.6.26",
+"t": "Sin claves: se quitan «Cambiar clave» (usuarios y perfil) y «¿Olvidó su clave?»; las invitaciones se activan solo con el código y la persona entra con código (correo, SMS, Telegram, app) o passkey; la clave guardada de cada usuario se borra al primer ingreso verificado sin clave."
+},
+{
+"v": "v223 · 1.6.25",
+"t": "Ingreso: tras el usuario el sistema envía solo el código por el método principal (orden por defecto: correo, app de códigos, passkey, SMS, Telegram, WhatsApp) y ofrece «Verificar con otro método» (y «Usar mi clave» si la tiene)."
+},
+{
+"v": "v222 · 1.6.24",
+"t": "Ingreso en dos pasos: 1) usuario + captcha (una sola vez) + «Recordarme»; 2) el sistema muestra clave, código (correo/SMS/WhatsApp/Telegram/app) o passkey según lo que tenga el usuario; ya no se pide captcha en la verificación; se puede entrar sin clave con código o passkey. Lista de entregados del panel de custodios/choferes más compacta."
+},
+{
+"v": "v221 · 1.6.23",
+"t": "Custodio/chofer: botón «Registrar entrega» (queda pendiente de la Sala de Control; al aprobar pasa a Entregados y desaparecen sus reportes enviados); lista de entregados más compacta; se quitan Archivo mensual y Analítica de En Ruta/Entregados y de accesos secundarios (solo menú principal); Analítica móvil con Ordenar/Filtrar a todo el ancho; el menú hamburguesa incluye todos los accesos de «Más» y del encabezado."
+},
+{
+"v": "v220 · 1.6.22",
+"t": "**PDF como archivo:** el cumplido de entrega, el informe del servicio y el informe de GPS ahora se descargan directamente como archivo .pdf (A4, con el formato de la empresa) en lugar de abrir el diálogo de impresión. Si el navegador no puede generarlo, se abre la impresión como respaldo. «Estadísticas → Imprimir» sigue usando la impresión."
+},
+{
+"v": "v219 · 1.6.21",
+"t": "**Servicios entregados del custodio/chofer en móvil:** lista compacta (fecha y hora arriba, ruta con abreviaciones grandes, guía · placa, cliente y chofer) y el botón «Cumplido PDF» a la derecha de cada servicio."
+},
+{
+"v": "v218 · 1.6.20",
+"t": "**Cumplido de entrega:** en el panel del custodio/chofer el botón va en la última columna, a la derecha (en móvil, al final de cada tarjeta); para el operador y el administrador está junto al botón «Informe PDF» del servicio entregado. **Modo TV:** al cambiar a «Itinerario» las cifras pasan a Por salir, Próximas salidas, Demorados y Sin hora."
+},
+{
+"v": "v217 · 1.6.19",
+"t": "**Corrección grave (primer ingreso tras instalar):** el respaldo diario y el correo del respaldo se hacían dentro de la primera sincronización y, si el correo tardaba, la pantalla se quedaba en «Descargando datos al equipo…»; ahora se hacen después de responder y el correo del respaldo empieza a contar desde la instalación. **Instalador:** logo con caja ajustada; SMS cambia el formulario según el proveedor (Android, Traccar, TextBee, Twilio, HTTP) y trae límites y avisos; WhatsApp API incluye las 4 plantillas (nombre e idioma); GPS incluye todos los tipos (OwnTracks, Traccar Client, GPSLogger, Servidor Traccar, Teltonika, Concox, otra plataforma, webhook) con su guía."
+},
+{
+"v": "v216 · 1.6.18",
+"t": "**Instalador:** cada módulo es un acordeón numerado (Empresa, Administrador, Licencia, Correo, etc.): se llena, se guarda y se abre el siguiente con «Continuar ›»; el logo se sube con una zona de arrastre y vista previa; el correo de prueba llega con el formato de la empresa (nombre, color, datos de la conexión). **Dominio sin instalar:** muestra «El sistema aún no está instalado» con aviso para contactar al desarrollador, en lugar del formulario de ingreso."
+},
+{
+"v": "v215 · 1.6.17",
+"t": "**Corrección urgente:** las versiones 1.6.14 a 1.6.16 no abrían (error de sintaxis en el JS por estilos mal ubicados). Corregido; el generador ahora verifica la sintaxis antes de empaquetar."
+},
+{
+"v": "v214 · 1.6.16",
+"t": "**Archivo mensual (Excel) con formato de empresa:** cada hoja lleva banner con el nombre de la empresa, título y fecha de generación, y la hoja «Resumen» incluye razón social, RIF, dirección y contacto. **Planes y funciones (panel de licencias):** nueva función «Cumplido de entrega» (comprobante PDF) incluida en Profesional, Empresarial y Total; el plan Empresarial incorpora también SMS automáticos. Los clientes existentes la reciben activada."
+},
+{
+"v": "v213 · 1.6.15",
+"t": "Botón «Cumplido PDF» ahora en la primera columna (visible en móvil)."
+},
+{
+"v": "v212 · 1.6.14",
+"t": "**Cumplido de entrega (comprobante PDF):** en el panel del custodio/chofer, cada servicio entregado tiene el botón «Cumplido PDF»; el operador y el administrador lo descargan desde Entregados. Incluye datos del servicio, quién recibió, firma, fecha/hora y tiempos, con código de verificación y aviso de confidencialidad. **Menú móvil:** al abrir «Datos de ejemplo» o «Preferencias» ya no salta al inicio. **Modo TV en móvil:** botones Mostrar/Vista ordenados en cuadrícula."
+},
+{
+"v": "v211 · 1.6.12",
+"t": "**Formularios por secciones (nuevo servicio, reportes, configuración):** cada sección tiene un botón «Continuar ›» que la cierra, deja su resumen en el encabezado y abre la siguiente. La última sección no lo muestra: se guarda con el botón de abajo."
+},
+{
+"v": "v210 · 1.6.11",
+"t": "**Reporte del custodio y del chofer:** ya no muestran velocidad ni vía en ninguna parte (ni el campo ni el aviso al tocar «Mi ubicación»); ambos datos se toman solos del GPS y la sala los sigue viendo."
+},
+{
+"v": "v209 · 1.6.10",
+"t": "**Archivo mensual:** «Descargar Excel» ahora baja directamente el Excel del mes con formato (hojas Resumen, Servicios con guía, fechas, chofer, custodio, ruta, precintos, Reportes y Empresas) en vez de abrir la analítica. **Copia de seguridad por correo:** el correo tiene formato con la marca de la empresa y datos del archivo. **Reportes en ruta por aprobar:** tarjetas más compactas en móvil y tableta. Se verificó que restaurar una copia devuelve el sistema exactamente al estado guardado (servicios, reportes, usuarios y configuración). La versión vuelve a la serie 1.6 (1.6.10)."
+},
+{
+"v": "v208 · 1.6.10",
+"t": "**Paginación en todas las listas:** ahora también paginan las tablas de estadísticas (rutas, operadores, empresas), «Camiones en ruta» del mapa, clientes usados sin registrar, historial de cambios del servicio, equipos GPS, pagos de la membresía y, en el panel de licencias, clientes, pagos, actividad y mensajes. **Revisión de reportes en ruta:** si el custodio o el chofer del servicio tienen GPS asignado, aparecen los botones «Ubicación del custodio» y «Ubicación del chofer» para traer su posición y confirmarla o editarla. **Reporte del custodio:** se quitó «Velocidad y vía» (se toman solas del GPS al enviar o tocar «Mi ubicación»). El paquete ahora se nombra con la versión (Custodiapp-v1.6.10.zip)."
+},
+{
+"v": "v207 · 1.6.9",
+"t": "**Avisos al celular y alertas:** cuando llega un reporte de custodio, el aviso del dispositivo ahora dice empresa, guía, ruta abreviada y novedad (antes no se enviaba aviso con datos del servicio). El aviso «Toca enviar reporte» y la ventana de alarma ya no muestran la placa: usan guía, ruta y empresa. La ventana «Revisión» del reporte muestra empresa y guía."
+},
+{
+"v": "v206 · 1.6.8",
+"t": "**Dashboard:** «Llegadas esperadas hoy» también muestra la guía en lugar de la placa, igual que «Requieren atención»."
+},
+{
+"v": "v205 · 1.6.7",
+"t": "**Notificaciones y «Reportes en ruta por aprobar»:** ya no muestran la placa; ahora van empresa, guía, ruta abreviada (con la completa debajo), novedad, ubicación y quién reportó, con salto de línea entre empresa y ruta; la tarjeta del reporte añade estado del servicio y chofer. **Chats del operador:** cuando el custodio o chofer tiene varios servicios, cada uno se ve como una tarjeta compacta (guía, ruta abreviada, estado y empresa), en móvil y tableta. **Dashboard:** «Requieren atención» muestra guía y ruta abreviada en lugar de la placa; «Llegadas esperadas hoy» queda en una sola columna en tableta."
+},
+{
+"v": "v204 · 1.6.6",
+"t": "**Copias de seguridad:** se corrigió el error que impedía enviar la copia por correo (la dirección se pasaba mal al servicio de correo); ahora, si falla, se muestra el motivo real. Los botones Guardar y «Guardar y enviar ahora» quedan dentro del mismo módulo que la frecuencia y el correo de destino. La lista de copias tiene paginación. Se crea una copia cada día y se conservan 60 días (2 meses); la copia de instalación no se borra. **Confidencialidad:** todo archivo descargado (Excel, CSV, copia de seguridad, «Descargar mis datos») muestra un aviso; los Excel/CSV incluyen una hoja/línea «Confidencial» con el nombre de la empresa y el correo de la copia lo advierte. **Términos y privacidad:** nueva ventana visible en el pie de todas las pantallas (incluido el ingreso) y enlazada desde la autorización de datos. Textos en es/en/pt."
+},
+{
+"v": "v203 · 1.6.5",
+"t": "**Notificaciones y «Reportes en ruta por aprobar»:** ahora muestran cliente, guía, ruta (abreviada y completa), novedad y quién reportó. **Usuarios:** el formulario de nuevo operador, visitante o administrador pedía el correo dos veces; ahora una sola. **Chat de la sala:** una sola conversación por custodio o chofer que ven todos los operadores; cada mensaje muestra qué operador lo envió; el historial se borra solo a las 48 horas (incluye notas de voz). En la lista de chats de la sala cada custodio o chofer muestra guía, empresa, ruta y estado de su servicio. **Panel de custodio y de chofer:** «Servicios entregados» muestra ruta abreviada y completa y el chofer (o custodio) del servicio. **Ícono de la app:** al agregar la app al celular se usa el ícono que el proveedor suba en el panel de licencias (Personalización → Marca y logo → Ícono de la app); sin imagen se usa el de Custodiapp. A partir de aquí la versión sube con cada paquete (esta es la 1.6.5)."
+},
+{
+"v": "v202",
+"t": "**Tableta:** el menú lateral ahora se abre con un toque (antes solo con el mouse): el primer toque muestra los nombres y el segundo entra; la barra flotante ya no queda tapada por el aviso de licencia. «Requieren atención» usa 2 columnas en tableta vertical (sin espacio vacío), el tablero de indicadores se acomoda sin tarjetas sueltas y la lista de Destinatarios es compacta, con Editar y Quitar a la derecha."
+},
+{
+"v": "v201",
+"t": "**Notificaciones:** el panel «Reportes en ruta por aprobar» queda alineado (etiqueta, placa/cliente, ubicación y botón «Revisar») en móvil, tableta y web. **Archivo mensual** con paginación. **Excel** de clientes, choferes, custodios y camiones: descarga con formato (encabezado de color, filtros, anchos) y respaldo en CSV. **Copias de seguridad → Envío automático por correo:** elija semanal, mensual o no enviar, el correo de destino y «Guardar y enviar ahora». **Panel de licencias:** Personalización rediseñada (paletas listas, vista previa en vivo, ajuste fino, tarjetas para subir logo y favicon con vista previa) y formularios alineados al margen de su tarjeta. **Facturas:** cada pago registrado o aprobado emite una factura con número consecutivo y la envía al correo del contacto de la empresa; antes del vencimiento se envía una proforma (aviso previo al cobro). Vista imprimible/PDF, reenvío y emisión manual en el historial del cliente; ajustes en Pagos → Facturas automáticas."
+},
+{
+"v": "v200",
+"t": "**Verificación en dos pasos (sistema):** los interruptores de «Métodos de verificación» ahora son independientes: puede tener **varios métodos activos a la vez** (correo, SMS, WhatsApp, Telegram, app, passkey), ver cuál es el **principal** y usar «Hacer principal»; siempre debe quedar al menos uno. Al iniciar sesión se usa el principal y, si falla, puede elegir cualquiera de los activos. Cuando un canal no está disponible, la pantalla dice la **razón exacta** (falta el correo o el teléfono en el perfil, SMS o WhatsApp sin habilitar por el administrador, tope diario de SMS, sin bot de Telegram o sin abrir el bot) en vez de «falta su teléfono»."
+},
+{
+"v": "v199",
+"t": "**Passkey sin clave:** en el ingreso del sistema y del panel de licencias, escriba el usuario y pulse «Ingresar con passkey» (exige huella, rostro o PIN); si falla, se ingresa con clave + cualquier otro método de dos pasos (app, correo, Telegram, SMS, WhatsApp). **Panel de licencias:** verificación en dos pasos con interruptores (varios métodos a la vez, principal/adicional, hacer principal); pagos, buscador de clientes y avisos rediseñados; «Actualizar» muestra primero el sistema de los clientes y luego el panel (con versión visible, v1.6.0, también en el menú); planes y precios como tarjetas con ventana emergente en móvil y tableta. **Mensajes y avisos:** muestran Habilitado/Desactivado reales (SMS ya no se «desactiva» al guardar; correo, actualizaciones y mapas con estado). **Tableta:** selector de iconos y botón «Vista del menú», listas de camiones, clientes, destinatarios, usuarios (vista de lista por defecto), actividad y dashboard reordenadas; «Registrar pago» con el texto debajo del botón; Formato de hora, Apariencia e Idioma con el mismo ancho. **Instalador:** corregido un error grave (un botón «Probar» podía disparar la instalación completa); verificados Guardar/Editar/Probar de todos los módulos; manual de instalación actualizado con capturas."
+},
+{
+"v": "v198",
+"t": "«Primeros pasos»: corregido el cuadro rojo gigante en móvil (la barra de progreso se estiraba); ahora la barra ocupa el ancho y los botones «Ver pasos» y «Cerrar» quedan lado a lado. En web/laptop sigue en una sola fila."
+},
+{
+"v": "v197",
+"t": "Encabezado de marca configurable (Más → Mi empresa → «Encabezado de correos, PDF y enlace público»): solo logo · logo y nombre · logo, nombre y eslogan · solo nombre, con tamaño pequeño/mediano/grande. Aplica al correo de reportes (rediseñado: logo arriba y guía debajo, se ve bien en móvil), PDF de informe y de GPS, correos del sistema (ahora llevan el logo de la empresa) y enlace público de seguimiento (el logo cabe en el margen). Popup de notificaciones ajustado a pantallas estrechas."
+},
+{
+"v": "v196",
+"t": "Instalador: pide y guarda **todos** los datos de la empresa (logo, color, eslogan, razón social, identificación fiscal, país → estado/departamento → ciudad con listas, dirección, teléfono, WhatsApp, Telegram, correo y web) en la misma ficha de «Más → Mi empresa»; valida teléfonos con indicativo; se quita el botón de prueba del captcha (no se puede verificar sin una persona); si el sistema ya está instalado, las pruebas responden con un aviso claro en vez de «403»; mensajes del instalador traducidos a EN/PT. Correos: el pie muestra razón social, RIF, dirección, teléfono, WhatsApp, Telegram, correo y web. «Mi empresa» incorpora «Estado / departamento». Panel de licencias → Empresa desarrolladora: listas de país, estado/departamento y ciudad."
+},
+{
+"v": "v195",
+"t": "Panel de licencias → Pasarelas: botón «Guardar y enviar prueba» en Correo, Telegram, SMS y WhatsApp (envía un mensaje de prueba a los datos del super administrador y muestra el error real si falla)."
+},
+{
+"v": "v194",
+"t": "Instalador: las pruebas de reCAPTCHA y Telegram ya no se cuelgan (IPv4 forzado, plazos cortos, reintento, mensaje claro si el servidor corta la conexión); SMS, WhatsApp API y primer equipo GPS ahora son módulos con **Guardar / Editar / Probar** (SMS de prueba a su teléfono, comprobación de conexión con Meta, validación del IMEI) y pueden omitirse. Panel de licencias: «Funciones habilitadas» del cliente en 3 columnas por grupo (2 en tablet, 1 en móvil)."
+},
+{
+"v": "v193",
+"t": "Instalador: datos de empresa y super administrador ordenados en módulos numerados (indicativo telefónico, selector de tipo de documento, Telegram sin repetir), correo de bienvenida al administrador y correo de prueba con el error real. Panel de licencias: **Asistente de configuración** en 8 módulos que se guardan por separado (super administrador, empresa desarrolladora, contacto, logo, colores, correo de salida SMTP/API con prueba, seguridad, cobros), formulario de cliente ajustado, aviso por correo en cada ingreso y cierre por inactividad opcionales."
+},
+{
+"v": "v192",
+"t": "Ayuda: nuevas entradas sobre permisos al instalar/actualizar («No se pudo escribir…», propietario www/root, Nginx y .htaccess), cómo comprobar avisos reales y cómo conectar la API; el panel de licencias muestra la misma guía en «Actualizar este panel» con el usuario de PHP. API: permiso «escritura» (POST servicios y PUT servicio&id= para servicios programados). Traducciones corregidas (Toca reportar, Entregas a tiempo, Ampliar)."
+},
+{
+"v": "v191",
+"t": "API para clientes externos (solo lectura): Más → Integraciones → «API para clientes externos». Claves propias (se guardan cifradas con hash y se ven una sola vez), permisos por clave (servicios, reportes, ubicación), límite por cliente, vencimiento, revocación, límite de 120 peticiones por minuto, descripción OpenAPI (`?r=v1&p=openapi`) y webhooks firmados (HMAC-SHA256) para cambio de estado, reporte nuevo y entrega. Pruebas: `pruebas/api_externa.js`."
+},
+{
+"v": "v190",
+"t": "Panel de licencias: la actualización desde el panel ahora prueba varias formas de escribir cada archivo (temporal, sobrescribir, borrar y recrear, sin bloqueo), restaura lo ya cambiado si algo falla y, si el hosting no deja escribir, indica permisos y usuario de PHP exactos."
+},
+{
+"v": "v189",
+"t": "Instalador: campos reales del primer equipo GPS (nombre, IMEI, tipo, placa) con clave generada y mostrada una vez; datos de ejemplo con 3 camiones (se borran con «Borrar datos de ejemplo»); gráfico «Estado de la flota» más grande."
+},
+{
+"v": "v188",
+"t": "Verificación en dos pasos con varios métodos a la vez, en el sistema y en el panel de licencias: el método principal se usa primero y, si falla, al iniciar sesión se puede elegir cualquier otro ya configurado (app, passkey, correo, SMS, WhatsApp, Telegram); en licencias se pueden añadir y quitar métodos adicionales. Actualización del panel de licencias: si el servidor no deja crear archivos nuevos en la carpeta, se sobrescriben los existentes y .htaccess ya no detiene la actualización. **Si el panel instalado aún es una versión anterior y muestra el error de «.htaccess», suba el ZIP con el Administrador de archivos de su hosting (Extraer sobre la carpeta licencias) en vez de usar «Actualizar panel».** El zip del panel de licencias ya no incluye `.htaccess`; viene aparte como `licencias-htaccess.txt` para instalaciones nuevas."
+},
+{
+"v": "v187",
+"t": "Seguridad: «Seguridad de acceso», anti-spam (reCAPTCHA) y bitácora de seguridad pasan a «Seguridad de mi cuenta» (administrador); interruptores visibles para el aviso de inicio de sesión y la alerta de ataques. Personalización: los botones del menú se ordenan arrastrando, con selector de cuántos botones van en la barra (computadora y teléfono) y «Guardar colores» separado de «Guardar menú». Dashboard en tableta: tarjetas en dos columnas."
+},
+{
+"v": "v186",
+"t": "Instalador: campos reales de SMS (proveedor, URL, usuario, clave, remitente) y WhatsApp (ID de teléfono y token), con las claves guardadas cifradas. Integraciones: nueva sección «Anti-spam (reCAPTCHA)» para guardar, probar y quitar las claves después de instalar. Choferes, custodios, camiones y clientes: botón «Descargar Excel». Correo: un destinatario rechazado ya no impide enviar a los demás."
+},
+{
+"v": "v185",
+"t": "Panel de licencias: passkey o llave de seguridad como método de 2 pasos (registro e ingreso, con códigos de respaldo); Resumen con gráfico de ingresos de 12 meses, clientes por plan e instalaciones sin conexión; corregido el error «..htaccess.nuevo» al actualizar el panel (ya no se detiene si no puede escribir .htaccess). Nueva página «Actividad» con el registro de ingresos, intentos fallidos, pagos y cambios."
+},
+{
+"v": "v184",
+"t": "Dashboard: nuevas tarjetas de puntualidad por día, servicios creados por día, rutas con más viajes (con horas promedio), carga por operador y desvío del tiempo de ruta. «Entregas a tiempo» ahora muestra cuántas fueron con retraso. El mapa se mantiene."
+},
+{
+"v": "v183",
+"t": "Ventanas emergentes: fondo más oscuro y desenfocado para que el contenido de atrás no se mezcle con el formulario (Editar datos y demás)."
+},
+{
+"v": "v182",
+"t": "Instalador: cada bloque (empresa y administrador, licencia, correo, reCAPTCHA, Telegram) con botones Guardar / Editar y estado; pruebas reales de licencia, envío de correo, claves de reCAPTCHA y token de Telegram (con mensaje a un usuario); borrador guardado en el navegador; instructivos y pasos opcionales de SMS, WhatsApp y GPS; el administrador principal ahora registra documento, teléfono/WhatsApp y Telegram desde la instalación. «Primeros pasos» pasa a una barra compacta desplegable con más pasos (2 pasos, correo, SMS, WhatsApp, GPS)."
+},
+{
+"v": "v181",
+"t": "«Telegram» queda marcado en Primeros pasos y como «Token guardado» en Integraciones si el token se configuró al instalar; «2 pasos activado»; «Mi perfil» abre en ventana emergente; menú de notificaciones con márgenes; botón «Registrar pago» alineado; la compresión de fotos pasó a Almacenamiento de fotos; formulario de teléfono del panel de licencias corregido (selector de país + número)."
+},
+{
+"v": "v180",
+"t": "Botón «Marcar entrada / Marcar salida» del operador movido a la barra superior, justo después del botón de chat. Instalación y acceso: el captcha ya no bloquea el ingreso si Google no responde o las claves están mal (queda en bitácora); interruptor de emergencia `datos/sin_captcha.txt`; corregido que la passkey pedía captcha otra vez en el segundo paso; nuevo botón «Restablecer verificación» (usuarios que perdieron teléfono, app o passkey); solo el administrador principal cambia la clave o restablece a otro administrador."
+},
+{
+"v": "v179",
+"t": "Avisos de seguridad: correo con formato y Telegram al usuario cuando alguien inicia sesión en su cuenta (fecha, equipo, IP), y alerta al superadministrador por bloqueos y demasiados intentos (máx. 1 cada 30 min por evento). Se apagan en config/general → seguridad (avisoIngreso / avisoAtaque). Monitoreo en vivo: botón «Ampliar mapa» y redibujado automático cada 30 s (también el mapa del Dashboard). es/en/pt."
+},
+{
+"v": "v178",
+"t": "Menú: botón «Marcar entrada / Marcar salida» (operador) después de los chats; foto del usuario en el menú; chats con custodios en 2 columnas (lista a la izquierda, conversación a la derecha); preferencias (menú principal, formato de hora, apariencia, idioma) ajustadas al margen en todas las pantallas; «Cerrar sesión» como botón rojo."
+},
+{
+"v": "v177",
+"t": "GPS: reproducción del recorrido (botón ▶ y línea de tiempo que mueve el mapa punto a punto) y llegada estimada aproximada según distancia al destino y velocidad. Traducido es/en/pt."
+},
+{
+"v": "v176",
+"t": "GPS: franja de alertas (sin señal más de 45 min y exceso de velocidad >100 km/h) para equipos con servicio activo; al tocar una alerta se abre el equipo. Traducida es/en/pt."
+},
+{
+"v": "v175",
+"t": "Aviso de conflicto en la sincronización: si un cambio hecho sin conexión reemplaza una modificación reciente de otra persona en el mismo dato, el servidor lo detecta y la app avisa. Pruebas de conflictos en `pruebas/sync_conflictos.js`."
+},
+{
+"v": "v174",
+"t": "Auditoría de arquitectura (docs/ARQUITECTURA.md): índices nuevos en la base de datos (migración automática), bloqueo anti-pisado en el panel de licencias, documentación de API y del esquema corregida, pruebas de sincronización y de usuarios en `pruebas/`."
+},
+{
+"v": "v173",
+"t": "Traducciones: corregidos los textos con cantidades que mostraban «#» en inglés/portugués (en precaución, por salir, más que antes…), más «N por reportar ahora», «Faltan N días» y la nota del código de país. GPS: filtros rápidos Todos / En línea / Sin señal / Con servicio."
+},
+{
+"v": "v172",
+"t": "Analítica: Ordenar también aplica a las tablas de rutas y operadores. Mapas (Dashboard, Monitoreo y GPS): se muestran los puntos de control y las ciudades configuradas. Corrección: la lista de usuarios ya no falla si el servidor no devuelve sesiones."
+},
+{
+"v": "v171",
+"t": "Dashboard: \"Requieren atención\" y \"Llegadas esperadas hoy\" paginan de 6 en 6 (si hay más); el mapa en vivo se ajusta al alto de la lista y el gráfico de estado de la flota es más grande."
+},
+{
+"v": "v170",
+"t": "Popups se cierran al tocar fuera; Usuarios: selector de vista (tarjetas, cuadrícula, lista), botón Editar en administradores, el administrador puede cambiar el usuario, foto opcional (avatar genérico si no hay) y Mi perfil con Teléfono/WhatsApp, correo y Telegram obligatorios."
+},
+{
+"v": "v169",
+"t": "Entregados: los botones de vista, filtros y ordenar suben justo debajo de Analítica y Archivo mensual (igual que En Ruta)."
+},
+{
+"v": "v168",
+"t": "Panel de Usuarios en tarjetas (administradores, operadores, visitantes, custodios y choferes): cada tarjeta muestra nombre, estado, contacto y sus botones; se adapta a móvil, tablet, laptop y web."
+},
+{
+"v": "v167",
+"t": "\"Seguridad de mi cuenta\" ahora son tarjetas (Mi clave, Método de verificación, App de códigos, Passkey y llaves, Mis datos, Seguridad del sistema); cada una abre su propia pantalla con botón de volver, mostrando menos información a la vez. Revisado en móvil, tablet, laptop y web."
+},
+{
+"v": "v166",
+"t": "Verificación en 2 pasos: los métodos (correo, SMS, WhatsApp, Telegram, app de códigos, passkey) ahora son interruptores; siempre hay uno activo. El passkey avisa que necesita dominio con https (no funciona con IP ni http)."
+},
+{
+"v": "v165",
+"t": "Seguridad: (1) corregido un fallo en la sincronización: al actualizar un registro, los campos protegidos del perfil (rol, invitación, id de custodio, horario) podían modificarse; ahora se conservan. (2) Correo, teléfono y Telegram del propio usuario solo se cambian con la clave actual (nuevo campo en «Editar datos»), porque reciben los códigos de 2 pasos. (3) La descarga de actualizaciones envía la clave de licencia por POST/encabezado (el GET sigue aceptándose para instalaciones antiguas)."
+},
+{
+"v": "v164",
+"t": "Auditoría de seguridad (SAST + pruebas de ataque): carpeta `datos/` se bloquea sola (.htaccess + index), protección SSRF reforzada en pasarelas SMS/WhatsApp, correo del proveedor ya no está escrito en el código, cookie segura del panel de licencias detrás de proxy, página pública de baja con traducción habilitada. Traducciones revisadas: «Sin novedad» (EN), portugués de Brasil unificado, «license» unificado."
+},
+{
+"v": "v163",
+"t": "Verificación en 2 pasos obligatoria e independiente por usuario (correo, SMS, WhatsApp, Telegram, app de códigos, passkey / llave física con WebAuthn); pantalla «Seguridad de mi cuenta» rehecha. Registro obligatorio: correo, teléfono y Telegram (usuarios con clave) y cédula + teléfono (custodio/chofer). «Suprimir datos» y «Eliminar» borran de raíz. El administrador edita datos de operadores, visitantes, custodios y choferes («Editar datos»). En Ruta: Vista/Filtros/Ordenar bajo Analítica y Nuevo servicio; Itinerario móvil con mejor espaciado."
+},
+{
+"v": "v162",
+"t": "Planes y licencias: 4 funciones nuevas licenciables (Dashboard, Detalle de la carga, Entrega pactada/parcial/OTIF, Alertas de GPS), funciones agrupadas por categoría y plan nuevo «Empresarial» (Básico · Profesional · Empresarial · Total · A medida). Los clientes existentes conservan lo que tenían hasta que se les guarde un plan."
+},
+{
+"v": "v161",
+"t": "Menú: el botón Dashboard tiene icono propio y siempre aparece primero, antes de Itinerario, aunque el menú tenga un orden guardado."
+},
+{
+"v": "v160",
+"t": "Alertas de GPS: exceso de velocidad y desvío de la ruta planificada (límites en Configuración → Operación; 0 desactiva), visibles en el Dashboard («Requieren atención») y en Datos del servicio. Fotos de soporte indican que sirven para manifiesto, remisión, factura y permisos."
+},
+{
+"v": "v159",
+"t": "Entrega: estado Completa / Parcial / Con mercancía dañada (con detalle obligatorio), visible en los reportes y en Datos del servicio. Analítica: nuevo indicador OTIF (a tiempo y completa; usa la entrega pactada o el tiempo de la ruta). Nuevos eventos «Cargando en origen» y «Descargando en destino»."
+},
+{
+"v": "v158",
+"t": "Servicio: peso, volumen, bultos, carga peligrosa (HAZMAT, clase/ONU), cadena de frío (rango de temperatura) y entrega pactada (ventana desde/hasta). Se ven en el detalle y en Datos del servicio; el Dashboard avisa «Ventana de entrega vencida» o «En riesgo de llegar tarde». Los servicios existentes no cambian."
+},
+{
+"v": "v157",
+"t": "Dashboard: ajuste para tablet y móvil (cifras en 4 y 2 columnas sin huecos)."
+},
+{
+"v": "v156",
+"t": "Dashboard: selector de período (Hoy / 7 / 30 días), comparación con el período anterior, mini-gráfica en Entregados, viaje promedio, medidor de entregas a tiempo y lista «Llegadas esperadas hoy». Dashboard es el primer botón del menú."
+},
+{
+"v": "v155",
+"t": "Nuevo **Dashboard** de inicio (cifras clave, mapa en vivo, alertas, estado de flota, entregas por día y empresas). Mapas: nuevos fondos Esri y Google Maps (requiere clave de API de Google, campo en Integraciones › Mapas); Carto Voyager sigue disponible pero puede exigir licencia."
+},
+{
+"v": "v154",
+"t": "Panel de licencias: el filtro de Pagos usa Mes y Año en listas desplegables en lugar del campo de mes del navegador (que algunos navegadores muestran vacío)."
+},
+{
+"v": "v153",
+"t": "**Modo TV:** selector «Mostrar: En ruta / Itinerario»; cada uno recuerda su propia vista (Compacta, Normal, Grande o Lista). En computador la vista Compacta muestra 6 columnas y la Normal 4. El Itinerario ahora también tiene vista en Lista."
+},
+{
+"v": "v152",
+"t": "**Panel de licencias:** Actualizar, Planes y precios, Pasarelas, Avisos y Seguridad se muestran en 2 columnas en computador y laptop (≥1000 px) y en 1 columna en tableta y celular. **Copias de seguridad del panel:** botón Borrar en cada copia; se crean al actualizar o restaurar el panel y se conservan solo las 5 más recientes."
+},
+{
+"v": "v151",
+"t": "**Panel de licencias:** si `rcc-i18n.js` no está junto a `index.php`, el panel lo busca en las carpetas vecinas de la aplicación antes de avisar."
+},
+{
+"v": "v150",
+"t": "**Panel de licencias:** el traductor de idiomas se entrega ahora desde el propio `index.php` (no depende de que el hosting sirva archivos `.js`); si falta el archivo `rcc-i18n.js` o hay un error, el aviso lo indica con claridad."
+},
+{
+"v": "v149",
+"t": "**Chats con operadores (computador):** la lista queda a la izquierda y la conversación a la derecha, sin abrir ventana aparte; en tableta y celular se mantiene como antes. **Modo TV (computador):** la vista Compacta muestra 4 columnas en lugar de 6."
+},
+{
+"v": "v148",
+"t": "**Destinatarios:** los canales (Correo, Telegram, WhatsApp, SMS) se muestran como botones en la tabla y se activan o apagan con un toque, sin entrar a editar. **Idiomas:** corregidos textos que quedaban en español al elegir portugués o inglés (modo TV, sesión, colores, ayudas). **Panel de licencias:** si el navegador o el hosting bloquea el archivo del traductor (`rcc-i18n.js`), el panel lo carga por otra vía y, si no puede, avisa qué archivo subir."
+},
+{
+"v": "v147",
+"t": "**Tableta (700–1000 px):** el buscador pasa a botón con lupa; el itinerario muestra hora, ruta, estado y botones sin apretarse; el menú de Analítica es una fila de pestañas; el Modo TV es más compacto (se oculta la vista de 4 columnas); Destinatarios, Puntos de control y Usuarios se muestran como tarjetas con los botones en horizontal; el selector de posición del menú principal también aparece en tableta."
+},
+{
+"v": "v146",
+"t": "**Servidor y recursos** (Integraciones y sistema): uso del VPS (CPU, memoria, disco, PHP, base de datos), comparación con los requisitos mínimos y recomendados, veredicto de si el servidor es suficiente, capacidad estimada de usuarios y qué hacer si falta algo. **Modo TV:** botón para pantalla completa. **Menús ordenados:** el engrane se divide en Operación y Sistema, e Integraciones y sistema se agrupa en Mensajes y avisos, Mapas y equipos GPS, Servidor y datos, Seguridad, Aplicaciones y Zona de riesgo, sin perder ninguna función. **Corrección:** guardar el servicio de mapas ya no se mezcla con Telegram."
+},
+{
+"v": "v145",
+"t": "**Tableta y laptop:** en tableta vertical (hasta 1000 px) la lista de servicios usa una sola columna con el detalle a pantalla completa, como en el celular (antes quedaba la lista cortada junto a un panel vacío); en tableta horizontal y laptop se mantiene la lista con el panel de detalle. Revisado sin desbordes en 768, 820, 1024, 1180 y 1366 px. **Panel de licencias:** pie alineado con el contenido cuando hay menú lateral."
+},
+{
+"v": "v144",
+"t": "**Mapas:** los puntos de control y referencias del catálogo (con su ubicación) se dibujan siempre en Monitoreo en Vivo y en el Mapa de GPS, aunque el chofer o el custodio no tengan GPS (ícono por tipo y nombre al pasar el cursor). **Modo TV:** nueva vista **Lista (una columna)** con el diseño del Itinerario (estado, ruta, servicio, última ubicación y reporte)."
+},
+{
+"v": "v143",
+"t": "**Puntos de control y ciudades:** el nombre que escribe es lo que se busca en el mapa (ya no se mezcla con la vía); las coordenadas se llenan solas mientras escribe o con «Buscar en el mapa», y ya no hace falta escribirlas: al guardar sin coordenadas el sistema las busca por el nombre."
+},
+{
+"v": "v142",
+"t": "**Servicio de mapas** movido a **Más → Integraciones y sistema → Servicio de mapas** (mapa de fondo y aplicación para abrir ubicaciones y rutas). **Rutas habituales:** separación entre «Google Maps» y «Eliminar»."
+},
+{
+"v": "v141",
+"t": "**Itinerario:** más espacio entre el estado («Programado», «Sin hora») y el botón «Iniciar ruta» en la web."
+},
+{
+"v": "v140",
+"t": "**Licencias:** símbolo de moneda ($, €, Bs…) en todos los precios y montos; secciones en 2 columnas en la web y 1 en el móvil; **botón Eliminar en cada pago** (Historial y Pagos; recalcula el vencimiento); **buscador de clientes**; encabezado móvil corregido. **Itinerario:** la hora en formato 12 h ya no se monta sobre la fecha (AM/PM bajo la hora) y los campos de fecha y hora se ajustan a su columna."
+},
+{
+"v": "v139",
+"t": "**Panel de licencias — idioma:** el selector ES · EN · PT recarga el archivo de traducciones sin usar copias viejas del navegador (versión por fecha) y funciona aunque el archivo no haya cargado; traducidos «Pagos», monedas, «al día», precios por plan y textos de Personalización."
+},
+{
+"v": "v138",
+"t": "**Panel de licencias, segunda pasada:** barra superior y menú lateral fijos (no se mueven al hacer scroll), selector de idioma ES · EN · PT siempre visible arriba a la derecha, nueva sección **Personalización** (tema oscuro/claro/automático, colores principal y de barra con texto automático legible, logo, favicon, vista previa y pie de créditos, cada bloque con su propio botón Guardar), **Mis datos** separado, y **Planes y precios** rediseñado con tarjetas por plan (precio, clientes, funciones incluidas) más tabla de precios por función. Todo traducido ES/EN/PT."
+},
+{
+"v": "v137",
+"t": "**Panel de licencias reestructurado:** menú lateral agrupado con íconos (Panel · Gestión · Comunicación · Sistema · Configuración; en el móvil, menú desplegable), nueva pantalla **Resumen** (ingresos del mes, clientes, avisos, bloqueados, pagos por aprobar, próximos vencimientos y últimos pagos), nueva pantalla **Pagos** (todos los pagos con filtro por cliente y mes y totales por moneda) y **Clientes** como lista aparte. **Corregido:** al registrar un pago la pantalla ya no se queda cargando: los avisos por correo/Telegram se envían después de responder. Botones «Recargar ahora» y «Borrar caché y recargar» alineados al terminar una actualización."
+},
+{
+"v": "v136",
+"t": "**Idiomas y formatos:** fecha y hora siguen el idioma elegido (es/en/pt); nuevo «Formato de hora» (Automático, 12 h, 24 h) con ejemplo en el menú del engrane; Excel/PDF salen en el idioma activo; se tradujeron los tipos de documento y accesos de custodio/chofer; el reloj se alinea con el margen en la web. **Mapas:** en «Configuración → Operación» se elige el mapa de fondo (OpenStreetMap, Carto, Satélite, Relieve) y la app para abrir ubicaciones y rutas (Google Maps, OpenStreetMap, Waze, Apple Maps, Bing); al escribir el nombre de un punto de control o ciudad el sistema busca el lugar, llena las coordenadas y marca el mapa (botón «Buscar en el mapa»); en «Nueva ruta» el mapa dibuja la ruta por carretera con las paradas y llena distancia y tiempo. **Modo TV:** botones de vista con íconos y nueva vista «Itinerario»."
+},
+{
+"v": "v135",
+"t": "**Rutas** abre cada sección en una ventana (sin acordeones); **Minutas** con margen en el móvil; menú del engrane con «Más herramientas» y «Preferencias» como botones plegables, «Sincronizar ahora» y «Borrar caché» más visibles, «Mi perfil» y «Seguridad de mi cuenta» como botones pequeños; los formularios de fotos muestran formato, tamaño y peso final; las notas de voz se graban en mono a 24 kbps (mucho más livianas)."
+},
+{
+"v": "v134",
+"t": "**Pantallas en móvil y web:** botones de logo a la derecha; Rutas en 4 acordeones con paginación; Modo TV con vistas Compacta/Normal/Grande; Analítica, historial de pagos y minutas en tarjetas legibles; Seguridad de mi cuenta en tarjetas numeradas; menú del engrane sin línea lateral. **Respaldo semanal:** cada 7 días el respaldo (sin fotos, máx. 8 MB) llega por correo a la dirección «responder a» o remitente de la empresa; se apaga con el ajuste `respaldo_semanal=0`. **Tiempo real:** una consulta larga (`espera`, hasta 15 s) avisa al instante cuando hay mensajes, chats o reportes nuevos; si el hosting limita procesos simultáneos, se apaga con el ajuste `tiempo_real=0` y vuelve a consultar cada 20 s."
+},
+{
+"v": "v132",
+"t": "**Correos más compactos:** hora y ubicación en letra más pequeña (móvil y web); el botón «Ver en Google Maps» ocupa todo el ancho en el móvil; placa, precintos y códigos de acceso sin el espaciado exagerado entre letras (antes usaban fuente monoespaciada)."
+},
+{
+"v": "v131",
+"t": "**Correos:** el encabezado del correo de reportes queda en una sola línea en móvil (logo · empresa · guía); el pie muestra cada dato (ubicación, teléfono, WhatsApp, Telegram, correo, web) con su icono (del color del texto) y enlace que se toca, en dos columnas en la web. Los correos del panel de licencias (avisos, códigos de acceso, contacto) llevan ahora el logo, nombre y colores del dueño y salen en el idioma del panel (es/en/pt)."
+},
+{
+"v": "v130",
+"t": "**Panel de licencias:** casillas y opciones ya no se estiran (móvil y web); «Registrar pago» guarda y lleva al historial (sin duplicar al recargar); al vencer la membresía (pasados los días de gracia) la empresa queda «Suspendida por vencimiento» hasta registrar el pago o pulsar «Reactivar» (sirve también sin pago); panel completo en español, English y Português (selector en el pie)."
+},
+{
+"v": "v129",
+"t": "**Hora fija bajo el encabezado:** la barra con la hora y la fecha del país (según la zona horaria elegida en Configuración) queda pegada debajo del encabezado y no se mueve al hacer scroll."
+},
+{
+"v": "v128",
+"t": "**Idioma en todas partes:** selector Español · English · Português en el pie, junto a los derechos, de todas las páginas (aplicación, ingreso, seguimiento público, panel de licencias, instalador y página de baja). La página pública de seguimiento ahora se traduce (y toma el idioma del navegador del cliente). Se tradujeron ~100 mensajes del servidor, la minuta automática, etiquetas de tarjetas en móvil y textos de integraciones. Nueva herramienta `herramientas/verificar_i18n.py` (se ejecuta al compilar) que avisa de cualquier texto sin traducir."
+},
+{
+"v": "v127",
+"t": "**Panel de licencias en móvil:** se corrigió el desborde horizontal (cuadro de subida de actualizaciones, campos, tablas y rejillas); en pantallas pequeñas los formularios pasan a una columna y los indicadores a dos. Suba `rastreo-licencias.zip` para verlo."
+},
+{
+"v": "v126",
+"t": "**Rutas por país, paginación y mapas:** «Rutas habituales», «Rutas usadas en servicios» y «Ciudades y puntos» ahora se paginan (10/25/50/100 por página). Los datos de ejemplo (rutas, ciudades, puntos de control y servicios) se generan con las ciudades del país de la empresa; si elige Colombia ya no aparecen rutas de Venezuela (las rutas de ejemplo de otro país se ocultan). Los formularios «Nueva ruta», «Agregar ciudad o punto» y «Punto de control» muestran un mapa: la ruta dibuja origen, destino y línea; en ciudad y punto se toca el mapa para fijar las coordenadas."
+},
+{
+"v": "v125",
+"t": "**Traducción al 100 % y ajustes visuales:** la interfaz completa (formularios, menús, textos de ayuda, avisos y datos de ejemplo) se traduce a English y Português; el diccionario llegó a ~2.500 frases. Los botones «Ayuda» y «Acerca de» ahora se ven como botones y el selector de idioma queda centrado. Los datos de ejemplo cargan 30 ítems por sección (30 camiones y 30 puntos de control). Los nombres de personas, ciudades y datos que usted escribe se dejan tal cual."
+},
+{
+"v": "v124",
+"t": "**Traducciones revisadas y botón de idioma en «Más»:** ahora Español · English · Português también está dentro del menú «Más». El diccionario creció a ~600 frases: textos largos de ayuda, avisos, datos de ejemplo (almacenes, peajes, empresas, novedades, minutas) y reglas con números («hace 4 días», «1–10 de 10», «3 servicios activos»). Los textos que cambian solos (tooltips) también se traducen. Nombres de personas, ciudades y datos que usted escribe se dejan tal cual."
+},
+{
+"v": "v123",
+"t": "**Selector de idioma, «Seguridad de mi cuenta» más clara y reloj sincronizado:** botones Español · English · Português (menú de usuario, pie del ingreso y panel de licencias). Es una traducción por diccionario (`herramientas/i18n_filas.py` → `python3 herramientas/gen_i18n.py`, se ejecuta al construir): traduce menús, botones, etiquetas y buscadores; lo que no esté en el diccionario se ve en español y se agrega en una fila. «Seguridad de mi cuenta» ahora muestra el estado y tres pasos numerados (clave, código extra, mis datos). La hora del reloj sale del servidor, por lo que no depende del reloj del equipo. **Corrección:** se quitó `.user.ini` del paquete (la actualización fallaba con «No se pudo escribir .user.ini» en hostings que lo bloquean) y el actualizador ahora lo ignora."
+},
+{
+"v": "v122",
+"t": "**Ciudades por país, reloj del país y eliminar salidas:** al elegir el país de la empresa (instalador o Configuración) las listas de ciudades, los códigos de ruta (aeropuerto/ciudad) y las coordenadas para estimar km y horas pasan a ser las de ese país (20 países: América y España; Venezuela mantiene su catálogo). Fuente: `herramientas/paises.json` → `python3 herramientas/gen_paises.py` (se ejecuta solo al construir). Nueva franja con la **fecha y la hora del país**, tomadas de la hora del servidor (no del reloj del equipo). En el Itinerario cada salida tiene su botón **Eliminar** (con confirmación)."
+},
+{
+"v": "v121",
+"t": "**Notificaciones en el celular y buscadores:** la ventana de notificaciones (campana) ya no se sale del margen en pantallas pequeñas (queda fija dentro de la pantalla). Los buscadores de listas con mensajes sin leer (por ejemplo «Chats con operadores») ahora filtran de verdad: antes los elementos con mensajes sin leer se mostraban siempre aunque no coincidieran."
+},
+{
+"v": "v120",
+"t": "**Ingreso con los colores de la empresa y personalización del panel de licencias:** la pantalla de ingreso (y la de «Cargando…») ya usa los colores que eligió el administrador, antes de iniciar sesión (el servidor publica solo los colores, ningún dato de la empresa). En el panel de licencias, «Programa y datos del desarrollador» → «Colores del panel»: color principal, barra superior y texto de botones y barra (automático por defecto, con contraste garantizado); se puede volver a los originales."
+},
+{
+"v": "v119",
+"t": "**Auditoría de seguridad:** informe completo en `docs/SEGURIDAD.md`. Correcciones: `cron.php` ya no acepta una clave por defecto por web, límite de intentos al cambiar la clave, protección contra SSRF en pasarelas SMS/WhatsApp, cierre de sesión con las banderas de la cookie. (El `.user.ini` se retiró en v123: el hosting lo administra y bloqueaba la actualización.)"
+},
+{
+"v": "v118",
+"t": "**Página de baja y pantalla de carga con el estilo del sistema; menú personalizable; estado real del envío:** la página pública «Darse de baja» ahora usa los colores y el logo de la empresa (antes salía sin formato porque la política de seguridad bloqueaba los estilos; tiene su propia política estrecha); la pantalla «Cargando…» muestra al instante el logo, el nombre y los colores guardados en el equipo, con un indicador de carga; en Personalización → «Menú del encabezado» el administrador elige cuántos botones son principales y su orden (el resto va en «Más»); al enviar un reporte aparece un aviso corto con lo realmente enviado: correo, WhatsApp, SMS y Telegram."
+},
+{
+"v": "v117",
+"t": "**Colores en correos, PDF y Excel:** los correos al cliente y los del sistema (código, clave, pánico) usan el color principal y la barra elegidos en Personalización, con texto que siempre contrasta; los informes PDF (cumplimiento de ruta y trazabilidad GPS) también; el Excel usa la barra elegida en los encabezados de cada hoja. Corregido un encabezado del Excel («Céduel chofer» → «Cédula chofer»)."
+},
+{
+"v": "v116",
+"t": "Corrección de la v114: en web las pestañas del encabezado vuelven a mostrar su nombre, ahora con iconos más grandes y el título debajo (como en la «vista del menú»); solo los botones de la esquina (notificaciones, mensajes, turno) quedan con icono. La «vista del menú» flotante ahora usa los colores elegidos en Personalización (fondo, texto y pestaña activa)."
+},
+{
+"v": "v115",
+"t": "**Contraste de colores:** el texto se calcula siempre para que se lea sobre cada color (botones, barra superior, pestaña activa y resaltados); si el color principal se parece al de la barra, el resaltado se aclara u oscurece solo. Personalización: 10 colores sólidos nuevos (rojo, naranja, verde, azul, morado, turquesa, amarillo, rosa, negro y amarillo, blanco y rojo) y selectores de **color del texto del encabezado** y **del texto de los botones** (con «Automático»; un color propio que no contraste se ignora)."
+},
+{
+"v": "v114",
+"t": "**Administradores:** solo el primer administrador (el más antiguo, de mayor jerarquía) puede quitar el acceso o eliminar a otros administradores; los demás ven un aviso. «Quitar acceso» ahora se refleja en la lista («Sin acceso») y aparece «Eliminar administrador». Cambiar la clave de un usuario le devuelve el acceso. **Notificaciones:** la campana abre un popup con los reportes en ruta por aprobar (en móvil, una hoja ancha bajo el encabezado). **Web:** pestañas del encabezado solo con iconos (el nombre aparece al pasar el cursor). **Mensajes (web):** lista de conversaciones a la izquierda y la conversación a la derecha; en móvil sigue abriéndose en ventana. **Mapa de GPS:** botón «Ampliar mapa» (pantalla casi completa; Esc o «Cerrar» para volver)."
+},
+{
+"v": "v113",
+"t": "El nombre de la pestaña pasa a escribirse «Intinerario», como lo pidió el administrador."
+},
+{
+"v": "v112",
+"t": "Nombres: «Salidas programadas» pasa a **Intinerario** y «Reportes de custodio / de ruta» pasa a **Reportes en ruta** (pestañas, títulos, avisos y ayuda). Reportes en ruta por aprobar: dos columnas en pantallas anchas (una en móvil)."
+},
+{
+"v": "v111",
+"t": "Panel de custodio y chofer: se quitó el buscador general y la barra inferior «Mis servicios»; los servicios activos llevan el título «Servicios en ruta» y el único buscador es el de «Servicios entregados»."
+},
+{
+"v": "v110",
+"t": "Corrección: el enlace público mostraba «Vehículo [object Object]» (la marca del sistema pisaba la marca del camión). «Acerca de»: logo a la izquierda y nombre/eslogan a la derecha, respetando «solo logo / solo nombre / ambos» del panel de licencias; el logo va sobre un recuadro oscuro para verse en modo claro. Personalización: 14 combinaciones nuevas, varias con encabezado claro; con encabezado claro, texto, iconos y menús pasan a oscuro solos. Panel del visitante sin botón «Buscar». Panel de custodio y chofer: «Chat con la sala» integrado en la tarjeta de la sala (a la derecha en web, debajo en móvil), menos espacio entre iconos y nombre, orden «Reportes enviados» → «Servicios entregados» con buscador propio y paginación; el chofer ve el tipo de vehículo y la placa del custodio. Ayuda actualizada (planes, pagos, borrar caché, colores, baja de correos)."
+},
+{
+"v": "v109",
+"t": "«Registrar pago» ya no falla: el aviso se guarda primero en el sistema del cliente y se envía al panel con reintentos automáticos (cada minuto), con correo de respaldo; el panel evita duplicados. Revisión de formularios del sistema y del panel sin errores."
+},
+{
+"v": "v108",
+"t": "Botón **Borrar caché del navegador** (menú y ventana de actualización); limpieza automática de caché al cambiar de versión; aviso con botón si queda en «Cargando…»; tipografías sin bloqueo; «Registrar pago» usa el correo como respaldo si el panel no responde y explica el error."
+},
+{
+"v": "v107",
+"t": "Avisos al superadministrador por correo y Telegram (por vencer, sin pago/bloqueo, pago registrado, pago reportado). Botón **Registrar pago** en Mi membresía del cliente; el panel lo recibe como «Por aprobar» y se aprueba o rechaza. Los pagos manuales y aprobados usan la misma regla de vencimiento."
+},
+{
+"v": "v106",
+"t": "Panel de licencias: menú **Precios** (precio por plan y por función; el monto se sugiere solo y se puede escribir a mano; «A medida» sin precio fijo). El servidor rechaza consultas de GPS si el plan no lo incluye."
+},
+{
+"v": "v105",
+"t": "Los canales por destinatario (Telegram, WhatsApp, SMS) y sus campos de ingreso (usuario de Telegram, celular) se ocultan en servicios y en Destinatarios si el plan no los incluye. «Mi membresía» lista las 17 funciones con ✓/✕."
+},
+{
+"v": "v103",
+"t": "El plan manda las funciones al guardar. La interfaz oculta lo que el plan no incluye: en **Integraciones y sistema** desaparecen Correo, Telegram, SMS, WhatsApp y Equipos GPS según la función; también el menú Mapa de GPS (que exige GPS), Monitoreo, Modo TV, Analítica, Minutas, Archivo y Chats, y los avisos «Sin GPS · activar» en Choferes y Custodios."
+},
+{
+"v": "v102",
+"t": "**Todos los módulos son vendibles**: 6 funciones nuevas en el panel (Monitoreo en Vivo, Mapa de GPS, Modo TV, Seguimiento público, Informes PDF, Minutas y asistencia) → 17 funciones. El servidor rechaza el enlace público si está apagado. Clientes existentes conservan todo activo. **Requiere subir `rastreo-licencias.zip`.**"
+},
+{
+"v": "v101",
+"t": "Ingreso con reCAPTCHA: formulario ajustado a 304 px."
+},
+{
+"v": "v100",
+"t": "Enlace «Darse de baja» en los correos."
+},
+{
+"v": "v99",
+"t": "Modo TV con nombres largos; Monitoreo con ruta del servicio seleccionado y botón atrás; Analítica con Camiones, Rutas y buscador; alineación de calendario/Excel y botones."
+},
+{
+"v": "v98",
+"t": "Correos de inicio y entrega: bloque de color y texto más grandes en web."
+},
+{
+"v": "v74–v97",
+"t": "Correos y enlace público rediseñados, SMS por pasarela, PDF GPS con mapa, selector de GPS en reporte, ajustes móviles, hardening, licencias firmadas Ed25519, CSP sin `unsafe-inline`."
+},
+{
+"v": "1.5",
+"t": "Nombre Custodiapp, Integraciones y sistema, sesión única, GPS por placa/cédula, Camiones, Mapa de GPS, canales por destinatario, marca configurable, menú lateral, limpieza de archivos."
+},
+{
+"v": "1.4",
+"t": "Compresión gzip, sincronización incremental, actualizador del panel de licencias."
+}
+]

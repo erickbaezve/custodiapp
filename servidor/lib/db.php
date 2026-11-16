@@ -38,7 +38,7 @@ function esquema_sql() {
     $txt = $my ? 'LONGTEXT' : 'TEXT';
     $ai = $my ? 'BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
     return [
-        // Usuarios con acceso (administrador, operador, escolta)
+        // Usuarios con acceso (coordinador, operador, escolta)
         "CREATE TABLE IF NOT EXISTS usuarios (
           id VARCHAR(40) PRIMARY KEY,
           rol VARCHAR(20) NOT NULL,
@@ -100,21 +100,23 @@ function esquema_extra() {
 }
 function esquema_columnas() {
     foreach (['ALTER TABLE gps_dispositivos ADD COLUMN asig_tipo VARCHAR(12) NULL', 'ALTER TABLE gps_dispositivos ADD COLUMN asig_id VARCHAR(80) NULL', 'ALTER TABLE gps_dispositivos ADD COLUMN asig_nombre VARCHAR(120) NULL'] as $sq) { try { db()->exec($sq); } catch (Throwable $e) {} }
-    foreach (['ALTER TABLE sesiones ADD COLUMN visto BIGINT NULL', 'ALTER TABLE sesiones ADD COLUMN ip VARCHAR(64) NULL', 'ALTER TABLE auditoria ADD COLUMN nivel VARCHAR(10) NULL', 'ALTER TABLE usuarios ADD COLUMN totp VARCHAR(200) NULL', 'ALTER TABLE gps_dispositivos ADD COLUMN clave_hash VARCHAR(100) NULL', 'ALTER TABLE fotos ADD COLUMN carpeta VARCHAR(30) NULL'] as $s) { try { db()->exec($s); } catch (Throwable $e) {} }
+    foreach (['ALTER TABLE sesiones ADD COLUMN visto BIGINT NULL', 'ALTER TABLE sesiones ADD COLUMN ip VARCHAR(64) NULL', 'ALTER TABLE auditoria ADD COLUMN nivel VARCHAR(10) NULL', 'ALTER TABLE usuarios ADD COLUMN totp VARCHAR(200) NULL', 'ALTER TABLE gps_dispositivos ADD COLUMN clave_hash VARCHAR(100) NULL', 'ALTER TABLE fotos ADD COLUMN carpeta VARCHAR(30) NULL', 'ALTER TABLE auditoria ADD COLUMN rol VARCHAR(12) NULL', 'ALTER TABLE auditoria ADD COLUMN antes TEXT NULL', 'ALTER TABLE auditoria ADD COLUMN despues TEXT NULL', 'ALTER TABLE auditoria ADD COLUMN hash VARCHAR(64) NULL'] as $s) { try { db()->exec($s); } catch (Throwable $e) {} }
     foreach (esquema_extra() as $s) { try { db()->exec($s); } catch (Throwable $e) {} }
     // Índices de apoyo (1.5): consultas por usuario, colección, cola de correo y limpieza. Si ya existen, el error se ignora.
-    foreach (['sesiones_usuario ON sesiones (usuario_id)', 'sesiones_expira ON sesiones (expira)', 'docs_coll_elim ON docs (coll, eliminado)', 'ops_t ON ops (t)', 'fotos_autor ON fotos (autor)', 'fotos_carpeta ON fotos (carpeta)', 'correos_estado ON correos (estado, creado)', 'correos_autor ON correos (autor, creado)', 'usuarios_cedula ON usuarios (cedula)', 'mensajes_clave ON mensajes_cola (clave)', 'gps_disp_servicio ON gps_dispositivos (servicio_id)'] as $ix) { try { db()->exec('CREATE INDEX ' . (es_sqlite() ? 'IF NOT EXISTS ' : '') . $ix); } catch (Throwable $e) {} }
+    foreach (['gps_pos_t ON gps_posiciones (t)', 'sesiones_usuario ON sesiones (usuario_id)', 'sesiones_expira ON sesiones (expira)', 'docs_coll_elim ON docs (coll, eliminado)', 'ops_t ON ops (t)', 'fotos_autor ON fotos (autor)', 'fotos_carpeta ON fotos (carpeta)', 'correos_estado ON correos (estado, creado)', 'correos_autor ON correos (autor, creado)', 'usuarios_cedula ON usuarios (cedula)', 'mensajes_clave ON mensajes_cola (clave)', 'gps_disp_servicio ON gps_dispositivos (servicio_id)'] as $ix) { try { db()->exec('CREATE INDEX ' . (es_sqlite() ? 'IF NOT EXISTS ' : '') . $ix); } catch (Throwable $e) {} }
 }
 // Migraciones automáticas al actualizar (sin borrar datos). Se ejecuta en cada arranque de la API; es barata.
 function migrar() {
     static $hecho = false; if ($hecho) return; $hecho = true;
-    if ((int) ajuste('esquema_v', 1) >= 6) return; // 6 = 1.6.37: carpeta de cada foto
+    if ((int) ajuste('esquema_v', 1) >= 8) return; // 6 = 1.6.37: carpeta de cada foto · 7 = 1.6.65: bitácora encadenada · 8 = 1.6.77: índice gps_pos_t
     esquema_columnas();
+    if ((int) ajuste('esquema_v', 1) < 7) { try { auditoria_sellar_previos(); } catch (Throwable $e) { error_log('[rcc] sellar bitácora: ' . $e->getMessage()); } ajuste_guardar('esquema_v', '7'); }
+    if ((int) ajuste('esquema_v', 1) < 8) ajuste_guardar('esquema_v', '8');
     // Cifra secretos que estén en texto plano en config.local.php
     $C = cfg_archivo(); $p = [];
     foreach (RCC_SECRETOS as $k) if (!empty($C[$k]) && is_string($C[$k]) && strncmp($C[$k], 'enc:v1:', 7) !== 0) $p[$k] = $C[$k];
     if ($p && is_writable(__DIR__ . '/../config.local.php')) cfg_guardar($p);
-    ajuste_guardar('esquema_v', '6');
+    if ((int) ajuste('esquema_v', 1) < 6) ajuste_guardar('esquema_v', '6');
 }
 function crear_esquema() {
     foreach (array_merge(esquema_sql(), esquema_extra()) as $s) {
@@ -124,17 +126,70 @@ function crear_esquema() {
         }
     }
     if (!q1('SELECT rev FROM contador WHERE id=1')) q('INSERT INTO contador (id, rev) VALUES (1, 0)');
-    esquema_columnas(); if (!ajuste('esquema_v')) ajuste_guardar('esquema_v', '6');
+    esquema_columnas(); if (!ajuste('esquema_v')) ajuste_guardar('esquema_v', '7');
 }
 function instalado() {
     try { return (bool) q1("SELECT id FROM usuarios WHERE rol='admin' LIMIT 1"); } catch (Throwable $e) { return false; }
 }
-function auditar($accion, $detalle = null, $uid = null, $nivel = null) {
-    // Bitácora de seguridad (SOC 2 / ISO 27001): quién, qué, cuándo, desde dónde y nivel (info, aviso, critico)
-    static $crit = ['ingreso_fallido' => 'aviso', 'captcha_rechazado' => 'aviso', 'escolta_rechazado' => 'aviso', 'clave_admin' => 'critico', 'desactivar' => 'critico', 'restaurar' => 'critico', 'actualizacion' => 'critico', 'rol_cambio' => 'critico', 'error_sistema' => 'critico', 'dos_pasos_fallido' => 'aviso', 'sesiones_cerradas' => 'aviso', 'datos_suprimidos' => 'critico'];
+function auditar($accion, $detalle = null, $uid = null, $nivel = null, $antes = null, $despues = null) {
+    // Bitácora de seguridad (SOC 2 / ISO 27001): quién (y con qué rol), qué, cuándo, desde dónde, nivel y, en los cambios, el valor antes y después.
+    // 1.6.65: cada registro lleva un sello SHA-256 encadenado con el anterior: si alguien borra o cambia un registro, la verificación lo detecta.
+    static $crit = ['ingreso_fallido' => 'aviso', 'captcha_rechazado' => 'aviso', 'escolta_rechazado' => 'aviso', 'clave_admin' => 'critico', 'desactivar' => 'critico', 'restaurar' => 'critico', 'actualizacion' => 'critico', 'rol_cambio' => 'critico', 'error_sistema' => 'critico', 'dos_pasos_fallido' => 'aviso', 'sesiones_cerradas' => 'aviso', 'datos_suprimidos' => 'critico', 'respaldo_restaurado' => 'critico', 'fotos_borradas' => 'critico', 'actualizacion_fallida' => 'critico', 'bitacora_alterada' => 'critico'];
     $nivel = $nivel ?: ($crit[$accion] ?? 'info'); $ip = $_SERVER['REMOTE_ADDR'] ?? null;
-    try { q('INSERT INTO auditoria (t, usuario_id, accion, detalle, ip, nivel) VALUES (?,?,?,?,?,?)', [ahora_ms(), $uid, $accion, mb_substr((string)$detalle, 0, 255), $ip, $nivel]); }
-    catch (Throwable $e) { try { q('INSERT INTO auditoria (t, usuario_id, accion, detalle, ip) VALUES (?,?,?,?,?)', [ahora_ms(), $uid, $accion, mb_substr((string)$detalle, 0, 255), $ip]); } catch (Throwable $e2) {} }
+    // 1.6.63: los eventos críticos avisan por Telegram y correo a los coordinadores
+    if ($nivel === 'critico' && $accion !== 'alerta_seguridad') { try { require_once __DIR__ . '/avisos.php'; if (function_exists('aviso_critico')) aviso_critico($accion, (string) $detalle, $uid); } catch (Throwable $e) {} }
+    $rol = null; if ($uid) { static $roles = []; if (!array_key_exists($uid, $roles)) { try { $roles[$uid] = (q1('SELECT rol FROM usuarios WHERE id=?', [$uid])['rol'] ?? null); } catch (Throwable $e) { $roles[$uid] = null; } } $rol = $roles[$uid]; }
+    $A = $antes === null ? null : mb_substr(is_string($antes) ? $antes : json_encode($antes, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 0, 4000);
+    $D = $despues === null ? null : mb_substr(is_string($despues) ? $despues : json_encode($despues, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 0, 4000);
+    $det = mb_substr((string) $detalle, 0, 255); $t = ahora_ms();
+    try {
+        $tx = !db()->inTransaction();
+        if ($tx) { if (es_sqlite()) db()->exec('BEGIN IMMEDIATE'); else db()->beginTransaction(); }
+        try {
+            $prev = (string) (q1('SELECT hash FROM auditoria WHERE hash IS NOT NULL ORDER BY id DESC LIMIT 1' . (es_sqlite() ? '' : ' FOR UPDATE'))['hash'] ?? ajuste('aud_ancla', ''));
+            $h = auditoria_sello($prev, $t, $uid, $rol, $accion, $det, $ip, $nivel, $A, $D);
+            q('INSERT INTO auditoria (t, usuario_id, rol, accion, detalle, ip, nivel, antes, despues, hash) VALUES (?,?,?,?,?,?,?,?,?,?)', [$t, $uid, $rol, $accion, $det, $ip, $nivel, $A, $D, $h]);
+            if ($tx) { if (es_sqlite()) db()->exec('COMMIT'); else db()->commit(); }
+        } catch (Throwable $e) { if ($tx) { try { if (es_sqlite()) db()->exec('ROLLBACK'); else db()->rollBack(); } catch (Throwable $e3) {} } throw $e; }
+    } catch (Throwable $e) {
+        // Base sin las columnas nuevas (aún no migrada): registro simple, como antes
+        try { q('INSERT INTO auditoria (t, usuario_id, accion, detalle, ip, nivel) VALUES (?,?,?,?,?,?)', [$t, $uid, $accion, $det, $ip, $nivel]); }
+        catch (Throwable $e1) { try { q('INSERT INTO auditoria (t, usuario_id, accion, detalle, ip) VALUES (?,?,?,?,?)', [$t, $uid, $accion, $det, $ip]); } catch (Throwable $e2) {} }
+    }
+}
+/* Sello de un registro: SHA-256 del sello anterior + todos sus campos (separados para que no se puedan mover datos entre campos) */
+function auditoria_sello($prev, $t, $uid, $rol, $accion, $det, $ip, $nivel, $antes, $despues) {
+    return hash('sha256', implode("\x1f", [(string) $prev, (string) $t, (string) $uid, (string) $rol, (string) $accion, (string) $det, (string) $ip, (string) $nivel, (string) $antes, (string) $despues]));
+}
+/* Al migrar (una sola vez) se sellan los registros que ya existían, en orden */
+function auditoria_sellar_previos() {
+    $prev = (string) ajuste('aud_ancla', '');
+    foreach (q('SELECT * FROM auditoria ORDER BY id')->fetchAll() as $r) {
+        if (!empty($r['hash'])) { $prev = $r['hash']; continue; }
+        $h = auditoria_sello($prev, $r['t'], $r['usuario_id'], $r['rol'] ?? null, $r['accion'], $r['detalle'], $r['ip'], $r['nivel'] ?? null, $r['antes'] ?? null, $r['despues'] ?? null);
+        q('UPDATE auditoria SET hash=? WHERE id=?', [$h, $r['id']]); $prev = $h;
+    }
+}
+/* Verifica toda la cadena. Devuelve ['ok'=>bool, 'n'=>registros revisados, 'roto'=>id del primer registro alterado o null, 'motivo'=>texto] */
+function auditoria_verificar() {
+    $prev = (string) ajuste('aud_ancla', ''); $n = 0;
+    $st = q('SELECT * FROM auditoria ORDER BY id');
+    while ($r = $st->fetch()) {
+        if (empty($r['hash'])) return ['ok' => false, 'n' => $n, 'roto' => (int) $r['id'], 'motivo' => 'Registro sin sello (insertado por fuera del sistema).', 't' => (int) $r['t']];
+        $h = auditoria_sello($prev, $r['t'], $r['usuario_id'], $r['rol'] ?? null, $r['accion'], $r['detalle'], $r['ip'], $r['nivel'] ?? null, $r['antes'] ?? null, $r['despues'] ?? null);
+        if (!hash_equals($h, (string) $r['hash'])) return ['ok' => false, 'n' => $n, 'roto' => (int) $r['id'], 'motivo' => $n === 0 && $prev !== '' ? 'Faltan registros al inicio que no se borraron por la limpieza programada.' : 'El registro fue modificado o falta uno anterior.', 't' => (int) $r['t']];
+        $prev = $r['hash']; $n++;
+    }
+    return ['ok' => true, 'n' => $n, 'roto' => null, 'motivo' => ''];
+}
+/* Limpieza programada: antes de borrar registros viejos guarda el sello del último borrado como «ancla» para que la cadena siga verificable */
+function auditoria_purgar($lim, $simular = false) {
+    $n = (int) (q1('SELECT COUNT(*) n FROM auditoria WHERE t < ?', [$lim])['n'] ?? 0);
+    if ($simular || !$n) return $n;
+    $ult = q1('SELECT hash FROM auditoria WHERE t < ? ORDER BY id DESC LIMIT 1', [$lim]);
+    if ($ult && !empty($ult['hash'])) ajuste_guardar('aud_ancla', (string) $ult['hash']);
+    q('DELETE FROM auditoria WHERE t < ?', [$lim]);
+    return $n;
 }
 function ajuste($k, $def = null) { try { $r = q1('SELECT valor FROM ajustes WHERE clave=?', [$k]); return $r ? $r['valor'] : $def; } catch (Throwable $e) { return $def; } }
 function ajuste_guardar($k, $v) { if (q1('SELECT clave FROM ajustes WHERE clave=?', [$k])) q('UPDATE ajustes SET valor=? WHERE clave=?', [$v, $k]); else q('INSERT INTO ajustes (clave, valor) VALUES (?,?)', [$k, $v]); }

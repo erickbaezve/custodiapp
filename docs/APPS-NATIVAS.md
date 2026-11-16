@@ -1,0 +1,47 @@
+# Apps nativas de Custodiapp (Android y iPhone) — Capacitor 8
+
+La app web ya se instala desde el navegador en Android, iPhone, Windows y Mac. Las apps nativas solo hacen falta para publicar en Google Play o App Store.
+
+## Requisitos
+- Node.js 22 o superior.
+- Android: Android Studio reciente (SDK 36). iPhone: un Mac con Xcode 16 o superior.
+- El servidor con **https** (la app ya no acepta conexiones sin cifrar).
+
+## Compilar
+1. En `movil/`: `npm ci`
+2. `node preparar.js` (escribe la dirección de su servidor en la app).
+3. Primera vez: `npx cap add android` y/o `npx cap add ios`.
+4. Íconos: panel de licencias → Marca → «Descargar íconos para apps nativas»; copie `android/res/` en `movil/android/app/src/main/res/` y el `AppIcon.appiconset` en `movil/ios/App/App/Assets.xcassets/`.
+5. `node configurar-nativo.js` (agrega los permisos de ubicación para el GPS del teléfono; también lo hacen `npm run android` y `npm run ios`).
+6. `npx cap sync` y abra el proyecto: `npx cap open android` / `npx cap open ios`.
+7. Firme y compile la versión de publicación (Android: «Generate Signed Bundle»; iOS: «Archive»). Guarde la llave de firma de Android en un lugar seguro: sin ella no se pueden publicar actualizaciones.
+
+## Publicar
+- Google Play: cuenta de desarrollador, política de privacidad (use la página «Términos y privacidad» del sistema) y declaración de ubicación en segundo plano si se usa el GPS del teléfono.
+- App Store: cuenta de Apple Developer, descripción del uso de la ubicación y la misma política de privacidad.
+
+## GPS del teléfono (1.6.86)
+- El custodio o chofer inicia sesión en la app y, si tiene un servicio en curso, la app registra el teléfono como equipo GPS (aparece en Mapa de GPS como «Teléfono · nombre»), pide permiso de ubicación y comparte su posición cada ~20 s o 40 m, también con la pantalla apagada (Android muestra una notificación fija «servicio en curso»).
+- Al entregar el último servicio deja de compartir. Sin señal guarda hasta 500 puntos y los envía al volver.
+- Requiere la función GPS en el plan del cliente.
+- **Android:** pida «Permitir siempre» o «Mientras se usa la app»; la notificación fija mantiene el rastreo activo. Desactive la optimización de batería para Custodiapp en teléfonos Xiaomi/Huawei/Samsung si se corta.
+- **iPhone:** pida «Permitir siempre». Si el usuario cierra la app a la fuerza, iOS detiene el rastreo hasta que la abra de nuevo.
+- **Tiendas:** en Google Play declare el uso de ubicación en primer plano (servicio en curso) con un video corto; en App Store explique en la revisión que la ubicación se comparte solo durante servicios de custodia.
+
+## App instalada desde el navegador (sin compilar) · 1.6.87
+- También comparte el GPS del custodio o chofer: se identifica al iniciar sesión y, con un servicio en curso, pide permiso de ubicación y envía su posición **mientras la app está abierta** (botón «Mantener pantalla encendida»). Los navegadores no permiten GPS con la app cerrada o la pantalla apagada: para eso use la app compilada.
+
+## Ubicación por SMS sin internet · 1.6.87
+- Integraciones → «Ubicación por SMS»: escriba el número que recibe y copie la dirección secreta.
+- Opción 1: un Android en la oficina con la SIM de ese número y una app pasarela (por ejemplo «SMS Gateway for Android», de código abierto) que reenvíe los SMS recibidos (webhook) a esa dirección.
+- Opción 2: un número virtual de un proveedor con SMS entrantes (Twilio u otro): pegue la dirección en «mensaje entrante».
+- El custodio o chofer ve «📩 Enviar ubicación por SMS» cuando lleva 5 min sin poder enviar; el SMS se abre ya escrito y solo pulsa enviar (Android y iPhone no permiten enviarlo sin tocar). Cada SMS va firmado y no se puede repetir.
+
+## Servicio GPS nativo propio · 1.6.96
+Complemento propio en `movil/plugins/rcc-gps` (sin licencias de terceros), instalado con `npm ci`:
+- **Android** (`RccGpsService`, Java): servicio en primer plano con notificación fija que toma la ubicación (Google Play Services, cada ~30 s o 30 m) y la **envía directo al servidor**. Sigue aunque el custodio cierre la app deslizándola (`stopWithTask=false`), se reabre si Android lo cierra por memoria (`START_STICKY`) y vuelve a arrancar al **reiniciar el teléfono** (`RccGpsBoot`). Sin señal guarda hasta 500 puntos. Botón «Evitar que el teléfono lo detenga» abre la lista de optimización de batería (necesario en Xiaomi, Huawei, Samsung).
+- **iPhone** (`RccGpsPlugin.swift`): ubicación en segundo plano y «cambios significativos»: sigue con la app en segundo plano o la pantalla apagada y iOS la reabre sola tras un reinicio o un cambio de ~500 m si se cerró a la fuerza. Pide «Permitir siempre».
+- La app web lo usa sola cuando existe (`Capacitor.Plugins.RccGps`); si no, usa el plugin comunitario o el GPS del navegador.
+- Se identifica al iniciar sesión (`r=gps_app`); si la clave cambia, la app la renueva y reinicia el servicio.
+- **Importante:** este código no se pudo compilar en este equipo (no hay Android Studio ni Xcode completo). Al compilar por primera vez revise los errores que marque Android Studio/Xcode y pruebe en teléfonos reales: cerrar la app, apagar la pantalla, reiniciar el teléfono y quedarse sin señal.
+- Android 14+: tras reiniciar el teléfono, Android puede impedir reanudar el GPS en segundo plano sin el permiso de ubicación «Permitir todo el tiempo»; en ese caso se reanuda al abrir la app.

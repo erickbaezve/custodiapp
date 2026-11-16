@@ -39,14 +39,16 @@ function err($m, $code = 400) { responder(['error' => 'solicitud', 'mensaje' => 
 function solo_post() { if ($_SERVER['REQUEST_METHOD'] !== 'POST') err('Método no permitido', 405); }
 
 set_exception_handler(function ($e) {
-    error_log('[rcc] ' . $e->getMessage());
-    if (function_exists('auditar')) auditar('error_sistema', get_class($e) . ': ' . mb_substr($e->getMessage(), 0, 200), null, 'critico');
-    responder(['error' => 'servidor', 'mensaje' => cfg('depurar') ? $e->getMessage() : 'Error interno del servidor.'], 500);
+    // 1.7.8: cada error lleva un número de incidente (E-AAMMDD-XXXX) que ve el usuario y queda en la bitácora y en el log de PHP
+    $inc = 'E-' . gmdate('ymd') . '-' . strtoupper(bin2hex(random_bytes(2)));
+    error_log('[rcc] ' . $inc . ' ' . $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine());
+    if (function_exists('auditar')) { try { auditar('error_sistema', '[' . $inc . '] ' . get_class($e) . ': ' . mb_substr($e->getMessage(), 0, 180), null, 'critico'); } catch (Throwable $x) {} }
+    responder(['error' => 'servidor', 'mensaje' => cfg('depurar') ? $e->getMessage() : 'Error interno del servidor.', 'incidente' => $inc], 500);
 });
 
 $r = $_GET['r'] ?? '';
 function colores_publicos($cfg) {
-    // Solo colores (sin datos de la empresa): permiten pintar el ingreso con la marca elegida por el administrador
+    // Solo colores (sin datos de la empresa): permiten pintar el ingreso con la marca elegida por el coordinador
     $c = (($cfg['marca'] ?? [])['colores'] ?? []); if (!is_array($c) || !preg_match('/^#[0-9a-f]{6}$/i', (string) ($c['accent'] ?? ''))) return null;
     $o = ['accent' => $c['accent'], 'bar' => correo_hex($c['bar'] ?? '', '#16202b')];
     foreach (['barInk', 'btnInk'] as $k) if (preg_match('/^#[0-9a-f]{6}$/i', (string) ($c[$k] ?? ''))) $o[$k] = $c[$k];
@@ -56,23 +58,12 @@ if ($r === 'estado') {
     header('Access-Control-Allow-Origin: *');
     $ok = true; $inst = false; $nombre = '';
     try { db(); $inst = instalado(); $m = $inst ? doc_get('config/general') : null; $nombre = $m['marca']['nombre'] ?? ''; } catch (Throwable $e) { $ok = false; }
-    // Migración única a «sin claves»: se borran las claves de quienes ya tienen un método de verificación (correo, app, passkey, SMS…).
-    // Quien no tenga ninguno la conserva hasta configurarlo, para no dejarlo fuera.
-    if ($ok && $inst) { try {
-        if (ajuste('migr_sin_claves', '') !== '2') {
-            require_once __DIR__ . '/../lib/mensajeria.php'; $pend = 0;
-            foreach (q("SELECT * FROM usuarios WHERE rol IN ('admin','operador','visitante') AND clave_hash IS NOT NULL AND clave_hash<>''")->fetchAll() as $uu) {
-                $pf = doc_get('perfiles/' . $uu['id']) ?: [];
-                if (dos_validos($uu, $pf)) q('UPDATE usuarios SET clave_hash=? WHERE id=?', ['', $uu['id']]); else $pend++;
-            }
-            if (!$pend) ajuste_guardar('migr_sin_claves', '2');
-        }
-    } catch (Throwable $e) {} }
-    responder(['ok' => $ok, 'instalado' => $inst, 'sinconf' => !$ok && !is_file(__DIR__ . '/../config.local.php') && getenv('RCC_DB_DSN') === false && getenv('RCC_DB_HOST') === false, 'nombre' => $nombre, 'hora' => ahora_ms(), 'version' => RCC_VERSION, 'recaptcha' => recaptcha_activo() ? cfg('recaptcha_sitio') : '', 'recaptcha_v' => recaptcha_version(), 'tg' => (bool) cfg('telegram_token'), 'correo' => (bool) (cfg('smtp_host') || cfg('api_clave') || cfg('correo_modo') === 'mail'), 'licencia' => $inst ? licencia_resumen() : null, 'marca' => $inst ? marca_sistema() : null, 'colores' => $inst ? colores_publicos($m) : null]);
+    // 1.7.4 (auditoría externa): «estado» es público y ya no modifica datos; la migración «sin claves» corre en el cron y al ingresar un coordinador
+    responder(['ok' => $ok, 'instalado' => $inst, 'sinconf' => !$ok && !is_file(__DIR__ . '/../config.local.php') && getenv('RCC_DB_DSN') === false && getenv('RCC_DB_HOST') === false, 'nombre' => $nombre, 'hora' => ahora_ms(), 'version' => RCC_VERSION, 'recaptcha' => recaptcha_activo() ? cfg('recaptcha_sitio') : '', 'recaptcha_v' => recaptcha_version(), 'captcha_propio' => captcha_propio_activo(), 'tg' => (bool) cfg('telegram_token'), 'correo' => (bool) (cfg('smtp_host') || cfg('api_clave') || cfg('correo_modo') === 'mail'), 'licencia' => $inst ? licencia_resumen() : null, 'marca' => $inst ? marca_sistema() : null, 'colores' => $inst ? colores_publicos($m) : null, 'plantilla' => $inst && ((($m['marca'] ?? [])['plantilla'] ?? '') === 'moderna') ? 'moderna' : '', 'sin_invitacion' => $inst && !empty(($m['marca'] ?? [])['sinInvitacion'])]); // 1.6.95: plantilla de la empresa para la pantalla de ingreso
 }
 if (!instalado()) err('El sistema aún no está instalado. Abra instalar.php.', 503);
 migrar();
-if ($r === 'v1') { require_once __DIR__ . '/../lib/apiext.php'; api_v1(); }
+if ($r === 'v1') { require_once __DIR__ . '/../lib/licencia.php'; if (!licencia_funcion('api_externa')) err('La API para clientes externos no está incluida en el plan contratado.', 402); require_once __DIR__ . '/../lib/apiext.php'; api_v1(); }
 if ($r === 'pub_img') {
     // Imágenes públicas del correo (mapa de la ruta y QR de la entrega): solo las que el servicio marcó como públicas
     limite('img:' . ip_cliente(), 300, 5);
@@ -111,8 +102,7 @@ if ($r === 'baja') {
     limite('baja:' . ip_cliente(), 20, 10);
     $marca = ((doc_get('config/general') ?: [])['marca'] ?? []); $emp = htmlspecialchars((string) ($marca['nombre'] ?? 'la empresa'), ENT_QUOTES, 'UTF-8');
     // Colores y logo de la empresa (los mismos del sistema y de los correos), con texto de contraste garantizado
-    $bc = correo_hex($marca['colores']['accent'] ?? '', correo_hex($marca['color'] ?? '', '#e08a00'));
-    $bar = correo_hex($marca['colores']['bar'] ?? '', '#16202b'); $barI = correo_tinta($bar); $bcI = correo_tinta($bc);
+    [$bc, $bar] = marca_paleta($marca); $barI = correo_tinta($bar); $bcI = correo_tinta($bc);
     $lgId = strtolower((string) ($marca['logo'] ?? '')); $lgUrl = preg_match('/^[a-f0-9]{32}$/', $lgId) ? 'index.php?r=logo&v=' . $lgId : '';
     $pag = function ($titulo, $cuerpo) use ($emp, $bc, $bar, $barI, $bcI, $lgUrl) {
         header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: no-store');
@@ -162,6 +152,31 @@ if ($r === 'baja') {
     try { auditar('baja_correo', substr(hash('sha256', $mail), 0, 12) . ':' . $tot, 'publico'); } catch (Throwable $e) {}
     $pag('Listo', '<h1 class="ok">✓ Listo</h1><p>Si ese correo estaba registrado, dejará de recibir los reportes de ' . $emp . '. Si cambia de opinión, solicite a la empresa que lo vuelva a activar.</p>');
 }
+if ($r === 'captcha_img') {
+    // 1.6.62: imagen del captcha propio del ingreso (cuando no hay reCAPTCHA de Google)
+    limite('capimg:' . ip_cliente(), 60, 10);
+    if (!captcha_propio_activo()) responder(['id' => '', 'img' => '']);
+    responder(captcha_propio_nuevo());
+}
+if ($r === 'wa_webhook') {
+    // 1.6.57: webhook de WhatsApp (Cloud API de Meta) para el bot de consultas. Verificación (GET) y mensajes entrantes (POST) firmados por Meta.
+    require_once __DIR__ . '/../lib/bot.php'; require_once __DIR__ . '/../lib/mensajeria.php';
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
+        $vt = (string) bot_cfg()['wa_verify'];
+        if (($_GET['hub_mode'] ?? '') === 'subscribe' && $vt !== '' && hash_equals($vt, (string) ($_GET['hub_verify_token'] ?? ''))) { header('Content-Type: text/plain'); exit((string) ($_GET['hub_challenge'] ?? '')); }
+        http_response_code(403); exit('No autorizado');
+    }
+    $raw = (string) file_get_contents('php://input'); $sec = (string) cfg('wa_app_secreto', '');
+    $fir = (string) ($_SERVER['HTTP_X_HUB_SIGNATURE_256'] ?? '');
+    if ($sec === '' || !hash_equals('sha256=' . hash_hmac('sha256', $raw, $sec), $fir)) { http_response_code(403); exit('Firma no válida'); }
+    if (!licencia_ok_funcion('whatsapp')) { http_response_code(200); exit('ok'); }
+    // Meta exige responder rápido: se contesta 200 y el bot trabaja después
+    http_response_code(200); header('Content-Type: text/plain'); echo 'ok'; @session_write_close(); if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+    // 1.9.2: el CRM de WhatsApp guarda cada mensaje y estado (antes de que responda el bot, para que la conversación quede en orden)
+    try { require_once __DIR__ . '/../lib/wa_crm.php'; wa_crm_registrar($raw); } catch (Throwable $e) { error_log('[rcc] wa crm: ' . $e->getMessage()); }
+    try { bot_wa_webhook($raw); } catch (Throwable $e) { error_log('[rcc] bot wa: ' . $e->getMessage()); }
+    exit;
+}
 if ($r === 'seguimiento') {
     // Público y de solo lectura: datos mínimos del servicio para el cliente (sin teléfonos ni cédulas)
     header('Access-Control-Allow-Origin: *'); limite('seg:' . ip_cliente(), 60, 5);
@@ -192,9 +207,17 @@ if ($r === 'seguimiento') {
     $lg = ''; if (!empty($m['logo']) && preg_match('/^[a-f0-9]{32}$/i', (string) $m['logo'])) { $fl = q1('SELECT * FROM fotos WHERE id=?', [strtolower($m['logo'])]); $bl = $fl ? almacen_leer($fl['almacen'], $fl['clave']) : null; if ($bl !== null && strlen($bl) < 400000 && preg_match('#^image/(png|jpeg|webp)$#', (string) $fl['tipo'])) $lg = 'data:' . $fl['tipo'] . ';base64,' . base64_encode($bl); }
     responder(['empresa' => (trim((string) ($m['nombre'] ?? '')) !== '' ? $m['nombre'] : (licencia_estado()['empresa'] ?? '')), 'logo' => $lg, 'eslogan' => (string) ($m['eslogan'] ?? ''), 'cabecera' => (in_array($m['cabecera'] ?? '', ['logo', 'nombre', 'completo'], true) ? $m['cabecera'] : 'ambos'), 'cabAlto' => max(28, min(96, (int) ($m['cabAlto'] ?? 46))), 'tz' => $m['tz'] ?? 'America/Caracas', 'sala' => $mostrar ? ['tel' => $m['tel'] ?? '', 'wa' => $m['wa'] ?? '', 'correo' => $m['correo'] ?? '', 'cc' => $m['cc'] ?? '58'] : null,
         'carga' => $s['carga'] ?? '', 'precintos' => array_values((array) ($s['precintos'] ?? [])), 'marca' => $s['marca'] ?? '', 'conductor' => $c['nombre'] ?? '', 'escolta' => empty($s['sinEscolta']) ? ($es['nombre'] ?? '') : '', 'escoltaVeh' => $es['tipoVeh'] ?? '', 'frecuencia' => (int) ($s['frecuencia'] ?? 0), 'novedad' => $s['ultimaNovedad'] ?? '', 'creado' => $s['creado'] ?? null,
-        'color' => ($m['colores']['accent'] ?? $m['color'] ?? '#f0a020'), 'barra' => ($m['colores']['bar'] ?? '#16202b'), 'numero' => $s['numero'] ?? '', 'cliente' => $s['cliente'] ?? '', 'origen' => $s['origen'] ?? '', 'destino' => $s['destino'] ?? '', 'placa' => $s['placa'] ?? '', 'estado' => $s['estado'] ?? '', 'ubicacion' => $s['ubicacion'] ?? '', 'coords' => $s['coords'] ?? '', 'inicio' => $s['inicioRuta'] ?? null, 'entregado' => $s['entregadoEn'] ?? null, 'actualizado' => $s['actualizado'] ?? null, 'credito' => credito_txt(), 'sis' => array_intersect_key(marca_sistema(), array_flip(['sistema', 'lema', 'favicon'])), 'reportes' => array_slice($reps, 0, 30),
+        'color' => marca_paleta($m)[0], 'barra' => marca_paleta($m)[1], 'plantilla' => (($m['plantilla'] ?? '') === 'moderna' ? 'moderna' : ''), 'numero' => $s['numero'] ?? '', 'cliente' => $s['cliente'] ?? '', 'origen' => $s['origen'] ?? '', 'destino' => $s['destino'] ?? '', 'placa' => $s['placa'] ?? '', 'estado' => $s['estado'] ?? '', 'ubicacion' => $s['ubicacion'] ?? '', 'coords' => $s['coords'] ?? '', 'inicio' => $s['inicioRuta'] ?? null, 'entregado' => $s['entregadoEn'] ?? null, 'actualizado' => $s['actualizado'] ?? null, 'credito' => credito_txt(), 'sis' => array_intersect_key(marca_sistema(), array_flip(['sistema', 'lema', 'favicon'])), 'reportes' => array_slice($reps, 0, 30),
         'gps' => gps_publico($s, $m),
         'paradas' => array_values((array) ($s['paradas'] ?? [])), 'encuesta' => isset($s['encuesta']['estrellas']) ? ['estrellas' => (int) $s['encuesta']['estrellas']] : null, 'pod' => !empty($s['entregadoEn']) ? ['recibe' => $s['recibe'] ?? ''] : null]);
+}
+/* 1.6.77: fondo del ícono de la app. Color elegido en el panel de licencias (Marca) o, si no hay y el logo es casi blanco, un fondo oscuro automático
+   (antes un logo blanco con fondo transparente quedaba invisible en la pantalla de inicio). Devuelve [r,g,b] o null (transparente). */
+function icono_fondo($im, $hex) {
+    if (preg_match('/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i', (string) $hex, $m)) return [hexdec($m[1]), hexdec($m[2]), hexdec($m[3])];
+    $w = imagesx($im); $h = imagesy($im); $n = 0; $L = 0; $tr = 0; $paso = max(1, (int) ($w / 40));
+    for ($x = 0; $x < $w; $x += $paso) for ($y = 0; $y < $h; $y += $paso) { $c = imagecolorat($im, $x, $y); $a = ($c >> 24) & 0x7F; if ($a > 100) { $tr++; continue; } $n++; $L += (0.2126 * (($c >> 16) & 255) + 0.7152 * (($c >> 8) & 255) + 0.0722 * ($c & 255)) / 255; }
+    return ($tr > 0 && $n && $L / $n > 0.82) ? [22, 32, 43] : null; // logo claro sobre transparente: fondo oscuro
 }
 if ($r === 'manifest' || $r === 'icono') {
     $c = json_decode((string) ajuste('licencia_cache', ''), true); $P = is_array($c) && is_array($c['proveedor'] ?? null) ? $c['proveedor'] : [];
@@ -203,16 +226,25 @@ if ($r === 'manifest' || $r === 'icono') {
         $sz = (int) ($_GET['s'] ?? 192); if (!in_array($sz, [180, 192, 512], true)) $sz = 192; $bin = $ok ? base64_decode(substr($ic, 22), true) : false;
         if ($bin !== false && function_exists('imagecreatefromstring') && ($im = @imagecreatefromstring($bin))) {
             $o = imagecreatetruecolor($sz, $sz); $apple = $sz === 180; imagealphablending($o, false); imagesavealpha($o, true);
-            imagefill($o, 0, 0, $apple ? imagecolorallocate($o, 255, 255, 255) : imagecolorallocatealpha($o, 0, 0, 0, 127)); imagealphablending($o, true);
-            imagecopyresampled($o, $im, 0, 0, 0, 0, $sz, $sz, imagesx($im), imagesy($im));
+            $fb = icono_fondo($im, (string) ($P['app_icono_fondo'] ?? '')); if (!$fb && $apple) $fb = [255, 255, 255]; // iPhone no admite transparencia
+            imagefill($o, 0, 0, $fb ? imagecolorallocate($o, $fb[0], $fb[1], $fb[2]) : imagecolorallocatealpha($o, 0, 0, 0, 127)); imagealphablending($o, true);
+            // 1.8.2: «maskable» (&m=1): el ícono ocupa el 80 % central sobre el color de fondo, así Android no le corta los bordes al recortarlo en círculo
+            if (!empty($_GET['m'])) { if (!$fb) { $fb = [255, 255, 255]; imagefill($o, 0, 0, imagecolorallocate($o, 255, 255, 255)); imagealphablending($o, true); } $pad = (int) round($sz * 0.1); imagecopyresampled($o, $im, $pad, $pad, 0, 0, $sz - 2 * $pad, $sz - 2 * $pad, imagesx($im), imagesy($im)); }
+            else imagecopyresampled($o, $im, 0, 0, 0, 0, $sz, $sz, imagesx($im), imagesy($im));
             header('Content-Type: image/png'); header('Cache-Control: public, max-age=3600'); imagepng($o); exit;
         }
-        $f = __DIR__ . '/../icons/icon-' . ($sz === 512 ? '512' : '192') . '.png'; header('Content-Type: image/png'); header('Cache-Control: public, max-age=3600'); readfile($f); exit;
+        // 1.8.2: sin ícono propio también se entrega el tamaño pedido (antes el de iPhone salía de 192 px y con fondo transparente, que iOS pinta de negro)
+        $f = __DIR__ . '/../icons/icon-' . ($sz === 512 ? '512' : '192') . '.png';
+        if (($sz === 180 || !empty($_GET['m'])) && function_exists('imagecreatefrompng') && ($im = @imagecreatefrompng($f))) {
+            $o = imagecreatetruecolor($sz, $sz); imagefill($o, 0, 0, imagecolorallocate($o, 0x16, 0x20, 0x2b)); imagealphablending($o, true); $pad = !empty($_GET['m']) ? (int) round($sz * 0.1) : 0;
+            imagecopyresampled($o, $im, $pad, $pad, 0, 0, $sz - 2 * $pad, $sz - 2 * $pad, imagesx($im), imagesy($im)); header('Content-Type: image/png'); header('Cache-Control: public, max-age=3600'); imagepng($o); exit;
+        }
+        header('Content-Type: image/png'); header('Cache-Control: public, max-age=3600'); readfile($f); exit;
     }
-    $nom = mb_substr((string) ($P['sistema'] ?? '') ?: 'Custodiapp', 0, 30); $base = rtrim(dirname(dirname($_SERVER['SCRIPT_NAME'] ?? '/api/index.php')), '/') . '/';
-    $ic2 = fn($z) => $base . ($ok ? 'api/index.php?r=icono&s=' . $z : 'icons/icon-' . $z . '.png');
-    $m = ['name' => $nom, 'short_name' => $nom, 'description' => 'Seguimiento de camiones con carga crítica: servicios, reportes, escoltas y precintos. Funciona sin internet.', 'lang' => 'es', 'start_url' => $base, 'scope' => $base, 'id' => $base, 'display' => 'standalone', 'display_override' => ['window-controls-overlay', 'standalone'], 'background_color' => '#eef1f4', 'theme_color' => '#16202b', 'orientation' => 'any',
-        'icons' => [['src' => $ic2(192), 'sizes' => '192x192', 'type' => 'image/png'], ['src' => $ic2(512), 'sizes' => '512x512', 'type' => 'image/png'], ['src' => $base . ($ok ? 'api/index.php?r=icono&s=512' : 'icons/icon-maskable-512.png'), 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => $ok ? 'any' : 'maskable']]];
+    $nom = mb_substr(trim((string) ($P['app_nombre'] ?? '')) ?: ((string) ($P['sistema'] ?? '') ?: 'Custodiapp'), 0, 30); $base = rtrim(dirname(dirname($_SERVER['SCRIPT_NAME'] ?? '/api/index.php')), '/') . '/'; /* 1.6.68: nombre de la app instalada (panel de licencias → Marca). 1.6.73: este comentario había anulado $base y el manifiesto salía sin start_url/scope/id */
+    $ic2 = fn($z) => $base . ($ok ? 'api/index.php?r=icono&s=' . $z : 'icons/icon-' . $z . '.png'); $fbm = preg_match('/^#[0-9a-f]{6}$/i', (string) ($P['app_icono_fondo'] ?? '')) ? (string) $P['app_icono_fondo'] : null;
+    $m = ['name' => $nom, 'short_name' => $nom, 'description' => 'Seguimiento de camiones con carga crítica: servicios, reportes, escoltas y precintos. Funciona sin internet.', 'lang' => 'es', 'start_url' => $base, 'scope' => $base, 'id' => $base, 'display' => 'standalone', 'display_override' => ['window-controls-overlay', 'standalone'], 'background_color' => ($fbm ?: '#eef1f4'), 'theme_color' => '#16202b', 'orientation' => 'any',
+        'icons' => [['src' => $ic2(192), 'sizes' => '192x192', 'type' => 'image/png'], ['src' => $ic2(512), 'sizes' => '512x512', 'type' => 'image/png'], ['src' => $base . ($ok ? 'api/index.php?r=icono&s=512&m=1' : 'icons/icon-maskable-512.png'), 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable'], ['src' => $base . 'api/index.php?r=icono&s=180', 'sizes' => '180x180', 'type' => 'image/png']]];
     header('Content-Type: application/manifest+json; charset=utf-8'); header('Cache-Control: no-cache'); echo json_encode($m, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); exit;
 }
 if (in_array($r, ['login', 'login_paso', 'login_escolta', 'activar', 'sync', 'foto_subir'], true)) { $L = licencia_estado(); if (licencia_bloqueada($L)) responder(['error' => 'licencia', 'mensaje' => $L['aviso'] ?: 'Sistema bloqueado por licencia.', 'licencia' => licencia_publica()], 402); }
@@ -237,9 +269,11 @@ case 'login_paso': {
     $tok = bin2hex(random_bytes(16)); ajuste_guardar('paso:' . substr(hash('sha256', $tok), 0, 40), json_encode(['u' => $un, 'e' => time() + 600]));
     $m = []; $clave = true;
     // 1.6.46: ingreso único. Si no es un usuario y es el documento de un custodio o chofer habilitado, el cliente sigue su ingreso con código.
-    if (!$u) { foreach (['', 'PA'] as $tp) { $dn = doc_norm($in['usuario'] ?? '', $tp); if (strlen($dn) >= 5 && ($ie = doc_get('invitaciones/' . hash('sha256', 'esc:' . $dn))) && ($ie['rol'] ?? '') === 'escolta') responder(['paso' => $tok, 'escolta' => true, 'tipo' => (string) ($ie['docTipo'] ?? '')]); } }
+    if (!$u) { foreach (['', 'PA'] as $tp) { $dn = doc_norm($in['usuario'] ?? '', $tp); if (strlen($dn) >= 5 && ($ie = doc_get('invitaciones/' . hash('sha256', 'esc:' . $dn))) && ($ie['rol'] ?? '') === 'escolta') responder(['paso' => $tok, 'escolta' => true, 'tipo' => (string) ($ie['docTipo'] ?? '')]); }
+        // 1.6.79: un número con forma de cédula sigue como custodio aunque no esté registrado (no se revela qué cédulas existen)
+        if (preg_match('/^[A-Za-z]{0,2}[-\s.]?\d[\d.\s-]{4,}$/', trim((string) ($in['usuario'] ?? '')))) responder(['paso' => $tok, 'escolta' => true, 'tipo' => '']); }
     if ($u && $u['activo']) { require_once __DIR__ . '/../lib/mensajeria.php'; $perfil = doc_get('perfiles/' . $u['id']) ?: []; $m = dos_activos($u, $perfil); }
-    responder(['paso' => $tok, 'clave' => false, 'metodos' => $m]);
+    responder(['paso' => $tok, 'clave' => false, 'metodos' => $m ?: ['correo']]); // 1.6.79: un usuario que no existe recibe la misma respuesta
 }
 
 case 'login': {
@@ -264,7 +298,8 @@ case 'login': {
         auditar('ingreso', $u['usuario'] . ' (passkey)', $u['id']); aviso_ingreso($u, $perfil);
         responder(info_sesion($u, crear_sesion($u)));
     }
-    if (!$u || !$u['activo'] || !paso_valido($in)) { fallo_ingreso($u); usleep(300000); err('Vuelva a escribir su usuario para continuar.', 401); }
+    if (!paso_valido($in)) { fallo_ingreso($u); usleep(300000); err('Vuelva a escribir su usuario para continuar.', 401); }
+    if (!$u || !$u['activo']) { fallo_ingreso($u); ingreso_senuelo('u:' . usr_norm($in['usuario'] ?? ''), $in); } // 1.6.79: igual que un usuario real
     sesion_unica($u);
     // Verificación en dos pasos: obligatoria para todos los usuarios con clave. Cada usuario tiene SU método (correo, SMS, WhatsApp,
     // Telegram, app de códigos o passkey / llave de seguridad), que elige en «Seguridad de mi cuenta».
@@ -298,18 +333,19 @@ case 'login': {
         } elseif ($m !== '') {
             $envio = $M['envio']; $canal = $envio[0] ?? '';
             if ($cod === '') {
+                envio_limite('u:' . $u['usuario']); // 1.6.79: máx. 3 códigos cada 15 min
                 $c = (string) random_int(100000, 999999); $enviado = false;
                 ajuste_guardar('2fa:' . $u['id'], json_encode(['h' => password_hash($c, PASSWORD_DEFAULT), 'e' => time() + 600, 'n' => 0]));
                 foreach ($envio as $x) { if (dos_enviar($x, $c, $correo, $tel, $perfil)) $enviado = true; }
-                if ($enviado) responder(['requiere_codigo' => true, 'metodo' => $canal, 'correo' => dos_destino($canal, $correo, $tel, $perfil), 'alternos' => $otros]);
+                if ($enviado) responder(['requiere_codigo' => true, 'metodo' => $canal, 'correo' => dest_generico($canal), 'alternos' => $otros]);
                 auditar('dos_pasos_sin_envio', $u['usuario'], $u['id'], 'aviso');
-                err('No se pudo enviar el código por ' . dos_nombre($canal) . '. Intente de nuevo o pida al administrador que revise su método de verificación.', 503);
+                err('No se pudo enviar el código por ' . dos_nombre($canal) . '. Intente de nuevo o pida al coordinador que revise su método de verificación.', 503);
             }
             $g = json_decode((string) ajuste('2fa:' . $u['id'], ''), true);
             if (!$g || ($g['e'] ?? 0) < time() || ($g['n'] ?? 0) >= 5) err('El código venció. Vuelva a ingresar para recibir uno nuevo.', 401);
             if (!password_verify($cod, $g['h'])) { $g['n'] = ($g['n'] ?? 0) + 1; ajuste_guardar('2fa:' . $u['id'], json_encode($g)); auditar('dos_pasos_fallido', 'codigo', $u['id']); err('Código incorrecto. Revise el último código recibido.', 401); }
             ajuste_guardar('2fa:' . $u['id'], ''); $verificado = true;
-        } else { if ($sinClave) err('No tiene un método de verificación disponible. Pida al administrador que revise su correo y teléfono en Usuarios.', 401); auditar('dos_pasos_sin_metodo', $u['usuario'], $u['id'], 'aviso'); } // sin ningún contacto registrado: no se bloquea, queda en bitácora
+        } else { if ($sinClave) err('No tiene un método de verificación disponible. Pida al coordinador que revise su correo y teléfono en Usuarios.', 401); auditar('dos_pasos_sin_metodo', $u['usuario'], $u['id'], 'aviso'); } // sin ningún contacto registrado: no se bloquea, queda en bitácora
         if ($sinClave && !$verificado) err('No se pudo verificar. Intente de nuevo.', 401);
         if ($verificado) { $nuevoDisp = bin2hex(random_bytes(16)); $conf[] = hash('sha256', $nuevoDisp); ajuste_guardar('2fa_disp:' . $u['id'], json_encode(array_slice($conf, -10))); }
     }
@@ -320,13 +356,13 @@ case 'login': {
 }
 
 case 'login_escolta': {
-    // El custodio ingresa solo con su cédula, habilitada por el administrador.
+    // El custodio ingresa solo con su cédula, habilitada por el coordinador.
     solo_post(); if (!licencia_funcion('escoltas_app')) err('El panel de custodios no está incluido en el plan contratado.', 402); $ced = doc_norm(entrada()['cedula'] ?? '', entrada()['tipo'] ?? '');
     if (strlen($ced) < 5) err('Ingrese su número de documento.');
     limite('esc:' . ip_cliente(), 10, 15); limite('escc:' . $ced, 10, 15);
     $in = entrada(); if (trim((string) ($in['codigo'] ?? '')) === '' && empty($in['metodo']) && !paso_valido($in)) exigir_recaptcha($in['captcha'] ?? '', 'escolta'); // 1.6.46: el captcha ya se resolvió en el ingreso único
     $h = hash('sha256', 'esc:' . $ced); $inv = doc_get('invitaciones/' . $h);
-    if (!$inv || ($inv['rol'] ?? '') !== 'escolta') { auditar('escolta_rechazado', substr($ced, -3)); usleep(300000); err('Documento no habilitado. Solicite su registro a la sala de control.', 401); }
+    if (!$inv || ($inv['rol'] ?? '') !== 'escolta') { auditar('escolta_rechazado', substr($ced, -3)); ingreso_senuelo('e:' . $ced, $in); } // 1.6.79: no revela si la cédula está registrada
     // Verificación de ingreso: código por WhatsApp, SMS o Telegram al teléfono registrado (los métodos los define la sala de control al registrar a la persona).
     require_once __DIR__ . '/../lib/mensajeria.php'; $nuevoDispE = null;
     $telE = (string) ($inv['tel'] ?? ''); $correoE = (string) ($inv['correo'] ?? ''); $perE = ['telegram' => (string) ($inv['telegram'] ?? '')]; $disponE = dos_canales($correoE, $telE, $perE);
@@ -335,15 +371,16 @@ case 'login_escolta': {
     $kE = '2fae:' . substr(hash('sha256', $ced), 0, 40); $kDE = '2fae_d:' . substr(hash('sha256', $ced), 0, 36);
     if ($canE) {
         $confE = json_decode((string) ajuste($kDE, '[]'), true) ?: []; $dispE = (string) ($in['dispositivo'] ?? '');
-        $confiaE = $dispE !== '' && in_array(hash('sha256', $dispE), $confE, true);
+        $confiaE = false; // 1.6.66: custodios y choferes confirman el código en cada ingreso (antes el equipo quedaba como confiable y entraban sin código)
         if (!$confiaE) {
             limite('2fae:' . $ced, 12, 15);
             $mE = in_array((string) ($in['metodo'] ?? ''), $canE, true) ? (string) $in['metodo'] : $canE[0]; $codE = preg_replace('/\D/', '', (string) ($in['codigo'] ?? ''));
             if ($codE === '') {
+                envio_limite('e:' . $ced); // 1.6.79: máx. 3 códigos cada 15 min
                 $c = (string) random_int(100000, 999999);
                 ajuste_guardar($kE, json_encode(['h' => password_hash($c, PASSWORD_DEFAULT), 'e' => time() + 600, 'n' => 0]));
                 if (!dos_enviar($mE, $c, $correoE, $telE, $perE)) { auditar('dos_pasos_sin_envio', 'escolta ' . substr($ced, -3), '', 'aviso'); err('No se pudo enviar el código por ' . dos_nombre($mE) . '. Intente con otro método o pida ayuda a la sala de control.', 503); }
-                responder(['requiere_codigo' => true, 'metodo' => $mE, 'correo' => dos_destino($mE, $correoE, $telE, $perE), 'alternos' => array_values(array_diff($canE, [$mE]))]);
+                responder(['requiere_codigo' => true, 'metodo' => $mE, 'correo' => dest_generico($mE), 'alternos' => array_values(array_diff($canE, [$mE]))]);
             }
             $g = json_decode((string) ajuste($kE, ''), true);
             if (!$g || ($g['e'] ?? 0) < time() || ($g['n'] ?? 0) >= 5) err('El código venció. Vuelva a ingresar para recibir uno nuevo.', 401);
@@ -390,8 +427,8 @@ case 'activar': {
         q('UPDATE usuarios SET clave_hash=?, activo=1 WHERE id=?', [$hashN, $u['id']]);
         doc_put('invitaciones/' . $h, null, 'servidor');
     } else {
-        if (!preg_match('/^[a-z0-9._-]{4,30}$/', $usuario)) err('La invitación no tiene un usuario válido. Solicite una nueva al administrador.');
-        if (q1('SELECT id FROM usuarios WHERE usuario=?', [$usuario])) err('Ese usuario ya existe. Solicite otro al administrador.', 409);
+        if (!preg_match('/^[a-z0-9._-]{4,30}$/', $usuario)) err('La invitación no tiene un usuario válido. Solicite una nueva al coordinador.');
+        if (q1('SELECT id FROM usuarios WHERE usuario=?', [$usuario])) err('Ese usuario ya existe. Solicite otro al coordinador.', 409);
         $id = nuevo_id(); $rol = ($inv['rol'] ?? '') === 'admin' ? 'admin' : 'operador';
         q('INSERT INTO usuarios (id, rol, usuario, clave_hash, nombre, creado) VALUES (?,?,?,?,?,?)', [$id, $rol, $usuario, $hashN, $inv['nombre'] ?? $usuario, ahora_ms()]);
         doc_put('perfiles/' . $id, ['rol' => $rol, 'usuario' => $usuario, 'nombre' => $inv['nombre'] ?? '', 'documento' => $inv['documento'] ?? '', 'empresa' => $inv['empresa'] ?? '', 'cargo' => $inv['cargo'] ?? '', 'tel' => $inv['tel'] ?? '', 'correo' => $inv['correo'] ?? '', 'invitado' => $h, 'creado' => gmdate('c')] + (($inv['rol'] ?? '') === 'visitante' ? ['empresas' => emp_lista($inv['empresas'] ?? [])] : []), 'servidor');
@@ -409,13 +446,27 @@ case 'logout': {
     responder(['ok' => true]);
 }
 
-case 'licencia': { $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el administrador puede ver la membresía.', 403); responder(licencia_publica()); }
+case 'licencia': { $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador puede ver la membresía.', 403); responder(licencia_publica()); }
 
 case 'yo': { $u = usuario_actual(); responder(info_sesion($u, null)['usuario']); }
 
+case 'pago_online': {
+    // 1.6.98: el coordinador paga la licencia con Mercado Pago: el panel de licencias crea el cobro y devuelve el enlace
+    solo_post(); $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador puede pagar la membresía.', 403); limite('pago_on:' . ip_cliente(), 10, 60); $in = entrada();
+    $url = (string) cfg('licencia_url'); if ($url === '') err('Esta instalación no está conectada a un panel de licencias.');
+    $dest = preg_replace('#api\.php(\?.*)?$#', '', $url) . 'mp.php?a=crear'; $meses = (int) ($in['meses'] ?? 1);
+    $body = json_encode(['clave' => (string) cfg('licencia_clave', ''), 'meses' => $meses, 'volver' => url_base() . '#membresia'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    $r = null; $code = 0;
+    if (function_exists('curl_init')) { $ch = curl_init($dest); curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body, CURLOPT_HTTPHEADER => ['Content-Type: application/json'], CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 25, CURLOPT_CONNECTTIMEOUT => 6]); $r = curl_exec($ch); $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE); }
+    $j = $r ? json_decode((string) $r, true) : null;
+    if (!is_array($j) || empty($j['url'])) err((is_array($j) && !empty($j['error'])) ? (string) $j['error'] : 'No se pudo conectar con el proveedor. Intente de nuevo en unos minutos.', 502);
+    if (!preg_match('#^https://([a-z0-9-]+\.)*mercadopago\.[a-z.]+/#i', (string) $j['url'])) err('El enlace de pago no es de Mercado Pago.', 502);
+    auditar('pago_online', $meses . ' mes(es)', $u['id'] ?? null);
+    responder(['url' => $j['url'], 'total' => $j['total'] ?? null, 'moneda' => $j['moneda'] ?? '', 'meses' => $j['meses'] ?? $meses]);
+}
 case 'pago_reportar': {
-    // El administrador avisa un pago al proveedor. Se guarda primero aquí (nunca falla por la red) y se envía al panel de licencias con reintentos
-    solo_post(); $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el administrador puede registrar un pago.', 403); limite('pago_rep:' . ip_cliente(), 10, 60); $in = entrada();
+    // El coordinador avisa un pago al proveedor. Se guarda primero aquí (nunca falla por la red) y se envía al panel de licencias con reintentos
+    solo_post(); $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador puede registrar un pago.', 403); limite('pago_rep:' . ip_cliente(), 10, 60); $in = entrada();
     $f = is_array($in['datos'] ?? null) ? $in['datos'] : [];
     $f = ['monto' => mb_substr(trim((string) ($f['monto'] ?? '')), 0, 40), 'ref' => mb_substr(trim((string) ($f['ref'] ?? '')), 0, 80), 'metodo' => mb_substr(trim((string) ($f['metodo'] ?? '')), 0, 60), 'fecha' => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($f['fecha'] ?? '')) ? $f['fecha'] : date('Y-m-d'), 'meses' => max(1, min(24, (int) ($f['meses'] ?? 1))), 'nota' => mb_substr(trim((string) ($f['nota'] ?? '')), 0, 500)];
     if ($f['monto'] === '' || $f['ref'] === '') err('Escriba el monto y la referencia del pago.');
@@ -439,7 +490,7 @@ case 'contacto': {
     if ($url) {
         $dest = preg_replace('#api\.php(\?.*)?$#', '', $url) . 'contacto.php';
         $body = json_encode(['clave' => (string) cfg('licencia_clave', ''), 'dominio' => $_SERVER['HTTP_HOST'] ?? '', 'version' => RCC_VERSION, 'datos' => $f], JSON_UNESCAPED_UNICODE);
-        if (function_exists('curl_init')) { $ch = curl_init($dest); curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body, CURLOPT_HTTPHEADER => ['Content-Type: application/json'], CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20]); $r = curl_exec($ch); $ok = curl_getinfo($ch, CURLINFO_HTTP_CODE) === 200; curl_close($ch); }
+        if (function_exists('curl_init')) { $ch = curl_init($dest); curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body, CURLOPT_HTTPHEADER => ['Content-Type: application/json'], CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20]); $r = curl_exec($ch); $ok = curl_getinfo($ch, CURLINFO_HTTP_CODE) === 200; if (PHP_VERSION_ID < 80000) curl_close($ch); /* 1.8.6: obsoleta en PHP 8.5, sin efecto desde PHP 8 */ }
         else { $r = @file_get_contents($dest, false, stream_context_create(['http' => ['method' => 'POST', 'header' => "Content-Type: application/json\r\n", 'content' => $body, 'timeout' => 20]])); $ok = $r && strpos($r, '"ok":true') !== false; }
     }
     if (!$ok) { // respaldo: correo directo al proveedor con la cuenta de salida de esta instalación
@@ -453,8 +504,8 @@ case 'contacto': {
 }
 
 case 'restablecer': {
-    // El administrador genera un código de un solo uso para que el usuario defina una clave nueva.
-    solo_post(); $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el administrador.', 403);
+    // El coordinador genera un código de un solo uso para que el usuario defina una clave nueva.
+    solo_post(); $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);
     $obj = q1('SELECT * FROM usuarios WHERE id=?', [entrada()['uid'] ?? '']); if (!$obj) err('Usuario no encontrado.', 404);
     if ($obj['rol'] === 'escolta') err('El custodio ingresa con su documento; no tiene clave.');
     $A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; $c = ''; for ($i = 0; $i < 8; $i++) $c .= $A[random_int(0, 31)];
@@ -481,9 +532,11 @@ case 'espera': { // tiempo real: aguarda (hasta ~15 s) a que haya cambios nuevos
     responder(['cambio' => $cambio]);
 }
 case 'sync': {
-    solo_post(); $u = usuario_actual(); require_once __DIR__ . '/../lib/limpieza.php'; chats_purgar_auto(); if (gmdate('Ymd', (int) ajuste('respaldo_ultimo', 0) - 5 * 3600) !== gmdate('Ymd', time() - 5 * 3600)) { require_once __DIR__ . '/../lib/respaldo.php';
+    solo_post(); $u = usuario_actual();
+    // 1.6.57: sin webhook, el bot de Telegram lee los mensajes nuevos mientras alguien usa el sistema (como máximo cada 20 s, después de responder)
+    if (cfg('telegram_token') && (int) ajuste('bot_tg_lect', 0) < time() - 20) { $bc = json_decode((string) ajuste('bot_cfg', ''), true); if (!empty($bc['tg'])) { ajuste_guardar('bot_tg_lect', (string) time()); register_shutdown_function(function () { try { require_once __DIR__ . '/../lib/telegram.php'; tg_actualizar(); } catch (Throwable $e) {} }); } } require_once __DIR__ . '/../lib/limpieza.php'; chats_purgar_auto(); if (gmdate('Ymd', (int) ajuste('respaldo_ultimo', 0) - 5 * 3600) !== gmdate('Ymd', time() - 5 * 3600)) { require_once __DIR__ . '/../lib/respaldo.php';
         // El respaldo diario y la limpieza NUNCA frenan la respuesta: se hacen después de enviarla (o, sin esa opción, sin enviar el correo)
-        register_shutdown_function(function () { ignore_user_abort(true); @set_time_limit(180); $fin = function_exists('fastcgi_finish_request'); if ($fin) @fastcgi_finish_request(); try { respaldo_auto($fin); require_once __DIR__ . '/../lib/limpieza.php'; limpieza_auto(); } catch (Throwable $e) { error_log('[rcc] diario: ' . $e->getMessage()); } }); } $in = entrada(); $ctx = ctx_usuario($u);
+        register_shutdown_function(function () { ignore_user_abort(true); @set_time_limit(180); $fin = function_exists('fastcgi_finish_request'); if ($fin) @fastcgi_finish_request(); try { respaldo_auto($fin); require_once __DIR__ . '/../lib/limpieza.php'; limpieza_auto(); require_once __DIR__ . '/../lib/monitor.php'; monitor_revisar(); gps_purgar_auto(); } catch (Throwable $e) { error_log('[rcc] diario: ' . $e->getMessage()); } }); } $in = entrada(); $ctx = ctx_usuario($u);
     $raw = json_decode(file_get_contents('php://input'), false); // objetos: conserva {} vacíos
     $resultados = []; $eventos = [];
     foreach (array_slice((array)($raw->ops ?? []), 0, 500) as $op) {
@@ -510,15 +563,37 @@ case 'sync': {
             else $new = null;
             if ($k === 'update' && $old === null) throw new DomainException('el registro ya no existe');
             // Aviso de conflicto: otra persona cambió el mismo campo después de que este dispositivo creó la operación (se aplica igual: gana el último)
-            $conflicto = [];
+            $conflicto = []; $mt = null; $confAud = null;
             if ($k === 'update' && $old !== null && isset($op->t) && is_numeric($op->t)) {
                 $mt = q1('SELECT actualizado, autor FROM docs WHERE path=?', [$path]);
                 if ($mt && (int) $mt['actualizado'] > (int) $op->t && (string) $mt['autor'] !== (string) $u['id'] && $mt['autor'] !== 'servidor') {
                     foreach ((array) ($op->data ?? []) as $fk => $fv) { $c0 = explode('.', (string) $fk)[0]; if (isset($old->$c0) && json_encode($old->$c0) !== json_encode($fv) && strpos((string) $fk, '.') === false) $conflicto[] = $c0; }
                 }
             }
+            // 1.6.74 (auditoría §4): sin sobrescritura silenciosa. Cada registro guarda en «_c» cuándo y quién cambió cada campo por última vez;
+            // si otra persona cambió ESE MISMO campo después de que este equipo hizo su cambio, no se aplica y se devuelve la versión vigente.
+            $c0 = explode('/', (string) $path)[0]; $vig = in_array($c0, ['servicios', 'catalogo', 'conductores', 'escoltas', 'camiones', 'config', 'invitaciones'], true) && substr_count((string) $path, '/') === 1;
+            if ($vig && $new !== null && is_object($new)) unset($new->_c); // el «_c» lo lleva solo el servidor
+            if ($vig && $old !== null && isset($op->t) && is_numeric($op->t)) {
+                $C = isset($old->_c) ? (array) json_decode(json_encode($old->_c), true) : []; $tOp = (int) $op->t + 2000; $ch = [];
+                $ajeno = function ($f) use ($C, $tOp, $u) { $x = $C[$f] ?? null; return is_array($x) && (int) ($x[0] ?? 0) > $tOp && (string) ($x[1] ?? '') !== (string) $u['id']; };
+                if ($k === 'delete') { foreach (array_keys($C) as $f) if ($ajeno($f)) $ch[] = $f; }
+                else { $NA = (array) json_decode(json_encode($new), true); $OA = (array) json_decode(json_encode($old), true); unset($OA['_c']);
+                    $campos = $k === 'update' ? array_unique(array_map(fn($fk) => explode('.', (string) $fk)[0], array_keys((array) ($op->data ?? [])))) : array_unique(array_merge(array_keys($NA), array_keys($OA)));
+                    foreach ($campos as $f) if ($ajeno($f) && json_encode($NA[$f] ?? null) !== json_encode($OA[$f] ?? null)) $ch[] = $f; }
+                // Campos de resumen que actualizan los reportes: el dato viejo no se aplica, sin error (el reporte sí se guarda)
+                $RES = ['ubicacion', 'coords', 'estado', 'ultimaNovedad', 'ultimoNivel', 'actualizado', 'ultimoRep', 'ultimoEnvio', 'gpsVivo', 'detenidoDesde', 'detenidoEn', 'entregadoEn', 'inicioRuta', 'panico'];
+                if ($ch && $k !== 'delete' && !array_diff($ch, $RES)) { foreach ($ch as $f) { if (property_exists($old, $f)) $new->$f = $old->$f; else unset($new->$f); } $ch = []; }
+                if ($ch) { $confAud = [$k . ' ' . $path . ' (' . implode(', ', $ch) . ')', $u['id']];
+                    throw new DomainException(str_replace('%', implode(', ', $ch), 'conflicto: otra persona cambió «%» mientras usted lo editaba. Se conservó la versión más reciente; revísela y vuelva a guardar')); }
+            }
+            if ($vig && $new !== null && is_object($new)) { // anota los campos que cambian en esta operación
+                $C = $old !== null && isset($old->_c) ? (array) json_decode(json_encode($old->_c), true) : []; $NA = (array) json_decode(json_encode($new), true); $OA = $old !== null ? (array) json_decode(json_encode($old), true) : []; unset($OA['_c']); $ahora = ahora_ms();
+                foreach (array_unique(array_merge(array_keys($NA), array_keys($OA))) as $f) if (json_encode($NA[$f] ?? null) !== json_encode($OA[$f] ?? null)) $C[$f] = [$ahora, (string) $u['id']];
+                if ($C) $new->_c = (object) $C;
+            }
             if (!puede_escribir($ctx, $path, a_arr($old), a_arr($new))) throw new DomainException('sin permiso');
-            if ($k === 'delete' && strpos($path, 'invitaciones/') === 0 && ((a_arr($old)['rol'] ?? '') === 'admin') && $u['id'] !== primer_admin_id()) throw new DomainException('solo el primer administrador puede quitar administradores');
+            if ($k === 'delete' && strpos($path, 'invitaciones/') === 0 && ((a_arr($old)['rol'] ?? '') === 'admin') && $u['id'] !== primer_admin_id()) throw new DomainException('solo el primer coordinador puede quitar coordinadores');
             if (strpos($path, 'perfiles/') === 0) $new = proteger_perfil($ctx, $path, $old, $new);
             if (!($k === 'delete' && $old === null)) doc_put($path, $new, $u['id']);
             // Avisos automáticos (SMS / WhatsApp) en la salida y en la entrega
@@ -535,6 +610,7 @@ case 'sync': {
             $resultados[] = ['id' => $id, 'ok' => true] + ($conflicto ? ['conflicto' => array_values(array_unique($conflicto))] : []);
         } catch (Throwable $e) {
             if (db()->inTransaction()) db()->rollBack();
+            if (!empty($confAud)) auditar('conflicto_sync', $confAud[0], $confAud[1], 'aviso'); // fuera de la transacción deshecha
             if (!($e instanceof DomainException)) { error_log('[rcc] op ' . $path . ': ' . $e->getMessage()); auditar('error_sistema', 'sync ' . $k . ' ' . $path . ': ' . mb_substr($e->getMessage(), 0, 150), null, 'critico'); $e = new DomainException('error interno al guardar'); }
             q('INSERT INTO ops (op_id, usuario_id, t, resultado) VALUES (?,?,?,?)', [$id, $u['id'], ahora_ms(), 'rechazado']);
             $cur = doc_get_obj($path);
@@ -572,9 +648,11 @@ case 'sync': {
         }
     } else {
         $lim = 800;
-        $rows = q("SELECT path, data, rev, eliminado FROM docs WHERE rev > ? ORDER BY rev LIMIT $lim", [$cursor])->fetchAll();
+        // 1.6.82: los reportes de más de 60 días no viajan en la sincronización (un equipo nuevo con un año de historial bajaba ~117 MB);
+        // se traen del servidor al abrir ese servicio (r=reportes_servicio). Si se editan, su fecha cambia y vuelven a viajar.
+        $rows = q("SELECT path, data, rev, eliminado FROM docs WHERE rev > ? AND NOT (coll LIKE 'servicios/%/reportes' AND actualizado < ?) ORDER BY rev LIMIT $lim", [$cursor, ahora_ms() - 60 * 86400000])->fetchAll();
         if ($u['rol'] === 'admin') {
-            // El administrador lee todo: el JSON guardado se envía tal cual, sin decodificar y volver a codificar
+            // El coordinador lee todo: el JSON guardado se envía tal cual, sin decodificar y volver a codificar
             $partes = [];
             foreach ($rows as $d) {
                 $cursor = (int) $d['rev']; $pj = json_encode($d['path'], JSON_UNESCAPED_SLASHES);
@@ -644,7 +722,7 @@ case 'foto_subir': {
 case 'foto': {
     $u = usuario_actual();
     $f = q1('SELECT * FROM fotos WHERE id=?', [strtolower($_GET['id'] ?? '')]);
-    // Permiso por foto: administradores y operadores ven todas; los demás solo las que subieron o las que aparecen en documentos que pueden leer
+    // Permiso por foto: coordinadores y operadores ven todas; los demás solo las que subieron o las que aparecen en documentos que pueden leer
     if ($f && !in_array($u['rol'], ['admin', 'operador'], true) && ($f['autor'] ?? '') !== $u['id']) {
         $ctxF = ctx_usuario($u); $okF = false;
         foreach (q("SELECT path, data FROM docs WHERE eliminado=0 AND data LIKE ? LIMIT 40", ['%' . $f['id'] . '%'])->fetchAll() as $dF) {
@@ -674,7 +752,7 @@ case 'telegram': {
 }
 
 case 'telegram_prueba': {
-    $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el administrador.', 403);
+    $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);
     require_once __DIR__ . '/../lib/telegram.php'; require_once __DIR__ . '/../lib/docs.php';
     $in = entrada();
     if (!empty($in['quitar_webhook'])) tg_api('deleteWebhook');
@@ -686,20 +764,21 @@ case 'telegram_prueba': {
         if (!is_file($f) || !is_writable($f)) err('No se puede escribir config.local.php. Dé permiso de escritura (644) al archivo.');
         if (!cfg_guardar(['telegram_token' => $t])) err('No se pudo guardar config.local.php.');
         auditar('telegram_config', 'token', $u['id'] ?? null);
-        responder(['ok' => true, 'mensaje' => 'Token guardado. Pulse «Probar conexión».']);
+        $pz = $t !== '' ? tg_personalizar(true) : null; // 1.9.0: el bot toma el nombre y los datos de la empresa
+        responder(['ok' => true, 'mensaje' => 'Token guardado.' . ($pz && $pz['ok'] ? ' ' . $pz['mensaje'] : '') . ' Pulse «Probar conexión».', 'personalizado' => $pz]);
     }
     responder(tg_diagnostico(trim((string) ($in['destino'] ?? ''))));
 }
 
 case 'api_claves': {
-    // Claves de la API pública y webhooks: solo el administrador
-    $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el administrador.', 403);
+    // Claves de la API pública y webhooks: solo el coordinador
+    $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);
     require_once __DIR__ . '/../lib/apiext.php'; solo_post(); api_claves_admin(entrada(), $u);
 }
 
 case 'captcha_cfg': {
-    // Claves de reCAPTCHA (v2 casilla) editables desde el sistema; solo el administrador. Se guardan en config.local.php, cifradas.
-    $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el administrador.', 403);
+    // Claves de reCAPTCHA (v2 casilla) editables desde el sistema; solo el coordinador. Se guardan en config.local.php, cifradas.
+    $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);
     $in = entrada(); $f = __DIR__ . '/../config.local.php';
     $sitio = trim((string) ($in['sitio'] ?? '')); $sec = trim((string) ($in['secreto'] ?? ''));
     if (array_key_exists('sitio', $in) || !empty($in['quitar'])) {
@@ -728,7 +807,7 @@ case 'captcha_cfg': {
 }
 
 case 'usuario_crear': {
-    solo_post(); $a = usuario_actual(); if ($a['rol'] !== 'admin') err('Solo el administrador crea usuarios.', 403);
+    solo_post(); $a = usuario_actual(); if ($a['rol'] !== 'admin') err('Solo el coordinador crea usuarios.', 403);
     $in = entrada(); $rol = in_array($in['rol'] ?? '', ['admin', 'operador', 'visitante'], true) ? $in['rol'] : 'operador';
     $usuario = usr_norm($in['usuario'] ?? ''); $nombre = trim((string) ($in['nombre'] ?? ''));
     if ($nombre === '') err('Ingrese el nombre.');
@@ -741,13 +820,20 @@ case 'usuario_crear': {
     $perf = ['rol' => $rol, 'usuario' => $usuario, 'nombre' => $nombre, 'creado' => gmdate('c'), 'por' => $a['id']];
     foreach (['documento', 'cargo', 'tel', 'correo', 'empresa', 'foto'] as $k) $perf[$k] = trim((string) ($in[$k] ?? ''));
     $perf['telegram'] = tg_norm($in['telegram'] ?? '');
-    if ($rol === 'visitante') $perf['empresas'] = emp_lista($in['empresas'] ?? []);
+    if ($rol === 'visitante') { if (!licencia_funcion('visitantes')) err('El panel de visitantes no está incluido en el plan contratado.', 402); $perf['empresas'] = emp_lista($in['empresas'] ?? []); }
     $perf['docTipo'] = preg_replace('/[^A-Z]/', '', strtoupper((string) ($in['docTipo'] ?? ''))) ?: 'V';
     $hh = fn($v) => preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', (string) $v) ? $v : null;
     if ($rol === 'operador' && is_array($in['horario'] ?? null)) $perf['horario'] = ['ini' => $hh($in['horario']['ini'] ?? '') ?? '07:00', 'fin' => $hh($in['horario']['fin'] ?? '') ?? '19:00'];
     doc_put('perfiles/' . $id, $perf, $a['id']);
     db()->commit(); auditar('usuario_creado', $usuario, $a['id']);
     responder(['ok' => true, 'id' => $id]);
+}
+case 'reportes_servicio': {
+    // 1.6.82: reportes de un servicio (los de más de 60 días no viajan en la sincronización). Respeta los permisos de lectura.
+    $u = usuario_actual(); $in = entrada(); $sid = preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($in['id'] ?? $_GET['id'] ?? '')); if ($sid === '') err('Falta el servicio.');
+    $ctx = ctx_usuario($u); $sv = doc_get('servicios/' . $sid); if (!$sv || !puede_leer($ctx, 'servicios/' . $sid, (array) json_decode(json_encode($sv), true))) err('Sin acceso.', 403);
+    $o = []; foreach (q('SELECT path, data FROM docs WHERE coll=? AND eliminado=0 LIMIT 2000', ['servicios/' . $sid . '/reportes']) as $d) { $x = json_decode($d['data'], false); if (puede_leer($ctx, $d['path'], a_arr($x))) $o[] = ['p' => $d['path'], 'd' => $x]; }
+    responder(['docs' => $o]);
 }
 case 'contacto_cambiar': {
     // Cambiar correo, teléfono o Telegram propios: exige la clave (reciben los códigos de 2 pasos; una sesión robada no debe poder desviarlos)
@@ -763,14 +849,14 @@ case 'contacto_cambiar': {
     responder(['ok' => true]);
 }
 case 'usuario_editar': {
-    // El administrador corrige los datos de un operador, visitante, custodio o chofer (perfil, cuenta, registro de la base y acceso).
-    solo_post(); $a = usuario_actual(); if ($a['rol'] !== 'admin') err('Solo el administrador.', 403);
+    // El coordinador corrige los datos de un operador, visitante, custodio o chofer (perfil, cuenta, registro de la base y acceso).
+    solo_post(); $a = usuario_actual(); if ($a['rol'] !== 'admin') err('Solo el coordinador.', 403);
     $in = entrada(); $uid = (string) ($in['uid'] ?? ''); $iid = preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($in['inv'] ?? ''));
     $pf = $uid !== '' ? doc_get('perfiles/' . $uid) : null; $iv = $iid !== '' ? doc_get('invitaciones/' . $iid) : null;
     if (!$pf && $iv && !empty($iv['usadoPor'])) { $uid = (string) $iv['usadoPor']; $pf = doc_get('perfiles/' . $uid); }
     if (!$pf && !$iv) err('No existe.', 404);
     $rol = (string) ($pf['rol'] ?? $iv['rol'] ?? ''); $esc = $rol === 'escolta';
-    if ($rol === 'admin' && $a['id'] !== primer_admin_id() && $uid !== $a['id']) err('Solo el primer administrador edita a otros administradores.', 403);
+    if ($rol === 'admin' && $a['id'] !== primer_admin_id() && $uid !== $a['id']) err('Solo el primer coordinador edita a otros coordinadores.', 403);
     $nombre = trim((string) ($in['nombre'] ?? '')); if ($nombre === '') err('Ingrese el nombre.');
     $docTipo = preg_replace('/[^A-Z]/', '', strtoupper((string) ($in['docTipo'] ?? ''))) ?: 'V';
     $doc = trim((string) ($in['documento'] ?? ''));
@@ -809,26 +895,26 @@ case 'usuario_editar': {
 }
 case 'primer_admin': { usuario_actual(); responder(['id' => primer_admin_id()]); }
 case 'usuario_desactivar': {
-    solo_post(); $a = usuario_actual(); if ($a['rol'] !== 'admin') err('Solo el administrador.', 403);
+    solo_post(); $a = usuario_actual(); if ($a['rol'] !== 'admin') err('Solo el coordinador.', 403);
     $uid = (string) (entrada()['uid'] ?? ''); if ($uid === $a['id']) err('No puede quitarse el acceso a sí mismo.');
     $tx = q1('SELECT rol FROM usuarios WHERE id=?', [$uid]);
-    if ($tx && $tx['rol'] === 'admin' && $a['id'] !== primer_admin_id()) err('Solo el primer administrador puede quitar el acceso a otros administradores.', 403);
+    if ($tx && $tx['rol'] === 'admin' && $a['id'] !== primer_admin_id()) err('Solo el primer coordinador puede quitar el acceso a otros coordinadores.', 403);
     q('UPDATE usuarios SET activo=0 WHERE id=?', [$uid]); q('DELETE FROM sesiones WHERE usuario_id=?', [$uid]);
     $p = doc_get('perfiles/' . $uid); if ($p) { $p['desactivado'] = gmdate('c'); doc_put('perfiles/' . $uid, $p, $a['id']); }
     auditar('usuario_desactivado', $uid, $a['id']); responder(['ok' => true]);
 }
 case 'usuario_eliminar': {
-    // Elimina por completo a un operador, visitante o custodio (usuario, perfil, invitación y sesiones). Los administradores no se eliminan por aquí.
-    solo_post(); $a = usuario_actual(); if ($a['rol'] !== 'admin') err('Solo el administrador.', 403);
+    // Elimina por completo a un operador, visitante o custodio (usuario, perfil, invitación y sesiones). Los coordinadores no se eliminan por aquí.
+    solo_post(); $a = usuario_actual(); if ($a['rol'] !== 'admin') err('Solo el coordinador.', 403);
     $in = entrada(); $uid = (string) ($in['uid'] ?? ''); $iid = preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($in['inv'] ?? ''));
     if ($uid === $a['id']) err('No puede eliminarse a sí mismo.');
     $t = $uid !== '' ? q1('SELECT id, rol FROM usuarios WHERE id=?', [$uid]) : null;
-    if ($t && $t['rol'] === 'admin' && $a['id'] !== primer_admin_id()) err('Solo el primer administrador puede eliminar a otros administradores.', 403);
+    if ($t && $t['rol'] === 'admin' && $a['id'] !== primer_admin_id()) err('Solo el primer coordinador puede eliminar a otros coordinadores.', 403);
     if ($t) {
         $p = doc_get('perfiles/' . $uid); if ($p && !empty($p['invitado']) && $iid === '') $iid = preg_replace('/[^A-Za-z0-9_-]/', '', (string) $p['invitado']);
         purgar_persona('perfiles/' . $uid, $a['id']);
     }
-    if ($iid !== '') { $iv = doc_get('invitaciones/' . $iid); if ($iv && ($iv['rol'] ?? '') === 'admin' && $a['id'] !== primer_admin_id()) err('Solo el primer administrador puede eliminar a otros administradores.', 403); if ($iv) { if (!empty($iv['escoltaId']) && ($iv['rol'] ?? '') === 'escolta') purgar_persona((!empty($iv['chofer']) ? 'conductores/' : 'escoltas/') . $iv['escoltaId'], $a['id']); doc_put('invitaciones/' . $iid, null, $a['id']); } }
+    if ($iid !== '') { $iv = doc_get('invitaciones/' . $iid); if ($iv && ($iv['rol'] ?? '') === 'admin' && $a['id'] !== primer_admin_id()) err('Solo el primer coordinador puede eliminar a otros coordinadores.', 403); if ($iv) { if (!empty($iv['escoltaId']) && ($iv['rol'] ?? '') === 'escolta') purgar_persona((!empty($iv['chofer']) ? 'conductores/' : 'escoltas/') . $iv['escoltaId'], $a['id']); doc_put('invitaciones/' . $iid, null, $a['id']); } }
     auditar('usuario_eliminado', $uid !== '' ? $uid : $iid, $a['id'], 'aviso'); responder(['ok' => true]);
 }
 case 'escolta_habilitar': {
@@ -850,7 +936,7 @@ case 'escolta_habilitar': {
 }
 
 case 'sistema_restablecer': {
-    solo_post(); $a = usuario_actual(); if ($a['rol'] !== 'admin') err('Solo un administrador puede restablecer el sistema.', 403);
+    solo_post(); $a = usuario_actual(); if ($a['rol'] !== 'admin') err('Solo un coordinador puede restablecer el sistema.', 403);
     $in = entrada(); limite('reset:' . $a['id'], 5, 30);
     if (($in['confirmar'] ?? '') !== 'RESTABLECER') err('Escriba RESTABLECER para confirmar.');
     confirmar_accion($a, $in);
@@ -887,8 +973,8 @@ case 'telegram_reenviar': {
 }
 
 case 'correo_config': {
-    // Ver / cambiar el correo de salida desde Configuración (solo administrador). Se prueba antes de guardar.
-    $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el administrador.', 403);
+    // Ver / cambiar el correo de salida desde Configuración (solo coordinador). Se prueba antes de guardar.
+    $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);
     $f = __DIR__ . '/../config.local.php'; $env = getenv('RCC_SMTP_HOST') !== false || getenv('RCC_CORREO_MODO') !== false;
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') responder(['modo' => cfg('correo_modo', cfg('smtp_host') ? 'smtp' : 'mail'), 'host' => cfg('smtp_host', ''), 'puerto' => (string) cfg('smtp_puerto', '465'), 'seg' => cfg('smtp_seguridad', 'ssl'), 'usuario' => cfg('smtp_usuario', ''), 'clave' => cfg('smtp_clave') ? 1 : 0, 'api_proveedor' => cfg('api_proveedor', 'brevo'), 'api_clave' => cfg('api_clave') ? 1 : 0, 'remitente' => cfg('correo_remitente', ''), 'nombre' => cfg('nombre_remitente', ''), 'entorno' => $env, 'escribible' => is_writable($f) || (!is_file($f) && is_writable(dirname($f)))]);
     $in = entrada(); $modo = in_array($in['modo'] ?? '', ['smtp', 'api', 'mail'], true) ? $in['modo'] : 'smtp';
@@ -906,8 +992,8 @@ case 'correo_config': {
     responder(['ok' => true, 'mensaje' => 'Prueba enviada a ' . $para . ' y configuración guardada.' . ($env ? ' Atención: este servidor usa variables de entorno (RCC_SMTP_…), que tienen prioridad sobre este archivo.' : '')]);
 }
 case 'optimizar': {
-    // Liberar espacio (solo administrador): tipo=fotos comprime las fotos guardadas; tipo=bd limpia registros técnicos y compacta la base
-    $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el administrador.', 403); solo_post();
+    // Liberar espacio (solo coordinador): tipo=fotos comprime las fotos guardadas; tipo=bd limpia registros técnicos y compacta la base
+    $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403); solo_post();
     $in = entrada(); $tipo = $in['tipo'] ?? ''; @set_time_limit(300);
     if ($tipo === 'fotos') {
         if (!function_exists('imagecreatefromstring')) err('El hosting no tiene la extensión GD de PHP. Actívela en cPanel → Seleccionar versión de PHP → Extensiones → gd.');
@@ -940,7 +1026,7 @@ case 'optimizar': {
         $lib['ops'] = q('DELETE FROM ops WHERE t < ?', [$ms - 30 * 86400000])->rowCount();
         $lib['correos'] = q("DELETE FROM correos WHERE estado='enviado' AND creado < ?", [$ms - 60 * 86400000])->rowCount();
         $lib['sesiones'] = q('DELETE FROM sesiones WHERE expira < ?', [$ms])->rowCount();
-        $lib['auditoria'] = q('DELETE FROM auditoria WHERE t < ?', [$ms - 365 * 86400000])->rowCount();
+        $lib['auditoria'] = auditoria_purgar($ms - 365 * 86400000);
         q("UPDATE docs SET data=NULL WHERE eliminado=1 AND data IS NOT NULL"); // los borrados solo conservan la marca (necesaria para sincronizar)
         try {
             if (es_sqlite()) { db()->exec('VACUUM'); try { db()->exec('PRAGMA wal_checkpoint(TRUNCATE)'); } catch (Throwable $e) {} }
@@ -952,8 +1038,8 @@ case 'optimizar': {
     err('Tipo no válido.');
 }
 case 'uso_servidor': {
-    // Uso de almacenamiento del sistema (solo administrador)
-    $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el administrador.', 403);
+    // Uso de almacenamiento del sistema (solo coordinador)
+    $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);
     $base = realpath(__DIR__ . '/..'); $tam = function ($d) { $t = 0; $n = 0; if (!is_dir($d)) return [0, 0]; foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($d, FilesystemIterator::SKIP_DOTS)) as $x) { if ($x->isFile()) { $t += $x->getSize(); $n++; } } return [$t, $n]; };
     $bd = 0; $motor = db()->getAttribute(PDO::ATTR_DRIVER_NAME);
     try { if ($motor === 'mysql') $bd = (int) q1('SELECT SUM(data_length + index_length) n FROM information_schema.tables WHERE table_schema = DATABASE()')['n']; else { $p = preg_replace('/^sqlite:/', '', (string) cfg('db_dsn', '')); foreach ([$p, $p . '-wal'] as $x) if ($x && is_file($x)) $bd += filesize($x); } } catch (Throwable $e) {}
@@ -966,11 +1052,16 @@ case 'uso_servidor': {
     $det = ['audios' => $au, 'audios_n' => $aun, 'sesiones' => $ext('SELECT COUNT(*) n FROM sesiones'), 'usuarios' => $ext('SELECT COUNT(*) n FROM usuarios'), 'gps_posiciones' => $ext('SELECT COUNT(*) n FROM gps_posiciones'), 'auditoria' => $ext('SELECT COUNT(*) n FROM auditoria'),
         'respaldo_ultimo' => (int) ajuste('respaldo_ultimo', 0) * 1000, 'post_max' => ini_get('post_max_size'), 'tiempo_max' => ini_get('max_execution_time'), 'zona' => date_default_timezone_get(), 'servidor_web' => $_SERVER['SERVER_SOFTWARE'] ?? '',
         'extensiones' => array_values(array_filter(['gd', 'curl', 'zip', 'mbstring', 'openssl', 'pdo_mysql', 'pdo_sqlite', 'intl'], 'extension_loaded')), 'bd_version' => (string) (db()->getAttribute(PDO::ATTR_SERVER_VERSION) ?? '')];
-    responder(['det' => $det, 'motor' => $motor, 'bd' => $bd, 'fotos' => $fo, 'fotos_n' => $fn, 'respaldos' => $re, 'respaldos_n' => $rn, 'datos' => $da, 'app' => max(0, $ap - $da), 'disco_libre' => @disk_free_space($base) ?: null, 'disco_total' => @disk_total_space($base) ?: null,
+    // 1.6.70: volumen de servicios y tiempo real de lectura, para saber si el servidor alcanza (prueba de carga: 3000/mes y 36.000/año)
+    $ms = ahora_ms(); $vol = ['s30' => $ext("SELECT COUNT(*) n FROM docs WHERE coll='servicios' AND eliminado=0 AND actualizado > " . ($ms - 30 * 86400000)), 's365' => $ext("SELECT COUNT(*) n FROM docs WHERE coll='servicios' AND eliminado=0 AND actualizado > " . ($ms - 365 * 86400000)),
+        'stot' => $ext("SELECT COUNT(*) n FROM docs WHERE coll='servicios' AND eliminado=0"), 'docs' => $ext('SELECT COUNT(*) n FROM docs WHERE eliminado=0'), 'docs_bytes' => $ext('SELECT SUM(LENGTH(data)) n FROM docs WHERE eliminado=0')];
+    $t0 = microtime(true); foreach (q("SELECT data FROM docs WHERE coll='servicios' AND eliminado=0") as $x) json_decode($x['data'], true); $vol['lectura_ms'] = (int) round((microtime(true) - $t0) * 1000);
+    require_once __DIR__ . '/../lib/monitor.php'; $mon = monitor_revisar(!empty($_GET['revisar']));
+    responder(['det' => $det, 'vol' => $vol, 'mon' => $mon, 'motor' => $motor, 'bd' => $bd, 'fotos' => $fo, 'fotos_n' => $fn, 'respaldos' => $re, 'respaldos_n' => $rn, 'datos' => $da, 'app' => max(0, $ap - $da), 'disco_libre' => @disk_free_space($base) ?: null, 'disco_total' => @disk_total_space($base) ?: null,
         'sistema' => recursos_servidor(), 'docs' => $cols, 'correos_30d' => $correos, 'php' => PHP_VERSION, 'memoria' => ini_get('memory_limit'), 'subida' => ini_get('upload_max_filesize'), 'almacen' => cfg('almacen', 'local'), 'version' => RCC_VERSION]);
 }
 case 'fotos_lista': {
-    $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el administrador.', 403);
+    $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);
     // 1.6.37: filtro por carpeta ('anteriores' = fotos subidas antes de que existieran las carpetas)
     $c = strtolower(trim((string) (entrada()['carpeta'] ?? $_GET['carpeta'] ?? '')));
     $w = "tipo LIKE 'image/%'"; $p = [];
@@ -982,20 +1073,35 @@ case 'fotos_lista': {
     responder(['assets' => $L, 'usage' => ['count' => (int) $t['n'], 'bytes' => (int) $t['b']], 'carpetas' => $C]);
 }
 case 'foto_borrar': {
-    solo_post(); $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el administrador.', 403);
+    solo_post(); $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);
     $id = strtolower((string) (entrada()['id'] ?? '')); if (!preg_match('/^[a-f0-9]{32}$/', $id)) err('Identificador no válido.');
     $f = q1('SELECT * FROM fotos WHERE id=?', [$id]); if (!$f) responder(['ok' => true]);
     try { if ($f['almacen'] === 's3') s3_req('DELETE', $f['clave']); else { $x = dir_datos() . '/' . $f['clave']; if (is_file($x)) @unlink($x); } } catch (Throwable $e) {}
     q('DELETE FROM fotos WHERE id=?', [$id]); auditar('foto_borrada', $id, $u['id']);
     responder(['ok' => true]);
 }
+case 'fotos_borrar': {
+    // 1.6.53: borrar varias fotos a la vez (Almacenamiento → «Seleccionar todas»). Pide código de confirmación: es definitivo.
+    solo_post(); $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);
+    $in = entrada(); $ids = array_values(array_unique(array_filter(array_map(fn($x) => strtolower((string) $x), (array) ($in['ids'] ?? [])), fn($x) => preg_match('/^[a-f0-9]{32}$/', $x))));
+    if (!$ids) err('No hay fotos seleccionadas.'); if (count($ids) > 600) err('Máximo 600 fotos por vez.');
+    confirmar_accion($u, $in);
+    $n = 0;
+    foreach ($ids as $id) {
+        $f = q1('SELECT * FROM fotos WHERE id=?', [$id]); if (!$f) continue;
+        try { if ($f['almacen'] === 's3') s3_req('DELETE', $f['clave']); else { $x = dir_datos() . '/' . $f['clave']; if (is_file($x)) @unlink($x); } } catch (Throwable $e) {}
+        q('DELETE FROM fotos WHERE id=?', [$id]); $n++;
+    }
+    auditar('fotos_borradas', (string) $n, $u['id']);
+    responder(['ok' => true, 'borradas' => $n]);
+}
 case 'respaldo_lista': {
-    $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el administrador.', 403);
+    $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);
     require_once __DIR__ . '/../lib/respaldo.php'; respaldo_auto();
     responder(['respaldos' => respaldo_listar(), 'ultimo' => (int) ajuste('respaldo_ultimo', 0) * 1000, 'envio' => respaldo_envio_modo(), 'para' => trim((string) ajuste('respaldo_para', '')), 'para_efectivo' => respaldo_envio_para(), 'mail_ultimo' => (int) ajuste('respaldo_mail_ultimo', 0) * 1000, 'mail_error' => (string) ajuste('respaldo_mail_error', '')]);
 }
 case 'respaldo_envio': {
-    solo_post(); $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el administrador.', 403);
+    solo_post(); $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);
     require_once __DIR__ . '/../lib/respaldo.php'; $d = entrada();
     $m = (string) ($d['envio'] ?? ''); if (!in_array($m, ['semanal', 'mensual', 'apagado'], true)) err('Frecuencia no válida.');
     $para = trim((string) ($d['para'] ?? '')); if ($para !== '' && !filter_var($para, FILTER_VALIDATE_EMAIL)) err('Correo no válido.');
@@ -1010,19 +1116,19 @@ case 'respaldo_envio': {
     responder(['ok' => true]);
 }
 case 'respaldo_crear': {
-    solo_post(); $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el administrador.', 403);
+    solo_post(); $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);
     require_once __DIR__ . '/../lib/respaldo.php'; $n = respaldo_crear('manual'); auditar('respaldo_creado', $n, $u['id']);
     responder(['ok' => true, 'nombre' => $n]);
 }
 case 'respaldo_descargar': {
-    $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el administrador.', 403);
+    $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);
     require_once __DIR__ . '/../lib/respaldo.php'; $n = (string) ($_GET['nombre'] ?? '');
     if (!respaldo_nombre_ok($n) || !is_file(respaldo_dir() . '/' . $n)) err('Respaldo no encontrado.', 404);
-    header_remove('Content-Type'); header('Content-Type: application/gzip'); header('Content-Disposition: attachment; filename="' . $n . '"');
+    header_remove('Content-Type'); header('Content-Type: ' . (substr($n, -7) === '.rccenc' ? 'application/octet-stream' : 'application/gzip')); header('Content-Disposition: attachment; filename="' . $n . '"');
     readfile(respaldo_dir() . '/' . $n); exit;
 }
 case 'respaldo_restaurar': {
-    solo_post(); $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el administrador.', 403);
+    solo_post(); $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);
     require_once __DIR__ . '/../lib/respaldo.php'; limite('restaurar:' . $u['id'], 5, 30);
     confirmar_accion($u, array_merge(entrada(), $_POST));
     if (!empty($_FILES['archivo']['tmp_name'])) $bytes = file_get_contents($_FILES['archivo']['tmp_name']);
@@ -1032,7 +1138,7 @@ case 'respaldo_restaurar': {
 }
 
 case 'actualizar': {
-    solo_post(); $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el administrador.', 403);
+    solo_post(); $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);
     confirmar_accion($u, entrada());
     act_estado_guardar('inicio', 'Iniciando actualización…');
     // Si el servidor lo permite, se responde de inmediato y la instalación sigue en segundo plano (evita cortes por tiempo de espera del proxy)
@@ -1046,16 +1152,32 @@ case 'actualizar': {
 }
 
 case 'act_estado': {
-    $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el administrador.', 403);
-    $e = json_decode((string) ajuste('act_estado', ''), true) ?: null;
-    responder(['version' => RCC_VERSION, 'estado' => $e]);
+    $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);
+    $e = json_decode((string) ajuste('act_estado', ''), true) ?: null; $pt = null; try { $pi = act_punto_info(); if ($pi) $pt = ['anterior' => $pi['anterior'], 'nueva' => $pi['nueva'], 'creado' => $pi['creado']]; } catch (Throwable $x) {}
+    responder(['version' => RCC_VERSION, 'estado' => $e, 'punto' => $pt]);
+}
+case 'actualizacion_deshacer': {
+    // 1.8.6: vuelve a la versión anterior con los archivos guardados antes de actualizar (los datos no se tocan)
+    solo_post(); $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);
+    confirmar_accion($u, entrada());
+    try { $r = act_deshacer(); } catch (Throwable $e) { err($e->getMessage(), 500); }
+    auditar('actualizacion_deshecha', $r['desde'] . ' → ' . $r['version'] . ' (' . $r['archivos'] . ' archivos)', $u['id'], 'critico');
+    responder(['ok' => true] + $r);
 }
 
 case 'panico': {
     // Botón de pánico del custodio: aviso inmediato por Telegram y correo a la sala de control (destinatarios marcados para todos los servicios)
-    solo_post(); $u = usuario_actual(); $in = entrada();
+    solo_post(); $u = usuario_actual(); $in = entrada(); limite('panico:' . $u['id'], 6, 10);
     require_once __DIR__ . '/../lib/telegram.php'; require_once __DIR__ . '/../lib/correo.php';
     $sv = doc_get('servicios/' . preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($in['servicioId'] ?? ''))) ?: [];
+    // 1.7.5: solo el custodio o chofer asignado a ese servicio (o la sala de control) puede activar el pánico; el nombre sale de su perfil
+    if (!$sv) err('Servicio no encontrado.', 404);
+    if (!in_array($u['rol'], ['admin', 'operador'], true)) {
+        $pfP = (ctx_usuario($u)['perfil'] ?? []); $eidP = (string) ($pfP['escoltaId'] ?? '');
+        $asig = $u['rol'] === 'escolta' && $eidP !== '' && in_array($eidP, [(string) ($sv['escolta']['escId'] ?? ''), (string) ($sv['escolta2']['escId'] ?? ''), (string) ($sv['conductor']['conId'] ?? '')], true);
+        if (!$asig) err('Sin permiso', 403);
+        $in['nombre'] = (string) ($pfP['nombre'] ?? $u['nombre'] ?? '');
+    }
     $cfg = doc_get('config/general') ?: []; $dir = doc_get('directorio/destinatarios') ?: [];
     $L = array_merge($cfg['destinatarios'] ?? [], $dir['lista'] ?? []); $tg = []; $mails = [];
     foreach ($L as $d) if (!empty($d['auto'])) { if (!empty($d['telegram'])) $tg[] = $d['telegram']; if (!empty($d['correo'])) $mails[] = $d['correo']; }
@@ -1069,6 +1191,40 @@ case 'panico': {
     responder(['ok' => true, 'telegram' => $r1, 'correo' => $r2]);
 }
 
+case 'bot_config': {
+    // 1.6.57: configuración del bot de consultas (Telegram y WhatsApp). Solo el coordinador.
+    $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);
+    if (!licencia_funcion('bot')) err('El bot de consultas no está incluido en el plan contratado.', 402);
+    require_once __DIR__ . '/../lib/bot.php'; require_once __DIR__ . '/../lib/telegram.php'; require_once __DIR__ . '/../lib/mensajeria.php';
+    $in = entrada(); $c = bot_cfg();
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !empty($in['guardar'])) {
+        foreach (['tg', 'wa', 'enlace'] as $k) if (array_key_exists($k, $in)) $c[$k] = !empty($in[$k]);
+        if (isset($in['quien'])) $c['quien'] = $in['quien'] === 'destinatarios' ? 'destinatarios' : 'visitantes';
+        foreach (['bienvenida' => 500, 'pie' => 300] as $k => $mx) if (isset($in[$k])) $c[$k] = mb_substr(trim((string) $in[$k]), 0, $mx);
+        if ($c['wa'] && $c['wa_verify'] === '') $c['wa_verify'] = bin2hex(random_bytes(12));
+        ajuste_guardar('bot_cfg', json_encode($c, JSON_UNESCAPED_UNICODE));
+        if (isset($in['wa_app_secreto']) && trim((string) $in['wa_app_secreto']) !== '') { if (!cfg_guardar(['wa_app_secreto' => trim((string) $in['wa_app_secreto'])])) err('No se pudo guardar config.local.php (permiso de escritura).'); }
+        auditar('bot_config', ($c['tg'] ? 'tg ' : '') . ($c['wa'] ? 'wa' : ''), $u['id']);
+    }
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($in['tg_webhook'])) {
+        if (!cfg('telegram_token')) err('Primero configure el bot de Telegram (token).');
+        if (!empty($in['tg_webhook'])) {
+            if (!es_https()) err('El webhook de Telegram necesita HTTPS (candado). Sin HTTPS el bot responde cuando corre la tarea programada (cron) o alguien usa el sistema.');
+            $sec = (string) cfg('telegram_secreto', ''); if ($sec === '') { $sec = bin2hex(random_bytes(16)); if (!cfg_guardar(['telegram_secreto' => $sec])) err('No se pudo guardar config.local.php.'); }
+            $r2 = tg_api('setWebhook', ['url' => url_base() . 'api/index.php?r=telegram', 'secret_token' => $sec, 'allowed_updates' => json_encode(['message', 'callback_query'])]);
+            if (empty($r2['ok'])) err('Telegram no aceptó el webhook: ' . ($r2['description'] ?? 'sin respuesta'));
+        } else { tg_api('deleteWebhook'); ajuste_guardar('tg_wh_off', '1'); }
+        if (!empty($in['tg_webhook'])) ajuste_guardar('tg_wh_off', '');
+        auditar('bot_tg_webhook', !empty($in['tg_webhook']) ? 'on' : 'off', $u['id']);
+    }
+    $wh = cfg('telegram_token') ? tg_api('getWebhookInfo') : [];
+    $W = wa_cfg(); $waMot = '';
+    if (($W['phoneId'] ?? '') === '' || !cfg('wa_token')) $waMot = 'Falta el ID del número o el token de Meta en «WhatsApp API».';
+    elseif (empty($W['activo'])) $waMot = 'WhatsApp API está configurada pero apagada: actívela en «WhatsApp API».';
+    elseif (!licencia_ok_funcion('whatsapp')) $waMot = 'Su plan no incluye WhatsApp. Pida a su proveedor que lo active.';
+    responder(['cfg' => array_diff_key($c, ['wa_verify' => 1]), 'wa_verify' => $c['wa_verify'], 'wa_url' => url_base() . 'api/index.php?r=wa_webhook', 'wa_secreto' => (bool) cfg('wa_app_secreto'), 'wa_listo' => wa_activo(), 'wa_motivo' => $waMot,
+        'tg_listo' => (bool) cfg('telegram_token'), 'tg_webhook' => !empty($wh['result']['url']), 'tg_usuario' => (string) (cfg('telegram_token') ? ((tg_api('getMe')['result']['username'] ?? '')) : ''), 'https' => es_https()]);
+}
 case 'telegram_estado': {
     $u = usuario_actual(); if ($u['rol'] === 'escolta') err('Sin permiso', 403);
     if (!tg_token()) responder(['activo' => false]);

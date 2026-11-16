@@ -1,0 +1,9 @@
+{
+  "name": "rcc-gps",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Custodiapp: GPS nativo propio (sigue enviando con la app cerrada). Android: servicio en primer plano; iPhone: ubicación en segundo plano.",
+  "main": "index.js",
+  "capacitor": { "android": { "src": "android" }, "ios": { "src": "." } },
+  "peerDependencies": { "@capacitor/core": ">=8.0.0" }
+}

@@ -1,5 +1,5 @@
 <?php
-/* Aviso de pago de las instalaciones: el administrador del cliente pulsa «Registrar pago» en Mi membresía y su sistema lo envía aquí.
+/* Aviso de pago de las instalaciones: el coordinador del cliente pulsa «Registrar pago» en Mi membresía y su sistema lo envía aquí.
    Queda PENDIENTE hasta que el superadministrador lo revise y lo apruebe en el panel (Clientes → Pagos). Se avisa por correo y Telegram. */
 require __DIR__ . '/lib.php';
 header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store');

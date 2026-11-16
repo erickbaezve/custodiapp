@@ -24,11 +24,66 @@ function siguiente_rev() {
     return (int) q1('SELECT rev FROM contador WHERE id=1')['rev'];
 }
 // Guarda (o elimina con $data === null) y devuelve la revisión nueva. Debe ir dentro de transacción.
+/* 1.6.65 (auditoría §6.3): los cambios en configuración, perfiles (roles, empresas), catálogo y destinatarios, y el borrado de servicios,
+   quedan en la bitácora con el valor ANTES y DESPUÉS (solo los campos que cambiaron; claves, tokens y fotos se ocultan). */
+// 1.6.65: diferencia campo por campo; en las listas (clientes, rutas, camiones…) solo el elemento que cambió, con su nombre
+function doc_aud_nombre($x, $i) { if (!is_array($x)) return (string) $i; foreach (['nombre', 'razon', 'placa', 'usuario', 'titulo', 'id'] as $c) if (isset($x[$c]) && is_scalar($x[$c]) && $x[$c] !== '') return (string) $x[$c]; return '#' . ((int) $i + 1); }
+function doc_aud_diff($a, $b, $pre, &$A, &$D, $oculta, $nivel) {
+    if (count($D) + count($A) >= 60) return;
+    $esLista = function ($v) { return is_array($v) && $v && array_keys($v) === range(0, count($v) - 1); };
+    if (is_array($a) && is_array($b) && $nivel < 4) {
+        if (($esLista($a) || !$a) && ($esLista($b) || !$b) && ($a || $b)) { // lista: se empareja por id (o por posición)
+            $porId = function ($l) { $o = []; foreach ($l as $i => $x) $o[is_array($x) && isset($x['id']) && is_scalar($x['id']) ? 'id:' . $x['id'] : 'i:' . $i] = [$i, $x]; return $o; };
+            $ma = $porId($a); $mb = $porId($b);
+            if (!array_filter($a, 'is_array') && !array_filter($b, 'is_array')) { // lista simple de valores
+                if (json_encode($a) !== json_encode($b)) { $k = $pre === '' ? '·' : $pre; $A[$k] = $oculta($k, implode(', ', array_map('strval', $a))); $D[$k] = $oculta($k, implode(', ', array_map('strval', $b))); }
+                return;
+            }
+            foreach (array_unique(array_merge(array_keys($ma), array_keys($mb))) as $id) {
+                $xa = $ma[$id][1] ?? null; $xb = $mb[$id][1] ?? null;
+                if (json_encode($xa) === json_encode($xb)) continue;
+                $et = ($pre === '' ? '' : $pre . ' › ') . doc_aud_nombre($xb ?? $xa, $mb[$id][0] ?? $ma[$id][0]);
+                if ($xa === null) { $A[$et] = null; $D[$et] = '(nuevo)'; continue; }
+                if ($xb === null) { $A[$et] = '(existía)'; $D[$et] = '(borrado)'; continue; }
+                doc_aud_diff($xa, $xb, $et, $A, $D, $oculta, $nivel + 1);
+            }
+            return;
+        }
+        foreach (array_unique(array_merge(array_keys($a), array_keys($b))) as $k) {
+            $va = $a[$k] ?? null; $vb = $b[$k] ?? null;
+            if (json_encode($va) === json_encode($vb)) continue;
+            $et = ($pre === '' ? '' : $pre . ' › ') . $k;
+            if (preg_match('/clave|token|secret|hash|pin|totp|passkey|password/i', (string) $k)) { $A[$et] = $va === null ? null : '•••'; $D[$et] = $vb === null ? null : '•••'; continue; }
+            if (is_array($va) || is_array($vb)) { doc_aud_diff(is_array($va) ? $va : [], is_array($vb) ? $vb : [], $et, $A, $D, $oculta, $nivel + 1); if (!is_array($va) && $va !== null) $A[$et] = $oculta($k, $va); if (!is_array($vb) && $vb !== null) $D[$et] = $oculta($k, $vb); continue; }
+            $A[$et] = $oculta($k, $va); $D[$et] = $oculta($k, $vb);
+        }
+        return;
+    }
+    $k = $pre === '' ? '·' : $pre; $ult = preg_replace('/^.* › /', '', $k);
+    $A[$k] = is_array($a) ? '{…}' : $oculta($ult, $a); $D[$k] = is_array($b) ? '{…}' : $oculta($ult, $b);
+}
+function doc_auditar_cambio($path, $data, $autor) {
+    $c = explode('/', (string) $path)[0]; $vig = ['config', 'perfiles', 'catalogo', 'directorio'];
+    $borraSrv = $c === 'servicios' && $data === null && substr_count((string) $path, '/') === 1;
+    if (!in_array($c, $vig, true) && !$borraSrv) return;
+    $r = q1('SELECT data, eliminado FROM docs WHERE path=?', [$path]); $old = $r && !(int) $r['eliminado'] ? (json_decode((string) $r['data'], true) ?: []) : null;
+    if ($old === null && $data === null) return;
+    $oculta = function ($k, $v) { if (preg_match('/clave|token|secret|hash|pin|totp|passkey|password/i', (string) $k)) return '•••'; if (is_string($v) && strncmp($v, 'data:', 5) === 0) return '[imagen]'; if (is_string($v) && mb_strlen($v) > 300) return mb_substr($v, 0, 300) . '…'; return $v; };
+    $A = []; $D = []; $N = $data === null ? [] : (json_decode(json_encode($data), true) ?: []); // los cambios del app llegan como objetos
+    $O = (array) $old; unset($O['_c'], $N['_c']); // 1.6.74: «_c» es interno (marca de cambios por campo)
+    doc_aud_diff($O, $N, '', $A, $D, $oculta, 0);
+    if (!$A && !$D) return;
+    $uid = is_string($autor) && preg_match('/^[A-Za-z0-9_-]{8,40}$/', $autor) && q1('SELECT id FROM usuarios WHERE id=?', [$autor]) ? $autor : null;
+    $acc = $borraSrv ? 'servicio_eliminado' : ($data === null ? 'borrado_' . $c : ($old === null ? 'nuevo_' . $c : 'cambio_' . $c));
+    $niv = $borraSrv || ($c === 'perfiles' && (array_key_exists('rol', $D) || (bool) preg_grep('/^empresas( ›|$)/', array_keys($D)))) ? 'aviso' : null;
+    auditar($acc, (string) $path, $uid, $niv, $A ?: null, $D ?: null);
+}
 function doc_put($path, $data, $autor = null) {
     if (function_exists('webhook_hook')) webhook_hook($path, $data);
     $rev = siguiente_rev(); $t = ahora_ms();
     $json = $data === null ? null : json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     $del = $data === null ? 1 : 0;
+    try { doc_auditar_cambio($path, $data, $autor); } catch (Throwable $e) {} // 1.6.65: valor antes / después en la bitácora
     if (q1('SELECT path FROM docs WHERE path=?', [$path])) {
         q('UPDATE docs SET data=?, rev=?, actualizado=?, eliminado=?, autor=? WHERE path=?', [$json, $rev, $t, $del, $autor, $path]);
     } else {
@@ -61,7 +116,7 @@ function servicios_de_escolta(&$ctx) {
     $esc = $ctx['perfil']['escoltaId'] ?? ''; $ids = [];
     if ($esc) foreach (q("SELECT path, data FROM docs WHERE coll='servicios' AND eliminado=0") as $r) {
         $d = json_decode($r['data'], true);
-        if (($d['escolta']['escId'] ?? '') === $esc || (!empty($ctx['perfil']['chofer']) && ($d['conductor']['conId'] ?? '') === $esc)) $ids[substr($r['path'], 10)] = 1;
+        if (($d['escolta']['escId'] ?? '') === $esc || ($d['escolta2']['escId'] ?? '') === $esc || (!empty($ctx['perfil']['chofer']) && ($d['conductor']['conId'] ?? '') === $esc)) $ids[substr($r['path'], 10)] = 1; // 1.6.64: también el segundo custodio
     }
     return $ctx['esc_srv'] = $ids;
 }
@@ -80,7 +135,7 @@ function puede_leer(&$ctx, $path, $data = null) {
     if ($c === 'perfiles') return ($p[1] ?? '') === $uid;
     if ($c === 'invitaciones') return ($p[1] ?? '') === ($ctx['perfil']['invitado'] ?? '-');
     if ($c === 'aprobaciones') return false;
-    if ($c === 'chatsadm') return $rol === 'operador' && cad_propio($ctx, $p[1] ?? ''); // chat privado operador ↔ cada administrador
+    if ($c === 'chatsadm') return $rol === 'operador' && cad_propio($ctx, $p[1] ?? ''); // chat privado operador ↔ cada coordinador
     if ($rol === 'operador') return true;
     if ($rol === 'visitante') {
         // 1.6.40: solo servicios (y sus reportes) de las empresas asignadas al visitante; los entregados no se ven
@@ -96,7 +151,7 @@ function puede_leer(&$ctx, $path, $data = null) {
         if ($c === 'propuestas' || $c === 'bitacora') return ($p[1] ?? '') === $uid;
         if ($c === 'servicios') {
             $ids = servicios_de_escolta($ctx);
-            if (count($p) === 2 && $data && ((($data['escolta']['escId'] ?? '') === ($ctx['perfil']['escoltaId'] ?? '-')) || (!empty($ctx['perfil']['chofer']) && ($data['conductor']['conId'] ?? '') === ($ctx['perfil']['escoltaId'] ?? '-')))) return true;
+            if (count($p) === 2 && $data && ((($data['escolta']['escId'] ?? '') === ($ctx['perfil']['escoltaId'] ?? '-')) || (($data['escolta2']['escId'] ?? '') === ($ctx['perfil']['escoltaId'] ?? '-')) || (!empty($ctx['perfil']['chofer']) && ($data['conductor']['conId'] ?? '') === ($ctx['perfil']['escoltaId'] ?? '-')))) return true;
             return isset($ids[$p[1] ?? '']);
         }
     }
@@ -111,12 +166,12 @@ function puede_escribir(&$ctx, $path, $old, $new) {
     if ($rol === 'admin') return true;
     if (in_array($c, ['config', 'invitaciones', 'aprobaciones'], true)) return false;
     if ($c === 'chatsadm') return $rol === 'operador' && cad_propio($ctx, $p[1] ?? '');
-    if ($c === 'directorio' && ($p[1] ?? '') === 'admins') return false; // lista de administradores: solo la escribe un administrador
+    if ($c === 'directorio' && ($p[1] ?? '') === 'admins') return false; // lista de coordinadores: solo la escribe un coordinador
     if ($rol === 'operador') return true;
     if ($rol === 'escolta') return ($c === 'chats' && in_array($p[1] ?? '', [$uid, $ctx['perfil']['escoltaId'] ?? '-'], true)) || (in_array($c, ['propuestas', 'bitacora'], true) && ($p[1] ?? '') === $uid);
     return false;
 }
-// Campos del perfil que solo el servidor/administrador cambia
+// Campos del perfil que solo el servidor/coordinador cambia
 function proteger_perfil(&$ctx, $path, $old, $new) {
     if ($new === null) return $new;
     // Correo, teléfono y Telegram reciben los códigos de verificación en 2 pasos: solo se cambian con la clave (endpoint contacto_cambiar)

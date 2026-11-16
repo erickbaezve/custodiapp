@@ -1,0 +1,185 @@
+{
+ "version": "1.9.8",
+ "fecha": "2026-11-15 23:22:16",
+ "php": "8.5.12",
+ "ok": 312,
+ "total": 312,
+ "todas_bien": true,
+ "pruebas": [
+  {
+   "prueba": "Sesiones del teléfono",
+   "ok": 5,
+   "total": 5,
+   "segundos": 1.2,
+   "fallas": []
+  },
+  {
+   "prueba": "Permisos por rol",
+   "ok": 8,
+   "total": 8,
+   "segundos": 2.0,
+   "fallas": []
+  },
+  {
+   "prueba": "GPS de la app",
+   "ok": 8,
+   "total": 8,
+   "segundos": 1.2,
+   "fallas": []
+  },
+  {
+   "prueba": "GPS por SMS",
+   "ok": 14,
+   "total": 14,
+   "segundos": 1.2,
+   "fallas": []
+  },
+  {
+   "prueba": "Datos ajenos y concurrencia",
+   "ok": 16,
+   "total": 16,
+   "segundos": 3.3,
+   "fallas": []
+  },
+  {
+   "prueba": "Centro de seguridad",
+   "ok": 24,
+   "total": 24,
+   "segundos": 8.8,
+   "fallas": []
+  },
+  {
+   "prueba": "Difusión",
+   "ok": 21,
+   "total": 21,
+   "segundos": 1.1,
+   "fallas": []
+  },
+  {
+   "prueba": "Listas automáticas",
+   "ok": 15,
+   "total": 15,
+   "segundos": 1.2,
+   "fallas": []
+  },
+  {
+   "prueba": "Notificaciones push (API + Google)",
+   "ok": 15,
+   "total": 15,
+   "segundos": 1.9,
+   "fallas": []
+  },
+  {
+   "prueba": "Cifrado push",
+   "ok": 7,
+   "total": 7,
+   "segundos": 0.0,
+   "fallas": []
+  },
+  {
+   "prueba": "Deshacer actualización",
+   "ok": 9,
+   "total": 9,
+   "segundos": 0.1,
+   "fallas": []
+  },
+  {
+   "prueba": "Respaldos: prueba de restauración",
+   "ok": 9,
+   "total": 9,
+   "segundos": 0.6,
+   "fallas": []
+  },
+  {
+   "prueba": "Panel de licencias: Difusión",
+   "ok": 16,
+   "total": 16,
+   "segundos": 0.7,
+   "fallas": []
+  },
+  {
+   "prueba": "Auditoría interna: ataques a la API",
+   "ok": 16,
+   "total": 16,
+   "segundos": 2.0,
+   "fallas": []
+  },
+  {
+   "prueba": "Auditoría interna: correo, integridad y deshacer",
+   "ok": 7,
+   "total": 7,
+   "segundos": 0.1,
+   "fallas": []
+  },
+  {
+   "prueba": "Auditoría interna: panel de licencias",
+   "ok": 7,
+   "total": 7,
+   "segundos": 0.4,
+   "fallas": []
+  },
+  {
+   "prueba": "Instalador: app de códigos y Telegram",
+   "ok": 10,
+   "total": 10,
+   "segundos": 6.1,
+   "fallas": []
+  },
+  {
+   "prueba": "Bot de Telegram propio de cada empresa",
+   "ok": 10,
+   "total": 10,
+   "segundos": 0.6,
+   "fallas": []
+  },
+  {
+   "prueba": "Notificaciones push: listas propias",
+   "ok": 8,
+   "total": 8,
+   "segundos": 1.2,
+   "fallas": []
+  },
+  {
+   "prueba": "Licencia: funciones activables y planes",
+   "ok": 20,
+   "total": 20,
+   "segundos": 1.0,
+   "fallas": []
+  },
+  {
+   "prueba": "Cerrar todas las demás sesiones",
+   "ok": 12,
+   "total": 12,
+   "segundos": 2.0,
+   "fallas": []
+  },
+  {
+   "prueba": "CRM de WhatsApp",
+   "ok": 26,
+   "total": 26,
+   "segundos": 3.4,
+   "fallas": []
+  },
+  {
+   "prueba": "Sesión de custodios y choferes sin vencimiento",
+   "ok": 3,
+   "total": 3,
+   "segundos": 0.0,
+   "fallas": []
+  },
+  {
+   "prueba": "GPS y SMS solo con servicio en curso",
+   "ok": 6,
+   "total": 6,
+   "segundos": 0.4,
+   "fallas": []
+  },
+  {
+   "prueba": "Push en la app Android (Firebase)",
+   "ok": 20,
+   "total": 20,
+   "segundos": 1.4,
+   "fallas": []
+  }
+ ]
+}

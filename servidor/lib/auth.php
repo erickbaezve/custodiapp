@@ -3,14 +3,20 @@ require_once __DIR__ . '/docs.php';
 require_once __DIR__ . '/seguridad.php';
 
 function sesion_dias() { return (int) cfg('sesion_dias', 30); } // larga: la app trabaja sin internet
+// 1.6.91: en la app de Android/iPhone la sesión no caduca (10 años; solo se cierra al salir, desde «Sesiones» o si se desactiva el usuario)
+function sesion_app() { return ($_SERVER['HTTP_X_RCC_APP'] ?? '') === '1'; }
+// 1.9.2: custodios y choferes (rol escolta) tampoco caducan en el navegador (web app en Android, iPhone, Windows y Mac):
+// en carretera sin datos no podrían volver a ingresar. Solo se cierra al salir, desde Sesiones, al desactivar el usuario o tras 90 días sin uso.
+function sesion_ms($rol = null) { return (sesion_app() || $rol === 'escolta' ? 3650 : sesion_dias()) * 86400000; }
 function crear_sesion($u) {
+    if (($u['rol'] ?? '') === 'admin') migrar_sin_claves(); // 1.7.4
     $tok = bin2hex(random_bytes(32)); $t = ahora_ms();
     // Sesión única: al entrar se cierran las sesiones viejas (las activas se rechazan antes en sesion_unica)
     if (sesion_unica_activa()) q('DELETE FROM sesiones WHERE usuario_id=?', [$u['id']]);
     q('INSERT INTO sesiones (token_hash, usuario_id, creado, expira, agente, visto, ip) VALUES (?,?,?,?,?,?,?)',
-      [hash('sha256', $tok), $u['id'], $t, $t + sesion_dias() * 86400000, mb_substr($_SERVER['HTTP_USER_AGENT'] ?? '', 0, 200), $t, ip_cliente()]);
+      [hash('sha256', $tok), $u['id'], $t, $t + sesion_ms($u['rol'] ?? null), mb_substr($_SERVER['HTTP_USER_AGENT'] ?? '', 0, 200), $t, ip_cliente()]);
     q('UPDATE usuarios SET intentos=0, bloqueado_hasta=0, ultimo_ingreso=? WHERE id=?', [$t, $u['id']]);
-    $secure = (($_SERVER['HTTPS'] ?? '') && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+    $secure = function_exists('es_https') ? es_https() : (($_SERVER['HTTPS'] ?? '') && $_SERVER['HTTPS'] !== 'off');
     // Solo sirve para mostrar fotos en <img>; HttpOnly, Secure (con HTTPS) y SameSite=Strict
     setcookie('rcc_tok', $tok, ['expires' => time() + sesion_dias() * 86400, 'path' => '/', 'httponly' => true, 'samesite' => 'Strict', 'secure' => $secure]);
     return $tok;
@@ -27,16 +33,18 @@ function usuario_actual($obligatorio = true) {
     $tok = token_actual();
     if ($tok) {
         $s = q1('SELECT usuario_id, expira, visto FROM sesiones WHERE token_hash=?', [hash('sha256', $tok)]);
+        // 1.7.6 (auditoría externa): una sesión del teléfono no caduca mientras se use, pero tras 90 días sin uso deja de valer
+        if ($s && $s['expira'] > ahora_ms() && $s['expira'] - ahora_ms() > 400 * 86400000 && (int) ($s['visto'] ?? 0) > 0 && (int) $s['visto'] < ahora_ms() - 90 * 86400000) { q('DELETE FROM sesiones WHERE token_hash=?', [hash('sha256', $tok)]); $s = null; }
         if ($s && $s['expira'] > ahora_ms()) {
             if ((int) ($s['visto'] ?? 0) < ahora_ms() - 60000) q('UPDATE sesiones SET visto=?, ip=? WHERE token_hash=?', [ahora_ms(), ip_cliente(), hash('sha256', $tok)]);
             $u = q1('SELECT * FROM usuarios WHERE id=? AND activo=1', [$s['usuario_id']]);
             if ($u) {
                 // renovación deslizante
-                if ($s['expira'] - ahora_ms() < (sesion_dias() * 86400000) / 2)
-                    q('UPDATE sesiones SET expira=? WHERE token_hash=?', [ahora_ms() + sesion_dias() * 86400000, hash('sha256', $tok)]);
+                if ($s['expira'] - ahora_ms() < sesion_ms($u['rol']) / 2)
+                    q('UPDATE sesiones SET expira=? WHERE token_hash=?', [ahora_ms() + sesion_ms($u['rol']), hash('sha256', $tok)]);
                 // Autorreparación: si el navegador no tiene la cookie de fotos (sesión anterior a la actualización, cookie borrada), se vuelve a poner
                 if (($_COOKIE['rcc_tok'] ?? '') !== $tok && !headers_sent()) {
-                    $secure = (($_SERVER['HTTPS'] ?? '') && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+                    $secure = function_exists('es_https') ? es_https() : (($_SERVER['HTTPS'] ?? '') && $_SERVER['HTTPS'] !== 'off');
                     setcookie('rcc_tok', $tok, ['expires' => time() + sesion_dias() * 86400, 'path' => '/', 'httponly' => true, 'samesite' => 'Strict', 'secure' => $secure]);
                 }
                 return $u;
@@ -48,7 +56,7 @@ function usuario_actual($obligatorio = true) {
 }
 /* Sesión única por usuario (Configuración → Seguridad, activa por defecto).
    Si el usuario tiene una sesión usada en los últimos N minutos en otro equipo, debe cerrarla allí primero
-   (o pedir al administrador «Cerrar sesiones» en Usuarios). Las sesiones sin uso se cierran solas. */
+   (o pedir al coordinador «Cerrar sesiones» en Usuarios). Las sesiones sin uso se cierran solas. */
 function sesion_unica_activa() { $s = (doc_get('config/general') ?: [])['seguridad'] ?? []; return ($s['sesionUnica'] ?? true) !== false; }
 function sesion_unica($u) {
     if (!sesion_unica_activa()) return;
@@ -59,7 +67,7 @@ function sesion_unica($u) {
     if (!$o) return;
     $ag = (string) ($o['agente'] ?? ''); $eq = preg_match('/Android/i', $ag) ? 'un Android' : (preg_match('/iPhone|iPad/i', $ag) ? 'un iPhone' : (preg_match('/Windows/i', $ag) ? 'un computador Windows' : (preg_match('/Mac OS/i', $ag) ? 'una Mac' : 'otro equipo')));
     auditar('sesion_rechazada', 'sesión abierta en ' . $eq, $u['id'], 'aviso');
-    responder(['error' => 'sesion_activa', 'mensaje' => "Este usuario ya tiene una sesión abierta en $eq (último uso: " . hora_local((int) ($o['visto'] ?: $o['creado'])) . "). Cierre sesión en ese equipo primero, o pida al administrador «Cerrar sesiones» en Usuarios. Si no lo usa, se libera sola en $min minutos."], 409);
+    responder(['error' => 'sesion_activa', 'mensaje' => "Este usuario ya tiene una sesión abierta en $eq (último uso: " . hora_local((int) ($o['visto'] ?: $o['creado'])) . "). Cierre sesión en ese equipo primero, o pida al coordinador «Cerrar sesiones» en Usuarios. Si no lo usa, se libera sola en $min minutos."], 409);
 }
 function bloqueado($u) { return $u && $u['bloqueado_hasta'] > ahora_ms(); }
 function fallo_ingreso($u) {
@@ -78,7 +86,7 @@ function info_sesion($u, $tok) {
     return ['token' => $tok, 'usuario' => ['id' => $u['id'], 'rol' => $u['rol'], 'nombre' => $u['nombre'], 'usuario' => $u['usuario']]];
 }
 
-/* El primer administrador (el más antiguo) es el de mayor jerarquía: solo él quita o elimina a otros administradores. */
+/* El primer coordinador (el más antiguo) es el de mayor jerarquía: solo él quita o elimina a otros coordinadores. */
 function primer_admin_id() {
     $r = q1("SELECT id FROM usuarios WHERE rol='admin' ORDER BY creado ASC, id ASC LIMIT 1");
     return $r ? (string) $r['id'] : '';
@@ -126,4 +134,16 @@ function contacto_invalido($in, $persona = false) {
     if (!filter_var($c, FILTER_VALIDATE_EMAIL)) return 'El correo es obligatorio y debe ser válido.';
     if (!tg_valido($g)) return 'El usuario de Telegram (@usuario) o el número con código de país es obligatorio.';
     return '';
+}
+/* 1.7.4: migración única a «sin claves» (antes corría en el endpoint público «estado»). La llaman cron.php y el ingreso de un coordinador. */
+function migrar_sin_claves() {
+    try {
+        if (ajuste('migr_sin_claves', '') === '2') return;
+        require_once __DIR__ . '/mensajeria.php'; $pend = 0;
+        foreach (q("SELECT * FROM usuarios WHERE rol IN ('admin','operador','visitante') AND clave_hash IS NOT NULL AND clave_hash<>''")->fetchAll() as $uu) {
+            $pf = doc_get('perfiles/' . $uu['id']) ?: [];
+            if (dos_validos($uu, $pf)) q('UPDATE usuarios SET clave_hash=? WHERE id=?', ['', $uu['id']]); else $pend++;
+        }
+        if (!$pend) ajuste_guardar('migr_sin_claves', '2');
+    } catch (Throwable $e) {}
 }

@@ -1,10 +1,10 @@
 // API pública v1: claves, permisos, filtro por cliente, límites y webhooks (validación). Uso: S=<carpeta> node pruebas/api_externa.js
 const fs=require('fs'),{execSync}=require('child_process');
 const B='http://localhost:8095/api/index.php';let ok=0,bad=0;const T=(n,c,x)=>{c?(ok++,console.log('  ✓',n)):(bad++,console.log('  ✗',n,x?JSON.stringify(x).slice(0,250):''))};
-const rs=()=>execSync('php '+process.env.S+'/srv/rs.php');
+const rs=()=>execSync(`php -r "chdir('${process.env.S}/srv');require 'lib/auth.php';q(\\"DELETE FROM ajustes WHERE clave LIKE 'lim:%'\\");@touch('datos/sin_captcha.txt');"`);
 async function api(r,body,tok,extra=''){const h={'Content-Type':'application/json',Origin:'http://localhost:8095'};if(tok)h.Authorization='Bearer '+tok;const res=await fetch(B+'?r='+r+extra,{method:body?'POST':'GET',headers:h,body:body?JSON.stringify(body):undefined});const j=await res.json().catch(()=>({}));j._s=res.status;return j}
-const cap=()=>fs.readFileSync('/tmp/cap.txt','utf8').trim().split('\n').pop().split(' ')[1];
-async function entrar(u){fs.writeFileSync('/tmp/cap.txt','');rs();await api('login',{usuario:u,clave:'Clave12345x'});rs();return (await api('login',{usuario:u,clave:'Clave12345x',codigo:cap()})).token}
+const cap=()=>fs.readFileSync(process.env.S+'/cap.txt','utf8').trim().split('\n').pop().split(' ')[1];
+async function entrar(u){fs.writeFileSync(process.env.S+'/cap.txt','');rs();const p=await api('login_paso',{usuario:u});let r=await api('login',{usuario:u,paso:p.paso,sin_clave:1});if(r.token)return r.token;rs();return (await api('login',{usuario:u,paso:p.paso,sin_clave:1,metodo:r.metodo,codigo:cap()})).token} // 1.6.70: ingreso sin clave (usuario + código)
 const php=(c)=>execSync(`php -r "chdir('${process.env.S}/srv');require 'lib/auth.php';${c}"`).toString();
 (async()=>{
  php(`doc_put('servicios/s1',['numero'=>'N-1','cliente'=>'Acme C.A.','estado'=>'ruta','placa'=>'AA1','origen'=>'A','destino'=>'B','actualizado'=>'2026-01-02T00:00:00Z','conductor'=>['nombre'=>'Pepe','cedula'=>'V-99','tel'=>'0414'],'gpsVivo'=>['coords'=>'10.5,-66.9','vel'=>40,'t'=>'2026-01-02T00:00:00Z']],'t');doc_put('servicios/s1/reportes/r1',['t'=>'2026-01-02T00:00:00Z','ubicacion'=>'X','estado'=>'ruta','novedadTipo'=>'Sin novedad'],'t');doc_put('servicios/s2',['numero'=>'N-2','cliente'=>'Otro S.A.','estado'=>'entregado','entregadoEn'=>'2026-01-01T00:00:00Z','actualizado'=>'2026-01-01T00:00:00Z'],'t');`);
@@ -15,6 +15,7 @@ const php=(c)=>execSync(`php -r "chdir('${process.env.S}/srv');require 'lib/auth
  r=await api('v1',null,null,'&p=ping');T('sin clave 401',r._s===401,r);
  r=await api('v1',null,'rcc_'+'0'.repeat(40),'&p=ping');T('clave falsa 401',r._s===401,r);
  r=await api('v1',null,K,'&p=ping');T('ping ok',r.ok===true,r);
+ r=await api('v1',null,K,'&p=resumen');T('resumen con conteos',r.en_ruta>=1&&'entregados_hoy' in r,r);
  r=await api('v1',null,K,'&p=servicios&estado=todos');T('lista todos',r.total>=2,r);
  r=await api('v1',null,K,'&p=servicios');T('activos solo en ruta',r.servicios.some(x=>x.numero==='N-1')&&r.servicios.every(x=>x.cliente==='Acme C.A.'),r);
  T('no filtra cédula ni teléfono',!JSON.stringify(r).includes('V-99')&&!JSON.stringify(r).includes('0414'));

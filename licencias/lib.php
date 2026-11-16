@@ -8,7 +8,7 @@ if (!function_exists('str_contains')) { function str_contains($h, $n) { return $
 date_default_timezone_set(getenv('LIC_ZONA') ?: 'America/Caracas');
 const LIC_DATOS = __DIR__ . '/datos/licencias.php'; // con prefijo <?php exit: no se puede descargar aunque el servidor no lea .htaccess
 const LIC_PREF = "<?php exit; ?>\n";
-const LIC_VERSION = '1.6.0';
+const LIC_VERSION = '1.9.8';
 const FUNCIONES = [
   'telegram' => 'Telegram', 'whatsapp' => 'WhatsApp (compartir y API)', 'correo' => 'Envío de correos', 'estadisticas' => 'Analítica',
   'excel' => 'Descarga de Excel', 'chat' => 'Chat con custodios', 'fotos' => 'Fotos', 'archivo' => 'Archivo mensual',
@@ -16,36 +16,77 @@ const FUNCIONES = [
   'monitoreo' => 'Monitoreo en Vivo (mapa de camiones)', 'mapa_gps' => 'Mapa de GPS (equipos y trazabilidad)', 'tv' => 'Modo TV (pantalla de la sala)',
   'enlace_publico' => 'Seguimiento público para el cliente (enlace y QR)', 'informes_pdf' => 'Informes PDF (servicio, GPS y cumplimiento)', 'minutas' => 'Minutas de turno y asistencia',
   'dashboard' => 'Dashboard de inicio (cifras, mapa y alertas)', 'carga_detalle' => 'Detalle de la carga (peso, peligrosa, cadena de frío)', 'entrega_pactada' => 'Entrega pactada, entrega parcial y OTIF', 'alertas_gps' => 'Alertas de GPS (velocidad y desvío de ruta)', 'cumplido' => 'Cumplido de entrega (comprobante PDF para custodio, chofer y operador)',
+  // 1.6.61: funciones agregadas después (los clientes que ya tienen licencia las conservan hasta que se edite su ficha)
+  'visitantes' => 'Panel de destinatarios (usuarios que ven sus servicios)', 'bot' => 'Bot de consultas por WhatsApp y Telegram',
+  'api_externa' => 'API para clientes externos y webhooks',
+  // 1.6.85
+  'plantillas' => 'Plantilla de interfaz «Moderna»', 'auditoria' => 'Auditoría verificable (sellos encadenados contra alteraciones)',
+  // 1.9.0: funciones nuevas que ahora también se activan o desactivan por cliente
+  'push' => 'Notificaciones push a custodios y choferes', 'difusion' => 'Difusión por correo y Telegram (listas y campañas)', 'centro_seguridad' => 'Centro de seguridad (sesiones abiertas, integridad y alertas)',
+  'wa_crm' => 'CRM de WhatsApp (bandeja de conversaciones, etiquetas y asignación)',
 ];
 // Agrupación visual de las funciones (para planes, precios y fichas de cliente)
 const FUNCIONES_GRUPOS = [
   'Operación' => ['escoltas_app', 'fotos', 'carga_detalle', 'entrega_pactada', 'minutas', 'archivo', 'cumplido'],
-  'Comunicación' => ['correo', 'telegram', 'whatsapp', 'sms', 'chat'],
+  'Comunicación' => ['correo', 'telegram', 'whatsapp', 'sms', 'chat', 'push', 'difusion', 'wa_crm', 'bot'],
   'Rastreo y GPS' => ['gps', 'monitoreo', 'mapa_gps', 'alertas_gps'],
   'Análisis y reportes' => ['dashboard', 'estadisticas', 'excel', 'informes_pdf'],
-  'Sala de control y cliente final' => ['tv', 'enlace_publico'],
+  'Sala de control y cliente final' => ['tv', 'enlace_publico', 'visitantes', 'api_externa'],
+  'Marca y seguridad' => ['centro_seguridad', 'plantillas', 'auditoria'],
 ];
 const MONEDAS = ['USD' => 'Dólar (USD)', 'COP' => 'Peso colombiano (COP)', 'VES' => 'Bolívar (VES)', 'EUR' => 'Euro (EUR)', 'MXN' => 'Peso mexicano (MXN)', 'PEN' => 'Sol (PEN)', 'CLP' => 'Peso chileno (CLP)', 'ARS' => 'Peso argentino (ARS)', 'BRL' => 'Real (BRL)', 'USDT' => 'USDT'];
 // Planes de referencia (el superadministrador puede marcar o desmarcar funciones para armar uno a medida)
-const PLANES = ['Básico' => ['correo', 'fotos', 'escoltas_app'], 'Profesional' => ['correo', 'fotos', 'escoltas_app', 'telegram', 'whatsapp', 'estadisticas', 'excel', 'chat', 'monitoreo', 'enlace_publico', 'informes_pdf', 'minutas', 'dashboard', 'carga_detalle', 'cumplido'], 'Empresarial' => ['correo', 'fotos', 'escoltas_app', 'telegram', 'whatsapp', 'estadisticas', 'excel', 'chat', 'monitoreo', 'enlace_publico', 'informes_pdf', 'minutas', 'dashboard', 'carga_detalle', 'gps', 'mapa_gps', 'alertas_gps', 'tv', 'archivo', 'entrega_pactada', 'cumplido', 'sms'], 'Total' => ['*']];
+// 1.9.0: planes redistribuidos (pedido del dueño: Empresarial era casi igual a Total). Cada plan suma funciones al anterior:
+//   Básico 9 · Profesional 19 (+10) · Empresarial 25 (+6, con el CRM de WhatsApp desde 1.9.2) · Total 31 (+6, todas).
+const PLAN_BASICO = ['correo', 'fotos', 'escoltas_app', 'excel', 'dashboard', 'minutas', 'enlace_publico', 'cumplido', 'carga_detalle'];
+const PLAN_PROFESIONAL = [...PLAN_BASICO, 'telegram', 'whatsapp', 'chat', 'push', 'estadisticas', 'informes_pdf', 'monitoreo', 'visitantes', 'archivo', 'centro_seguridad'];
+const PLAN_EMPRESARIAL = [...PLAN_PROFESIONAL, 'gps', 'mapa_gps', 'sms', 'entrega_pactada', 'difusion', 'wa_crm'];
+const PLANES = [
+  'Básico' => PLAN_BASICO,
+  'Profesional' => PLAN_PROFESIONAL,
+  'Empresarial' => PLAN_EMPRESARIAL,
+  'Total' => ['*'], // además de Empresarial: Modo TV, plantilla «Moderna», alertas de GPS, bot de consultas, API externa y auditoría verificable
+];
 function lic_dominio($d) { $d = strtolower(trim((string) $d)); $d = preg_replace('#^https?://#', '', $d); $d = preg_replace('#[/:].*$#', '', $d); return preg_replace('/^www\./', '', $d); }
 // Bloqueo exclusivo durante toda la petición (lectura → modificación → escritura): evita que dos consultas simultáneas se pisen.
 function lic_bloquear() {
+  // 1.7.6 (auditoría externa): si no se puede bloquear, la operación se detiene (antes seguía sin bloqueo y dos escrituras podían pisarse)
   static $fh = null; if ($fh) return;
-  $fh = @fopen(LIC_DATOS . '.lock', 'c'); if (!$fh) return;
+  if (!is_dir(dirname(LIC_DATOS))) @mkdir(dirname(LIC_DATOS), 0750, true);
+  $fh = @fopen(LIC_DATOS . '.lock', 'c');
+  if (!$fh) { http_response_code(503); header('Retry-After: 5'); exit('El panel no pudo bloquear sus datos (permiso de escritura en licencias/datos). Intente de nuevo.'); }
   for ($i = 0; $i < 100; $i++) { if (flock($fh, LOCK_EX | LOCK_NB)) return; usleep(50000); }
-  flock($fh, LOCK_EX);
+  if (!flock($fh, LOCK_EX)) { http_response_code(503); exit('El panel está ocupado. Intente de nuevo.'); }
+}
+/* 1.6.59: datos del desarrollador prellenados en el asistente. Edite licencias/desarrollador.json una vez y viajan en cada instalación del panel. */
+function lic_desarrollador_def(): array {
+  static $c = null; if ($c !== null) return $c;
+  $c = ['nombre' => 'Erick Baez', 'sistema' => 'Custodiapp', 'lema' => 'Control en cada kilómetro'];
+  $f = __DIR__ . '/desarrollador.json';
+  if (is_file($f)) { $j = json_decode((string) file_get_contents($f), true); if (is_array($j)) foreach ($j as $k => $v) if (is_string($v) && trim($v) !== '' && preg_match('/^[a-z_]{2,20}$/', (string) $k)) $c[$k] = mb_substr(trim($v), 0, 300); }
+  return $c;
 }
 function lic_leer() {
+  lic_bloquear(); // 1.7.6: toda petición que lee los datos queda bloqueada hasta terminar (lectura → cambio → escritura sin pisarse)
   if (!is_file(LIC_DATOS)) return ['admin' => null, 'clientes' => [], 'intentos' => []];
   $raw = (string) file_get_contents(LIC_DATOS); if (str_starts_with($raw, LIC_PREF)) $raw = substr($raw, strlen(LIC_PREF));
   $j = json_decode($raw, true);
-  return is_array($j) ? $j + ['admin' => null, 'clientes' => [], 'intentos' => []] : ['admin' => null, 'clientes' => [], 'intentos' => []];
+  $j = is_array($j) ? $j + ['admin' => null, 'clientes' => [], 'intentos' => []] : ['admin' => null, 'clientes' => [], 'intentos' => []];
+  // 1.6.59: mientras no se termine el asistente, los datos del desarrollador vienen ya escritos (licencias/desarrollador.json); no pisa lo que ya se guardó
+  if (empty($j['setup_hecho'])) foreach (lic_desarrollador_def() as $k => $v) if (!isset($j['proveedor'][$k]) || $j['proveedor'][$k] === '') $j['proveedor'][$k] = $v;
+  return $j;
 }
 function lic_guardar($d) {
-  $tmp = LIC_DATOS . '.tmp';
-  file_put_contents($tmp, LIC_PREF . json_encode($d, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
-  rename($tmp, LIC_DATOS); @chmod(LIC_DATOS, 0600);
+  // 1.7.6: escritura temporal comprobada; si falla no se toca el archivo bueno. Se deja una copia del anterior (.bak).
+  lic_bloquear();
+  $json = json_encode($d, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+  if ($json === false) throw new RuntimeException('No se pudieron preparar los datos del panel para guardar.');
+  $tmp = substr(LIC_DATOS, 0, -4) . '.tmp-' . bin2hex(random_bytes(4)) . '.php'; /* terminan en .php con el prefijo de salida: aunque el servidor no lea .htaccess, no se pueden descargar */ $txt = LIC_PREF . $json;
+  if (@file_put_contents($tmp, $txt, LOCK_EX) !== strlen($txt)) { @unlink($tmp); throw new RuntimeException('No se pudieron guardar los datos del panel (espacio o permisos en licencias/datos).'); }
+  @chmod($tmp, 0600);
+  $bak = substr(LIC_DATOS, 0, -4) . '.bak.php'; if (is_file(LIC_DATOS)) @copy(LIC_DATOS, $bak);
+  if (!@rename($tmp, LIC_DATOS)) { @unlink($tmp); throw new RuntimeException('No se pudo reemplazar el archivo de datos del panel.'); }
+  @chmod(LIC_DATOS, 0600); if (is_file($bak)) @chmod($bak, 0600);
 }
 // Logo del programa: se reduce a 96 px de alto y se guarda como imagen incrustada (no se aceptan SVG por seguridad)
 function lic_logo(string $tmp) {
@@ -74,7 +115,7 @@ function lic_favicon(string $tmp) {
 }
 // Mensajes del formulario de contacto (archivo aparte con el mismo prefijo protector)
 function lic_contactos() { $f = dirname(LIC_DATOS) . '/contactos.php'; if (!is_file($f)) return []; $r = (string) file_get_contents($f); if (str_starts_with($r, LIC_PREF)) $r = substr($r, strlen(LIC_PREF)); return json_decode($r, true) ?: []; }
-function lic_contactos_guardar($L) { $f = dirname(LIC_DATOS) . '/contactos.php'; file_put_contents($f, LIC_PREF . json_encode(array_slice(array_values($L), 0, 1000), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX); @chmod($f, 0600); }
+function lic_contactos_guardar($L) { lic_bloquear(); /* 1.7.6 */ $f = dirname(LIC_DATOS) . '/contactos.php'; file_put_contents($f, LIC_PREF . json_encode(array_slice(array_values($L), 0, 1000), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX); @chmod($f, 0600); }
 /* Firma asimétrica (Ed25519): solo este servidor guarda la clave privada; las instalaciones solo verifican con la pública.
    Así ni siquiera quien conoce su clave de licencia puede fabricar respuestas de licencia falsas. */
 const LIC_FIRMA = __DIR__ . '/datos/firma.php';
@@ -138,6 +179,7 @@ if (!is_file(__DIR__ . '/seguridad.php')) {
   exit('<!doctype html><meta charset="utf-8"><body style="font:16px system-ui;padding:30px;max-width:640px"><h2>Falta el archivo seguridad.php</h2><p>La actualización quedó incompleta. Suba el archivo <b>seguridad.php</b> de <b>rastreo-licencias.zip</b> a esta misma carpeta (junto a index.php) y recargue. No toque la carpeta <b>datos/</b>.</p></body>');
 }
 require_once __DIR__ . '/seguridad.php';
+if (function_exists('lic_datos_proteger')) lic_datos_proteger(); // 1.7.4
 
 
 /* ---------- Idioma de los correos y avisos (el del panel: cookie rcc_lang; si no hay, el último que usó el dueño) ---------- */
@@ -154,12 +196,13 @@ function lic_t(string $es, ...$a): string {
   return $a ? vsprintf($r, $a) : $r;
 }
 /* Correo con la marca del dueño (logo, nombre y colores del panel), en una sola línea de encabezado también en el móvil */
-function lic_url_base(): string { $h = preg_replace('/[^a-z0-9.\-:]/i', '', $_SERVER['HTTP_HOST'] ?? 'localhost'); return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https' : 'http') . '://' . $h . rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/') . '/'; }
+function lic_url_base(): string { $h = function_exists('lic_host') ? lic_host() : preg_replace('/[^a-z0-9.\-:]/i', '', $_SERVER['HTTP_HOST'] ?? 'localhost'); return ((function_exists('lic_https') ? lic_https() : (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')) ? 'https' : 'http') . '://' . $h . rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/') . '/'; }
+function lic_contraste_claro(string $hex): bool { $c = ltrim($hex, '#'); if (strlen($c) !== 6) return false; return (hexdec(substr($c, 0, 2)) * 299 + hexdec(substr($c, 2, 2)) * 587 + hexdec(substr($c, 4, 2)) * 114) / 1000 > 150; }
 function lic_correo_html(array $d, string $titulo, string $cuerpo, string $pie = '', int $ancho = 560): string {
   $P = (array) ($d['proveedor'] ?? []) + ['sistema' => 'Custodiapp']; $pn = (array) ($P['panel'] ?? []);
   $bar = lic_hex($pn['bar'] ?? '', '#16202b'); $ac = lic_hex($pn['a'] ?? '', '#f5a524'); $tx = lic_tinta($bar);
   $nm = htmlspecialchars((string) $P['sistema']); $lema = htmlspecialchars((string) ($P['lema'] ?? ''));
-  $logo = !empty($P['logo']) && ($P['modo'] ?? 'ambos') !== 'texto' ? '<td class="lgc" width="1" style="padding-right:10px;vertical-align:middle"><img class="lgm" src="' . htmlspecialchars(lic_url_base() . 'logo.php') . '" alt="" style="max-height:38px;max-width:120px;display:block;border:0' . (!empty($P['fondo']) ? ';background:#fff;border-radius:6px;padding:3px 6px' : '') . '"></td>' : '';
+  $logo = !empty($P['logo']) && ($P['modo'] ?? 'ambos') !== 'texto' ? '<td class="lgc" width="1" style="padding-right:10px;vertical-align:middle"><img class="lgm" src="' . htmlspecialchars(lic_url_base() . 'logo.php' . (!empty($P['logo_claro']) && lic_contraste_claro($bar) ? '?c=1' : '')) . '" alt="" style="max-height:38px;max-width:120px;display:block;border:0' . (!empty($P['fondo']) ? ';background:#fff;border-radius:6px;padding:3px 6px' : '') . '"></td>' : '';
   $nombre = ($P['modo'] ?? 'ambos') === 'logo' && $logo ? '' : '<td style="vertical-align:middle;color:' . $tx . ';font-weight:700;font-size:16px;line-height:1.2">' . $nm . ($lema !== '' ? '<div style="font-size:11px;font-weight:400;opacity:.8">' . $lema . '</div>' : '') . '</td>';
   $der = '<td align="right" style="vertical-align:middle;color:' . $tx . ';font-size:11px;opacity:.85;white-space:nowrap">' . htmlspecialchars(lic_t('Panel de licencias')) . '</td>';
   return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>@media only screen and (max-width:520px){.lgm{max-height:30px!important;max-width:72px!important}.cw{padding:12px 8px!important}.cb{padding:16px 14px!important}.hd td{font-size:13px!important}}</style></head>'
@@ -259,8 +302,29 @@ function lic_tema_css($Pv) {
   return $m === 'claro' ? $L : '@media(prefers-color-scheme:light){' . $L . '}';
 }
 /* Termina un ingreso correcto: si el dueño activó «avisarme cada ingreso», envía el correo sin hacer esperar la entrada al panel */
+/* 1.6.67: sesiones del panel (equipo, IP, inicio y última actividad) para poder cerrarlas desde Seguridad */
+function lic_sesion_nueva(): void {
+  $k = bin2hex(random_bytes(16)); $_SESSION['sid'] = $k; $d = lic_leer(); $S = $d['sesiones'] ?? [];
+  $S = array_filter($S, fn($x) => time() - (int) ($x['v'] ?? 0) < 30 * 86400); // se olvidan las de más de 30 días sin uso
+  $S[$k] = ['i' => time(), 'v' => time(), 'ip' => (string) ($_SERVER['REMOTE_ADDR'] ?? ''), 'ua' => mb_substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 160)];
+  if (count($S) > 20) { uasort($S, fn($a, $b) => ($b['v'] ?? 0) <=> ($a['v'] ?? 0)); $S = array_slice($S, 0, 20, true); }
+  $d['sesiones'] = $S; lic_guardar($d);
+}
+function lic_equipo(string $ua): string {
+  $n = preg_match('/Edg\//', $ua) ? 'Edge' : (preg_match('/OPR\//', $ua) ? 'Opera' : (preg_match('/Firefox\//', $ua) ? 'Firefox' : (preg_match('/Chrome\//', $ua) ? 'Chrome' : (preg_match('/Safari\//', $ua) ? 'Safari' : 'Navegador'))));
+  $s = preg_match('/iPhone|iPad/', $ua) ? 'iPhone / iPad' : (preg_match('/Android/', $ua) ? 'Android' : (preg_match('/Windows/', $ua) ? 'Windows' : (preg_match('/Mac OS X|Macintosh/', $ua) ? 'Mac' : (preg_match('/Linux/', $ua) ? 'Linux' : ''))));
+  return $n . ($s ? ' · ' . $s : '');
+}
+function lic_sesiones_html(array $d, callable $tk): string {
+  $S = $d['sesiones'] ?? []; uasort($S, fn($a, $b) => ($b['v'] ?? 0) <=> ($a['v'] ?? 0)); $yo = (string) ($_SESSION['sid'] ?? ''); $tr = '';
+  foreach ($S as $k => $x) { $esta = $k === $yo;
+    $tr .= '<tr><td><b>' . h(lic_equipo((string) ($x['ua'] ?? ''))) . '</b>' . ($esta ? ' <span class="p activa">Este equipo</span>' : '') . '</td><td><code>' . h((string) ($x['ip'] ?? '')) . '</code></td><td>' . h(date('d/m/Y H:i', (int) ($x['i'] ?? 0))) . '</td><td>' . h(date('d/m/Y H:i', (int) ($x['v'] ?? 0))) . '</td><td>' . ($esta ? '' : '<form method="post" class="in">' . $tk('ses_cerrar') . '<input type="hidden" name="sid" value="' . h($k) . '"><button class="b sm rojo">Cerrar</button></form>') . '</td></tr>'; }
+  return '<section class="card" style="margin-bottom:14px"><h2>Sesiones y dispositivos</h2><p class="m">Equipos con una sesión abierta en este panel. Si no reconoce alguno, ciérrelo y revise su verificación en dos pasos.</p>' .
+    ($tr ? '<div class="t"><table><thead><tr><th>Equipo</th><th>IP</th><th>Inició</th><th>Última actividad</th><th></th></tr></thead><tbody>' . $tr . '</tbody></table></div>' : '<p class="m">Sin sesiones registradas.</p>') .
+    (count($S) > 1 ? '<form method="post" class="in">' . $tk('ses_otras') . '<button class="b sm rojo">Cerrar todas las demás sesiones</button></form>' : '') . '</section>';
+}
 function lic_ingreso_fin(array $d, string $ip): void {
-  $_SESSION['ult'] = time();
+  lic_sesion_nueva(); $_SESSION['ult'] = time();
   if (empty($d['seg']['aviso_ingreso'])) { header('Location: ./'); exit; }
   $dest = $d['admin']['perfil']['correo'] ?? ($d['notif']['correo'] ?? '');
   if (!filter_var($dest, FILTER_VALIDATE_EMAIL)) { header('Location: ./'); exit; }
@@ -349,4 +413,85 @@ function lic_app_icono(string $tmp) {
   ob_start(); imagepng($dst, null, 9); $b = (string) ob_get_clean();
   if (strlen($b) > 300 * 1024) return ['El ícono pesa más de 300 KB. Use una imagen más sencilla.'];
   return 'data:image/png;base64,' . base64_encode($b);
+}
+
+/* 1.6.62: selector de color con muestras, código y vista previa en el panel */
+function lic_color_js(): string
+{
+    return <<<'JS'
+/* 1.6.62: selector de color con muestras, código y vista previa (reemplaza la barra de color simple) */
+(function(){var ACC=["#e08a00","#f59e0b","#ef4444","#db2777","#8b5cf6","#4f46e5","#2563eb","#0891b2","#0d9488","#16a34a","#65a30d","#475569"],BAR=["#0a0c10","#0f172a","#111827","#1e293b","#172554","#1c1917","#14532d","#3b0764","#ffffff","#f8fafc","#f1f5f9","#fef3c7"];
+function prev(f){var a=f.querySelector("[name=pn_a]"),b=f.querySelector("[name=pn_bar]"),pv=f.querySelector(".cprev");if(!pv)return;var ca=a?a.value:"#e08a00",cb=b?b.value:"#0a0c10",cl=function(h){h=h.replace("#","");var r=parseInt(h.substr(0,2),16),g=parseInt(h.substr(2,2),16),bl=parseInt(h.substr(4,2),16);return (r*299+g*587+bl*114)/1000>150?"#111":"#fff"};pv.innerHTML='<div class="cpbar" style="background:'+cb+';color:'+cl(cb)+'"><span class="cpdot" style="background:'+ca+'"></span><b>Vista previa</b></div><div class="cpbody"><span class="cpbtn" style="background:'+ca+';color:'+cl(ca)+'">Botón principal</span><span class="cplink" style="color:'+ca+'">Enlace</span></div>'}
+document.querySelectorAll('input[type=color]').forEach(function(inp){if(inp.dataset.cw)return;inp.dataset.cw=1;var oscuro=/bar|hi/.test(inp.name),P=oscuro?BAR:ACC,w=document.createElement("div");w.className="cw";
+ w.innerHTML='<div class="cws">'+P.map(function(c){return '<button type="button" class="csw" data-c="'+c+'" style="background:'+c+'" title="'+c+'" aria-label="Color '+c+'"></button>'}).join("")+'<label class="csw cother" title="Otro color">+<span class="sr">Otro color</span></label></div><code class="chex"></code>';
+ inp.parentNode.insertBefore(w,inp.nextSibling);w.querySelector(".cother").appendChild(inp);inp.classList.add("cinp");
+ var marca=function(){var v=inp.value.toLowerCase();w.querySelector(".chex").textContent=v.toUpperCase();w.querySelectorAll(".csw[data-c]").forEach(function(b){b.classList.toggle("on",b.dataset.c.toLowerCase()===v)});var f=inp.form;if(f)prev(f)};
+ w.addEventListener("click",function(e){var b=e.target.closest(".csw[data-c]");if(!b)return;inp.value=b.dataset.c;inp.dispatchEvent(new Event("input",{bubbles:true}));marca()});inp.addEventListener("input",marca);marca()});
+document.querySelectorAll("form").forEach(function(f){if(f.querySelector("[name=pn_a]")&&!f.querySelector(".cprev")&&!/vista previa/i.test(f.textContent)){var d=document.createElement("div");d.className="cprev";var sb=f.querySelector("button:not([type=button])"),host=sb?(sb.parentNode===f?sb:sb.closest("form > *")):null;if(host&&host.parentNode===f)f.insertBefore(d,host);else f.appendChild(d);prev(f)}});})()
+JS;
+}
+
+/* ---------- 1.8.0: Difusión por correo y Telegram a sus clientes (pedido del dueño) ----------
+   Datos en datos/difusion.php (con el mismo prefijo que impide descargarlo). Lista automática «Todos los clientes»
+   (contacto y correo de cada licencia) más listas propias. Formato ya definido: la plantilla de correo del panel. */
+function lic_dif_leer(): array { $f = dirname(LIC_DATOS) . '/difusion.php'; if (!is_file($f)) return ['listas' => [], 'campanas' => []]; $r = (string) file_get_contents($f); if (str_starts_with($r, LIC_PREF)) $r = substr($r, strlen(LIC_PREF)); return (json_decode($r, true) ?: []) + ['listas' => [], 'campanas' => []]; }
+function lic_dif_guardar(array $D): void { lic_bloquear(); $f = dirname(LIC_DATOS) . '/difusion.php'; $t = $f . '.tmp-' . bin2hex(random_bytes(4)) . '.php'; if (@file_put_contents($t, LIC_PREF . json_encode($D, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX) === false || !@rename($t, $f)) { @unlink($t); throw new RuntimeException('No se pudo guardar la difusión (permisos de la carpeta datos).'); } @chmod($f, 0600); }
+function lic_dif_tg(string $t): string { $t = trim($t); if (preg_match('/^-?\d{5,}$/', $t)) return $t; if (preg_match('/^@?[A-Za-z][A-Za-z0-9_]{3,31}$/', $t)) return '@' . ltrim($t, '@'); return ''; }
+// Contactos de una lista; «clientes» = todos los clientes con correo (lista automática, siempre al día)
+function lic_dif_contactos(array $d, array $D, string $lista): array {
+  if ($lista === 'clientes') { $o = []; foreach ((array) ($d['clientes'] ?? []) as $id => $c) if (filter_var($c['correo'] ?? '', FILTER_VALIDATE_EMAIL)) { $tk = 'c' . substr(hash('sha256', $id . ($c['clave'] ?? '')), 0, 31); $o[] = ['id' => 'c:' . $id, 'nombre' => (string) (($c['contacto'] ?? '') ?: ($c['nombre'] ?? '')), 'correo' => strtolower(trim($c['correo'])), 'tg' => '', 'baja' => in_array($tk, (array) ($D['bajas_clientes'] ?? []), true), 'token' => $tk]; } return $o; }
+  return array_values((array) ($D['listas'][$lista]['contactos'] ?? []));
+}
+function lic_dif_agregar(array &$D, string $lista, string $texto): array {
+  $L = &$D['listas'][$lista]['contactos']; $L = (array) ($L ?? []); $ex = []; foreach ($L as $k) { if ($k['correo']) $ex['c:' . $k['correo']] = 1; if ($k['tg']) $ex['t:' . strtolower($k['tg'])] = 1; }
+  $n = 0; $om = 0;
+  foreach (preg_split('/\r\n|\r|\n/', $texto) as $ln) {
+    $ln = trim($ln); if ($ln === '') continue; $nom = ''; $cor = ''; $tg = '';
+    foreach (array_map(fn($p) => trim($p, " \"'"), preg_split('/[,;\t]/', $ln)) as $p) { if ($p === '') continue; if (!$cor && filter_var($p, FILTER_VALIDATE_EMAIL)) $cor = strtolower($p); elseif (!$tg && ($p[0] === '@' || preg_match('/^-?\d{5,}$/', $p))) $tg = lic_dif_tg($p); elseif (!$nom && !preg_match('/^(nombre|correo|email|e-mail|telegram)$/i', $p)) $nom = mb_substr(strip_tags($p), 0, 120); }
+    if (!$cor && !$tg) { if (!preg_match('/correo|e-?mail|telegram/i', $ln)) $om++; continue; }
+    if (($cor && isset($ex['c:' . $cor])) || ($tg && isset($ex['t:' . strtolower($tg)]))) { $om++; continue; }
+    $L[] = ['id' => bin2hex(random_bytes(6)), 'nombre' => $nom, 'correo' => $cor, 'tg' => $tg, 'baja' => false, 'token' => bin2hex(random_bytes(16))];
+    if ($cor) $ex['c:' . $cor] = 1; if ($tg) $ex['t:' . strtolower($tg)] = 1; $n++;
+    if (count($L) >= 5000) break;
+  }
+  return [$n, $om];
+}
+function lic_dif_cuerpo_html(string $txt, string $nombre): string {
+  $e = htmlspecialchars(str_replace('{nombre}', $nombre, $txt), ENT_QUOTES, 'UTF-8'); $e = preg_replace('/\*\*(.+?)\*\*/s', '<b>$1</b>', $e);
+  $e = preg_replace('#(https?://[^\s<]+[^\s<.,;:!?)])#', '<a href="$1" style="color:#1d5fa8">$1</a>', $e);
+  return implode('', array_map(fn($p) => '<p style="margin:0 0 12px">' . nl2br(trim($p), false) . '</p>', preg_split('/\n\s*\n/', trim($e))));
+}
+function lic_dif_correo(array $d, array $c, string $nombre, string $token): string {
+  $t = str_replace('{nombre}', $nombre, trim((string) ($c['titulo'] ?? '')) ?: (string) ($c['asunto'] ?? ''));
+  $btn = (!empty($c['boton_url']) && preg_match('#^https?://#i', $c['boton_url'])) ? '<p style="margin:16px 0 4px"><a href="' . htmlspecialchars($c['boton_url']) . '" style="display:inline-block;background:' . lic_hex((($d['proveedor'] ?? [])['panel'] ?? [])['a'] ?? '', '#f5a524') . ';color:' . lic_tinta(lic_hex((($d['proveedor'] ?? [])['panel'] ?? [])['a'] ?? '', '#f5a524')) . ';text-decoration:none;font-weight:bold;padding:11px 18px;border-radius:6px">' . htmlspecialchars((string) (($c['boton_txt'] ?? '') ?: 'Abrir')) . '</a></p>' : '';
+  $pie = $token !== '' ? htmlspecialchars(lic_t('Recibe este mensaje porque es cliente o contacto de %s.', (string) (($d['proveedor'] ?? [])['sistema'] ?? 'Custodiapp'))) . ' <a href="' . htmlspecialchars(lic_url_base() . '?baja=' . rawurlencode($token)) . '" style="color:#5b6876">' . htmlspecialchars(lic_t('No quiero recibir más mensajes')) . '</a>' : '';
+  return lic_correo_html($d, $t, lic_dif_cuerpo_html((string) ($c['cuerpo'] ?? ''), $nombre) . $btn, $pie, 600);
+}
+function lic_dif_tg_texto(array $c, string $nombre): string {
+  $e = htmlspecialchars(str_replace('{nombre}', $nombre, (string) ($c['cuerpo'] ?? '')), ENT_NOQUOTES, 'UTF-8'); $e = preg_replace('/\*\*(.+?)\*\*/s', '<b>$1</b>', $e);
+  $t = str_replace('{nombre}', $nombre, trim((string) ($c['titulo'] ?? '')) ?: (string) ($c['asunto'] ?? ''));
+  $o = '<b>' . htmlspecialchars($t, ENT_NOQUOTES, 'UTF-8') . "</b>\n\n" . trim($e);
+  if (!empty($c['boton_url']) && preg_match('#^https?://#i', $c['boton_url'])) $o .= "\n\n" . '<a href="' . htmlspecialchars($c['boton_url'], ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars((string) (($c['boton_txt'] ?? '') ?: 'Abrir'), ENT_NOQUOTES, 'UTF-8') . '</a>';
+  return mb_substr($o, 0, 4000);
+}
+function lic_dif_enviar_uno(array $d, string $canal, array $c, array $k): void {
+  if ($canal === 'correo') { lic_mail($d, $k['correo'], str_replace('{nombre}', (string) $k['nombre'], (string) $c['asunto']), lic_dif_correo($d, $c, (string) $k['nombre'], (string) ($k['token'] ?? ''))); return; }
+  $G = $d['msj']['tg'] ?? []; if (empty($G['token'])) throw new RuntimeException('Configure el bot de Telegram en Pasarelas.');
+  [$cod, $out] = lic_post('https://api.telegram.org/bot' . lic_descifrar($G['token']) . '/sendMessage', http_build_query(['chat_id' => $k['tg'], 'text' => lic_dif_tg_texto($c, (string) $k['nombre']), 'parse_mode' => 'HTML', 'disable_web_page_preview' => 'true']), ['Content-Type: application/x-www-form-urlencoded']);
+  $j = json_decode($out, true); if ($cod !== 200 || empty($j['ok'])) throw new RuntimeException('Telegram: ' . mb_substr((string) ($j['description'] ?? $cod), 0, 160));
+}
+// Envía hasta $max pendientes de una campaña (la pantalla se recarga sola hasta terminar)
+function lic_dif_procesar(array $d, array &$D, string $id, int $max = 10): int {
+  $c = &$D['campanas'][$id]; if (!$c || ($c['estado'] ?? '') !== 'enviando') return 0; $t0 = microtime(true); $n = 0;
+  $K = []; foreach (lic_dif_contactos($d, $D, (string) $c['lista']) as $k) $K[$k['id']] = $k;
+  foreach ($c['envios'] as $i => $e) {
+    if ($e['e'] !== 'p') continue; if ($n >= $max || microtime(true) - $t0 > 20) break;
+    $k = $K[$e['k']] ?? null;
+    if (!$k || !empty($k['baja'])) { $c['envios'][$i]['e'] = 'o'; $n++; continue; }
+    try { lic_dif_enviar_uno($d, $e['c'], $c, $k); $c['envios'][$i]['e'] = 'ok'; $c['ok']++; }
+    catch (Throwable $x) { $c['envios'][$i]['e'] = 'f'; $c['envios'][$i]['m'] = mb_substr($x->getMessage(), 0, 200); $c['fallos']++; }
+    $n++;
+  }
+  if (!array_filter($c['envios'], fn($e) => $e['e'] === 'p')) { $c['estado'] = 'enviada'; $c['fin'] = time(); }
+  return $n;
 }

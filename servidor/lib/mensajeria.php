@@ -75,11 +75,11 @@ function wa_enviar_plantilla($tel, $plantilla, $idioma, array $params) {
     return true;
 }
 function http_post($url, $body, $headers = [], $basic = null) {
-    if (!preg_match('#^https?://#i', (string) $url) || !url_destino_segura($url)) throw new RuntimeException('URL de pasarela no válida');
-    $ch = curl_init($url);
+    $fija = preg_match('#^https?://#i', (string) $url) ? url_ip_fija($url) : null; if ($fija === null) throw new RuntimeException('URL de pasarela no válida');
+    $ch = curl_init($url); if ($fija) curl_setopt($ch, CURLOPT_RESOLVE, $fija); // 1.7.5: conexión a la IP ya revisada
     curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body, CURLOPT_HTTPHEADER => $headers, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20, CURLOPT_CONNECTTIMEOUT => 8, CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS]);
     if ($basic) curl_setopt($ch, CURLOPT_USERPWD, $basic);
-    $out = (string) curl_exec($ch); $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE); $e = curl_error($ch); curl_close($ch);
+    $out = (string) curl_exec($ch); $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE); $e = curl_error($ch); if (PHP_VERSION_ID < 80000) curl_close($ch); /* 1.8.6: obsoleta en PHP 8.5, sin efecto desde PHP 8 */
     if ($code === 0) throw new RuntimeException('Sin conexión con la pasarela: ' . $e);
     return [$code, $out];
 }

@@ -47,7 +47,11 @@ function gps_recibir() {
     if ($id === '' || !is_numeric($p['lat']) || !is_numeric($p['lon']) || abs($lat) > 90 || abs($lon) > 180 || ($lat == 0 && $lon == 0)) return [400, 'Datos incompletos'];
     $d = q1('SELECT * FROM gps_dispositivos WHERE imei=? AND activo=1', [$id]);
     if (!gps_clave_ok($d, $p['clave'])) { auditar('gps_rechazado', $id, null, 'aviso'); return [401, 'Dispositivo o clave no válidos']; }
-    $t = min((int) $p['t'], ahora_ms() + 60000); $vel = $p['vel'] !== null ? round((float) $p['vel'], 1) : null;
+    return gps_punto($d, $id, $lat, $lon, $p);
+}
+// 1.6.87: guarda un punto ya verificado (lo usan el receptor HTTP y el de SMS)
+function gps_punto($d, $id, $lat, $lon, $p) {
+    $t = min((int) $p['t'], ahora_ms() + 60000); $vel = ($p['vel'] ?? null) !== null ? round((float) $p['vel'], 1) : null; $p += ['rumbo' => null, 'alt' => null, 'evento' => null, 'fuente' => 'webhook'];
     esquema_gps_asig(); $iv = max(1, min(60, (int) ($d['intervalo'] ?? 15) ?: 15)); $ult = (int) (q1('SELECT MAX(t) AS m FROM gps_posiciones WHERE imei=?', [$id])['m'] ?? 0);
     if ($ult && abs($t - $ult) < $iv * 48000 && empty($p['evento'])) { q('UPDATE gps_dispositivos SET ultimo=?, lat=?, lon=?, vel=? WHERE imei=?', [$t, $lat, $lon, $vel, $id]); return [200, '[]']; } // el recorrido guarda un punto por intervalo configurado (80 %)
     q('INSERT INTO gps_posiciones (imei, t, recibido, lat, lon, vel, rumbo, alt, evento, fuente) VALUES (?,?,?,?,?,?,?,?,?,?)', [$id, $t, ahora_ms(), $lat, $lon, $vel, $p['rumbo'], $p['alt'], $p['evento'] ? mb_substr((string) $p['evento'], 0, 40) : null, $p['fuente']]);
@@ -82,4 +86,47 @@ function gps_actualizar_servicio($d, $lat, $lon, $vel, $t, $fuente) {
     doc_put('servicios/' . $sid, merge_update(json_decode(json_encode($s)), ['gpsVivo' => ['coords' => round($lat, 6) . ',' . round($lon, 6), 'vel' => $vel, 'ms' => $t, 't' => gmdate('c', (int) ($t / 1000)), 'fuente' => $fuente, 'quien' => !empty($d['asig_tipo']) ? (($d['asig_tipo'] === 'chofer' ? 'Chofer ' : 'Custodio ') . ($d['asig_nombre'] ?? '')) : '', 'disp' => $d['nombre'] ?: $d['imei']]]), 'gps');
 }
 
+// 1.9.4: ¿la persona dueña del teléfono (equipo «app-…») tiene un servicio en curso? Si no, la app de Android apaga su GPS y los SMS.
+function gps_persona_activa($imei) {
+    $d = q1('SELECT * FROM gps_dispositivos WHERE imei=?', [$imei]); if (!$d || empty($d['asig_tipo']) || empty($d['asig_id'])) return true; // sin dueño conocido: no se corta
+    $ced = ''; if ($d['asig_tipo'] === 'chofer') { $c = doc_get('conductores/' . $d['asig_id']) ?: []; $ced = preg_replace('/\D/', '', (string) ($c['cedula'] ?? '')); }
+    foreach (q("SELECT data FROM docs WHERE coll='servicios' AND eliminado=0")->fetchAll() as $r) {
+        $x = json_decode($r['data'], true); $e = $x['estado'] ?? ''; if ($e === 'entregado' || $e === 'programado') continue;
+        if ($d['asig_tipo'] === 'custodio' ? (($x['escolta']['escId'] ?? '') === $d['asig_id']) : ($ced !== '' && preg_replace('/\D/', '', (string) ($x['conductor']['cedula'] ?? '')) === $ced)) return true;
+    }
+    return false;
+}
 function esquema_gps_asig() { static $h = false; if ($h) return; $h = true; foreach (['asig_tipo VARCHAR(12)', 'asig_id VARCHAR(80)', 'asig_nombre VARCHAR(120)', 'plataforma VARCHAR(80)', 'url_externa VARCHAR(500)', 'intervalo INT'] as $c) { try { db()->exec('ALTER TABLE gps_dispositivos ADD COLUMN ' . $c . ' NULL'); } catch (Throwable $e) {} } }
+
+/* ----- 1.6.87: ubicación por SMS cuando el custodio o chofer no tiene internet -----
+   Formato del mensaje (lo arma la app): «Custodiapp ubicación CU1 <id> <lat> <lon> <hora base36> <firma>»
+   firma = primeros 10 hex de HMAC-SHA256(clave SMS de la persona, "id|lat|lon|hora"). La hora debe ser posterior al último SMS aceptado (sin repeticiones). */
+function gps_sms_clave($eid) { $k = 'smsk:' . $eid; $v = (string) ajuste($k, ''); if (!preg_match('/^[0-9a-f]{32}$/', $v)) { $v = bin2hex(random_bytes(16)); ajuste_guardar($k, $v); } return $v; }
+function gps_sms_token() { $v = (string) ajuste('gps_sms_token', ''); if (strlen($v) < 20) { $v = bin2hex(random_bytes(16)); ajuste_guardar('gps_sms_token', $v); } return $v; }
+// Asegura el equipo «app-<id>» de la persona sin cambiar su clave (si ya existe)
+function gps_app_equipo($eid, $chofer, $nom, $clave_hash = null) {
+    esquema_gps_asig(); $imei = 'app-' . $eid;
+    if (q1('SELECT id FROM gps_dispositivos WHERE imei=?', [$imei])) { if ($clave_hash) q('UPDATE gps_dispositivos SET clave_hash=?, activo=1, protocolo=?, nombre=? WHERE imei=?', [$clave_hash, 'app', 'Teléfono · ' . $nom, $imei]); }
+    else {
+        // 1.7.7: el teléfono puede registrarse dos veces a la vez (GPS y clave de SMS): si el otro registro ganó, se actualiza en vez de fallar
+        try { q('INSERT INTO gps_dispositivos (id, imei, nombre, protocolo, placa, servicio_id, activo, creado, clave_hash) VALUES (?,?,?,?,?,?,1,?,?)', [nuevo_id(), $imei, 'Teléfono · ' . $nom, 'app', '', '', ahora_ms(), $clave_hash ?: hash('sha256', 'gps:' . bin2hex(random_bytes(12)))]); }
+        catch (PDOException $e) { if ($e->getCode() !== '23000') throw $e; if ($clave_hash) q('UPDATE gps_dispositivos SET clave_hash=?, activo=1, protocolo=?, nombre=? WHERE imei=?', [$clave_hash, 'app', 'Teléfono · ' . $nom, $imei]); }
+    }
+    q('UPDATE gps_dispositivos SET asig_tipo=?, asig_id=?, asig_nombre=?, intervalo=? WHERE imei=?', [$chofer ? 'chofer' : 'custodio', $eid, $nom, 1, $imei]);
+    return $imei;
+}
+// Procesa el texto de un SMS. Devuelve [aceptado(bool), motivo]
+function gps_sms_procesar($txt, $de = '') {
+    if (!preg_match('/CU1\s+([A-Za-z0-9_-]{1,40})\s+(-?\d{1,3}\.\d{3,7})\s+(-?\d{1,3}\.\d{3,7})\s+([0-9a-z]{5,8})\s+([0-9a-f]{10})/i', (string) $txt, $m)) return [false, 'formato'];
+    [, $eid, $la, $lo, $t36, $sig] = $m; $lat = (float) $la; $lon = (float) $lo;
+    if (abs($lat) > 90 || abs($lon) > 180 || ($lat == 0 && $lon == 0)) return [false, 'coordenadas'];
+    $k = (string) ajuste('smsk:' . $eid, ''); if ($k === '') return [false, 'persona'];
+    if (!hash_equals(substr(hash_hmac('sha256', $eid . '|' . $la . '|' . $lo . '|' . strtolower($t36), $k), 0, 10), strtolower($sig))) { auditar('gps_sms_rechazado', $eid . ' ' . substr(preg_replace('/[^0-9+]/', '', $de), -4), null, 'aviso'); return [false, 'firma']; }
+    $t = (int) base_convert(strtolower($t36), 36, 10); $ahora = (int) (ahora_ms() / 1000);
+    if ($t > $ahora + 600 || $t < $ahora - 7 * 86400) return [false, 'hora'];
+    if ($t <= (int) ajuste('smst:' . $eid, 0)) return [false, 'repetido'];
+    ajuste_guardar('smst:' . $eid, (string) $t);
+    $d = q1('SELECT * FROM gps_dispositivos WHERE imei=?', ['app-' . $eid]); if (!$d) return [false, 'equipo'];
+    gps_punto($d, 'app-' . $eid, $lat, $lon, ['t' => $t * 1000, 'vel' => null, 'evento' => 'sms', 'fuente' => 'sms']);
+    return [true, 'ok'];
+}
