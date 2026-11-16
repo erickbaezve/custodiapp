@@ -212,7 +212,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 
 **Iconos**: favicon (.ico + PNG 192) también en la página pública de seguimiento; ícono de iPhone 180 px sin transparencia; ícono «maskable» con 10 % de margen; favicon por defecto en el panel.
 
-### 5.3 Agregado en la versión PHP 1.9.1 a 1.9.10 (paridad obligatoria)
+### 5.3 Agregado en la versión PHP 1.9.1 a 1.9.11 (paridad obligatoria)
 
 **Usuarios y formularios**
 - «Editar» un usuario (operador, coordinador, visitante) abre siempre el formulario de edición del mismo usuario; nunca uno de alta. Si es visitante, su destinatario (mismo correo) se actualiza con los mismos datos. (Error de la 1.9.0: el visitante abría «Agregar destinatario» y al guardar se creaba otro usuario.)
@@ -265,6 +265,10 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 - Cada teléfono (app nativa) tiene su frecuencia de GPS (1–60 min, 5 por defecto) y de SMS sin señal (10–240 min, 30 por defecto). La cambian el coordinador y el operador desde el Mapa de GPS, para uno o para todos (y queda como valor de la empresa). Se audita.
 - El teléfono la recibe en cada respuesta del receptor de posiciones (`X-RCC-Cfg: seg=…;sms=…`) y al registrarse. La posición en vivo del servicio se renueva al ritmo del teléfono (no cada 15 min).
 - El servicio nativo no usa distancia mínima y tiene un latido propio: con el vehículo detenido igual envía; sin datos ni wifi manda el SMS (solo Android; iPhone no lo permite).
+
+**Nombre de la ubicación del reporte (1.9.11)**
+- A 200 m o menos de un punto de referencia del catálogo (o del centro de una ciudad del catálogo) la ubicación es el nombre exacto del punto.
+- Más lejos: dirección exacta por geocodificación inversa (calle, sector, pueblo o ciudad; en zona rural, «municipio X»), sin «cerca de», y el punto más cercano como referencia si está a menos de 5 km. Menos de 1 km se muestra en metros.
 ## 7. Fases (cada una termina con versión, bitácora y demostración)
 
 | Fase | Contenido | Se da por terminada cuando |
@@ -308,7 +312,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 13. **Reglas generales de estilo pisan las específicas** (el Pánico salía blanco en una plantilla). Con tokens por componente no pasa.
 14. **Permisos del servidor del dueño**: la carpeta del panel pertenece a otro usuario y PHP (`www`) no puede crear archivos nuevos. Las funciones nuevas del panel van en archivos existentes o el actualizador debe saltar los nuevos y avisar.
 
-## 11. Estado al 16-nov-2026 (versión PHP 1.9.10)
+## 11. Estado al 16-nov-2026 (versión PHP 1.9.11)
 
 - Hecho y probado: todo lo de las secciones 5, 5.1 y 5.2. Detalle versión por versión en `docs/BITACORA.md` y `docs/seguimiento/versiones.html`.
 - Pendiente del dueño (no es código): revocar el token del bot de Telegram que se compartió en un chat; endurecer el VPS (llave SSH, firewall, fail2ban, MySQL cerrado); reglas de Nginx si se usa; SPF/DKIM/DMARC; almacenamiento S3 para respaldos; correr las pruebas en el VPS con MySQL.

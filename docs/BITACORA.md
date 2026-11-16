@@ -31,6 +31,26 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.11 · 16 de noviembre de 2026 (Claude) — Ubicación del reporte: punto a 200 m o dirección exacta
+
+**Problema del dueño:** en el reporte del custodio o chofer, «Ubicación actual» decía «Vía Calle 1 N, cerca de Villa del Rosario» estando dentro de Villa del Rosario. Pidió que, a unos metros de un punto de referencia (por ejemplo 200 m), se escriba el nombre exacto del punto y, si no, la ubicación exacta.
+
+**Causas encontradas:**
+1. `viaCercana` (Nominatim, zoom 16) armaba siempre «Vía <calle>, cerca de <pueblo>», aunque OpenStreetMap ubica el punto dentro del pueblo.
+2. `puntoCercano` daba el nombre exacto hasta 800 m y luego «A x km de», y la dirección se consultaba solo a más de 3 km.
+
+**Qué se hizo** (`app/rastreo.html`):
+- `RADIO_PUNTO_KM = 0.2`: a 200 m o menos, `puntoCercano` devuelve el nombre exacto (`exacto: true`) y no se consulta la dirección.
+- `viaCercana` (zoom 18) arma «calle, sector, pueblo o ciudad» (en zona rural, «municipio X»), sin «cerca de» ni «Vía».
+- `ubiTexto(dirección, punto)` agrega el punto como referencia si está a menos de 5 km («· a 610 m de Peaje …»).
+- Menos de 1 km se muestra en metros.
+- Se aplica en «Ubicación del GPS» del custodio o chofer y del operador.
+- Prueba nueva `pruebas/v1911_ubicacion.js` (Playwright, Nominatim simulado): 10/10.
+
+**Pendiente:** el radio de 200 m es fijo en el código; si el dueño lo quiere configurable, se puede llevar a Mi empresa.
+
+---
+
 ## 1.9.10 · 16 de noviembre de 2026 (Claude) — GPS del teléfono en segundo plano y frecuencia desde el panel
 
 **Problema del dueño:** con la app nativa (Android y iPhone) en segundo plano, a veces el teléfono dejaba de mandar la ubicación y tampoco salían los SMS, aunque tenía los permisos. Pidió GPS cada 5 min, SMS cada 30 min y poder configurarlos desde el panel del operador o del coordinador, para cada teléfono.

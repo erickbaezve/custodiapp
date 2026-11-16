@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.10",
+  actual: "1.9.11",
   fechaActual: "16 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.11", fecha: "16 nov 2026", titulo: "Ubicación del reporte: nombre del punto a 200 m o dirección exacta",
+      chips: [["ok","10/10 ubicación"]],
+      hecho: ["A 200 m o menos de un punto de referencia se escribe su nombre exacto.","Más lejos: dirección exacta (calle, sector y ciudad) y el punto como referencia si está a menos de 5 km.","Ya no dice «cerca de» cuando la persona está dentro del pueblo.","Distancias de menos de 1 km en metros."],
+      problemas: ["Decía «cerca de Villa del Rosario» estando dentro de Villa del Rosario."],
+      archivos: ["app/rastreo.html","pruebas/v1911_ubicacion.js"]
+    },
     {
       v: "1.9.10", fecha: "16 nov 2026", titulo: "GPS en segundo plano y frecuencia configurable desde el panel",
       chips: [["ok","pruebas del servidor"],["warn","APK e iPhone sin compilar ni probar en teléfonos reales"]],
