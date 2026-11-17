@@ -56,6 +56,11 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 **Pendiente:**
 - Probar en teléfonos reales.
 - El código nativo no se compila en este contenedor: se compila en GitHub Actions («Instaladores»).
+
+**Compilación en GitHub** (17-nov, ejecución 44078620484, servidor `https://app.custodiapp.tech/`):
+- La primera ejecución falló en Android e iPhone. El workflow usaba Node 20 y Capacitor 8 exige Node 22 (error que venía de antes: los APK anteriores se compilaban en el Mac). Se pasó a Node 22.
+- Con Node 22 compilaron Android (APK de depuración, `assembleDebug`), iPhone (proyecto de Xcode verificado), Windows y Mac.
+- El APK sale sin firmar con la llave de la empresa porque el repositorio no tiene los secretos `ANDROID_KEYSTORE_*`. Si el teléfono tiene un APK firmado en el Mac, hay que desinstalarlo antes de instalar este.
 - El APK sale firmado solo si el repositorio tiene los secretos de la firma; si no, sale de depuración (instalable a mano).
 
 ---
