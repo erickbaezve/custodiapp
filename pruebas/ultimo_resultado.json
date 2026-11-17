@@ -1,72 +1,72 @@
 {
- "version": "1.9.11",
- "fecha": "2026-11-16 05:06:25",
+ "version": "1.9.12",
+ "fecha": "2026-11-17 01:44:35",
  "php": "8.3.6",
- "ok": 364,
- "total": 364,
+ "ok": 369,
+ "total": 369,
  "todas_bien": true,
  "pruebas": [
   {
    "prueba": "Sesiones del teléfono",
    "ok": 5,
    "total": 5,
-   "segundos": 0.7,
+   "segundos": 0.5,
    "fallas": []
   },
   {
    "prueba": "Permisos por rol",
    "ok": 8,
    "total": 8,
-   "segundos": 1.1,
+   "segundos": 0.8,
    "fallas": []
   },
   {
    "prueba": "GPS de la app",
    "ok": 8,
    "total": 8,
-   "segundos": 0.8,
+   "segundos": 0.5,
    "fallas": []
   },
   {
    "prueba": "GPS por SMS",
    "ok": 14,
    "total": 14,
-   "segundos": 0.7,
+   "segundos": 0.5,
    "fallas": []
   },
   {
    "prueba": "Datos ajenos y concurrencia",
    "ok": 16,
    "total": 16,
-   "segundos": 1.9,
+   "segundos": 1.3,
    "fallas": []
   },
   {
    "prueba": "Centro de seguridad",
    "ok": 24,
    "total": 24,
-   "segundos": 10.3,
+   "segundos": 9.9,
    "fallas": []
   },
   {
    "prueba": "Difusión",
    "ok": 21,
    "total": 21,
-   "segundos": 0.6,
+   "segundos": 0.5,
    "fallas": []
   },
   {
    "prueba": "Listas automáticas",
    "ok": 15,
    "total": 15,
-   "segundos": 0.7,
+   "segundos": 0.5,
    "fallas": []
   },
   {
    "prueba": "Notificaciones push (API + Google)",
    "ok": 15,
    "total": 15,
-   "segundos": 1.3,
+   "segundos": 0.8,
    "fallas": []
   },
   {
@@ -94,70 +94,77 @@
    "prueba": "Panel de licencias: Difusión",
    "ok": 16,
    "total": 16,
-   "segundos": 0.5,
+   "segundos": 0.4,
    "fallas": []
   },
   {
    "prueba": "Auditoría interna: ataques a la API",
    "ok": 16,
    "total": 16,
-   "segundos": 1.1,
+   "segundos": 0.8,
    "fallas": []
   },
   {
    "prueba": "Auditoría interna: correo, integridad y deshacer",
    "ok": 7,
    "total": 7,
-   "segundos": 0.1,
+   "segundos": 0.0,
    "fallas": []
   },
   {
    "prueba": "Auditoría interna: panel de licencias",
    "ok": 7,
    "total": 7,
-   "segundos": 0.3,
+   "segundos": 0.2,
+   "fallas": []
+  },
+  {
+   "prueba": "Panel de licencias: intentos de ingreso y límites",
+   "ok": 5,
+   "total": 5,
+   "segundos": 0.8,
    "fallas": []
   },
   {
    "prueba": "Instalador: app de códigos y Telegram",
    "ok": 10,
    "total": 10,
-   "segundos": 5.8,
+   "segundos": 5.7,
    "fallas": []
   },
   {
    "prueba": "Bot de Telegram propio de cada empresa",
    "ok": 10,
    "total": 10,
-   "segundos": 0.6,
+   "segundos": 0.5,
    "fallas": []
   },
   {
    "prueba": "Notificaciones push: listas propias",
    "ok": 8,
    "total": 8,
-   "segundos": 0.6,
+   "segundos": 0.5,
    "fallas": []
   },
   {
    "prueba": "Licencia: funciones activables y planes",
    "ok": 20,
    "total": 20,
-   "segundos": 1.1,
+   "segundos": 0.9,
    "fallas": []
   },
   {
    "prueba": "Cerrar todas las demás sesiones",
    "ok": 12,
    "total": 12,
-   "segundos": 2.2,
+   "segundos": 2.0,
    "fallas": []
   },
   {
    "prueba": "CRM de WhatsApp",
    "ok": 26,
    "total": 26,
-   "segundos": 2.6,
+   "segundos": 2.4,
    "fallas": []
   },
   {
@@ -178,28 +185,28 @@
    "prueba": "Push en la app Android (Firebase)",
    "ok": 20,
    "total": 20,
-   "segundos": 0.9,
+   "segundos": 0.7,
    "fallas": []
   },
   {
    "prueba": "PDF del informe y del cumplido en hoja carta",
    "ok": 24,
    "total": 24,
-   "segundos": 19.3,
+   "segundos": 15.2,
    "fallas": []
   },
   {
    "prueba": "Frecuencia del GPS y del SMS de cada teléfono",
    "ok": 18,
    "total": 18,
-   "segundos": 1.1,
+   "segundos": 1.0,
    "fallas": []
   },
   {
    "prueba": "Nombre de la ubicación: punto a 200 m o dirección exacta",
    "ok": 10,
    "total": 10,
-   "segundos": 1.0,
+   "segundos": 0.6,
    "fallas": []
   }
  ]

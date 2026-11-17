@@ -1,5 +1,9 @@
 [
 {
+"v": "v330 · 1.9.12",
+"t": "**Panel de licencias:** ya no aparece el aviso «Warning: Undefined array key \"t\"» en la pantalla de ingreso. Además, abrir el panel ya no borra los contadores que limitan las consultas a la API de licencias, al formulario de contacto y a los pagos (seguían funcionando, pero se reiniciaban). Hay que subir el panel de licencias actualizado."
+},
+{
 "v": "v329 · 1.9.11",
 "t": "**Ubicación del reporte más precisa:** al tocar la ubicación del GPS, si el custodio o chofer está **a 200 m o menos** de un punto de referencia registrado (alcabala, peaje, estación, base…) se escribe **el nombre exacto de ese punto**. Si está más lejos se escribe la **dirección exacta** (calle, sector y ciudad, por ejemplo «Calle 1 N, La Parada, Villa del Rosario») y, si hay un punto a menos de 5 km, se agrega como referencia («· a 610 m de Peaje …»). Ya no dice «cerca de» cuando la persona está dentro del pueblo. Las distancias de menos de 1 km se muestran en metros."
 },
