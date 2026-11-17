@@ -31,6 +31,25 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.17 · 17 de noviembre de 2026 (Claude) — Barra de estado del teléfono legible
+
+**Problema del dueño** (captura en Android): la barra de arriba, con la hora y las notificaciones, no se distinguía: íconos negros sobre el azul oscuro del encabezado. Preguntó además si el aviso verde del GPS estaba cortado. No lo estaba: la pantalla estaba desplazada y el comienzo del aviso quedaba bajo la barra superior fija.
+
+**Causa:**
+- La app apunta al SDK 36. Android 15+ obliga a dibujar de borde a borde, así que el encabezado `#16202b` queda detrás de la barra de estado.
+- El tema de Capacitor (`Theme.AppCompat.DayNight.NoActionBar`) pone íconos oscuros cuando el teléfono está en modo claro.
+- En iPhone, la plantilla deja `UIViewControllerBasedStatusBarAppearance = true` con el estilo por defecto, que es texto oscuro.
+
+**Qué se hizo:**
+- `movil/configurar-nativo.js`:
+  - Android: `windowLightStatusBar=false` y `statusBarColor` en `AppTheme.NoActionBar`. No se usa `windowLightNavigationBar`, que exige API 27 cuando el mínimo es 24;
+  - iPhone: `UIViewControllerBasedStatusBarAppearance=false` y `UIStatusBarStyle=UIStatusBarStyleLightContent`;
+  - idempotente: correrlo dos veces no duplica nada.
+- `RccGpsPlugin` (Android): `load()` y `handleOnResume()` aplican `setAppearanceLightStatusBars(false)` y lo mismo a la barra de navegación (`WindowInsetsControllerCompat`).
+- Prueba `pruebas/v1917_barra_estado.js`, sobre copias reales de las plantillas de Capacitor 8 en `pruebas/datos_v1917`: 9/9.
+
+---
+
 ## 1.9.16 · 17 de noviembre de 2026 (Claude) — Ícono de las apps desde un solo archivo
 
 **Pregunta del dueño:** cómo poner el ícono o logo en las apps de Windows, Mac, Android e iPhone. Mandó su logo, un escudo blanco con pin y señal.

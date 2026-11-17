@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.16",
+  actual: "1.9.17",
   fechaActual: "17 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.17", fecha: "17 nov 2026", titulo: "Barra de estado del teléfono legible en las apps",
+      chips: [["ok","9/9 barra de estado"]],
+      hecho: ["Hora, batería y notificaciones en blanco sobre el encabezado oscuro (Android e iPhone)."],
+      problemas: ["Android 15+ dibuja la app detrás de la barra y el tema claro del teléfono ponía los íconos negros sobre azul oscuro."],
+      archivos: ["movil/configurar-nativo.js","movil/plugins/rcc-gps (Android)","pruebas/v1917_barra_estado.js"]
+    },
     {
       v: "1.9.16", fecha: "17 nov 2026", titulo: "Ícono de las 4 apps desde un solo archivo",
       chips: [["ok","10/10 íconos"],["warn","falta subir el logo a marca/icono.png"]],

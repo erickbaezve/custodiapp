@@ -63,3 +63,6 @@ Complemento propio en `movil/plugins/rcc-gps` (sin licencias de terceros), insta
 - Un solo archivo: `marca/icono.png` (1024 × 1024, logo centrado, ideal transparente) y opcional `marca/icono-fondo.txt` con el color de fondo.
 - `herramientas/iconos_apps.py` genera Android (cuadrado, redondo y adaptable dentro de la zona segura de 66 dp, con `ic_launcher_background` del color elegido), iPhone (1024 × 1024 sin transparencia) y `escritorio/build/icon.png` (Windows y Mac). La compilación en GitHub lo corre en las 4 apps.
 
+## Barra de estado · 1.9.17
+- `configurar-nativo.js` deja la hora, la batería y las notificaciones en blanco sobre el encabezado oscuro: en Android con `windowLightStatusBar=false`, y el complemento lo refuerza al abrir y al volver; en iPhone con `UIStatusBarStyleLightContent` y `UIViewControllerBasedStatusBarAppearance=false`.
+

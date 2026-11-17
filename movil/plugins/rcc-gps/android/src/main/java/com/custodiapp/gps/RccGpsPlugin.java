@@ -6,6 +6,8 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.provider.Settings;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
@@ -25,6 +27,24 @@ import com.getcapacitor.annotation.PermissionCallback;
 })
 public class RccGpsPlugin extends Plugin {
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("rcc_gps", Context.MODE_PRIVATE); }
+
+    /** 1.9.17: íconos blancos en la barra de estado y de navegación. La app pinta su encabezado azul oscuro detrás de ellas
+     *  (Android 15+ dibuja de borde a borde) y con el tema claro del teléfono la hora y los íconos salían negros, sin contraste. */
+    @Override public void load() { barrasClaras(); }
+    @Override protected void handleOnResume() { super.handleOnResume(); barrasClaras(); }
+    private void barrasClaras() {
+        try {
+            if (getActivity() == null) return;
+            getActivity().runOnUiThread(() -> {
+                try {
+                    android.view.Window w = getActivity().getWindow();
+                    WindowInsetsControllerCompat c = WindowCompat.getInsetsController(w, w.getDecorView());
+                    c.setAppearanceLightStatusBars(false);
+                    c.setAppearanceLightNavigationBars(false);
+                } catch (Exception ignored) {}
+            });
+        } catch (Exception ignored) {}
+    }
 
     @PluginMethod
     public void start(PluginCall call) {

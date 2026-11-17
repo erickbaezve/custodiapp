@@ -17,6 +17,17 @@ if (fs.existsSync(man)) {
   console.log("Android: permisos de ubicación listos (" + add.length + " agregados).");
   hecho = true;
 }
+// 1.9.17: la barra de arriba (hora, batería, notificaciones) en blanco: la app pinta su encabezado azul oscuro detrás de ella
+// (Android 15+ dibuja la app de borde a borde) y con el tema claro del teléfono los íconos salían negros, sin contraste.
+const sty = "android/app/src/main/res/values/styles.xml";
+if (fs.existsSync(sty)) {
+  let x = fs.readFileSync(sty, "utf8");
+  if (!x.includes("windowLightStatusBar")) {
+    x = x.replace(/(<style name="AppTheme\.NoActionBar"[^>]*>)/, '$1\n        <item name="android:windowLightStatusBar">false</item>\n        <item name="android:statusBarColor">#16202b</item>\n        <item name="android:navigationBarColor">#16202b</item>');
+    fs.writeFileSync(sty, x);
+  }
+  console.log("Android: barra de estado con íconos blancos sobre el encabezado oscuro.");
+}
 const pl = "ios/App/App/Info.plist";
 if (fs.existsSync(pl)) {
   let x = fs.readFileSync(pl, "utf8"); const add = [];
@@ -24,6 +35,10 @@ if (fs.existsSync(pl)) {
   if (!x.includes("NSLocationAlwaysAndWhenInUseUsageDescription")) add.push(`\t<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>\n\t<string>${MSG.siempre}</string>`);
   if (!x.includes("UIBackgroundModes")) add.push("\t<key>UIBackgroundModes</key>\n\t<array>\n\t\t<string>location</string>\n\t</array>");
   else if (!/UIBackgroundModes<\/key>\s*<array>[\s\S]*?<string>location<\/string>/.test(x)) x = x.replace(/(<key>UIBackgroundModes<\/key>\s*<array>)/, "$1\n\t\t<string>location</string>");
+  // 1.9.17: texto blanco en la barra de estado (hora y batería) sobre el encabezado oscuro de la app
+  x = x.replace(/<key>UIViewControllerBasedStatusBarAppearance<\/key>\s*<true\/>/, "<key>UIViewControllerBasedStatusBarAppearance</key>\n\t<false/>");
+  if (!x.includes("UIViewControllerBasedStatusBarAppearance")) add.push("\t<key>UIViewControllerBasedStatusBarAppearance</key>\n\t<false/>");
+  if (!x.includes("<key>UIStatusBarStyle</key>")) add.push("\t<key>UIStatusBarStyle</key>\n\t<string>UIStatusBarStyleLightContent</string>");
   if (add.length) x = x.replace(/<\/dict>\s*<\/plist>\s*$/, add.join("\n") + "\n</dict>\n</plist>\n");
   fs.writeFileSync(pl, x);
   console.log("iPhone: textos de permiso y ubicación en segundo plano listos (" + add.length + " agregados).");

@@ -104,6 +104,7 @@ P = [
     ("Duplicados simultáneos, reintentos y GPS con memoria del servicio", ["node", "pruebas/v1915_duplicados_gps.js"]),
     ("Excel con logo y confidencialidad, inactividad y direcciones", ["node", "pruebas/v1915_excel_sesion.js"]),
     ("Íconos de las apps desde un solo archivo", [sys.executable, "pruebas/v1916_iconos.py"]),
+    ("Barra de estado clara en las apps nativas", ["node", "pruebas/v1917_barra_estado.js"]),
     ("Barrido de pantallas (roles, tamaños y temas)", ["node", "pruebas/barrido.js"]),
 ]
 res = []
