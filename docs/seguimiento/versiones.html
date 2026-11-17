@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.21",
+  actual: "1.9.22",
   fechaActual: "17 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.22", fecha: "17 nov 2026", titulo: "Ajustes de uso: chofer con 2 custodios, sin señal, descargas y portapapeles en las apps",
+      chips: [["ok","11/11 prueba nueva"],["warn","recompilar las apps"]],
+      hecho: ["El chofer ve a los dos custodios.","Aviso claro sin señal (SMS automático o posiciones guardadas).","Precinto aparte de las fotos y fuera de la entrega.","Botones de GPS en la entrega desde la sala.","Ruta junto a la hora en la lista.","Barras fijas que no tapan el contenido.","Descargas en Android, iPhone, Windows y Mac; copiar y pegar en Mac."],
+      problemas: ["En Mac no había menú Edición: Cmd+C y Cmd+V no funcionaban.","En Android los enlaces de descarga no hacían nada."],
+      archivos: ["app/rastreo.html","servidor/rcc-offline.js","escritorio/main.js","movil/capacitor.config.json","movil/plugins/rcc-gps (Android)","pruebas/v1922_varios.js"]
+    },
     {
       v: "1.9.21", fecha: "17 nov 2026", titulo: "Volver de «Destinatario» en Nuevo usuario; app de Mac sin «dañada»",
       chips: [["ok","5/5 prueba nueva"]],

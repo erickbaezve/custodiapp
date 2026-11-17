@@ -1,7 +1,7 @@
 // Custodiapp · programa para Windows y Mac.
 // Abre la aplicación de su servidor (cPanel, Google Cloud o AWS). La app guarda los datos en el equipo,
 // funciona sin internet y sincroniza sola cuando vuelve la conexión.
-const { app, BrowserWindow, Menu, shell, ipcMain, session, dialog, net } = require("electron");
+const { app, BrowserWindow, Menu, shell, ipcMain, session, dialog, net, Notification } = require("electron");
 const path = require("path");
 const fs = require("fs");
 
@@ -74,6 +74,8 @@ function menu() {
         } },
       { type: "separator" }, process.platform === "darwin" ? { role: "close" } : { role: "quit", label: "Salir" }
     ] },
+    // 1.9.22: menú Edición (copiar, pegar, cortar, deshacer, seleccionar todo). Sin él, en Mac Cmd+C y Cmd+V no hacen nada
+    { label: "Edición", submenu: [{ role: "undo", label: "Deshacer" }, { role: "redo", label: "Rehacer" }, { type: "separator" }, { role: "cut", label: "Cortar" }, { role: "copy", label: "Copiar" }, { role: "paste", label: "Pegar" }, { role: "selectAll", label: "Seleccionar todo" }] },
     { label: "Ver", submenu: [{ role: "zoomIn", label: "Acercar" }, { role: "zoomOut", label: "Alejar" }, { role: "resetZoom", label: "Tamaño normal" }, { type: "separator" }, { role: "togglefullscreen", label: "Pantalla completa" }, { role: "toggleDevTools", label: "Herramientas de soporte" }] },
     { label: "Ayuda", submenu: [{ label: "Versión " + app.getVersion(), enabled: false }] }
   ];
@@ -83,8 +85,18 @@ function menu() {
 app.whenReady().then(() => {
   // Permisos: ubicación (GPS del reporte), cámara (fotos) y notificaciones solo para su servidor
   session.defaultSession.setPermissionRequestHandler((wc, permiso, cb) => {
-    const ok = ["geolocation", "media", "notifications", "clipboard-sanitized-write", "fullscreen"].includes(permiso);
+    const ok = ["geolocation", "media", "notifications", "clipboard-sanitized-write", "clipboard-read", "fullscreen"].includes(permiso); // 1.9.22: también leer el portapapeles (pegar)
     cb(ok && (wc.getURL().startsWith(servidor()) || wc.getURL().startsWith("file:")));
+  });
+  // 1.9.22: los documentos (PDF, Excel) se guardan en la carpeta Descargas y un aviso dice dónde quedaron
+  session.defaultSession.on("will-download", (_e, item) => {
+    const dir = app.getPath("downloads"), base = item.getFilename() || "archivo", ext = path.extname(base), nom = path.basename(base, ext);
+    let destino = path.join(dir, base), i = 1; while (fs.existsSync(destino)) destino = path.join(dir, nom + " (" + (i++) + ")" + ext);
+    item.setSavePath(destino);
+    item.once("done", (_e2, estado) => {
+      if (estado !== "completed") return;
+      try { const n = new Notification({ title: "Descarga lista", body: "Guardado en Descargas: " + path.basename(destino) + ". Toque para verlo." }); n.on("click", () => shell.showItemInFolder(destino)); n.show(); } catch (x) {}
+    });
   });
   menu(); crearVentana();
   app.on("activate", () => { if (BrowserWindow.getAllWindows().length === 0) crearVentana(); });

@@ -21263,5 +21263,60 @@
 "Esa dirección no es un servidor de Custodiapp. Revise la dirección que le dio su administrador.",
 "That address is not a Custodiapp server. Check the address your administrator gave you.",
 "Esse endereço não é um servidor do Custodiapp. Verifique o endereço que o administrador lhe deu."
+],
+[
+"Cambio de precinto (solo si lo cambió)",
+"Seal change (only if you changed it)",
+"Troca de lacre (só se trocou)"
+],
+[
+"Chofer y custodios",
+"Driver and escorts",
+"Motorista e escoltas"
+],
+[
+"Otro custodio",
+"Other escort",
+"Outra escolta"
+],
+[
+"No se pudo descargar.",
+"Could not download.",
+"Não foi possível baixar."
+],
+[
+"Solo si cambió el precinto (ej. P-1234, P-1235)",
+"Only if you changed the seal (e.g. P-1234, P-1235)",
+"Só se trocou o lacre (ex. P-1234, P-1235)"
+],
+[
+"sus posiciones se guardan en el teléfono y se envían solas al volver los datos o el wifi.",
+"your positions are saved on the phone and sent automatically when data or wifi comes back.",
+"suas posições ficam salvas no telefone e são enviadas sozinhas quando voltarem os dados ou o wifi."
+],
+[
+"✓ GPS en vivo mientras dure el servicio. Puede bajar el brillo para ahorrar batería.",
+"✓ Live GPS for the whole trip. You can lower the brightness to save battery.",
+"✓ GPS ao vivo enquanto durar o serviço. Pode baixar o brilho para economizar bateria."
+],
+[
+"📶 Sin señal:",
+"📶 No signal:",
+"📶 Sem sinal:"
+],
+[
+"Fotos (opcional)",
+"Photos (optional)",
+"Fotos (opcional)"
+],
+[
+"Si cambió o colocó un precinto en ruta, escriba aquí los números nuevos. Si no, déjelo en blanco.",
+"If you changed or placed a seal on the road, type the new numbers here. If not, leave it blank.",
+"Se trocou ou colocou um lacre na rota, escreva aqui os números novos. Se não, deixe em branco."
+],
+[
+"Edición",
+"Edit",
+"Edição"
 ]
 ]

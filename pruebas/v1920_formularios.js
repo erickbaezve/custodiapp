@@ -11,12 +11,14 @@ const srv=http.createServer((q,s)=>{const u=q.url.split('?')[0];if(u==='/'){s.wr
   const abrir=(modo)=>p.evaluate((modo)=>{const st=__ev('st');st.fsa={};const s={id:'s1',numero:'EJ-1',placa:'AA1',estado:'ruta',inicioRuta:new Date().toISOString(),cliente:'X',origen:'A',destino:'B',conductor:{nombre:'L'},correos:[]};st.servicios=[s];st.selId='s1';st.showUbi=true;
     st.d.ubi=modo==='entrega'?{sid:'s1',estado:'entregado',entrega:true,novedadTipo:'Llegada a destino'}:{sid:'s1'};__ev('render')()},modo);
   await abrir('normal');let S=await sec();
-  T('reporte: 3 bloques ('+S.map(x=>x.t).join(' / ')+')',S.length===3);
+  T('reporte: bloques ('+S.map(x=>x.t).join(' / ')+')',S.length===4&&S[2].t==='Fotos (opcional)'&&S[3].t==='Cambio de precinto (solo si lo cambió)');
+  T('1.9.22: el precinto va aparte de las fotos y explica que se deja en blanco si no cambió',S[3].ids.includes('u_prec')&&!S[2].ids.includes('u_prec')&&await p.evaluate(()=>/déjelo en blanco/.test(document.querySelector('[data-fk="rep_pr"]').textContent)));
   T('el primero, «Reporte», abierto, con ubicación, estado, GPS, evento y detalle juntos',S[0].t==='Reporte'&&S[0].abierto&&['u_ub','u_est','u_co','gpsBtn','u_tipo','u_nov'].every(i=>S[0].ids.includes(i)));
-  T('lo opcional (más datos, precintos y fotos) queda cerrado',!S[1].abierto&&!S[2].abierto&&S[1].ids.includes('u_vel'));
+  T('lo opcional (más datos, fotos y precinto) queda cerrado',!S[1].abierto&&!S[2].abierto&&!S[3].abierto&&S[1].ids.includes('u_vel'));
   await abrir('entrega');S=await sec();
   T('entrega: primero «Quién recibe» y después «Firma y fotos» ('+S.map(x=>x.t).join(' / ')+')',S[0].t==='Quién recibe'&&S[0].ids.includes('u_rn')&&S[1].t==='Firma y fotos'&&S[1].ids.includes('firmaCv'));
   T('entrega: la ubicación y el evento quedan después, ya llenos',S[2].t==='Ubicación y evento'&&S[2].ids.includes('u_ub'));
+  T('1.9.22: en la entrega no aparece el cambio de precinto',!S.some(x=>x.ids.includes('u_prec')));
   const L=await p.evaluate(()=>{const st=__ev('st');st.showUbi=false;st.d.srv={correos:[{correo:'a@x.com',activo:true},{correo:'b@x.com',telegram:'@b',activo:true}],precList:[]};st.modal='srv';__ev('render')();
    return [...document.querySelectorAll('fieldset.fsa')].map(f=>({t:f.querySelector('.fsa-t').textContent,s:f.querySelector('.fsa-s').textContent,abierto:f.classList.contains('open')}))});
   const orden=L.map(x=>x.t.split(' (')[0]);

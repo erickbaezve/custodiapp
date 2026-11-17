@@ -5,6 +5,9 @@
 try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = new Date().getHours(); document.documentElement.setAttribute("data-theme", tm === "auto" ? (hh >= 19 || hh < 6 ? "dark" : "light") : tm); })(); } catch (e) {}
 (function () {
   "use strict";
+  /* 1.9.22: en la app nativa, íconos de la barra del teléfono siempre claros (el encabezado es oscuro), también en el ingreso y con el teléfono en modo claro */
+  try { var SB = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SystemBars; if (SB && SB.setStyle) { SB.setStyle({ style: "DARK" }); document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") try { SB.setStyle({ style: "DARK" }); } catch (e) {} }); } } catch (e) {}
+
   /* Pantalla «Cargando…»: pinta de inmediato los colores, el logo y el nombre guardados en el equipo (antes de que cargue la aplicación) */
   (function () {
     try {
@@ -588,8 +591,20 @@ try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = n
   };
   var downloadsApi = {
     save: function (o) {
-      var b = new Blob([o.data], { type: o.mimeType || "application/octet-stream" }), u = URL.createObjectURL(b), a = document.createElement("a");
-      a.href = u; a.download = o.filename || "archivo"; document.body.appendChild(a); a.click(); try { window.dispatchEvent(new Event("rcc-descarga")); } catch (x) {} setTimeout(function () { URL.revokeObjectURL(u); a.remove(); }, 2000);
+      var b = new Blob([o.data], { type: o.mimeType || "application/octet-stream" }), nom = o.filename || "archivo";
+      /* 1.9.22: en las apps de Android e iPhone un enlace de descarga no hace nada. Android: se guarda en Descargas/Custodiapp;
+         iPhone (y si falla): se abre «Compartir» para guardarlo en Archivos, enviarlo por WhatsApp o correo. */
+      var P = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins, RG = P && P.RccGps;
+      var aviso = function (t) { try { window.dispatchEvent(new CustomEvent("rcc-aviso", { detail: t })); } catch (x) {} };
+      var compartir = function () { try { var f = new File([b], nom, { type: b.type }); if (navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f], title: nom }).then(function () { return { status: "saved" }; }); } catch (x) {} return null; };
+      if (P) {
+        var conRG = RG && RG.guardarArchivo ? new Promise(function (ok, no) { var fr = new FileReader(); fr.onload = function () { ok(String(fr.result).split(",")[1] || ""); }; fr.onerror = no; fr.readAsDataURL(b); })
+          .then(function (b64) { return RG.guardarArchivo({ nombre: nom, mime: b.type, base64: b64 }); })
+          .then(function (r) { aviso("Guardado en " + ((r && r.ruta) || "Descargas/Custodiapp")); return { status: "saved" }; }) : Promise.reject(new Error("sin plugin"));
+        return conRG.catch(function () { return compartir() || Promise.reject(new Error("No se pudo guardar el archivo en este teléfono.")); });
+      }
+      var u = URL.createObjectURL(b), a = document.createElement("a");
+      a.href = u; a.download = nom; document.body.appendChild(a); a.click(); try { window.dispatchEvent(new Event("rcc-descarga")); } catch (x) {} setTimeout(function () { URL.revokeObjectURL(u); a.remove(); }, 2000);
       return Promise.resolve({ status: "saved" });
     }
   };

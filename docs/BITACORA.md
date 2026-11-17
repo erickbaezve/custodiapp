@@ -31,6 +31,40 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.22 · 17 de noviembre de 2026 (Claude) — Ajustes de uso con capturas del dueño
+
+**Pedidos:**
+- el chofer con 2 custodios solo veía uno;
+- «Pantalla encendida» asustaba (parecía que agotaba la batería);
+- no había aviso sin señal;
+- la barra del teléfono quedaba oscura en el ingreso;
+- el precinto no debía estar en la entrega y debía ir aparte de las fotos;
+- el contenido se veía cortado bajo el encabezado;
+- en la lista, la ruta debía ir al lado de la hora;
+- dónde quedan las descargas en las apps; copiar y pegar no funcionaba;
+- la entrega desde la sala debía tener los botones de GPS de la revisión.
+
+**Qué se hizo:**
+- `filaContacto`: lista a todos los custodios (`escolta`, `escolta2`); el custodio ve también a su compañero. Etiqueta «Custodios» o «Chofer y custodios».
+- `gtSinRed` cuenta los puntos pendientes del GPS nativo. Sin señal siempre hay aviso: con SMS «se envía sola por SMS cada N minutos»; sin SMS «se guardan y se envían al volver». La versión web dice «GPS en vivo…».
+- Barra de estado: `capacitor.config.json` → `plugins.SystemBars.style = "DARK"`, y `rcc-offline.js` llama a `SystemBars.setStyle({style:"DARK"})` al abrir y al volver.
+- Reporte: «Fotos (opcional)» y «Cambio de precinto (solo si lo cambió)» separados; la entrega no tiene precinto. `gpsBotonesHtml` pone un botón por GPS en el bloque principal (reporte y entrega) y reemplaza la lista desplegable.
+- Encabezado: `--rjh` (alto de la barra de la hora) más `--hdrh`; `.sala.stk` y `.md-l` se pegan debajo de ambas (antes `70px` fijos se montaban con el encabezado alto de la app). Se agregaron `scroll-padding-top` y una sombra bajo la barra de la hora.
+- Lista: la ruta abreviada va en la fila de la fecha, junto a la hora (columna 2, con espacio).
+- Descargas:
+  - `downloads.save`: en Android usa `RccGps.guardarArchivo` (MediaStore → Descargas/Custodiapp); en iPhone, `navigator.share` con el archivo;
+  - `bajarBlob` reúne el CSV y «Mis datos»;
+  - Electron: `will-download` guarda en Descargas con una notificación que abre la carpeta.
+- Portapapeles: menú «Edición» en Electron (en Mac, sin él, Cmd+C y Cmd+V no funcionan) y permiso `clipboard-read`.
+- Prueba `v1922_varios.js` (11/11). Se ajustaron `v1918_vistas.js` (ruta junto a la hora) y `v1920_formularios.js` (11/11).
+
+**Pendiente:**
+- recompilar las apps (Android: `guardarArchivo` y SystemBars; escritorio: menú Edición y descargas);
+- paradas mejoradas y licencia vitalicia;
+- reportes por Telegram (propuesta al dueño).
+
+---
+
 ## 1.9.21 · 17 de noviembre de 2026 (Claude) — Volver de «Destinatario» en Nuevo usuario; app de Mac firmada ad hoc
 
 **Problema del dueño:** en Usuarios → Nuevo usuario, al tocar «Destinatario» se abría el formulario de destinatarios y no había forma

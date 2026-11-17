@@ -17,5 +17,11 @@
     "contentInset": "always",
     "backgroundColor": "#16202b",
     "limitsNavigationsToAppBoundDomains": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK",
+      "insetsHandling": "css"
+    }
   }
 }

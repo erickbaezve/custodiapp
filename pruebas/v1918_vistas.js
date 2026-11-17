@@ -17,11 +17,11 @@ function preparar(vista,modo){const st=__ev('st');document.documentElement.setAt
   await p.evaluate(()=>{try{localStorage.setItem('rcc_h12','12')}catch(e){}});
   for(const v of ['servicios','entregados']){await p.evaluate(`(${preparar.toString()})(${JSON.stringify(v)},"lista")`);await p.waitForTimeout(300);
    const r=await p.evaluate(()=>[...document.querySelectorAll('.srow.lst')].filter(e=>e.getBoundingClientRect().width>0).map(e=>{const t=e.querySelector('.l-t').getBoundingClientRect(),ru=e.querySelector('.l-r').getBoundingClientRect(),g=e.querySelector('.l-g').getBoundingClientRect(),em=e.querySelector('.l-e').getBoundingClientRect(),row=e.getBoundingClientRect();
-     return {txt:e.querySelector('.l-t').innerText,choca:!(t.right<=ru.left+1||ru.bottom<=t.top||t.bottom<=ru.top),rutaDer:Math.abs(row.right-ru.right)<40,hueco:em.left-g.right,cabeT:e.querySelector('.l-t').scrollWidth<=e.querySelector('.l-t').clientWidth+1}}));
+     return {txt:e.querySelector('.l-t').innerText,choca:!(t.right<=ru.left+1||ru.bottom<=t.top||t.bottom<=ru.top),rutaDer:ru.left>=t.right+8,hueco:em.left-g.right,cabeT:e.querySelector('.l-t').scrollWidth<=e.querySelector('.l-t').clientWidth+1}}));
    const nom=W+' px, '+(v==='servicios'?'En Ruta':'Entregados');
    T(nom+': fecha y hora de 12 h completas ('+(r[0]&&r[0].txt)+')',r.length>0&&r.every(x=>/(a|p)\.?\s?m\.?/i.test(x.txt)&&x.cabeT));
    T(nom+': la fecha y hora no se montan sobre la ruta',r.every(x=>!x.choca));
-   if(W<700){T(nom+': la ruta va a la derecha',r.every(x=>x.rutaDer));T(nom+': la empresa va pegada a la guía (hueco '+Math.round(r[0].hueco)+' px)',r.every(x=>x.hueco<=16))}}
+   if(W<700){T(nom+': la ruta va al lado de la hora, con espacio (1.9.22)',r.every(x=>x.rutaDer));T(nom+': la empresa va pegada a la guía (hueco '+Math.round(r[0].hueco)+' px)',r.every(x=>x.hueco<=16))}}
   await c.close()}
   const css=fs.readFileSync(P+'/servidor/rcc-offline.css','utf8');
   T('pantalla de ingreso: reserva la barra del teléfono y la pinta del color del encabezado',/#rcc-login\{[^}]*padding:env\(safe-area-inset-top,0px\)/.test(css)&&/#rcc-login::before\{[^}]*height:env\(safe-area-inset-top,0px\);background:var\(--bar/.test(css));

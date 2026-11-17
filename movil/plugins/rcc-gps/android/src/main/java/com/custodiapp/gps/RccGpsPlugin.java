@@ -49,6 +49,41 @@ public class RccGpsPlugin extends Plugin {
         } catch (Exception ignored) {}
     }
 
+    /** 1.9.22: guarda en la carpeta «Descargas» del teléfono los documentos que la app genera (PDF, Excel, CSV). En la vista web de
+     *  Android un enlace de descarga de un blob no hace nada; la app web manda el archivo en base64 y aquí se escribe. */
+    @PluginMethod
+    public void guardarArchivo(PluginCall call) {
+        String nombre = call.getString("nombre", "archivo");
+        String mime = call.getString("mime", "application/octet-stream");
+        String b64 = call.getString("base64", "");
+        try {
+            byte[] datos = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
+            nombre = nombre.replaceAll("[\\\\/:*?\"<>|]", "_");
+            String ruta;
+            if (android.os.Build.VERSION.SDK_INT >= 29) {
+                android.content.ContentValues v = new android.content.ContentValues();
+                v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, nombre);
+                v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, mime);
+                v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS + "/Custodiapp");
+                android.content.ContentResolver cr = getContext().getContentResolver();
+                android.net.Uri uri = cr.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                if (uri == null) { call.reject("No se pudo crear el archivo"); return; }
+                java.io.OutputStream os = cr.openOutputStream(uri);
+                if (os == null) { call.reject("No se pudo escribir el archivo"); return; }
+                os.write(datos); os.close();
+                ruta = "Descargas/Custodiapp/" + nombre;
+            } else {
+                java.io.File dir = new java.io.File(getContext().getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS), "Custodiapp");
+                if (!dir.exists()) dir.mkdirs();
+                java.io.File f = new java.io.File(dir, nombre);
+                java.io.FileOutputStream fo = new java.io.FileOutputStream(f);
+                fo.write(datos); fo.close();
+                ruta = f.getAbsolutePath();
+            }
+            JSObject r = new JSObject(); r.put("ruta", ruta); call.resolve(r);
+        } catch (Exception e) { call.reject("No se pudo guardar: " + e.getMessage()); }
+    }
+
     @PluginMethod
     public void start(PluginCall call) {
         if (getPermissionState("location") != PermissionState.GRANTED) { requestPermissionForAliases(new String[] { "location", "notifications" }, call, "permisos"); return; }
