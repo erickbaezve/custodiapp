@@ -286,6 +286,12 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 - Geocodificación: caché, una consulta por segundo y proveedor configurable.
 - CI: todas las pruebas y un barrido de pantallas por rol, tamaño y tema en cada subida.
 
+**Seguridad (1.9.19)**
+- Opción para exigir a los coordinadores app de códigos o passkey, con plazo de 7 días, bloqueo después y salida de emergencia en la configuración del servidor. No permitir quitar el último método fuerte.
+- Aviso de ingreso desde un equipo o una red nueva (huella del equipo y prefijo de la IP), con copia al coordinador principal si quien entra es coordinador.
+- Licencias: la clave pública del panel viaja en el paquete; la instalación no acepta firmas simétricas cuando la tiene.
+- Ningún script en línea en ninguna página (nonce donde haga falta; nada de `onclick`).
+
 **Fichas por id y reglas de inicio (1.9.18)**
 - Custodio, chofer y camión se referencian por id en el servicio (en Custodiapp 2: claves foráneas). Si se guarda una copia en el servicio, el cambio de la ficha debe propagarse a todos los servicios, también a los entregados, y al nombre del GPS. Solo se copian los campos que cambiaron.
 - Un servicio no puede iniciar la ruta si el custodio, el custodio 2, el chofer o el camión tienen vencido un documento (licencia, SOAT, tecnomecánica, porte de arma si es armado, certificado médico). Lo valida el servidor.
@@ -337,7 +343,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 13. **Reglas generales de estilo pisan las específicas** (el Pánico salía blanco en una plantilla). Con tokens por componente no pasa.
 14. **Permisos del servidor del dueño**: la carpeta del panel pertenece a otro usuario y PHP (`www`) no puede crear archivos nuevos. Las funciones nuevas del panel van en archivos existentes o el actualizador debe saltar los nuevos y avisar.
 
-## 11. Estado al 17-nov-2026 (versión PHP 1.9.18)
+## 11. Estado al 17-nov-2026 (versión PHP 1.9.19)
 
 - Hecho y probado: todo lo de las secciones 5, 5.1 y 5.2. Detalle versión por versión en `docs/BITACORA.md` y `docs/seguimiento/versiones.html`.
 - Pendiente del dueño (no es código): revocar el token del bot de Telegram que se compartió en un chat; endurecer el VPS (llave SSH, firewall, fail2ban, MySQL cerrado); reglas de Nginx si se usa; SPF/DKIM/DMARC; almacenamiento S3 para respaldos; correr las pruebas en el VPS con MySQL.
@@ -359,3 +365,5 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 27. **Copias sin vínculo envejecen**: el servicio guardaba el nombre del custodio y del chofer sin propagar los cambios de la ficha, y corregir un nombre no llegaba a los servicios ni al GPS. Use ids o propague por id.
 28. **Toda lista de personas de un servicio debe contar a todas**: el custodio 2 no figuraba como activo y a su teléfono se le pedía apagar el GPS.
 29. **Una clave secreta que cambia al reinstalar** deja huérfano al webhook (403 en cada mensaje). Guárdela en la base o vuelva a registrar el webhook al detectarlo.
+30. **Una política que nadie puede cumplir te deja afuera**: toda exigencia nueva de seguridad necesita plazo, aviso, quien pueda restablecer y una salida de emergencia en el servidor.
+31. **Dos cabeceras CSP se suman**: la del servidor web y la de PHP se aplican las dos; una política general sin nonce rompe la página que trae su propio nonce.

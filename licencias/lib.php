@@ -134,6 +134,19 @@ function lic_sobre($body, $clave) {
   if ($par) { $o['firma2'] = base64_encode(sodium_crypto_sign_detached($body, $par['sk'])); $o['pub'] = base64_encode($par['pk']); }
   return json_encode($o, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 }
+/* 1.9.19: escribe la clave pública de este panel en lib/licencia_pub.php dentro del ZIP de la actualización. Así cada instalación
+   solo acepta licencias firmadas por este panel (la clave de licencia de un cliente ya no basta para fabricar una respuesta). */
+function lic_zip_fijar_pub(string $bytes): string {
+  $par = lic_par(); if (!$par || !class_exists('ZipArchive')) return $bytes;
+  $tmp = tempnam(sys_get_temp_dir(), 'rccz'); file_put_contents($tmp, $bytes); $z = new ZipArchive(); $hecho = 0;
+  if ($z->open($tmp) === true) {
+    for ($i = 0; $i < $z->numFiles; $i++) { $n = (string) $z->getNameIndex($i);
+      if (preg_match('#(^|/)lib/licencia_pub\.php$#', $n) && $z->locateName(substr($n, 0, -strlen('licencia_pub.php')) . 'licencia.php') !== false) { $nombres[] = $n; } }
+    foreach ($nombres ?? [] as $n) { $z->addFromString($n, "<?php\n/* Clave pública del panel de licencias (la escribió el panel al publicar). */\nreturn '" . base64_encode($par['pk']) . "';\n"); $hecho++; }
+    $z->close();
+  }
+  $o = $hecho ? (string) file_get_contents($tmp) : $bytes; @unlink($tmp); return $o;
+}
 function lic_clave_nueva() { $a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; $o = ''; for ($i = 0; $i < 20; $i++) { $o .= $a[random_int(0, 31)]; if ($i % 5 == 4 && $i < 19) $o .= '-'; } return $o; }
 /* Estado calculado de una licencia */
 function lic_estado($c) {

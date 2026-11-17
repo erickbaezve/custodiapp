@@ -234,15 +234,20 @@ function fichas_propagar($path, $old, $new, $autor) {
 
 /* 1.9.18: documentos vencidos del personal y del camión de un servicio (licencia, SOAT, tecnomecánica, porte de arma, certificado médico).
    Con alguno vencido el servicio no puede iniciar la ruta. Devuelve textos como «SOAT del camión ABC123 (venció el 2026-10-01)». */
-function fichas_vencidas($s) {
+function fichas_vencidas($s, $idioma = 'es') {
     $hoy = date('Y-m-d'); $out = [];
-    $rev = function ($f, $L, $quien) use ($hoy, &$out) { if (!is_array($f)) return; foreach ($L as [$k, $nom]) { $v = (string) ($f[$k] ?? ''); if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) && $v < $hoy) $out[] = $nom . ' ' . $quien . ' (venció el ' . date('d/m/Y', strtotime($v)) . ')'; } };
+    // 1.9.19: el detalle sale en el idioma de quien envía el reporte (también el teléfono del custodio)
+    static $TR = ['Licencia' => ['Licence', 'Licença'], 'SOAT' => ['Mandatory insurance (SOAT)', 'Seguro obrigatório (SOAT)'], 'Tecnomecánica' => ['Technical inspection', 'Inspeção técnica'],
+        'Porte de arma' => ['Weapon permit', 'Porte de arma'], 'Certificado médico' => ['Medical certificate', 'Atestado médico'], 'del custodio' => ['of escort', 'da escolta'], 'del custodio 2' => ['of escort 2', 'da escolta 2'],
+        'del chofer' => ['of driver', 'do motorista'], 'del camión' => ['of truck', 'do caminhão'], 'venció el' => ['expired on', 'venceu em']];
+    $t = function ($x) use ($idioma, $TR) { return $idioma === 'es' || !isset($TR[$x]) ? $x : $TR[$x][$idioma === 'en' ? 0 : 1]; };
+    $rev = function ($f, $L, $quien) use ($hoy, &$out, $t) { if (!is_array($f)) return; [$rol, $nomP] = $quien; foreach ($L as [$k, $nom]) { $v = (string) ($f[$k] ?? ''); if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) && $v < $hoy) $out[] = $t($nom) . ' ' . $t($rol) . ' ' . $nomP . ' (' . $t('venció el') . ' ' . date('d/m/Y', strtotime($v)) . ')'; } };
     foreach ([['escolta', 'del custodio'], ['escolta2', 'del custodio 2']] as [$k, $et]) { $id = (string) ($s[$k]['escId'] ?? ''); if ($id === '' || !empty($s['sinEscolta']) && $k === 'escolta') continue;
-        $f = doc_get('escoltas/' . $id); if (!$f) continue; $q = $et . ' ' . ($f['nombre'] ?? '');
+        $f = doc_get('escoltas/' . $id); if (!$f) continue; $q = [$et, (string) ($f['nombre'] ?? '')];
         $rev($f, array_merge([['licVence', 'Licencia'], ['soatVence', 'SOAT'], ['tecnoVence', 'Tecnomecánica']], !empty($f['armado']) ? [['permVence', 'Porte de arma']] : []), $q); }
-    $cid = (string) ($s['conductor']['conId'] ?? ''); if ($cid !== '') { $f = doc_get('conductores/' . $cid) ?: doc_get('escoltas/' . $cid); if ($f) $rev($f, [['licVence', 'Licencia'], ['medVence', 'Certificado médico']], 'del chofer ' . ($f['nombre'] ?? '')); }
+    $cid = (string) ($s['conductor']['conId'] ?? ''); if ($cid !== '') { $f = doc_get('conductores/' . $cid) ?: doc_get('escoltas/' . $cid); if ($f) $rev($f, [['licVence', 'Licencia'], ['medVence', 'Certificado médico']], ['del chofer', (string) ($f['nombre'] ?? '')]); }
     $cam = !empty($s['camId']) ? doc_get('camiones/' . $s['camId']) : null; $pl = strtoupper(preg_replace('/\s+/', '', (string) ($s['placa'] ?? '')));
     if (!$cam && $pl !== '') foreach (q("SELECT data FROM docs WHERE coll='camiones' AND eliminado=0 AND data LIKE ?", ['%' . $pl . '%'])->fetchAll() as $r) { $x = json_decode((string) $r['data'], true); if (strtoupper(preg_replace('/\s+/', '', (string) ($x['placa'] ?? ''))) === $pl) { $cam = $x; break; } }
-    if ($cam) $rev($cam, [['soatVence', 'SOAT'], ['tecnoVence', 'Tecnomecánica']], 'del camión ' . ($cam['placa'] ?? ''));
+    if ($cam) $rev($cam, [['soatVence', 'SOAT'], ['tecnoVence', 'Tecnomecánica']], ['del camión', (string) ($cam['placa'] ?? '')]);
     return $out;
 }

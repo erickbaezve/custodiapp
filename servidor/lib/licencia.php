@@ -5,11 +5,15 @@ require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/version.php';
 /* Verifica la respuesta del servidor de licencias. La clave pública Ed25519 se fija en la primera respuesta válida (o se define
    con licencia_pub en config.local.php); desde entonces solo se acepta lo firmado con la clave privada del proveedor. */
+function licencia_pub_incluida() { // 1.9.19: la que trae el paquete (lib/licencia_pub.php)
+    $f = __DIR__ . '/licencia_pub.php'; if (!is_file($f)) return ''; $v = trim((string) (include $f));
+    $b = base64_decode($v, true); return $b !== false && strlen($b) === 32 ? $v : '';
+}
 function licencia_firma_ok($j, $clave) {
     if (!isset($j['datos'], $j['firma']) || !is_string($j['datos'])) return false;
     $hmac = hash_equals(hash_hmac('sha256', $j['datos'], $clave), (string) $j['firma']);
     if (!function_exists('sodium_crypto_sign_verify_detached')) return $hmac;
-    $fija = trim((string) cfg('licencia_pub', '')) ?: trim((string) ajuste('licencia_pub', ''));
+    $fija = trim((string) cfg('licencia_pub', '')) ?: licencia_pub_incluida() ?: trim((string) ajuste('licencia_pub', ''));
     if ($fija !== '') {
         $pk = base64_decode($fija, true); $sig = base64_decode((string) ($j['firma2'] ?? ''), true);
         return $pk !== false && $sig !== false && strlen($pk) === SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES && strlen($sig) === SODIUM_CRYPTO_SIGN_BYTES && sodium_crypto_sign_verify_detached($sig, $j['datos'], $pk);

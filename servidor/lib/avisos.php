@@ -25,6 +25,13 @@ function av_t($es, $i) {
         'Evento' => ['Event', 'Evento'], 'Cuenta o dato' => ['Account or data', 'Conta ou dado'], 'Cuenta' => ['Account', 'Conta'],
         'Cuenta bloqueada por 5 intentos fallidos' => ['Account locked after 5 failed attempts', 'Conta bloqueada após 5 tentativas falhas'],
         'Demasiados intentos seguidos' => ['Too many consecutive attempts', 'Muitas tentativas seguidas'],
+        // 1.9.19: ingreso desde un equipo o una red que la cuenta no había usado
+        'Ingreso desde un equipo nuevo' => ['Sign-in from a new device', 'Acesso de um dispositivo novo'],
+        'Hola {n}, se inició sesión en su cuenta desde un equipo o una red que no había usado. Si fue usted, no tiene que hacer nada. Si no lo reconoce, cierre las demás sesiones en Seguridad de mi cuenta y avise al coordinador principal.' => ['Hello {n}, someone signed in to your account from a device or network it had not used before. If it was you, no action is needed. If you do not recognize it, close the other sessions in My account security and tell the main administrator.', 'Olá {n}, houve um acesso à sua conta de um dispositivo ou rede que ela não tinha usado. Se foi você, não precisa fazer nada. Se não reconhece, encerre as outras sessões em Segurança da minha conta e avise o coordenador principal.'],
+        'Coordinador que entró desde un equipo nuevo' => ['Administrator who signed in from a new device', 'Coordenador que acessou de um dispositivo novo'],
+        'El coordinador {n} inició sesión desde un equipo o una red que no había usado. Si no lo esperaba, revise la bitácora y, si hace falta, desactive su usuario.' => ['The administrator {n} signed in from a device or network not used before. If you did not expect it, check the activity log and, if needed, deactivate the user.', 'O coordenador {n} acessou de um dispositivo ou rede que não tinha usado. Se não esperava, revise o registro de atividades e, se necessário, desative o usuário.'],
+        'Equipo nuevo' => ['New device', 'Dispositivo novo'],
+        'Si no fue usted, cierre las demás sesiones y avise al coordinador principal.' => ['If it was not you, close the other sessions and tell the main administrator.', 'Se não foi você, encerre as outras sessões e avise o coordenador principal.'],
     ];
     if ($i === 'es' || !isset($D[$es])) return $es; return $D[$es][$i === 'en' ? 0 : 1];
 }
@@ -39,15 +46,30 @@ function av_enviar($perfil, $asunto, $titulo, $cuerpo, $filas, $tono, $tg) {
 function av_diferir($fn) {
     register_shutdown_function(function () use ($fn) { if (function_exists('fastcgi_finish_request')) @fastcgi_finish_request(); try { $fn(); } catch (Throwable $e) { error_log('[rcc] aviso: ' . $e->getMessage()); } });
 }
+/* 1.9.19: huella del equipo y de la red (los 3 primeros bloques de la IP): si la cuenta nunca entró así, el aviso lo destaca y, si es
+   un coordinador, también avisa al coordinador principal. Se recuerdan las últimas 20 huellas por usuario. */
+function av_red($ip) { if (strpos($ip, ':') !== false) return implode(':', array_slice(explode(':', $ip), 0, 4)); return implode('.', array_slice(explode('.', $ip), 0, 3)); }
+function av_es_nuevo($uid, $eq, $ip) {
+    $h = substr(hash('sha256', $eq . '|' . av_red($ip)), 0, 20); $L = json_decode((string) ajuste('av_eq:' . $uid, '[]'), true) ?: [];
+    $nuevo = $L && !in_array($h, $L, true); // la primera vez de todas no se considera «nuevo»
+    if (!in_array($h, $L, true)) { $L[] = $h; ajuste_guardar('av_eq:' . $uid, json_encode(array_slice($L, -20))); }
+    return $nuevo;
+}
 function aviso_ingreso($u, $perfil) {
     $seg = (doc_get('config/general') ?: [])['seguridad'] ?? []; if (($seg['avisoIngreso'] ?? true) === false) return;
     $ip = ip_cliente(); $eq = av_equipo(); $hora = hora_local(); $L = av_idioma($perfil);
-    av_diferir(function () use ($u, $perfil, $ip, $eq, $hora, $L) {
+    $nuevo = false; try { $nuevo = av_es_nuevo((string) $u['id'], $eq, $ip); } catch (Throwable $e) {}
+    if ($nuevo) auditar('ingreso_equipo_nuevo', ($u['usuario'] ?? '') . ' · ' . $eq . ' · ' . $ip, (string) $u['id'], ($u['rol'] ?? '') === 'admin' ? 'aviso' : null);
+    $jefe = null; if ($nuevo && ($u['rol'] ?? '') === 'admin' && ($pid = primer_admin_id()) && $pid !== (string) $u['id']) $jefe = doc_get('perfiles/' . $pid) ?: null;
+    av_diferir(function () use ($u, $perfil, $ip, $eq, $hora, $L, $nuevo, $jefe) {
         $t = fn($x) => av_t($x, $L); $nom = (string) ($u['nombre'] ?? $u['usuario']);
-        av_enviar($perfil, $t('Nuevo inicio de sesión en su cuenta'), $t('Inicio de sesión en su cuenta'),
-            str_replace('{n}', $nom, $t('Hola {n}, se inició sesión en su cuenta. Si fue usted, no tiene que hacer nada. Si no reconoce este ingreso, cambie su clave de inmediato y avise al coordinador.')),
-            [[$t('Usuario'), $u['usuario']], [$t('Fecha y hora'), $hora], [$t('Equipo'), $eq], [$t('Dirección IP'), $ip]], 'info',
-            "🔐 <b>" . $t('Inicio de sesión') . "</b>\n" . $t('Usuario') . ": " . htmlspecialchars((string) $u['usuario']) . "\n" . $t('Fecha') . ": $hora\n" . $t('Equipo') . ": " . htmlspecialchars($eq) . "\nIP: $ip\n" . $t('Si no fue usted, cambie su clave y avise al coordinador.'));
+        $filas = [[$t('Usuario'), $u['usuario']], [$t('Fecha y hora'), $hora], [$t('Equipo'), $eq . ($nuevo ? ' · ' . $t('Equipo nuevo') : '')], [$t('Dirección IP'), $ip]];
+        $tgTxt = fn($tt, $tit) => ($nuevo ? '⚠️ ' : '🔐 ') . '<b>' . $tit . "</b>\n" . $tt('Usuario') . ': ' . htmlspecialchars((string) $u['usuario']) . "\n" . $tt('Fecha') . ": $hora\n" . $tt('Equipo') . ': ' . htmlspecialchars($eq) . ($nuevo ? ' · ' . $tt('Equipo nuevo') : '') . "\nIP: $ip\n" . $tt('Si no fue usted, cierre las demás sesiones y avise al coordinador principal.');
+        if ($nuevo) av_enviar($perfil, $t('Ingreso desde un equipo nuevo'), $t('Ingreso desde un equipo nuevo'), str_replace('{n}', $nom, $t('Hola {n}, se inició sesión en su cuenta desde un equipo o una red que no había usado. Si fue usted, no tiene que hacer nada. Si no lo reconoce, cierre las demás sesiones en Seguridad de mi cuenta y avise al coordinador principal.')), $filas, 'alerta', $tgTxt($t, $t('Ingreso desde un equipo nuevo')));
+        else av_enviar($perfil, $t('Nuevo inicio de sesión en su cuenta'), $t('Inicio de sesión en su cuenta'),
+            str_replace('{n}', $nom, $t('Hola {n}, se inició sesión en su cuenta. Si fue usted, no tiene que hacer nada. Si no reconoce este ingreso, cambie su clave de inmediato y avise al coordinador.')), $filas, 'info', $tgTxt($t, $t('Inicio de sesión')));
+        if ($jefe) { $Lj = av_idioma($jefe); $tj = fn($x) => av_t($x, $Lj);
+            av_enviar($jefe, $tj('Coordinador que entró desde un equipo nuevo'), $tj('Coordinador que entró desde un equipo nuevo'), str_replace('{n}', $nom, $tj('El coordinador {n} inició sesión desde un equipo o una red que no había usado. Si no lo esperaba, revise la bitácora y, si hace falta, desactive su usuario.')), $filas, 'alerta', $tgTxt($tj, $tj('Coordinador que entró desde un equipo nuevo'))); }
     });
 }
 /* $tipo: texto corto (ej. «Cuenta bloqueada por intentos fallidos»); $detalle: usuario o clave afectada. Máx. 1 aviso cada 30 min por tipo+IP. */

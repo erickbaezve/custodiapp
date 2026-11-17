@@ -73,6 +73,18 @@ tmp = SALIDA / f".tmp-{nombre}"
 carpeta = tmp / nombre
 carpeta.mkdir(parents=True, exist_ok=False)
 try:
+    # 1.9.19: clave pública del panel de licencias (la muestra el panel en «Cómo conectar una instalación»)
+    _pub = R / "marca" / "licencia_pub.txt"
+    if _pub.is_file():
+        import base64 as _b64, re as _re
+        _v = _pub.read_text(encoding="utf-8").strip()
+        if _re.fullmatch(r"[A-Za-z0-9+/]{43}=", _v) and len(_b64.b64decode(_v)) == 32:
+            _f = R / "servidor/lib/licencia_pub.php"; _t = _f.read_text(encoding="utf-8")
+            _f.write_text(_re.sub(r"return '[^']*';", "return '" + _v + "';", _t), encoding="utf-8"); print("Clave pública de licencias incluida en el paquete.")
+        else:
+            sys.exit("marca/licencia_pub.txt no es una clave pública válida (base64 de 32 bytes).")
+    else:
+        print("Aviso: sin marca/licencia_pub.txt; el panel de licencias la incluirá al publicar la actualización.")
     subprocess.run([sys.executable, str(R / "herramientas/integridad.py")], check=True)  # 1.7.8: huellas SHA-256 para el Centro de Seguridad
     zip_de(carpeta / "rastreo-instalador.zip", R / "servidor", ex_servidor)
     zip_de(carpeta / "rastreo-licencias.zip", R / "licencias", ex_licencias)

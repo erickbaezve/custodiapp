@@ -195,7 +195,7 @@ case 'usuario_dos_reset': {
     $in = entrada(); $u = q1('SELECT * FROM usuarios WHERE id=?', [(string) ($in['uid'] ?? '')]);
     if (!$u || $u['rol'] === 'escolta') err('Usuario no encontrado.', 404);
     if ($u['rol'] === 'admin' && $u['id'] !== $a['id'] && $a['id'] !== primer_admin_id()) err('Solo el coordinador principal puede restablecer a otro coordinador.', 403);
-    foreach (['2fa:', '2fa_disp:', '2fa_canal:', 'totp_p:', '2fa_metodo:', '2fa_cfg:', 'passkeys:'] as $k) { try { ajuste_guardar($k . $u['id'], ''); } catch (Throwable $e) {} }
+    foreach (['2fa:', '2fa_disp:', '2fa_canal:', 'totp_p:', '2fa_metodo:', '2fa_cfg:', 'passkeys:', 'fuerte_plazo:', '2fa_dispF:'] as $k) { try { ajuste_guardar($k . $u['id'], ''); } catch (Throwable $e) {} }
     q('UPDATE usuarios SET totp=NULL, intentos=0, bloqueado_hasta=0 WHERE id=?', [$u['id']]); q('DELETE FROM sesiones WHERE usuario_id=?', [$u['id']]);
     auditar('dos_pasos_restablecido', $u['usuario'], $a['id'], 'aviso'); responder(['ok' => true]);
 }
@@ -258,8 +258,9 @@ case 'dos_pasos': {
         q('UPDATE usuarios SET totp=? WHERE id=?', [cifrar($sec), $u['id']]); ajuste_guardar('totp_p:' . $u['id'], ''); $agregarAct('app'); if (dos_metodo($u, $pf)['metodo'] === '' || dos_metodo($u, $pf)['metodo'] === 'auto') ajuste_guardar('2fa_metodo:' . $u['id'], 'app');
         auditar('dos_pasos_app', 'activada', $u['id'], 'aviso'); responder(['ok' => true]);
     }
+    $ultimoFuerte = function ($mt) use ($u) { if (dos_fuerte_exigido($u) && dos_fuerte_metodos($u) === [$mt] && !($mt === 'passkey' && count(passkeys_de($u['id'])) > 1)) err('Su empresa exige app de códigos o passkey a los coordinadores: configure otro de esos métodos antes de quitar este.'); }; // 1.9.19
     if ($acc === 'quitar') {
-        $conf_clave(); q('UPDATE usuarios SET totp=NULL WHERE id=?', [$u['id']]);
+        $ultimoFuerte('app'); $conf_clave(); q('UPDATE usuarios SET totp=NULL WHERE id=?', [$u['id']]);
         if ((string) ajuste('2fa_metodo:' . $u['id'], '') === 'app') $fallback();
         auditar('dos_pasos_app', 'quitada', $u['id'], 'aviso'); responder(['ok' => true]);
     }
@@ -281,7 +282,7 @@ case 'dos_pasos': {
         auditar('dos_pasos_passkey', 'registrada', $u['id'], 'aviso'); responder(['ok' => true]);
     }
     if ($acc === 'passkey_quitar') {
-        $conf_clave(); $id = (string) ($in['id'] ?? ''); $PK = array_values(array_filter(passkeys_de($u['id']), fn($c) => $c['id'] !== $id)); passkeys_guardar($u['id'], $PK);
+        $ultimoFuerte('passkey'); $conf_clave(); $id = (string) ($in['id'] ?? ''); $PK = array_values(array_filter(passkeys_de($u['id']), fn($c) => $c['id'] !== $id)); passkeys_guardar($u['id'], $PK);
         if (!$PK && (string) ajuste('2fa_metodo:' . $u['id'], '') === 'passkey') $fallback();
         auditar('dos_pasos_passkey', 'quitada', $u['id'], 'aviso'); responder(['ok' => true]);
     }

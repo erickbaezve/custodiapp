@@ -31,6 +31,40 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.19 · 17 de noviembre de 2026 (Claude) — Pendientes de seguridad
+
+**Pedido del dueño:** «has lo que queda pendiente» (lista de seguridad que se le dio después de la 1.9.18).
+
+**Qué se hizo:**
+- **Doble factor fuerte para coordinadores** (`config/general.seguridad.adminFuerte`; `dos_fuerte_*` en `lib/auth.php`; ingreso en `api/index.php`):
+  - con la opción encendida, el coordinador que tiene app o passkey solo puede entrar con ellas (no se aceptan códigos por correo, SMS, WhatsApp ni Telegram);
+  - quien no tiene ninguna dispone de 7 días (`fuerte_plazo:<uid>`; `yo` devuelve `fuerte_dias` y la app muestra el aviso). Vencido el plazo, no entra (403) hasta que el coordinador principal le restablezca la verificación;
+  - no puede quitar su último método fuerte. Un equipo de confianza ganado con un código por correo no se salta la app (`2fa_dispF`);
+  - quien enciende la opción debe tener ya app o passkey, para no quedar por fuera. Emergencia: `'dos_fuerte_off' => true` en `config.local.php`.
+- **Aviso de equipo nuevo** (`lib/avisos.php`):
+  - huella del equipo más los 3 primeros bloques de la IP; se guardan las últimas 20 por usuario en `av_eq:<uid>`;
+  - con una huella nueva, el aviso va en rojo y queda en la bitácora (`ingreso_equipo_nuevo`). Si es un coordinador, también le llega al coordinador principal;
+  - la primera vez de todas no cuenta como «nuevo».
+- **Clave de firma de licencias separada:**
+  - `servidor/lib/licencia_pub.php` (fuera del manifiesto de integridad) lleva la clave pública del panel. Al publicar, el panel la escribe en el ZIP (`lic_zip_fijar_pub`), y `empaquetar.py` la toma de `marca/licencia_pub.txt` si existe;
+  - con esa clave, `licencia_firma_ok` solo acepta Ed25519: una respuesta hecha con el HMAC de la clave de licencia, o firmada con otra llave, se rechaza;
+  - el panel muestra la clave pública en «Cómo conectar una instalación».
+- **CSP:**
+  - el instalador manda su política con nonce y sus `onclick`/`onchange` pasaron a `data-*` con delegación; `.htaccess` quita la política general solo para él;
+  - el `.htaccess` del panel de licencias usa `setifempty` y ya no permite scripts en línea (antes pisaba la política con nonce de `index.php`).
+- El mensaje del servidor por documentos vencidos sale en el idioma de quien envía (`fichas_vencidas($s, $idioma)`).
+- `HARDENING.md` §8 al día; traducciones en/pt.
+
+**Pruebas nuevas:** `v1919_dos_fuerte.js` (10/10), `v1919_equipo_nuevo.php` (9/9), `v1919_licencia_pub.php` (9/9), `v1919_csp.js` (6/6);
+`v1918_vencidos.js` pasó a 9/9.
+
+**Hallazgo:** el ingreso «sin clave» pone siempre `$sinClave = true`, así que los «equipos de confianza» nunca se saltan la verificación. No se
+cambió (es más seguro así); la regla nueva solo protege si algún día se vuelven a recordar equipos.
+
+**Pendiente:** licencia vitalicia (propuesta al dueño, sin construir); nginx: excluir `instalar.php` de las cabeceras del sitio o instalar antes.
+
+---
+
 ## 1.9.18 · 17 de noviembre de 2026 (Claude) — Fichas por id, documentos vencidos, GPS de todos y Telegram 403
 
 **Pedidos del dueño:** (1) la lista de En Ruta y Entregados en celular: la hora de 12 h se montaba sobre la ruta; (2) en la app de

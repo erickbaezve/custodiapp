@@ -84,7 +84,23 @@ function doc_norm($c, $t = '') { return in_array(strtoupper((string) $t), ['PA',
 function code_norm($c) { return preg_replace('/[^A-Z0-9]/', '', strtoupper((string)$c)); }
 
 function info_sesion($u, $tok) {
-    return ['token' => $tok, 'usuario' => ['id' => $u['id'], 'rol' => $u['rol'], 'nombre' => $u['nombre'], 'usuario' => $u['usuario']]];
+    $o = ['token' => $tok, 'usuario' => ['id' => $u['id'], 'rol' => $u['rol'], 'nombre' => $u['nombre'], 'usuario' => $u['usuario']]];
+    if (($d = dos_fuerte_dias($u)) !== null) $o['usuario']['fuerte_dias'] = $d; // 1.9.19: días que le quedan para configurar app de códigos o passkey
+    return $o;
+}
+/* 1.9.19: doble factor fuerte obligatorio para coordinadores (Configuración → Seguridad). Con la opción encendida, el coordinador
+   solo entra con app de códigos o passkey / llave de seguridad (no con un código por correo, SMS, WhatsApp o Telegram, que puede
+   recibir quien tome su correo o su Telegram). Quien aún no tiene ninguno dispone de 7 días; después no puede entrar hasta que el
+   coordinador principal le restablezca la verificación (le da otros 7 días). Emergencia: 'dos_fuerte_off' => true en config.local.php. */
+function dos_fuerte_exigido($u) {
+    if (($u['rol'] ?? '') !== 'admin' || cfg('dos_fuerte_off')) return false;
+    return !empty(((doc_get('config/general') ?: [])['seguridad']['adminFuerte'] ?? false));
+}
+function dos_fuerte_metodos($u) { $l = []; if (!empty($u['totp'])) $l[] = 'app'; if (function_exists('passkeys_de') && passkeys_de($u['id'])) $l[] = 'passkey'; return $l; }
+function dos_fuerte_dias($u) { // null: no aplica o ya cumple; 0 o más: días que le quedan; negativo: plazo vencido
+    if (!dos_fuerte_exigido($u) || dos_fuerte_metodos($u)) return null;
+    $pl = (int) ajuste('fuerte_plazo:' . $u['id'], 0); if (!$pl) { $pl = time() + 7 * 86400; ajuste_guardar('fuerte_plazo:' . $u['id'], (string) $pl); }
+    return (int) floor(($pl - time()) / 86400);
 }
 
 /* El primer coordinador (el más antiguo) es el de mayor jerarquía: solo él quita o elimina a otros coordinadores. */
@@ -98,7 +114,7 @@ function purgar_usuario($uid, $actor) {
     if (!$uid) return;
     q('DELETE FROM sesiones WHERE usuario_id=?', [$uid]); q('DELETE FROM usuarios WHERE id=?', [$uid]);
     doc_put('perfiles/' . $uid, null, $actor);
-    foreach (['2fa:', '2fa_disp:', '2fa_canal:', 'totp_p:', '2fa_metodo:', '2fa_cfg:', 'passkeys:'] as $k) { try { ajuste_guardar($k . $uid, ''); } catch (Throwable $e) {} }
+    foreach (['2fa:', '2fa_disp:', '2fa_canal:', 'totp_p:', '2fa_metodo:', '2fa_cfg:', 'passkeys:', '2fa_dispF:', 'fuerte_plazo:', 'av_eq:'] as $k) { try { ajuste_guardar($k . $uid, ''); } catch (Throwable $e) {} }
     try { foreach (q("SELECT path FROM docs WHERE path LIKE ? AND eliminado=0", ['chats/' . $uid . '/%'])->fetchAll() as $r) doc_put($r['path'], null, $actor); } catch (Throwable $e) {}
 }
 function purgar_persona($path, $actor) {

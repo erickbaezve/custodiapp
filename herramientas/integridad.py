@@ -6,7 +6,7 @@ import hashlib, json, os, pathlib, re
 R = pathlib.Path(__file__).resolve().parent.parent
 S = R / "servidor"
 EXT = {".php", ".js", ".html", ".css", ".webmanifest", ".htaccess"}
-EXCLUIR = {"config.local.php", "lib/version.php", "lib/integridad.json"}
+EXCLUIR = {"config.local.php", "lib/version.php", "lib/integridad.json", "lib/licencia_pub.php"}  # 1.9.19: la clave pública la escribe el panel al publicar
 ver = re.search(r"RCC_VERSION\s*=\s*'([\d.]+)'", (S / "lib/version.php").read_text(encoding="utf-8")).group(1)
 arch = {}
 for raiz, dirs, nombres in os.walk(S):

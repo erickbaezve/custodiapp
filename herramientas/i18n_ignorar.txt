@@ -25,3 +25,6 @@ No se pudo cargar el traductor (error
 Tamaño / Size
 Servicios, reportes, usuarios y configuración · Services, reports, users and settings
 &dl=1&ver=
+Atestado médico
+Inspeção técnica
+Seguro obrigatório (SOAT)

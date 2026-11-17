@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.18",
+  actual: "1.9.19",
   fechaActual: "17 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.19", fecha: "17 nov 2026", titulo: "Pendientes de seguridad",
+      chips: [["ok","34/34 pruebas nuevas"],["warn","nginx: excluir instalar.php de las cabeceras"]],
+      hecho: ["Coordinadores solo con app de códigos o passkey (opción, con 7 días de plazo).","Aviso de ingreso desde equipo o red nueva, también al coordinador principal.","Licencias: la clave pública del panel va en cada actualización; no se aceptan respuestas sin su firma.","Sin scripts en línea en el instalador ni en el panel de licencias.","Documentos vencidos: el aviso del servidor en el idioma de quien envía."],
+      problemas: ["El .htaccess del panel de licencias pisaba su política con nonce."],
+      archivos: ["servidor/lib/auth.php","servidor/lib/avisos.php","servidor/lib/licencia.php","servidor/lib/licencia_pub.php","licencias/lib.php","servidor/instalar.php","pruebas/v1919_*"]
+    },
     {
       v: "1.9.18", fecha: "17 nov 2026", titulo: "Fichas por id, documentos vencidos, GPS de todos y Telegram 403",
       chips: [["ok","74/74 pruebas nuevas"],["warn","probar Telegram en el servidor real"]],

@@ -109,6 +109,10 @@ P = [
     ("Fichas 1.9.18: el cambio de custodio, chofer o camión llega a todos sus servicios y al GPS", ["node", "pruebas/v1918_fichas.js"]),
     ("Documentos vencidos 1.9.18: el servicio no inicia la ruta", ["node", "pruebas/v1918_vencidos.js"]),
     ("Pantallas 1.9.18: Guardar todo, buscador al habilitar, GPS de todos, editar rutas y ciudades", ["node", "pruebas/v1918_ui.js"]),
+    ("Doble factor fuerte obligatorio para coordinadores (1.9.19)", ["node", "pruebas/v1919_dos_fuerte.js"]),
+    ("Aviso de ingreso desde un equipo nuevo (1.9.19)", ["php", "pruebas/v1919_equipo_nuevo.php", str(srv)]),
+    ("Licencias: clave pública del panel incluida en el paquete (1.9.19)", ["php", "pruebas/v1919_licencia_pub.php", str(srv), str(R)]),
+    ("Política de seguridad sin scripts en línea: instalador y panel (1.9.19)", ["node", "pruebas/v1919_csp.js"]),
     ("Telegram: webhook con 403 se repara o se explica", ["php", "pruebas/v1918_telegram_webhook.php", str(srv)]),
     ("Barrido de pantallas (roles, tamaños y temas)", ["node", "pruebas/barrido.js"]),
 ]

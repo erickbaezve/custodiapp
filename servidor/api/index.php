@@ -309,6 +309,11 @@ case 'login': {
     $conf = json_decode((string) ajuste('2fa_disp:' . $u['id'], '[]'), true) ?: [];
     $disp = (string) ($in['dispositivo'] ?? '');
     $confiable = !$sinClave && $disp !== '' && in_array(hash('sha256', $disp), $conf, true) && empty($seg['dosPasosSiempre']);
+    // 1.9.19: doble factor fuerte obligatorio para coordinadores: con el plazo de 7 días vencido y sin app ni passkey, no entra
+    $fuerte = dos_fuerte_exigido($u) ? dos_fuerte_metodos($u) : null;
+    // 1.9.19: con la exigencia, un equipo que se hizo «de confianza» con un código por correo o Telegram ya no se salta la app o passkey
+    if ($fuerte && $confiable && !in_array(hash('sha256', $disp), json_decode((string) ajuste('2fa_dispF:' . $u['id'], '[]'), true) ?: [], true)) $confiable = false;
+    if ($fuerte === [] && dos_fuerte_dias($u) < 0) { auditar('dos_pasos_fuerte_bloqueo', $u['usuario'], $u['id'], 'aviso'); err('Su empresa exige que los coordinadores entren con app de códigos o passkey, y venció el plazo para configurarla. Pida al coordinador principal que restablezca su verificación en Usuarios; tendrá 7 días más.', 403); }
     if (!$confiable) {
         require_once __DIR__ . '/../lib/mensajeria.php';
         $cod = preg_replace('/\D/', '', (string) ($in['codigo'] ?? '')); $pk = is_array($in['passkey'] ?? null) ? $in['passkey'] : null;
@@ -316,6 +321,7 @@ case 'login': {
         $M = dos_metodo($u, $perfil);
         // Varios métodos activos a la vez: el principal se usa primero y, si falla, la persona elige otro de los que ya tiene configurados
         $alt = dos_alternos($u, $perfil); $sol = (string) ($in['metodo'] ?? '');
+        if ($fuerte) { $alt = array_values(array_intersect($alt, $fuerte)) ?: $fuerte; if (!in_array($M['metodo'], $fuerte, true)) $M = ['metodo' => $fuerte[0], 'envio' => []]; if ($sol !== '' && !in_array($sol, $fuerte, true)) $sol = ''; } // 1.9.19: solo app o passkey
         if ($sol !== '' && $sol !== $M['metodo'] && in_array($sol, $alt, true)) $M = in_array($sol, ['app', 'passkey'], true) ? ['metodo' => $sol, 'envio' => []] : ['metodo' => $sol, 'envio' => [$sol]];
         $m = $M['metodo']; $verificado = false; $otros = array_values(array_diff($alt, [$m]));
         if ($m === 'app') {
@@ -347,7 +353,8 @@ case 'login': {
             ajuste_guardar('2fa:' . $u['id'], ''); $verificado = true;
         } else { if ($sinClave) err('No tiene un método de verificación disponible. Pida al coordinador que revise su correo y teléfono en Usuarios.', 401); auditar('dos_pasos_sin_metodo', $u['usuario'], $u['id'], 'aviso'); } // sin ningún contacto registrado: no se bloquea, queda en bitácora
         if ($sinClave && !$verificado) err('No se pudo verificar. Intente de nuevo.', 401);
-        if ($verificado) { $nuevoDisp = bin2hex(random_bytes(16)); $conf[] = hash('sha256', $nuevoDisp); ajuste_guardar('2fa_disp:' . $u['id'], json_encode(array_slice($conf, -10))); }
+        if ($verificado) { $nuevoDisp = bin2hex(random_bytes(16)); $conf[] = hash('sha256', $nuevoDisp); ajuste_guardar('2fa_disp:' . $u['id'], json_encode(array_slice($conf, -10)));
+            if (in_array($m, ['app', 'passkey'], true)) { $cf = json_decode((string) ajuste('2fa_dispF:' . $u['id'], '[]'), true) ?: []; $cf[] = hash('sha256', $nuevoDisp); ajuste_guardar('2fa_dispF:' . $u['id'], json_encode(array_slice($cf, -10))); } } // 1.9.19: confianza ganada con app o passkey
     }
     if ($sinClave) q('UPDATE usuarios SET clave_hash=? WHERE id=?', ['', $u['id']]); // verificó con un método: se borra su clave
     auditar('ingreso', $u['usuario'], $u['id']);
@@ -602,7 +609,9 @@ case 'sync': {
             if (strpos($path, 'perfiles/') === 0) $new = proteger_perfil($ctx, $path, $old, $new);
             // 1.9.18: con documentos vencidos (del custodio, del chofer o del camión) el servicio no puede iniciar la ruta
             if ($old === null && $new !== null && preg_match('#^servicios/([A-Za-z0-9_-]+)/reportes/[A-Za-z0-9_-]+$#', $path, $mi) && ((a_arr($new)['novedadTipo'] ?? '') === 'Inicio de ruta')) {
-                $sv = doc_get('servicios/' . $mi[1]); if ($sv && empty($sv['inicioRuta']) && ($ven = fichas_vencidas($sv))) throw new DomainException('No se puede iniciar el servicio: documentos vencidos — ' . implode('; ', $ven) . '. Actualice la ficha antes de salir.');
+                $sv = doc_get('servicios/' . $mi[1]); $idi = strtolower(substr((string) ($ctx['perfil']['idioma'] ?? ($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? 'es')), 0, 2)); $idi = in_array($idi, ['en', 'pt'], true) ? $idi : 'es';
+                $MSG = ['es' => ['No se puede iniciar el servicio: documentos vencidos — ', '. Actualice la ficha antes de salir.'], 'en' => ['The trip cannot start: expired documents — ', '. Update the record before leaving.'], 'pt' => ['O serviço não pode iniciar: documentos vencidos — ', '. Atualize o cadastro antes de sair.']][$idi];
+                if ($sv && empty($sv['inicioRuta']) && ($ven = fichas_vencidas($sv, $idi))) throw new DomainException($MSG[0] . implode('; ', $ven) . $MSG[1]); // 1.9.19: en el idioma de quien envía
             }
             if (!($k === 'delete' && $old === null)) doc_put($path, $new, $u['id']);
             if ($k !== 'delete' && $old !== null) fichas_propagar($path, $old, $new, $u['id']); // 1.9.18: el cambio de la ficha llega a todos sus servicios y al GPS

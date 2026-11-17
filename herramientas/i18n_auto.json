@@ -21143,5 +21143,65 @@
 "mensajes en espera llegarán ahora.",
 "waiting messages will arrive now.",
 "mensagens em espera chegarão agora."
+],
+[
+"Su empresa exige que los coordinadores entren con app de códigos o passkey.",
+"Your company requires administrators to sign in with an authenticator app or passkey.",
+"Sua empresa exige que os coordenadores entrem com app de códigos ou passkey."
+],
+[
+"Le quedan % días para configurarla; después no podrá entrar.",
+"You have % days left to set it up; after that you will not be able to sign in.",
+"Restam % dias para configurá-la; depois não poderá entrar."
+],
+[
+"Hoy es el último día para configurarla; después no podrá entrar.",
+"Today is the last day to set it up; after that you will not be able to sign in.",
+"Hoje é o último dia para configurá-la; depois não poderá entrar."
+],
+[
+"Coordinadores: solo con app de códigos o passkey",
+"Administrators: authenticator app or passkey only",
+"Coordenadores: só com app de códigos ou passkey"
+],
+[
+"Los coordinadores no podrán entrar con un código por correo, SMS, WhatsApp o Telegram (quien tome su correo o su Telegram no entra). Quien aún no la tenga dispone de 7 días para configurarla.",
+"Administrators will not be able to sign in with a code by email, SMS, WhatsApp or Telegram (someone who takes over their email or Telegram cannot get in). Anyone who does not have one yet has 7 days to set it up.",
+"Os coordenadores não poderão entrar com um código por e-mail, SMS, WhatsApp ou Telegram (quem tomar o e-mail ou o Telegram deles não entra). Quem ainda não tiver tem 7 dias para configurá-la."
+],
+[
+"Primero configure su app de códigos o su passkey en Seguridad de mi cuenta.",
+"First set up your authenticator app or passkey in My account security.",
+"Primeiro configure seu app de códigos ou sua passkey em Segurança da minha conta."
+],
+[
+"Su empresa exige que los coordinadores entren con app de códigos o passkey, y venció el plazo para configurarla. Pida al coordinador principal que restablezca su verificación en Usuarios; tendrá 7 días más.",
+"Your company requires administrators to sign in with an authenticator app or passkey, and the deadline to set it up has passed. Ask the main administrator to reset your verification in Users; you will get 7 more days.",
+"Sua empresa exige que os coordenadores entrem com app de códigos ou passkey, e o prazo para configurá-la venceu. Peça ao coordenador principal que redefina sua verificação em Usuários; terá mais 7 dias."
+],
+[
+"Su empresa exige app de códigos o passkey a los coordinadores: configure otro de esos métodos antes de quitar este.",
+"Your company requires an authenticator app or passkey for administrators: set up another of those methods before removing this one.",
+"Sua empresa exige app de códigos ou passkey dos coordenadores: configure outro desses métodos antes de remover este."
+],
+[
+"Coordinador que entró desde un equipo nuevo",
+"Administrator who signed in from a new device",
+"Coordenador que acessou de um dispositivo novo"
+],
+[
+"Si no fue usted, cierre las demás sesiones y avise al coordinador principal.",
+"If it was not you, close the other sessions and tell the main administrator.",
+"Se não foi você, encerre as outras sessões e avise o coordenador principal."
+],
+[
+"Clave pública de firma (va sola en cada actualización que publique; para un paquete armado a mano, guárdela en",
+"Public signing key (it is included automatically in every update you publish; for a package built by hand, save it in",
+"Chave pública de assinatura (vai sozinha em cada atualização que publicar; para um pacote montado à mão, salve-a em"
+],
+[
+"antes de empaquetar):",
+"before packaging):",
+"antes de empacotar):"
 ]
 ]

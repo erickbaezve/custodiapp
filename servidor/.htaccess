@@ -42,9 +42,10 @@ DirectoryIndex index.html index.php
 </IfModule>
 
 <IfModule mod_headers.c>
-  # El instalador (se elimina al terminar) lleva estilos y un script en línea
+  # El instalador (se elimina al terminar) manda su propia política con nonce (1.9.19: sin 'unsafe-inline' en scripts)
   <FilesMatch "^instalar\.php$">
-    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+    # quita la política general (tabla «always»); la del instalador con nonce, que manda PHP, se conserva
+    Header always unset Content-Security-Policy
   </FilesMatch>
 </IfModule>
 

@@ -22,6 +22,7 @@ const ayer=new Date(Date.now()-2*864e5).toISOString().slice(0,10),manana=new Dat
  r=await sync([op('set','servicios/s'+X+'/reportes/r3',{t:new Date().toISOString(),estado:'ruta',novedadTipo:'Inicio de ruta',ubicacion:'Patio'})]);
  T('con los documentos al día, inicia normal',r.resultados[0].ok===true);
  await sync([op('update','conductores/c'+X,{medVence:ayer})]);
+ T('1.9.19: el detalle sale en inglés para quien usa el sistema en inglés',/Medical certificate of driver Chof V \(expired on/.test(php("echo implode(';',fichas_vencidas(doc_get('servicios/s"+X+"'),'en'));"))||/Medical certificate/.test(php("$s=doc_get('servicios/s"+X+"');echo implode(';',fichas_vencidas($s,'en'));")));
  T('certificado médico del chofer vencido también se detecta',/Certificado médico del chofer Chof V/.test(php("echo implode(';',fichas_vencidas(doc_get('servicios/s"+X+"')));")));
  php("q(\"DELETE FROM docs WHERE path LIKE '%"+X+"%'\");");
  // pantalla: aviso en el formulario de reporte y en programados

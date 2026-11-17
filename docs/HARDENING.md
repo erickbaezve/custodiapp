@@ -77,9 +77,16 @@ chmod 600 /ruta/del/sitio/config.local.php
 - Respaldo automático diario y **copia fuera del VPS** (otro proveedor o S3/R2). Pruebe restaurar una vez al mes.
 - Active «Verificación en dos pasos para todos» en Configuración → Seguridad.
 
-## 8. Pendiente (no se hizo por riesgo de romper la app)
-- Quitar `unsafe-inline` de la CSP: requiere separar los scripts en línea del archivo único; se hará por fases.
-- Separar la clave de firma de la licencia de la clave de la licencia.
+## 8. Hecho en 1.9.19 (antes pendiente)
+- **Sin `unsafe-inline` en scripts en ninguna parte.** La app ya no lo usaba (v96). Ahora tampoco el instalador, que manda su política con nonce y no usa `onclick`, ni el panel de licencias: su `.htaccess` ya no pisa la política con nonce de `index.php`. Los estilos en atributos (`style-src-attr`) siguen permitidos: no ejecutan código.
+  - **Nginx:** el `add_header` del sitio se suma a la política del instalador y lo bloquea. Instale antes de agregar las cabeceras, o excluya `instalar.php` con un `location = /instalar.php { … }` sin `add_header`.
+- **Clave de firma separada de la clave de licencia.**
+  - Las respuestas del panel se firman con Ed25519 (`licencias/datos/firma.php`, privada).
+  - Al publicar una actualización, el panel escribe su clave pública en `lib/licencia_pub.php` del ZIP. Desde entonces la instalación rechaza toda respuesta que no venga firmada por el panel, aunque se conozca la clave de licencia. Para un paquete armado a mano, copie la clave que muestra el panel («Cómo conectar una instalación») en `marca/licencia_pub.txt` antes de `empaquetar.py`.
+- **Doble factor fuerte para coordinadores** (Configuración → Seguridad → «Coordinadores: solo con app de códigos o passkey»):
+  - el coordinador sin app ni passkey tiene 7 días; después no entra hasta que el coordinador principal le restablezca la verificación;
+  - emergencia: `'dos_fuerte_off' => true` en `config.local.php`.
+- **Aviso de equipo nuevo**: cuando una cuenta entra desde un equipo o una red que no había usado, el aviso lo destaca y queda en la bitácora. Si es un coordinador, también se avisa al coordinador principal.
 
 ## Proxies de confianza (1.6.72, auditoría §3)
 
