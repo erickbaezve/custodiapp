@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.13",
+  actual: "1.9.14",
   fechaActual: "17 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.14", fecha: "17 nov 2026", titulo: "Ventana de permisos del GPS en segundo plano y app compilada",
+      chips: [["ok","15/15 ventana de permisos"],["warn","probar en teléfonos reales"]],
+      hecho: ["Ventana al abrir la app del custodio o chofer con los pasos que faltan: ubicación «todo el tiempo/Siempre», batería sin restricciones (Android) y ubicación exacta (iPhone).","Obligatoria con un servicio en curso; «Más tarde» sin servicio.","Complemento nativo: pide «Permitir todo el tiempo» (Android) y «Siempre» (iPhone).","La compilación de GitHub ahora agrega al iPhone el permiso «Siempre» y la ubicación en segundo plano (antes faltaban)."],
+      problemas: ["El proyecto de iPhone generado en GitHub no tenía el modo de ubicación en segundo plano: iOS cortaba el GPS al salir de la app."],
+      archivos: ["app/rastreo.html","movil/plugins/rcc-gps (Android e iPhone)",".github/workflows/instaladores.yml","pruebas/v1914_permisos.js"]
+    },
     {
       v: "1.9.13", fecha: "17 nov 2026", titulo: "Itinerario en el celular, hora en las listas, «Eliminar» y aviso del GPS",
       chips: [["ok","15/15 celular y computador"],["ok","la prueba detecta los 5 problemas con el código anterior"]],

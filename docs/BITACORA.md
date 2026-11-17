@@ -31,6 +31,35 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.14 · 17 de noviembre de 2026 (Claude) — Ventana de permisos del GPS en segundo plano y app compilada
+
+**Pedido del dueño:** al abrir la app del custodio o chofer, una ventana que pida los permisos de batería y lo necesario para que la app siga enviando la ubicación en segundo plano, y generar la app con esos cambios.
+
+**Lo que había:** al iniciar, Android pedía ubicación, notificaciones y SMS. Si faltaba algo, un aviso fijo mostraba pasos, pero no pedía «Permitir todo el tiempo» ni la batería sin restricciones, que son justo lo que mantiene el GPS en segundo plano. En iPhone no había nada.
+
+**Hallazgo:** el trabajo «iphone» de `.github/workflows/instaladores.yml` no corría `configurar-nativo.js`. El proyecto de Xcode generado no tenía `NSLocationAlwaysAndWhenInUseUsageDescription` ni `UIBackgroundModes: location`, así que iOS cortaba el GPS al salir de la app.
+
+**Qué se hizo:**
+- `app/rastreo.html`:
+  - `permFalta` y `permModalHtml`: ventana «Active el GPS en segundo plano» con un paso y un botón por permiso que falta (Android: ubicación, «Permitir todo el tiempo» y batería; iPhone: «Siempre» y ubicación exacta);
+  - obligatoria con un servicio en curso; sin servicio, «Más tarde»;
+  - aviso «Listo» una sola vez al quedar todo concedido;
+  - botones `pmUbic`, `pmSiempre`, `pmRev` y `pmLuego`. Con un APK anterior (método no implementado) abren Ajustes;
+  - en la app web, el aviso del GPS recomienda la app nativa para el segundo plano;
+  - estilos `.pmodal` y textos en los 3 idiomas.
+- Complemento:
+  - Android: permiso `background` (`ACCESS_BACKGROUND_LOCATION`) y `pedirSegundoPlano()`, que primero pide la ubicación normal;
+  - iPhone: `pedirSiempre()` (`requestAlwaysAuthorization` o Ajustes).
+- Workflow: `node configurar-nativo.js` antes de `npx cap sync` en Android y en iPhone.
+- Prueba nueva `pruebas/v1914_permisos.js` (complemento simulado, incluido un APK viejo): 15/15.
+
+**Pendiente:**
+- Probar en teléfonos reales.
+- El código nativo no se compila en este contenedor: se compila en GitHub Actions («Instaladores»).
+- El APK sale firmado solo si el repositorio tiene los secretos de la firma; si no, sale de depuración (instalable a mano).
+
+---
+
 ## 1.9.13 · 17 de noviembre de 2026 (Claude) — Itinerario en el celular, hora en las listas, «Eliminar» y aviso del GPS
 
 **Pedido del dueño** (capturas en el celular):

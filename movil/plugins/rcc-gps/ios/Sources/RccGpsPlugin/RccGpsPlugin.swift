@@ -18,7 +18,8 @@ public class RccGpsPlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManagerDelegat
         CAPPluginMethod(name: "estado", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "bateria", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "estadoPermisos", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "ajustesApp", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "ajustesApp", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "pedirSiempre", returnType: CAPPluginReturnPromise)
     ]
     private let lm = CLLocationManager()
     private let d = UserDefaults.standard
@@ -66,6 +67,16 @@ public class RccGpsPlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManagerDelegat
         call.resolve(["ubicacion": st == .authorizedAlways || st == .authorizedWhenInUse, "siempre": st == .authorizedAlways, "precisa": precisa,
                       "notificaciones": true, "sms": true, "bateria": !ProcessInfo.processInfo.isLowPowerModeEnabled, "ios": true,
                       "segundoPlano": UIApplication.shared.backgroundRefreshStatus == .available])
+    }
+
+    /// 1.9.14: pide la ubicación «Siempre». iOS muestra la pregunta una sola vez; si ya se respondió, la app abre Ajustes.
+    @objc func pedirSiempre(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            let st = self.lm.authorizationStatus
+            if st == .notDetermined || st == .authorizedWhenInUse { self.lm.requestAlwaysAuthorization(); call.resolve(["abrioAjustes": false]) }
+            else if st == .authorizedAlways { call.resolve(["abrioAjustes": false]) }
+            else { if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }; call.resolve(["abrioAjustes": true]) }
+        }
     }
 
     @objc func ajustesApp(_ call: CAPPluginCall) {

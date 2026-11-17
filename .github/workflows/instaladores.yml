@@ -64,6 +64,8 @@ jobs:
           sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />#' $M
           for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do for f in ic_launcher ic_launcher_round ic_launcher_foreground; do
             [ -f android/app/src/main/res/mipmap-$d/$f.png ] && cp ../servidor/icons/icon-512.png android/app/src/main/res/mipmap-$d/$f.png; done; done
+          # 1.9.14: permisos del GPS en segundo plano (servicio en primer plano, notificaciones, WAKE_LOCK)
+          node configurar-nativo.js
           npx cap sync android
       - name: Compilar APK
         working-directory: movil/android
@@ -102,6 +104,8 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string 'Para adjuntar fotos a los reportes.'" $P
           /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string 'Para notas de voz en el chat.'" $P
           cp ../servidor/icons/icon-512.png ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png || true
+          # 1.9.14: ubicación «Siempre» y modo de ubicación en segundo plano (UIBackgroundModes: location). Sin esto iOS corta el GPS al salir de la app
+          node configurar-nativo.js
           npx cap sync ios
       - name: Comprobar que compila (sin firma)
         working-directory: movil/ios/App

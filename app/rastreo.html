@@ -1471,6 +1471,15 @@ html body main .fids .fd,html body main .fids .fd .fds{white-space:nowrap}
 }
 html body .srow.lst .l-t .muted{display:inline!important}
 @container (max-width:760px){html body .srow.lst{grid-template-columns:104px minmax(0,1fr) auto!important}}
+/* 1.9.14: ventana de permisos del GPS en segundo plano (custodios y choferes, app nativa) */
+.pmodal{position:fixed;inset:0;z-index:9000;background:rgba(5,10,16,.72);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.pm-c{background:var(--panel,#16202b);color:var(--text,inherit);border:1px solid var(--line);border-radius:14px;max-width:460px;width:100%;padding:18px 18px 14px;box-shadow:0 10px 40px rgba(0,0,0,.45);max-height:calc(100vh - 32px);overflow:auto}
+.pm-c h2{margin:0 0 6px;font-size:18px}.pm-l{list-style:none;margin:12px 0;padding:0;display:grid;gap:10px}
+.pm-p{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;border:1px solid var(--line);border-radius:10px;padding:10px}
+.pm-p.ok{opacity:.75}.pm-i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--warn,#d9a21b);color:#16202b}
+.pm-p.ok .pm-i{background:var(--ok,#2e9e62);color:#fff}.pm-t{display:grid;gap:4px;min-width:0}.pm-t small{color:var(--muted);line-height:1.35}
+.pm-t .btn{justify-self:start;margin-top:4px}.pm-ok{font-style:normal;color:var(--ok,#2e9e62);font-weight:700;font-size:12px}
+.pm-a{display:flex;gap:8px;flex-wrap:wrap}.pm-n{margin:8px 0 0}
 </style>
 <div id="app"><header class="top"><div class="top-in"><div class="brand"><i></i>Custodiapp</div></div></header><main><div class="empty ldrp"><span class="ldr" aria-hidden="true"></span>Cargando…</div></main></div>
 <script>
@@ -3534,7 +3543,7 @@ function gtChip(){if(!gtMotor()||!lic("gps"))return "";var n=GT.motor==="propio"
   if(GT.est==="sinpermiso")return '<div class="note warn gtn" role="alert"><span>📍 <b>Active la ubicación «Permitir siempre»</b> para que la sala de control vea su posición durante el servicio.'+(web?' En el navegador: candado de la barra de dirección → Permisos → Ubicación → Permitir.':"")+'</span> '+(web?"":'<button type="button" class="btn sm" id="gtAjustes">Abrir ajustes</button>')+sms+'</div>';
   /* 1.9.13 (pedido del dueño): mensaje completo y claro, nombrando a la sala de control */
   var sala="la sala de control"+(M().nombre?" de "+M().nombre:"");
-  return '<div class="note '+(on?"ok":"")+' gtn"><span>📍 <b>GPS activo:</b> '+(on?(prop?esc(sala)+" recibe su ubicación cada "+gm+" min, también con la app cerrada o en segundo plano."+(auto&&S?" Si se queda sin señal, se envía sola por SMS cada "+smm+" min.":""):esc(sala)+" recibe su ubicación cada "+gm+" min mientras esta app esté abierta. No la cierre durante el servicio."):"buscando la señal del GPS…")+(n>1?" · "+n+" posiciones por enviar (sin señal)":"")+'</span>'+(web&&on&&!GT.wl&&navigator.wakeLock?' <button type="button" class="btn sm" id="gtPant">📍 Mantener GPS activo</button>':"")+(web&&GT.wl?' <span class="small">🔆 Pantalla encendida</span>':"")+(prop&&on&&/Android/i.test(navigator.userAgent)?' <button type="button" class="btn sm" id="gtBat">Evitar que el teléfono lo detenga</button>':"")+(sms?" "+sms:"")+'</div>'}
+  return '<div class="note '+(on?"ok":"")+' gtn"><span>📍 <b>GPS activo:</b> '+(on?(prop?esc(sala)+" recibe su ubicación cada "+gm+" min, también con la app cerrada o en segundo plano."+(auto&&S?" Si se queda sin señal, se envía sola por SMS cada "+smm+" min.":""):esc(sala)+" recibe su ubicación cada "+gm+" min mientras esta app esté abierta. No la cierre durante el servicio. Para que se envíe también en segundo plano o con la pantalla apagada, use la app de Custodiapp para Android o iPhone (pídala a la sala de control)."):"buscando la señal del GPS…")+(n>1?" · "+n+" posiciones por enviar (sin señal)":"")+'</span>'+(web&&on&&!GT.wl&&navigator.wakeLock?' <button type="button" class="btn sm" id="gtPant">📍 Mantener GPS activo</button>':"")+(web&&GT.wl?' <span class="small">🔆 Pantalla encendida</span>':"")+(prop&&on&&/Android/i.test(navigator.userAgent)?' <button type="button" class="btn sm" id="gtBat">Evitar que el teléfono lo detenga</button>':"")+(sms?" "+sms:"")+'</div>'}
 /* 1.9.7: app de Android: al iniciar se piden todos los permisos (ubicación, notificaciones y SMS) y se guía lo que falte.
    Android 13+ bloquea el SMS en apps instaladas fuera de Play Store («ajuste restringido»): se explica cómo habilitarlo. */
 var PERM={};
@@ -3553,7 +3562,22 @@ function permHtml(){var e=PERM.e;if(!e||!gtRG())return"";var F=[];
   if(!e.bateria)F.push('<li><b>Batería:</b> que el teléfono no detenga el GPS (sin restricciones).</li>');
   if(!F.length)return"";
   return '<div class="note warn gtn" role="alert"><span><b>Faltan permisos de la app</b> para que el GPS, los avisos y los SMS funcionen solos:<ol class="small" style="margin:6px 0 0;padding-left:18px">'+F.join("")+'</ol></span><span style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn sm primary" id="permAjustes">Abrir ajustes de la app</button>'+(!e.bateria?'<button type="button" class="btn sm" id="permBat">Quitar ahorro de batería</button>':"")+'<button type="button" class="btn sm" id="permPedir">Pedir permisos otra vez</button></span></div>'}
-function vEscolta(){permIniciar();return permHtml()+gtChip()+vEscolta0()}
+/* 1.9.14 (pedido del dueño): ventana al abrir la app nativa de custodios y choferes con lo que falta para que el GPS siga en segundo plano:
+   Android: ubicación, «Permitir todo el tiempo» y batería sin restricciones; iPhone: «Siempre» y ubicación exacta.
+   Obligatoria mientras tenga un servicio en curso; si no, se puede dejar para más tarde. Con un APK anterior (sin los métodos nuevos) abre Ajustes. */
+function permFalta(e){var F=[];if(!e)return F;if(e.ios){if(!e.ubicacion||!e.siempre)F.push("siempre");else if(e.precisa===false)F.push("precisa")}else{if(!e.ubicacion)F.push("ubicacion");if(!e.siempre)F.push("siempre");if(!e.bateria)F.push("bateria")}return F}
+function permModalHtml(){var e=PERM.e;if(!e||!gtRG()||!isEsc())return"";var F=permFalta(e),obl=gtDebe();
+  if(!F.length){if(PERM.vio&&!PERM.listo){PERM.listo=1;setTimeout(function(){toast("Listo: su ubicación se envía aunque la app esté en segundo plano.")},0)}return""}
+  if(!obl&&PERM.luego)return"";PERM.vio=1;PERM.listo=0;
+  var paso=function(ok,tit,txt,btn){return '<li class="pm-p'+(ok?" ok":"")+'"><span class="pm-i" aria-hidden="true">'+(ok?"✓":"!")+'</span><span class="pm-t"><b>'+tit+'</b><small>'+txt+'</small>'+(ok?'<em class="pm-ok">Listo</em>':btn)+'</span></li>'};
+  var P=e.ios?[paso(e.ubicacion&&e.siempre,"Ubicación «Siempre»","Ajustes → Custodiapp → Ubicación → «Siempre». Con «Mientras se usa» el GPS se detiene al salir de la app.",'<button type="button" class="btn sm primary" id="pmSiempre">Permitir «Siempre»</button>'),
+      paso(e.precisa!==false,"Ubicación exacta","En el mismo lugar, active «Ubicación exacta».",'<button type="button" class="btn sm" id="permAjustes">Abrir Ajustes</button>')]
+    :[paso(e.ubicacion,"Ubicación","Permita que la app use la ubicación.",'<button type="button" class="btn sm primary" id="pmUbic">Permitir ubicación</button>'),
+      paso(e.ubicacion&&e.siempre,"Ubicación «Permitir todo el tiempo»","En la pantalla que se abre, toque «Ubicación» y elija «Permitir todo el tiempo». Sin esto el GPS se detiene con la app en segundo plano.",'<button type="button" class="btn sm primary" id="pmSiempre">Permitir todo el tiempo</button>'),
+      paso(e.bateria,"Batería sin restricciones","Toque «Permitir» para que el teléfono no detenga la app. En Xiaomi, Huawei, Oppo o Samsung active también «Inicio automático» y batería «Sin restricciones» en los ajustes de la app.",'<button type="button" class="btn sm primary" id="permBat">Quitar ahorro de batería</button>')];
+  return '<div class="pmodal" role="dialog" aria-modal="true" aria-labelledby="pmT"><div class="pm-c"><h2 id="pmT">Active el GPS en segundo plano</h2><p class="small">Para que la sala de control'+(M().nombre?" de "+esc(M().nombre):"")+' reciba su ubicación aunque la app esté en segundo plano o con la pantalla apagada, complete estos pasos:</p><ol class="pm-l">'+P.join("")+'</ol>'+
+    '<div class="pm-a"><button type="button" class="btn sm" id="pmRev">Ya lo hice, revisar</button>'+(obl?'':'<button type="button" class="btn sm" id="pmLuego">Más tarde</button>')+'</div>'+(obl?'<p class="muted small pm-n">Tiene un servicio en curso: estos permisos son obligatorios.</p>':'')+'</div></div>'}
+function vEscolta(){permIniciar();return permModalHtml()+permHtml()+gtChip()+vEscolta0()}
 function vEscolta0(){
   if(!st.srvOk)return salaCard(true,true)+'<div class="empty">Cargando servicios…</div>';
   var fq="",srvMatch=function(x){return !fq||[x.numero,x.placa,x.marca,x.cliente,x.origen,x.destino,(x.conductor||{}).nombre,(x.escolta||{}).nombre,(x.precintos||[]).join(" ")].some(function(v){return norm(v).indexOf(fq)>=0})};
@@ -5180,6 +5204,10 @@ app.addEventListener("click",function(e){
   if(st.view==="whatsapp"&&waClick(t))return;
   if(fcmClick(t))return;
   if(t.id==="permAjustes"&&gtRG()){gtRG().ajustesApp();return}
+  if(t.id==="pmUbic"&&gtRG()){gtRG().pedirPermisos().then(function(e){PERM.e=e;render()},function(){gtRG().ajustesApp()});return}
+  if(t.id==="pmSiempre"&&gtRG()){var pmR=gtRG(),pmE=PERM.e||{};(pmE.ios?pmR.pedirSiempre():pmR.pedirSegundoPlano()).then(function(e){if(e&&e.android)PERM.e=e;setTimeout(function(){permRevisar(false)},800);render()},function(){pmR.ajustesApp()});return}
+  if(t.id==="pmRev"){permRevisar(false);toast("Revisando los permisos…");return}
+  if(t.id==="pmLuego"){PERM.luego=1;render();return}
   if(t.id==="permBat"&&gtRG()){(gtRG().sinOptimizar||gtRG().bateria)();return}
   if(t.id==="permPedir"){permRevisar(true);return}
   if(t.id==="openDest"){st.d.dest={auto:false,clientes:[]};st.modal="dest";render();return}

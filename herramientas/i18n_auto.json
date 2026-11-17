@@ -20848,5 +20848,105 @@
 "Pantalla encendida",
 "Screen on",
 "Tela ligada"
+],
+[
+"Active el GPS en segundo plano",
+"Turn on background GPS",
+"Ative o GPS em segundo plano"
+],
+[
+"Batería sin restricciones",
+"Unrestricted battery",
+"Bateria sem restrições"
+],
+[
+"En el mismo lugar, active «Ubicación exacta».",
+"In the same place, turn on «Precise Location».",
+"No mesmo lugar, ative «Localização Precisa»."
+],
+[
+"En la pantalla que se abre, toque «Ubicación» y elija «Permitir todo el tiempo». Sin esto el GPS se detiene con la app en segundo plano.",
+"On the screen that opens, tap «Location» and choose «Allow all the time». Without this, GPS stops when the app is in the background.",
+"Na tela que se abre, toque em «Localização» e escolha «Permitir o tempo todo». Sem isso o GPS para com o app em segundo plano."
+],
+[
+"Para que la sala de control",
+"So that the control room",
+"Para que a sala de controle"
+],
+[
+"Permita que la app use la ubicación.",
+"Allow the app to use your location.",
+"Permita que o app use a localização."
+],
+[
+"Permitir todo el tiempo",
+"Allow all the time",
+"Permitir o tempo todo"
+],
+[
+"Permitir ubicación",
+"Allow location",
+"Permitir localização"
+],
+[
+"Revisando los permisos…",
+"Checking permissions…",
+"Verificando as permissões…"
+],
+[
+"Tiene un servicio en curso: estos permisos son obligatorios.",
+"You have a trip in progress: these permissions are required.",
+"Você tem um serviço em andamento: estas permissões são obrigatórias."
+],
+[
+"Toque «Permitir» para que el teléfono no detenga la app. En Xiaomi, Huawei, Oppo o Samsung active también «Inicio automático» y batería «Sin restricciones» en los ajustes de la app.",
+"Tap «Allow» so the phone does not stop the app. On Xiaomi, Huawei, Oppo or Samsung also turn on «Autostart» and «Unrestricted» battery in the app settings.",
+"Toque em «Permitir» para que o telefone não pare o app. Em Xiaomi, Huawei, Oppo ou Samsung ative também «Início automático» e bateria «Sem restrições» nos ajustes do app."
+],
+[
+"Ubicación exacta",
+"Precise Location",
+"Localização Precisa"
+],
+[
+"Ubicación «Permitir todo el tiempo»",
+"Location «Allow all the time»",
+"Localização «Permitir o tempo todo»"
+],
+[
+"Ubicación «Siempre»",
+"Location «Always»",
+"Localização «Sempre»"
+],
+[
+"min mientras esta app esté abierta. No la cierre durante el servicio. Para que se envíe también en segundo plano o con la pantalla apagada, use la app de Custodiapp para Android o iPhone (pídala a la sala de control).",
+"min while this app is open. Do not close it during the trip. To keep sending it in the background or with the screen off, use the Custodiapp app for Android or iPhone (ask the control room for it).",
+"min enquanto este app estiver aberto. Não o feche durante o serviço. Para enviar também em segundo plano ou com a tela apagada, use o app Custodiapp para Android ou iPhone (peça à sala de controle)."
+],
+[
+"reciba su ubicación aunque la app esté en segundo plano o con la pantalla apagada, complete estos pasos:",
+"receives your location even when the app is in the background or the screen is off, complete these steps:",
+"receba sua localização mesmo com o app em segundo plano ou a tela apagada, conclua estes passos:"
+],
+[
+"Permitir «Siempre»",
+"Allow «Always»",
+"Permitir «Sempre»"
+],
+[
+"Abrir Ajustes",
+"Open Settings",
+"Abrir Ajustes"
+],
+[
+"Ya lo hice, revisar",
+"Done, check again",
+"Já fiz, verificar"
+],
+[
+"Listo: su ubicación se envía aunque la app esté en segundo plano.",
+"Done: your location is sent even when the app is in the background.",
+"Pronto: sua localização é enviada mesmo com o app em segundo plano."
 ]
 ]

@@ -1,16 +1,16 @@
 {
- "version": "1.9.13",
- "fecha": "2026-11-17 11:46:25",
+ "version": "1.9.14",
+ "fecha": "2026-11-17 11:55:32",
  "php": "8.3.6",
- "ok": 384,
- "total": 384,
+ "ok": 399,
+ "total": 399,
  "todas_bien": true,
  "pruebas": [
   {
    "prueba": "Sesiones del teléfono",
    "ok": 5,
    "total": 5,
-   "segundos": 0.8,
+   "segundos": 0.6,
    "fallas": []
   },
   {
@@ -38,21 +38,21 @@
    "prueba": "Datos ajenos y concurrencia",
    "ok": 16,
    "total": 16,
-   "segundos": 1.6,
+   "segundos": 1.5,
    "fallas": []
   },
   {
    "prueba": "Centro de seguridad",
    "ok": 24,
    "total": 24,
-   "segundos": 10.0,
+   "segundos": 9.9,
    "fallas": []
   },
   {
    "prueba": "Difusión",
    "ok": 21,
    "total": 21,
-   "segundos": 0.6,
+   "segundos": 0.5,
    "fallas": []
   },
   {
@@ -94,14 +94,14 @@
    "prueba": "Panel de licencias: Difusión",
    "ok": 16,
    "total": 16,
-   "segundos": 0.5,
+   "segundos": 0.4,
    "fallas": []
   },
   {
    "prueba": "Auditoría interna: ataques a la API",
    "ok": 16,
    "total": 16,
-   "segundos": 1.0,
+   "segundos": 0.9,
    "fallas": []
   },
   {
@@ -129,7 +129,7 @@
    "prueba": "Instalador: app de códigos y Telegram",
    "ok": 10,
    "total": 10,
-   "segundos": 5.8,
+   "segundos": 5.7,
    "fallas": []
   },
   {
@@ -150,7 +150,7 @@
    "prueba": "Licencia: funciones activables y planes",
    "ok": 20,
    "total": 20,
-   "segundos": 1.0,
+   "segundos": 0.9,
    "fallas": []
   },
   {
@@ -164,7 +164,7 @@
    "prueba": "CRM de WhatsApp",
    "ok": 26,
    "total": 26,
-   "segundos": 2.5,
+   "segundos": 2.4,
    "fallas": []
   },
   {
@@ -185,14 +185,14 @@
    "prueba": "Push en la app Android (Firebase)",
    "ok": 20,
    "total": 20,
-   "segundos": 0.8,
+   "segundos": 0.7,
    "fallas": []
   },
   {
    "prueba": "PDF del informe y del cumplido en hoja carta",
    "ok": 24,
    "total": 24,
-   "segundos": 18.3,
+   "segundos": 15.1,
    "fallas": []
   },
   {
@@ -206,14 +206,21 @@
    "prueba": "Nombre de la ubicación: punto a 200 m o dirección exacta",
    "ok": 10,
    "total": 10,
-   "segundos": 0.9,
+   "segundos": 0.6,
    "fallas": []
   },
   {
    "prueba": "Vistas: itinerario, hora en listas, Eliminar y aviso del GPS",
    "ok": 15,
    "total": 15,
-   "segundos": 3.7,
+   "segundos": 3.6,
+   "fallas": []
+  },
+  {
+   "prueba": "Ventana de permisos del GPS en segundo plano",
+   "ok": 15,
+   "total": 15,
+   "segundos": 0.9,
    "fallas": []
   }
  ]

@@ -19,7 +19,9 @@ import com.getcapacitor.annotation.PermissionCallback;
 @CapacitorPlugin(name = "RccGps", permissions = {
     @Permission(alias = "location", strings = { Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION }),
     @Permission(alias = "notifications", strings = { "android.permission.POST_NOTIFICATIONS" }),
-    @Permission(alias = "sms", strings = { Manifest.permission.SEND_SMS })
+    @Permission(alias = "sms", strings = { Manifest.permission.SEND_SMS }),
+    // 1.9.14: «Permitir todo el tiempo»: sin él, Android corta el GPS con la app en segundo plano
+    @Permission(alias = "background", strings = { "android.permission.ACCESS_BACKGROUND_LOCATION" })
 })
 public class RccGpsPlugin extends Plugin {
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("rcc_gps", Context.MODE_PRIVATE); }
@@ -98,6 +100,21 @@ public class RccGpsPlugin extends Plugin {
 
     @PluginMethod
     public void estadoPermisos(PluginCall call) { call.resolve(estadoPermisosObj()); }
+
+    /** 1.9.14: pide la ubicación «Permitir todo el tiempo». Android 11+ no la muestra en una ventana: abre la pantalla de permisos de
+     *  ubicación de la app, donde el custodio elige «Permitir todo el tiempo». Primero tiene que estar concedida la ubicación normal. */
+    @PluginMethod
+    public void pedirSegundoPlano(PluginCall call) {
+        if (android.os.Build.VERSION.SDK_INT < 29) { call.resolve(estadoPermisosObj()); return; }
+        if (getPermissionState("location") != PermissionState.GRANTED) { requestPermissionForAlias("location", call, "segundoPlanoUbic"); return; }
+        if (getPermissionState("background") == PermissionState.GRANTED) { call.resolve(estadoPermisosObj()); return; }
+        requestPermissionForAlias("background", call, "permisosListo");
+    }
+    @PermissionCallback
+    private void segundoPlanoUbic(PluginCall call) {
+        if (getPermissionState("location") != PermissionState.GRANTED) { call.resolve(estadoPermisosObj()); return; }
+        requestPermissionForAlias("background", call, "permisosListo");
+    }
 
     private JSObject estadoPermisosObj() {
         Context c = getContext(); JSObject r = new JSObject();

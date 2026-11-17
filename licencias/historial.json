@@ -1,5 +1,9 @@
 [
 {
+"v": "v332 · 1.9.14",
+"t": "**App de custodios y choferes (Android y iPhone): ventana «Active el GPS en segundo plano».** Al abrir la app, si falta algo para que el GPS siga con la app en segundo plano, aparece una ventana con los pasos y un botón para cada uno: en Android, ubicación, **«Permitir todo el tiempo»** y **batería sin restricciones**; en iPhone, ubicación **«Siempre»** y **«Ubicación exacta»**. Con un servicio en curso es obligatoria; sin servicio se puede dejar para más tarde. Cuando todo queda listo avisa «Listo: su ubicación se envía aunque la app esté en segundo plano». En la **app web**, el aviso del GPS recomienda usar la app de Android o iPhone para el envío en segundo plano. Los botones nuevos necesitan el **APK / app de iPhone 1.9.14**; con una app anterior abren Ajustes."
+},
+{
 "v": "v331 · 1.9.13",
 "t": "**Itinerario en el celular:** en la vista grande la fecha completa se ve en una sola línea y los botones quedan más cerca del texto; la vista mediana ahora muestra la fecha y la ruta queda alineada. **En Ruta y Entregados en lista:** se ve la hora junto a la fecha (celular y computador). **Custodios y choferes:** el botón «Suprimir datos personales (eliminar de raíz)» ahora dice **«Eliminar»** (sigue pidiendo confirmación y borra de raíz). **Aviso del GPS del custodio o chofer:** texto completo que nombra a la sala de control, por ejemplo «GPS activo: la sala de control de Empresa C.A recibe su ubicación cada 5 min mientras esta app esté abierta. No la cierre durante el servicio.»"
 },

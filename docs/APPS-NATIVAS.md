@@ -53,3 +53,9 @@ Complemento propio en `movil/plugins/rcc-gps` (sin licencias de terceros), insta
 - **iPhone:** sin filtro de distancia; toma la frecuencia del panel. Necesita la ubicación **«Siempre»** y «Ubicación exacta» (con «Mientras se usa», iOS corta el GPS al salir de la app: la app ahora lo avisa). **iPhone no permite que una app envíe SMS sola**: sin señal el custodio debe tocar «Enviar ubicación por SMS».
 - Requiere compilar e instalar el APK / la app de iPhone 1.9.10.
 
+## Ventana de permisos del GPS en segundo plano · 1.9.14
+- Al abrir la app, si falta algo, el custodio o chofer ve «Active el GPS en segundo plano» con un botón por paso. Android: ubicación, «Permitir todo el tiempo» (`pedirSegundoPlano`, abre la pantalla de permisos de ubicación en Android 11+) y batería sin restricciones (`sinOptimizar`). iPhone: «Siempre» (`pedirSiempre`; si iOS ya preguntó, abre Ajustes) y «Ubicación exacta».
+- Obligatoria mientras tenga un servicio en curso; sin servicio, «Más tarde». Al quedar todo listo avisa una vez.
+- Con un APK anterior a 1.9.14 los botones abren Ajustes.
+- **Compilación en GitHub (Actions → Instaladores):** desde 1.9.14 corre `configurar-nativo.js` en Android e iPhone. En iPhone agrega `NSLocationAlwaysAndWhenInUseUsageDescription` y `UIBackgroundModes: location`; sin ellos iOS corta el GPS al salir de la app (las compilaciones anteriores no los traían).
+
