@@ -31,6 +31,25 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.21 · 17 de noviembre de 2026 (Claude) — Volver de «Destinatario» en Nuevo usuario; app de Mac firmada ad hoc
+
+**Problema del dueño:** en Usuarios → Nuevo usuario, al tocar «Destinatario» se abría el formulario de destinatarios y no había forma
+de volver a Operador o Coordinador. Además, la app de Mac aparecía como «dañada».
+
+**Qué se hizo:**
+- `invRoles()` e `invRolSeg()` comparten los botones de rol.
+  - `destForm` los muestra cuando se llegó desde «Nuevo usuario» (`dest.desdeUsr`) y no al editar un destinatario.
+  - Al tocar otro rol se vuelve a `inv` con el nombre, el correo, el teléfono y el Telegram ya escritos.
+- `escritorio/package.json`: `mac.identity = "-"` (firma ad hoc).
+  - Sin firma, macOS en Apple Silicon marca la app como dañada.
+  - Para que abra sin ninguna advertencia hace falta Developer ID y notarización (cuenta de Apple Developer).
+- Compilación de las apps lanzada sin dirección de servidor (run 44148736289).
+- Prueba `v1920_usuario_rol.js` (5/5).
+
+**Pendiente:** paradas mejoradas y licencia vitalicia (1.9.22).
+
+---
+
 ## 1.9.20 · 17 de noviembre de 2026 (Claude) — Formularios ordenados, chat con todos y servidor fijo en las apps
 
 **Pedidos del dueño:**

@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.20",
+  actual: "1.9.21",
   fechaActual: "17 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.21", fecha: "17 nov 2026", titulo: "Volver de «Destinatario» en Nuevo usuario; app de Mac sin «dañada»",
+      chips: [["ok","5/5 prueba nueva"]],
+      hecho: ["En Nuevo usuario, desde el formulario del destinatario se vuelve a cualquier otro rol sin perder lo escrito.","App de Mac con firma ad hoc."],
+      problemas: ["Tocar «Destinatario» por error dejaba al coordinador atrapado en ese formulario."],
+      archivos: ["app/rastreo.html","escritorio/package.json","pruebas/v1920_usuario_rol.js"]
+    },
     {
       v: "1.9.20", fecha: "17 nov 2026", titulo: "Formularios ordenados, chat con todos y servidor fijo en las apps",
       chips: [["ok","28/28 pruebas nuevas"],["warn","paradas y licencia vitalicia: siguiente versión"]],

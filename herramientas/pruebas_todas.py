@@ -119,6 +119,7 @@ P = [
     ("Apps: servidor una sola vez, comprobado y sin poder cambiarlo (1.9.20)", ["node", "pruebas/v1920_apps_servidor.js"]),
     ("Formularios de reporte, entrega y servicio ordenados (1.9.20)", ["node", "pruebas/v1920_formularios.js"]),
     ("Chat: contactos de todos los custodios y choferes y buscador (1.9.20)", ["node", "pruebas/v1920_chat_contactos.js"]),
+    ("Nuevo usuario: volver de Destinatario a otro rol (1.9.21)", ["node", "pruebas/v1920_usuario_rol.js"]),
     ("Telegram: webhook con 403 se repara o se explica", ["php", "pruebas/v1918_telegram_webhook.php", str(srv)]),
     ("Barrido de pantallas (roles, tamaños y temas)", ["node", "pruebas/barrido.js"]),
 ]
