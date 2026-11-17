@@ -1,5 +1,9 @@
 [
 {
+"v": "v342 · 1.9.24",
+"t": "**Licencia vitalicia.** En el panel de licencias, al editar un cliente, elija «Tipo de licencia: Vitalicia» y escriba su dominio. Al guardar, el panel genera una clave firmada que empieza con `VIT-`; entréguela al cliente, que la pega en el instalador (la URL del servidor de licencias es opcional) o en `config.local.php`. Esa clave funciona para siempre y solo en ese dominio, sin consultar el panel, con las funciones que usted dejó encendidas. Si alguien la altera o la usa en otro dominio, deja de valer. Las actualizaciones siguen bajando de su panel con esa misma clave; si suspende al cliente, deja de recibir actualizaciones, pero su sistema sigue funcionando. La instalación debe venir del paquete oficial, que trae la clave pública de su panel."
+},
+{
 "v": "v341 · 1.9.23",
 "t": "**Teclado del teléfono:** al escribir en un formulario (reporte, entrega, servicio) el teclado ya no se cierra solo; la pantalla espera a que termine de escribir para ponerse al día. **Ingreso:** al escribir el código de verificación ya no vuelve a pedir el usuario (la sincronización de fondo reiniciaba la pantalla de ingreso). **Itinerario en el celular:** el aviso de documentos vencidos de una salida va en su propia línea, de máximo 2 líneas, y ya no se monta sobre los botones."
 },

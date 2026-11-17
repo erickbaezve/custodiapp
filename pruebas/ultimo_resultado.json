@@ -1,9 +1,9 @@
 {
- "version": "1.9.23",
- "fecha": "2026-11-17 23:20:31",
+ "version": "1.9.24",
+ "fecha": "2026-11-17 23:27:01",
  "php": "8.3.6",
- "ok": 1576,
- "total": 1576,
+ "ok": 1587,
+ "total": 1587,
  "todas_bien": true,
  "pruebas": [
   {
@@ -38,14 +38,14 @@
    "prueba": "Datos ajenos y concurrencia",
    "ok": 16,
    "total": 16,
-   "segundos": 1.6,
+   "segundos": 2.2,
    "fallas": []
   },
   {
    "prueba": "Centro de seguridad",
    "ok": 24,
    "total": 24,
-   "segundos": 9.9,
+   "segundos": 10.0,
    "fallas": []
   },
   {
@@ -66,7 +66,7 @@
    "prueba": "Notificaciones push (API + Google)",
    "ok": 15,
    "total": 15,
-   "segundos": 0.8,
+   "segundos": 0.9,
    "fallas": []
   },
   {
@@ -108,14 +108,14 @@
    "prueba": "Auditoría interna: correo, integridad y deshacer",
    "ok": 7,
    "total": 7,
-   "segundos": 0.1,
+   "segundos": 0.0,
    "fallas": []
   },
   {
    "prueba": "Auditoría interna: panel de licencias",
    "ok": 7,
    "total": 7,
-   "segundos": 0.2,
+   "segundos": 0.3,
    "fallas": []
   },
   {
@@ -164,7 +164,7 @@
    "prueba": "CRM de WhatsApp",
    "ok": 26,
    "total": 26,
-   "segundos": 2.4,
+   "segundos": 2.5,
    "fallas": []
   },
   {
@@ -185,14 +185,14 @@
    "prueba": "Push en la app Android (Firebase)",
    "ok": 20,
    "total": 20,
-   "segundos": 0.7,
+   "segundos": 0.8,
    "fallas": []
   },
   {
    "prueba": "PDF del informe y del cumplido en hoja carta",
    "ok": 24,
    "total": 24,
-   "segundos": 14.7,
+   "segundos": 15.1,
    "fallas": []
   },
   {
@@ -227,7 +227,7 @@
    "prueba": "Duplicados simultáneos, reintentos y GPS con memoria del servicio",
    "ok": 16,
    "total": 16,
-   "segundos": 1.8,
+   "segundos": 2.0,
    "fallas": []
   },
   {
@@ -241,7 +241,7 @@
    "prueba": "Íconos de las apps desde un solo archivo",
    "ok": 10,
    "total": 10,
-   "segundos": 0.5,
+   "segundos": 0.4,
    "fallas": []
   },
   {
@@ -255,7 +255,7 @@
    "prueba": "Vistas 1.9.18: lista en celular con hora de 12 h e ingreso de la app",
    "ok": 21,
    "total": 21,
-   "segundos": 3.0,
+   "segundos": 2.9,
    "fallas": []
   },
   {
@@ -311,7 +311,7 @@
    "prueba": "Reportes a 20 o más destinatarios: copia oculta, grupos y reintento sin repetir (1.9.19)",
    "ok": 8,
    "total": 8,
-   "segundos": 0.6,
+   "segundos": 0.5,
    "fallas": []
   },
   {
@@ -339,7 +339,7 @@
    "prueba": "Nuevo usuario: volver de Destinatario a otro rol (1.9.21)",
    "ok": 5,
    "total": 5,
-   "segundos": 0.7,
+   "segundos": 0.8,
    "fallas": []
   },
   {
@@ -357,17 +357,24 @@
    "fallas": []
   },
   {
+   "prueba": "Licencia vitalicia firmada, atada al dominio y sin panel (1.9.24)",
+   "ok": 11,
+   "total": 11,
+   "segundos": 0.0,
+   "fallas": []
+  },
+  {
    "prueba": "Telegram: webhook con 403 se repara o se explica",
    "ok": 12,
    "total": 12,
-   "segundos": 0.6,
+   "segundos": 0.5,
    "fallas": []
   },
   {
    "prueba": "Barrido de pantallas (roles, tamaños y temas)",
    "ok": 954,
    "total": 954,
-   "segundos": 85.9,
+   "segundos": 86.2,
    "fallas": []
   }
  ]
