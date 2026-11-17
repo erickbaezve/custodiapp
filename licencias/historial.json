@@ -1,5 +1,9 @@
 [
 {
+"v": "v339 · 1.9.21",
+"t": "**Usuarios → Nuevo usuario:** si por error toca «Destinatario», el formulario del destinatario muestra arriba los mismos botones de rol (Operador, Destinatario, Custodio, Chofer, Coordinador) y se puede volver a otro rol sin perder el nombre ni el correo escritos. Antes quedaba atrapado en el formulario del destinatario. **App de Mac:** se firma de forma básica (ad hoc); ya no aparece «está dañada» (la primera vez se abre con clic derecho → Abrir)."
+},
+{
 "v": "v338 · 1.9.20",
 "t": "**Formularios más simples, para equivocarse menos.** **Ingresar reporte:** un solo bloque abierto con ubicación (y el botón del GPS), estado, evento y detalle; lo opcional (velocidad, vía, hora, precintos y fotos) queda cerrado. Un reporte normal se hace con dos toques. **Registrar entrega:** primero quién recibe (nombre, documento y estado de la entrega), después la firma y las fotos, y al final la ubicación, que ya viene llena. **Nuevo servicio:** en el orden de la salida real (servicio, carga y programación, camión, chofer, custodio, precintos, paradas, mercancía, fotos, observaciones); los destinatarios van al final, cerrados y con un resumen, porque ya se llenan con los del cliente. **Chat:** la sala ve a todos los custodios y choferes que tienen la app, aunque no estén en ruta, y los busca por nombre, documento, placa o guía. **Apps (Android, iPhone, Windows y Mac):** si se compilan sin dirección, piden el servidor una sola vez, comprueban que es un servidor de Custodiapp instalado y después no se puede cambiar; en escritorio, «Servidor y conexión…» muestra la dirección y si está conectado."
 },

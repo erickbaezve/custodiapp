@@ -1,9 +1,9 @@
 {
- "version": "1.9.20",
- "fecha": "2026-11-17 18:24:52",
+ "version": "1.9.21",
+ "fecha": "2026-11-17 18:36:07",
  "php": "8.3.6",
- "ok": 1552,
- "total": 1552,
+ "ok": 1557,
+ "total": 1557,
  "todas_bien": true,
  "pruebas": [
   {
@@ -38,14 +38,14 @@
    "prueba": "Datos ajenos y concurrencia",
    "ok": 16,
    "total": 16,
-   "segundos": 2.5,
+   "segundos": 2.2,
    "fallas": []
   },
   {
    "prueba": "Centro de seguridad",
    "ok": 24,
    "total": 24,
-   "segundos": 9.9,
+   "segundos": 10.0,
    "fallas": []
   },
   {
@@ -59,14 +59,14 @@
    "prueba": "Listas automáticas",
    "ok": 15,
    "total": 15,
-   "segundos": 0.6,
+   "segundos": 0.5,
    "fallas": []
   },
   {
    "prueba": "Notificaciones push (API + Google)",
    "ok": 15,
    "total": 15,
-   "segundos": 1.1,
+   "segundos": 1.0,
    "fallas": []
   },
   {
@@ -87,7 +87,7 @@
    "prueba": "Respaldos: prueba de restauración",
    "ok": 9,
    "total": 9,
-   "segundos": 0.6,
+   "segundos": 0.5,
    "fallas": []
   },
   {
@@ -129,7 +129,7 @@
    "prueba": "Instalador: app de códigos y Telegram",
    "ok": 10,
    "total": 10,
-   "segundos": 5.8,
+   "segundos": 5.7,
    "fallas": []
   },
   {
@@ -157,14 +157,14 @@
    "prueba": "Cerrar todas las demás sesiones",
    "ok": 12,
    "total": 12,
-   "segundos": 2.1,
+   "segundos": 2.0,
    "fallas": []
   },
   {
    "prueba": "CRM de WhatsApp",
    "ok": 26,
    "total": 26,
-   "segundos": 2.5,
+   "segundos": 2.4,
    "fallas": []
   },
   {
@@ -185,21 +185,21 @@
    "prueba": "Push en la app Android (Firebase)",
    "ok": 20,
    "total": 20,
-   "segundos": 0.8,
+   "segundos": 0.7,
    "fallas": []
   },
   {
    "prueba": "PDF del informe y del cumplido en hoja carta",
    "ok": 24,
    "total": 24,
-   "segundos": 15.7,
+   "segundos": 15.0,
    "fallas": []
   },
   {
    "prueba": "Frecuencia del GPS y del SMS de cada teléfono",
    "ok": 18,
    "total": 18,
-   "segundos": 1.0,
+   "segundos": 0.9,
    "fallas": []
   },
   {
@@ -213,7 +213,7 @@
    "prueba": "Vistas: itinerario, hora en listas, Eliminar y aviso del GPS",
    "ok": 15,
    "total": 15,
-   "segundos": 3.6,
+   "segundos": 3.5,
    "fallas": []
   },
   {
@@ -227,14 +227,14 @@
    "prueba": "Duplicados simultáneos, reintentos y GPS con memoria del servicio",
    "ok": 16,
    "total": 16,
-   "segundos": 1.9,
+   "segundos": 2.2,
    "fallas": []
   },
   {
    "prueba": "Excel con logo y confidencialidad, inactividad y direcciones",
    "ok": 18,
    "total": 18,
-   "segundos": 2.9,
+   "segundos": 3.0,
    "fallas": []
   },
   {
@@ -255,7 +255,7 @@
    "prueba": "Vistas 1.9.18: lista en celular con hora de 12 h e ingreso de la app",
    "ok": 21,
    "total": 21,
-   "segundos": 2.9,
+   "segundos": 2.8,
    "fallas": []
   },
   {
@@ -276,14 +276,14 @@
    "prueba": "Pantallas 1.9.18: Guardar todo, buscador al habilitar, GPS de todos, editar rutas y ciudades",
    "ok": 22,
    "total": 22,
-   "segundos": 1.1,
+   "segundos": 1.0,
    "fallas": []
   },
   {
    "prueba": "Doble factor fuerte obligatorio para coordinadores (1.9.19)",
    "ok": 10,
    "total": 10,
-   "segundos": 0.8,
+   "segundos": 0.9,
    "fallas": []
   },
   {
@@ -325,28 +325,35 @@
    "prueba": "Formularios de reporte, entrega y servicio ordenados (1.9.20)",
    "ok": 9,
    "total": 9,
-   "segundos": 0.6,
+   "segundos": 0.9,
    "fallas": []
   },
   {
    "prueba": "Chat: contactos de todos los custodios y choferes y buscador (1.9.20)",
    "ok": 9,
    "total": 9,
-   "segundos": 0.6,
+   "segundos": 0.7,
+   "fallas": []
+  },
+  {
+   "prueba": "Nuevo usuario: volver de Destinatario a otro rol (1.9.21)",
+   "ok": 5,
+   "total": 5,
+   "segundos": 0.9,
    "fallas": []
   },
   {
    "prueba": "Telegram: webhook con 403 se repara o se explica",
    "ok": 12,
    "total": 12,
-   "segundos": 0.5,
+   "segundos": 0.6,
    "fallas": []
   },
   {
    "prueba": "Barrido de pantallas (roles, tamaños y temas)",
    "ok": 954,
    "total": 954,
-   "segundos": 85.6,
+   "segundos": 85.9,
    "fallas": []
   }
  ]
