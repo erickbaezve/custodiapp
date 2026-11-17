@@ -1,5 +1,9 @@
 [
 {
+"v": "v336 · 1.9.18",
+"t": "**Los cambios de una ficha llegan a todo:** si corrige el nombre, documento, teléfono o vehículo de un custodio o chofer, o la placa o marca de un camión, el cambio aparece en todos sus servicios (en ruta, programados y entregados) y en el nombre de su GPS; lo corregido a mano en un servicio se respeta. **Documentos vencidos:** si el custodio, el custodio 2, el chofer o el camión tiene vencido el SOAT, la tecnomecánica, la licencia, el porte de arma o el certificado médico, el servicio **no puede iniciar la ruta** (el aviso dice qué está vencido; Itinerario lo marca en rojo). **«Guardar todo»** en las fichas de custodio y chofer, además de los botones de cada módulo. **Habilitar custodio o chofer** con buscador por nombre, documento o placa. **GPS de todos:** con dos custodios y chofer, el reporte toma la señal más reciente de los tres, y al revisar un reporte el operador o coordinador puede traer la ubicación de cualquiera de ellos. **Rutas habituales y ciudades:** botones Editar y Eliminar (también en las ciudades predefinidas); el nombre corregido de una ciudad llega a las rutas y a los servicios; al agregar una ciudad, el estado o referencia sirve para ubicarla con precisión. **Telegram:** el error «Wrong response from the webhook: 403 Forbidden» se repara solo cuando lo causa una clave que cambió al reinstalar; si lo causa el cortafuegos del servidor, el diagnóstico explica qué permitir o propone «Usar sin webhook». **Celular:** en la lista de En Ruta y Entregados la hora ya no se monta sobre la ruta; en la app, la pantalla de ingreso ya no queda debajo de la barra del teléfono."
+},
+{
 "v": "v335 · 1.9.17",
 "t": "**Apps de Android y iPhone:** la barra de arriba del teléfono (hora, batería y notificaciones) se ve en **blanco** sobre el encabezado oscuro de la app; antes salía negra sobre azul oscuro y no se distinguía. Requiere compilar e instalar la app 1.9.17."
 },

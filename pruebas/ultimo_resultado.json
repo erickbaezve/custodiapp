@@ -1,9 +1,9 @@
 {
- "version": "1.9.17",
- "fecha": "2026-11-17 14:01:51",
+ "version": "1.9.18",
+ "fecha": "2026-11-17 17:45:51",
  "php": "8.3.6",
- "ok": 1406,
- "total": 1406,
+ "ok": 1481,
+ "total": 1481,
  "todas_bien": true,
  "pruebas": [
   {
@@ -31,21 +31,21 @@
    "prueba": "GPS por SMS",
    "ok": 14,
    "total": 14,
-   "segundos": 0.6,
+   "segundos": 0.8,
    "fallas": []
   },
   {
    "prueba": "Datos ajenos y concurrencia",
    "ok": 16,
    "total": 16,
-   "segundos": 2.3,
+   "segundos": 2.4,
    "fallas": []
   },
   {
    "prueba": "Centro de seguridad",
    "ok": 24,
    "total": 24,
-   "segundos": 10.0,
+   "segundos": 9.9,
    "fallas": []
   },
   {
@@ -59,14 +59,14 @@
    "prueba": "Listas automáticas",
    "ok": 15,
    "total": 15,
-   "segundos": 0.6,
+   "segundos": 0.5,
    "fallas": []
   },
   {
    "prueba": "Notificaciones push (API + Google)",
    "ok": 15,
    "total": 15,
-   "segundos": 0.8,
+   "segundos": 1.0,
    "fallas": []
   },
   {
@@ -87,35 +87,35 @@
    "prueba": "Respaldos: prueba de restauración",
    "ok": 9,
    "total": 9,
-   "segundos": 0.6,
+   "segundos": 0.5,
    "fallas": []
   },
   {
    "prueba": "Panel de licencias: Difusión",
    "ok": 16,
    "total": 16,
-   "segundos": 0.5,
+   "segundos": 0.3,
    "fallas": []
   },
   {
    "prueba": "Auditoría interna: ataques a la API",
    "ok": 16,
    "total": 16,
-   "segundos": 1.0,
+   "segundos": 0.8,
    "fallas": []
   },
   {
    "prueba": "Auditoría interna: correo, integridad y deshacer",
    "ok": 7,
    "total": 7,
-   "segundos": 0.1,
+   "segundos": 0.0,
    "fallas": []
   },
   {
    "prueba": "Auditoría interna: panel de licencias",
    "ok": 7,
    "total": 7,
-   "segundos": 0.3,
+   "segundos": 0.2,
    "fallas": []
   },
   {
@@ -129,7 +129,7 @@
    "prueba": "Instalador: app de códigos y Telegram",
    "ok": 10,
    "total": 10,
-   "segundos": 5.8,
+   "segundos": 5.7,
    "fallas": []
   },
   {
@@ -143,14 +143,14 @@
    "prueba": "Notificaciones push: listas propias",
    "ok": 8,
    "total": 8,
-   "segundos": 0.6,
+   "segundos": 0.4,
    "fallas": []
   },
   {
    "prueba": "Licencia: funciones activables y planes",
    "ok": 20,
    "total": 20,
-   "segundos": 1.0,
+   "segundos": 0.9,
    "fallas": []
   },
   {
@@ -164,7 +164,7 @@
    "prueba": "CRM de WhatsApp",
    "ok": 26,
    "total": 26,
-   "segundos": 2.5,
+   "segundos": 2.4,
    "fallas": []
   },
   {
@@ -185,35 +185,35 @@
    "prueba": "Push en la app Android (Firebase)",
    "ok": 20,
    "total": 20,
-   "segundos": 0.8,
+   "segundos": 0.7,
    "fallas": []
   },
   {
    "prueba": "PDF del informe y del cumplido en hoja carta",
    "ok": 24,
    "total": 24,
-   "segundos": 17.8,
+   "segundos": 14.6,
    "fallas": []
   },
   {
    "prueba": "Frecuencia del GPS y del SMS de cada teléfono",
    "ok": 18,
    "total": 18,
-   "segundos": 1.0,
+   "segundos": 0.9,
    "fallas": []
   },
   {
    "prueba": "Nombre de la ubicación: punto a 200 m o dirección exacta",
    "ok": 10,
    "total": 10,
-   "segundos": 2.9,
+   "segundos": 2.8,
    "fallas": []
   },
   {
    "prueba": "Vistas: itinerario, hora en listas, Eliminar y aviso del GPS",
    "ok": 15,
    "total": 15,
-   "segundos": 3.6,
+   "segundos": 3.5,
    "fallas": []
   },
   {
@@ -227,7 +227,7 @@
    "prueba": "Duplicados simultáneos, reintentos y GPS con memoria del servicio",
    "ok": 16,
    "total": 16,
-   "segundos": 2.2,
+   "segundos": 1.9,
    "fallas": []
   },
   {
@@ -241,21 +241,56 @@
    "prueba": "Íconos de las apps desde un solo archivo",
    "ok": 10,
    "total": 10,
-   "segundos": 0.5,
+   "segundos": 0.4,
    "fallas": []
   },
   {
    "prueba": "Barra de estado clara en las apps nativas",
-   "ok": 9,
-   "total": 9,
+   "ok": 10,
+   "total": 10,
    "segundos": 0.1,
+   "fallas": []
+  },
+  {
+   "prueba": "Vistas 1.9.18: lista en celular con hora de 12 h e ingreso de la app",
+   "ok": 21,
+   "total": 21,
+   "segundos": 3.1,
+   "fallas": []
+  },
+  {
+   "prueba": "Fichas 1.9.18: el cambio de custodio, chofer o camión llega a todos sus servicios y al GPS",
+   "ok": 11,
+   "total": 11,
+   "segundos": 0.5,
+   "fallas": []
+  },
+  {
+   "prueba": "Documentos vencidos 1.9.18: el servicio no inicia la ruta",
+   "ok": 8,
+   "total": 8,
+   "segundos": 0.9,
+   "fallas": []
+  },
+  {
+   "prueba": "Pantallas 1.9.18: Guardar todo, buscador al habilitar, GPS de todos, editar rutas y ciudades",
+   "ok": 22,
+   "total": 22,
+   "segundos": 1.1,
+   "fallas": []
+  },
+  {
+   "prueba": "Telegram: webhook con 403 se repara o se explica",
+   "ok": 12,
+   "total": 12,
+   "segundos": 0.5,
    "fallas": []
   },
   {
    "prueba": "Barrido de pantallas (roles, tamaños y temas)",
    "ok": 954,
    "total": 954,
-   "segundos": 86.5,
+   "segundos": 85.5,
    "fallas": []
   }
  ]
