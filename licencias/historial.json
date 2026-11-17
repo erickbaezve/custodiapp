@@ -1,5 +1,9 @@
 [
 {
+"v": "v340 · 1.9.22",
+"t": "**Chofer con dos custodios:** su panel muestra a los dos, con teléfono y botones de contacto; el custodio ve también a su compañero. **Sin señal:** el custodio o chofer siempre ve un aviso. Con SMS: «su ubicación se envía sola por SMS cada 30 minutos, sin que usted haga nada». Sin SMS: las posiciones se guardan y se envían solas al volver la señal. En la versión web ya no dice «Pantalla encendida»; dice «GPS en vivo mientras dure el servicio» y sugiere bajar el brillo. **Reporte:** las fotos y el cambio de precinto van en bloques separados; el precinto aclara que se deja en blanco si no cambió. En la entrega ya no aparece el cambio de precinto. **Entrega desde la sala:** botones para tomar la ubicación del GPS de cada custodio o chofer (o la más reciente), como al revisar un reporte. **Lista:** la ruta abreviada va al lado de la hora, con espacio. **Encabezado:** las tarjetas fijas ya no se montan sobre la barra de la hora y hay una sombra que separa el contenido. **Apps:** los documentos (PDF, Excel) se guardan en el teléfono: Android en Descargas/Custodiapp; iPhone, con «Compartir» (Archivos, WhatsApp, correo). En Windows y Mac van a Descargas con un aviso «Toque para verlo». En Mac ya funcionan copiar y pegar (menú Edición). La barra del teléfono muestra los íconos claros también en el ingreso. Requiere compilar e instalar las apps de nuevo."
+},
+{
 "v": "v339 · 1.9.21",
 "t": "**Usuarios → Nuevo usuario:** si por error toca «Destinatario», el formulario del destinatario muestra arriba los mismos botones de rol (Operador, Destinatario, Custodio, Chofer, Coordinador) y se puede volver a otro rol sin perder el nombre ni el correo escritos. Antes quedaba atrapado en el formulario del destinatario. **App de Mac:** se firma de forma básica (ad hoc); ya no aparece «está dañada» (la primera vez se abre con clic derecho → Abrir)."
 },
