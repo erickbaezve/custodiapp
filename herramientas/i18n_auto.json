@@ -21498,5 +21498,25 @@
 "No encuentro su ficha de custodio o chofer con este Telegram. Pida a la sala de control que registre su usuario de Telegram (o su teléfono) en su ficha, y toque «Compartir mi número».",
 "I can't find your escort or driver record with this Telegram. Ask the control room to register your Telegram user (or your phone) in your record, and tap «Share my number».",
 "Não encontro seu cadastro de escolta ou motorista com este Telegram. Peça à sala de controle que registre seu usuário do Telegram (ou seu telefone) no cadastro e toque em «Compartilhar meu número»."
+],
+[
+"La clave de licencia no existe en el panel.",
+"The license key does not exist in the panel.",
+"A chave de licença não existe no painel."
+],
+[
+"La versión está publicada solo para el grupo piloto.",
+"The version is published only for the pilot group.",
+"A versão está publicada só para o grupo piloto."
+],
+[
+"El panel no tiene el archivo de la actualización: vuelva a publicarla.",
+"The panel does not have the update file: publish it again.",
+"O painel não tem o arquivo da atualização: publique-a de novo."
+],
+[
+"No autorizado:",
+"Not authorized:",
+"Não autorizado:"
 ]
 ]

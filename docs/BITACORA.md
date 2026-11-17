@@ -31,6 +31,27 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.27 · 17 de noviembre de 2026 (Claude) — Error grave: el panel no entregaba actualizaciones
+
+**Problema del dueño:** al actualizar, «No se pudo descargar la actualización».
+
+**Causa (error mío en 1.9.24):**
+- en `licencias/descargar.php` agregué el comentario `// 1.9.24: …` en la misma línea, antes de `$d = lic_leer(); $ok = false;`, así que esa parte quedó comentada;
+- sin `$d`, ningún cliente coincidía y el panel respondía 403 a todos;
+- la prueba `v1924_vitalicia.php` solo revisaba que el texto existiera, sin descargar de verdad.
+
+**Qué se hizo:**
+- Línea corregida. `descargar.php` ahora dice el motivo del 403: clave que no existe, licencia vencida o suspendida, versión solo para piloto, o archivo que falta.
+- El actualizador del sistema muestra el código y el motivo que devuelve el panel.
+- Nueva prueba `v1927_descarga.php` (7/7), que descarga de verdad con `php -S`.
+- Revisé el resto del código buscando otros casos de código detrás de un comentario `//`: no hay.
+
+**Lección:** una prueba que solo busca texto en el código no prueba que funcione; las rutas críticas (descarga, ingreso) se prueban ejecutándolas.
+
+**Para el dueño:** primero actualizar el panel de licencias con `rastreo-licencias.zip` (Actualizar este panel), después publicar la 1.9.27 y actualizar los sistemas.
+
+---
+
 ## 1.9.26 · 17 de noviembre de 2026 (Claude) — Reportes por Telegram
 
 **Pedido del dueño:** que choferes y custodios puedan enviar reportes por Telegram con todo lo que pide la app (ubicación, fotos, firma).

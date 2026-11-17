@@ -149,7 +149,10 @@ function actualizar_sistema_0() {
         $ch = curl_init($base); curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => http_build_query(['clave' => $kl]), CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 20, CURLOPT_TIMEOUT => 300]); $zipBytes = curl_exec($ch); if (curl_getinfo($ch, CURLINFO_HTTP_CODE) !== 200) $zipBytes = false; if (PHP_VERSION_ID < 80000) curl_close($ch); /* 1.8.6: obsoleta en PHP 8.5, sin efecto desde PHP 8 */ }
     if (!$zipBytes && function_exists('curl_init')) { $ch = curl_init($url); curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_CONNECTTIMEOUT => 20, CURLOPT_TIMEOUT => 300]); $zipBytes = curl_exec($ch); if (curl_getinfo($ch, CURLINFO_HTTP_CODE) !== 200) $zipBytes = false; if (PHP_VERSION_ID < 80000) curl_close($ch); /* 1.8.6: obsoleta en PHP 8.5, sin efecto desde PHP 8 */ }
     if (!$zipBytes) $zipBytes = @file_get_contents($url, false, stream_context_create(['http' => ['timeout' => 300]]));
-    if (!$zipBytes) throw new RuntimeException('No se pudo descargar la actualización.');
+    if (!$zipBytes) { // 1.9.27: el motivo que da el panel (licencia vencida, grupo piloto, archivo que falta…)
+        $det = ''; if (function_exists('curl_init')) { $ch = curl_init($base); curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => http_build_query(['clave' => $kl]), CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20]); $rb = (string) curl_exec($ch); $hc = curl_getinfo($ch, CURLINFO_HTTP_CODE); $ce = curl_error($ch);
+            $det = $hc ? ' El servidor de licencias respondió ' . $hc . (strlen($rb) < 300 && $rb !== '' ? ': ' . trim(strip_tags($rb)) : '') . '.' : ($ce ? ' (' . $ce . ')' : ''); }
+        throw new RuntimeException('No se pudo descargar la actualización.' . $det); }
     if (!hash_equals($a['sha256'], hash('sha256', $zipBytes))) throw new RuntimeException('El archivo descargado no coincide con la huella publicada. Actualización cancelada.');
     act_estado_guardar('respaldo', 'Creando copia de seguridad…', ['version' => $a['version']]);
     require_once __DIR__ . '/respaldo.php'; respaldo_crear('antesactualizar');

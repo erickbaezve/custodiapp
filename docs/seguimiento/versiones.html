@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.26",
+  actual: "1.9.27",
   fechaActual: "17 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.27", fecha: "17 nov 2026", titulo: "Corrección: el panel volvió a entregar actualizaciones",
+      chips: [["bad","error de 1.9.24 corregido"],["ok","7/7 descarga real"]],
+      hecho: ["El panel entrega de nuevo las actualizaciones.","Si se niega, el sistema muestra el motivo exacto."],
+      problemas: ["Un comentario mal puesto en descargar.php hacía responder «No autorizado» a todas las instalaciones."],
+      archivos: ["licencias/descargar.php","servidor/lib/licencia.php","pruebas/v1927_descarga.php"]
+    },
     {
       v: "1.9.26", fecha: "17 nov 2026", titulo: "Reportes por Telegram",
       chips: [["ok","12/12 prueba nueva"]],
