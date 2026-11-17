@@ -1,5 +1,9 @@
 [
 {
+"v": "v341 · 1.9.23",
+"t": "**Teclado del teléfono:** al escribir en un formulario (reporte, entrega, servicio) el teclado ya no se cierra solo; la pantalla espera a que termine de escribir para ponerse al día. **Ingreso:** al escribir el código de verificación ya no vuelve a pedir el usuario (la sincronización de fondo reiniciaba la pantalla de ingreso). **Itinerario en el celular:** el aviso de documentos vencidos de una salida va en su propia línea, de máximo 2 líneas, y ya no se monta sobre los botones."
+},
+{
 "v": "v340 · 1.9.22",
 "t": "**Chofer con dos custodios:** su panel muestra a los dos, con teléfono y botones de contacto; el custodio ve también a su compañero. **Sin señal:** el custodio o chofer siempre ve un aviso. Con SMS: «su ubicación se envía sola por SMS cada 30 minutos, sin que usted haga nada». Sin SMS: las posiciones se guardan y se envían solas al volver la señal. En la versión web ya no dice «Pantalla encendida»; dice «GPS en vivo mientras dure el servicio» y sugiere bajar el brillo. **Reporte:** las fotos y el cambio de precinto van en bloques separados; el precinto aclara que se deja en blanco si no cambió. En la entrega ya no aparece el cambio de precinto. **Entrega desde la sala:** botones para tomar la ubicación del GPS de cada custodio o chofer (o la más reciente), como al revisar un reporte. **Lista:** la ruta abreviada va al lado de la hora, con espacio. **Encabezado:** las tarjetas fijas ya no se montan sobre la barra de la hora y hay una sombra que separa el contenido. **Apps:** los documentos (PDF, Excel) se guardan en el teléfono: Android en Descargas/Custodiapp; iPhone, con «Compartir» (Archivos, WhatsApp, correo). En Windows y Mac van a Descargas con un aviso «Toque para verlo». En Mac ya funcionan copiar y pegar (menú Edición). La barra del teléfono muestra los íconos claros también en el ingreso. Requiere compilar e instalar las apps de nuevo."
 },
