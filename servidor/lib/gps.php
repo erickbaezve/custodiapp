@@ -97,7 +97,8 @@ function gps_servicio_persona($d) {
     esquema_gps_asig(); $imei = (string) ($d['imei'] ?? ''); $ahora = ahora_ms();
     $vale = function ($x) use ($d) {
         $e = $x['estado'] ?? ''; if (!$x || $e === 'entregado' || $e === 'programado') return false; // mismas reglas que antes de 1.9.15
-        if ($d['asig_tipo'] === 'custodio') return ($x['escolta']['escId'] ?? '') === $d['asig_id'];
+        if ($d['asig_tipo'] === 'custodio') return ($x['escolta']['escId'] ?? '') === $d['asig_id'] || ($x['escolta2']['escId'] ?? '') === $d['asig_id']; // 1.9.18: también el custodio 2
+        if (($x['conductor']['conId'] ?? '') !== '' && ($x['conductor']['conId'] ?? '') === $d['asig_id']) return true; // 1.9.18: chofer por su id
         static $ceds = []; $k = (string) $d['asig_id'];
         if (!isset($ceds[$k])) { $c = doc_get('conductores/' . $k) ?: []; $ceds[$k] = preg_replace('/\D/', '', (string) ($c['cedula'] ?? '')); }
         return $ceds[$k] !== '' && preg_replace('/\D/', '', (string) ($x['conductor']['cedula'] ?? '')) === $ceds[$k];

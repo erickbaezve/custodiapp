@@ -238,3 +238,21 @@ for _e, _n, _p in _M:
 
 # 1.9.0: cerrar todas las demás sesiones
 REGLAS += [("Cerrar todas las demás sesiones (#)","Close all other sessions ($1)","Encerrar todas as outras sessões ($1)"),("Sesiones cerradas: #.","Sessions closed: $1.","Sessões encerradas: $1.")]
+
+# 1.9.18: documentos vencidos, GPS de cualquiera del servicio y Telegram (webhook reparado)
+REGLAS += [
+("% del custodio 2 % (venció el %)","{1} of escort 2 $2 (expired on $3)","{1} da escolta 2 $2 (venceu em $3)"),
+("% del custodio % (venció el %)","{1} of escort $2 (expired on $3)","{1} da escolta $2 (venceu em $3)"),
+("% del chofer % (venció el %)","{1} of driver $2 (expired on $3)","{1} do motorista $2 (venceu em $3)"),
+("% del camión % (venció el %)","{1} of truck $2 (expired on $3)","{1} do caminhão $2 (venceu em $3)"),
+("No se puede iniciar el servicio: documentos vencidos — %. Actualice la ficha antes de salir.","The trip cannot start: expired documents — $1. Update the record before leaving.","O serviço não pode iniciar: documentos vencidos — $1. Atualize o cadastro antes de sair."),
+("El GPS de % aún no tiene posición. Escriba la ubicación o pídale que abra su app GPS.","The GPS of $1 has no position yet. Type the location or ask them to open their GPS app.","O GPS de $1 ainda não tem posição. Escreva a localização ou peça que abra o app de GPS."),
+("Ubicación GPS de %","GPS location of $1","Localização GPS de $1"),
+("Ubicación del GPS de % · hace %. Puede editarla.","GPS location of $1 · {2} ago. You can edit it.","Localização do GPS de $1 · há {2}. Pode editá-la."),
+("Ubicación del GPS de % · hace % · # km/h. Puede editarla.","GPS location of $1 · {2} ago · $3 km/h. You can edit it.","Localização do GPS de $1 · há {2} · $3 km/h. Pode editá-la."),
+("Ubicación del GPS de % · hace %. Atención: la última señal tiene más de 30 minutos.","GPS location of $1 · {2} ago. Warning: the last signal is more than 30 minutes old.","Localização do GPS de $1 · há {2}. Atenção: o último sinal tem mais de 30 minutos."),
+("Ubicación del GPS de % · hace % · # km/h. Atención: la última señal tiene más de 30 minutos.","GPS location of $1 · {2} ago · $3 km/h. Warning: the last signal is more than 30 minutes old.","Localização do GPS de $1 · há {2} · $3 km/h. Atenção: o último sinal tem mais de 30 minutos."),
+("Webhook de este sistema activo. (Último error, de hace más de una hora: %)","This system's webhook is active. (Last error, more than an hour ago: $1)","Webhook deste sistema ativo. (Último erro, de mais de uma hora atrás: $1)"),
+("Webhook reparado: la clave secreta no coincidía (pasa al reinstalar o al cambiar el token) y el sistema rechazaba los mensajes del bot. Los # mensajes en espera llegarán ahora. Si alguien tocó «Iniciar» antes, pídale que lo toque de nuevo.","Webhook repaired: the secret key did not match (this happens after reinstalling or changing the token) and the system was rejecting the bot's messages. The $1 waiting messages will arrive now. If someone tapped «Start» before, ask them to tap it again.","Webhook reparado: a chave secreta não coincidia (acontece ao reinstalar ou trocar o token) e o sistema rejeitava as mensagens do bot. As $1 mensagens em espera chegarão agora. Se alguém tocou em «Iniciar» antes, peça que toque de novo."),
+("Webhook reparado: la clave secreta no coincidía (pasa al reinstalar o al cambiar el token) y el sistema rechazaba los mensajes del bot. Si alguien tocó «Iniciar» antes, pídale que lo toque de nuevo.","Webhook repaired: the secret key did not match (this happens after reinstalling or changing the token) and the system was rejecting the bot's messages. If someone tapped «Start» before, ask them to tap it again.","Webhook reparado: a chave secreta não coincidia (acontece ao reinstalar ou trocar o token) e o sistema rejeitava as mensagens do bot. Se alguém tocou em «Iniciar» antes, peça que toque de novo."),
+]

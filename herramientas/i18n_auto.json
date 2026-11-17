@@ -21028,5 +21028,120 @@
 "servidor ocupado; se reintentará",
 "server busy; it will be retried",
 "servidor ocupado; será repetido"
+],
+[
+"Guardar todo",
+"Save all",
+"Salvar tudo"
+],
+[
+"Guarda los datos de todos los módulos de una vez",
+"Saves the data of all sections at once",
+"Salva os dados de todos os módulos de uma vez"
+],
+[
+"Estado, departamento o referencia",
+"State, department or reference",
+"Estado, departamento ou referência"
+],
+[
+"Ej. Carabobo · sirve para ubicarla con precisión",
+"E.g. Carabobo · helps locate it precisely",
+"Ex. Carabobo · ajuda a localizá-la com precisão"
+],
+[
+"Más reciente",
+"Most recent",
+"Mais recente"
+],
+[
+"Ningún GPS del servicio tiene posición todavía. Escriba la ubicación.",
+"No GPS of this trip has a position yet. Type the location.",
+"Nenhum GPS do serviço tem posição ainda. Escreva a localização."
+],
+[
+"Ruta actualizada.",
+"Route updated.",
+"Rota atualizada."
+],
+[
+"Ciudad actualizada.",
+"City updated.",
+"Cidade atualizada."
+],
+[
+"Editar ruta habitual",
+"Edit regular route",
+"Editar rota habitual"
+],
+[
+"Editar ciudad o punto",
+"Edit city or place",
+"Editar cidade ou ponto"
+],
+[
+"Usar sin webhook",
+"Use without webhook",
+"Usar sem webhook"
+],
+[
+"No se puede iniciar el servicio: hay documentos vencidos. Actualice la ficha antes de salir.",
+"The trip cannot start: there are expired documents. Update the record before leaving.",
+"O serviço não pode iniciar: há documentos vencidos. Atualize o cadastro antes de sair."
+],
+[
+"Documentos vencidos:",
+"Expired documents:",
+"Documentos vencidos:"
+],
+[
+"SOAT",
+"Mandatory insurance (SOAT)",
+"Seguro obrigatório (SOAT)"
+],
+[
+"Tecnomecánica",
+"Technical inspection",
+"Inspeção técnica"
+],
+[
+"reparado: la clave no coincidía",
+"repaired: the key did not match",
+"reparado: a chave não coincidia"
+],
+[
+"(venció el",
+"(expired on",
+"(venceu em"
+],
+[
+"(Último error, de hace más de una hora:",
+"(Last error, more than an hour ago:",
+"(Último erro, de mais de uma hora atrás:"
+],
+[
+"Si alguien tocó «Iniciar» antes, pídale que lo toque de nuevo.",
+"If someone tapped «Start» before, ask them to tap it again.",
+"Se alguém tocou em «Iniciar» antes, peça que toque de novo."
+],
+[
+"Ubicación GPS de",
+"GPS location of",
+"Localização GPS de"
+],
+[
+"Ubicación del GPS de",
+"GPS location of",
+"Localização do GPS de"
+],
+[
+"Webhook reparado: la clave secreta no coincidía (pasa al reinstalar o al cambiar el token) y el sistema rechazaba los mensajes del bot.",
+"Webhook repaired: the secret key did not match (this happens after reinstalling or changing the token) and the system was rejecting the bot's messages.",
+"Webhook reparado: a chave secreta não coincidia (acontece ao reinstalar ou trocar o token) e o sistema rejeitava as mensagens do bot."
+],
+[
+"mensajes en espera llegarán ahora.",
+"waiting messages will arrive now.",
+"mensagens em espera chegarão agora."
 ]
 ]

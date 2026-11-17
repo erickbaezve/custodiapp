@@ -54,8 +54,33 @@ function tg_webhook_al_dia() {
     $sec = (string) cfg('telegram_secreto', ''); $q = ['url' => $url, 'allowed_updates' => json_encode(['message', 'callback_query'])]; if ($sec !== '') $q['secret_token'] = $sec;
     tg_api('setWebhook', $q);
 }
+/* 1.9.18: «Wrong response from the webhook: 403 Forbidden». El webhook se registra con una clave secreta que Telegram envía en cada
+   mensaje; si la guardada en config.local.php no coincide (al reinstalar se escribe un archivo nuevo sin ella, o cambió el token),
+   el sistema rechaza todo y nadie aparece como «iniciado». Se anota cada rechazo para saber si el 403 lo dio el sistema
+   (se repara solo, volviendo a registrar el webhook con la clave vigente) o el servidor web (cortafuegos: se explica qué permitir). */
+function tg_wh_rechazo_anotar($motivo) {
+    try { $p = json_decode((string) ajuste('tg_wh_rech', ''), true) ?: []; if ((int) ($p['t'] ?? 0) > ahora_ms() - 60000) return;
+        ajuste_guardar('tg_wh_rech', json_encode(['t' => ahora_ms(), 'm' => $motivo])); } catch (Throwable $e) {}
+}
+function tg_wh_rechazo_reciente() { $p = json_decode((string) ajuste('tg_wh_rech', ''), true) ?: []; return (int) ($p['t'] ?? 0) > ahora_ms() - 48 * 3600000 ? $p : null; }
+/* Vuelve a registrar el webhook de ESTE sistema con su clave (si falta, crea una). Sin $forzar solo actúa si Telegram reporta un error
+   y el sistema anotó rechazos por clave. Devuelve null si no hizo nada, o [estado, mensaje]. */
+function tg_webhook_reparar($forzar = false) {
+    $i = tg_api('getWebhookInfo'); $url = (string) ($i['result']['url'] ?? '');
+    if ($url === '' || strpos($url, 'r=telegram') === false) return null; // sin webhook o de otro sistema: no se toca
+    $err = (string) ($i['result']['last_error_message'] ?? '');
+    if (!$forzar && !($err !== '' && tg_wh_rechazo_reciente())) return null;
+    $sec = (string) cfg('telegram_secreto', '');
+    if ($sec === '') { $sec = bin2hex(random_bytes(16)); if (!cfg_guardar(['telegram_secreto' => $sec])) return ['bad', 'No se pudo guardar la clave del webhook en config.local.php (dé permiso de escritura al archivo).']; }
+    $r = tg_api('setWebhook', ['url' => url_base() . 'api/index.php?r=telegram', 'secret_token' => $sec, 'allowed_updates' => json_encode(['message', 'callback_query'])]);
+    if (empty($r['ok'])) return ['bad', 'Telegram no aceptó el webhook: ' . ($r['description'] ?? 'sin respuesta') . '.'];
+    ajuste_guardar('tg_wh_rech', ''); try { auditar('bot_tg_webhook', 'reparado: la clave no coincidía'); } catch (Throwable $e) {}
+    $pend = (int) ($i['result']['pending_update_count'] ?? 0);
+    return ['ok', 'Webhook reparado: la clave secreta no coincidía (pasa al reinstalar o al cambiar el token) y el sistema rechazaba los mensajes del bot.' . ($pend ? ' Los ' . $pend . ' mensajes en espera llegarán ahora.' : '') . ' Si alguien tocó «Iniciar» antes, pídale que lo toque de nuevo.'];
+}
 function tg_actualizar() {
     tg_esquema(); try { tg_webhook_al_dia(); } catch (Throwable $e) {}
+    try { if ((int) ajuste('tg_rep_t', 0) < time() - 600) { ajuste_guardar('tg_rep_t', (string) time()); tg_webhook_reparar(false); } } catch (Throwable $e) {} // 1.9.18: reparación automática
     $off = (int) ajuste('telegram_offset', 0);
     $r = tg_api('getUpdates', ['offset' => $off, 'timeout' => 0, 'allowed_updates' => json_encode(['message', 'callback_query'])]);
     if (empty($r['ok'])) return;
@@ -103,7 +128,15 @@ function tg_diagnostico($destino = '') {
     $o['bot'] = $me['result']['username'] ?? ''; $o['pasos'][] = ['ok', 'Token válido: bot @' . $o['bot'] . '.'];
     $wh = tg_api('getWebhookInfo'); $url = $wh['result']['url'] ?? '';
     if ($url && strpos($url, 'r=telegram') === false) $o['pasos'][] = ['bad', 'El bot tiene un webhook de otro sistema (' . $url . '). Los mensajes no llegan aquí. Bórrelo con el botón «Quitar webhook ajeno».'];
-    elseif ($url) $o['pasos'][] = ['ok', 'Webhook de este sistema activo.' . (!empty($wh['result']['last_error_message']) ? ' Último error: ' . $wh['result']['last_error_message'] : '')];
+    elseif ($url) {
+        // 1.9.18: si Telegram reporta un error, se distingue si lo causó el sistema (clave) o el servidor web (cortafuegos)
+        $le = (string) ($wh['result']['last_error_message'] ?? ''); $led = (int) ($wh['result']['last_error_date'] ?? 0); $pend = (int) ($wh['result']['pending_update_count'] ?? 0);
+        $rep = $le !== '' ? tg_webhook_reparar(false) : null;
+        if ($rep) $o['pasos'][] = $rep;
+        elseif ($le === '' || ($led && $led < time() - 3600)) $o['pasos'][] = ['ok', 'Webhook de este sistema activo.' . ($le !== '' ? ' (Último error, de hace más de una hora: ' . $le . ')' : '')];
+        elseif (stripos($le, '403') !== false || stripos($le, '401') !== false) $o['pasos'][] = ['bad', 'Telegram recibe «' . $le . '» del servidor web antes de llegar a Custodiapp: un cortafuegos bloquea a Telegram (en aaPanel: Nginx WAF / anti-CC o Security; también Cloudflare o ModSecurity del hosting). Permita las direcciones de Telegram 149.154.160.0/20 y 91.108.4.0/22, o la ruta /api/index.php?r=telegram. Mientras tanto toque «Usar sin webhook»: el sistema leerá los mensajes del bot cada vez que alguien lo use.' . ($pend ? ' Hay ' . $pend . ' mensajes en espera.' : '')];
+        else $o['pasos'][] = ['bad', 'Telegram no puede entregar los mensajes al webhook: ' . $le . ($pend ? ' (' . $pend . ' en espera)' : '') . '. Revise que el sitio tenga HTTPS válido y responda desde internet, o toque «Usar sin webhook».'];
+    }
     else { tg_actualizar(); $o['pasos'][] = ['ok', 'Lectura de mensajes del bot sin webhook: correcta.']; }
     tg_esquema();
     $o['contactos'] = q('SELECT chat_id, usuario, telefono, nombre FROM telegram_chats ORDER BY actualizado DESC LIMIT 50')->fetchAll();

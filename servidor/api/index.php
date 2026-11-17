@@ -600,7 +600,12 @@ case 'sync': {
             if (!puede_escribir($ctx, $path, a_arr($old), a_arr($new))) throw new DomainException('sin permiso');
             if ($k === 'delete' && strpos($path, 'invitaciones/') === 0 && ((a_arr($old)['rol'] ?? '') === 'admin') && $u['id'] !== primer_admin_id()) throw new DomainException('solo el primer coordinador puede quitar coordinadores');
             if (strpos($path, 'perfiles/') === 0) $new = proteger_perfil($ctx, $path, $old, $new);
+            // 1.9.18: con documentos vencidos (del custodio, del chofer o del camión) el servicio no puede iniciar la ruta
+            if ($old === null && $new !== null && preg_match('#^servicios/([A-Za-z0-9_-]+)/reportes/[A-Za-z0-9_-]+$#', $path, $mi) && ((a_arr($new)['novedadTipo'] ?? '') === 'Inicio de ruta')) {
+                $sv = doc_get('servicios/' . $mi[1]); if ($sv && empty($sv['inicioRuta']) && ($ven = fichas_vencidas($sv))) throw new DomainException('No se puede iniciar el servicio: documentos vencidos — ' . implode('; ', $ven) . '. Actualice la ficha antes de salir.');
+            }
             if (!($k === 'delete' && $old === null)) doc_put($path, $new, $u['id']);
+            if ($k !== 'delete' && $old !== null) fichas_propagar($path, $old, $new, $u['id']); // 1.9.18: el cambio de la ficha llega a todos sus servicios y al GPS
             // Avisos automáticos (SMS / WhatsApp) en la salida y en la entrega
             if ($old === null && $new !== null && preg_match('#^servicios/([A-Za-z0-9_-]+)/reportes/#', $path, $mm)) { $nn = a_arr($new); $ev = ($nn['estado'] ?? '') === 'entregado' ? 'entrega' : ((($nn['novedadTipo'] ?? '') === 'Inicio de ruta') ? 'inicio' : ''); if ($ev) $eventos[] = [$mm[1], $ev]; }
             // Quitar acceso: al borrar una invitación se desactiva su usuario
@@ -764,7 +769,7 @@ case 'foto': {
 case 'telegram': {
     // Webhook opcional del bot (si no se configura, el servidor lee los mensajes al enviar)
     $sec = cfg('telegram_secreto');
-    if (!$sec || !hash_equals($sec, $_SERVER['HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN'] ?? '')) err('No autorizado', 403);
+    if (!$sec || !hash_equals($sec, $_SERVER['HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN'] ?? '')) { require_once __DIR__ . '/../lib/telegram.php'; tg_wh_rechazo_anotar($sec ? 'clave' : 'sin_clave'); err('No autorizado', 403); } // 1.9.18: se anota para repararlo
     tg_esquema(); tg_registrar_update(entrada()); responder(['ok' => true]);
 }
 
@@ -772,7 +777,7 @@ case 'telegram_prueba': {
     $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);
     require_once __DIR__ . '/../lib/telegram.php'; require_once __DIR__ . '/../lib/docs.php';
     $in = entrada();
-    if (!empty($in['quitar_webhook'])) tg_api('deleteWebhook');
+    if (!empty($in['quitar_webhook'])) { tg_api('deleteWebhook'); ajuste_guardar('tg_wh_off', '1'); auditar('bot_tg_webhook', 'off (usar sin webhook)', $u['id']); } // 1.9.18: antes se volvía a activar solo
     if (isset($in['token'])) {
         $t = trim((string) $in['token']);
         if ($t !== '' && !preg_match('/^\d{5,}:[A-Za-z0-9_-]{30,}$/', $t)) err('El token no tiene el formato de Telegram (números:letras).');

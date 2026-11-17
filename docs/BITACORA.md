@@ -31,6 +31,75 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.18 · 17 de noviembre de 2026 (Claude) — Fichas por id, documentos vencidos, GPS de todos y Telegram 403
+
+**Pedidos del dueño:** (1) la lista de En Ruta y Entregados en celular: la hora de 12 h se montaba sobre la ruta; (2) en la app de
+Android la pantalla de ingreso quedaba debajo de la barra del teléfono; (3) Telegram: «Wrong response from the webhook: 403 Forbidden»;
+(4) al cambiar el nombre de un custodio o chofer, los servicios (también los entregados) y el GPS seguían con el nombre viejo;
+(5) botón «Guardar todo» en los formularios por módulos; (6) no dejar iniciar un servicio con seguro o permisos vencidos; (7) ciudades
+con estado o referencia para ubicarlas bien, y editar y eliminar rutas habituales, ciudades y puntos; (8) con 2 custodios y chofer,
+tomar la ubicación más reciente de los tres, y al revisar un reporte poder traer la de cualquiera; (9) buscador al habilitar custodio o chofer.
+
+**Qué se hizo:**
+- Lista en celular (`app/rastreo.html`, regla `@container (max-width:760px)` de `.srow.lst`): guía y empresa juntas arriba, estado a la
+  derecha; abajo, fecha y hora a la izquierda (con puntos suspensivos si no cabe) y la ruta a la derecha.
+- Ingreso en la app (`servidor/rcc-offline.css`): `#rcc-login` deja el alto de `env(safe-area-inset-top)` y lo pinta con el color del
+  encabezado. Los modales (`.pmodal`) también respetan las zonas seguras.
+- Telegram (`servidor/lib/telegram.php`, `servidor/api/index.php`):
+  - Causa probable: al reinstalar se escribe un `config.local.php` nuevo sin `telegram_secreto` (o con otro), pero el webhook sigue
+    registrado con la clave anterior; el sistema responde 403 a cada mensaje.
+  - El sistema anota sus propios rechazos (`tg_wh_rechazo_anotar`). Si Telegram informa 403/401 y el sistema rechazó algo en las últimas 48 h,
+    `tg_webhook_reparar` vuelve a registrar el webhook con la clave vigente (y crea una si falta). Lo hace el diagnóstico y, como máximo cada 10
+    min, la lectura periódica.
+  - Si el sistema no rechazó nada, el 403 lo dio el servidor web: el diagnóstico culpa al cortafuegos (aaPanel WAF/anti-CC, Cloudflare,
+    ModSecurity), da las IP de Telegram y propone «Usar sin webhook», que ya no se reactiva solo (`tg_wh_off`).
+  - Un error de hace más de una hora ya no se muestra como falla actual.
+- Fichas por id (`servidor/lib/docs.php` → `fichas_propagar`, llamada en `sync` después de guardar):
+  - Al cambiar `escoltas/X`, `conductores/X` o `camiones/X` se copian **solo los campos que cambiaron** a todos los servicios que lo llevan
+    (escolta, escolta2 o conductor por `escId`/`conId`; camión por `camId` o, en servicios viejos, por la placa anterior).
+  - Se renombra el GPS asignado (`gps_dispositivos.asig_nombre`) y el chat con la sala. Queda en la auditoría.
+  - Los servicios ahora guardan `camId` cuando el camión se eligió de la lista.
+- Documentos vencidos (`fichas_vencidas` en `docs.php`; `vencInicio` en la app):
+  - Licencia, SOAT, tecnomecánica y porte de arma (si es armado) del custodio y del custodio 2; licencia y certificado médico del chofer;
+    SOAT y tecnomecánica del camión.
+  - El servidor rechaza el reporte «Inicio de ruta» de un servicio sin iniciar, también si viene del teléfono del custodio. La app avisa en el
+    formulario del reporte y en Itinerario.
+- «Guardar todo» en las fichas de custodio y chofer: guarda todos los módulos (los datos de los módulos cerrados ya estaban en el borrador)
+  y cierra. Se conservan los botones de cada módulo.
+- Habilitar custodio o chofer: el `<select>` se cambió por el buscador `pkHtml` (nombre, documento o placa; marca quién ya tiene acceso).
+- GPS de todos:
+  - `gpsDelServicio` incluye al custodio 2. En la revisión hay un botón por cada GPS más «Más reciente», y la posición guarda de quién es.
+  - Servidor: `gps_servicio_persona` reconoce al custodio 2 y al chofer por su id. Antes, al teléfono del custodio 2 se le pedía apagar el
+    GPS (`X-RCC-Detener`) porque no figuraba como activo.
+- Rutas y ciudades:
+  - Editar ruta habitual (en su lugar, sin duplicar).
+  - Editar y eliminar ciudades, también las predefinidas: se ocultan con `catalogo.ciudadesOcultas` y, si se editaron, queda la versión
+    corregida.
+  - El nombre nuevo llega a las rutas (origen, destino y paradas) y a los servicios.
+  - El estado o referencia se usa al geocodificar y se busca también al escribirlo.
+  - Los puntos de control ya tenían Editar y Eliminar.
+- Traducciones en/pt de todo lo nuevo; reglas en `i18n_extra.py` para los textos con nombres y fechas.
+
+**Pruebas nuevas** (en `herramientas/pruebas_todas.py`):
+- `v1918_vistas.js` (21/21): lista en 360, 412 y 1366 px con hora de 12 h; ingreso con zona segura.
+- `v1918_telegram_webhook.php` (12/12): Telegram simulado.
+- `v1918_fichas.js` (11/11): propagación por id, entregados, placa vieja, GPS y lo corregido a mano.
+- `v1918_vencidos.js` (8/8): servidor y pantalla.
+- `v1918_ui.js` (22/22): Guardar todo, buscador, GPS de los tres y rutas y ciudades.
+
+**Problemas encontrados:**
+- El servidor de pruebas sirve una copia de `servidor/`: hay que volver a copiar los archivos PHP cambiados antes de correr una prueba
+  suelta (`pruebas_todas.py` lo prepara limpio).
+- El nombre de las ciudades predefinidas incluye el estado («Caracas (Distrito Capital)»).
+
+**Pendiente:**
+- El detalle del documento vencido en el mensaje del servidor queda en español (va con el nombre de la persona). La pantalla sí lo traduce
+  ítem por ítem.
+- Sin cambios nativos en esta versión: no hace falta recompilar la app para lo de esta entrega. La zona segura del ingreso sí se ve en la
+  app al actualizar el servidor, porque la app carga el CSS del servidor.
+
+---
+
 ## 1.9.17 · 17 de noviembre de 2026 (Claude) — Barra de estado del teléfono legible
 
 **Problema del dueño** (captura en Android): la barra de arriba, con la hora y las notificaciones, no se distinguía: íconos negros sobre el azul oscuro del encabezado. Preguntó además si el aviso verde del GPS estaba cortado. No lo estaba: la pantalla estaba desplazada y el comienzo del aviso quedaba bajo la barra superior fija.

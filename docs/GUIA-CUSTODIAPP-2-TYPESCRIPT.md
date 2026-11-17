@@ -285,6 +285,15 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 - Sesiones: duración en el navegador configurable y cierre por inactividad (no a custodios ni choferes).
 - Geocodificación: caché, una consulta por segundo y proveedor configurable.
 - CI: todas las pruebas y un barrido de pantallas por rol, tamaño y tema en cada subida.
+
+**Fichas por id y reglas de inicio (1.9.18)**
+- Custodio, chofer y camión se referencian por id en el servicio (en Custodiapp 2: claves foráneas). Si se guarda una copia en el servicio, el cambio de la ficha debe propagarse a todos los servicios, también a los entregados, y al nombre del GPS. Solo se copian los campos que cambiaron.
+- Un servicio no puede iniciar la ruta si el custodio, el custodio 2, el chofer o el camión tienen vencido un documento (licencia, SOAT, tecnomecánica, porte de arma si es armado, certificado médico). Lo valida el servidor.
+- «Guardar todo» en los formularios por módulos, además del botón de cada módulo.
+- Habilitar custodio o chofer con un buscador (nombre, documento o placa), no con una lista.
+- GPS: el servicio considera los equipos del custodio, del custodio 2, del chofer y del camión. El reporte usa el más reciente, y en la revisión se puede elegir cualquiera; el reporte guarda de quién es la posición.
+- Rutas habituales, ciudades (también las predefinidas, que se ocultan) y puntos: editar y eliminar. El nombre corregido llega a las rutas y a los servicios. La ciudad nueva se geocodifica con nombre, estado o referencia y país.
+- Telegram con webhook: registre siempre `secret_token` y anote los rechazos propios. Si Telegram informa 403 y hubo rechazos propios, vuelva a registrar el webhook con la clave vigente. Si no los hubo, es el cortafuegos.
 ## 7. Fases (cada una termina con versión, bitácora y demostración)
 
 | Fase | Contenido | Se da por terminada cuando |
@@ -328,7 +337,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 13. **Reglas generales de estilo pisan las específicas** (el Pánico salía blanco en una plantilla). Con tokens por componente no pasa.
 14. **Permisos del servidor del dueño**: la carpeta del panel pertenece a otro usuario y PHP (`www`) no puede crear archivos nuevos. Las funciones nuevas del panel van en archivos existentes o el actualizador debe saltar los nuevos y avisar.
 
-## 11. Estado al 17-nov-2026 (versión PHP 1.9.15)
+## 11. Estado al 17-nov-2026 (versión PHP 1.9.18)
 
 - Hecho y probado: todo lo de las secciones 5, 5.1 y 5.2. Detalle versión por versión en `docs/BITACORA.md` y `docs/seguimiento/versiones.html`.
 - Pendiente del dueño (no es código): revocar el token del bot de Telegram que se compartió en un chat; endurecer el VPS (llave SSH, firewall, fail2ban, MySQL cerrado); reglas de Nginx si se usa; SPF/DKIM/DMARC; almacenamiento S3 para respaldos; correr las pruebas en el VPS con MySQL.
@@ -347,3 +356,6 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 24. **Un rastreador no puede depender de que el teléfono se mueva**: el GPS nativo pedía posiciones con distancia mínima de 30 m y todo (envío y SMS) colgaba de la llegada de una posición nueva; con el camión detenido no salía nada. Latido propio con alarma permitida en reposo, sin distancia mínima, y la frecuencia la manda el servidor.
 25. **Un dato, un formato**: el panel de licencias guardaba en la misma lista los intentos de ingreso y los límites de consultas de la API, con formatos distintos; el filtro de uno daba avisos y borraba los otros. En Custodiapp 2, una tabla por cosa (o al menos un tipo por colección) y límites en Redis o en su propia tabla.
 26. **Un error pasajero no es un rechazo**: la versión PHP marcaba como «rechazado» cualquier error, incluso un bloqueo momentáneo de la base, y el cliente descartaba el reporte. Distinga errores definitivos (permiso, validación) de pasajeros (bloqueo, red) y deje que el cliente reintente estos.
+27. **Copias sin vínculo envejecen**: el servicio guardaba el nombre del custodio y del chofer sin propagar los cambios de la ficha, y corregir un nombre no llegaba a los servicios ni al GPS. Use ids o propague por id.
+28. **Toda lista de personas de un servicio debe contar a todas**: el custodio 2 no figuraba como activo y a su teléfono se le pedía apagar el GPS.
+29. **Una clave secreta que cambia al reinstalar** deja huérfano al webhook (403 en cada mensaje). Guárdela en la base o vuelva a registrar el webhook al detectarlo.

@@ -105,6 +105,11 @@ P = [
     ("Excel con logo y confidencialidad, inactividad y direcciones", ["node", "pruebas/v1915_excel_sesion.js"]),
     ("Íconos de las apps desde un solo archivo", [sys.executable, "pruebas/v1916_iconos.py"]),
     ("Barra de estado clara en las apps nativas", ["node", "pruebas/v1917_barra_estado.js"]),
+    ("Vistas 1.9.18: lista en celular con hora de 12 h e ingreso de la app", ["node", "pruebas/v1918_vistas.js"]),
+    ("Fichas 1.9.18: el cambio de custodio, chofer o camión llega a todos sus servicios y al GPS", ["node", "pruebas/v1918_fichas.js"]),
+    ("Documentos vencidos 1.9.18: el servicio no inicia la ruta", ["node", "pruebas/v1918_vencidos.js"]),
+    ("Pantallas 1.9.18: Guardar todo, buscador al habilitar, GPS de todos, editar rutas y ciudades", ["node", "pruebas/v1918_ui.js"]),
+    ("Telegram: webhook con 403 se repara o se explica", ["php", "pruebas/v1918_telegram_webhook.php", str(srv)]),
     ("Barrido de pantallas (roles, tamaños y temas)", ["node", "pruebas/barrido.js"]),
 ]
 res = []

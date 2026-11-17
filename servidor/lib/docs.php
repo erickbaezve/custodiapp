@@ -185,3 +185,64 @@ function proteger_perfil(&$ctx, $path, $old, $new) {
     }
     return $new;
 }
+
+/* 1.9.18: cada custodio, chofer y camión tiene su id; al cambiar su ficha (nombre, documento, teléfono, vehículo, placa…) el cambio
+   pasa a TODOS los servicios que lo llevan (en ruta, programados y entregados) y al nombre de su GPS. Solo se copian los campos que
+   cambiaron en la ficha, para no pisar lo que se corrigió a mano en un servicio. Debe ir dentro de la transacción de la escritura. */
+function fichas_propagar($path, $old, $new, $autor) {
+    if (!preg_match('#^(escoltas|conductores|camiones)/([A-Za-z0-9_-]+)$#', (string) $path, $m) || $old === null || $new === null) return 0;
+    $col = $m[1]; $id = $m[2]; $O = (array) a_arr($old); $N = (array) a_arr($new);
+    $cambio = function ($k) use ($O, $N) { return json_encode($O[$k] ?? '') !== json_encode($N[$k] ?? ''); };
+    $nPl = function ($p) { return strtoupper(preg_replace('/\s+/', '', (string) $p)); };
+    // ficha → campos del servicio
+    if ($col === 'camiones') {
+        $mm = fn($x) => trim(implode(' ', array_filter([trim((string) ($x['marca'] ?? '')), trim((string) ($x['modelo'] ?? ''))])));
+        $pl = $cambio('placa'); $mc = $mm($O) !== $mm($N); if (!$pl && !$mc) return 0;
+        $placaVieja = $nPl($O['placa'] ?? '');
+    } else {
+        $C = $col === 'escoltas' ? ['nombre', 'cedula', 'docTipo', 'tel', 'vehiculo', 'tipoVeh', 'armado', 'foto'] : ['nombre', 'cedula', 'docTipo', 'tel', 'foto'];
+        $C = array_values(array_filter($C, $cambio)); if (!$C) return 0;
+    }
+    $n = 0;
+    foreach (q("SELECT path, data FROM docs WHERE coll='servicios' AND eliminado=0 AND data LIKE ?", ['%' . ($col === 'camiones' && !empty($placaVieja) ? '' : $id) . '%'])->fetchAll() as $r) {
+        $s = json_decode((string) $r['data'], true); if (!is_array($s)) continue; $toca = false;
+        if ($col === 'camiones') {
+            $es = ($s['camId'] ?? '') === $id || (empty($s['camId']) && $placaVieja !== '' && $nPl($s['placa'] ?? '') === $placaVieja);
+            if (!$es) continue;
+            if ($pl && $nPl($s['placa'] ?? '') !== $nPl($N['placa'] ?? '')) { $s['placa'] = $nPl($N['placa'] ?? ''); $toca = true; }
+            if ($mc && (string) ($s['marca'] ?? '') !== $mm($N)) { $s['marca'] = $mm($N); $toca = true; }
+            if ($toca) $s['camId'] = $id;
+        } else {
+            $ranuras = $col === 'escoltas' ? [['escolta', 'escId'], ['escolta2', 'escId'], ['conductor', 'conId']] : [['conductor', 'conId']];
+            foreach ($ranuras as [$k, $kid]) {
+                if (!is_array($s[$k] ?? null) || (string) ($s[$k][$kid] ?? '') !== $id) continue;
+                foreach ($C as $f) { if ($k === 'conductor' && !in_array($f, ['nombre', 'cedula', 'docTipo', 'tel', 'foto'], true)) continue;
+                    if (!array_key_exists($f, $N) && !array_key_exists($f, $s[$k])) continue;
+                    if (json_encode($s[$k][$f] ?? null) !== json_encode($N[$f] ?? '')) { $s[$k][$f] = $N[$f] ?? ''; $toca = true; } }
+            }
+        }
+        if ($toca) { doc_put($r['path'], $s, 'servidor'); $n++; }
+    }
+    // nombre del GPS asignado y del chat con la sala
+    if ($col !== 'camiones' && in_array('nombre', $C, true) && trim((string) ($N['nombre'] ?? '')) !== '') {
+        try { q('UPDATE gps_dispositivos SET asig_nombre=? WHERE asig_id=?', [mb_substr((string) $N['nombre'], 0, 120), $id]); } catch (Throwable $e) {}
+        $ch = doc_get('chats/' . $id); if (is_array($ch) && ($ch['nombre'] ?? '') !== $N['nombre']) { $ch['nombre'] = $N['nombre']; doc_put('chats/' . $id, $ch, 'servidor'); }
+    }
+    if ($n) auditar('ficha_propagada', $path . ' → ' . $n . ' servicio(s)', is_string($autor) ? $autor : null);
+    return $n;
+}
+
+/* 1.9.18: documentos vencidos del personal y del camión de un servicio (licencia, SOAT, tecnomecánica, porte de arma, certificado médico).
+   Con alguno vencido el servicio no puede iniciar la ruta. Devuelve textos como «SOAT del camión ABC123 (venció el 2026-10-01)». */
+function fichas_vencidas($s) {
+    $hoy = date('Y-m-d'); $out = [];
+    $rev = function ($f, $L, $quien) use ($hoy, &$out) { if (!is_array($f)) return; foreach ($L as [$k, $nom]) { $v = (string) ($f[$k] ?? ''); if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) && $v < $hoy) $out[] = $nom . ' ' . $quien . ' (venció el ' . date('d/m/Y', strtotime($v)) . ')'; } };
+    foreach ([['escolta', 'del custodio'], ['escolta2', 'del custodio 2']] as [$k, $et]) { $id = (string) ($s[$k]['escId'] ?? ''); if ($id === '' || !empty($s['sinEscolta']) && $k === 'escolta') continue;
+        $f = doc_get('escoltas/' . $id); if (!$f) continue; $q = $et . ' ' . ($f['nombre'] ?? '');
+        $rev($f, array_merge([['licVence', 'Licencia'], ['soatVence', 'SOAT'], ['tecnoVence', 'Tecnomecánica']], !empty($f['armado']) ? [['permVence', 'Porte de arma']] : []), $q); }
+    $cid = (string) ($s['conductor']['conId'] ?? ''); if ($cid !== '') { $f = doc_get('conductores/' . $cid) ?: doc_get('escoltas/' . $cid); if ($f) $rev($f, [['licVence', 'Licencia'], ['medVence', 'Certificado médico']], 'del chofer ' . ($f['nombre'] ?? '')); }
+    $cam = !empty($s['camId']) ? doc_get('camiones/' . $s['camId']) : null; $pl = strtoupper(preg_replace('/\s+/', '', (string) ($s['placa'] ?? '')));
+    if (!$cam && $pl !== '') foreach (q("SELECT data FROM docs WHERE coll='camiones' AND eliminado=0 AND data LIKE ?", ['%' . $pl . '%'])->fetchAll() as $r) { $x = json_decode((string) $r['data'], true); if (strtoupper(preg_replace('/\s+/', '', (string) ($x['placa'] ?? ''))) === $pl) { $cam = $x; break; } }
+    if ($cam) $rev($cam, [['soatVence', 'SOAT'], ['tecnoVence', 'Tecnomecánica']], 'del camión ' . ($cam['placa'] ?? ''));
+    return $out;
+}

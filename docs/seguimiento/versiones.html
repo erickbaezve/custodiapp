@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.17",
+  actual: "1.9.18",
   fechaActual: "17 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.18", fecha: "17 nov 2026", titulo: "Fichas por id, documentos vencidos, GPS de todos y Telegram 403",
+      chips: [["ok","74/74 pruebas nuevas"],["warn","probar Telegram en el servidor real"]],
+      hecho: ["El cambio de un custodio, chofer o camión llega a todos sus servicios (también entregados) y a su GPS.","Sin iniciar la ruta si hay SOAT, tecnomecánica, licencia, porte de arma o certificado médico vencido.","«Guardar todo» en custodio y chofer; buscador al habilitar.","Ubicación más reciente entre 2 custodios y chofer; en la revisión, la de cualquiera.","Editar y eliminar rutas habituales y ciudades; la ciudad se ubica con su estado o referencia.","Telegram 403: se repara solo si fue la clave; si es el cortafuegos, se explica.","Celular: hora y ruta separadas en la lista; ingreso de la app debajo de la barra del teléfono."],
+      problemas: ["Al reinstalar cambiaba la clave del webhook y Telegram recibía 403.","Al teléfono del custodio 2 se le pedía apagar el GPS: no figuraba como activo."],
+      archivos: ["servidor/lib/docs.php","servidor/lib/telegram.php","servidor/lib/gps.php","servidor/api/index.php","app/rastreo.html","servidor/rcc-offline.css","pruebas/v1918_*"]
+    },
     {
       v: "1.9.17", fecha: "17 nov 2026", titulo: "Barra de estado del teléfono legible en las apps",
       chips: [["ok","9/9 barra de estado"]],
