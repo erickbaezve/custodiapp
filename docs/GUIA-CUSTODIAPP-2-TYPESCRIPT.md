@@ -292,6 +292,9 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 - El chat de la sala lista a todos los custodios y choferes con acceso a la app, con buscador por nombre, documento, placa y guía.
 - Apps nativas: el servidor se pide una vez, se valida (versión e instalado) y no se puede cambiar.
 
+**Paradas programadas (1.9.25)**
+- Cada parada con nombre, coordenadas, hora estimada y minutos permitidos; el servidor marca llegada (≤ 300 m) y salida (> 500 m) con cada posición GPS.
+
 **Licencia vitalicia (1.9.24)**
 - Clave firmada (Ed25519) por el panel con empresa, dominio y funciones apagadas; la instalación la verifica sin red con la clave pública fija. Nunca la pase a mayúsculas.
 
@@ -352,7 +355,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 13. **Reglas generales de estilo pisan las específicas** (el Pánico salía blanco en una plantilla). Con tokens por componente no pasa.
 14. **Permisos del servidor del dueño**: la carpeta del panel pertenece a otro usuario y PHP (`www`) no puede crear archivos nuevos. Las funciones nuevas del panel van en archivos existentes o el actualizador debe saltar los nuevos y avisar.
 
-## 11. Estado al 17-nov-2026 (versión PHP 1.9.24)
+## 11. Estado al 17-nov-2026 (versión PHP 1.9.25)
 
 - Hecho y probado: todo lo de las secciones 5, 5.1 y 5.2. Detalle versión por versión en `docs/BITACORA.md` y `docs/seguimiento/versiones.html`.
 - Pendiente del dueño (no es código): revocar el token del bot de Telegram que se compartió en un chat; endurecer el VPS (llave SSH, firewall, fail2ban, MySQL cerrado); reglas de Nginx si se usa; SPF/DKIM/DMARC; almacenamiento S3 para respaldos; correr las pruebas en el VPS con MySQL.

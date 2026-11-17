@@ -21373,5 +21373,80 @@
 "como clave de licencia. Funciona solo en su dominio, sin consultar este panel; las actualizaciones siguen saliendo de aquí (si lo suspende, deja de recibir actualizaciones pero su sistema sigue funcionando).",
 "as the license key. It works only on their domain, without contacting this panel; updates still come from here (if you suspend it, it stops receiving updates but their system keeps working).",
 "como chave de licença. Funciona só no domínio dele, sem consultar este painel; as atualizações continuam saindo daqui (se suspender, deixa de receber atualizações, mas o sistema continua funcionando)."
+],
+[
+"Busque un punto de control, peaje o ciudad",
+"Search for a checkpoint, toll or city",
+"Busque um ponto de controle, pedágio ou cidade"
+],
+[
+"Parada",
+"Stop",
+"Parada"
+],
+[
+"Hora estimada",
+"Estimated time",
+"Hora estimada"
+],
+[
+"Minutos permitidos",
+"Allowed minutes",
+"Minutos permitidos"
+],
+[
+"Quitar parada",
+"Remove stop",
+"Remover parada"
+],
+[
+"Sin paradas programadas.",
+"No planned stops.",
+"Sem paradas programadas."
+],
+[
+"Agregar parada",
+"Add stop",
+"Adicionar parada"
+],
+[
+"Hora estimada y minutos permitidos son opcionales. Con el GPS, cada parada se marca sola al llegar y al salir; si pasa del tiempo permitido, se avisa.",
+"Estimated time and allowed minutes are optional. With GPS, each stop is marked automatically on arrival and departure; if the allowed time is exceeded, you are warned.",
+"Hora estimada e minutos permitidos são opcionais. Com o GPS, cada parada é marcada sozinha ao chegar e ao sair; se passar do tempo permitido, avisa."
+],
+[
+"estimada",
+"estimated",
+"estimada"
+],
+[
+"llegó",
+"arrived",
+"chegou"
+],
+[
+"salió",
+"left",
+"saiu"
+],
+[
+"en la parada",
+"at the stop",
+"na parada"
+],
+[
+"pasó del tiempo permitido",
+"exceeded the allowed time",
+"passou do tempo permitido"
+],
+[
+"pendiente",
+"pending",
+"pendente"
+],
+[
+"sin coordenadas: no se marca con el GPS",
+"no coordinates: not marked by GPS",
+"sem coordenadas: não é marcada pelo GPS"
 ]
 ]

@@ -21,6 +21,8 @@ const srv=http.createServer((q,s)=>{const u=q.url.split('?')[0];if(u==='/'){s.wr
    st.fsa={};st.selId='s1';st.showUbi=true;st.d.ubi={sid:'s1',estado:'entregado',entrega:true,novedadTipo:'Llegada a destino'};document.body.innerHTML=__ev('ubiForm')(st.servicios[0]);
    const bt=[...document.querySelectorAll('#f_ubi [data-ugps]')].map(x=>x.textContent);return {bt,sel:!!document.querySelector('#u_gsel')}});
   T('entrega: botones para elegir el GPS de cada uno (como en la revisión) ('+g.bt.length+')',g.bt.length===3&&/Billy/.test(g.bt.join())&&!g.sel);
+  const g1=await p.evaluate(()=>{const st=__ev('st');st.gpsD.dispositivos=st.gpsD.dispositivos.slice(0,1);st.d.ubi={sid:'s1'};document.body.innerHTML=__ev('ubiForm')(st.servicios[0]);return {bt:document.querySelectorAll('#f_ubi [data-ugps]').length,viejo:!!document.getElementById('gpsBtn')}});
+  T('1.9.25: reporte de la sala con un solo GPS: «Más reciente» + el botón de esa persona, sin el botón suelto',g1.bt===2&&!g1.viejo);
   T('las barras fijas se acomodan al alto real del encabezado y de la hora',/\.sala\.stk\{position:sticky;top:calc\(env\(safe-area-inset-top,0px\) \+ var\(--hdrh,62px\) \+ var\(--rjh,0px\)/.test(src)&&/scroll-padding-top/.test(src)&&/--rjh/.test(src));
   const off=fs.readFileSync(P+'/servidor/rcc-offline.js','utf8');
   T('descargas en Android e iPhone: guarda en Descargas/Custodiapp o abre Compartir',/RG\.guardarArchivo\(/.test(off)&&/navigator\.share\(\{ files:/.test(off)&&/function bajarBlob/.test(src));

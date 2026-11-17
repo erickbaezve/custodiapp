@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.24",
+  actual: "1.9.25",
   fechaActual: "17 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.25", fecha: "17 nov 2026", titulo: "Paradas programadas mejoradas",
+      chips: [["ok","17/17 pruebas nuevas"]],
+      hecho: ["Paradas con buscador, hora estimada y minutos permitidos.","Llegada y salida marcadas solas con el GPS.","Aviso en rojo si se pasa del tiempo permitido."],
+      problemas: [],
+      archivos: ["app/rastreo.html","servidor/lib/gps.php","pruebas/v1925_*"]
+    },
     {
       v: "1.9.24", fecha: "17 nov 2026", titulo: "Licencia vitalicia",
       chips: [["ok","11/11 prueba nueva"]],

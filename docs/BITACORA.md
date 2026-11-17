@@ -31,6 +31,26 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.25 · 17 de noviembre de 2026 (Claude) — Paradas programadas mejoradas
+
+**Pedido del dueño (aprobado):** elegir las paradas del catálogo, con hora y tiempo permitido, marcarlas cumplidas con el GPS y avisar si se pasa del tiempo.
+
+**Qué se hizo:**
+- **Formulario:** `parEditor` (una fila por parada: buscador `dl_ubic`, hora, minutos, quitar), `parLista`/`parSync`. Los nombres siguen en `paradasTxt`, así que las rutas habituales y el resumen funcionan igual.
+- Al guardar: `paradasP` = `[{n, hora, min, coords}]`, con las coordenadas del punto de control o de la ciudad (`parCoords`).
+- **Servidor:** `gps_paradas` en `gps_actualizar_servicio`, con cada posición y antes del límite de frecuencia: a 300 m o menos anota `llego`, a más de 500 m anota `salio` (`paradasEst`). `gps_dist_m` calcula la distancia (haversine).
+- **Detalle:** `parEstadoHtml` muestra ✓ llegó y salió con los minutos, ⚠ si pasó del tiempo permitido, «pendiente», o «sin coordenadas».
+- Pruebas `v1925_paradas.php` (8/8) y `v1925_paradas_ui.js` (9/9).
+
+**Reporte de la sala (pedido del dueño):**
+- la botonera de GPS del reporte (`gpsBotonesHtml`) ahora sale también con un solo GPS y reemplaza el botón suelto «Ubicación del GPS», igual que en la revisión;
+- antes solo salía con 2 GPS o más;
+- `v1922_varios.js` pasó a 12/12.
+
+**Pendiente:** alerta en la campana cuando se pasa del tiempo en una parada (hoy se ve en el detalle); parada no programada como alerta propia.
+
+---
+
 ## 1.9.24 · 17 de noviembre de 2026 (Claude) — Licencia vitalicia
 
 **Pedido del dueño:** vender una licencia vitalicia que no dependa del panel, atada a un solo dominio, con actualizaciones para siempre.
