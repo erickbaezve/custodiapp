@@ -75,6 +75,7 @@ function gps_actualizar_servicio($d, $lat, $lon, $vel, $t, $fuente) {
         if ($h = gps_servicio_persona($d)) { $s = $h[1]; $sid = $h[0]; }
     }
     if (!$s || !$sid) return;
+    try { $s = gps_paradas($sid, $s, $lat, $lon, $t); } catch (Throwable $e) {} // 1.9.25: paradas programadas cumplidas con el GPS
     $prev = $s['gpsVivo']['ms'] ?? 0;
     // la posición en vivo del servicio se renueva cada ~15 min (el recorrido completo queda en gps_posiciones);
     // 1.9.10: la de un teléfono de custodio o chofer, al ritmo que configuró el panel (p. ej. cada 5 min)
@@ -83,6 +84,22 @@ function gps_actualizar_servicio($d, $lat, $lon, $vel, $t, $fuente) {
     doc_put('servicios/' . $sid, merge_update(json_decode(json_encode($s)), ['gpsVivo' => ['coords' => round($lat, 6) . ',' . round($lon, 6), 'vel' => $vel, 'ms' => $t, 't' => gmdate('c', (int) ($t / 1000)), 'fuente' => $fuente, 'quien' => !empty($d['asig_tipo']) ? (($d['asig_tipo'] === 'chofer' ? 'Chofer ' : 'Custodio ') . ($d['asig_nombre'] ?? '')) : '', 'disp' => $d['nombre'] ?: $d['imei']]]), 'gps');
 }
 
+/* 1.9.25: paradas programadas. Si el GPS pasa a menos de 300 m de una parada con coordenadas, se anota la hora de llegada; al
+   alejarse más de 500 m, la de salida. La app muestra «✓ 13:42», el tiempo que estuvo y si pasó del permitido. */
+function gps_dist_m($a1, $o1, $a2, $o2) { $r = 6371000; $p = M_PI / 180; $x = sin(($a2 - $a1) * $p / 2) ** 2 + cos($a1 * $p) * cos($a2 * $p) * sin(($o2 - $o1) * $p / 2) ** 2; return 2 * $r * asin(min(1, sqrt($x))); }
+function gps_paradas($sid, $s, $lat, $lon, $t) {
+    $P = $s['paradasP'] ?? null; if (!is_array($P) || !$P || ($s['estado'] ?? '') === 'entregado') return $s;
+    $E = is_array($s['paradasEst'] ?? null) ? $s['paradasEst'] : []; $cambio = false;
+    foreach ($P as $i => $p) {
+        $c = array_map('floatval', explode(',', (string) ($p['coords'] ?? ''))); if (count($c) !== 2 || (!$c[0] && !$c[1])) continue;
+        $d = gps_dist_m($lat, $lon, $c[0], $c[1]); $e = is_array($E[$i] ?? null) ? $E[$i] : [];
+        if ($d <= 300 && empty($e['llego'])) { $e['llego'] = (int) $t; $cambio = true; }
+        elseif ($d > 500 && !empty($e['llego']) && empty($e['salio'])) { $e['salio'] = (int) $t; $cambio = true; }
+        $E[$i] = $e;
+    }
+    if ($cambio) { $s['paradasEst'] = $E; doc_put('servicios/' . $sid, $s, 'gps'); }
+    return $s;
+}
 // 1.9.4: ¿la persona dueña del teléfono (equipo «app-…») tiene un servicio en curso? Si no, la app de Android apaga su GPS y los SMS.
 function gps_persona_activa($imei) {
     $d = q1('SELECT * FROM gps_dispositivos WHERE imei=?', [$imei]); if (!$d || empty($d['asig_tipo']) || empty($d['asig_id'])) return true; // sin dueño conocido: no se corta
