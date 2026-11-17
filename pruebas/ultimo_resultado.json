@@ -1,16 +1,16 @@
 {
- "version": "1.9.25",
- "fecha": "2026-11-17 23:33:09",
+ "version": "1.9.26",
+ "fecha": "2026-11-17 23:39:08",
  "php": "8.3.6",
- "ok": 1605,
- "total": 1605,
+ "ok": 1617,
+ "total": 1617,
  "todas_bien": true,
  "pruebas": [
   {
    "prueba": "Sesiones del teléfono",
    "ok": 5,
    "total": 5,
-   "segundos": 0.6,
+   "segundos": 0.5,
    "fallas": []
   },
   {
@@ -38,14 +38,14 @@
    "prueba": "Datos ajenos y concurrencia",
    "ok": 16,
    "total": 16,
-   "segundos": 1.7,
+   "segundos": 2.1,
    "fallas": []
   },
   {
    "prueba": "Centro de seguridad",
    "ok": 24,
    "total": 24,
-   "segundos": 9.9,
+   "segundos": 10.0,
    "fallas": []
   },
   {
@@ -66,7 +66,7 @@
    "prueba": "Notificaciones push (API + Google)",
    "ok": 15,
    "total": 15,
-   "segundos": 0.8,
+   "segundos": 0.7,
    "fallas": []
   },
   {
@@ -150,21 +150,21 @@
    "prueba": "Licencia: funciones activables y planes",
    "ok": 20,
    "total": 20,
-   "segundos": 1.0,
+   "segundos": 0.9,
    "fallas": []
   },
   {
    "prueba": "Cerrar todas las demás sesiones",
    "ok": 12,
    "total": 12,
-   "segundos": 2.0,
+   "segundos": 1.9,
    "fallas": []
   },
   {
    "prueba": "CRM de WhatsApp",
    "ok": 26,
    "total": 26,
-   "segundos": 2.4,
+   "segundos": 2.5,
    "fallas": []
   },
   {
@@ -185,35 +185,35 @@
    "prueba": "Push en la app Android (Firebase)",
    "ok": 20,
    "total": 20,
-   "segundos": 0.8,
+   "segundos": 0.7,
    "fallas": []
   },
   {
    "prueba": "PDF del informe y del cumplido en hoja carta",
    "ok": 24,
    "total": 24,
-   "segundos": 15.3,
+   "segundos": 15.0,
    "fallas": []
   },
   {
    "prueba": "Frecuencia del GPS y del SMS de cada teléfono",
    "ok": 18,
    "total": 18,
-   "segundos": 1.0,
+   "segundos": 0.9,
    "fallas": []
   },
   {
    "prueba": "Nombre de la ubicación: punto a 200 m o dirección exacta",
    "ok": 10,
    "total": 10,
-   "segundos": 2.8,
+   "segundos": 2.7,
    "fallas": []
   },
   {
    "prueba": "Vistas: itinerario, hora en listas, Eliminar y aviso del GPS",
    "ok": 15,
    "total": 15,
-   "segundos": 3.5,
+   "segundos": 3.4,
    "fallas": []
   },
   {
@@ -241,7 +241,7 @@
    "prueba": "Íconos de las apps desde un solo archivo",
    "ok": 10,
    "total": 10,
-   "segundos": 0.4,
+   "segundos": 0.5,
    "fallas": []
   },
   {
@@ -255,7 +255,7 @@
    "prueba": "Vistas 1.9.18: lista en celular con hora de 12 h e ingreso de la app",
    "ok": 21,
    "total": 21,
-   "segundos": 3.0,
+   "segundos": 3.1,
    "fallas": []
   },
   {
@@ -276,14 +276,14 @@
    "prueba": "Pantallas 1.9.18: Guardar todo, buscador al habilitar, GPS de todos, editar rutas y ciudades",
    "ok": 22,
    "total": 22,
-   "segundos": 1.1,
+   "segundos": 1.2,
    "fallas": []
   },
   {
    "prueba": "Doble factor fuerte obligatorio para coordinadores (1.9.19)",
    "ok": 10,
    "total": 10,
-   "segundos": 0.9,
+   "segundos": 1.0,
    "fallas": []
   },
   {
@@ -318,7 +318,7 @@
    "prueba": "Apps: servidor una sola vez, comprobado y sin poder cambiarlo (1.9.20)",
    "ok": 10,
    "total": 10,
-   "segundos": 1.6,
+   "segundos": 1.7,
    "fallas": []
   },
   {
@@ -339,7 +339,7 @@
    "prueba": "Nuevo usuario: volver de Destinatario a otro rol (1.9.21)",
    "ok": 5,
    "total": 5,
-   "segundos": 0.9,
+   "segundos": 0.8,
    "fallas": []
   },
   {
@@ -353,7 +353,7 @@
    "prueba": "Teclado que no se cierra, ingreso que no se reinicia, aviso de vencidos (1.9.23)",
    "ok": 6,
    "total": 6,
-   "segundos": 5.7,
+   "segundos": 5.6,
    "fallas": []
   },
   {
@@ -378,17 +378,24 @@
    "fallas": []
   },
   {
+   "prueba": "Reportes de custodios y choferes por Telegram (1.9.26)",
+   "ok": 12,
+   "total": 12,
+   "segundos": 0.6,
+   "fallas": []
+  },
+  {
    "prueba": "Telegram: webhook con 403 se repara o se explica",
    "ok": 12,
    "total": 12,
-   "segundos": 0.5,
+   "segundos": 0.6,
    "fallas": []
   },
   {
    "prueba": "Barrido de pantallas (roles, tamaños y temas)",
    "ok": 954,
    "total": 954,
-   "segundos": 86.1,
+   "segundos": 86.3,
    "fallas": []
   }
  ]

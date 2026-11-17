@@ -1,5 +1,9 @@
 [
 {
+"v": "v344 · 1.9.26",
+"t": "**Reportes por Telegram.** El custodio o chofer escribe /reporte al bot de la empresa y el bot lo guía: elige el servicio, toca «📍 Enviar mi ubicación» (usa el GPS del teléfono), elige el evento, escribe el detalle (o «Sin detalle»), envía fotos y toca «Listo». En la entrega pide además el nombre y el documento de quien recibe y la foto del documento firmado (Telegram no permite firmar en pantalla). El reporte llega a «Reportes por aprobar», como desde la app. El bot reconoce a la persona por el usuario o el teléfono de Telegram registrado en su ficha de Custodios o Choferes."
+},
+{
 "v": "v343 · 1.9.25",
 "t": "**Paradas programadas mejoradas.** En «Nuevo servicio» → Paradas, cada parada es una fila con buscador (puntos de control, peajes y ciudades), hora estimada y minutos permitidos; «+ Agregar parada» y «×» para quitar. Al guardar, cada parada toma las coordenadas del punto o de la ciudad. Con el GPS del custodio, del chofer o del camión, la parada se marca sola: «✓ llegó 13:42 · salió 14:05 · 23 min». Si pasa del tiempo permitido, se marca en rojo («⚠ pasó del tiempo permitido»). Las rutas habituales siguen cargando sus paradas. **Reporte de la sala o del coordinador:** junto a «Ubicación GPS» aparece siempre la botonera de la revisión: «Más reciente» y un botón por cada custodio y chofer del servicio, con hace cuánto llegó su señal. Sale aunque haya un solo GPS, y reemplaza el botón suelto «Ubicación del GPS»."
 },
