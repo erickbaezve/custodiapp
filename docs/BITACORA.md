@@ -31,6 +31,24 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.26 · 17 de noviembre de 2026 (Claude) — Reportes por Telegram
+
+**Pedido del dueño:** que choferes y custodios puedan enviar reportes por Telegram con todo lo que pide la app (ubicación, fotos, firma).
+
+**Qué se hizo:**
+- `servidor/lib/tg_reporte.php`:
+  - conversación por estado (`ajuste tgr:<chat>`, dura 30 min): `/reporte` → servicio → ubicación (`request_location`) → evento → detalle → fotos → Listo;
+  - en la entrega: nombre y documento de quien recibe, más la foto del documento firmado (obligatoria);
+  - `tgr_persona` reconoce a la persona por el usuario o el teléfono de Telegram de su ficha (`escoltas` / `conductores`);
+  - `tgr_foto` descarga la foto con `getFile` y la guarda en el almacén de fotos;
+  - `tgr_crear` escribe en `propuestas/<uid>/items` (el uid es el de su usuario de la app o `tg-<id>`), así que la sala lo ve en «Reportes por aprobar».
+- `telegram.php`: los botones `r:…` y los mensajes de una conversación abierta van primero a `tgr_*`; si no, sigue el bot de consultas.
+- Prueba `v1926_telegram_reporte.php` (12/12), con un Telegram simulado.
+
+**Limitación:** Telegram no permite firmar en pantalla; la firma se reemplaza por la foto del documento firmado.
+
+---
+
 ## 1.9.25 · 17 de noviembre de 2026 (Claude) — Paradas programadas mejoradas
 
 **Pedido del dueño (aprobado):** elegir las paradas del catálogo, con hora y tiempo permitido, marcarlas cumplidas con el GPS y avisar si se pasa del tiempo.

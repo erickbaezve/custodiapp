@@ -20,6 +20,7 @@ function tg_registrar_update($u) {
     if (isset($u['callback_query']['message']['chat']['id'])) {
         $cq = $u['callback_query']; $chat = (string) $cq['message']['chat']['id']; tg_api('answerCallbackQuery', ['callback_query_id' => $cq['id'] ?? '', 'text' => '⏳']);
         $old = q1('SELECT * FROM telegram_chats WHERE chat_id=?', [$chat]); $usr = strtolower($cq['from']['username'] ?? '') ?: ($old['usuario'] ?? '');
+        try { require_once __DIR__ . '/tg_reporte.php'; if (tgr_boton($chat, (string) ($cq['data'] ?? ''), $usr, (string) ($old['telefono'] ?? ''))) return; } catch (Throwable $e) { error_log('[rcc] tg reporte: ' . $e->getMessage()); } // 1.9.26: reportes por Telegram
         require_once __DIR__ . '/bot.php'; bot_tg_mensaje($chat, (string) ($cq['data'] ?? 'menu'), $usr, (string) ($old['telefono'] ?? ''), $cq['message']['message_id'] ?? null); return;
     }
     $m = $u['message'] ?? null; if (!$m || !isset($m['chat']['id'])) return;
@@ -32,6 +33,7 @@ function tg_registrar_update($u) {
     if ($old) q('UPDATE telegram_chats SET usuario=?, telefono=?, nombre=?, actualizado=? WHERE chat_id=?', [$usr, $tel, $nom, ahora_ms(), $chat]);
     else q('INSERT INTO telegram_chats (chat_id, usuario, telefono, nombre, actualizado) VALUES (?,?,?,?,?)', [$chat, $usr, $tel, $nom, ahora_ms()]);
     $txt = $m['text'] ?? '';
+    try { require_once __DIR__ . '/tg_reporte.php'; if (strpos($txt, '/start') !== 0 && !isset($m['contact']) && tgr_mensaje($chat, $m, (string) $usr, (string) $tel)) return; } catch (Throwable $e) { error_log('[rcc] tg reporte: ' . $e->getMessage()); } // 1.9.26
     // 1.6.57: bot de consultas (si está activado): todo lo que no sea /start ni compartir número lo responde el bot
     if ($txt !== '' && strpos($txt, '/start') !== 0 && !isset($m['contact'])) { require_once __DIR__ . '/bot.php'; if (bot_tg_mensaje($chat, $txt, $usr, $tel)) return; }
     if (strpos($txt, '/start') === 0 || isset($m['contact'])) {

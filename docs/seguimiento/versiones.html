@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.25",
+  actual: "1.9.26",
   fechaActual: "17 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.26", fecha: "17 nov 2026", titulo: "Reportes por Telegram",
+      chips: [["ok","12/12 prueba nueva"]],
+      hecho: ["/reporte en el bot: servicio, ubicación, evento, detalle y fotos.","Entrega con quién recibe y foto del documento firmado.","Llega a «Reportes por aprobar» como desde la app."],
+      problemas: [],
+      archivos: ["servidor/lib/tg_reporte.php","servidor/lib/telegram.php","pruebas/v1926_telegram_reporte.php"]
+    },
     {
       v: "1.9.25", fecha: "17 nov 2026", titulo: "Paradas programadas mejoradas",
       chips: [["ok","17/17 pruebas nuevas"]],

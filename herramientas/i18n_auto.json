@@ -21448,5 +21448,55 @@
 "sin coordenadas: no se marca con el GPS",
 "no coordinates: not marked by GPS",
 "sem coordenadas: não é marcada pelo GPS"
+],
+[
+"Ese paso ya pasó. Para empezar de nuevo escriba /reporte.",
+"That step is over. To start again type /reporte.",
+"Esse passo já passou. Para começar de novo escreva /reporte."
+],
+[
+"Ese servicio ya no está en curso.",
+"That trip is no longer in progress.",
+"Esse serviço não está mais em andamento."
+],
+[
+"Ubicación GPS (Telegram)",
+"GPS location (Telegram)",
+"Localização GPS (Telegram)"
+],
+[
+"Ubicación compartida por Telegram",
+"Location shared via Telegram",
+"Localização compartilhada pelo Telegram"
+],
+[
+"recibida. Envíe otra o toque «Listo».",
+"received. Send another or tap «Done».",
+"recebida. Envie outra ou toque em «Pronto»."
+],
+[
+"¿Qué evento reporta?",
+"What event are you reporting?",
+"Que evento está reportando?"
+],
+[
+"✓ Ubicación recibida.",
+"✓ Location received.",
+"✓ Localização recebida."
+],
+[
+"📍 Enviar mi ubicación",
+"📍 Send my location",
+"📍 Enviar minha localização"
+],
+[
+"📍 Toque «Enviar mi ubicación» para compartir dónde está (usa el GPS del teléfono).",
+"📍 Tap «Send my location» to share where you are (uses the phone's GPS).",
+"📍 Toque em «Enviar minha localização» para compartilhar onde está (usa o GPS do telefone)."
+],
+[
+"No encuentro su ficha de custodio o chofer con este Telegram. Pida a la sala de control que registre su usuario de Telegram (o su teléfono) en su ficha, y toque «Compartir mi número».",
+"I can't find your escort or driver record with this Telegram. Ask the control room to register your Telegram user (or your phone) in your record, and tap «Share my number».",
+"Não encontro seu cadastro de escolta ou motorista com este Telegram. Peça à sala de controle que registre seu usuário do Telegram (ou seu telefone) no cadastro e toque em «Compartilhar meu número»."
 ]
 ]
