@@ -1,10 +1,10 @@
 {
- "version": "1.9.18",
- "fecha": "2026-11-17 17:45:51",
+ "version": "1.9.19",
+ "fecha": "2026-11-17 18:08:27",
  "php": "8.3.6",
- "ok": 1481,
- "total": 1481,
- "todas_bien": true,
+ "ok": 1515,
+ "total": 1516,
+ "todas_bien": false,
  "pruebas": [
   {
    "prueba": "Sesiones del teléfono",
@@ -17,21 +17,21 @@
    "prueba": "Permisos por rol",
    "ok": 8,
    "total": 8,
-   "segundos": 0.8,
+   "segundos": 0.9,
    "fallas": []
   },
   {
    "prueba": "GPS de la app",
    "ok": 8,
    "total": 8,
-   "segundos": 0.5,
+   "segundos": 0.6,
    "fallas": []
   },
   {
    "prueba": "GPS por SMS",
    "ok": 14,
    "total": 14,
-   "segundos": 0.8,
+   "segundos": 0.7,
    "fallas": []
   },
   {
@@ -45,28 +45,28 @@
    "prueba": "Centro de seguridad",
    "ok": 24,
    "total": 24,
-   "segundos": 9.9,
+   "segundos": 10.1,
    "fallas": []
   },
   {
    "prueba": "Difusión",
    "ok": 21,
    "total": 21,
-   "segundos": 0.5,
+   "segundos": 0.6,
    "fallas": []
   },
   {
    "prueba": "Listas automáticas",
    "ok": 15,
    "total": 15,
-   "segundos": 0.5,
+   "segundos": 0.6,
    "fallas": []
   },
   {
    "prueba": "Notificaciones push (API + Google)",
    "ok": 15,
    "total": 15,
-   "segundos": 1.0,
+   "segundos": 1.1,
    "fallas": []
   },
   {
@@ -87,21 +87,21 @@
    "prueba": "Respaldos: prueba de restauración",
    "ok": 9,
    "total": 9,
-   "segundos": 0.5,
+   "segundos": 0.6,
    "fallas": []
   },
   {
    "prueba": "Panel de licencias: Difusión",
    "ok": 16,
    "total": 16,
-   "segundos": 0.3,
+   "segundos": 0.5,
    "fallas": []
   },
   {
    "prueba": "Auditoría interna: ataques a la API",
    "ok": 16,
    "total": 16,
-   "segundos": 0.8,
+   "segundos": 0.9,
    "fallas": []
   },
   {
@@ -143,21 +143,21 @@
    "prueba": "Notificaciones push: listas propias",
    "ok": 8,
    "total": 8,
-   "segundos": 0.4,
+   "segundos": 0.5,
    "fallas": []
   },
   {
    "prueba": "Licencia: funciones activables y planes",
    "ok": 20,
    "total": 20,
-   "segundos": 0.9,
+   "segundos": 1.0,
    "fallas": []
   },
   {
    "prueba": "Cerrar todas las demás sesiones",
    "ok": 12,
    "total": 12,
-   "segundos": 2.1,
+   "segundos": 2.0,
    "fallas": []
   },
   {
@@ -185,21 +185,21 @@
    "prueba": "Push en la app Android (Firebase)",
    "ok": 20,
    "total": 20,
-   "segundos": 0.7,
+   "segundos": 0.8,
    "fallas": []
   },
   {
    "prueba": "PDF del informe y del cumplido en hoja carta",
    "ok": 24,
    "total": 24,
-   "segundos": 14.6,
+   "segundos": 15.7,
    "fallas": []
   },
   {
    "prueba": "Frecuencia del GPS y del SMS de cada teléfono",
    "ok": 18,
    "total": 18,
-   "segundos": 0.9,
+   "segundos": 1.0,
    "fallas": []
   },
   {
@@ -213,28 +213,30 @@
    "prueba": "Vistas: itinerario, hora en listas, Eliminar y aviso del GPS",
    "ok": 15,
    "total": 15,
-   "segundos": 3.5,
+   "segundos": 3.7,
    "fallas": []
   },
   {
    "prueba": "Ventana de permisos del GPS en segundo plano",
    "ok": 15,
    "total": 15,
-   "segundos": 0.9,
+   "segundos": 1.0,
    "fallas": []
   },
   {
    "prueba": "Duplicados simultáneos, reintentos y GPS con memoria del servicio",
-   "ok": 16,
+   "ok": 15,
    "total": 16,
-   "segundos": 1.9,
-   "fallas": []
+   "segundos": 2.0,
+   "fallas": [
+    "FALLA 8 envíos simultáneos del mismo correo: un solo correo en la cola (2) y respuestas 200"
+   ]
   },
   {
    "prueba": "Excel con logo y confidencialidad, inactividad y direcciones",
    "ok": 18,
    "total": 18,
-   "segundos": 3.0,
+   "segundos": 2.9,
    "fallas": []
   },
   {
@@ -255,20 +257,20 @@
    "prueba": "Vistas 1.9.18: lista en celular con hora de 12 h e ingreso de la app",
    "ok": 21,
    "total": 21,
-   "segundos": 3.1,
+   "segundos": 3.0,
    "fallas": []
   },
   {
    "prueba": "Fichas 1.9.18: el cambio de custodio, chofer o camión llega a todos sus servicios y al GPS",
    "ok": 11,
    "total": 11,
-   "segundos": 0.5,
+   "segundos": 0.4,
    "fallas": []
   },
   {
    "prueba": "Documentos vencidos 1.9.18: el servicio no inicia la ruta",
-   "ok": 8,
-   "total": 8,
+   "ok": 9,
+   "total": 9,
    "segundos": 0.9,
    "fallas": []
   },
@@ -280,17 +282,45 @@
    "fallas": []
   },
   {
+   "prueba": "Doble factor fuerte obligatorio para coordinadores (1.9.19)",
+   "ok": 10,
+   "total": 10,
+   "segundos": 0.9,
+   "fallas": []
+  },
+  {
+   "prueba": "Aviso de ingreso desde un equipo nuevo (1.9.19)",
+   "ok": 9,
+   "total": 9,
+   "segundos": 0.0,
+   "fallas": []
+  },
+  {
+   "prueba": "Licencias: clave pública del panel incluida en el paquete (1.9.19)",
+   "ok": 9,
+   "total": 9,
+   "segundos": 0.0,
+   "fallas": []
+  },
+  {
+   "prueba": "Política de seguridad sin scripts en línea: instalador y panel (1.9.19)",
+   "ok": 6,
+   "total": 6,
+   "segundos": 1.6,
+   "fallas": []
+  },
+  {
    "prueba": "Telegram: webhook con 403 se repara o se explica",
    "ok": 12,
    "total": 12,
-   "segundos": 0.5,
+   "segundos": 0.6,
    "fallas": []
   },
   {
    "prueba": "Barrido de pantallas (roles, tamaños y temas)",
    "ok": 954,
    "total": 954,
-   "segundos": 85.5,
+   "segundos": 85.8,
    "fallas": []
   }
  ]

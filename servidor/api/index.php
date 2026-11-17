@@ -555,10 +555,13 @@ case 'sync': {
             if ($u['rol'] === 'escolta') { $resultados[] = ['id' => $id, 'ok' => false, 'error' => 'sin permiso']; continue; }
             $n = (int) q1('SELECT COUNT(*) n FROM correos WHERE autor=? AND creado>?', [$u['id'], ahora_ms() - 3600000])['n'];
             if ($n >= (int) cfg('correos_por_hora', 300)) { $resultados[] = ['id' => $id, 'ok' => false, 'error' => 'límite de correos por hora alcanzado']; continue; }
-            $e = correo_encolar($id, (array)a_arr($op->data ?? []), $u['id']);
-            try { q('INSERT INTO ops (op_id, usuario_id, t, resultado) VALUES (?,?,?,?)', [$id, $u['id'], ahora_ms(), $e ? 'error' : 'ok']); } catch (PDOException $e2) { // 1.9.15: duplicado simultáneo: se deja un solo correo en la cola
-                $mn = (int) (q1('SELECT MIN(id) AS m FROM correos WHERE op_id=?', [$id])['m'] ?? 0); if ($mn) q("DELETE FROM correos WHERE op_id=? AND id>? AND estado='pendiente'", [$id, $mn]);
-                $resultados[] = ['id' => $id, 'ok' => true, 'dup' => true]; continue; }
+            // 1.9.19: primero se reserva la operación (clave única) y solo quien la gana encola el correo. Antes se encolaba y después se
+            // registraba: con 8 envíos simultáneos del mismo correo a veces quedaban 2 en la cola.
+            try { q('INSERT INTO ops (op_id, usuario_id, t, resultado) VALUES (?,?,?,?)', [$id, $u['id'], ahora_ms(), 'ok']); }
+            catch (PDOException $e2) { $resultados[] = ['id' => $id, 'ok' => true, 'dup' => true]; continue; }
+            try { $e = correo_encolar($id, (array)a_arr($op->data ?? []), $u['id']); }
+            catch (Throwable $e3) { try { q('DELETE FROM ops WHERE op_id=?', [$id]); } catch (Throwable $e4) {} error_log('[rcc] correo ' . $id . ': ' . $e3->getMessage()); $resultados[] = ['id' => $id, 'ok' => false, 'retry' => true, 'error' => 'servidor ocupado; se reintentará']; continue; } // se libera para que el reintento lo encole
+            if ($e) q('UPDATE ops SET resultado=? WHERE op_id=?', ['error', $id]);
             $resultados[] = ['id' => $id, 'ok' => !$e, 'error' => $e]; continue;
         }
         if (strpos($path, 'chats/') === 0 && !licencia_funcion('chat')) { $resultados[] = ['id' => $id, 'ok' => false, 'error' => 'el chat no está incluido en su plan']; continue; }

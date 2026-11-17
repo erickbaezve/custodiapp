@@ -58,6 +58,12 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 **Pruebas nuevas:** `v1919_dos_fuerte.js` (10/10), `v1919_equipo_nuevo.php` (9/9), `v1919_licencia_pub.php` (9/9), `v1919_csp.js` (6/6);
 `v1918_vencidos.js` pasó a 9/9.
 
+**Carrera en correos duplicados:** la batería completa falló una vez («8 envíos simultáneos del mismo correo: 2 en la cola»).
+- Antes se encolaba el correo y después se registraba la operación.
+- Ahora se reserva primero la operación (clave única) y solo quien la gana encola. Si el encolado falla, se libera la reserva y se responde
+  «reintentar».
+- `v1915_duplicados_gps.js` pasó 5 veces seguidas.
+
 **Hallazgo:** el ingreso «sin clave» pone siempre `$sinClave = true`, así que los «equipos de confianza» nunca se saltan la verificación. No se
 cambió (es más seguro así); la regla nueva solo protege si algún día se vuelven a recordar equipos.
 
