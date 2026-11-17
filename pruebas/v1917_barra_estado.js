@@ -19,5 +19,6 @@ T('iPhone: se conservan la ubicación «Siempre» y el segundo plano',pl.include
 T('iPhone: el Info.plist sigue bien formado',(pl.match(/<dict>/g)||[]).length===(pl.match(/<\/dict>/g)||[]).length&&pl.trim().endsWith('</plist>'));
 const J=fs.readFileSync(P+'/movil/plugins/rcc-gps/android/src/main/java/com/custodiapp/gps/RccGpsPlugin.java','utf8');
 T('complemento Android: refuerza los íconos claros al abrir y al volver a la app',/public void load\(\) \{ barrasClaras\(\); \}/.test(J)&&/handleOnResume\(\) \{ super\.handleOnResume\(\); barrasClaras\(\); \}/.test(J)&&/setAppearanceLightStatusBars\(false\)/.test(J));
+T('complemento Android: no usa getActivity() (exige AppCompat, que el complemento no tiene: rompía la compilación)',!/[^.]getActivity\(\)/.test(J.replace(/PendingIntent\.getActivity/g,'')));
 fs.rmSync(W,{recursive:true,force:true});
 console.log(`\n${ok}/${n}`);process.exit(ok===n?0:1);

@@ -46,7 +46,8 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
   - iPhone: `UIViewControllerBasedStatusBarAppearance=false` y `UIStatusBarStyle=UIStatusBarStyleLightContent`;
   - idempotente: correrlo dos veces no duplica nada.
 - `RccGpsPlugin` (Android): `load()` y `handleOnResume()` aplican `setAppearanceLightStatusBars(false)` y lo mismo a la barra de navegación (`WindowInsetsControllerCompat`).
-- Prueba `pruebas/v1917_barra_estado.js`, sobre copias reales de las plantillas de Capacitor 8 en `pruebas/datos_v1917`: 9/9.
+- Prueba `pruebas/v1917_barra_estado.js`, sobre copias reales de las plantillas de Capacitor 8 en `pruebas/datos_v1917`: 10/10.
+- **Error de compilación encontrado en GitHub:** `getActivity()` del complemento devuelve `AppCompatActivity`, que no está entre las dependencias del complemento («cannot access AppCompatActivity»). Se cambió por `getContext()` usado como `android.app.Activity`, y la prueba ahora lo vigila.
 
 ---
 
