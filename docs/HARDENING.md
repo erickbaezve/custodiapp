@@ -25,7 +25,7 @@ client_max_body_size 16m;
 Cabeceras de seguridad en nginx (el `.htaccess` no las aplica). Desde la v96 la política **ya no usa `unsafe-inline` en scripts**:
 
 ```
-add_header Content-Security-Policy "default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://www.google.com https://www.gstatic.com; style-src 'self' https://fonts.googleapis.com https://cdnjs.cloudflare.com; style-src-attr 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://nominatim.openstreetmap.org https://router.project-osrm.org; frame-src https://www.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests" always;
+add_header Content-Security-Policy "default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://www.google.com https://www.gstatic.com; style-src 'self' https://fonts.googleapis.com https://cdnjs.cloudflare.com; style-src-attr 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://nominatim.openstreetmap.org https://router.project-osrm.org https://us1.locationiq.com; frame-src https://www.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests" always;
 add_header X-Content-Type-Options "nosniff" always;
 add_header X-Frame-Options "DENY" always;
 add_header Referrer-Policy "same-origin" always;
@@ -110,3 +110,59 @@ chmod 600 /ruta/del/sitio/config.local.php
 - **Integridad**: la tarea programada revisa a diario las huellas SHA-256 de los archivos de código y avisa si cambian. Si edita un archivo a propósito, el aviso es esperado.
 - **Notificaciones push**: el servidor solo llama a FCM, Mozilla, Apple y Windows, con formato de dirección estricto (sin `@`, `\`, puerto). No requiere abrir puertos de entrada.
 - **Tareas del dueño todavía abiertas**: revocar el token del bot de Telegram compartido en un chat; SSH solo con llave, firewall (80/443/SSH), fail2ban, actualizaciones automáticas, MySQL sin acceso desde internet; SPF/DKIM/DMARC.
+
+## 1.9.15 · Paso a paso para su VPS (aaPanel) — tareas del dueño
+
+Su servidor usa **aaPanel** (la ruta del sitio es `/www/wwwroot/app.custodiapp.tech`). Haga los pasos en orden y marque cada uno. Antes de empezar, **haga una instantánea (snapshot) del VPS** en el panel de su proveedor: si algo sale mal, vuelve al estado anterior en minutos.
+
+### Paso 1 · Revocar el token del bot de Telegram (5 min, urgente)
+El token se compartió en un chat: cualquiera que lo tenga puede escribir como su bot.
+1. En Telegram abra **@BotFather** → `/mybots` → elija el bot → **API Token** → **Revoke current token**.
+2. Copie el token nuevo.
+3. En Custodiapp: **Integraciones → Telegram** → pegue el token nuevo → Guardar y probar. Si usa el bot de consultas, también en **Integraciones → Bot de consultas**.
+4. Panel de licencias: si el bot de avisos del panel es el mismo, cámbielo también allí.
+
+### Paso 2 · Acceso SSH solo con llave (15 min)
+En su Mac (Terminal):
+```
+ssh-keygen -t ed25519 -C "erick-mac"          # Enter en todo (o ponga una frase)
+ssh-copy-id -i ~/.ssh/id_ed25519.pub root@IP_DEL_VPS
+ssh root@IP_DEL_VPS                            # debe entrar SIN pedir la clave
+```
+Solo si entró sin clave, en el VPS:
+```
+sudo sed -i 's/^#\?PasswordAuthentication .*/PasswordAuthentication no/; s/^#\?PermitRootLogin .*/PermitRootLogin prohibit-password/' /etc/ssh/sshd_config
+sudo sshd -t && sudo systemctl reload ssh
+```
+**No cierre esa sesión** hasta comprobar en otra ventana que `ssh root@IP_DEL_VPS` sigue entrando con la llave.
+
+### Paso 3 · Firewall (10 min)
+En aaPanel: **Security → Firewall**. Deje abiertos solo **22 (SSH), 80, 443** y el **puerto del propio aaPanel** (anótelo antes; está en la dirección con la que entra a aaPanel). Cierre el **3306 (MySQL)**, el **888 (phpMyAdmin)** y cualquier otro.
+Compruebe desde su Mac: `nc -vz IP_DEL_VPS 3306` debe decir *refused* o *timed out*.
+
+### Paso 4 · MySQL solo para el propio servidor (5 min)
+aaPanel → **Databases → MySQL → Settings (my.cnf)**: confirme `bind-address = 127.0.0.1` (agréguelo bajo `[mysqld]` si no está) y reinicie MySQL. En el VPS: `ss -tlnp | grep 3306` debe mostrar `127.0.0.1:3306`, no `0.0.0.0:3306`.
+
+### Paso 5 · fail2ban y actualizaciones automáticas (10 min)
+```
+sudo apt update && sudo apt install -y fail2ban unattended-upgrades
+sudo systemctl enable --now fail2ban
+sudo dpkg-reconfigure -plow unattended-upgrades   # elija «Sí»
+```
+En aaPanel active además **Security → SSH → anti-intrusión** (o «Fail2ban» en la tienda de aaPanel) y la **verificación en dos pasos** del propio aaPanel (Settings → Google Authenticator).
+
+### Paso 6 · Correo que no caiga en spam: SPF, DKIM y DMARC (20 min)
+En el DNS de `custodiapp.tech` (donde compró el dominio o en Cloudflare). Los valores exactos los da su proveedor de correo (el que configuró en Integraciones → Correo):
+- **SPF** (registro TXT en `@`): `v=spf1 include:<el de su proveedor> ~all`
+- **DKIM**: el registro TXT que le muestra su proveedor de correo (nombre tipo `selector._domainkey`).
+- **DMARC** (TXT en `_dmarc`): `v=DMARC1; p=quarantine; rua=mailto:su-correo@custodiapp.tech`
+Compruebe en https://www.mail-tester.com enviando un correo de prueba desde Custodiapp (debe dar 9/10 o más).
+
+### Paso 7 · Respaldos fuera del VPS (15 min)
+**Integraciones → Almacenamiento**: configure un depósito S3 / Cloudflare R2 / Wasabi. Desde entonces cada respaldo diario se copia cifrado fuera del servidor y el Centro de seguridad prueba la restauración cada semana. Guarde aparte (gestor de contraseñas) `datos/.clave_maestra`: sin ella los respaldos no se abren.
+
+### Paso 8 · Comprobar
+En Custodiapp: **Más → Centro de seguridad → Revisar ahora**. Todo en verde. Y en el panel: **Limpieza, optimización y uso → Revisión de seguridad**.
+
+### Si usa nginx en aaPanel
+aaPanel → **Website → su sitio → Config**: pegue las reglas y cabeceras de la sección 2 (la línea de la CSP ya incluye `https://us1.locationiq.com`, necesario si usa LocationIQ para las direcciones).

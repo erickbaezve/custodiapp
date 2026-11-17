@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.14",
+  actual: "1.9.15",
   fechaActual: "17 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.15", fecha: "17 nov 2026", titulo: "Revisión general: reportes que no se pierden, GPS liviano, Excel, sesiones y pruebas en GitHub",
+      chips: [["ok","barrido de 954 pantallas sin errores"],["ok","pruebas en GitHub en cada cambio"],["warn","pasos del VPS a cargo del dueño"]],
+      hecho: ["Con el servidor ocupado los reportes quedan en el teléfono y se reenvían (antes se podían perder).","Duplicados simultáneos: un solo registro, sin alertas falsas ni correos repetidos.","El GPS recuerda el servicio de cada teléfono (no lee todos los servicios en cada posición).","Excel con logo, RIF, CONFIDENCIAL y «Generado por» con nombre y rol.","Sesiones: días en el navegador y cierre por inactividad desde Seguridad.","Direcciones: caché, espera entre consultas y LocationIQ opcional.","Barrido automático de todas las pantallas por rol, tamaño y tema.","Las pruebas corren solas en GitHub."],
+      problemas: ["Un error temporal de la base marcaba el reporte como rechazado y el teléfono lo descartaba.","El mismo cambio llegando dos veces a la vez generaba una alerta crítica y error en la sincronización.","La política de seguridad no permitía LocationIQ (corregido al agregarlo)."],
+      archivos: ["servidor/api/index.php","servidor/lib/db.php","servidor/lib/gps.php","servidor/lib/auth.php","servidor/rcc-offline.js","servidor/.htaccess","app/rastreo.html",".github/workflows/pruebas.yml","pruebas/barrido.js","pruebas/v1915_*","docs/HARDENING.md"]
+    },
     {
       v: "1.9.14", fecha: "17 nov 2026", titulo: "Ventana de permisos del GPS en segundo plano y app compilada",
       chips: [["ok","15/15 ventana de permisos"],["warn","probar en teléfonos reales"]],

@@ -277,6 +277,14 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 **Permisos del GPS en segundo plano (1.9.14)**
 - Al abrir la app nativa, el custodio o chofer ve una ventana con lo que falta para el GPS en segundo plano (Android: ubicación, «Permitir todo el tiempo», batería sin restricciones; iPhone: «Siempre», ubicación exacta), con un botón por paso. Obligatoria con un servicio en curso.
 - La compilación de iPhone debe declarar `UIBackgroundModes: location` y el texto de «Siempre»; sin eso iOS corta el GPS.
+
+**Robustez (1.9.15)**
+- Sincronización: un error pasajero de la base (bloqueo, deadlock, espera) se reintenta en el servidor y, si persiste, se responde «reintentar»; el cliente conserva el cambio. Nunca marcar como rechazado algo que no se procesó. Duplicados simultáneos (mismo id) = éxito duplicado, sin alertas.
+- GPS: el equipo recuerda su servicio en curso; nada de recorrer todos los servicios por posición (en Custodiapp 2: tabla `servicio_activo_por_persona` o índice).
+- Excel: logo, empresa y RIF, franja CONFIDENCIAL en cada hoja, «Generado el … por nombre (rol)» y autor en las propiedades.
+- Sesiones: duración en el navegador configurable y cierre por inactividad (no a custodios ni choferes).
+- Geocodificación: caché, una consulta por segundo y proveedor configurable.
+- CI: todas las pruebas y un barrido de pantallas por rol, tamaño y tema en cada subida.
 ## 7. Fases (cada una termina con versión, bitácora y demostración)
 
 | Fase | Contenido | Se da por terminada cuando |
@@ -320,7 +328,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 13. **Reglas generales de estilo pisan las específicas** (el Pánico salía blanco en una plantilla). Con tokens por componente no pasa.
 14. **Permisos del servidor del dueño**: la carpeta del panel pertenece a otro usuario y PHP (`www`) no puede crear archivos nuevos. Las funciones nuevas del panel van en archivos existentes o el actualizador debe saltar los nuevos y avisar.
 
-## 11. Estado al 17-nov-2026 (versión PHP 1.9.14)
+## 11. Estado al 17-nov-2026 (versión PHP 1.9.15)
 
 - Hecho y probado: todo lo de las secciones 5, 5.1 y 5.2. Detalle versión por versión en `docs/BITACORA.md` y `docs/seguimiento/versiones.html`.
 - Pendiente del dueño (no es código): revocar el token del bot de Telegram que se compartió en un chat; endurecer el VPS (llave SSH, firewall, fail2ban, MySQL cerrado); reglas de Nginx si se usa; SPF/DKIM/DMARC; almacenamiento S3 para respaldos; correr las pruebas en el VPS con MySQL.
@@ -338,3 +346,4 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 23. **Un documento no puede depender de la pantalla de quien lo descarga**: el PDF se armaba con los estilos calculados en la pantalla; en el teléfono entraban las reglas de pantallas angostas y en modo oscuro los colores del tema, y la tabla se salía del margen. Además Safari dibuja la primera vez un SVG con `foreignObject` sin sus imágenes (logo y firma en blanco). Plantilla propia, ancho fijo de la hoja y tema claro fijo.
 24. **Un rastreador no puede depender de que el teléfono se mueva**: el GPS nativo pedía posiciones con distancia mínima de 30 m y todo (envío y SMS) colgaba de la llegada de una posición nueva; con el camión detenido no salía nada. Latido propio con alarma permitida en reposo, sin distancia mínima, y la frecuencia la manda el servidor.
 25. **Un dato, un formato**: el panel de licencias guardaba en la misma lista los intentos de ingreso y los límites de consultas de la API, con formatos distintos; el filtro de uno daba avisos y borraba los otros. En Custodiapp 2, una tabla por cosa (o al menos un tipo por colección) y límites en Redis o en su propia tabla.
+26. **Un error pasajero no es un rechazo**: la versión PHP marcaba como «rechazado» cualquier error, incluso un bloqueo momentáneo de la base, y el cliente descartaba el reporte. Distinga errores definitivos (permiso, validación) de pasajeros (bloqueo, red) y deje que el cliente reintente estos.

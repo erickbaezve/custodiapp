@@ -31,6 +31,62 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.15 · 17 de noviembre de 2026 (Claude) — Revisión general: errores encontrados y lo que faltaba
+
+**Pedido del dueño:** «haz todo lo que falta sin romper y sin sobrescribir; revisa todos los errores».
+
+**Revisión hecha:**
+- Sintaxis de todo el PHP (`php -l`) y el JavaScript (`node --check`): sin errores.
+- Batería completa registrando cada aviso de PHP en un archivo: ningún «Warning», «Undefined» ni «Deprecated».
+- **Barrido nuevo** (`pruebas/barrido.js`):
+  - recorre 36 pantallas como coordinador, 11 como operador, 3 como custodio y 3 como visitante, en 375, 768 y 1366 px, en modo claro y oscuro;
+  - busca errores de JavaScript, desbordes a lo ancho y pantallas vacías;
+  - resultado: 954/954. Se comprobó que detecta fallas sembradas a propósito.
+
+**Errores encontrados y corregidos:**
+1. **Reportes que se podían perder** (`api/index.php`, `rcc-offline.js`).
+   - Problema: ante un error pasajero de la base (bloqueo de SQLite, deadlock o espera de MySQL), el servidor marcaba la operación como «rechazado» en `ops`. El teléfono la sacaba de la cola y descartaba el cambio, y un reenvío se tomaba como duplicado.
+   - Arreglo:
+     - `sync_error_temporal()` reconoce esos errores;
+     - el servidor reintenta 2 veces y, si sigue, responde `retry:true` sin marcar nada;
+     - el cliente deja el cambio en la cola;
+     - los avisos SMS/WhatsApp de un intento deshecho se descartan (`$eventos`).
+2. **Mismo cambio enviado dos veces a la vez** (reintentos con mala señal).
+   - Problema: la segunda petición chocaba con `UNIQUE ops.op_id`, avisaba un error crítico a los coordinadores, y al registrar «rechazado» chocaba otra vez (error 500 en la sincronización). En los correos quedaba el mismo correo varias veces en la cola.
+   - Arreglo: se responde como duplicado (`ok`, `dup`), sin auditoría, y se deja un solo correo.
+3. **GPS: lectura de todos los servicios en cada posición**, dos veces: en `gps_persona_activa` y en `gps_actualizar_servicio`.
+   - Arreglo: `gps_servicio_persona()` recuerda el servicio en `gps_dispositivos.srv_cache` y lo comprueba por su clave. Si terminó, busca de nuevo con las mismas reglas de antes.
+   - No recuerda «sin servicio»: así un servicio recién asignado no provoca un «detener» por error.
+   - Se probó y se descartó filtrar por texto (`"estado":"entregado"` dentro del JSON), porque un dato interno podía excluir un servicio en curso.
+4. **La política de seguridad (CSP) no permitía LocationIQ** en `.htaccess` ni en la guía de nginx: se agregó `https://us1.locationiq.com`.
+
+**Lo que faltaba (pedido o aprobado):**
+- **Excel** (`xlsxPro`):
+  - en cada hoja de datos, encabezado con empresa y RIF, título y fecha, franja «CONFIDENCIAL · Uso interno de …» y «Generado el … por <nombre> (<rol>)», con la hora de la empresa;
+  - logo de la empresa (imagen PNG en `xl/media`, precargada en `xlsLogoPrep`; si no carga, el Excel sale sin logo);
+  - pie de impresión con el autor; autor, «Confidencial» y descripción en `docProps/core.xml`;
+  - se comprobó que el archivo se abre (openpyxl) con y sin logo y con gráficos.
+- **Sesiones** (Mi empresa → Seguridad):
+  - `sesionDias`, que lee `sesion_dias()` (1 a 365; si no se elige, el valor del archivo de configuración);
+  - `inactividadMin`: cierre por inactividad en el navegador o escritorio para coordinadores, operadores y visitantes, con aviso 1 minuto antes y mensaje en la pantalla de ingreso.
+- **Direcciones:**
+  - caché de 30 días por punto (~11 m, máximo 300);
+  - una consulta cada 1,1 s (regla de uso de OpenStreetMap);
+  - proveedor LocationIQ con clave (Integraciones → Mapas).
+- **GitHub:**
+  - `.github/workflows/pruebas.yml` corre `pruebas_todas.py` en cada subida;
+  - `preparar_servidor_local.sh` usa el PHP del equipo (antes, la ruta fija de Homebrew).
+- **Guía del VPS paso a paso** (aaPanel) en `docs/HARDENING.md` §1.9.15: token de Telegram, SSH con llave, firewall, MySQL local, fail2ban, SPF/DKIM/DMARC, respaldos fuera y comprobación.
+
+**Pruebas nuevas:**
+- `v1915_duplicados_gps.js`: 16/16. Con el servidor anterior da 1/10: error 500, 2 reportes perdidos, 3 correos iguales y 4 alertas falsas.
+- `v1915_excel_sesion.js`: 18/18.
+- `barrido.js`: 954/954.
+
+**Pendiente del dueño:** los pasos del VPS (no hay acceso desde aquí), probar las apps en teléfonos reales y, si se quiere, la firma del APK en los secretos de GitHub.
+
+---
+
 ## 1.9.14 · 17 de noviembre de 2026 (Claude) — Ventana de permisos del GPS en segundo plano y app compilada
 
 **Pedido del dueño:** al abrir la app del custodio o chofer, una ventana que pida los permisos de batería y lo necesario para que la app siga enviando la ubicación en segundo plano, y generar la app con esos cambios.

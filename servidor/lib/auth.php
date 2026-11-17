@@ -2,7 +2,8 @@
 require_once __DIR__ . '/docs.php';
 require_once __DIR__ . '/seguridad.php';
 
-function sesion_dias() { return (int) cfg('sesion_dias', 30); } // larga: la app trabaja sin internet
+// 1.9.15: el coordinador la elige en Mi empresa → Seguridad (1 a 90 días); si no, la del archivo de configuración (30)
+function sesion_dias() { static $d = null; if ($d !== null) return $d; $v = (int) ((doc_get('config/general') ?: [])['seguridad']['sesionDias'] ?? 0); $d = $v >= 1 && $v <= 365 ? $v : (int) cfg('sesion_dias', 30); return $d; } // larga: la app trabaja sin internet
 // 1.6.91: en la app de Android/iPhone la sesión no caduca (10 años; solo se cierra al salir, desde «Sesiones» o si se desactiva el usuario)
 function sesion_app() { return ($_SERVER['HTTP_X_RCC_APP'] ?? '') === '1'; }
 // 1.9.2: custodios y choferes (rol escolta) tampoco caducan en el navegador (web app en Android, iPhone, Windows y Mac):

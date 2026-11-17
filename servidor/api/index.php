@@ -549,12 +549,17 @@ case 'sync': {
             $n = (int) q1('SELECT COUNT(*) n FROM correos WHERE autor=? AND creado>?', [$u['id'], ahora_ms() - 3600000])['n'];
             if ($n >= (int) cfg('correos_por_hora', 300)) { $resultados[] = ['id' => $id, 'ok' => false, 'error' => 'límite de correos por hora alcanzado']; continue; }
             $e = correo_encolar($id, (array)a_arr($op->data ?? []), $u['id']);
-            q('INSERT INTO ops (op_id, usuario_id, t, resultado) VALUES (?,?,?,?)', [$id, $u['id'], ahora_ms(), $e ? 'error' : 'ok']);
+            try { q('INSERT INTO ops (op_id, usuario_id, t, resultado) VALUES (?,?,?,?)', [$id, $u['id'], ahora_ms(), $e ? 'error' : 'ok']); } catch (PDOException $e2) { // 1.9.15: duplicado simultáneo: se deja un solo correo en la cola
+                $mn = (int) (q1('SELECT MIN(id) AS m FROM correos WHERE op_id=?', [$id])['m'] ?? 0); if ($mn) q("DELETE FROM correos WHERE op_id=? AND id>? AND estado='pendiente'", [$id, $mn]);
+                $resultados[] = ['id' => $id, 'ok' => true, 'dup' => true]; continue; }
             $resultados[] = ['id' => $id, 'ok' => !$e, 'error' => $e]; continue;
         }
         if (strpos($path, 'chats/') === 0 && !licencia_funcion('chat')) { $resultados[] = ['id' => $id, 'ok' => false, 'error' => 'el chat no está incluido en su plan']; continue; }
         if (!path_valido($path) || !in_array($k, ['set', 'update', 'delete'], true)) { $resultados[] = ['id' => $id, 'ok' => false, 'error' => 'operación no válida']; continue; }
         if (isset($op->data) && strlen(json_encode($op->data)) > 2 * 1024 * 1024) { $resultados[] = ['id' => $id, 'ok' => false, 'error' => 'registro demasiado grande']; continue; }
+        // 1.9.15: ante un bloqueo momentáneo de la base (muchas escrituras a la vez) se reintenta hasta 2 veces; si sigue, se responde
+        // «reintentar» y el teléfono conserva el cambio en su cola. Antes se marcaba como rechazado para siempre y el reporte se perdía.
+        for ($intento = 0; $intento < 3; $intento++) { $nEv = count($eventos);
         db()->beginTransaction();
         try {
             $old = doc_get_obj($path);
@@ -608,13 +613,25 @@ case 'sync': {
             q('INSERT INTO ops (op_id, usuario_id, t, resultado) VALUES (?,?,?,?)', [$id, $u['id'], ahora_ms(), 'ok']);
             db()->commit();
             $resultados[] = ['id' => $id, 'ok' => true] + ($conflicto ? ['conflicto' => array_values(array_unique($conflicto))] : []);
+            break;
         } catch (Throwable $e) {
             if (db()->inTransaction()) db()->rollBack();
+            array_splice($eventos, $nEv); // los avisos (SMS / WhatsApp) del intento deshecho no salen
+            // 1.9.15: el mismo cambio llegó dos veces a la vez (el teléfono reintenta con mala señal) y la otra petición ya lo guardó:
+            // es un duplicado, no una falla. Antes se avisaba como error crítico a los coordinadores y la sincronización respondía con error.
+            if (q1('SELECT op_id FROM ops WHERE op_id=?', [$id])) { $resultados[] = ['id' => $id, 'ok' => true, 'dup' => true]; continue 2; }
+            if (sync_error_temporal($e)) {
+                if ($intento < 2) { usleep(150000 * ($intento + 1)); continue; }
+                error_log('[rcc] op ' . $path . ' (se reintentará): ' . $e->getMessage());
+                $resultados[] = ['id' => $id, 'ok' => false, 'retry' => true, 'error' => 'servidor ocupado; se reintentará']; continue 2;
+            }
             if (!empty($confAud)) auditar('conflicto_sync', $confAud[0], $confAud[1], 'aviso'); // fuera de la transacción deshecha
             if (!($e instanceof DomainException)) { error_log('[rcc] op ' . $path . ': ' . $e->getMessage()); auditar('error_sistema', 'sync ' . $k . ' ' . $path . ': ' . mb_substr($e->getMessage(), 0, 150), null, 'critico'); $e = new DomainException('error interno al guardar'); }
-            q('INSERT INTO ops (op_id, usuario_id, t, resultado) VALUES (?,?,?,?)', [$id, $u['id'], ahora_ms(), 'rechazado']);
+            try { q('INSERT INTO ops (op_id, usuario_id, t, resultado) VALUES (?,?,?,?)', [$id, $u['id'], ahora_ms(), 'rechazado']); } catch (PDOException $e2) { /* ya registrado por otra petición */ }
             $cur = doc_get_obj($path);
             $resultados[] = ['id' => $id, 'ok' => false, 'error' => $e->getMessage(), 'doc' => ['p' => $path, 'd' => puede_leer($ctx, $path, a_arr($cur)) ? $cur : null]];
+            break;
+        }
         }
     }
     $correos = $u['rol'] !== 'escolta' ? correo_procesar_cola(3) : [];

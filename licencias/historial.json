@@ -1,5 +1,9 @@
 [
 {
+"v": "v333 · 1.9.15",
+"t": "**Revisión general y robustez.** **Reportes que ya no se pierden:** si el servidor está muy ocupado, el cambio queda en el teléfono y se reenvía (antes podía descartarse); un mismo reporte enviado dos veces a la vez se guarda una sola vez, sin alertas críticas falsas ni correos repetidos. **GPS más liviano:** el servidor recuerda el servicio de cada teléfono en lugar de leer todos los servicios en cada posición. **Excel:** logo de la empresa, empresa y RIF, franja «CONFIDENCIAL» en cada hoja y «Generado el … por <nombre> (<rol>)» (también en el pie al imprimir y en las propiedades del archivo). **Seguridad → sesiones:** elija cuántos días dura la sesión en el navegador y si se cierra tras un tiempo sin uso (computadores de la sala; nunca a custodios ni choferes). **Integraciones → Mapas:** proveedor de direcciones (OpenStreetMap gratis o LocationIQ con clave); las direcciones consultadas se guardan para no repetir consultas. **Guía paso a paso** para asegurar el VPS en `docs/HARDENING.md`."
+},
+{
 "v": "v332 · 1.9.14",
 "t": "**App de custodios y choferes (Android y iPhone): ventana «Active el GPS en segundo plano».** Al abrir la app, si falta algo para que el GPS siga con la app en segundo plano, aparece una ventana con los pasos y un botón para cada uno: en Android, ubicación, **«Permitir todo el tiempo»** y **batería sin restricciones**; en iPhone, ubicación **«Siempre»** y **«Ubicación exacta»**. Con un servicio en curso es obligatoria; sin servicio se puede dejar para más tarde. Cuando todo queda listo avisa «Listo: su ubicación se envía aunque la app esté en segundo plano». En la **app web**, el aviso del GPS recomienda usar la app de Android o iPhone para el envío en segundo plano. Los botones nuevos necesitan el **APK / app de iPhone 1.9.14**; con una app anterior abren Ajustes."
 },

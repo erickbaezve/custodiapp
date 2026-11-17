@@ -251,7 +251,7 @@ try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = n
           var rech = [];
           return tx("outbox", "readwrite", function (s) {
             var vistos = {};
-            S.mailRes = S.mailRes || {}; (res.resultados || []).forEach(function (r) { var o = bySeq[r.id]; vistos[r.id] = 1; if (o) s.delete(o.seq); if (!r.ok) rech.push(r); if (r.ok && r.conflicto && r.conflicto.length) S.conf = (S.conf || 0) + 1; if (o && o.k === "correo") S.mailRes[r.id] = r.ok ? (r.correo != null ? r.correo : (r.dup ? "enviado" : "")) : "error: " + (r.error || "rechazado"); });
+            S.mailRes = S.mailRes || {}; (res.resultados || []).forEach(function (r) { var o = bySeq[r.id]; vistos[r.id] = 1; if (r.retry) return; /* 1.9.15: servidor ocupado: el cambio queda en la cola y sale en la próxima sincronización */ if (o) s.delete(o.seq); if (!r.ok) rech.push(r); if (r.ok && r.conflicto && r.conflicto.length) S.conf = (S.conf || 0) + 1; if (o && o.k === "correo") S.mailRes[r.id] = r.ok ? (r.correo != null ? r.correo : (r.dup ? "enviado" : "")) : "error: " + (r.error || "rechazado"); });
             if (res.canales && res.canales.length) { try { window.dispatchEvent(new CustomEvent("rcc-canales", { detail: res.canales })); } catch (e) {} }
             // Lo que el servidor no reconoció (sin identificador u operación inválida) ya no se puede enviar: sale de la cola
             lote.forEach(function (o) { if (!vistos[o.id] && (!o.id || (o.k !== "correo" && !o.path))) s.delete(o.seq); });
@@ -435,6 +435,7 @@ try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = n
   }
   function pedirIngreso(vencida) {
     overlayCss();
+    var inactMsg = lsGet("rcc_inact") === "1"; if (inactMsg) { try { localStorage.removeItem("rcc_inact"); } catch (e) {} } // 1.9.15: cierre por inactividad
     var escCed = "", escTipo = "", escPaso = "", rolIng = "custodio", modo = "clave", paso = 0, act = null, info = "", dos = null, usr = "", cl = "", pt = "", mt = null, otros = false, escD = null;
     estadoServidor().then(function () { pinta(); });
     var el = document.getElementById("rcc-login");
@@ -457,6 +458,7 @@ try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = n
         '<div><span class="lbl">Inicio de sesión</span><h2>' + (modo === "codigo" ? "Verificación en dos pasos" : modo === "clave" || modo === "metodo" || modo === "escolta" ? "Ingreso al sistema" : false ? (rolIng === "chofer" ? "Ingreso de chofer" : "Ingreso de custodio") : "Código de invitación") + '</h2></div>' +
         
         (vencida ? '<div class="note warn">Su sesión venció. Ingrese de nuevo; los cambios guardados en este equipo se enviarán después.</div>' : "") +
+        (inactMsg ? '<div class="note warn">Su sesión se cerró por inactividad. Ingrese de nuevo.</div>' : "") + /* 1.9.15 */
         (info ? '<div class="note info" role="status">' + esc(info) + "</div>" : "") + f +
         (!busy && (RC.key && RC.v !== "v3" || RC.propio) && modo !== "metodo" && modo !== "codigo" && !(modo === "escolta" && escPaso) && !(modo === "activar" && paso === 1) ? '<div id="rl_cap" style="min-height:78px"></div>' : "") +
         (err ? '<div class="note bad" role="alert">' + esc(err) + "</div>" : "") +

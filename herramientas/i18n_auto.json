@@ -20948,5 +20948,85 @@
 "Listo: su ubicación se envía aunque la app esté en segundo plano.",
 "Done: your location is sent even when the app is in the background.",
 "Pronto: sua localização é enviada mesmo com o app em segundo plano."
+],
+[
+"(se reintentará):",
+"(will be retried):",
+"(será repetido):"
+],
+[
+"CONFIDENCIAL · Uso interno de",
+"CONFIDENTIAL · Internal use of",
+"CONFIDENCIAL · Uso interno de"
+],
+[
+"Cerrar la sesión tras un tiempo sin uso",
+"Sign out after a period of inactivity",
+"Encerrar a sessão após um tempo sem uso"
+],
+[
+"Clave de LocationIQ",
+"LocationIQ key",
+"Chave do LocationIQ"
+],
+[
+"Direcciones de los reportes",
+"Report addresses",
+"Endereços dos relatórios"
+],
+[
+"El servicio gratis de OpenStreetMap admite pocas consultas y puede bloquear a empresas con muchos reportes. El sistema guarda las direcciones ya consultadas y espera entre consultas; para uso intensivo cree una clave en locationiq.com (tiene plan gratis) y restrínjala a su dominio.",
+"The free OpenStreetMap service allows few lookups and may block companies with many reports. The system stores addresses already looked up and waits between lookups; for heavy use create a key at locationiq.com (it has a free plan) and restrict it to your domain.",
+"O serviço gratuito do OpenStreetMap permite poucas consultas e pode bloquear empresas com muitos relatórios. O sistema guarda os endereços já consultados e espera entre consultas; para uso intenso crie uma chave em locationiq.com (tem plano gratuito) e restrinja-a ao seu domínio."
+],
+[
+"La sesión en el navegador dura",
+"The browser session lasts",
+"A sessão no navegador dura"
+],
+[
+"LocationIQ (con clave)",
+"LocationIQ (with key)",
+"LocationIQ (com chave)"
+],
+[
+"OpenStreetMap (gratis, uso limitado)",
+"OpenStreetMap (free, limited use)",
+"OpenStreetMap (grátis, uso limitado)"
+],
+[
+"No cerrar",
+"Do not sign out",
+"Não encerrar"
+],
+[
+"No lo comparta ni lo reenvíe sin autorización.",
+"Do not share or forward it without authorization.",
+"Não o compartilhe nem o reenvie sem autorização."
+],
+[
+"Para computadores compartidos de la sala de control. No aplica a custodios ni choferes.",
+"For shared control-room computers. Does not apply to escorts or drivers.",
+"Para computadores compartilhados da sala de controle. Não se aplica a escoltas nem motoristas."
+],
+[
+"Se renueva mientras se use. Custodios, choferes y la app del teléfono no caducan (90 días sin uso).",
+"It renews while in use. Escorts, drivers and the phone app do not expire (90 days without use).",
+"Renova-se enquanto for usada. Escoltas, motoristas e o app do telefone não expiram (90 dias sem uso)."
+],
+[
+"Su sesión se cerrará en 1 minuto por inactividad. Toque la pantalla para seguir.",
+"Your session will close in 1 minute due to inactivity. Tap the screen to continue.",
+"Sua sessão será encerrada em 1 minuto por inatividade. Toque na tela para continuar."
+],
+[
+"día",
+"day",
+"dia"
+],
+[
+"servidor ocupado; se reintentará",
+"server busy; it will be retried",
+"servidor ocupado; será repetido"
 ]
 ]

@@ -101,6 +101,9 @@ P = [
     ("Nombre de la ubicación: punto a 200 m o dirección exacta", ["node", "pruebas/v1911_ubicacion.js"]),
     ("Vistas: itinerario, hora en listas, Eliminar y aviso del GPS", ["node", "pruebas/v1913_vistas.js"]),
     ("Ventana de permisos del GPS en segundo plano", ["node", "pruebas/v1914_permisos.js"]),
+    ("Duplicados simultáneos, reintentos y GPS con memoria del servicio", ["node", "pruebas/v1915_duplicados_gps.js"]),
+    ("Excel con logo y confidencialidad, inactividad y direcciones", ["node", "pruebas/v1915_excel_sesion.js"]),
+    ("Barrido de pantallas (roles, tamaños y temas)", ["node", "pruebas/barrido.js"]),
 ]
 res = []
 for nombre, cmd in P:

@@ -71,14 +71,8 @@ function gps_actualizar_servicio($d, $lat, $lon, $vel, $t, $fuente) {
     }
     // Equipo asignado a una persona: se busca el servicio activo de ese chofer (por cédula) o custodio
     if ((!$s || ($s['estado'] ?? '') === 'entregado') && !empty($d['asig_tipo']) && !empty($d['asig_id'])) {
-        $s = null; $ced = '';
-        if ($d['asig_tipo'] === 'chofer') { $c = doc_get('conductores/' . $d['asig_id']) ?: []; $ced = preg_replace('/\D/', '', (string) ($c['cedula'] ?? '')); }
-        foreach (q("SELECT path, data FROM docs WHERE coll='servicios' AND eliminado=0")->fetchAll() as $r) {
-            $x = json_decode($r['data'], true); $e = $x['estado'] ?? '';
-            if ($e === 'entregado' || $e === 'programado') continue;
-            $ok = $d['asig_tipo'] === 'custodio' ? (($x['escolta']['escId'] ?? '') === $d['asig_id']) : ($ced !== '' && preg_replace('/\D/', '', (string) ($x['conductor']['cedula'] ?? '')) === $ced);
-            if ($ok) { $s = $x; $sid = substr($r['path'], 10); break; }
-        }
+        $s = null; $sid = '';
+        if ($h = gps_servicio_persona($d)) { $s = $h[1]; $sid = $h[0]; }
     }
     if (!$s || !$sid) return;
     $prev = $s['gpsVivo']['ms'] ?? 0;
@@ -92,14 +86,32 @@ function gps_actualizar_servicio($d, $lat, $lon, $vel, $t, $fuente) {
 // 1.9.4: ¿la persona dueña del teléfono (equipo «app-…») tiene un servicio en curso? Si no, la app de Android apaga su GPS y los SMS.
 function gps_persona_activa($imei) {
     $d = q1('SELECT * FROM gps_dispositivos WHERE imei=?', [$imei]); if (!$d || empty($d['asig_tipo']) || empty($d['asig_id'])) return true; // sin dueño conocido: no se corta
-    $ced = ''; if ($d['asig_tipo'] === 'chofer') { $c = doc_get('conductores/' . $d['asig_id']) ?: []; $ced = preg_replace('/\D/', '', (string) ($c['cedula'] ?? '')); }
-    foreach (q("SELECT data FROM docs WHERE coll='servicios' AND eliminado=0")->fetchAll() as $r) {
-        $x = json_decode($r['data'], true); $e = $x['estado'] ?? ''; if ($e === 'entregado' || $e === 'programado') continue;
-        if ($d['asig_tipo'] === 'custodio' ? (($x['escolta']['escId'] ?? '') === $d['asig_id']) : ($ced !== '' && preg_replace('/\D/', '', (string) ($x['conductor']['cedula'] ?? '')) === $ced)) return true;
-    }
-    return false;
+    return gps_servicio_persona($d) !== null;
 }
-function esquema_gps_asig() { static $h = false; if ($h) return; $h = true; foreach (['asig_tipo VARCHAR(12)', 'asig_id VARCHAR(80)', 'asig_nombre VARCHAR(120)', 'plataforma VARCHAR(80)', 'url_externa VARCHAR(500)', 'intervalo INT', 'sms_min INT'] as $c) { try { db()->exec('ALTER TABLE gps_dispositivos ADD COLUMN ' . $c . ' NULL'); } catch (Throwable $e) {} } }
+/* 1.9.15: servicio en curso del custodio o chofer dueño del equipo, sin leer todos los servicios en cada posición.
+   Antes, cada punto de un teléfono decodificaba TODOS los servicios guardados dos veces (¿sigue activo? y ¿en cuál va?).
+   Ahora se recuerda el servicio (srv_cache) y se comprueba solo ese (una lectura por su clave); si terminó o no hay, se busca de nuevo
+   con las mismas reglas de antes. No se recuerda «sin servicio»: un servicio recién asignado se ve en el
+   siguiente punto (si no, el teléfono recibiría «detener» por error). Devuelve [id, datos] o null. */
+function gps_servicio_persona($d) {
+    esquema_gps_asig(); $imei = (string) ($d['imei'] ?? ''); $ahora = ahora_ms();
+    $vale = function ($x) use ($d) {
+        $e = $x['estado'] ?? ''; if (!$x || $e === 'entregado' || $e === 'programado') return false; // mismas reglas que antes de 1.9.15
+        if ($d['asig_tipo'] === 'custodio') return ($x['escolta']['escId'] ?? '') === $d['asig_id'];
+        static $ceds = []; $k = (string) $d['asig_id'];
+        if (!isset($ceds[$k])) { $c = doc_get('conductores/' . $k) ?: []; $ceds[$k] = preg_replace('/\D/', '', (string) ($c['cedula'] ?? '')); }
+        return $ceds[$k] !== '' && preg_replace('/\D/', '', (string) ($x['conductor']['cedula'] ?? '')) === $ceds[$k];
+    };
+    $sc = (string) ($d['srv_cache'] ?? '');
+    if ($sc !== '') { $x = doc_get('servicios/' . $sc); if ($x && $vale($x)) return [$sc, $x]; }
+    $hall = null;
+    foreach (q("SELECT path, data FROM docs WHERE coll='servicios' AND eliminado=0")->fetchAll() as $r) {
+        $x = json_decode($r['data'], true); if ($vale($x)) { $hall = [substr($r['path'], 10), $x]; break; }
+    }
+    if ($imei !== '') q('UPDATE gps_dispositivos SET srv_cache=?, srv_cache_t=? WHERE imei=?', [$hall ? $hall[0] : '', $ahora, $imei]);
+    return $hall;
+}
+function esquema_gps_asig() { static $h = false; if ($h) return; $h = true; foreach (['asig_tipo VARCHAR(12)', 'asig_id VARCHAR(80)', 'asig_nombre VARCHAR(120)', 'plataforma VARCHAR(80)', 'url_externa VARCHAR(500)', 'intervalo INT', 'sms_min INT', 'srv_cache VARCHAR(80)', 'srv_cache_t BIGINT'] as $c) { try { db()->exec('ALTER TABLE gps_dispositivos ADD COLUMN ' . $c . ' NULL'); } catch (Throwable $e) {} } }
 
 /* ----- 1.6.87: ubicación por SMS cuando el custodio o chofer no tiene internet -----
    Formato del mensaje (lo arma la app): «Custodiapp ubicación CU1 <id> <lat> <lon> <hora base36> <firma>»
