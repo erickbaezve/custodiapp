@@ -1,9 +1,9 @@
 {
- "version": "1.9.16",
- "fecha": "2026-11-17 13:52:42",
+ "version": "1.9.17",
+ "fecha": "2026-11-17 14:01:51",
  "php": "8.3.6",
- "ok": 1397,
- "total": 1397,
+ "ok": 1406,
+ "total": 1406,
  "todas_bien": true,
  "pruebas": [
   {
@@ -17,14 +17,14 @@
    "prueba": "Permisos por rol",
    "ok": 8,
    "total": 8,
-   "segundos": 0.9,
+   "segundos": 0.8,
    "fallas": []
   },
   {
    "prueba": "GPS de la app",
    "ok": 8,
    "total": 8,
-   "segundos": 0.6,
+   "segundos": 0.5,
    "fallas": []
   },
   {
@@ -59,14 +59,14 @@
    "prueba": "Listas automáticas",
    "ok": 15,
    "total": 15,
-   "segundos": 0.5,
+   "segundos": 0.6,
    "fallas": []
   },
   {
    "prueba": "Notificaciones push (API + Google)",
    "ok": 15,
    "total": 15,
-   "segundos": 1.0,
+   "segundos": 0.8,
    "fallas": []
   },
   {
@@ -87,35 +87,35 @@
    "prueba": "Respaldos: prueba de restauración",
    "ok": 9,
    "total": 9,
-   "segundos": 0.5,
+   "segundos": 0.6,
    "fallas": []
   },
   {
    "prueba": "Panel de licencias: Difusión",
    "ok": 16,
    "total": 16,
-   "segundos": 0.4,
+   "segundos": 0.5,
    "fallas": []
   },
   {
    "prueba": "Auditoría interna: ataques a la API",
    "ok": 16,
    "total": 16,
-   "segundos": 0.9,
+   "segundos": 1.0,
    "fallas": []
   },
   {
    "prueba": "Auditoría interna: correo, integridad y deshacer",
    "ok": 7,
    "total": 7,
-   "segundos": 0.0,
+   "segundos": 0.1,
    "fallas": []
   },
   {
    "prueba": "Auditoría interna: panel de licencias",
    "ok": 7,
    "total": 7,
-   "segundos": 0.2,
+   "segundos": 0.3,
    "fallas": []
   },
   {
@@ -129,7 +129,7 @@
    "prueba": "Instalador: app de códigos y Telegram",
    "ok": 10,
    "total": 10,
-   "segundos": 5.7,
+   "segundos": 5.8,
    "fallas": []
   },
   {
@@ -143,7 +143,7 @@
    "prueba": "Notificaciones push: listas propias",
    "ok": 8,
    "total": 8,
-   "segundos": 0.5,
+   "segundos": 0.6,
    "fallas": []
   },
   {
@@ -157,14 +157,14 @@
    "prueba": "Cerrar todas las demás sesiones",
    "ok": 12,
    "total": 12,
-   "segundos": 2.0,
+   "segundos": 2.1,
    "fallas": []
   },
   {
    "prueba": "CRM de WhatsApp",
    "ok": 26,
    "total": 26,
-   "segundos": 2.4,
+   "segundos": 2.5,
    "fallas": []
   },
   {
@@ -192,7 +192,7 @@
    "prueba": "PDF del informe y del cumplido en hoja carta",
    "ok": 24,
    "total": 24,
-   "segundos": 16.3,
+   "segundos": 17.8,
    "fallas": []
   },
   {
@@ -213,7 +213,7 @@
    "prueba": "Vistas: itinerario, hora en listas, Eliminar y aviso del GPS",
    "ok": 15,
    "total": 15,
-   "segundos": 3.8,
+   "segundos": 3.6,
    "fallas": []
   },
   {
@@ -227,7 +227,7 @@
    "prueba": "Duplicados simultáneos, reintentos y GPS con memoria del servicio",
    "ok": 16,
    "total": 16,
-   "segundos": 2.0,
+   "segundos": 2.2,
    "fallas": []
   },
   {
@@ -245,10 +245,17 @@
    "fallas": []
   },
   {
+   "prueba": "Barra de estado clara en las apps nativas",
+   "ok": 9,
+   "total": 9,
+   "segundos": 0.1,
+   "fallas": []
+  },
+  {
    "prueba": "Barrido de pantallas (roles, tamaños y temas)",
    "ok": 954,
    "total": 954,
-   "segundos": 86.2,
+   "segundos": 86.5,
    "fallas": []
   }
  ]

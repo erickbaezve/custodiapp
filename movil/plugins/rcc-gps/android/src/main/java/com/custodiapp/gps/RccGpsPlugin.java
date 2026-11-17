@@ -34,7 +34,7 @@ public class RccGpsPlugin extends Plugin {
     @Override protected void handleOnResume() { super.handleOnResume(); barrasClaras(); }
     private void barrasClaras() {
         try {
-            // getContext() es la pantalla de la app; se usa como Activity básica (getActivity() exige la librería AppCompat en el complemento)
+            // getContext() es la pantalla de la app; se usa como Activity básica (el método de Capacitor que la devuelve como AppCompatActivity exige esa librería en el complemento)
             Context cx = getContext();
             if (!(cx instanceof android.app.Activity)) return;
             final android.app.Activity act = (android.app.Activity) cx;
