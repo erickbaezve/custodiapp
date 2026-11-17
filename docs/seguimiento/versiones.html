@@ -96,8 +96,8 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.11",
-  fechaActual: "16 nov 2026",
+  actual: "1.9.12",
+  fechaActual: "17 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
   pliego: [
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.12", fecha: "17 nov 2026", titulo: "Panel de licencias: aviso «Undefined array key» y límites de consultas",
+      chips: [["ok","5/5 prueba nueva"],["ok","la prueba reproduce el error con el código anterior"]],
+      hecho: ["La pantalla de ingreso del panel ya no muestra el aviso de PHP.","Abrir el panel ya no reinicia los límites de consultas de la API, contacto y pagos."],
+      problemas: ["Los intentos de ingreso y los límites de la API se guardaban en la misma lista con formatos distintos."],
+      archivos: ["licencias/index.php","pruebas/v1912_lic_intentos.sh"]
+    },
     {
       v: "1.9.11", fecha: "16 nov 2026", titulo: "Ubicación del reporte: nombre del punto a 200 m o dirección exacta",
       chips: [["ok","10/10 ubicación"]],

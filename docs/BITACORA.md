@@ -31,6 +31,26 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.12 · 17 de noviembre de 2026 (Claude) — Panel de licencias: «Undefined array key "t"» y límites de consultas
+
+**Problema del dueño:** en el panel de licencias (servidor real) aparecía «Warning: Undefined array key "t" in licencias/index.php on line 159».
+
+**Causa:** `$d['intentos']` guarda dos cosas distintas:
+- los intentos de ingreso del panel (`index.php`): lista de `['ip' => …, 't' => …]`;
+- los límites de `api.php`, `contacto.php`, `pago.php` y `mp.php`: claves de texto (`api:<md5 ip>`…) con una lista de horas.
+
+`index.php` filtraba toda la lista como si fueran intentos de ingreso: aviso por cada límite (no tienen `t`) y, al guardar tras un ingreso fallido, los límites se borraban, así que se reiniciaban.
+
+**Qué se hizo:**
+- `licencias/index.php` separa las dos cosas. Filtra solo las entradas numéricas con `ip` y `t` (últimos 15 min), conserva tal cual las de clave de texto y cuenta los intentos solo entre las de ingreso.
+- Prueba nueva `pruebas/v1912_lic_intentos.sh`, con un servidor propio con `display_errors=1` como el del dueño: 5/5. Con el `index.php` anterior da 2/5 (reproduce el aviso y el borrado de los límites). Se agregó a `pruebas_todas.py`.
+
+**Para el dueño:** subir el panel de licencias actualizado (`licencias/index.php`).
+
+**Pendiente** (esperando visto bueno): Excel con logo, franja de confidencialidad en cada hoja y «Generado el … por <nombre> (<rol>)».
+
+---
+
 ## 1.9.11 · 16 de noviembre de 2026 (Claude) — Ubicación del reporte: punto a 200 m o dirección exacta
 
 **Problema del dueño:** en el reporte del custodio o chofer, «Ubicación actual» decía «Vía Calle 1 N, cerca de Villa del Rosario» estando dentro de Villa del Rosario. Pidió que, a unos metros de un punto de referencia (por ejemplo 200 m), se escriba el nombre exacto del punto y, si no, la ubicación exacta.

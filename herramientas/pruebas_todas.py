@@ -86,6 +86,7 @@ P = [
     ("Auditoría interna: ataques a la API", ["node", "pruebas/v187_auditoria.js"]),
     ("Auditoría interna: correo, integridad y deshacer", ["php", "pruebas/v187_auditoria.php", str(srv)]),
     ("Auditoría interna: panel de licencias", ["zsh", "pruebas/v187_lic_auditoria.sh", str(L)]),
+    ("Panel de licencias: intentos de ingreso y límites", ["zsh", "pruebas/v1912_lic_intentos.sh", str(L)]),
     ("Instalador: app de códigos y Telegram", ["zsh", "pruebas/v189_instalador_totp.sh", str(R / "servidor"), str(W / "inst"), str(R / "licencias")]),
     ("Bot de Telegram propio de cada empresa", ["php", "pruebas/v190_telegram_bot.php", str(srv)]),
     ("Notificaciones push: listas propias", ["node", "pruebas/v190_push_listas.js"]),

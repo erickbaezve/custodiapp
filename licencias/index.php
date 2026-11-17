@@ -156,8 +156,12 @@ if (empty($_SESSION['ok'])) {
         '<div class="fila">' . ($mk !== 'app' ? '<form method="post" class="in">' . $cab . '<input type="hidden" name="a" value="reenviar"><button class="b sm g">Reenviar código</button></form>' : '') . $cancel . '</div>' . $otrosH);
     }
   }
-  $d['intentos'] = array_values(array_filter($d['intentos'], fn($x) => $x['t'] > time() - 900));
-  $n = count(array_filter($d['intentos'], fn($x) => $x['ip'] === $ip));
+  // 1.9.12: «intentos» también guarda, con clave de texto, los límites de api.php, contacto.php, pago.php y mp.php (listas de horas).
+  // Antes se filtraban todos como intentos de ingreso: aviso «Undefined array key "t"» y esos límites se borraban al abrir el panel.
+  $iL = is_array($d['intentos'] ?? null) ? $d['intentos'] : [];
+  $ingresos = array_values(array_filter($iL, fn($x, $k) => is_int($k) && is_array($x) && isset($x['t'], $x['ip']) && $x['t'] > time() - 900, ARRAY_FILTER_USE_BOTH));
+  $d['intentos'] = array_filter($iL, fn($k) => is_string($k), ARRAY_FILTER_USE_KEY) + $ingresos;
+  $n = count(array_filter($ingresos, fn($x) => $x['ip'] === $ip));
   if ($post && $a === 'entrar_pk') {
     $idxp = -1; foreach (lic_metodos($D2) as $ix => $mx) if (($mx['metodo'] ?? '') === 'passkey' && !empty($mx['passkeys'])) $idxp = $ix;
     if ($n >= 8) $err = 'Demasiados intentos. Espere 15 minutos.';
