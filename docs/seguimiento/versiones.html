@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.15",
+  actual: "1.9.16",
   fechaActual: "17 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.16", fecha: "17 nov 2026", titulo: "Ícono de las 4 apps desde un solo archivo",
+      chips: [["ok","10/10 íconos"],["warn","falta subir el logo a marca/icono.png"]],
+      hecho: ["marca/icono.png genera los íconos de Android (cuadrado, redondo y adaptable), iPhone (1024 sin transparencia), Windows y Mac.","Color de fondo configurable (antes Android lo dejaba blanco)."],
+      problemas: ["Las apps llevaban el ícono viejo «RCC».","iPhone recibía un ícono de 512 px (Apple pide 1024 sin transparencia).","Android copiaba el ícono sin zona segura y sobre fondo blanco."],
+      archivos: ["herramientas/iconos_apps.py","marca/LEEME.md",".github/workflows/instaladores.yml","pruebas/v1916_iconos.py"]
+    },
     {
       v: "1.9.15", fecha: "17 nov 2026", titulo: "Revisión general: reportes que no se pierden, GPS liviano, Excel, sesiones y pruebas en GitHub",
       chips: [["ok","barrido de 954 pantallas sin errores"],["ok","pruebas en GitHub en cada cambio"],["warn","pasos del VPS a cargo del dueño"]],

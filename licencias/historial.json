@@ -1,5 +1,9 @@
 [
 {
+"v": "v334 · 1.9.16",
+"t": "**Ícono de las apps desde un solo archivo:** coloque su logo en `marca/icono.png` (PNG cuadrado de 1024 px, ideal con fondo transparente) y, al compilar en GitHub, las apps de Android, iPhone, Windows y Mac lo llevan en el formato correcto: Android cuadrado, redondo y adaptable (sin recortes, con su color de fondo en vez de blanco); iPhone de 1024 × 1024 sin transparencia (el anterior de 512 px lo rechazaba Apple). Color de fondo opcional en `marca/icono-fondo.txt`. Instrucciones en `marca/LEEME.md`."
+},
+{
 "v": "v333 · 1.9.15",
 "t": "**Revisión general y robustez.** **Reportes que ya no se pierden:** si el servidor está muy ocupado, el cambio queda en el teléfono y se reenvía (antes podía descartarse); un mismo reporte enviado dos veces a la vez se guarda una sola vez, sin alertas críticas falsas ni correos repetidos. **GPS más liviano:** el servidor recuerda el servicio de cada teléfono en lugar de leer todos los servicios en cada posición. **Excel:** logo de la empresa, empresa y RIF, franja «CONFIDENCIAL» en cada hoja y «Generado el … por <nombre> (<rol>)» (también en el pie al imprimir y en las propiedades del archivo). **Seguridad → sesiones:** elija cuántos días dura la sesión en el navegador y si se cierra tras un tiempo sin uso (computadores de la sala; nunca a custodios ni choferes). **Integraciones → Mapas:** proveedor de direcciones (OpenStreetMap gratis o LocationIQ con clave); las direcciones consultadas se guardan para no repetir consultas. **Guía paso a paso** para asegurar el VPS en `docs/HARDENING.md`."
 },

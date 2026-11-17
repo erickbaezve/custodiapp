@@ -31,6 +31,31 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.16 · 17 de noviembre de 2026 (Claude) — Ícono de las apps desde un solo archivo
+
+**Pregunta del dueño:** cómo poner el ícono o logo en las apps de Windows, Mac, Android e iPhone. Mandó su logo, un escudo blanco con pin y señal.
+
+**Lo que había:**
+- Windows y Mac usaban `escritorio/build/icon.png`.
+- Android copiaba `servidor/icons/icon-512.png` en todas las densidades. En el ícono adaptable (Android 8+) eso no deja zona segura y la plantilla de Capacitor deja el fondo blanco: logo recortado sobre blanco.
+- iPhone copiaba ese mismo ícono de 512 px a `AppIcon-512@2x.png`, donde Apple exige 1024 × 1024 sin transparencia.
+- Todos esos archivos eran el logo viejo «RCC», no el escudo de Custodiapp. El escudo está solo en el servidor del dueño (subido desde el panel).
+
+**Qué se hizo:**
+- `herramientas/iconos_apps.py` (Pillow), desde `marca/icono.png` (o `servidor/icons/icon-1024.png` si no existe):
+  - Android: `ic_launcher`, `ic_launcher_round` e `ic_launcher_foreground` en 5 densidades, con el logo dentro de la zona segura de 66 dp, y `values/ic_launcher_background.xml` con el color elegido;
+  - iPhone: 1024 × 1024 RGB;
+  - escritorio: 1024 × 1024.
+  - Color de fondo: `marca/icono-fondo.txt`, el color de las esquinas del logo si es opaco, o #16202b.
+- `instaladores.yml`: las 4 apps usan el generador (Windows y Mac con `setup-python`).
+- `marca/LEEME.md` con los pasos, también para subir el archivo desde el celular.
+- Prueba `pruebas/v1916_iconos.py`: 10/10. Necesita Pillow: en el Mac, `pip3 install pillow`; en GitHub se instala sola.
+- Se intentó usar `@capacitor/assets`, pero el sistema de permisos no dejó descargarlo; se hizo propio para no depender de él.
+
+**Pendiente del dueño:** subir el logo a `marca/icono.png`. La imagen del chat no llegó como archivo a este entorno, y el servidor `app.custodiapp.tech` no es accesible desde aquí. Después, compilar en GitHub (Actions → Instaladores).
+
+---
+
 ## 1.9.15 · 17 de noviembre de 2026 (Claude) — Revisión general: errores encontrados y lo que faltaba
 
 **Pedido del dueño:** «haz todo lo que falta sin romper y sin sobrescribir; revisa todos los errores».

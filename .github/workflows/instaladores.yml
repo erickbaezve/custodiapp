@@ -24,6 +24,12 @@ jobs:
         if: ${{ inputs.servidor != '' }}
         shell: bash
         run: sed -i "s#process.env.RCC_SERVIDOR || \"\"#\"${{ inputs.servidor }}\"#" main.js
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Ícono de la app (marca/icono.png)
+        run: |
+          python -m pip install --quiet pillow
+          python ../herramientas/iconos_apps.py --escritorio build/icon.png
       - run: npm install
       - run: npx electron-builder --win nsis --publish never
       - uses: actions/upload-artifact@v4
@@ -39,6 +45,12 @@ jobs:
       - name: Fijar servidor (opcional)
         if: ${{ inputs.servidor != '' }}
         run: sed -i '' "s#process.env.RCC_SERVIDOR || \"\"#\"${{ inputs.servidor }}\"#" main.js
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Ícono de la app (marca/icono.png)
+        run: |
+          python -m pip install --quiet pillow
+          python ../herramientas/iconos_apps.py --escritorio build/icon.png
       - run: npm install
       - run: npx electron-builder --mac dmg --publish never
         env: { CSC_IDENTITY_AUTO_DISCOVERY: "false" }
@@ -62,8 +74,9 @@ jobs:
         run: |
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />#' $M
-          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do for f in ic_launcher ic_launcher_round ic_launcher_foreground; do
-            [ -f android/app/src/main/res/mipmap-$d/$f.png ] && cp ../servidor/icons/icon-512.png android/app/src/main/res/mipmap-$d/$f.png; done; done
+          # 1.9.16: íconos desde marca/icono.png (cuadrado, redondo y adaptable con su fondo; antes se copiaba uno de 512 px sin zona segura)
+          python3 -m pip install --quiet pillow
+          python3 ../herramientas/iconos_apps.py .
           # 1.9.14: permisos del GPS en segundo plano (servicio en primer plano, notificaciones, WAKE_LOCK)
           node configurar-nativo.js
           npx cap sync android
@@ -103,7 +116,9 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 'Para tomar fotos de los reportes.'" $P
           /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string 'Para adjuntar fotos a los reportes.'" $P
           /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string 'Para notas de voz en el chat.'" $P
-          cp ../servidor/icons/icon-512.png ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png || true
+          # 1.9.16: ícono de 1024 × 1024 sin transparencia desde marca/icono.png (antes uno de 512 px: Apple lo rechaza)
+          python3 -m pip install --quiet --break-system-packages pillow || python3 -m pip install --quiet --user pillow
+          python3 ../herramientas/iconos_apps.py .
           # 1.9.14: ubicación «Siempre» y modo de ubicación en segundo plano (UIBackgroundModes: location). Sin esto iOS corta el GPS al salir de la app
           node configurar-nativo.js
           npx cap sync ios

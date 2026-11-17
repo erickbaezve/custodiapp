@@ -30,6 +30,7 @@ jobs:
       - name: Herramientas (zsh, Playwright con Chromium)
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq zsh
+          python3 -m pip install --quiet pillow || sudo apt-get install -y -qq python3-pil
           mkdir -p "$RUNNER_TEMP/nm" && cd "$RUNNER_TEMP/nm" && npm init -y >/dev/null
           npm install --silent playwright@1.49.1 terser clean-css acorn
           npx playwright install --with-deps chromium

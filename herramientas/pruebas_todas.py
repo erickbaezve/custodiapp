@@ -103,6 +103,7 @@ P = [
     ("Ventana de permisos del GPS en segundo plano", ["node", "pruebas/v1914_permisos.js"]),
     ("Duplicados simultáneos, reintentos y GPS con memoria del servicio", ["node", "pruebas/v1915_duplicados_gps.js"]),
     ("Excel con logo y confidencialidad, inactividad y direcciones", ["node", "pruebas/v1915_excel_sesion.js"]),
+    ("Íconos de las apps desde un solo archivo", [sys.executable, "pruebas/v1916_iconos.py"]),
     ("Barrido de pantallas (roles, tamaños y temas)", ["node", "pruebas/barrido.js"]),
 ]
 res = []

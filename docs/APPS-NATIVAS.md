@@ -59,3 +59,7 @@ Complemento propio en `movil/plugins/rcc-gps` (sin licencias de terceros), insta
 - Con un APK anterior a 1.9.14 los botones abren Ajustes.
 - **Compilación en GitHub (Actions → Instaladores):** desde 1.9.14 corre `configurar-nativo.js` en Android e iPhone. En iPhone agrega `NSLocationAlwaysAndWhenInUseUsageDescription` y `UIBackgroundModes: location`; sin ellos iOS corta el GPS al salir de la app (las compilaciones anteriores no los traían).
 
+## Ícono de las apps · 1.9.16
+- Un solo archivo: `marca/icono.png` (1024 × 1024, logo centrado, ideal transparente) y opcional `marca/icono-fondo.txt` con el color de fondo.
+- `herramientas/iconos_apps.py` genera Android (cuadrado, redondo y adaptable dentro de la zona segura de 66 dp, con `ic_launcher_background` del color elegido), iPhone (1024 × 1024 sin transparencia) y `escritorio/build/icon.png` (Windows y Mac). La compilación en GitHub lo corre en las 4 apps.
+
