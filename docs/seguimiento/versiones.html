@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.12",
+  actual: "1.9.13",
   fechaActual: "17 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.13", fecha: "17 nov 2026", titulo: "Itinerario en el celular, hora en las listas, «Eliminar» y aviso del GPS",
+      chips: [["ok","15/15 celular y computador"],["ok","la prueba detecta los 5 problemas con el código anterior"]],
+      hecho: ["Itinerario grande: fecha completa en una línea y botones más cerca del texto.","Itinerario mediano: con fecha y la ruta alineada.","En Ruta y Entregados en lista: fecha y hora.","Botón «Eliminar» en custodios y choferes.","Aviso del GPS completo, nombrando a la sala de control (3 idiomas)."],
+      problemas: ["Una regla de celular ocultaba la hora en las listas, también en computador cuando la columna es angosta."],
+      archivos: ["app/rastreo.html","pruebas/v1913_vistas.js"]
+    },
     {
       v: "1.9.12", fecha: "17 nov 2026", titulo: "Panel de licencias: aviso «Undefined array key» y límites de consultas",
       chips: [["ok","5/5 prueba nueva"],["ok","la prueba reproduce el error con el código anterior"]],

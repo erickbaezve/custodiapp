@@ -269,6 +269,10 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 **Nombre de la ubicación del reporte (1.9.11)**
 - A 200 m o menos de un punto de referencia del catálogo (o del centro de una ciudad del catálogo) la ubicación es el nombre exacto del punto.
 - Más lejos: dirección exacta por geocodificación inversa (calle, sector, pueblo o ciudad; en zona rural, «municipio X»), sin «cerca de», y el punto más cercano como referencia si está a menos de 5 km. Menos de 1 km se muestra en metros.
+
+**Listas y avisos (1.9.13)**
+- Toda vista de lista de servicios (En Ruta, Entregados, Itinerario en sus tres tamaños) muestra fecha **y hora**, en celular y computador.
+- El aviso del GPS del custodio nombra a la sala de control de la empresa y dice cada cuánto recibe la ubicación; en la web, que no cierre la app.
 ## 7. Fases (cada una termina con versión, bitácora y demostración)
 
 | Fase | Contenido | Se da por terminada cuando |
@@ -312,7 +316,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 13. **Reglas generales de estilo pisan las específicas** (el Pánico salía blanco en una plantilla). Con tokens por componente no pasa.
 14. **Permisos del servidor del dueño**: la carpeta del panel pertenece a otro usuario y PHP (`www`) no puede crear archivos nuevos. Las funciones nuevas del panel van en archivos existentes o el actualizador debe saltar los nuevos y avisar.
 
-## 11. Estado al 17-nov-2026 (versión PHP 1.9.12)
+## 11. Estado al 17-nov-2026 (versión PHP 1.9.13)
 
 - Hecho y probado: todo lo de las secciones 5, 5.1 y 5.2. Detalle versión por versión en `docs/BITACORA.md` y `docs/seguimiento/versiones.html`.
 - Pendiente del dueño (no es código): revocar el token del bot de Telegram que se compartió en un chat; endurecer el VPS (llave SSH, firewall, fail2ban, MySQL cerrado); reglas de Nginx si se usa; SPF/DKIM/DMARC; almacenamiento S3 para respaldos; correr las pruebas en el VPS con MySQL.

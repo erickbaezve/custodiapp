@@ -99,6 +99,7 @@ P = [
     ("PDF del informe y del cumplido en hoja carta", ["node", "pruebas/v199_pdf_carta.js"]),
     ("Frecuencia del GPS y del SMS de cada teléfono", ["node", "pruebas/v1910_gps_frecuencia.js"]),
     ("Nombre de la ubicación: punto a 200 m o dirección exacta", ["node", "pruebas/v1911_ubicacion.js"]),
+    ("Vistas: itinerario, hora en listas, Eliminar y aviso del GPS", ["node", "pruebas/v1913_vistas.js"]),
 ]
 res = []
 for nombre, cmd in P:

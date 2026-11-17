@@ -1458,6 +1458,19 @@ html body.tpl-mod .dbar i{background:var(--accent)}
 html body.tpl-mod .plate{border-radius:5px}
 html body.tpl-mod .note.warn{border-radius:10px}
 .gtn{margin:0 0 10px;padding:8px 12px;font-size:13px}
+/* 1.9.13 (capturas del dueño en el celular): Itinerario con la fecha completa en una línea en la vista grande y con fecha en la vista mediana
+   (columna fija para que la ruta quede alineada); En Ruta y Entregados en lista muestran la hora junto a la fecha. */
+html body main .fids .fd,html body main .fids .fd .fds{white-space:nowrap}
+@media(max-width:640px){
+ html body main .fids:not(.fcomp) .fr-i{grid-template-columns:92px minmax(0,1fr) auto!important;column-gap:10px!important}
+ html body main .fids:not(.fcomp) .fd{font-size:12px!important}
+ html body main .fids:not(.fcomp) .fact{margin-top:6px!important}
+ html body main .fids.fcomp:not(.flist) .fr-i{grid-template-columns:86px minmax(0,1fr)!important;grid-template-areas:"h r" "d r" "e r"!important}
+ html body main .fids.fcomp:not(.flist) .fd{display:block!important;grid-area:d!important;font-size:11px!important;color:var(--muted);line-height:1.2}
+ html body main .fids.fcomp:not(.flist) .fe{max-width:86px;overflow:hidden;text-overflow:ellipsis}
+}
+html body .srow.lst .l-t .muted{display:inline!important}
+@container (max-width:760px){html body .srow.lst{grid-template-columns:104px minmax(0,1fr) auto!important}}
 </style>
 <div id="app"><header class="top"><div class="top-in"><div class="brand"><i></i>Custodiapp</div></div></header><main><div class="empty ldrp"><span class="ldr" aria-hidden="true"></span>Cargando…</div></main></div>
 <script>
@@ -2316,7 +2329,7 @@ function escForm(){var d=st.d.esc;function inp(k,l,req,ex){return '<div class="f
    {t:"Fotos del vehículo",ok:lleno(["vehF","vehA","vehI","vehD"]),h:fotosGrupo("esc",d,"Fotos del vehículo",[["vehF","Adelante"],["vehA","Atrás"],["vehI","Lado izquierdo"],["vehD","Lado derecho"]])},
    {t:"Acceso y verificación",ok:!!d.id&&(String(d.correo||"").indexOf("@")>0||!!String(d.telegram||"").trim()),h:verifHtml("esc",d)+'<label class="small"><input type="checkbox" id="es_activo" style="width:auto"'+(d.activo===false?"":" checked")+'> Disponible para asignar a servicios</label>'+gpsCampoPersona("custodio",d)}];
   return '<div><span class="lbl">Custodios</span><h2 class="mt">'+(d.id?"Editar custodio":"Registrar custodio")+'</h2></div><form id="f_esc" class="form" autocomplete="off">'+accHtml("esc",M)+
-  '<div class="actions">'+(isAdmin()&&SA()&&d.id?'<button type="button" class="btn danger" data-suprimir="escoltas/'+esc(d.id)+'" style="margin-right:auto" title="Ley 1581 / RGPD: elimina de raíz los datos personales">Suprimir datos personales (eliminar de raíz)</button>':"")+(d.id?'<button type="button" class="btn" data-perfpdf="esc|'+esc(d.id)+'">Descargar PDF</button>':"")+'<button type="button" class="btn" id="mclose2">Cerrar</button></div></form>';
+  '<div class="actions">'+(isAdmin()&&SA()&&d.id?'<button type="button" class="btn danger" data-suprimir="escoltas/'+esc(d.id)+'" style="margin-right:auto" title="Ley 1581 / RGPD: elimina de raíz los datos personales" aria-label="Eliminar de raíz sus datos personales">Eliminar</button>':"")+(d.id?'<button type="button" class="btn" data-perfpdf="esc|'+esc(d.id)+'">Descargar PDF</button>':"")+'<button type="button" class="btn" id="mclose2">Cerrar</button></div></form>';
 }
 function escBody(d){var T=function(k){return String(d[k]||"").trim()};return Object.assign({nombre:T("nombre"),cedula:T("cedula"),docTipo:d.docTipo||docDef(),tel:T("tel"),correo:T("correo"),telegram:T("telegram"),vehiculo:norm(T("vehiculo")),vehModelo:T("vehModelo"),tipoVeh:d.tipoVeh||"moto",armado:!!d.armado,empresa:T("empresa"),licVence:T("licVence"),permVence:T("permVence"),soatVence:T("soatVence"),tecnoVence:T("tecnoVence"),foto:d.foto||"",verif:verifSel(d),activo:d.activo!==false,actualizado:new Date().toISOString()},fotosDe(d,FOTOS_ESC))}
 function escDup(b,exceptId){return(st.escoltas||[]).filter(function(x){return x.id!==exceptId&&((b.cedula&&norm(x.cedula)===norm(b.cedula))||(!b.cedula&&norm(x.nombre)===norm(b.nombre)))})[0]}
@@ -2488,7 +2501,7 @@ function conForm(){var d=st.d.con;function inp(k,l,req,ex){return '<div class="f
    {t:"Licencia y certificado médico",ok:!!(d.licencia&&d.licVence&&d.licF&&d.licT),h:'<div class="grid2">'+inp("licencia","N.º de licencia")+inp("licVence","Vence la licencia",false,'type="date"')+inp("medVence","Vence el certificado médico",false,'type="date"')+'</div>'+fotosGrupo("con",d,"Licencia de conducción",[["licF","Adelante"],["licT","Atrás"]])},
    {t:"Acceso y verificación",ok:!!d.id&&(String(d.correo||"").indexOf("@")>0||!!String(d.telegram||"").trim()),h:verifHtml("con",d)+'<label class="small"><input type="checkbox" id="co_activo" style="width:auto"'+(d.activo===false?"":" checked")+'> Disponible para asignar a servicios</label>'+gpsCampoPersona("chofer",d)}];
   return '<div><span class="lbl">Choferes</span><h2 class="mt">'+(d.id?"Editar chofer":"Registrar chofer")+'</h2></div><form id="f_con" class="form" autocomplete="off">'+accHtml("con",M)+
-  '<div class="actions">'+(isAdmin()&&SA()&&d.id?'<button type="button" class="btn danger" data-suprimir="conductores/'+esc(d.id)+'" style="margin-right:auto" title="Ley 1581 / RGPD: elimina de raíz los datos personales">Suprimir datos personales (eliminar de raíz)</button>':"")+(d.id?'<button type="button" class="btn" data-perfpdf="con|'+esc(d.id)+'">Descargar PDF</button>':"")+'<button type="button" class="btn" id="mclose2">Cerrar</button></div></form>';
+  '<div class="actions">'+(isAdmin()&&SA()&&d.id?'<button type="button" class="btn danger" data-suprimir="conductores/'+esc(d.id)+'" style="margin-right:auto" title="Ley 1581 / RGPD: elimina de raíz los datos personales" aria-label="Eliminar de raíz sus datos personales">Eliminar</button>':"")+(d.id?'<button type="button" class="btn" data-perfpdf="con|'+esc(d.id)+'">Descargar PDF</button>':"")+'<button type="button" class="btn" id="mclose2">Cerrar</button></div></form>';
 }
 function conBody(d){var T=function(k){return String(d[k]||"").trim()};return Object.assign({nombre:T("nombre"),cedula:T("cedula"),docTipo:d.docTipo||docDef(),tel:T("tel"),correo:T("correo"),telegram:T("telegram"),licencia:T("licencia"),licVence:T("licVence"),medVence:T("medVence"),empresa:T("empresa"),foto:d.foto||"",verif:verifSel(d),activo:d.activo!==false,actualizado:new Date().toISOString()},fotosDe(d,FOTOS_CON))}
 function conDup(b,exceptId){return(st.conductores||[]).filter(function(x){return x.id!==exceptId&&((b.cedula&&norm(x.cedula)===norm(b.cedula))||(!b.cedula&&norm(x.nombre)===norm(b.nombre)))})[0]}
@@ -3519,7 +3532,9 @@ function gtChip(){if(!gtMotor()||!lic("gps"))return "";var n=GT.motor==="propio"
   var gm=Math.max(1,Math.round((GT.seg||(gtCfg()||{}).segundos||300)/60)),smm=GT.smsMin||(S&&S.min)||30;
   var auto=prop&&/Android/i.test(navigator.userAgent),sms=S&&gtSinRed()?(auto?'<span class="small"><b>📩 Sin señal: su ubicación se está enviando por SMS</b> (cada '+smm+' minutos)'+(GT.smsU?' · último SMS '+esc(waHora(GT.smsU)):"")+'.</span>':'<button type="button" class="btn sm okb" id="gtSms">📩 Enviar ubicación por SMS</button>'):"";
   if(GT.est==="sinpermiso")return '<div class="note warn gtn" role="alert"><span>📍 <b>Active la ubicación «Permitir siempre»</b> para que la sala de control vea su posición durante el servicio.'+(web?' En el navegador: candado de la barra de dirección → Permisos → Ubicación → Permitir.':"")+'</span> '+(web?"":'<button type="button" class="btn sm" id="gtAjustes">Abrir ajustes</button>')+sms+'</div>';
-  return '<div class="note '+(on?"ok":"")+' gtn"><span>📍 <b>GPS del teléfono:</b> '+(on?(prop?"compartiendo su ubicación cada "+gm+" min, también con la app cerrada o en segundo plano"+(auto&&S?"; sin señal, sale sola por SMS cada "+smm+" min.":"."):"compartiendo su ubicación. La sala de control la ve actualizada cada 15 minutos."):"esperando señal…")+(web&&on?" Mantenga la app abierta durante el servicio.":"")+(n>1?" · "+n+" posiciones por enviar (sin señal)":"")+'</span>'+(web&&on&&!GT.wl&&navigator.wakeLock?' <button type="button" class="btn sm" id="gtPant">📍 Mantener GPS activo</button>':"")+(web&&GT.wl?' <span class="small">📍 GPS activo</span>':"")+(prop&&on&&/Android/i.test(navigator.userAgent)?' <button type="button" class="btn sm" id="gtBat">Evitar que el teléfono lo detenga</button>':"")+(sms?" "+sms:"")+'</div>'}
+  /* 1.9.13 (pedido del dueño): mensaje completo y claro, nombrando a la sala de control */
+  var sala="la sala de control"+(M().nombre?" de "+M().nombre:"");
+  return '<div class="note '+(on?"ok":"")+' gtn"><span>📍 <b>GPS activo:</b> '+(on?(prop?esc(sala)+" recibe su ubicación cada "+gm+" min, también con la app cerrada o en segundo plano."+(auto&&S?" Si se queda sin señal, se envía sola por SMS cada "+smm+" min.":""):esc(sala)+" recibe su ubicación cada "+gm+" min mientras esta app esté abierta. No la cierre durante el servicio."):"buscando la señal del GPS…")+(n>1?" · "+n+" posiciones por enviar (sin señal)":"")+'</span>'+(web&&on&&!GT.wl&&navigator.wakeLock?' <button type="button" class="btn sm" id="gtPant">📍 Mantener GPS activo</button>':"")+(web&&GT.wl?' <span class="small">🔆 Pantalla encendida</span>':"")+(prop&&on&&/Android/i.test(navigator.userAgent)?' <button type="button" class="btn sm" id="gtBat">Evitar que el teléfono lo detenga</button>':"")+(sms?" "+sms:"")+'</div>'}
 /* 1.9.7: app de Android: al iniciar se piden todos los permisos (ubicación, notificaciones y SMS) y se guía lo que falte.
    Android 13+ bloquea el SMS en apps instaladas fuera de Play Store («ajuste restringido»): se explica cómo habilitarlo. */
 var PERM={};

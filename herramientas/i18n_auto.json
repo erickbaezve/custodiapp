@@ -20813,5 +20813,40 @@
 "minutos)",
 "minutes)",
 "minutos)"
+],
+[
+"Si se queda sin señal, se envía sola por SMS cada",
+"If you lose signal, it is sent automatically by SMS every",
+"Se ficar sem sinal, é enviada automaticamente por SMS a cada"
+],
+[
+"buscando la señal del GPS…",
+"looking for the GPS signal…",
+"procurando o sinal do GPS…"
+],
+[
+"min mientras esta app esté abierta. No la cierre durante el servicio.",
+"min while this app is open. Do not close it during the trip.",
+"min enquanto este app estiver aberto. Não o feche durante o serviço."
+],
+[
+"min, también con la app cerrada o en segundo plano.",
+"min, also with the app closed or in the background.",
+"min, também com o app fechado ou em segundo plano."
+],
+[
+"recibe su ubicación cada",
+"receives your location every",
+"recebe sua localização a cada"
+],
+[
+"GPS activo:",
+"GPS on:",
+"GPS ativo:"
+],
+[
+"Pantalla encendida",
+"Screen on",
+"Tela ligada"
 ]
 ]

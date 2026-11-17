@@ -31,6 +31,32 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.13 · 17 de noviembre de 2026 (Claude) — Itinerario en el celular, hora en las listas, «Eliminar» y aviso del GPS
+
+**Pedido del dueño** (capturas en el celular):
+1. Itinerario, vista grande: la fecha se veía mal («14/11/202 / 6») y los botones quedaban muy separados del texto.
+2. Itinerario, vista mediana: no aparecía la fecha.
+3. En Ruta y Entregados en lista: no aparecía la hora.
+4. El botón «Suprimir datos personales (eliminar de raíz)» debe decir solo «Eliminar».
+5. El aviso del GPS del custodio parecía cortado y debía nombrar a la sala de control.
+
+**Causas:**
+- La columna de la fecha del itinerario (72 px) partía «14/11/2026».
+- La regla de celular `.fids.fcomp .fd{display:none}` ocultaba la fecha en la vista mediana, y la columna de la hora y el estado no tenía ancho fijo, así que la ruta se corría según el largo de la etiqueta.
+- `@container (max-width:760px) .srow.lst .l-t .muted{display:none}` ocultaba la hora en las listas. Es una consulta de contenedor, así que también ocultaba la hora en computador, donde la columna de la lista es angosta.
+
+**Qué se hizo** (`app/rastreo.html`):
+- Bloque CSS 1.9.13 al final de la hoja principal:
+  - vista grande: columna de 92 px, fecha sin cortes y botones a 6 px del texto;
+  - vista mediana: fecha visible en la zona «d» y columna fija de 86 px;
+  - listas: la hora siempre visible y columna de 104 px.
+- Botón «Eliminar» en custodios y choferes. Se mantienen el título (Ley 1581 / RGPD) y la confirmación que explica que borra de raíz.
+- `gtChip`: «GPS activo: la sala de control de <empresa> recibe su ubicación cada N min…». La app web pide no cerrarla y la nativa aclara que sigue en segundo plano y, en Android, el SMS. Reglas de traducción en EN y PT.
+- Prueba nueva `pruebas/v1913_vistas.js`, en celular de 412 px y computador de 1366 px: 15/15. Con el código anterior da 5/15 (reproduce los 5 problemas).
+- Se revisaron con capturas las tres vistas del itinerario y las listas en celular y en computador.
+
+---
+
 ## 1.9.12 · 17 de noviembre de 2026 (Claude) — Panel de licencias: «Undefined array key "t"» y límites de consultas
 
 **Problema del dueño:** en el panel de licencias (servidor real) aparecía «Warning: Undefined array key "t" in licencias/index.php on line 159».
