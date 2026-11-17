@@ -51,12 +51,15 @@ ipcMain.handle("rcc:probar", async (_e, url) => {
     // sin http:// ni https:// se prueba primero https y, si falla, http (servidores con IP)
     let j; try { j = await prob(u); } catch (e) { if (/^https?:/i.test(String(url).trim())) throw e; j = await prob(u.replace(/^https:/, "http:")); }
     const uu = j._u;
+    // 1.9.20: debe ser un servidor de Custodiapp (responde su versión); otra página cualquiera no se acepta
+    if (!j || typeof j.version !== "string" || !/^\d+\.\d+\.\d+$/.test(j.version)) return { ok: false, mensaje: "Esa dirección no es un servidor de Custodiapp. Revise la dirección que le dio su administrador." };
     if (!j.ok) return { ok: false, mensaje: "El servidor respondió, pero la base de datos no está lista." };
     if (!j.instalado) return { ok: false, mensaje: "El servidor aún no está instalado. Abra " + u + "instalar.php en el navegador." };
     return { ok: true, url: uu, nombre: j.nombre || "" };
   } catch (e) { return { ok: false, mensaje: "No se pudo conectar con " + u + ". Revise la dirección y su internet." }; }
 });
-ipcMain.handle("rcc:guardar", async (_e, url) => { const c = leerConf(); c.servidor = normalizar(url); guardarConf(c); abrir(); return true; });
+// 1.9.20: la dirección se guarda una sola vez (después ni la pantalla ni el menú la cambian)
+ipcMain.handle("rcc:guardar", async (_e, url) => { if (servidor()) { abrir(); return false; } const c = leerConf(); c.servidor = normalizar(url); c.registrado = new Date().toISOString(); guardarConf(c); abrir(); return true; });
 ipcMain.handle("rcc:reintentar", async () => { abrir(); return true; });
 
 function menu() {
@@ -64,9 +67,10 @@ function menu() {
     ...(process.platform === "darwin" ? [{ role: "appMenu" }] : []),
     { label: "Archivo", submenu: [
       { label: "Recargar", accelerator: "CmdOrCtrl+R", click: () => win && win.reload() },
-      { label: "Cambiar servidor…", click: async () => {
-          const r = await dialog.showMessageBox(win, { type: "question", buttons: ["Cancelar", "Cambiar"], defaultId: 1, message: "¿Cambiar la dirección del servidor?", detail: "Los cambios que aún no se enviaron se conservan en este equipo." });
-          if (r.response === 1) { const c = leerConf(); delete c.servidor; guardarConf(c); win.loadFile(path.join(__dirname, "pantallas", "configurar.html")); }
+      { label: "Servidor y conexión…", click: async () => { // 1.9.20: solo muestra la dirección y comprueba la conexión; no se puede cambiar
+          const s = servidor(); let est = "Sin comprobar";
+          try { const r = await net.fetch(s + "api/index.php?r=estado", { cache: "no-store" }); const j = await r.json(); est = j && j.ok && j.instalado ? "Conectado" + (j.nombre ? " a " + j.nombre : "") + " · versión " + j.version : "El servidor respondió con un problema"; } catch (e) { est = "Sin conexión: el programa sigue funcionando con los datos guardados y envía los cambios al volver internet."; }
+          dialog.showMessageBox(win, { type: "info", buttons: ["Aceptar"], message: "Servidor de Custodiapp", detail: (s || "—") + "\n\n" + est + "\n\nLa dirección quedó registrada al instalar y no se puede cambiar. Para usar otro servidor, desinstale el programa y vuelva a instalarlo." });
         } },
       { type: "separator" }, process.platform === "darwin" ? { role: "close" } : { role: "quit", label: "Salir" }
     ] },

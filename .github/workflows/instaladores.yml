@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       servidor:
-        description: "Dirección del servidor (ej. https://rastreo.cliente.com/) — opcional"
+        description: "Dirección del servidor (ej. https://rastreo.cliente.com/). Déjela VACÍA para que la app la pida la primera vez (una sola vez; después no se puede cambiar)"
         required: false
         default: ""
   push:
