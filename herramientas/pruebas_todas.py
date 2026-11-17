@@ -44,9 +44,11 @@ if r.returncode:
     sys.exit("No se pudo preparar el servidor de pruebas: " + r.stderr[-400:])
 srv = W / "srv"
 # los correos no salen: se guardan en correos.txt; «falla@demo.test» simula un buzón que rechaza
-parche(srv / "lib/correo.php", "function enviar_correo($para, $asunto, $texto, $html, $adjuntos = []) {\n",
+# (1.9.19: la prueba de muchos destinatarios pone RCC_SMTP_REAL=1 para hablar con su servidor SMTP simulado)
+parche(srv / "lib/correo.php", "function enviar_correo($para, $asunto, $texto, $html, $adjuntos = [], $oculto = false) {\n",
+       "    if (getenv('RCC_SMTP_REAL')) goto real;\n"
        "    if (in_array('falla@demo.test', (array) $para, true)) throw new RuntimeException('buzón inexistente (prueba)');\n"
-       f"    file_put_contents('{W}/correos.txt', json_encode(['para'=>$para,'asunto'=>$asunto,'html'=>$html,'texto'=>$texto]).\"\\n\", FILE_APPEND); return;\n")
+       f"    file_put_contents('{W}/correos.txt', json_encode(['para'=>$para,'asunto'=>$asunto,'html'=>$html,'texto'=>$texto]).\"\\n\", FILE_APPEND); return;\n    real:\n")
 (W / "correos.txt").write_text("")
 # huellas de integridad de esta copia (lleva dos archivos de captura cambiados a propósito)
 sh([sys.executable, str(R / "herramientas/integridad.py")])

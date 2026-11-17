@@ -20,7 +20,7 @@ while ($c = @stream_socket_accept($s, 60)) { $n++; $falla = is_file("$D/fallar_$
     else fwrite($c, "250 ok\r\n");
   } fclose($c); }');
 $pr = proc_open(['php', $fake, $dir], [1 => ['file', '/dev/null', 'w'], 2 => ['file', $dir . '/err.txt', 'w']], $pp); usleep(500000);
-putenv('RCC_CORREO_MODO=smtp'); putenv('RCC_SMTP_HOST=127.0.0.1'); putenv('RCC_SMTP_PUERTO=2526'); putenv('RCC_SMTP_SEGURIDAD=ninguna'); putenv('RCC_CORREO_REMITENTE=sala@empresa.test');
+putenv('RCC_SMTP_REAL=1'); putenv('RCC_CORREO_MODO=smtp'); putenv('RCC_SMTP_HOST=127.0.0.1'); putenv('RCC_SMTP_PUERTO=2526'); putenv('RCC_SMTP_SEGURIDAD=ninguna'); putenv('RCC_CORREO_REMITENTE=sala@empresa.test');
 chdir($srv); require 'lib/auth.php'; require_once 'lib/docs.php'; require_once 'lib/correo.php';
 $ok = 0; $n = 0; $T = function ($m, $c) use (&$ok, &$n) { $n++; if ($c) $ok++; echo ($c ? 'OK    ' : 'FALLA ') . $m . "\n"; };
 $msgs = function () use ($dir) { $o = []; foreach (glob($dir . '/msg_*.json') as $f) { $o[] = json_decode(file_get_contents($f), true); unlink($f); } return $o; };
