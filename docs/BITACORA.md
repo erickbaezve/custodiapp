@@ -31,6 +31,38 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.20 · 17 de noviembre de 2026 (Claude) — Formularios ordenados, chat con todos y servidor fijo en las apps
+
+**Pedidos del dueño:**
+- reordenar «Nuevo servicio» (destinatarios al final);
+- simplificar «Ingresar reporte» uniendo evento y detalle con la ubicación;
+- ordenar «Registrar entrega»;
+- que la sala pueda abrir un chat con cualquier custodio o chofer (el buscador «no funcionaba»);
+- que las apps pidan el servidor una sola vez, sin poder cambiarlo y comprobando que está conectado.
+
+**Qué se hizo:**
+- `ubiForm`:
+  - **Reporte normal:** bloque «Reporte» abierto (ubicación, estado, GPS, evento, detalle). Cerrados: «Más datos (opcional)» (velocidad, vía, hora y GPS a usar) y «Precintos y fotos (opcional)».
+  - **Entrega:** «Quién recibe» → «Firma y fotos» → «Ubicación y evento» → «Más datos». `firmaHtml` se separó en `firmaCanvasHtml` y `recibeHtml`.
+- **Nuevo servicio:** Servicio, Carga y programación, Camión, Chofer, Custodio, Precintos (ahora marca «Pendiente»), Paradas, Mercancía, Fotos, Observaciones y Destinatarios. Los destinatarios van cerrados, con un resumen como «2 destinatarios · correo, Telegram».
+- **Chat:** la lista solo tenía a quienes estaban en ruta o ya tenían conversación, por eso el buscador no encontraba a los demás.
+  - `escChatsC` agrega a todos los custodios y choferes con acceso a la app (invitaciones con `escoltaId`, fichas activas).
+  - El buscador mira nombre, tipo, documento, placa y guía.
+- **Apps:**
+  - la última compilación se lanzó con la dirección del servidor escrita, por eso no la preguntó;
+  - ahora, compiladas sin dirección, la piden una vez y exigen que responda como Custodiapp (`estado` con versión) e instalado;
+  - escritorio: se quitó «Cambiar servidor…» y `rcc:guardar` no reemplaza una dirección ya guardada. «Servidor y conexión…» solo la muestra y comprueba la conexión;
+  - móvil: se quitó `?cambiar`;
+  - si al abrir no hay internet, igual abren: trabajan con los datos guardados y muestran «Sin conexión».
+
+**Pruebas nuevas:** `v1920_formularios.js` (9/9), `v1920_chat_contactos.js` (9/9), `v1920_apps_servidor.js` (10/10).
+
+**Pendiente (aprobado por el dueño, siguiente versión):**
+- paradas mejoradas: catálogo con buscador, hora y tiempo permitido, cumplidas con GPS, alertas;
+- licencia vitalicia: clave firmada atada al dominio, actualizaciones para siempre.
+
+---
+
 ## 1.9.19 · 17 de noviembre de 2026 (Claude) — Pendientes de seguridad
 
 **Pedido del dueño:** «has lo que queda pendiente» (lista de seguridad que se le dio después de la 1.9.18).

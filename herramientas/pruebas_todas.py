@@ -117,6 +117,8 @@ P = [
     ("Política de seguridad sin scripts en línea: instalador y panel (1.9.19)", ["node", "pruebas/v1919_csp.js"]),
     ("Reportes a 20 o más destinatarios: copia oculta, grupos y reintento sin repetir (1.9.19)", ["php", "pruebas/v1919_correos_muchos.php", str(srv)]),
     ("Apps: servidor una sola vez, comprobado y sin poder cambiarlo (1.9.20)", ["node", "pruebas/v1920_apps_servidor.js"]),
+    ("Formularios de reporte, entrega y servicio ordenados (1.9.20)", ["node", "pruebas/v1920_formularios.js"]),
+    ("Chat: contactos de todos los custodios y choferes y buscador (1.9.20)", ["node", "pruebas/v1920_chat_contactos.js"]),
     ("Telegram: webhook con 403 se repara o se explica", ["php", "pruebas/v1918_telegram_webhook.php", str(srv)]),
     ("Barrido de pantallas (roles, tamaños y temas)", ["node", "pruebas/barrido.js"]),
 ]

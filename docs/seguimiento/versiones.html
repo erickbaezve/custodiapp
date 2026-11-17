@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.19",
+  actual: "1.9.20",
   fechaActual: "17 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.20", fecha: "17 nov 2026", titulo: "Formularios ordenados, chat con todos y servidor fijo en las apps",
+      chips: [["ok","28/28 pruebas nuevas"],["warn","paradas y licencia vitalicia: siguiente versión"]],
+      hecho: ["Reporte en un bloque principal; lo opcional cerrado.","Entrega: quién recibe → firma y fotos → ubicación.","Nuevo servicio en el orden de la salida; destinatarios al final con resumen.","Chat con cualquier custodio o chofer con la app; buscador por nombre, documento, placa o guía.","Apps: servidor una sola vez, validado y sin poder cambiarlo."],
+      problemas: ["El buscador del chat solo veía a quienes estaban en ruta.","Las apps no preguntaron el servidor porque se compilaron con la dirección escrita."],
+      archivos: ["app/rastreo.html","escritorio/main.js","movil/www/index.html","pruebas/v1920_*"]
+    },
     {
       v: "1.9.19", fecha: "17 nov 2026", titulo: "Pendientes de seguridad",
       chips: [["ok","34/34 pruebas nuevas"],["warn","nginx: excluir instalar.php de las cabeceras"]],
