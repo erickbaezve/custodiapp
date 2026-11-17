@@ -121,6 +121,7 @@ P = [
     ("Chat: contactos de todos los custodios y choferes y buscador (1.9.20)", ["node", "pruebas/v1920_chat_contactos.js"]),
     ("Nuevo usuario: volver de Destinatario a otro rol (1.9.21)", ["node", "pruebas/v1920_usuario_rol.js"]),
     ("Chofer con 2 custodios, sin señal, GPS en la entrega, descargas y portapapeles en las apps (1.9.22)", ["node", "pruebas/v1922_varios.js"]),
+    ("Teclado que no se cierra, ingreso que no se reinicia, aviso de vencidos (1.9.23)", ["node", "pruebas/v1923_teclado_ingreso.js"]),
     ("Telegram: webhook con 403 se repara o se explica", ["php", "pruebas/v1918_telegram_webhook.php", str(srv)]),
     ("Barrido de pantallas (roles, tamaños y temas)", ["node", "pruebas/barrido.js"]),
 ]

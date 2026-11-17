@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.22",
+  actual: "1.9.23",
   fechaActual: "17 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.23", fecha: "17 nov 2026", titulo: "Teclado, ingreso con código y aviso de vencidos en el celular",
+      chips: [["ok","6/6 prueba nueva"]],
+      hecho: ["El teclado ya no se cierra al escribir en un formulario.","El ingreso no vuelve al usuario mientras se escribe el código.","El aviso de documentos vencidos no se monta sobre los botones."],
+      problemas: ["La sincronización de fondo recreaba la pantalla de ingreso.","Redibujar el formulario mientras se escribe cerraba el teclado en Android."],
+      archivos: ["app/rastreo.html","servidor/rcc-offline.js","pruebas/v1923_teclado_ingreso.js"]
+    },
     {
       v: "1.9.22", fecha: "17 nov 2026", titulo: "Ajustes de uso: chofer con 2 custodios, sin señal, descargas y portapapeles en las apps",
       chips: [["ok","11/11 prueba nueva"],["warn","recompilar las apps"]],

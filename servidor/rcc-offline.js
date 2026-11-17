@@ -437,6 +437,9 @@ try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = n
     }, function (e) { throw new Error(e && e.name === "NotAllowedError" ? "Verificación cancelada o sin respuesta de la llave. Intente de nuevo." : "No se pudo usar la passkey: " + (e && e.message || e)); });
   }
   function pedirIngreso(vencida) {
+    /* 1.9.23: si la pantalla de ingreso ya está abierta (por ejemplo, esperando el código de verificación), no se reinicia.
+       Antes la sincronización de fondo, al recibir «sesión vencida», la volvía a crear y devolvía a la persona al usuario. */
+    if (document.getElementById("rcc-login")) return;
     overlayCss();
     var inactMsg = lsGet("rcc_inact") === "1"; if (inactMsg) { try { localStorage.removeItem("rcc_inact"); } catch (e) {} } // 1.9.15: cierre por inactividad
     var escCed = "", escTipo = "", escPaso = "", rolIng = "custodio", modo = "clave", paso = 0, act = null, info = "", dos = null, usr = "", cl = "", pt = "", mt = null, otros = false, escD = null;

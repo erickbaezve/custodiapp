@@ -31,6 +31,25 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.23 · 17 de noviembre de 2026 (Claude) — Teclado, ingreso con código y aviso de vencidos
+
+**Problemas del dueño (app móvil):**
+- el teclado se cerraba solo al escribir en un formulario;
+- al validar el código de verificación volvía a pedir el usuario;
+- el aviso de documentos vencidos tocaba los botones en los modos de vista.
+
+**Causas y arreglos:**
+- **Teclado:** `render()` reemplaza el DOM. Con una sincronización o una señal del GPS mientras se escribe, Android cierra el teclado aunque el foco se restaure.
+  - Ahora, en pantallas táctiles y dentro de un `<form>`, si hubo tecleo en los últimos 3 s el redibujo espera (`TECLEO`, `escribiendo()`). Se hace al dejar de escribir o al salir del campo.
+  - Los buscadores (fuera de formularios) siguen al instante.
+- **Ingreso:** `rcc-offline.js` → `pedirIngreso` se llamaba en cada sincronización con 401 y recreaba la pantalla de ingreso, con el estado en blanco. Ahora no hace nada si `#rcc-login` ya existe.
+- **Aviso de vencidos:** `.venc-ini` en bloque, máximo 2 líneas, sin desbordarse.
+- Prueba `v1923_teclado_ingreso.js` (6/6).
+
+**Nota:** «elegir la ubicación más reciente, la del custodio o la del chofer» al hacer el reporte desde la sala ya está en 1.9.22 (botones en el bloque principal). La captura del dueño era de un servidor en 1.9.20.
+
+---
+
 ## 1.9.22 · 17 de noviembre de 2026 (Claude) — Ajustes de uso con capturas del dueño
 
 **Pedidos:**
