@@ -58,6 +58,15 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 **Pruebas nuevas:** `v1919_dos_fuerte.js` (10/10), `v1919_equipo_nuevo.php` (9/9), `v1919_licencia_pub.php` (9/9), `v1919_csp.js` (6/6);
 `v1918_vencidos.js` pasó a 9/9.
 
+**Reportes a 20 o más destinatarios** (pedido del dueño):
+- Antes, un reporte salía como un solo correo con todos los destinatarios a la vista en «Para».
+- Ahora `correo_procesar_cola`:
+  - limpia la lista (sin repetidos ni inválidos; tope `CORREO_MAX` = 200);
+  - envía en grupos de `CORREO_GRUPO` = 40 con copia oculta (SMTP: el «Para» muestra al remitente; `mail()`: encabezado Bcc; Brevo y Resend: campo `bcc`);
+  - anota en `carga._ok` a quién ya le llegó, para que el reintento de un grupo fallido no repita.
+- Con un solo destinatario se envía igual que antes.
+- Prueba `v1919_correos_muchos.php` (8/8), con un SMTP simulado.
+
 **Carrera en correos duplicados:** la batería completa falló una vez («8 envíos simultáneos del mismo correo: 2 en la cola»).
 - Antes se encolaba el correo y después se registraba la operación.
 - Ahora se reserva primero la operación (clave única) y solo quien la gana encola. Si el encolado falla, se libera la reserva y se responde

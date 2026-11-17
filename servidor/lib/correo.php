@@ -52,24 +52,28 @@ function armar_mensaje($de, $deNombre, $para, $asunto, $texto, $html, $adjuntos,
     return [$h, $cuerpo];
 }
 
-function enviar_correo($para, $asunto, $texto, $html, $adjuntos = []) {
+function enviar_correo($para, $asunto, $texto, $html, $adjuntos = [], $oculto = false) {
     $modo = cfg('correo_modo', cfg('smtp_host') ? 'smtp' : 'mail');
     $de = cfg('correo_remitente', cfg('smtp_usuario', 'no-responder@' . (function_exists('host_peticion') ? preg_replace('/:\d+$/', '', host_peticion()) : 'localhost')));
     correo_transporte($modo, ['host' => cfg('smtp_host'), 'puerto' => (int) cfg('smtp_puerto', 465), 'seg' => cfg('smtp_seguridad', 'ssl'), 'usuario' => cfg('smtp_usuario'), 'clave' => cfg('smtp_clave'),
-        'api_proveedor' => cfg('api_proveedor', 'brevo'), 'api_clave' => cfg('api_clave')], $de, cfg('nombre_remitente', 'Sala de control'), $para, $asunto, $texto, $html, $adjuntos, cfg('responder_a'));
+        'api_proveedor' => cfg('api_proveedor', 'brevo'), 'api_clave' => cfg('api_clave')], $de, cfg('nombre_remitente', 'Sala de control'), $para, $asunto, $texto, $html, $adjuntos, cfg('responder_a'), $oculto);
 }
 /* Modos: smtp (puertos 465/587/25/2525), api (Brevo o Resend por HTTPS 443: funciona aunque el hosting bloquee SMTP), mail (función mail() del hosting) */
-function correo_transporte($modo, $o, $de, $deNombre, $para, $asunto, $texto, $html, $adjuntos = [], $responder = null) {
-    if ($modo === 'api') return correo_api($o['api_proveedor'] ?? 'brevo', $o['api_clave'] ?? '', $de, $deNombre, $para, $asunto, $texto, $html, $adjuntos, $responder);
+/* 1.9.19: $oculto = copia oculta: cada destinatario recibe el correo sin ver las direcciones de los demás (el «Para» muestra al
+   remitente). Se usa en los reportes, que pueden ir a 20 o más personas de distintas áreas o empresas. */
+function correo_transporte($modo, $o, $de, $deNombre, $para, $asunto, $texto, $html, $adjuntos = [], $responder = null, $oculto = false) {
+    if ($modo === 'api') return correo_api($o['api_proveedor'] ?? 'brevo', $o['api_clave'] ?? '', $de, $deNombre, $para, $asunto, $texto, $html, $adjuntos, $responder, $oculto);
     [$h, $cuerpo] = armar_mensaje($de, $deNombre, $para, $asunto, $texto, $html, $adjuntos, $responder);
+    if ($oculto) { foreach ($h as &$x) if (stripos($x, 'To:') === 0) $x = 'To: ' . correo_nombre_hdr($deNombre ?: $de) . ' <' . sin_saltos($de) . '>'; unset($x); }
     if ($modo === 'mail' || empty($o['host'])) {
         $hh = array_values(array_filter($h, fn($x) => stripos($x, 'To:') !== 0 && stripos($x, 'Subject:') !== 0));
-        if (!@mail(implode(', ', $para), mime_hdr($asunto), $cuerpo, implode("\r\n", $hh), '-f' . $de)) throw new RuntimeException('El servidor no pudo enviar el correo (mail).');
+        if ($oculto) $hh[] = 'Bcc: ' . implode(', ', array_map('sin_saltos', $para));
+        if (!@mail($oculto ? sin_saltos($de) : implode(', ', $para), mime_hdr($asunto), $cuerpo, implode("\r\n", $hh), '-f' . $de)) throw new RuntimeException('El servidor no pudo enviar el correo (mail).');
         return;
     }
     smtp_enviar($o['host'], (int) $o['puerto'], $o['seg'], $o['usuario'], $o['clave'], $de, $para, implode("\r\n", $h) . "\r\n\r\n" . $cuerpo);
 }
-function correo_api($prov, $clave, $de, $deNombre, $para, $asunto, $texto, $html, $adjuntos, $responder) {
+function correo_api($prov, $clave, $de, $deNombre, $para, $asunto, $texto, $html, $adjuntos, $responder, $oculto = false) {
     if (!$clave) throw new RuntimeException('Falta la clave API del servicio de correo.');
     $att = array_map(fn($a) => ['name' => $a['filename'] ?? 'adjunto', 'content' => preg_replace('/\s+/', '', $a['content'] ?? '')], $adjuntos ?: []);
     if ($prov === 'resend') {
@@ -77,11 +81,13 @@ function correo_api($prov, $clave, $de, $deNombre, $para, $asunto, $texto, $html
         $body = ['from' => ($deNombre ? "$deNombre <$de>" : $de), 'to' => array_values($para), 'subject' => $asunto, 'html' => $html ?: nl2br(htmlspecialchars($texto)), 'text' => $texto ?: strip_tags($html)];
         if ($att) $body['attachments'] = array_map(fn($a) => ['filename' => $a['name'], 'content' => $a['content']], $att);
         if ($responder) $body['reply_to'] = $responder;
+        if ($oculto) { $body['to'] = [$de]; $body['bcc'] = array_values($para); }
     } else {
         $url = 'https://api.brevo.com/v3/smtp/email'; $hdr = ['api-key: ' . $clave, 'accept: application/json'];
         $body = ['sender' => ['email' => $de, 'name' => $deNombre ?: $de], 'to' => array_map(fn($x) => ['email' => $x], array_values($para)), 'subject' => $asunto, 'htmlContent' => $html ?: nl2br(htmlspecialchars($texto)), 'textContent' => $texto ?: strip_tags($html)];
         if ($att) $body['attachment'] = $att;
         if ($responder) $body['replyTo'] = ['email' => $responder];
+        if ($oculto) { $body['to'] = [['email' => $de]]; $body['bcc'] = array_map(fn($x) => ['email' => $x], array_values($para)); }
     }
     $json = json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     $ctx = stream_context_create(['http' => ['method' => 'POST', 'timeout' => 25, 'ignore_errors' => true, 'header' => implode("\r\n", array_merge($hdr, ['Content-Type: application/json'])), 'content' => $json]]);
@@ -124,6 +130,9 @@ function correo_encolar($opId, $args, $autor) {
       [$opId, implode(',', $para), mb_substr((string)($args['subject'] ?? ''), 0, 250), json_encode($args, JSON_UNESCAPED_UNICODE), 'pendiente', $autor, ahora_ms()]);
     return null;
 }
+const CORREO_GRUPO = 40; // destinatarios por envío (Resend admite 50, Brevo 99, Gmail 100, Microsoft 365 500)
+const CORREO_MAX = 200;  // tope de destinatarios por reporte
+function correo_lista($L) { $o = []; foreach ($L as $x) { $x = trim(sin_saltos((string) $x)); if ($x !== '' && filter_var($x, FILTER_VALIDATE_EMAIL)) $o[strtolower($x)] = $x; } return array_slice(array_values($o), 0, CORREO_MAX); }
 function correo_procesar_cola($max = 5) {
     $res = [];
     foreach (q("SELECT * FROM correos WHERE estado='pendiente' AND intentos < 6 ORDER BY id LIMIT " . (int)$max)->fetchAll() as $c) {
@@ -134,9 +143,16 @@ function correo_procesar_cola($max = 5) {
         }
         try {
             if (!$c['para']) { q("UPDATE correos SET estado='enviado', enviado=?, carga='{}' WHERE id=?", [ahora_ms(), $c['id']]); $res[$c['op_id']] = $tg ?: 'enviado'; continue; }
-            enviar_correo(explode(',', $c['para']), $a['subject'] ?? '', $a['body'] ?? '', $a['htmlBody'] ?? '', $a['attachments'] ?? []);
+            /* 1.9.19: un reporte puede ir a 20 o más personas. Se limpia la lista (sin repetidos ni direcciones inválidas), se envía en
+               grupos de hasta CORREO_GRUPO con copia oculta y se anota cada grupo enviado: si un grupo falla, el reintento solo manda los que
+               faltan (nadie recibe el mismo reporte dos veces). */
+            $L = correo_lista(explode(',', $c['para'])); $ya = array_flip((array) ($a['_ok'] ?? [])); $pend = array_values(array_filter($L, fn($x) => !isset($ya[strtolower($x)])));
+            foreach (array_chunk($pend, CORREO_GRUPO) as $g) {
+                enviar_correo($g, $a['subject'] ?? '', $a['body'] ?? '', $a['htmlBody'] ?? '', $a['attachments'] ?? [], count($L) > 1);
+                $a['_ok'] = array_values(array_merge((array) ($a['_ok'] ?? []), array_map('strtolower', $g))); q('UPDATE correos SET carga=? WHERE id=?', [json_encode($a, JSON_UNESCAPED_UNICODE), $c['id']]);
+            }
             q("UPDATE correos SET estado='enviado', enviado=?, carga='{}', intentos=intentos+1 WHERE id=?", [ahora_ms(), $c['id']]);
-            $res[$c['op_id']] = 'enviado' . ($tg ? ' · ' . $tg : '');
+            $res[$c['op_id']] = 'enviado' . (count($L) > 1 ? ' (' . count($L) . ')' : '') . ($tg ? ' · ' . $tg : '');
         } catch (Throwable $e) {
             q('UPDATE correos SET intentos=intentos+1, error=?, estado=CASE WHEN intentos+1>=6 THEN \'fallido\' ELSE estado END WHERE id=?', [mb_substr($e->getMessage(), 0, 250), $c['id']]);
             $res[$c['op_id']] = 'error: ' . $e->getMessage();
