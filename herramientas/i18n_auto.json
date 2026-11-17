@@ -21318,5 +21318,60 @@
 "Edición",
 "Edit",
 "Edição"
+],
+[
+"Entréguele esta clave al cliente: la pega en el instalador o en su",
+"Give this key to the client: they paste it in the installer or in their",
+"Entregue esta chave ao cliente: ele a cola no instalador ou no seu"
+],
+[
+"Falta la clave pública del proveedor para comprobar la licencia vitalicia: instale el paquete que le entregó su proveedor.",
+"The provider's public key is missing to verify the lifetime license: install the package your provider gave you.",
+"Falta a chave pública do fornecedor para verificar a licença vitalícia: instale o pacote que o seu fornecedor entregou."
+],
+[
+"La clave vitalicia está incompleta. Cópiela de nuevo tal como la entregó su proveedor.",
+"The lifetime key is incomplete. Copy it again exactly as your provider gave it.",
+"A chave vitalícia está incompleta. Copie-a de novo exatamente como o fornecedor a entregou."
+],
+[
+"La clave vitalicia no es válida (la firma no coincide).",
+"The lifetime key is not valid (the signature does not match).",
+"A chave vitalícia não é válida (a assinatura não coincide)."
+],
+[
+"La clave vitalicia no es válida.",
+"The lifetime key is not valid.",
+"A chave vitalícia não é válida."
+],
+[
+"La licencia vitalicia necesita el dominio autorizado (por ejemplo rastreo.empresa.com).",
+"The lifetime license needs the authorized domain (e.g. rastreo.empresa.com).",
+"A licença vitalícia precisa do domínio autorizado (por exemplo rastreo.empresa.com)."
+],
+[
+"Tipo de licencia",
+"License type",
+"Tipo de licença"
+],
+[
+"Licencia vitalicia",
+"Lifetime license",
+"Licença vitalícia"
+],
+[
+"Membresía (se renueva por período)",
+"Membership (renewed per period)",
+"Assinatura (renovada por período)"
+],
+[
+"Vitalicia (un solo pago, para siempre)",
+"Lifetime (one payment, forever)",
+"Vitalícia (um só pagamento, para sempre)"
+],
+[
+"como clave de licencia. Funciona solo en su dominio, sin consultar este panel; las actualizaciones siguen saliendo de aquí (si lo suspende, deja de recibir actualizaciones pero su sistema sigue funcionando).",
+"as the license key. It works only on their domain, without contacting this panel; updates still come from here (if you suspend it, it stops receiving updates but their system keeps working).",
+"como chave de licença. Funciona só no domínio dele, sem consultar este painel; as atualizações continuam saindo daqui (se suspender, deixa de receber atualizações, mas o sistema continua funcionando)."
 ]
 ]

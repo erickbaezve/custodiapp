@@ -23,8 +23,28 @@ function licencia_firma_ok($j, $clave) {
     if ($pk !== false && $sig !== false && strlen($pk) === SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES && strlen($sig) === SODIUM_CRYPTO_SIGN_BYTES && sodium_crypto_sign_verify_detached($sig, $j['datos'], $pk)) ajuste_guardar('licencia_pub', $pub);
     return true;
 }
+/* 1.9.24: licencia vitalicia. La clave «VIT-<datos>.<firma>» la firma el panel con su llave privada (Ed25519) y lleva la empresa, el
+   dominio autorizado y las funciones apagadas. Se comprueba aquí mismo, sin consultar el panel: sigue funcionando aunque el panel no
+   exista. Solo vale en su dominio y con la clave pública del proveedor (la trae el paquete o config.local.php). */
+function licencia_clave_cfg() { $k = trim((string) cfg('licencia_clave', '')); return str_starts_with(strtoupper($k), 'VIT-') ? 'VIT-' . substr($k, 4) : strtoupper($k); } // 1.9.24: la vitalicia distingue mayúsculas
+function b64u_dec_lic($s) { return base64_decode(strtr((string) $s, '-_', '+/') . str_repeat('=', (4 - strlen((string) $s) % 4) % 4), true); }
+function licencia_vitalicia($clave, $host = null) {
+    $mal = function ($m) { return ['estado' => 'invalida', 'aviso' => $m, 'funciones' => null, 'vitalicia' => true, '_t' => time()]; };
+    if (!preg_match('/^VIT-([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/', $clave, $m)) return $mal('La clave vitalicia está incompleta. Cópiela de nuevo tal como la entregó su proveedor.');
+    $pub = trim((string) cfg('licencia_pub', '')) ?: licencia_pub_incluida() ?: trim((string) ajuste('licencia_pub', ''));
+    $pk = base64_decode($pub, true);
+    if (!function_exists('sodium_crypto_sign_verify_detached') || $pk === false || strlen($pk) !== SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES) return $mal('Falta la clave pública del proveedor para comprobar la licencia vitalicia: instale el paquete que le entregó su proveedor.');
+    $body = b64u_dec_lic($m[1]); $sig = b64u_dec_lic($m[2]);
+    if ($body === false || $sig === false || strlen($sig) !== SODIUM_CRYPTO_SIGN_BYTES || !sodium_crypto_sign_verify_detached($sig, $body, $pk)) return $mal('La clave vitalicia no es válida (la firma no coincide).');
+    $d = json_decode($body, true); if (!is_array($d) || ($d['t'] ?? '') !== 'vit') return $mal('La clave vitalicia no es válida.');
+    $h = strtolower(preg_replace('/:\d+$/', '', (string) ($host ?? ($_SERVER['HTTP_HOST'] ?? '')))); $h = preg_replace('/^www\./', '', $h); $dom = strtolower((string) ($d['dom'] ?? ''));
+    if ($h !== '' && $dom !== '' && $h !== $dom && !str_ends_with($h, '.' . $dom) && !in_array($h, ['localhost', '127.0.0.1'], true)) return $mal('Esta licencia vitalicia es para ' . $dom . ' y no se puede usar en ' . $h . '.');
+    $fun = null; if (!empty($d['off']) && is_array($d['off'])) { $fun = []; foreach ($d['off'] as $k) $fun[(string) $k] = false; }
+    return ['estado' => 'activa', 'aviso' => '', 'funciones' => $fun, 'vitalicia' => true, 'empresa' => (string) ($d['emp'] ?? ''), 'plan' => 'Vitalicia', 'dominio' => $dom, 'emitida' => (string) ($d['em'] ?? ''), '_t' => time(), '_ok' => time()];
+}
 function licencia_estado($forzar = false) {
-    $url = cfg('licencia_url'); $clave = strtoupper(trim((string) cfg('licencia_clave', '')));
+    $url = cfg('licencia_url'); $clave = licencia_clave_cfg();
+    if (str_starts_with($clave, 'VIT-')) { $e = licencia_vitalicia($clave); ajuste_guardar('licencia_cache', json_encode($e, JSON_UNESCAPED_UNICODE)); return $e; }
     if (!$url) return ['estado' => 'sin_servidor', 'funciones' => null, 'aviso' => ''];
     if (!$clave) return ['estado' => 'invalida', 'aviso' => 'Falta la clave de licencia. Comuníquese con su proveedor.', 'funciones' => null];
     $cache = json_decode((string) ajuste('licencia_cache', ''), true);
@@ -121,7 +141,7 @@ function actualizar_sistema_0() {
     $e = licencia_estado(true); $a = $e['actualizacion'] ?? null;
     if (!$a || empty($a['sha256'])) throw new RuntimeException('No hay una actualización publicada.');
     if (version_compare($a['version'], RCC_VERSION, '<=')) throw new RuntimeException('Ya tiene la versión más reciente (' . RCC_VERSION . ').');
-    $base = preg_replace('#api\.php(\?.*)?$#', '', (string) cfg('licencia_url')) . 'descargar.php'; $kl = strtoupper(trim((string) cfg('licencia_clave')));
+    $base = preg_replace('#api\.php(\?.*)?$#', '', (string) cfg('licencia_url')) . 'descargar.php'; $kl = licencia_clave_cfg();
     $url = $base . '?clave=' . rawurlencode($kl); // respaldo para servidores de licencias antiguos
     act_estado_guardar('descargar', 'Descargando la versión ' . $a['version'] . '…', ['version' => $a['version']]);
     $zipBytes = false;

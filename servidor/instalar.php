@@ -5,6 +5,17 @@ require_once __DIR__ . '/lib/docs.php';
 require_once __DIR__ . '/lib/seguridad.php';
 header('Content-Type: text/html; charset=utf-8');
 header('X-Frame-Options: DENY');
+/* 1.9.24: la clave vitalicia (VIT-…) distingue mayúsculas y se comprueba aquí mismo con la clave pública del proveedor */
+function inst_clave($s) { $s = trim((string) $s); return str_starts_with(strtoupper($s), 'VIT-') ? 'VIT-' . substr($s, 4) : strtoupper($s); }
+function inst_vit($k) {
+    $pub = is_file(__DIR__ . '/lib/licencia_pub.php') ? trim((string) (include __DIR__ . '/lib/licencia_pub.php')) : ''; $pk = base64_decode($pub, true);
+    if (!function_exists('sodium_crypto_sign_verify_detached') || $pk === false || strlen($pk) !== 32) return 'Este paquete no trae la clave pública del proveedor: descargue el instalador oficial de su proveedor.';
+    $d = fn($x) => base64_decode(strtr($x, '-_', '+/') . str_repeat('=', (4 - strlen($x) % 4) % 4), true);
+    if (!preg_match('/^VIT-([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/', $k, $m) || ($b = $d($m[1])) === false || ($g = $d($m[2])) === false || strlen($g) !== 64 || !sodium_crypto_sign_verify_detached($g, $b, $pk)) return 'La clave vitalicia no es válida. Cópiela completa, tal como se la entregó su proveedor.';
+    $j = json_decode($b, true); $h = preg_replace('/^www\./', '', strtolower(preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? ''))); $dom = strtolower((string) ($j['dom'] ?? ''));
+    if ($dom !== '' && $h !== $dom && !str_ends_with($h, '.' . $dom) && !in_array($h, ['localhost', '127.0.0.1'], true)) return 'Esta licencia vitalicia es para ' . $dom . '; aquí está instalando en ' . $h . '.';
+    return '';
+}
 $NONCE = base64_encode(random_bytes(16)); // 1.9.19: scripts en línea solo con este nonce (sin 'unsafe-inline')
 header("Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-$NONCE'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
 
@@ -140,8 +151,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $paso === 2 && empty($_POST['accion
     } elseif (!$err && !empty($_FILES['emp_logo']['error']) && $_FILES['emp_logo']['error'] !== UPLOAD_ERR_NO_FILE) $err = 'No se pudo recibir el logo (¿supera el límite de subida del hosting?). Puede subirlo después en Más → Mi empresa.';
     // Licencia: se valida con el servidor de licencias del proveedor
     if (!$err && !$porEntorno) {
-        $lu = trim($v['licencia_url'] ?? ''); $lc = strtoupper(trim($v['licencia_clave'] ?? ''));
-        if ($lu === '' || $lc === '') $err = 'Escriba la URL del servidor de licencias y su clave de licencia (se las entrega su proveedor).';
+        $lu = trim($v['licencia_url'] ?? ''); $lc = inst_clave($v['licencia_clave'] ?? '');
+        if (str_starts_with($lc, 'VIT-')) { $ve = inst_vit($lc); if ($ve !== '') $err = $ve; }
+        elseif ($lu === '' || $lc === '') $err = 'Escriba la URL del servidor de licencias y su clave de licencia (se las entrega su proveedor).';
         else {
             $raw = @file_get_contents($lu . (str_contains($lu, '?') ? '&' : '?') . http_build_query(['clave' => $lc, 'dominio' => $_SERVER['HTTP_HOST'] ?? '', 'v' => '1.1.0']), false, stream_context_create(['http' => ['timeout' => 8, 'ignore_errors' => true]]));
             $j = $raw ? json_decode($raw, true) : null;
@@ -210,7 +222,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $paso === 2 && empty($_POST['accion
                 $c['correo_modo'] = $v['correo_modo'] ?? 'smtp';
                 foreach (['smtp_host', 'smtp_puerto', 'smtp_seguridad', 'smtp_usuario', 'smtp_clave', 'api_proveedor', 'api_clave'] as $k) if (isset($v[$k])) $c[$k] = trim($v[$k]);
                 $c['correo_remitente'] = trim($v['correo_remitente'] ?? '') ?: trim($v['smtp_usuario'] ?? ''); $c['nombre_remitente'] = 'Sala de control · ' . $nombre;
-                foreach (['licencia_url', 'licencia_clave'] as $k) if (trim($v[$k] ?? '') !== '') $c[$k] = $k === 'licencia_clave' ? strtoupper(trim($v[$k])) : trim($v[$k]);
+                foreach (['licencia_url', 'licencia_clave'] as $k) if (trim($v[$k] ?? '') !== '') $c[$k] = $k === 'licencia_clave' ? inst_clave($v[$k]) : trim($v[$k]);
                 foreach (['recaptcha_sitio', 'recaptcha_secreto', 'telegram_token', 'sms_clave', 'wa_token'] as $k) if (trim($v[$k] ?? '') !== '') $c[$k] = trim($v[$k]);
                 @file_put_contents($cfgFile, "<?php\n// Generado por el instalador. No lo comparta.\nreturn " . var_export($c, true) . ";\n");
             }
@@ -383,8 +395,8 @@ details.sub{margin-top:10px;border:1px dashed var(--line);border-radius:10px;pad
   <?php endif; ?>
   <?php if (!$porEntorno): ?>
   <fieldset class="mod lic" data-mod="licencia" data-probar="probar_licencia" data-pl="Comprobar licencia y llenar datos" data-mt="Licencia"><legend>Licencia</legend><p class="small muted">Datos que le entrega su proveedor. Sin una licencia válida el sistema no se instala. Al comprobarla se llenan solos el nombre de la empresa, el contacto y el correo que su proveedor registró (puede cambiarlos).</p><div class="g2">
-    <label>URL del servidor de licencias<input name="licencia_url" value="<?= h($v['licencia_url'] ?? '') ?>" placeholder="https://proveedor.com/licencias/api.php" required></label>
-    <label>Clave de licencia<input name="licencia_clave" value="<?= h($v['licencia_clave'] ?? '') ?>" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" required autocapitalize="characters"></label></div></fieldset>
+    <label>URL del servidor de licencias<input name="licencia_url" value="<?= h($v['licencia_url'] ?? '') ?>" placeholder="https://proveedor.com/licencias/api.php (opcional con licencia vitalicia)"></label>
+    <label>Clave de licencia<input name="licencia_clave" value="<?= h($v['licencia_clave'] ?? '') ?>" placeholder="XXXXX-XXXXX-XXXXX-XXXXX o la clave vitalicia VIT-…" required autocapitalize="none" spellcheck="false"></label></div></fieldset>
   <details open data-mod="correo" data-probar="probar_correo" data-pl="Enviar correo de prueba" data-mt="Correo de salida"><summary>Correo de salida para los reportes (obligatorio)</summary>
     <p class="small muted">Al pulsar «Instalar» se envía un correo de prueba a su correo. Si no llega o falla, no se instala.</p>
     <label>Forma de envío<select name="correo_modo" id="cmodo" data-onchange-modo="1">
@@ -707,7 +719,8 @@ function inst_ajax($v, $porEntorno) {
         inst_json(false, 'El código no coincide. Revise que escaneó este QR y que la hora del teléfono esté en automático, y escriba el código actual.');
     }
     if ($a === 'probar_licencia') {
-        $lu = trim($v['licencia_url'] ?? ''); $lc = strtoupper(trim($v['licencia_clave'] ?? ''));
+        $lu = trim($v['licencia_url'] ?? ''); $lc = inst_clave($v['licencia_clave'] ?? '');
+        if (str_starts_with($lc, 'VIT-')) { $ve = inst_vit($lc); inst_json($ve === '', $ve === '' ? 'Licencia vitalicia válida para este dominio.' : $ve); }
         if ($lu === '' || $lc === '') inst_json(false, 'Escriba la URL del servidor de licencias y la clave.');
         if (!preg_match('#^https?://#i', $lu)) inst_json(false, 'La URL debe empezar por https://');
         [$raw, $e] = inst_http($lu . (str_contains($lu, '?') ? '&' : '?') . http_build_query(['clave' => $lc, 'dominio' => $_SERVER['HTTP_HOST'] ?? '', 'v' => '1.1.0']));

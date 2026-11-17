@@ -31,6 +31,28 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.24 · 17 de noviembre de 2026 (Claude) — Licencia vitalicia
+
+**Pedido del dueño:** vender una licencia vitalicia que no dependa del panel, atada a un solo dominio, con actualizaciones para siempre.
+
+**Qué se hizo:**
+- **Panel:**
+  - en el cliente, «Tipo de licencia» (membresía o vitalicia); la vitalicia exige el dominio;
+  - al guardar, `lic_vit_emitir` firma con Ed25519 (`lic_par`) el cuerpo `{t:"vit", emp, dom, off:[funciones apagadas], em, n}` → clave `VIT-<b64url cuerpo>.<b64url firma>`, que se muestra para copiar;
+  - `lic_estado`: una vitalicia nunca vence (solo puede quedar suspendida);
+  - `descargar.php` acepta también la clave vitalicia.
+- **Instalación:**
+  - `licencia_estado`: con una clave `VIT-` llama a `licencia_vitalicia`, que verifica la firma con la clave pública fija (`config` → `lib/licencia_pub.php` → base de datos), el dominio (también subdominios y `www`) y las funciones apagadas, sin red;
+  - `licencia_clave_cfg` conserva las mayúsculas y minúsculas de la vitalicia (antes todo pasaba a mayúsculas).
+- **Instalador:**
+  - `inst_clave` e `inst_vit`: no pasa la clave a mayúsculas y la comprueba con `lib/licencia_pub.php`;
+  - la URL del panel queda opcional.
+- Prueba `v1924_vitalicia.php` (11/11).
+
+**Limitación:** una vitalicia no se puede suspender a distancia; suspenderla en el panel solo corta las actualizaciones.
+
+---
+
 ## 1.9.23 · 17 de noviembre de 2026 (Claude) — Teclado, ingreso con código y aviso de vencidos
 
 **Problemas del dueño (app móvil):**

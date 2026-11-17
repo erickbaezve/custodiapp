@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.23",
+  actual: "1.9.24",
   fechaActual: "17 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.24", fecha: "17 nov 2026", titulo: "Licencia vitalicia",
+      chips: [["ok","11/11 prueba nueva"]],
+      hecho: ["Clave vitalicia firmada (VIT-…) atada al dominio, sin depender del panel.","Actualizaciones para siempre desde el panel con esa misma clave.","El instalador la acepta y la comprueba sin conexión al panel."],
+      problemas: ["El instalador pasaba la clave a mayúsculas: habría roto la firma."],
+      archivos: ["licencias/lib.php","licencias/index.php","licencias/descargar.php","servidor/lib/licencia.php","servidor/instalar.php","pruebas/v1924_vitalicia.php"]
+    },
     {
       v: "1.9.23", fecha: "17 nov 2026", titulo: "Teclado, ingreso con código y aviso de vencidos en el celular",
       chips: [["ok","6/6 prueba nueva"]],
