@@ -1,5 +1,9 @@
 [
 {
+"v": "v335 · 1.9.17",
+"t": "**Apps de Android y iPhone:** la barra de arriba del teléfono (hora, batería y notificaciones) se ve en **blanco** sobre el encabezado oscuro de la app; antes salía negra sobre azul oscuro y no se distinguía. Requiere compilar e instalar la app 1.9.17."
+},
+{
 "v": "v334 · 1.9.16",
 "t": "**Ícono de las apps desde un solo archivo:** coloque su logo en `marca/icono.png` (PNG cuadrado de 1024 px, ideal con fondo transparente) y, al compilar en GitHub, las apps de Android, iPhone, Windows y Mac lo llevan en el formato correcto: Android cuadrado, redondo y adaptable (sin recortes, con su color de fondo en vez de blanco); iPhone de 1024 × 1024 sin transparencia (el anterior de 512 px lo rechazaba Apple). Color de fondo opcional en `marca/icono-fondo.txt`. Instrucciones en `marca/LEEME.md`."
 },
