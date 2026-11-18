@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.35",
+  actual: "1.9.36",
   fechaActual: "17 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.36", fecha: "18 nov 2026", titulo: "Fotos selladas en todo el sistema, con mini mapa",
+      chips: [["ok","15/15 pruebas nuevas"]],
+      hecho: ["Toda foto de reporte o servicio (app, web, escritorio y Telegram) queda sellada en el servidor con el mismo formato discreto.","Mini mapa de la ubicación abajo a la derecha.","La hora impresa es la de la toma, aunque la foto se suba después sin señal."],
+      problemas: ["El sello solo existía en el teléfono del custodio y en Telegram, con formatos distintos."],
+      archivos: ["servidor/lib/lugar.php","servidor/api/index.php","servidor/rcc-offline.js","servidor/lib/tg_reporte.php","app/rastreo.html"]
+    },
     {
       v: "1.9.35", fecha: "18 nov 2026", titulo: "Lo de la app, también en Telegram",
       chips: [["ok","17/17 prueba nueva"]],

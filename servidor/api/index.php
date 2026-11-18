@@ -755,6 +755,10 @@ case 'foto_subir': {
     // 1.6.37: cada foto va a la carpeta de la sección donde se subió (custodios, choferes, camiones, reportes…)
     $carp = strtolower(trim((string) ($_POST['carpeta'] ?? '')));
     if (!in_array($carp, RCC_CARPETAS_FOTOS, true)) $carp = strpos($tipo, 'audio/') === 0 ? 'chat' : 'general';
+    // 1.9.36: las fotos de reportes y de servicios llevan el sello (quién, usuario, servicio, lugar, hora, mini mapa), igual en la app, la web y Telegram
+    if (in_array($carp, ['reportes', 'servicios'], true) && in_array($tipo, ['image/jpeg', 'image/png', 'image/webp'], true)) {
+        try { require_once __DIR__ . '/../lib/lugar.php'; $sb = foto_sello($bytes, foto_datos_subida($u, (string) ($_POST['sello'] ?? ''))); if ($sb !== $bytes) { $bytes = $sb; $tipo = 'image/jpeg'; } } catch (Throwable $e) { error_log('[rcc] sello: ' . $e->getMessage()); }
+    }
     $clave = (strpos($tipo, 'audio/') === 0 ? 'audios/' : 'fotos/' . $carp . '/') . gmdate('Y/m') . '/' . $id;
     almacen_guardar($clave, $bytes, $tipo);
     q('INSERT INTO fotos (id, almacen, clave, tipo, bytes, autor, creado, carpeta) VALUES (?,?,?,?,?,?,?,?)', [$id, almacen_tipo(), $clave, $tipo, strlen($bytes), $u['id'], ahora_ms(), $carp]);

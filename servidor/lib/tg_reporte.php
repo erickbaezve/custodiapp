@@ -118,7 +118,7 @@ function tgr_foto($fileId, $autor, $sello = []) {
     $tok = (string) cfg('telegram_token'); $base = getenv('RCC_TG_BASE') ?: 'https://api.telegram.org';
     $bytes = @file_get_contents($base . '/file/bot' . $tok . '/' . $ruta); if ($bytes === false || strlen($bytes) > 12 * 1024 * 1024) return '';
     $info = @getimagesizefromstring($bytes); $tipo = $info['mime'] ?? ''; if (!in_array($tipo, ['image/jpeg', 'image/png', 'image/webp'], true)) return '';
-    if ($sello) { require_once __DIR__ . '/lugar.php'; $sb = foto_sellar($bytes, $sello); if ($sb !== $bytes) { $bytes = $sb; $tipo = 'image/jpeg'; } } // 1.9.34: datos del reporte impresos
+    if ($sello) { require_once __DIR__ . '/lugar.php'; $sb = foto_sello($bytes, $sello); if ($sb !== $bytes) { $bytes = $sb; $tipo = 'image/jpeg'; } } // 1.9.34/1.9.36: datos del reporte y mini mapa
     require_once __DIR__ . '/almacen.php';
     $id = bin2hex(random_bytes(16)); $clave = 'fotos/reportes/' . gmdate('Y/m') . '/' . $id;
     almacen_guardar($clave, $bytes, $tipo);
@@ -135,12 +135,13 @@ function tgr_uid($p) {
 function tgr_sello($e, $p, $firma = false) {
     $s = !empty($e['sid']) ? (doc_get('servicios/' . $e['sid']) ?: []) : []; $marca = trim((string) (((doc_get('config/general') ?: [])['marca']['nombre'] ?? '')));
     $rol = ($p['tipo'] ?? '') === 'sala' ? (($p['rol'] ?? '') === 'admin' ? 'Coordinador' : 'Operador') : (($p['tipo'] ?? '') === 'chofer' ? 'Chofer' : 'Custodio');
-    return [($p['nombre'] ?? '') . ' · ' . $rol,
-        'Guía ' . ($s['numero'] ?? '') . (!empty($s['placa']) ? ' · Placa ' . $s['placa'] : '') . (!empty($s['cliente']) ? ' · ' . $s['cliente'] : ''),
-        function_exists('hora_local') ? hora_local(null, 'd/m/Y h:i:s a') : date('d/m/Y h:i:s a'),
-        'Ubicación: ' . (($e['ubicacion'] ?? '') ?: 'sin ubicación') . (!empty($e['coords']) ? ' (' . $e['coords'] . (!empty($e['precision']) ? ' ±' . $e['precision'] . ' m' : '') . ')' : ''),
-        $firma ? 'Entrega · Recibe: ' . ($e['recNom'] ?? '') . (!empty($e['recDoc']) ? ' · Doc. ' . $e['recDoc'] : '') : 'Evento: ' . ($e['evento'] ?? '') . (!empty($e['detalle']) ? ': ' . $e['detalle'] : ''),
-        ($marca !== '' ? $marca . ' · ' : '') . 'Enviado por Telegram'];
+    $ll = !empty($e['coords']) ? array_map('floatval', explode(',', str_replace(' ', '', $e['coords']))) : [];
+    $tu = ''; try { $tu = (string) (q1('SELECT usuario FROM telegram_chats WHERE chat_id=?', [(string) ($GLOBALS['tg_chat_actual'] ?? '')])['usuario'] ?? ''); } catch (Throwable $x) {}
+    return ['quien' => (string) ($p['nombre'] ?? ''), 'rol' => $rol, 'usuario' => $tu !== '' ? '@' . $tu : '', 'guia' => (string) ($s['numero'] ?? ''), 'placa' => (string) ($s['placa'] ?? ''), 'cliente' => (string) ($s['cliente'] ?? ''),
+        'lugar' => (string) ($e['ubicacion'] ?? ''), 'lat' => count($ll) === 2 ? $ll[0] : null, 'lon' => count($ll) === 2 ? $ll[1] : null, 'prec' => (int) ($e['precision'] ?? 0),
+        'fecha' => function_exists('hora_local') ? hora_local(null, 'd/m/Y h:i a') : date('d/m/Y h:i a'),
+        'evento' => $firma ? 'Entrega · Recibe: ' . ($e['recNom'] ?? '') . (!empty($e['recDoc']) ? ' · Doc. ' . $e['recDoc'] : '') : trim(($e['evento'] ?? '') . (!empty($e['detalle']) ? ': ' . $e['detalle'] : '')),
+        'empresa' => $marca, 'canal' => 'Telegram'];
 }
 function tgr_estado_de($e, $s) { return $e['evento'] === 'Llegada a destino' ? 'entregado' : (($s['estado'] ?? '') === 'detenido' ? 'detenido' : 'ruta'); }
 function tgr_crear($e, $p, $chat = '') {
@@ -250,7 +251,7 @@ function tgr_mensaje($chat, $m, $usr, $tel) {
         tgr_enviar($chat, '✅ <b>Ubicación recibida</b>' . "\n" . '📍 ' . tgh($e['ubicacion']) . "\n" . '<code>' . tgh($e['coords']) . '</code>' . (!empty($e['precision']) ? ' · ±' . $e['precision'] . ' m' : ''), ['remove_keyboard' => true]); return tgr_pedir_evento($chat, $e);
     }
     if (!empty($m['photo']) && in_array($e['paso'], ['fot', 'firma'], true)) {
-        $ph = end($m['photo']); $id = tgr_foto((string) ($ph['file_id'] ?? ''), tgr_uid($p), tgr_sello($e, $p, $e['paso'] === 'firma'));
+        $ph = end($m['photo']); $GLOBALS['tg_chat_actual'] = $chat; $id = tgr_foto((string) ($ph['file_id'] ?? ''), tgr_uid($p), tgr_sello($e, $p, $e['paso'] === 'firma'));
         if ($id === '') { tgr_enviar($chat, tgr_aviso('⚠️', 'No se pudo guardar la foto', 'Intente enviarla de nuevo.'), tgr_kb_listo()); return true; }
         $e['fotos'][] = $id; if ($e['paso'] === 'firma') $e['firmaFoto'] = $id;
         return tgr_pedir_fotos($chat, $e, '📷 <b>Foto ' . count($e['fotos']) . ' recibida.</b> Envíe otra o toque <b>«Listo»</b>:');

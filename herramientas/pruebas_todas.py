@@ -137,6 +137,8 @@ P = [
     ("Dos custodios en todo: compartir, Telegram, correo, PDF, enlace público, Excel y buscadores (1.9.33)", ["node", "pruebas/v1933_dos_custodios.js"]),
     ("Telegram: nombre del lugar y fotos selladas con los datos del reporte (1.9.34)", ["php", "pruebas/v1934_telegram_lugar_fotos.php", str(srv)]),
     ("Telegram: aviso de aprobación desde la app, más funciones de la sala y del custodio, vínculo por correo (1.9.35)", ["php", "pruebas/v1935_telegram_mas.php", str(srv)]),
+    ("Fotos selladas en el servidor con mini mapa (app, web y Telegram) (1.9.36)", ["php", "pruebas/v1936_fotos_selladas.php", str(srv)]),
+    ("La app envía los datos de cada foto para el sello (1.9.36)", ["node", "pruebas/v1936_fotos_ui.js"]),
     ("Telegram: webhook con 403 se repara o se explica", ["php", "pruebas/v1918_telegram_webhook.php", str(srv)]),
     ("Barrido de pantallas (roles, tamaños y temas)", ["node", "pruebas/barrido.js"]),
 ]

@@ -1812,6 +1812,10 @@ function fotoSellada(file,pos){return resizeImg(file).then(function(b){return ne
     x.fillStyle="rgba(0,0,0,.62)";x.fillRect(0,H-bh,W,bh);x.fillStyle="#fff";x.font="600 "+fs+"px Arial,Helvetica,sans-serif";x.textBaseline="top";
     L.forEach(function(t,i){x.fillText(t,pad,H-bh+pad*0.7+i*fs*1.3,W-pad*2)});
     c.toBlob(function(o){o?ok(o):ko(new Error("img"))},"image/jpeg",0.85)};img.onerror=function(){URL.revokeObjectURL(u);ko(new Error("img"))};img.src=u})})}
+/* 1.9.36: el sello de las fotos lo pone el servidor (igual en la app, la web y Telegram); aquí solo se envían los datos del momento */
+function canalApp(){var C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform())return C.getPlatform&&C.getPlatform()==="ios"?"la app de iPhone":"la app de Android";if(window.rccEscritorio||/Electron/i.test(navigator.userAgent))return "la app de escritorio";return "la web"}
+function fotoMeta(f,s,r){var ll=f&&f.pos?[f.pos.lat,f.pos.lon]:llDe(r&&r.coords),o={t:(f&&f.t)||Date.now(),canal:canalApp()};if(s&&s.id)o.sid=s.id;else if(s){o.guia=s.numero||"";o.placa=s.placa||"";o.cliente=s.cliente||""}
+  if(ll){o.lat=+(+ll[0]).toFixed(6);o.lon=+(+ll[1]).toFixed(6)}if(f&&f.pos&&f.pos.acc)o.acc=Math.round(f.pos.acc);if(r){var ev=[r.novedadTipo,r.novedad].filter(Boolean).join(": ");if(ev)o.evento=ev.slice(0,140)}return o}
 function resizeImg(file){return new Promise(function(ok,ko){var u=URL.createObjectURL(file),img=new Image();img.onload=function(){var Q=FCAL[M().fotoCalidad||"media"]||FCAL.media,MX=Q[0],w=img.naturalWidth,h=img.naturalHeight,k=Math.min(1,MX/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){b?ok(b):ko(new Error("img"))},"image/jpeg",Q[1])};img.onerror=function(){URL.revokeObjectURL(u);ko(new Error("img"))};img.src=u})}
 function b64(blob){return new Promise(function(ok,ko){var fr=new FileReader();fr.onload=function(){ok(String(fr.result).split(",")[1])};fr.onerror=ko;fr.readAsDataURL(blob)})}
 function fotosHtml(ids){return ids&&ids.length?'<div class="thumbs">'+ids.map(function(id){return '<button type="button" class="th" data-foto="'+esc(id)+'" aria-label="Ver foto"><img src="'+BLOB()+esc(id)+'" alt="Foto del reporte" loading="lazy"></button>'}).join("")+'</div>':""}
@@ -2489,7 +2493,7 @@ function saveProp(){
     st.db.doc("propuestas/"+st.uid+"/items/"+u.editId).update(Object.assign({ubicacion:it.ubicacion,coords:it.coords,estado:it.estado,novedadTipo:it.novedadTipo,novedad:it.novedad,editadoEn:new Date().toISOString()},repExtras(u))).then(function(){st.busy=false;st.showUbi=false;st.d.ubi={};render();toast("Reporte actualizado. Sigue pendiente de aprobación.")}).catch(fail);return}
   var F=(u.fotos||[]).slice();
   var fbE=!!(st.firmaData&&st.assets);
-  (fbE?firmaSellada().then(function(b){return st.assets.upload(b,"firmas")}).then(function(a){it.firma=a.id;st.firmaData=null}):Promise.resolve()).then(function(){return F.length&&st.assets?Promise.all(F.map(function(f){return st.assets.upload(f.blob,"reportes")})):[]}).then(function(up){it.fotos=up.map(function(a){return a.id});
+  (fbE?firmaSellada().then(function(b){return st.assets.upload(b,"firmas")}).then(function(a){it.firma=a.id;st.firmaData=null}):Promise.resolve()).then(function(){return F.length&&st.assets?Promise.all(F.map(function(f){return st.assets.upload(f.blob,"reportes",fotoMeta(f,srvById(it.servicioId)||{id:it.servicioId},it))})):[]}).then(function(up){it.fotos=up.map(function(a){return a.id});
     return st.db.doc("propuestas/"+st.uid).set({nombre:miNombre(),escoltaId:myEscId(),t:it.t})}).then(function(){return st.db.collection("propuestas/"+st.uid+"/items").doc().set(it)}).then(function(){
     F.forEach(function(f){URL.revokeObjectURL(f.prev)});st.busy=false;st.showUbi=false;st.d.ubi={};render();toast(st.preview?"Reporte de prueba enviado a la sala de control. Revíselo en Por aprobar.":"Reporte enviado a la sala de control. Pendiente de aprobación.")}).catch(fail);
 }
@@ -5155,7 +5159,7 @@ app.addEventListener("change",function(e){
   if(e.target.id==="u_fotos"&&e.type==="change"){var fs=Array.prototype.slice.call(e.target.files||[]);st.d.ubi.fotos=st.d.ubi.fotos||[];fs=fs.slice(0,6-st.d.ubi.fotos.length);if(!fs.length)return;
     var esc0=isEsc();if(esc0){var viejas=fs.filter(function(f){return!f.lastModified||Math.abs(Date.now()-f.lastModified)>180000});if(viejas.length){e.target.value="";toast("Tome la foto con la cámara en este momento: no se aceptan fotos de la galería.");return}}
     st.fotoBusy=true;render();var posP=esc0?fotoPos():Promise.resolve(null);
-    posP.then(function(pos){return Promise.all(fs.map(function(f){return(esc0?fotoSellada(f,pos):resizeImg(f)).then(function(b){return{blob:b,prev:URL.createObjectURL(b)}}).catch(function(){return null})})).then(function(arr){var bad=0;arr.forEach(function(x){if(x)st.d.ubi.fotos.push(x);else bad++});st.fotoBusy=false;render();if(bad)toast(bad+" archivo"+(bad>1?"s no son":" no es")+" una imagen válida.")})});return}
+    posP.then(function(pos){return Promise.all(fs.map(function(f){return resizeImg(f).then(function(b){return{blob:b,prev:URL.createObjectURL(b),pos:pos,t:Date.now()}}).catch(function(){return null})})).then(function(arr){var bad=0;arr.forEach(function(x){if(x)st.d.ubi.fotos.push(x);else bad++});st.fotoBusy=false;render();if(bad)toast(bad+" archivo"+(bad>1?"s no son":" no es")+" una imagen válida.")})});return}
   if(e.target.id.indexOf("flt_")===0){var pp=e.target.id.split("_"),tgt=pp[1]==="s"?(st.SF=st.SF||{}):(st.F=st.F||{});tgt[pp[2]]=e.target.value;if(pp[1]==="s")calcStats();else render();return}
   
   if(e.target.dataset&&e.target.dataset.cact!=null){st.d.srv.correos[+e.target.dataset.cact].activo=e.target.checked;render();return}
@@ -5698,7 +5702,7 @@ function saveSrv(){
     for(var j=0;j<body.precintosN.length;j++)if((o.precintosN||[]).indexOf(body.precintosN[j])>=0)return err("El precinto "+prec[j]+" ya está asignado al servicio "+(o.numero||o.placa)+".");}
   st.busy=true;st.err="";render();
   var p,NF=(r.fotosNew||[]);
-  var upF=NF.length&&st.assets?Promise.all(NF.map(function(f){return st.assets.upload(f.blob,"servicios")})):Promise.resolve([]);
+  var upF=NF.length&&st.assets?Promise.all(NF.map(function(f){return st.assets.upload(f.blob,"servicios",fotoMeta(f,body.id?body:{numero:body.numero,placa:body.placa,cliente:body.cliente},null))})):Promise.resolve([]);
   return upF.then(function(up){body.fotosSoporte=(r.fotosSoporte||[]).concat(up.map(function(a){return a.id}));NF.forEach(function(f){URL.revokeObjectURL(f.prev)});guardarSrv(r,body)}).catch(fail)}
 function guardarSrv(r,body){var p;if(r.id){var old=srvById(r.id);if(old){var dif=difSrv(old,body);if(dif.length)body.cambios=(old.cambios||[]).concat([{t:new Date().toISOString(),por:miFirma(),cambios:dif}]).slice(-50)}}sumarDests(body.correos,body.cliente);recordarCliDest(body.cliente,body.correos);registrarEmpresa(body.cliente);
   if(r.id){p=st.db.doc("servicios/"+r.id).update(body).then(function(){return r.id})}
@@ -5734,7 +5738,7 @@ function saveUbi(){
   var ref=st.db.collection("servicios/"+s.id+"/reportes").doc();
   var F=(u.fotos||[]).slice(),blobs=F.map(function(f){return f.blob});
   var fb=!!(st.firmaData&&st.assets);
-  (fb?firmaSellada().then(function(b){return st.assets.upload(b,"firmas")}).then(function(a){rep.firma=a.id;st.firmaData=null}):Promise.resolve()).then(function(){return F.length&&st.assets?Promise.all(blobs.map(function(b){return st.assets.upload(b,"reportes")})):[]}).then(function(up){rep.fotos=up.map(function(a){return a.id});return ref.set(rep)}).then(function(){
+  (fb?firmaSellada().then(function(b){return st.assets.upload(b,"firmas")}).then(function(a){rep.firma=a.id;st.firmaData=null}):Promise.resolve()).then(function(){return F.length&&st.assets?Promise.all(F.map(function(f){return st.assets.upload(f.blob,"reportes",fotoMeta(f,s,rep))})):[]}).then(function(up){rep.fotos=up.map(function(a){return a.id});return ref.set(rep)}).then(function(){
     var ini=(rep.novedadTipo==="Inicio de ruta"||rep.estado==="ruta")?rep.t:null;ini=s.inicioRuta&&(!ini||s.inicioRuta<=ini)?s.inicioRuta:ini;
     if(!esUlt)return st.db.doc("servicios/"+s.id).update({inicioRuta:ini,ultimoEnvio:ahoraI});
     return st.db.doc("servicios/"+s.id).update(Object.assign({ubicacion:rep.ubicacion,coords:rep.coords,estado:rep.estado,ultimaNovedad:novTxt(rep),ultimoNivel:nivel(rep),actualizado:rep.t,ultimoRep:rep.t,ultimoEnvio:ahoraI,inicioRuta:ini,entregadoEn:rep.estado==="entregado"?(s.estado==="entregado"&&s.entregadoEn?s.entregadoEn:rep.t):null},xs));

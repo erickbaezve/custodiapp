@@ -31,6 +31,19 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.36 · 18 de noviembre de 2026 (Claude) — Fotos selladas en todo el sistema, con mini mapa
+
+**Pedido del dueño:** «toda foto que se envíe por medio del sistema, bien sea apps o web, tenga esos datos de la persona y usuario que envía; mejora el formato y a la derecha, abajo, la ubicación en imagen; todo de manera sutil, que no sea intrusivo».
+
+**Qué se hizo:**
+- `servidor/lib/lugar.php`: `foto_sello($bytes, $d)` reemplaza a `foto_sellar` (que queda como compatibilidad). Velo degradado (de transparente a oscuro suave), texto a la izquierda en tamaños chicos (nombre y rol en amarillo, usuario en gris al lado; guía · placa · cliente; lugar; evento; fecha · coordenadas ±m; empresa · «Enviado desde …»), líneas largas a una segunda línea. Mini mapa abajo a la derecha: `foto_mapa()` une hasta 4 mosaicos de OpenStreetMap (zoom 16) centrados en el punto, con pin, crédito «© OpenStreetMap» y bordes redondeados; los mosaicos se guardan 30 días en `datos/mapas/`. `RCC_TILE_BASE` solo para pruebas.
+- `foto_subir` (API): las imágenes de las carpetas «reportes» y «servicios» se sellan con `foto_datos_subida()`: quién, rol y usuario salen de la sesión (no del teléfono); guía, placa y cliente del servicio (`sid`); lugar con `lugar_nombre`; la hora es la de la toma si es razonable (≤7 días), si no la de subida. Firmas, logos y documentos de fichas no se sellan.
+- App: ya no sella en el teléfono (`fotoSellada` quedó sin uso); cada foto guarda la posición y la hora de la toma y viaja con `fotoMeta()` (servicio, coordenadas o las del reporte, precisión, evento, canal). La cola de la app (`rcc-offline.js`) guarda esos datos y los envía como `sello`.
+- Telegram usa el mismo formato (`tgr_sello` devuelve los datos; incluye el @usuario de Telegram).
+- Pruebas: `v1936_fotos_selladas.php` (9/9, subida real por la API con mapas simulados) y `v1936_fotos_ui.js` (6/6). Muestra: `docs/comercial/foto-sellada-mapa.jpg`.
+
+---
+
 ## 1.9.35 · 18 de noviembre de 2026 (Claude) — Lo de la app, también en Telegram
 
 **Pedido del dueño:** «la sala debe informar también si aprobó o no el reporte como confirmación; impleméntale más cosas que ya estén en el sistema, que no se te quede nada. ¿Para operador y coordinador no hay menú en Telegram?».
