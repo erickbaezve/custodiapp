@@ -1,5 +1,9 @@
 [
 {
+"v": "v355 · 1.9.37",
+"t": "**Coordinador y operador en el mismo Telegram.** Una persona con usuario coordinador y usuario operador puede vincular los dos al mismo Telegram (antes, el segundo reemplazaba al primero). Si ya vinculó uno, el bot le ofrece **«🔗 Vincular como operador (código a mi correo)»** (también en el selector de roles). En **«¿Cómo quiere usar el bot?»** aparecen 🛰 Coordinador y 🎧 Operador con su nombre, y cada uno actúa con su propio usuario: las aprobaciones, los reportes y la bitácora quedan a nombre de quien corresponde. /desvincular quita solo el usuario del rol actual. Los avisos de la sala llegan una sola vez."
+},
+{
 "v": "v354 · 1.9.36",
 "t": "**Fotos selladas en todo el sistema, con mini mapa.** Toda foto de un reporte o de un servicio, enviada por la app de Android o iPhone, la web, la app de escritorio o Telegram, queda sellada en el servidor con el mismo formato discreto: abajo a la izquierda, sobre un velo degradado, el nombre, el rol y el usuario de quien la envía, guía, placa y cliente, el lugar con nombre, el evento, la fecha y hora **de la toma** (aunque se suba después, sin señal), las coordenadas y su precisión, la empresa y el canal («Enviado desde la app de Android»); abajo a la derecha, un **mini mapa** de OpenStreetMap con el punto. Sin ubicación se sella sin mapa. Las firmas, logos y documentos de las fichas no se sellan."
 },
