@@ -617,6 +617,8 @@ case 'sync': {
                 if ($sv && empty($sv['inicioRuta']) && ($ven = fichas_vencidas($sv, $idi))) throw new DomainException($MSG[0] . implode('; ', $ven) . $MSG[1]); // 1.9.19: en el idioma de quien envía
             }
             if (!($k === 'delete' && $old === null)) doc_put($path, $new, $u['id']);
+            // 1.9.28: al eliminar la ficha de un custodio o chofer también se eliminan su usuario, su acceso y su invitación (mismo id interno)
+            if ($k === 'delete' && $old !== null && in_array($u['rol'], ['admin', 'operador'], true) && preg_match('#^(escoltas|conductores)/[A-Za-z0-9_-]+$#', $path)) purgar_persona($path, $u['id']);
             if ($k !== 'delete' && $old !== null) fichas_propagar($path, $old, $new, $u['id']); // 1.9.18: el cambio de la ficha llega a todos sus servicios y al GPS
             // Avisos automáticos (SMS / WhatsApp) en la salida y en la entrega
             if ($old === null && $new !== null && preg_match('#^servicios/([A-Za-z0-9_-]+)/reportes/#', $path, $mm)) { $nn = a_arr($new); $ev = ($nn['estado'] ?? '') === 'entregado' ? 'entrega' : ((($nn['novedadTipo'] ?? '') === 'Inicio de ruta') ? 'inicio' : ''); if ($ev) $eventos[] = [$mm[1], $ev]; }

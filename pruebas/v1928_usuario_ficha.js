@@ -19,5 +19,9 @@ const doc=p=>JSON.parse(php("echo json_encode(doc_get('"+p+"'));"));
   e=doc('escoltas/e'+X);s=doc('servicios/s'+X);
   T('la ficha de Custodios tiene el nombre y teléfono nuevos',e.nombre==='Pedro Editado'&&e.tel==='3009998877');
   T('el servicio también (antes se quedaba con el nombre viejo)',s.escolta.nombre==='Pedro Editado'&&s.escolta.tel==='3009998877');
+  // 1.9.28: al eliminar la ficha del custodio en Custodios, su acceso en Usuarios también se elimina
+  r=await api('sync',{cursor:0,ops:[{id:'d'+X,k:'delete',path:'escoltas/e'+X}]},A);
+  T('eliminar la ficha de Custodios funciona',r.resultados&&r.resultados[0]&&r.resultados[0].ok===true);
+  T('y el custodio desaparece de Usuarios (su invitación ya no existe)',doc('invitaciones/'+inv)===null);
  }finally{php("q(\"DELETE FROM docs WHERE path LIKE '%"+X+"%' OR data LIKE '%"+X+"%'\");");}
  console.log(`\n${ok}/${n}`);process.exit(ok===n?0:1)})().catch(e=>{console.log('ERROR '+(e.stack||e));console.log(`\n${ok}/${n+1}`);process.exit(1)});

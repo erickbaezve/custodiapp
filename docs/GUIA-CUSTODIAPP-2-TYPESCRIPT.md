@@ -292,6 +292,10 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 - El chat de la sala lista a todos los custodios y choferes con acceso a la app, con buscador por nombre, documento, placa y guía.
 - Apps nativas: el servidor se pide una vez, se valida (versión e instalado) y no se puede cambiar.
 
+**Una persona, un registro (1.9.28)**
+- Habilitar o editar un custodio o chofer en Usuarios actualiza su ficha (nombre, documento, teléfono, correo, Telegram) y la propaga a sus servicios y al GPS.
+- Eliminar la ficha en Custodios o Choferes elimina también su usuario, sus sesiones, su perfil, su invitación y sus chats (y viceversa).
+
 **Reportes por Telegram (1.9.26)**
 - Conversación guiada del bot (servicio, ubicación, evento, detalle, fotos; entrega con quién recibe y foto del documento firmado), que termina en la misma cola de aprobación que la app.
 
@@ -388,3 +392,4 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 35. **No redibuje bajo los dedos**: en el teléfono, reemplazar el formulario mientras se escribe cierra el teclado. Con un framework (Custodiapp 2) esto no pasa si se actualiza por diferencias, nunca reemplazando el formulario entero.
 36. **Una pantalla de ingreso no se recrea**: si ya está abierta, un nuevo «sesión vencida» no debe reiniciarla (la persona puede estar escribiendo el código).
 37. **Pruebe ejecutando, no leyendo**: una prueba que busca texto en el código pasó mientras la descarga de actualizaciones estaba rota para todos. Las rutas críticas se prueban haciéndolas.
+38. **Una persona, un id interno, en los dos sentidos**: la ficha (escoltas/conductores) y el acceso (invitación + usuario + perfil con `escoltaId`) son la misma persona. Crear, editar o eliminar en cualquiera de los dos paneles debe reflejarse en el otro y en sus servicios (1.9.28: `escolta_habilitar`/`usuario_editar` → ficha + `fichas_propagar`; borrar la ficha → `purgar_persona`).

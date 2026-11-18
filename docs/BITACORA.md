@@ -38,7 +38,8 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 **Qué se hizo:**
 - `escolta_habilitar`: con `escoltaId`, copia a la ficha (`escoltas/` o `conductores/`) el nombre, el documento, el teléfono, el correo y el Telegram escritos, y llama a `fichas_propagar` (servicios y GPS). Todo en una transacción.
 - `usuario_editar`: ya actualizaba la ficha, pero no los servicios; ahora también llama a `fichas_propagar`.
-- Prueba `v1928_usuario_ficha.js` (6/6).
+- Pedido siguiente del dueño: «si elimino choferes o custodios, ¿por qué no se eliminan del panel de Usuarios?». Ahora, al borrar la ficha en Custodios o Choferes (operación `delete` de `sync`, coordinador u operador), se llama a `purgar_persona`: se eliminan su usuario, sus sesiones, su perfil, su invitación y sus chats. El aviso dice «…eliminado, también de Usuarios» (es/en/pt). Antes solo funcionaba en el otro sentido (borrar en Usuarios borraba la ficha).
+- Prueba `v1928_usuario_ficha.js` (8/8).
 
 ---
 
