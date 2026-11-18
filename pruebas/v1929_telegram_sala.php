@@ -14,7 +14,7 @@ putenv('RCC_TG_BASE=http://127.0.0.1:8067'); putenv('RCC_TELEGRAM_TOKEN=123456:'
 chdir($srv); require 'lib/auth.php'; require_once 'lib/docs.php'; require_once 'lib/telegram.php'; require_once 'lib/tg_sala.php';
 $ok = 0; $n = 0; $T = function ($m, $c) use (&$ok, &$n) { $n++; if ($c) $ok++; echo ($c ? 'OK    ' : 'FALLA ') . $m . "\n"; };
 $ll = function () use ($dir) { $o = []; foreach (@file($dir . '/llamadas.txt') ?: [] as $l) $o[] = json_decode($l, true); @unlink($dir . '/llamadas.txt'); return $o; };
-$a = function ($L, $chat) { return array_values(array_filter($L, fn($x) => $x['f'] === 'sendMessage' && (string) ($x['p']['chat_id'] ?? '') === (string) $chat)); };
+$a = function ($L, $chat) { return array_values(array_filter($L, fn($x) => in_array($x['f'], ['sendMessage', 'editMessageText'], true) && (string) ($x['p']['chat_id'] ?? '') === (string) $chat)); };
 $txt = fn($L, $chat) => implode("\n---\n", array_map(fn($x) => html_entity_decode(strip_tags($x['p']['text'] ?? ''), ENT_QUOTES, 'UTF-8'), $a($L, $chat)));
 $X = 's' . getmypid(); $cs = '7' . substr((string) getmypid(), -6); $cc = '6' . substr((string) getmypid(), -6); // chat de la sala y del custodio
 tg_esquema();

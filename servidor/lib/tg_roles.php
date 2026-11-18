@@ -87,7 +87,7 @@ function tgx_inicio($chat, $usr, $tel, $forzar_elegir = false) {
 function tgx_ayuda($chat, $k, $varios) {
     $L = array_map(fn($c) => ['▫️', '/' . $c['command'], $c['description']], tgx_comandos_de($k, $varios));
     $pie = in_array($k, ['coordinador', 'operador'], true) ? 'También puede escribir una guía o una placa para buscarla.' : (in_array($k, ['custodio', 'chofer'], true) ? 'Para que la sala lo siga, comparta su ubicación en tiempo real con este bot (📎 → Ubicación → En tiempo real).' : 'También puede escribir el número de guía o la placa.');
-    tgr_enviar($chat, tgr_tarjeta('ℹ️ Comandos · ' . TGX_ROLES[$k], $L, $pie)); return true;
+    tgr_enviar($chat, tgr_tarjeta('ℹ️ Comandos · ' . TGX_ROLES[$k], $L, $pie), ['inline_keyboard' => [[['text' => '☰ Menú', 'callback_data' => in_array($k, ['coordinador', 'operador'], true) ? 'g:m' : 't:act']]]]); return true;
 }
 
 /* ---------- entrada ---------- */
@@ -108,7 +108,7 @@ function tgx_boton($chat, $data, $usr, $tel, $msgId = null) {
     }
     if ($data === 't:act') { $R = tgx_roles($chat, $usr, $tel); return $R ? tgx_menu($chat, tgx_modo($chat, $usr, $tel, $R), $R) : true; }
     if ($data === 't:viv') {
-        tgr_enviar($chat, tgr_tarjeta('📡 Ubicación en tiempo real', [['1️⃣', 'Paso 1', 'toque 📎 (adjuntar) en este chat'], ['2️⃣', 'Paso 2', 'elija «Ubicación»'], ['3️⃣', 'Paso 3', '«Compartir ubicación en tiempo real» y elija «8 horas» o «Hasta que la detenga»']], 'La sala lo ve en el mapa como un GPS más, aparte de la app. Para dejar de compartirla toque «Detener».'));
+        tgr_enviar($chat, tgr_tarjeta('📡 Ubicación en tiempo real', [['1️⃣', 'Paso 1', 'toque 📎 (adjuntar) en este chat'], ['2️⃣', 'Paso 2', 'elija «Ubicación»'], ['3️⃣', 'Paso 3', '«Compartir ubicación en tiempo real» y elija «8 horas» o «Hasta que la detenga»']], 'La sala lo ve en el mapa como un GPS más, aparte de la app. Para dejar de compartirla toque «Detener».'), ['inline_keyboard' => [[['text' => '⬅️ Volver al menú', 'callback_data' => 't:act']]]]);
         return true;
     }
     return false;

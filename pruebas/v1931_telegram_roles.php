@@ -12,7 +12,7 @@ putenv('RCC_TG_BASE=http://127.0.0.1:8064'); putenv('RCC_TELEGRAM_TOKEN=123456:'
 chdir($srv); require 'lib/auth.php'; require_once 'lib/docs.php'; require_once 'lib/telegram.php'; require_once 'lib/tg_roles.php';
 $ok = 0; $n = 0; $T = function ($m, $c) use (&$ok, &$n) { $n++; if ($c) $ok++; echo ($c ? 'OK    ' : 'FALLA ') . $m . "\n"; };
 $ll = function () use ($dir) { $o = []; foreach (@file($dir . '/llamadas.txt') ?: [] as $l) $o[] = json_decode($l, true); @unlink($dir . '/llamadas.txt'); return $o; };
-$a = fn($L, $chat, $f = 'sendMessage') => array_values(array_filter($L, fn($x) => $x['f'] === $f && (string) ($x['p']['chat_id'] ?? '') === (string) $chat));
+$a = fn($L, $chat, $f = 'sendMessage') => array_values(array_filter($L, fn($x) => ($x['f'] === $f || ($f === 'sendMessage' && $x['f'] === 'editMessageText')) && (string) ($x['p']['chat_id'] ?? '') === (string) $chat));
 $txt = fn($L, $chat) => implode("\n---\n", array_map(fn($x) => html_entity_decode(strip_tags($x['p']['text'] ?? ''), ENT_QUOTES, 'UTF-8'), $a($L, $chat)));
 $kbs = fn($L, $chat) => implode(' ', array_map(fn($x) => $x['p']['reply_markup'] ?? '', $a($L, $chat)));
 $cmds = function ($L, $chat) { foreach ($L as $x) if ($x['f'] === 'setMyCommands' && strpos((string) ($x['p']['scope'] ?? ''), (string) $chat) !== false) return array_column(json_decode($x['p']['commands'], true), 'command'); return null; };

@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.31",
+  actual: "1.9.32",
   fechaActual: "17 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.32", fecha: "18 nov 2026", titulo: "Telegram con botones, dinámico e intuitivo",
+      chips: [["ok","19/19 prueba nueva"]],
+      hecho: ["Las pantallas se actualizan en el mismo mensaje al tocar un botón.","Reporte con Atrás, Cancelar y respuestas rápidas por evento.","Aprobación uno por uno en una tarjeta y motivos de rechazo en botones."],
+      problemas: ["Cada respuesta era un mensaje nuevo y el chat se llenaba; había pasos que exigían escribir."],
+      archivos: ["servidor/lib/tg_reporte.php","servidor/lib/tg_sala.php","servidor/lib/tg_roles.php","servidor/lib/telegram.php"]
+    },
     {
       v: "1.9.31", fecha: "18 nov 2026", titulo: "El bot de Telegram según el rol",
       chips: [["ok","16/16 prueba nueva"]],

@@ -20,6 +20,7 @@ function tg_registrar_update($u) {
     if (isset($u['callback_query']['message']['chat']['id'])) {
         $cq = $u['callback_query']; $chat = (string) $cq['message']['chat']['id']; tg_api('answerCallbackQuery', ['callback_query_id' => $cq['id'] ?? '', 'text' => '⏳']);
         $old = q1('SELECT * FROM telegram_chats WHERE chat_id=?', [$chat]); $usr = strtolower($cq['from']['username'] ?? '') ?: ($old['usuario'] ?? '');
+        try { require_once __DIR__ . '/tg_reporte.php'; tgr_editar_desde($chat, $cq['message']['message_id'] ?? null); } catch (Throwable $e) {} // 1.9.32: la respuesta reemplaza el mensaje tocado
         try { require_once __DIR__ . '/tg_roles.php'; if (tgx_boton($chat, (string) ($cq['data'] ?? ''), $usr, (string) ($old['telefono'] ?? ''), $cq['message']['message_id'] ?? null)) return; } catch (Throwable $e) { error_log('[rcc] tg roles: ' . $e->getMessage()); } // 1.9.31
         try { require_once __DIR__ . '/tg_sala.php'; if (tgs_boton($chat, (string) ($cq['data'] ?? ''), $cq['message']['message_id'] ?? null)) return; } catch (Throwable $e) { error_log('[rcc] tg sala: ' . $e->getMessage()); } // 1.9.29
         try { require_once __DIR__ . '/tg_reporte.php'; if (tgr_boton($chat, (string) ($cq['data'] ?? ''), $usr, (string) ($old['telefono'] ?? ''))) return; } catch (Throwable $e) { error_log('[rcc] tg reporte: ' . $e->getMessage()); } // 1.9.26: reportes por Telegram

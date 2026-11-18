@@ -15,7 +15,7 @@ putenv('RCC_TG_BASE=http://127.0.0.1:8069'); putenv('RCC_TELEGRAM_TOKEN=123456:'
 chdir($srv); require 'lib/auth.php'; require_once 'lib/docs.php'; require_once 'lib/telegram.php';
 $ok = 0; $n = 0; $T = function ($m, $c) use (&$ok, &$n) { $n++; if ($c) $ok++; echo ($c ? 'OK    ' : 'FALLA ') . $m . "\n"; };
 $ll = function () use ($dir) { $o = []; foreach (@file($dir . '/llamadas.txt') ?: [] as $l) $o[] = json_decode($l, true); @unlink($dir . '/llamadas.txt'); return $o; };
-$ult = function ($L) { $t = ''; foreach ($L as $x) if ($x['f'] === 'sendMessage') $t = html_entity_decode(strip_tags($x['p']['text'] ?? ''), ENT_QUOTES, 'UTF-8'); return $t; };
+$ult = function ($L) { $t = ''; foreach ($L as $x) if (in_array($x['f'], ['sendMessage', 'editMessageText'], true)) $t = html_entity_decode(strip_tags($x['p']['text'] ?? ''), ENT_QUOTES, 'UTF-8'); return $t; };
 $X = 'q' . getmypid(); $chat = '9' . substr((string) getmypid(), -6);
 tg_esquema();
 db()->beginTransaction();

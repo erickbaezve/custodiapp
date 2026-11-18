@@ -31,6 +31,18 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.32 · 18 de noviembre de 2026 (Claude) — Telegram con botones, dinámico e intuitivo
+
+**Pedido del dueño:** «¿todas las acciones pueden estar en botones como siempre lo hemos venido haciendo? Que el flujo sea perfecto, dinámico e intuitivo».
+
+**Qué se hizo:**
+- **Pantallas en el mismo mensaje**: al tocar un botón, `tgr_enviar` edita el mensaje tocado (`editMessageText`, `tgr_editar_desde` desde el receptor de botones); si la respuesta necesita teclado de respuesta (ubicación), quita los botones viejos y envía una nueva. «Última ubicación» envía el mapa y la tarjeta debajo.
+- **Reporte**: cada paso es una función (`tgr_pedir_ubi/evento/detalle/recnom/recdoc/firma/fotos`) con **⬅️ Atrás** (`tgr_atras`, conserva lo respondido) y **✖ Cancelar**; en la ubicación del custodio, «Atrás» y «Cancelar» van en el teclado junto a «Enviar mi ubicación». Eventos en dos columnas. **Respuestas rápidas** del detalle por evento (`TGR_FRASES`). Al terminar o cancelar: «📝 Otro reporte» / «☰ Menú».
+- **Sala**: cola de aprobación en **una tarjeta** (`tgs_pend_lista($i)`, «1 de N», anterior/siguiente); aprobar o rechazar pasa al siguiente en la misma tarjeta. **No enviar** con motivos en botones (`TGS_MOTIVOS`), escribir otro o «Volver al reporte». Ficha con «⬅️ En curso»; menú con «🔎 Buscar guía o placa»; avisos al custodio con «Menú» / «Nuevo reporte»; el «Cancelar» del pánico vuelve al menú.
+- Pruebas: `v1932_telegram_botones.php` (19/19). Las de Telegram anteriores ahora cuentan también los mensajes editados.
+
+---
+
 ## 1.9.31 · 18 de noviembre de 2026 (Claude) — El bot de Telegram según el rol
 
 **Pedido del dueño:** «al inicio muéstrame un menú de cómo quiero interactuar: como operador, custodio, chofer o coordinador, teniendo en cuenta que ese usuario de Telegram puede tener varios roles; si solo es custodio, que se le muestre solo el menú de custodios; lo mismo para visitantes, operadores y coordinadores».
