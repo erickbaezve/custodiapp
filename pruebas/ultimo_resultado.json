@@ -1,9 +1,9 @@
 {
- "version": "1.9.33",
- "fecha": "2026-11-18 04:43:48",
+ "version": "1.9.34",
+ "fecha": "2026-11-18 04:48:29",
  "php": "8.3.6",
- "ok": 1726,
- "total": 1726,
+ "ok": 1737,
+ "total": 1737,
  "todas_bien": true,
  "pruebas": [
   {
@@ -17,7 +17,7 @@
    "prueba": "Permisos por rol",
    "ok": 8,
    "total": 8,
-   "segundos": 1.0,
+   "segundos": 1.1,
    "fallas": []
   },
   {
@@ -31,7 +31,7 @@
    "prueba": "GPS por SMS",
    "ok": 14,
    "total": 14,
-   "segundos": 0.7,
+   "segundos": 0.8,
    "fallas": []
   },
   {
@@ -45,7 +45,7 @@
    "prueba": "Centro de seguridad",
    "ok": 24,
    "total": 24,
-   "segundos": 10.1,
+   "segundos": 10.3,
    "fallas": []
   },
   {
@@ -66,7 +66,7 @@
    "prueba": "Notificaciones push (API + Google)",
    "ok": 15,
    "total": 15,
-   "segundos": 1.1,
+   "segundos": 1.0,
    "fallas": []
   },
   {
@@ -115,7 +115,7 @@
    "prueba": "Auditoría interna: panel de licencias",
    "ok": 7,
    "total": 7,
-   "segundos": 0.2,
+   "segundos": 0.3,
    "fallas": []
   },
   {
@@ -129,7 +129,7 @@
    "prueba": "Instalador: app de códigos y Telegram",
    "ok": 10,
    "total": 10,
-   "segundos": 5.8,
+   "segundos": 5.9,
    "fallas": []
   },
   {
@@ -150,7 +150,7 @@
    "prueba": "Licencia: funciones activables y planes",
    "ok": 20,
    "total": 20,
-   "segundos": 1.0,
+   "segundos": 1.1,
    "fallas": []
   },
   {
@@ -192,7 +192,7 @@
    "prueba": "PDF del informe y del cumplido en hoja carta",
    "ok": 24,
    "total": 24,
-   "segundos": 18.9,
+   "segundos": 19.2,
    "fallas": []
   },
   {
@@ -213,7 +213,7 @@
    "prueba": "Vistas: itinerario, hora en listas, Eliminar y aviso del GPS",
    "ok": 15,
    "total": 15,
-   "segundos": 3.8,
+   "segundos": 3.7,
    "fallas": []
   },
   {
@@ -227,7 +227,7 @@
    "prueba": "Duplicados simultáneos, reintentos y GPS con memoria del servicio",
    "ok": 16,
    "total": 16,
-   "segundos": 1.9,
+   "segundos": 2.0,
    "fallas": []
   },
   {
@@ -255,35 +255,35 @@
    "prueba": "Vistas 1.9.18: lista en celular con hora de 12 h e ingreso de la app",
    "ok": 21,
    "total": 21,
-   "segundos": 3.0,
+   "segundos": 3.1,
    "fallas": []
   },
   {
    "prueba": "Fichas 1.9.18: el cambio de custodio, chofer o camión llega a todos sus servicios y al GPS",
    "ok": 11,
    "total": 11,
-   "segundos": 0.5,
+   "segundos": 0.6,
    "fallas": []
   },
   {
    "prueba": "Documentos vencidos 1.9.18: el servicio no inicia la ruta",
    "ok": 9,
    "total": 9,
-   "segundos": 1.0,
+   "segundos": 1.3,
    "fallas": []
   },
   {
    "prueba": "Pantallas 1.9.18: Guardar todo, buscador al habilitar, GPS de todos, editar rutas y ciudades",
    "ok": 22,
    "total": 22,
-   "segundos": 1.2,
+   "segundos": 1.3,
    "fallas": []
   },
   {
    "prueba": "Doble factor fuerte obligatorio para coordinadores (1.9.19)",
    "ok": 10,
    "total": 10,
-   "segundos": 1.1,
+   "segundos": 1.0,
    "fallas": []
   },
   {
@@ -339,7 +339,7 @@
    "prueba": "Nuevo usuario: volver de Destinatario a otro rol (1.9.21)",
    "ok": 5,
    "total": 5,
-   "segundos": 0.9,
+   "segundos": 0.8,
    "fallas": []
   },
   {
@@ -353,7 +353,7 @@
    "prueba": "Teclado que no se cierra, ingreso que no se reinicia, aviso de vencidos (1.9.23)",
    "ok": 6,
    "total": 6,
-   "segundos": 5.7,
+   "segundos": 5.6,
    "fallas": []
   },
   {
@@ -381,7 +381,7 @@
    "prueba": "Reportes de custodios y choferes por Telegram (1.9.26)",
    "ok": 12,
    "total": 12,
-   "segundos": 0.6,
+   "segundos": 1.9,
    "fallas": []
   },
   {
@@ -395,7 +395,7 @@
    "prueba": "Habilitar o editar un custodio en Usuarios actualiza su ficha y sus servicios (1.9.28)",
    "ok": 8,
    "total": 8,
-   "segundos": 0.6,
+   "segundos": 0.5,
    "fallas": []
   },
   {
@@ -409,14 +409,14 @@
    "prueba": "Sala de control por Telegram: vincular, aprobar, rechazar, buscar y reportar (1.9.29)",
    "ok": 19,
    "total": 19,
-   "segundos": 0.6,
+   "segundos": 3.2,
    "fallas": []
   },
   {
    "prueba": "Pantalla «Sala por Telegram» y GPS de Telegram en los reportes (1.9.29)",
    "ok": 8,
    "total": 8,
-   "segundos": 1.4,
+   "segundos": 1.6,
    "fallas": []
   },
   {
@@ -437,14 +437,21 @@
    "prueba": "Telegram con botones: pantallas en el mismo mensaje, Atrás, respuestas rápidas y cola de aprobación (1.9.32)",
    "ok": 19,
    "total": 19,
-   "segundos": 0.6,
+   "segundos": 3.2,
    "fallas": []
   },
   {
    "prueba": "Dos custodios en todo: compartir, Telegram, correo, PDF, enlace público, Excel y buscadores (1.9.33)",
    "ok": 12,
    "total": 12,
-   "segundos": 0.9,
+   "segundos": 1.1,
+   "fallas": []
+  },
+  {
+   "prueba": "Telegram: nombre del lugar y fotos selladas con los datos del reporte (1.9.34)",
+   "ok": 11,
+   "total": 11,
+   "segundos": 0.6,
    "fallas": []
   },
   {
@@ -458,7 +465,7 @@
    "prueba": "Barrido de pantallas (roles, tamaños y temas)",
    "ok": 954,
    "total": 954,
-   "segundos": 86.3,
+   "segundos": 86.4,
    "fallas": []
   }
  ]

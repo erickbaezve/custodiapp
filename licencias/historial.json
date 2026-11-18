@@ -1,5 +1,9 @@
 [
 {
+"v": "v352 · 1.9.34",
+"t": "**Telegram: lugar con nombre y fotos selladas.** La ubicación que se comparte por Telegram (y el GPS que elige la sala) queda con el **nombre del lugar**, igual que el buscador de la app: punto de control o ciudad del catálogo si está a menos de 200 m; si no, la dirección de OpenStreetMap (o LocationIQ con su clave) y el punto cercano («Autopista Regional del Centro, Maracay (Aragua) · a 2,0 km de Peaje Tazón»). Al aprobar un reporte viejo con «Ubicación GPS (Telegram)» se pone el nombre. **Cada foto de Telegram lleva impresa una franja** con quién la envía y su rol, guía, placa y cliente, fecha y hora, ubicación con nombre, coordenadas y precisión, el evento (o quién recibe, en la entrega) y la empresa. El reporte guarda «Posición del GPS de: Telegram de …» y la precisión (±m), que se ven en la app, en la tarjeta de aprobación y en el correo."
+},
+{
 "v": "v351 · 1.9.33",
 "t": "**Dos custodios en todo.** Cuando el servicio lleva dos custodios, salen los dos en: el mensaje para compartir por WhatsApp, el Telegram de los reportes, el correo del reporte (uno por línea), el informe y el cumplido en PDF («Custodio» y «Custodio 2»), el **enlace público de seguimiento** («Custodios»), la ficha del servicio, la tarjeta, el mapa, la línea de tiempo, la lista de entregados, los Excel (nombres y teléfonos en la misma columna), los buscadores, las estadísticas por custodio, el historial de cambios, el aviso de pánico y lo que envía la sala por Telegram. La API externa trae `custodio2`."
 },
