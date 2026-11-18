@@ -31,6 +31,19 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.37 · 18 de noviembre de 2026 (Claude) — Coordinador y operador en el mismo Telegram
+
+**Pedido del dueño:** «tengo el mismo usuario de Telegram para coordinador y para operador pero no encuentro la manera de entrar como operador; pude entrar como coordinador».
+
+**Causa:** cada Telegram guardaba un solo usuario de la sala (`tgs:<chat>` = un id); al vincular el segundo se borraba el primero, y `tgm_staff_candidato` solo ofrecía vincular si no había ningún usuario de la sala vinculado.
+
+**Qué se hizo:**
+- `tgs:<chat>` guarda una lista (JSON; el formato viejo, un id suelto, se sigue leyendo). `tgs_usuarios($chat)` devuelve los usuarios de la sala por rol; `tgs_usuario($chat)` el del rol elegido (`tgmodo`). `tgs_vincular` agrega a la lista; `tgs_desvincular` quita solo ese usuario; `tgs_chats` no repite el chat (y devuelve los ids como texto).
+- `tgx_roles` incluye coordinador y operador a la vez; el selector muestra el nombre de cada uno y los botones «🔗 Vincular como …» de los usuarios de la sala de esa persona que aún no están vinculados (`tgm_staff_candidatos`, por usuario de Telegram o teléfono del perfil). `/start` lo ofrece una vez al día; el código va al correo de ESE usuario (`t:vinc:<id>`, solo si coincide con el Telegram).
+- Prueba `v1937_telegram_dos_usuarios.php` (11/11). Problema encontrado en la prueba: los ids de chat usados como claves de un arreglo PHP se volvían números; corregido.
+
+---
+
 ## 1.9.36 · 18 de noviembre de 2026 (Claude) — Fotos selladas en todo el sistema, con mini mapa
 
 **Pedido del dueño:** «toda foto que se envíe por medio del sistema, bien sea apps o web, tenga esos datos de la persona y usuario que envía; mejora el formato y a la derecha, abajo, la ubicación en imagen; todo de manera sutil, que no sea intrusivo».

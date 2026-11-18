@@ -36,10 +36,10 @@ $repCustodio = function ($detalle) use ($S, $msg, $btn, $cc, $X, $ll) {
 try {
   // vincular
   $S($msg($cs, 'jefe_' . $X, ['text' => '/start v000000'])); $L = $ll();
-  $T('un código inventado no vincula', strpos($txt($L, $cs), 'Código no válido') !== false && ajuste('tgs:' . $cs, '') === '');
+  $T('un código inventado no vincula', strpos($txt($L, $cs), 'Código no válido') !== false && tgs_uids($cs) === []);
   $code = tgs_codigo($uid);
   $S($msg($cs, 'jefe_' . $X, ['text' => '/start v' . $code])); $L = $ll();
-  $T('con el código de la app el Telegram queda vinculado y abre el menú de la sala', strpos($txt($L, $cs), 'Telegram vinculado') !== false && strpos($txt($L, $cs), 'Sala de control') !== false && ajuste('tgs:' . $cs) === $uid);
+  $T('con el código de la app el Telegram queda vinculado y abre el menú de la sala', strpos($txt($L, $cs), 'Telegram vinculado') !== false && strpos($txt($L, $cs), 'Sala de control') !== false && in_array($uid, tgs_uids($cs), true));
   $S($msg($cc, 'otro', ['text' => '/vincular ' . $code])); $L = $ll();
   $T('el código es de un solo uso', strpos($txt($L, $cc), 'Código no válido') !== false);
   // aviso al instante del reporte del custodio

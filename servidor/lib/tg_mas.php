@@ -154,25 +154,34 @@ function tgm_contacto($chat) {
 }
 
 /* ---------- coordinador u operador sin vincular: código por correo ---------- */
-function tgm_staff_candidato($usr, $tel) {
-    $u = ltrim(strtolower(trim((string) $usr)), '@'); $t = tgr_norm_tel($tel);
+function tgm_staff_todos($usr, $tel) {
+    $u = ltrim(strtolower(trim((string) $usr)), '@'); $t = tgr_norm_tel($tel); $o = [];
     foreach (q("SELECT path, data FROM docs WHERE coll='perfiles' AND eliminado=0")->fetchAll() as $r) {
         $p = json_decode((string) $r['data'], true); if (!is_array($p) || !in_array($p['rol'] ?? '', ['admin', 'operador'], true)) continue;
         $tg = ltrim(strtolower(trim((string) ($p['telegram'] ?? ''))), '@');
         $ok = ($u !== '' && $tg !== '' && $tg === $u) || ($t !== '' && strlen($t) >= 7 && (tgr_norm_tel($p['tel'] ?? '') === $t || tgr_norm_tel($tg) === $t));
         if (!$ok) continue; $uid = substr($r['path'], 9); $us = q1('SELECT rol, activo, usuario FROM usuarios WHERE id=?', [$uid]);
-        if ($us && (int) $us['activo'] && in_array($us['rol'], ['admin', 'operador'], true)) return ['uid' => $uid, 'rol' => $us['rol'], 'nombre' => (string) ($p['nombre'] ?? ''), 'correo' => (string) (($p['correo'] ?? '') ?: (filter_var((string) ($us['usuario'] ?? ''), FILTER_VALIDATE_EMAIL) ? $us['usuario'] : ''))];
+        if ($us && (int) $us['activo'] && in_array($us['rol'], ['admin', 'operador'], true)) $o[] = ['uid' => $uid, 'rol' => $us['rol'], 'nombre' => (string) ($p['nombre'] ?? ''), 'correo' => (string) (($p['correo'] ?? '') ?: (filter_var((string) ($us['usuario'] ?? ''), FILTER_VALIDATE_EMAIL) ? $us['usuario'] : ''))];
     }
-    return null;
+    return $o;
 }
+/* 1.9.37: los usuarios de la sala de esta persona que aún no están vinculados a ESTE Telegram (p. ej. su usuario operador) */
+function tgm_staff_candidato($usr, $tel, $chat = null) { $L = tgm_staff_candidatos($usr, $tel, $chat); return $L[0] ?? null; }
+function tgm_staff_candidatos($usr, $tel, $chat = null) {
+    $L = tgm_staff_todos($usr, $tel); if ($chat === null) return $L;
+    return array_values(array_filter($L, fn($c) => (string) ajuste('tgsu:' . $c['uid'], '') !== (string) $chat));
+}
+function tgm_kb_vincular($cands) { return array_map(fn($c) => [['text' => '🔗 Vincular como ' . ($c['rol'] === 'admin' ? 'coordinador' : 'operador') . ' (código a mi correo)', 'callback_data' => 't:vinc:' . $c['uid']]], $cands); }
 function tgm_ofrecer_vinculo($chat, $c) {
-    $rol = $c['rol'] === 'admin' ? 'coordinador' : 'operador';
-    tgr_enviar($chat, tgr_aviso('🛰', 'Sala de control', 'Usted es <b>' . $rol . '</b> en el sistema. Vincule este Telegram para manejar la sala (aprobar reportes, servicios en curso, alertas) aunque no tenga datos móviles.'),
-        ['inline_keyboard' => [[['text' => '🔗 Vincular (código a mi correo)', 'callback_data' => 't:vinc']]]]);
+    $cands = isset($c['uid']) ? [$c] : $c; if (!$cands) return false;
+    $roles = implode(' y ', array_unique(array_map(fn($x) => $x['rol'] === 'admin' ? 'coordinador' : 'operador', $cands)));
+    tgr_enviar($chat, tgr_aviso('🛰', 'Sala de control', 'Usted también es <b>' . $roles . '</b> en el sistema. Vincule este Telegram para manejar la sala con ese usuario (aprobar reportes, servicios en curso, alertas) aunque no tenga datos móviles.'),
+        ['inline_keyboard' => tgm_kb_vincular($cands)]);
     return true;
 }
-function tgm_enviar_codigo($chat, $usr, $tel) {
-    $c = tgm_staff_candidato($usr, $tel); if (!$c) { tgr_enviar($chat, tgr_aviso('ℹ️', 'Sin acceso', 'Este Telegram no corresponde a un coordinador u operador. Vincúlelo desde la app: Mi cuenta → Sala por Telegram.')); return true; }
+function tgm_enviar_codigo($chat, $usr, $tel, $uid = '') {
+    $C = tgm_staff_candidatos($usr, $tel, $chat); $c = null; foreach ($C as $x) if ($uid === '' || $x['uid'] === $uid) { $c = $x; break; } // solo un usuario que coincide con este Telegram
+    if (!$c) { tgr_enviar($chat, tgr_aviso('ℹ️', 'Sin acceso', 'Este Telegram no corresponde a un coordinador u operador. Vincúlelo desde la app: Mi cuenta → Sala por Telegram.')); return true; }
     if ((int) ajuste('tgvm:' . $chat, 0) > time() - 120) { tgr_enviar($chat, tgr_aviso('📧', 'Código ya enviado', 'Revise su correo y escriba aquí el código de 6 dígitos.')); return true; }
     if (!filter_var($c['correo'], FILTER_VALIDATE_EMAIL)) { tgr_enviar($chat, tgr_aviso('ℹ️', 'Sin correo', 'Su usuario no tiene correo registrado. Vincúlelo desde la app: Mi cuenta → Sala por Telegram.')); return true; }
     ajuste_guardar('tgvm:' . $chat, (string) time()); $code = tgs_codigo($c['uid']); ajuste_guardar('tgvp:' . $chat, (string) time());

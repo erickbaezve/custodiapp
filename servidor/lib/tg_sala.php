@@ -10,14 +10,25 @@ require_once __DIR__ . '/docs.php';
 require_once __DIR__ . '/telegram.php';
 require_once __DIR__ . '/tg_reporte.php';
 
-/* ---------- vínculo ---------- */
-function tgs_usuario($chat) {
-    $uid = (string) ajuste('tgs:' . $chat, ''); if ($uid === '') return null;
+/* ---------- vínculo ----------
+   1.9.37: un mismo Telegram puede tener vinculados varios usuarios de la sala (p. ej. el coordinador y el operador de la misma persona).
+   «tgs:<chat>» guarda la lista de usuarios (antes, uno solo: se sigue leyendo); «tgsu:<usuario>» su chat. Con el rol elegido en
+   el bot (coordinador u operador) actúa ese usuario: las aprobaciones y la bitácora quedan a su nombre. */
+function tgs_uids($chat) { $v = (string) ajuste('tgs:' . $chat, ''); if ($v === '') return []; $j = json_decode($v, true); return array_values(array_unique(array_filter(array_map('strval', is_array($j) ? $j : [$v])))); }
+function tgs_uids_guardar($chat, $L) { ajuste_guardar('tgs:' . $chat, $L ? json_encode(array_values(array_unique($L))) : ''); }
+function tgs_uno($chat, $uid) {
     $u = q1('SELECT id, rol, activo FROM usuarios WHERE id=?', [$uid]);
     if (!$u || !(int) $u['activo'] || !in_array($u['rol'], ['admin', 'operador'], true) || (string) ajuste('tgsu:' . $uid, '') !== (string) $chat) return null;
     $pf = doc_get('perfiles/' . $uid) ?: [];
     $nom = trim((string) ($pf['nombre'] ?? '')); if ($nom === '') $nom = $u['rol'] === 'admin' ? 'Coordinador' : 'Operador';
     return ['tipo' => 'sala', 'id' => $uid, 'uid' => $uid, 'rol' => $u['rol'], 'nombre' => $nom];
+}
+/* usuarios de la sala vinculados a este Telegram, por rol: ['coordinador' => …, 'operador' => …] */
+function tgs_usuarios($chat) { $o = []; foreach (tgs_uids($chat) as $uid) { $u = tgs_uno($chat, $uid); if ($u) { $k = $u['rol'] === 'admin' ? 'coordinador' : 'operador'; if (!isset($o[$k])) $o[$k] = $u; } } return $o; }
+/* el usuario de la sala con el que se está usando el bot (el del rol elegido; si no, el coordinador) */
+function tgs_usuario($chat) {
+    $U = tgs_usuarios($chat); if (!$U) return null;
+    $m = (string) ajuste('tgmodo:' . $chat, ''); return $U[$m] ?? ($U['coordinador'] ?? $U['operador']);
 }
 function tgs_codigo($uid) {
     $c = (string) random_int(100000, 999999);
@@ -31,27 +42,27 @@ function tgs_vincular($chat, $code) {
     $code = preg_replace('/\D/', '', (string) $code); $v = $code !== '' ? json_decode((string) ajuste('tgv:' . $code, ''), true) : null;
     if (!$v || ($v['t'] ?? 0) < time() - 600) { $f['n']++; ajuste_guardar('tgvf:' . $chat, json_encode($f)); tgr_enviar($chat, tgr_aviso('⚠️', 'Código no válido o vencido', 'Genere uno nuevo en la app: <b>Mi cuenta → Sala por Telegram</b>.')); return true; }
     ajuste_guardar('tgv:' . $code, ''); $uid = (string) $v['uid'];
-    $ant = (string) ajuste('tgsu:' . $uid, ''); if ($ant !== '') ajuste_guardar('tgs:' . $ant, '');
-    $otro = (string) ajuste('tgs:' . $chat, ''); if ($otro !== '' && $otro !== $uid) ajuste_guardar('tgsu:' . $otro, '');
-    ajuste_guardar('tgs:' . $chat, $uid); ajuste_guardar('tgsu:' . $uid, (string) $chat); ajuste_guardar('tgvf:' . $chat, '');
+    $ant = (string) ajuste('tgsu:' . $uid, ''); if ($ant !== '' && $ant !== (string) $chat) tgs_uids_guardar($ant, array_diff(tgs_uids($ant), [$uid])); // el usuario deja su Telegram anterior
+    $L = tgs_uids($chat); $L[] = $uid; tgs_uids_guardar($chat, $L); ajuste_guardar('tgsu:' . $uid, (string) $chat); ajuste_guardar('tgvf:' . $chat, '');
     try { auditar('tg_sala_vinculado', $uid, $uid); } catch (Throwable $e) {}
-    $u = tgs_usuario($chat);
+    $u = tgs_uno($chat, $uid);
     if (!$u) { tgr_enviar($chat, tgr_aviso('⛔', 'Sin acceso', 'Su usuario no tiene acceso de coordinador u operador.')); return true; }
-    tgr_enviar($chat, tgr_tarjeta('✅ Telegram vinculado', [['👤', 'Usuario', $u['nombre']], ['🛡', 'Rol', $u['rol'] === 'admin' ? 'Coordinador' : 'Operador']], 'Desde aquí puede manejar la sala de control aunque no tenga datos móviles. Comandos: /menu · /aprobar · /reporte · /ruta · /novedades'));
-    require_once __DIR__ . '/tg_roles.php'; $k = $u['rol'] === 'admin' ? 'coordinador' : 'operador'; ajuste_guardar('tgmodo:' . $chat, $k); tgx_comandos($chat, $k, count(tgx_roles($chat)) > 1); // 1.9.31
+    $k = $u['rol'] === 'admin' ? 'coordinador' : 'operador'; ajuste_guardar('tgmodo:' . $chat, $k);
+    tgr_enviar($chat, tgr_tarjeta('✅ Telegram vinculado', [['👤', 'Usuario', $u['nombre']], ['🛡', 'Rol', $u['rol'] === 'admin' ? 'Coordinador' : 'Operador']], 'Desde aquí puede manejar la sala de control aunque no tenga datos móviles.' . (count(tgs_usuarios($chat)) > 1 ? ' Este Telegram tiene varios usuarios de la sala: cambie con «🔄 Cambiar de rol».' : '')));
+    require_once __DIR__ . '/tg_roles.php'; tgx_comandos($chat, $k, count(tgx_roles($chat)) > 1); // 1.9.31
     tgs_menu($chat, $u); return true;
 }
 function tgs_desvincular($uid) {
-    $c = (string) ajuste('tgsu:' . $uid, ''); if ($c !== '') ajuste_guardar('tgs:' . $c, ''); ajuste_guardar('tgsu:' . $uid, '');
+    $c = (string) ajuste('tgsu:' . $uid, ''); if ($c !== '') tgs_uids_guardar($c, array_diff(tgs_uids($c), [(string) $uid])); ajuste_guardar('tgsu:' . $uid, '');
     return $c !== '';
 }
 function tgs_chats() {
     $o = [];
     foreach (q("SELECT clave, valor FROM ajustes WHERE clave LIKE 'tgsu:%'")->fetchAll() as $r) {
         if ((string) $r['valor'] === '') continue; $chat = (string) $r['valor'];
-        if (tgs_usuario($chat)) $o[] = $chat;
+        if (tgs_usuarios($chat)) $o[$chat] = 1;
     }
-    return $o;
+    return array_map('strval', array_keys($o)); // sin repetir el chat (coordinador y operador en el mismo Telegram)
 }
 
 /* ---------- datos ---------- */
@@ -324,7 +335,7 @@ function tgs_mensaje($chat, $m) {
     if (preg_match('#^/vencimientos\b#i', $txt)) return tgm_vencimientos_ver($chat);
     if (preg_match('#^/gps\b#i', $txt)) return tgm_gps($chat);
     if (preg_match('#^/resumen\b#i', $txt)) return tgm_resumen($chat);
-    if (preg_match('#^/desvincular\b#i', $txt)) { tgs_desvincular($u['uid']); tgr_enviar($chat, tgr_aviso('✅', 'Telegram desvinculado', 'Este Telegram ya no maneja la sala. Puede vincularlo de nuevo desde la app.')); return true; }
+    if (preg_match('#^/desvincular\b#i', $txt)) { tgs_desvincular($u['uid']); tgr_enviar($chat, tgr_aviso('✅', 'Telegram desvinculado', 'Se quitó el usuario ' . tgh($u['nombre']) . ' (' . ($u['rol'] === 'admin' ? 'coordinador' : 'operador') . ') de este Telegram. Puede vincularlo de nuevo desde la app.')); return true; }
     if (preg_match('#^/(ayuda|help|comandos)\b#i', $txt)) { tgr_enviar($chat, tgr_tarjeta('ℹ️ Comandos de la sala', [['☰', '/menu', 'resumen y botones'], ['📋', '/aprobar', 'reportes por aprobar'], ['📝', '/reporte', 'enviar un reporte'], ['🚚', '/ruta', 'servicios en curso'], ['🔴', '/novedades', 'servicios con novedad'], ['🔓', '/desvincular', 'quitar este Telegram']], 'También puede escribir una guía o una placa para buscarla.'), tgs_kb_menu()); return true; }
     // búsqueda por guía o placa
     $q = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $txt)); $hall = [];

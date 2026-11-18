@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.36",
+  actual: "1.9.37",
   fechaActual: "17 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.37", fecha: "18 nov 2026", titulo: "Coordinador y operador en el mismo Telegram",
+      chips: [["ok","11/11 prueba nueva"]],
+      hecho: ["Un mismo Telegram puede tener vinculados el usuario coordinador y el operador.","El bot ofrece «Vincular como operador» y el selector muestra los dos; cada uno actúa con su usuario."],
+      problemas: ["Al vincular el segundo usuario se reemplazaba el primero."],
+      archivos: ["servidor/lib/tg_sala.php","servidor/lib/tg_roles.php","servidor/lib/tg_mas.php"]
+    },
     {
       v: "1.9.36", fecha: "18 nov 2026", titulo: "Fotos selladas en todo el sistema, con mini mapa",
       chips: [["ok","15/15 pruebas nuevas"]],

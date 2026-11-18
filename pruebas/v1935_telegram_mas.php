@@ -83,7 +83,7 @@ try {
   $oid = q1("SELECT id FROM usuarios WHERE usuario='oper1'")['id']; $code = null;
   foreach (q("SELECT clave, valor FROM ajustes WHERE clave LIKE 'tgv:%'")->fetchAll() as $a) { $v = json_decode((string) $a['valor'], true); if (($v['uid'] ?? '') === $oid) $code = substr($a['clave'], 4); }
   $S($msg($ca, 'operuno', (string) $code)); $L = $ll();
-  $T('escribir el código de 6 dígitos vincula y abre la sala', $code && strpos($txt($L, $ca), 'Telegram vinculado') !== false && ajuste('tgs:' . $ca) === $oid);
+  $T('escribir el código de 6 dígitos vincula y abre la sala', $code && strpos($txt($L, $ca), 'Telegram vinculado') !== false && in_array($oid, tgs_uids($ca), true));
 } finally {
   tgs_desvincular($adm); if (!empty($oid)) tgs_desvincular($oid);
   db()->beginTransaction(); doc_put('config/general', $cfg0, 'test'); db()->commit();

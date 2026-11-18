@@ -22193,5 +22193,30 @@
 "Enviado desde",
 "Sent from",
 "Enviado de"
+],
+[
+"(código a mi correo)",
+"(code to my email)",
+"(código no meu e-mail)"
+],
+[
+"Desde aquí puede manejar la sala de control aunque no tenga datos móviles.",
+"From here you can run the control room even without mobile data.",
+"Daqui você pode operar a central mesmo sem dados móveis."
+],
+[
+"Se quitó el usuario",
+"Removed user",
+"Foi removido o usuário"
+],
+[
+"Vincular como",
+"Link as",
+"Vincular como"
+],
+[
+"Este Telegram tiene varios usuarios de la sala: cambie con «🔄 Cambiar de rol».",
+"This Telegram has several control room users: switch with «🔄 Change role».",
+"Este Telegram tem vários usuários da central: troque com «🔄 Trocar de função»."
 ]
 ]

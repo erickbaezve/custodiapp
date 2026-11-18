@@ -17,7 +17,7 @@ function tgx_ident($chat, $usr = null, $tel = null) {
 /* todos los roles de este Telegram, en orden: sala, custodio, chofer, visitante */
 function tgx_roles($chat, $usr = null, $tel = null) {
     [$usr, $tel] = tgx_ident($chat, $usr, $tel); $R = [];
-    $u = tgs_usuario($chat); if ($u) $R[$u['rol'] === 'admin' ? 'coordinador' : 'operador'] = $u;
+    foreach (tgs_usuarios($chat) as $k => $u) $R[$k] = $u; // 1.9.37: coordinador y operador pueden estar en el mismo Telegram
     foreach (tgr_personas($usr, $tel) as $p) if (!isset($R[$p['tipo']])) $R[$p['tipo']] = $p;
     try { require_once __DIR__ . '/bot.php'; $v = bot_persona('telegram', $tel, $usr); if ($v) $R['visitante'] = ['tipo' => 'visitante', 'nombre' => (string) ($v['nombre'] ?? '')] + $v; } catch (Throwable $e) {}
     return $R;
@@ -55,7 +55,8 @@ function tgx_comandos($chat, $k, $varios) {
 /* ---------- pantallas ---------- */
 function tgx_elegir($chat, $R) {
     $nom = ''; foreach ($R as $x) if (!empty($x['nombre'])) { $nom = $x['nombre']; break; }
-    $kb = []; foreach ($R as $k => $x) $kb[] = [['text' => TGX_ROLES[$k], 'callback_data' => 't:m:' . $k]];
+    $kb = []; foreach ($R as $k => $x) $kb[] = [['text' => TGX_ROLES[$k] . (in_array($k, ['coordinador', 'operador'], true) ? ' · ' . $x['nombre'] : ''), 'callback_data' => 't:m:' . $k]];
+    require_once __DIR__ . '/tg_mas.php'; [$usrE, $telE] = tgx_ident($chat); $kb = array_merge($kb, tgm_kb_vincular(tgm_staff_candidatos($usrE, $telE, $chat))); // 1.9.37
     tgr_enviar($chat, '👋 <b>' . tgh($nom !== '' ? $nom : 'Bienvenido') . '</b>' . "\n" . TGR_LINEA . "\n" . '🔀 <b>¿Cómo quiere usar el bot?</b>' . "\n" . 'Este Telegram tiene ' . count($R) . ' roles. Elija uno; puede cambiarlo cuando quiera con <b>«🔄 Cambiar de rol»</b> o /rol.', ['inline_keyboard' => $kb]);
     return true;
 }
@@ -83,7 +84,8 @@ function tgx_menu($chat, $k, $R, $editar = null) {
 function tgx_inicio($chat, $usr, $tel, $forzar_elegir = false) {
     $R = tgx_roles($chat, $usr, $tel);
     // 1.9.35: coordinador u operador que aún no vinculó este Telegram: se le ofrece vincularlo (código a su correo)
-    if (!isset($R['coordinador']) && !isset($R['operador'])) { require_once __DIR__ . '/tg_mas.php'; $cand = tgm_staff_candidato($usr, $tel); if ($cand) { tgm_ofrecer_vinculo($chat, $cand); if (!$R) return true; } }
+    require_once __DIR__ . '/tg_mas.php'; $cands = tgm_staff_candidatos($usr, $tel, $chat); // 1.9.37: también si ya vinculó otro de sus usuarios de la sala
+    if ($cands && (!$R || (int) ajuste('tgof:' . $chat, 0) < time() - 86400)) { ajuste_guardar('tgof:' . $chat, (string) time()); tgm_ofrecer_vinculo($chat, $cands); if (!$R) return true; }
     if (!$R) return false;
     $elegido = (string) ajuste('tgmodo:' . $chat, '');
     if (count($R) > 1 && ($forzar_elegir || !isset($R[$elegido]))) return tgx_elegir($chat, $R);
@@ -119,6 +121,7 @@ function tgx_boton($chat, $data, $usr, $tel, $msgId = null) {
         return tgx_menu($chat, $mm[1], $R);
     }
     if ($data === 't:act') { $R = tgx_roles($chat, $usr, $tel); return $R ? tgx_menu($chat, tgx_modo($chat, $usr, $tel, $R), $R) : true; }
+    if (preg_match('/^t:vinc:([A-Za-z0-9_-]+)$/', $data, $mv)) { require_once __DIR__ . '/tg_mas.php'; return tgm_enviar_codigo($chat, $usr, $tel, $mv[1]); } // 1.9.37: vincular otro usuario de la sala
     if (in_array($data, ['t:mis', 't:srv', 't:sala', 't:vinc'], true)) { // 1.9.35
         require_once __DIR__ . '/tg_mas.php';
         if ($data === 't:sala') return tgm_contacto($chat);
