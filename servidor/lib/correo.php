@@ -197,7 +197,7 @@ function marca_paleta($m) {
     $acc = correo_hex($col['accent'] ?? '', $mod ? '#4f46e5' : correo_hex($m['color'] ?? '', '#e08a00'));
     return [$acc, correo_hex($col['bar'] ?? '', $mod ? '#1f1d4e' : '#16202b')];
 }
-function correo_plantilla($titulo, $cuerpo, $tono = 'info', $filas = [], $boton = null) {
+function correo_plantilla($titulo, $cuerpo, $tono = 'info', $filas = [], $boton = null, $despues = '') { // 1.9.30: $despues = HTML bajo la tabla (historial)
     $m = []; try { if (function_exists('doc_get')) $m = (doc_get('config/general') ?: [])['marca'] ?? []; } catch (Throwable $x) { $m = []; }
     if (!empty($GLOBALS['correo_marca']) && is_array($GLOBALS['correo_marca'])) $m = $GLOBALS['correo_marca'];
     $e = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
@@ -211,7 +211,7 @@ function correo_plantilla($titulo, $cuerpo, $tono = 'info', $filas = [], $boton 
     return '<div style="background-color:' . ($mod ? '#f4f5f9' : '#e9edf1') . ';padding:16px 6px;font-family:' . ($mod ? 'Inter,Segoe UI,' : '') . 'Arial,Helvetica,sans-serif;color:#16202b"><table width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;margin:0 auto;background-color:#ffffff;border-radius:' . ($mod ? '14' : '10') . 'px;overflow:hidden;border-collapse:collapse' . ($mod ? ';border:1px solid #e5e7ef' : '') . '">'
         . correo_cabecera($m, $nom, $ini, $bc, $bar, $barI)
         . '<tr><td style="background-color:' . $col . ';color:' . $colI . ';padding:18px 20px;font-size:20px;font-weight:bold;letter-spacing:.3px">' . $e($titulo) . '</td></tr>'
-        . '<tr><td style="padding:18px 20px;font-size:15px;line-height:1.55">' . $cuerpo . ($tab ? '<table width="100%" cellpadding="0" cellspacing="0" style="margin-top:12px;border-collapse:collapse">' . $tab . '</table>' : '')
+        . '<tr><td style="padding:18px 20px;font-size:15px;line-height:1.55">' . $cuerpo . ($tab ? '<table width="100%" cellpadding="0" cellspacing="0" style="margin-top:12px;border-collapse:collapse">' . $tab . '</table>' : '') . $despues
         . ($boton ? '<div style="margin-top:16px"><a href="' . $e($boton[1]) . '" style="display:inline-block;background-color:' . ($tono === 'alerta' ? '#b3261e' : $bc) . ';color:' . ($tono === 'alerta' ? '#ffffff' : $bcI) . ';text-decoration:none;font-weight:bold;padding:11px 18px;border-radius:6px">' . $e($boton[0]) . '</a></div>' : '') . '</td></tr>'
         . '<tr><td style="background-color:' . $bar . ';color:' . $barI . ';padding:14px 20px;font-size:12px;line-height:1.6"><b style="color:' . $barI . '">' . $e($nom) . '</b>' . correo_pie_datos($m, $barI) . '<div style="margin-top:6px;color:' . $barI . ';font-size:11px">Mensaje automático de ' . $e($nom) . '. No responda a este correo.</div>' . (function_exists('credito_txt') && ($cr = credito_txt()) !== '' ? '<div style="margin-top:4px;color:' . $barI . ';font-size:10px">' . $e($cr) . '</div>' : '') . '</td></tr></table></div>';
 }

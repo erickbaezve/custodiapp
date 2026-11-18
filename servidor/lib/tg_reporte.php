@@ -147,6 +147,7 @@ function tgr_inicio($chat, $p) {
 /* Devuelve true si el mensaje o el botón era de esta conversación (el bot de consultas no lo responde) */
 function tgr_mensaje($chat, $m, $usr, $tel) {
     $txt = trim((string) ($m['text'] ?? '')); $e = tgr_estado($chat);
+    if (preg_match('#^/(panico|pánico|sos)\b#iu', $txt)) return tgr_panico_pedir($chat, $usr, $tel); // 1.9.30
     $inicio = preg_match('#^/?(reporte|reportar)\b#i', $txt);
     if (!$e && !$inicio) return false;
     require_once __DIR__ . '/tg_sala.php'; $p = tgs_usuario($chat) ?: tgr_persona($usr, $tel);
@@ -174,6 +175,28 @@ function tgr_mensaje($chat, $m, $usr, $tel) {
     }
     return true;
 }
+/* 1.9.30: botón de pánico por Telegram (sirve sin datos móviles en la app). /panico → elige el servicio (confirma) → alerta. */
+function tgr_panico_pedir($chat, $usr, $tel) {
+    require_once __DIR__ . '/tg_sala.php'; $p = tgr_persona($usr, $tel);
+    if (!$p) { tgr_enviar($chat, tgr_sin_ficha()); return true; }
+    $S = tgr_servicios($p); if (!$S) { tgr_enviar($chat, tgr_aviso('ℹ️', 'Sin servicios en curso', 'El botón de pánico funciona con un servicio en curso. Si está en peligro, llame a la sala de control o a las autoridades.')); return true; }
+    $kb = []; foreach (array_slice($S, 0, 6, true) as $sid => $s) $kb[] = [['text' => '🚨 CONFIRMAR PÁNICO · ' . ($s['numero'] ?? ''), 'callback_data' => 'r:p:' . $sid]];
+    $kb[] = [['text' => '✖ Cancelar', 'callback_data' => 'r:x']];
+    tgr_enviar($chat, tgr_aviso('🚨', 'Botón de pánico', 'Toque <b>CONFIRMAR PÁNICO</b> para alertar de inmediato a la sala de control.' . "\n" . '<i>Después, si puede, comparta su ubicación en tiempo real con este bot.</i>'), ['inline_keyboard' => $kb]); return true;
+}
+function tgr_panico_activar($chat, $sid, $usr, $tel) {
+    $p = tgr_persona($usr, $tel); if (!$p) { tgr_enviar($chat, tgr_sin_ficha()); return true; }
+    $S = tgr_servicios($p); if (!isset($S[$sid])) { tgr_enviar($chat, tgr_aviso('ℹ️', 'Servicio no disponible', 'Ese servicio ya no está en curso.')); return true; }
+    $ult = (int) ajuste('tgpan:' . $chat, 0); if ($ult > time() - 60) { tgr_enviar($chat, tgr_aviso('🚨', 'Alerta ya enviada', 'La sala de control ya recibió su alerta. Si puede, comparta su ubicación en tiempo real.')); return true; }
+    ajuste_guardar('tgpan:' . $chat, (string) time()); $sv = $S[$sid];
+    // ubicación: la última de su Telegram (menos de 15 min) o la posición en vivo del servicio
+    $co = ''; require_once __DIR__ . '/gps.php'; $d = q1('SELECT lat, lon, ultimo FROM gps_dispositivos WHERE imei=?', [tgr_imei($p['id'])]);
+    if ($d && $d['lat'] !== null && (int) $d['ultimo'] > ahora_ms() - 900000) $co = round((float) $d['lat'], 6) . ',' . round((float) $d['lon'], 6);
+    elseif (!empty($sv['gpsVivo']['coords']) && (int) ($sv['gpsVivo']['ms'] ?? 0) > ahora_ms() - 900000) $co = str_replace(' ', '', (string) $sv['gpsVivo']['coords']);
+    require_once __DIR__ . '/panico.php'; panico_alertar($sv, $sid, $p['nombre'] . ' (Telegram)', $co, null);
+    tgr_enviar($chat, tgr_aviso('🚨', 'Alerta enviada a la sala de control', $co !== '' ? 'Se envió su última ubicación.' : 'No tenemos su ubicación reciente.') . "\n" . '<b>Comparta su ubicación en tiempo real</b> con este bot (📎 → Ubicación → En tiempo real) para que la sala lo siga.', ['keyboard' => [[['text' => '📍 Enviar mi ubicación', 'request_location' => true]]], 'resize_keyboard' => true, 'one_time_keyboard' => true]);
+    return true;
+}
 function tgr_pedir_evento($chat, $e) {
     $e['paso'] = 'evt'; tgr_guardar($chat, $e);
     $ico = ['✅', '🚦', '🛃', '🛞', '🅿️', '🏁', '⚠️'];
@@ -188,6 +211,7 @@ function tgr_tras_detalle($chat, $e) {
 function tgr_boton($chat, $data, $usr, $tel) {
     if (strpos($data, 'r:') !== 0) return false;
     $e = tgr_estado($chat) ?? []; require_once __DIR__ . '/tg_sala.php'; $p = tgs_usuario($chat) ?: tgr_persona($usr, $tel);
+    if (preg_match('/^r:p:([A-Za-z0-9_-]+)$/', $data, $mm)) return tgr_panico_activar($chat, $mm[1], $usr, $tel); // 1.9.30
     if ($data === 'r:x') { tgr_fin($chat); tgr_enviar($chat, '✖ <b>Reporte cancelado.</b>' . "\n" . 'Para empezar otro escriba /reporte.', ['remove_keyboard' => true]); return true; }
     if (!$p) { tgr_enviar($chat, tgr_sin_ficha()); return true; }
     $sala = ($p['tipo'] ?? '') === 'sala';

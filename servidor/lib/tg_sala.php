@@ -197,12 +197,13 @@ function tgs_publicar($sid, $s, $rep, $actor) {
     catch (Throwable $e) { if (db()->inTransaction()) db()->rollBack(); throw $e; }
     $ev = $rep['estado'] === 'entregado' ? 'entrega' : ((($rep['novedadTipo'] ?? '') === 'Inicio de ruta') ? 'inicio' : '');
     if ($ev) { try { require_once __DIR__ . '/mensajeria.php'; msg_evento_servicio($sid, $ev); msg_procesar(1); } catch (Throwable $e) { error_log('[rcc] mensajeria: ' . $e->getMessage()); } }
+    if (($rep['estado'] ?? '') === 'novedad') { try { tgs_alerta_novedad($sid, $s2, $rep); } catch (Throwable $e) {} } // 1.9.30
     $co = 'sin destinatarios'; try { $co = tgs_correo($sid, $s2, $rep, $actor); } catch (Throwable $e) { $co = 'error: ' . $e->getMessage(); }
     try { $r2 = doc_get('servicios/' . $sid . '/reportes/' . $rid); if ($r2) { $r2['correo'] = $co; doc_put('servicios/' . $sid . '/reportes/' . $rid, $r2, $actor); } } catch (Throwable $e) {}
     return [$rid, $co];
 }
 /* correo del reporte hecho por el servidor (con la plantilla de la empresa) y aviso por Telegram a los destinatarios */
-function tgs_correo($sid, $s, $rep, $actor) {
+function tgs_correo_args($sid, $s, $rep) {
     if (function_exists('licencia_funcion') && !licencia_funcion('correo')) return 'correo no incluido en el plan';
     $to = []; $tg = [];
     if (is_array($s['correos'] ?? null)) { foreach ($s['correos'] as $c) { if (empty($c['activo'])) continue; if (($c['mail'] ?? true) !== false && !empty($c['correo'])) $to[] = $c['correo']; if (!empty($c['tg']) && !empty($c['telegram'])) $tg[] = $c['telegram']; } }
@@ -214,10 +215,24 @@ function tgs_correo($sid, $s, $rep, $actor) {
     if (!empty($rep['recibeNombre'])) $filas[] = ['Recibe', $rep['recibeNombre'] . (!empty($rep['recibeDoc']) ? ' · Doc. ' . $rep['recibeDoc'] : '')];
     $text = ($crit ? "⚠ ALERTA: NOVEDAD CRÍTICA\n\n" : '') . 'REPORTE DE UBICACIÓN · ' . (!empty($s['cliente']) ? $s['cliente'] . ' · ' : '') . ($s['placa'] ?? '') . "\n\n" . implode("\n", array_map(fn($f) => $f[0] . ': ' . $f[1], $filas)) . ($m ? "\nMapa: " . $m : '');
     require_once __DIR__ . '/correo.php';
-    $html = correo_plantilla('Reporte de ubicación · Guía ' . ($s['numero'] ?? ''), $crit ? 'Novedad crítica en el servicio.' : 'Actualización del servicio.', $crit ? 'alerta' : ($rep['estado'] === 'entregado' ? 'ok' : 'info'), $filas, $m ? ['Ver en el mapa', $m] : null);
+    // 1.9.30: historial completo del servicio (como el correo de la app), del más reciente al más antiguo
+    $H = []; foreach (q("SELECT data FROM docs WHERE coll=? AND eliminado=0", ['servicios/' . $sid . '/reportes'])->fetchAll() as $rw) { $h = json_decode((string) $rw['data'], true); if (is_array($h)) $H[] = $h; }
+    usort($H, fn($a, $b) => strcmp((string) ($b['t'] ?? ''), (string) ($a['t'] ?? ''))); $H = array_slice($H, 0, 500); $nH = count($H);
+    if ($nH) {
+        $text .= "\n\nHISTORIAL COMPLETO DEL SERVICIO (" . $nH . " reportes, del más reciente al más antiguo)\n";
+        foreach ($H as $k => $h) $text .= "\n" . ($nH - $k) . '. ' . tgs_hora($h['t'] ?? '') . "\n   Ubicación: " . (($h['ubicacion'] ?? '') ?: '—') . (!empty($h['coords']) ? ' (' . $h['coords'] . ')' : '') . "\n   Estado: " . (TGS_ESTADOS[$h['estado'] ?? ''] ?? (($h['estado'] ?? '') ?: '—')) . "\n   Novedad: " . (tgs_nov_txt($h) ?: 'Sin novedad') . "\n   Reportó: " . ((($h['escoltaNombre'] ?? '') ?: ($h['porNombre'] ?? '')) ?: '—');
+    }
+    $e = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'); $td = 'style="padding:6px 8px;border-bottom:1px solid #d5dce3;vertical-align:top;font-size:13px"'; $th = 'style="padding:6px 8px;border-bottom:2px solid #16202b;text-align:left;font-size:12px;color:#5b6876"';
+    $hist = $nH ? '<p style="margin:18px 0 6px;font-weight:bold">Historial completo del servicio (' . $nH . ' reportes)</p><table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse"><tr><th ' . $th . '>#</th><th ' . $th . '>Hora</th><th ' . $th . '>Ubicación</th><th ' . $th . '>Estado</th><th ' . $th . '>Novedad</th></tr>'
+        . implode('', array_map(fn($h, $k) => '<tr><td ' . $td . '>' . ($nH - $k) . '</td><td ' . $td . '>' . $e(tgs_hora($h['t'] ?? '')) . '</td><td ' . $td . '>' . $e(($h['ubicacion'] ?? '') ?: '—') . '</td><td ' . $td . '>' . $e(TGS_ESTADOS[$h['estado'] ?? ''] ?? ($h['estado'] ?? '')) . '</td><td ' . $td . '>' . $e(tgs_nov_txt($h) ?: 'Sin novedad') . '</td></tr>', $H, array_keys($H))) . '</table>' : '';
+    $html = correo_plantilla('Reporte de ubicación · Guía ' . ($s['numero'] ?? ''), $crit ? 'Novedad crítica en el servicio.' : 'Actualización del servicio.', $crit ? 'alerta' : ($rep['estado'] === 'entregado' ? 'ok' : 'info'), $filas, $m ? ['Ver en el mapa', $m] : null, $hist);
     $att = []; foreach (array_slice((array) ($rep['fotos'] ?? []), 0, 6) as $i => $f) { $b = tgs_foto_bytes($f); if ($b) $att[] = ['filename' => 'foto' . ($i + 1) . '.jpg', 'mimeType' => 'image/jpeg', 'content' => base64_encode($b)]; }
     $args = ['to' => $to, 'subject' => '[Guía ' . ($s['numero'] ?? '') . '] ' . ($crit ? '⚠ ALERTA · ' : '') . '[' . $est . '] ' . (!empty($s['cliente']) ? $s['cliente'] . ' · ' : '') . ($s['placa'] ?? '') . ' · ' . (!empty($rep['novedadTipo']) ? $rep['novedadTipo'] . ' · ' : '') . $rep['ubicacion'],
         'body' => $text, 'htmlBody' => $html, 'attachments' => $att, 'telegram' => $tg, 'coords' => (string) ($rep['coords'] ?? ''), 'telegramHtml' => tgs_tg_html($s, $rep, $filas, $m)];
+    return $args;
+}
+function tgs_correo($sid, $s, $rep, $actor) {
+    $args = tgs_correo_args($sid, $s, $rep); if (is_string($args)) return $args;
     $op = 'tgs' . bin2hex(random_bytes(8)); $r = correo_encolar($op, $args, $actor); if ($r) return $r;
     $res = correo_procesar_cola(3); return (string) ($res[$op] ?? 'en cola');
 }
@@ -250,6 +265,25 @@ function tgs_rechazar($path, $d, $u, $motivo) {
 function tgs_avisar_pendiente($path, $d) {
     if (!tg_token() || ($d['rev'] ?? '') !== 'pendiente' || !empty($d['ejemplo'])) return;
     foreach (tgs_chats() as $c) { try { tgr_enviar($c, tgs_item_txt($d, '🔔 Nuevo reporte por aprobar'), tgs_item_kb($path, $d)); } catch (Throwable $e) {} }
+}
+
+/* 1.9.30: alertas a la sala vinculada por Telegram: botón de pánico y novedad crítica */
+function tgs_alerta_panico($sv, $sid, $nombre, $co) {
+    if (!tg_token()) return;
+    $txt = tgr_tarjeta('🚨 BOTÓN DE PÁNICO · Guía ' . tgh($sv['numero'] ?? ''), [['👤', 'Activó', $nombre], ['🏢', 'Cliente', (string) ($sv['cliente'] ?? '')], ['🚛', 'Placa', (string) ($sv['placa'] ?? '')],
+        ['🛣', 'Ruta', tgs_ciudad($sv['origen'] ?? '') . ' → ' . tgs_ciudad($sv['destino'] ?? '')], ['🧑‍✈️', 'Chofer', ($sv['conductor']['nombre'] ?? '') . (!empty($sv['conductor']['tel']) ? ' · ' . $sv['conductor']['tel'] : '')],
+        ['🛡', 'Custodio', ($sv['escolta']['nombre'] ?? '') . (!empty($sv['escolta']['tel']) ? ' · ' . $sv['escolta']['tel'] : '')], ['🕒', 'Hora', date('d/m H:i')], ['📍', 'Ubicación', $co !== '' ? $co : 'GPS no disponible']],
+        'Atienda de inmediato: comuníquese con el custodio y el chofer y, si corresponde, con las autoridades.');
+    $kb = ['inline_keyboard' => [[['text' => '🚚 Ver servicio', 'callback_data' => 'g:s:' . $sid], ['text' => '🗺 Última ubicación', 'callback_data' => 'g:L:' . $sid]]]];
+    foreach (tgs_chats() as $c) { try { tgr_enviar($c, $txt, $kb); if ($co !== '') { [$la, $lo] = explode(',', $co); tg_api('sendLocation', ['chat_id' => $c, 'latitude' => $la, 'longitude' => $lo]); } } catch (Throwable $e) {} }
+}
+function tgs_alerta_novedad($sid, $s, $rep) {
+    if (!tg_token() || !empty($s['ejemplo'])) return;
+    $txt = tgr_tarjeta('🔴 Novedad crítica · Guía ' . tgh($s['numero'] ?? ''), [['🏢', 'Cliente', (string) ($s['cliente'] ?? '')], ['🚛', 'Placa', (string) ($s['placa'] ?? '')],
+        ['📌', 'Evento', (string) ($rep['novedadTipo'] ?? '')], ['✍️', 'Detalle', (string) ($rep['novedad'] ?? '')], ['📍', 'Ubicación', ($rep['ubicacion'] ?? '') . (!empty($rep['coords']) ? ' (' . $rep['coords'] . ')' : '')],
+        ['👤', 'Reportó', (string) (($rep['escoltaNombre'] ?? '') ?: ($rep['porNombre'] ?? ''))], ['🕒', 'Hora', tgs_hora($rep['t'] ?? '')]]);
+    $kb = ['inline_keyboard' => [[['text' => '🚚 Ver servicio', 'callback_data' => 'g:s:' . $sid], ['text' => '🗺 Última ubicación', 'callback_data' => 'g:L:' . $sid]]]];
+    foreach (tgs_chats() as $c) { try { tgr_enviar($c, $txt, $kb); } catch (Throwable $e) {} }
 }
 
 /* ---------- conversación ---------- */

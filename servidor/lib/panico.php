@@ -1,0 +1,22 @@
+<?php
+/* 1.9.30: alerta del botón de pánico en una sola función. La usan la app (API «panico») y el bot de Telegram (/panico, sirve sin datos
+   móviles). Avisa a los destinatarios marcados para todos los servicios (Telegram y correo) y a la sala vinculada por Telegram. */
+require_once __DIR__ . '/docs.php';
+require_once __DIR__ . '/telegram.php';
+require_once __DIR__ . '/correo.php';
+
+function panico_alertar($sv, $sid, $nombre, $co, $actor) {
+    $co = preg_match('/^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/', str_replace(' ', '', (string) $co)) ? str_replace(' ', '', (string) $co) : '';
+    $cfg = doc_get('config/general') ?: []; $dir = doc_get('directorio/destinatarios') ?: [];
+    $L = array_merge($cfg['destinatarios'] ?? [], $dir['lista'] ?? []); $tg = []; $mails = [];
+    foreach ($L as $d) if (!empty($d['auto'])) { if (!empty($d['telegram'])) $tg[] = $d['telegram']; if (!empty($d['correo'])) $mails[] = $d['correo']; }
+    
+    $txt = "ALERTA · BOTÓN DE PÁNICO\nCustodio: " . $nombre . "\nGuía: " . ($sv['numero'] ?? '') . " · Placa: " . ($sv['placa'] ?? '') . "\nCliente: " . ($sv['cliente'] ?? '') . "\nRuta: " . ($sv['origen'] ?? '') . " → " . ($sv['destino'] ?? '') . "\nHora: " . hora_local() . ($co ? "\nUbicación: https://maps.google.com/?q=" . $co : "\nUbicación GPS no disponible");
+    $html = '<b>🚨 BOTÓN DE PÁNICO</b>' . "\n" . htmlspecialchars("Custodio: " . $nombre . "\nGuía: " . ($sv['numero'] ?? '') . " · Placa: " . ($sv['placa'] ?? '') . "\nCliente: " . ($sv['cliente'] ?? '') . "\nRuta: " . ($sv['origen'] ?? '') . ' → ' . ($sv['destino'] ?? '')) . ($co ? "\n<a href=\"https://maps.google.com/?q=$co\">Ver ubicación</a>" : '');
+    $r1 = null; $r2 = null;
+    try { if ($tg) $r1 = tg_enviar($tg, $txt, [], $html, $co); } catch (Throwable $e) { $r1 = $e->getMessage(); }
+    try { if ($mails) { enviar_correo(array_values(array_unique($mails)), 'ALERTA · BOTÓN DE PÁNICO · Guía ' . ($sv['numero'] ?? '') . ' · ' . ($sv['cliente'] ?? ''), $txt, correo_plantilla('BOTÓN DE PÁNICO ACTIVADO', '<p style="margin:0"><b>El custodio activó el botón de pánico.</b> Atienda de inmediato: comuníquese con el custodio y el chofer y, si corresponde, con las autoridades.</p>', 'alerta', [['Custodio', $nombre], ['Guía', $sv['numero'] ?? ''], ['Cliente', $sv['cliente'] ?? ''], ['Ruta', ($sv['origen'] ?? '') . ' → ' . ($sv['destino'] ?? '')], ['Placa', $sv['placa'] ?? ''], ['Chofer', ($sv['conductor']['nombre'] ?? '') . (!empty($sv['conductor']['tel']) ? ' · ' . $sv['conductor']['tel'] : '')], ['Teléfono del custodio', $sv['escolta']['tel'] ?? ''], ['Hora', hora_local()], ['Ubicación GPS', $co ?: 'No disponible']], $co ? ['Ver ubicación en el mapa', 'https://maps.google.com/?q=' . $co] : null), []); $r2 = 'enviado'; } } catch (Throwable $e) { $r2 = $e->getMessage(); }
+    auditar('panico', ($sv['numero'] ?? '') . ' ' . $co, $actor);
+    try { require_once __DIR__ . '/tg_sala.php'; tgs_alerta_panico($sv, $sid, $nombre, $co); } catch (Throwable $e) { error_log('[rcc] tg sala: ' . $e->getMessage()); }
+    return [$r1, $r2];
+}

@@ -31,6 +31,20 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.30 · 18 de noviembre de 2026 (Claude) — Alertas por Telegram y correo con historial
+
+**Pedido del dueño:** «¿qué más te falta? continúa con todo lo que te falte» (lo pendiente de la 1.9.29 y alertas para la sala por Telegram). Se trabajó en una copia aparte (git worktree) mientras corrían las pruebas de la 1.9.29, como pidió el dueño («no detengas las pruebas, lo nuevo lo vas dejando en cola»).
+
+**Qué se hizo:**
+- `servidor/lib/panico.php` (nuevo): `panico_alertar()` reúne el aviso de pánico (Telegram y correo a los destinatarios marcados para todos, bitácora) que estaba dentro de la API; la usan la app (`panico`) y el bot.
+- Bot: **/panico** (también /sos) para custodios y choferes: botón «CONFIRMAR PÁNICO» por servicio en curso, ubicación = la última de su Telegram (<15 min) o la posición en vivo del servicio, una alerta por minuto como máximo, y pide compartir la ubicación en tiempo real. La bienvenida (/start) lo explica.
+- Sala por Telegram: `tgs_alerta_panico` (tarjeta + mapa + botones) y `tgs_alerta_novedad` (novedad crítica). La novedad crítica se detecta en `sync` (reporte nuevo con estado «novedad», se envía después de guardar) y al publicar desde Telegram.
+- Correo del servidor (`tgs_correo_args`) con **historial completo** del servicio en texto y en HTML (debajo de los datos del reporte: `correo_plantilla` acepta `$despues`). Resuelve el pendiente de la 1.9.29.
+- Empaquetador: no incluye los zips de entrega copiados a la raíz del proyecto (la 1.9.29 salió primero con 14,8 MB por eso; se rehízo con 7,9 MB antes de enviarla).
+- Prueba `v1930_telegram_alertas.php` (10/10).
+
+---
+
 ## 1.9.29 · 18 de noviembre de 2026 (Claude) — Todo por Telegram: ubicación en tiempo real y sala de control
 
 **Pedidos del dueño:** «¿podemos usar la ubicación en tiempo real de Telegram para ubicarlo constantemente, aparte de la app?» y «los coordinadores y operadores también pueden aprobar o enviar reportes por Telegram, cada uno con su menú; Telegram debe ser la alternativa si no hay datos (muchos planes lo dan gratis); que todo el sistema se pueda manejar por Telegram».

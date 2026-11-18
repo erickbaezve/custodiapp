@@ -545,7 +545,7 @@ case 'sync': {
         // El respaldo diario y la limpieza NUNCA frenan la respuesta: se hacen después de enviarla (o, sin esa opción, sin enviar el correo)
         register_shutdown_function(function () { ignore_user_abort(true); @set_time_limit(180); $fin = function_exists('fastcgi_finish_request'); if ($fin) @fastcgi_finish_request(); try { respaldo_auto($fin); require_once __DIR__ . '/../lib/limpieza.php'; limpieza_auto(); require_once __DIR__ . '/../lib/monitor.php'; monitor_revisar(); gps_purgar_auto(); } catch (Throwable $e) { error_log('[rcc] diario: ' . $e->getMessage()); } }); } $in = entrada(); $ctx = ctx_usuario($u);
     $raw = json_decode(file_get_contents('php://input'), false); // objetos: conserva {} vacíos
-    $resultados = []; $eventos = []; $avisosTg = [];
+    $resultados = []; $eventos = []; $avisosTg = []; $alertasTg = [];
     foreach (array_slice((array)($raw->ops ?? []), 0, 500) as $op) {
         $id = substr((string)($op->id ?? ''), 0, 64); $k = $op->k ?? ''; $path = $op->path ?? '';
         if (!$id) continue;
@@ -619,6 +619,7 @@ case 'sync': {
             if (!($k === 'delete' && $old === null)) doc_put($path, $new, $u['id']);
             // 1.9.28: al eliminar la ficha de un custodio o chofer también se eliminan su usuario, su acceso y su invitación (mismo id interno)
             if ($k === 'delete' && $old !== null && in_array($u['rol'], ['admin', 'operador'], true) && preg_match('#^(escoltas|conductores)/[A-Za-z0-9_-]+$#', $path)) purgar_persona($path, $u['id']);
+            if ($old === null && $new !== null && preg_match('#^servicios/([A-Za-z0-9_-]+)/reportes/[A-Za-z0-9_-]+$#', $path, $mN) && ((a_arr($new)['estado'] ?? '') === 'novedad')) $alertasTg[] = [$mN[1], a_arr($new)]; // 1.9.30
             if ($old === null && $new !== null && preg_match('#^propuestas/[A-Za-z0-9_-]+/items/[A-Za-z0-9_-]+$#', $path) && ((a_arr($new)['rev'] ?? '') === 'pendiente')) $avisosTg[] = [$path, a_arr($new)]; // 1.9.29: aviso a la sala por Telegram
             if ($k !== 'delete' && $old !== null) fichas_propagar($path, $old, $new, $u['id']); // 1.9.18: el cambio de la ficha llega a todos sus servicios y al GPS
             // Avisos automáticos (SMS / WhatsApp) en la salida y en la entrega
@@ -655,6 +656,7 @@ case 'sync': {
         }
     }
     $correos = $u['rol'] !== 'escolta' ? correo_procesar_cola(3) : [];
+    if (!empty($alertasTg)) { try { require_once __DIR__ . '/../lib/tg_sala.php'; foreach ($alertasTg as $al) { $sv = doc_get('servicios/' . $al[0]); if ($sv) tgs_alerta_novedad($al[0], $sv, $al[1]); } } catch (Throwable $e) { error_log('[rcc] tg sala: ' . $e->getMessage()); } } // 1.9.30
     if (!empty($avisosTg)) { try { require_once __DIR__ . '/../lib/tg_sala.php'; foreach ($avisosTg as $av) { $dv = doc_get($av[0]); if ($dv) tgs_avisar_pendiente($av[0], $dv); } } catch (Throwable $e) { error_log('[rcc] tg sala: ' . $e->getMessage()); } }
     try { require_once __DIR__ . '/../lib/mensajeria.php'; foreach ($eventos as $ev) msg_evento_servicio($ev[0], $ev[1]); msg_procesar(1); } catch (Throwable $e) { error_log('[rcc] mensajeria: ' . $e->getMessage()); }
     foreach ($resultados as &$rr) if (isset($correos[$rr['id']])) $rr['correo'] = $correos[$rr['id']];
@@ -1223,16 +1225,9 @@ case 'panico': {
         if (!$asig) err('Sin permiso', 403);
         $in['nombre'] = (string) ($pfP['nombre'] ?? $u['nombre'] ?? '');
     }
-    $cfg = doc_get('config/general') ?: []; $dir = doc_get('directorio/destinatarios') ?: [];
-    $L = array_merge($cfg['destinatarios'] ?? [], $dir['lista'] ?? []); $tg = []; $mails = [];
-    foreach ($L as $d) if (!empty($d['auto'])) { if (!empty($d['telegram'])) $tg[] = $d['telegram']; if (!empty($d['correo'])) $mails[] = $d['correo']; }
+    $sid = preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($in['servicioId'] ?? ''));
     $co = preg_match('/^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/', (string) ($in['coords'] ?? '')) ? $in['coords'] : '';
-    $txt = "ALERTA · BOTÓN DE PÁNICO\nCustodio: " . ($in['nombre'] ?? $u['nombre']) . "\nGuía: " . ($sv['numero'] ?? '') . " · Placa: " . ($sv['placa'] ?? '') . "\nCliente: " . ($sv['cliente'] ?? '') . "\nRuta: " . ($sv['origen'] ?? '') . " → " . ($sv['destino'] ?? '') . "\nHora: " . hora_local() . ($co ? "\nUbicación: https://maps.google.com/?q=" . $co : "\nUbicación GPS no disponible");
-    $html = '<b>🚨 BOTÓN DE PÁNICO</b>' . "\n" . htmlspecialchars("Custodio: " . ($in['nombre'] ?? $u['nombre']) . "\nGuía: " . ($sv['numero'] ?? '') . " · Placa: " . ($sv['placa'] ?? '') . "\nCliente: " . ($sv['cliente'] ?? '') . "\nRuta: " . ($sv['origen'] ?? '') . ' → ' . ($sv['destino'] ?? '')) . ($co ? "\n<a href=\"https://maps.google.com/?q=$co\">Ver ubicación</a>" : '');
-    $r1 = null; $r2 = null;
-    try { if ($tg) $r1 = tg_enviar($tg, $txt, [], $html, $co); } catch (Throwable $e) { $r1 = $e->getMessage(); }
-    try { if ($mails) { enviar_correo(array_values(array_unique($mails)), 'ALERTA · BOTÓN DE PÁNICO · Guía ' . ($sv['numero'] ?? '') . ' · ' . ($sv['cliente'] ?? ''), $txt, correo_plantilla('BOTÓN DE PÁNICO ACTIVADO', '<p style="margin:0"><b>El custodio activó el botón de pánico.</b> Atienda de inmediato: comuníquese con el custodio y el chofer y, si corresponde, con las autoridades.</p>', 'alerta', [['Custodio', $in['nombre'] ?? $u['nombre']], ['Guía', $sv['numero'] ?? ''], ['Cliente', $sv['cliente'] ?? ''], ['Ruta', ($sv['origen'] ?? '') . ' → ' . ($sv['destino'] ?? '')], ['Placa', $sv['placa'] ?? ''], ['Chofer', ($sv['conductor']['nombre'] ?? '') . (!empty($sv['conductor']['tel']) ? ' · ' . $sv['conductor']['tel'] : '')], ['Teléfono del custodio', $sv['escolta']['tel'] ?? ''], ['Hora', hora_local()], ['Ubicación GPS', $co ?: 'No disponible']], $co ? ['Ver ubicación en el mapa', 'https://maps.google.com/?q=' . $co] : null), []); $r2 = 'enviado'; } } catch (Throwable $e) { $r2 = $e->getMessage(); }
-    auditar('panico', ($sv['numero'] ?? '') . ' ' . $co, $u['id']);
+    require_once __DIR__ . '/../lib/panico.php'; [$r1, $r2] = panico_alertar($sv, $sid, (string) ($in['nombre'] ?? $u['nombre']), $co, $u['id']); // 1.9.30
     responder(['ok' => true, 'telegram' => $r1, 'correo' => $r2]);
 }
 
