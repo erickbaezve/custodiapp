@@ -292,6 +292,9 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 - El chat de la sala lista a todos los custodios y choferes con acceso a la app, con buscador por nombre, documento, placa y guía.
 - Apps nativas: el servidor se pide una vez, se valida (versión e instalado) y no se puede cambiar.
 
+**Lo de la app, también en Telegram (1.9.35)**
+- Aviso al autor cuando la sala aprueba o no (desde la app vía sync, o desde Telegram). Sala: programados, entregados hoy, historial, vencimientos, GPS, resumen. Custodio/chofer: mi servicio, mis reportes, contacto. Vínculo de la sala con código por correo.
+
 **Telegram: lugar con nombre y fotos selladas (1.9.34)**
 - El servidor nombra puntos GPS como la app (catálogo ≤200 m, dirección OSM/LocationIQ con caché, punto cercano ≤5 km) y sella las fotos de Telegram con los datos del reporte (fuente TTF incluida).
 
@@ -383,7 +386,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 13. **Reglas generales de estilo pisan las específicas** (el Pánico salía blanco en una plantilla). Con tokens por componente no pasa.
 14. **Permisos del servidor del dueño**: la carpeta del panel pertenece a otro usuario y PHP (`www`) no puede crear archivos nuevos. Las funciones nuevas del panel van en archivos existentes o el actualizador debe saltar los nuevos y avisar.
 
-## 11. Estado al 18-nov-2026 (versión PHP 1.9.34)
+## 11. Estado al 18-nov-2026 (versión PHP 1.9.35)
 
 - Hecho y probado: todo lo de las secciones 5, 5.1 y 5.2. Detalle versión por versión en `docs/BITACORA.md` y `docs/seguimiento/versiones.html`.
 - Pendiente del dueño (no es código): revocar el token del bot de Telegram que se compartió en un chat; endurecer el VPS (llave SSH, firewall, fail2ban, MySQL cerrado); reglas de Nginx si se usa; SPF/DKIM/DMARC; almacenamiento S3 para respaldos; correr las pruebas en el VPS con MySQL.
@@ -420,3 +423,4 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 42. **En un bot, cada paso es una pantalla**: escribir cada paso como función (pedir X) permite «Atrás» sin duplicar textos, y editar el mensaje tocado evita que el chat se llene.
 43. **Un campo que puede ser lista, siempre por una función**: con `escsDe(s)` y no con `s.escolta` suelto. Cuando se agregó el custodio 2 (1.9.18) se actualizaron unos lugares y quedaron decenas mostrando solo al primero.
 44. **Las reglas de presentación también viven en el servidor**: nombrar un lugar o sellar una foto lo hacía solo la app; los canales sin app (Telegram) necesitan la misma regla del lado del servidor, con la misma salida.
+45. **Un evento, todos los canales**: aprobar un reporte puede ocurrir en la app o en Telegram; el aviso al autor debe salir del servidor al detectar el cambio de estado (sync), no del canal donde se tocó el botón.

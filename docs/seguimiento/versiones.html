@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.34",
+  actual: "1.9.35",
   fechaActual: "17 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.35", fecha: "18 nov 2026", titulo: "Lo de la app, también en Telegram",
+      chips: [["ok","17/17 prueba nueva"]],
+      hecho: ["Quien hizo el reporte recibe por Telegram si la sala lo aprobó o no, también cuando se revisa desde la app.","Sala: programados, entregados hoy, historial, vencimientos, GPS y resumen del día.","Custodio y chofer: mi servicio, mis reportes y contacto de la sala.","Coordinador u operador sin vincular: código por correo desde el bot."],
+      problemas: ["La confirmación solo llegaba si se aprobaba desde Telegram; el menú de la sala no aparecía sin vincular."],
+      archivos: ["servidor/lib/tg_mas.php","servidor/lib/tg_sala.php","servidor/lib/tg_roles.php","servidor/api/index.php"]
+    },
     {
       v: "1.9.34", fecha: "18 nov 2026", titulo: "Telegram: lugar con nombre y fotos selladas",
       chips: [["ok","11/11 prueba nueva"]],

@@ -54,7 +54,7 @@ try {
   $T('al aprobar, el reporte queda aprobado y publicado en el servicio', $d['rev'] === 'aprobado' && $rep && strpos($rep['aprobadoNombre'], 'Telegram') !== false && $rep['novedadTipo'] === 'Alcabala o control');
   $T('el resumen del servicio se actualiza (ubicación y última novedad)', ($s['coords'] ?? '') === '10.2, -67.6' && strpos((string) ($s['ultimaNovedad'] ?? ''), 'Revisión en la alcabala') !== false);
   $T('el correo al cliente sale desde el servidor (en la cola, con la guía)', (bool) q1("SELECT id FROM correos WHERE asunto LIKE ? AND para LIKE '%cliente@ejemplo.com%'", ['%TS-' . $X . '%']));
-  $T('el custodio recibe en Telegram que su reporte fue aprobado', strpos($txt($L, $cc), 'fue aprobado') !== false);
+  $T('el custodio recibe en Telegram que su reporte fue aprobado', strpos($txt($L, $cc), 'aprobado y enviado al cliente') !== false);
   $S($btn($cs, 'jefe_' . $X, 'g:a:' . tgs_h($pp))); $L = $ll();
   $T('tocar «Aprobar» otra vez no lo publica dos veces', strpos($txt($L, $cs), 'ya fue revisado') !== false && count(q("SELECT path FROM docs WHERE coll=? AND eliminado=0", ['servicios/s' . $X . '/reportes'])->fetchAll()) === 1);
   // rechazar con motivo

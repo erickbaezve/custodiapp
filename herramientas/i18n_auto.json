@@ -22023,5 +22023,150 @@
 "Ubicación recibida",
 "Location received",
 "Localização recebida"
+],
+[
+"Con pánico activo",
+"With active panic",
+"Com pânico ativo"
+],
+[
+"Corrija lo indicado y envíe un reporte nuevo.",
+"Fix what was pointed out and send a new report.",
+"Corrija o indicado e envie um novo relatório."
+],
+[
+"Código enviado",
+"Code sent",
+"Código enviado"
+],
+[
+"Código para vincular Telegram:",
+"Code to link Telegram:",
+"Código para vincular o Telegram:"
+],
+[
+"Código ya enviado",
+"Code already sent",
+"Código já enviado"
+],
+[
+"En una emergencia use /panico: la sala recibe la alerta al instante con su ubicación.",
+"In an emergency use /panico: the control room gets the alert instantly with your location.",
+"Em uma emergência use /panico: a central recebe o alerta na hora com sua localização."
+],
+[
+"Escriba este código en el chat del bot. Vence en 10 minutos. Si usted no lo pidió, ignore este correo.",
+"Type this code in the bot chat. It expires in 10 minutes. If you did not request it, ignore this email.",
+"Escreva este código no chat do bot. Vence em 10 minutos. Se você não pediu, ignore este e-mail."
+],
+[
+"Este Telegram no corresponde a un coordinador u operador. Vincúlelo desde la app: Mi cuenta → Sala por Telegram.",
+"This Telegram does not belong to a coordinator or operator. Link it from the app: My account → Control room on Telegram.",
+"Este Telegram não pertence a um coordenador ou operador. Vincule-o pelo app: Minha conta → Central pelo Telegram."
+],
+[
+"GPS con señal",
+"GPS with signal",
+"GPS com sinal"
+],
+[
+"Gracias. El cliente ya recibió su reporte.",
+"Thank you. The client has received your report.",
+"Obrigado. O cliente já recebeu seu relatório."
+],
+[
+"Hoy no se ha entregado ningún servicio.",
+"No trips have been delivered today.",
+"Nenhum serviço foi entregue hoje."
+],
+[
+"La empresa aún no cargó sus datos de contacto. En una emergencia use /panico.",
+"The company has not loaded its contact details yet. In an emergency use /panico.",
+"A empresa ainda não cadastrou seus contatos. Em uma emergência use /panico."
+],
+[
+"Ningún documento vence en los próximos 15 días.",
+"No documents expire in the next 15 days.",
+"Nenhum documento vence nos próximos 15 dias."
+],
+[
+"Ningún equipo GPS ha enviado señal todavía.",
+"No GPS device has sent a signal yet.",
+"Nenhum GPS enviou sinal ainda."
+],
+[
+"Novedades críticas hoy",
+"Critical incidents today",
+"Ocorrências críticas hoje"
+],
+[
+"Resumen del día",
+"Daily summary",
+"Resumo do dia"
+],
+[
+"Revise su correo y escriba aquí el código de 6 dígitos.",
+"Check your email and type the 6-digit code here.",
+"Verifique seu e-mail e escreva aqui o código de 6 dígitos."
+],
+[
+"Su código para vincular Telegram con la sala de control es",
+"Your code to link Telegram with the control room is",
+"Seu código para vincular o Telegram à central é"
+],
+[
+"Su usuario no tiene correo registrado. Vincúlelo desde la app: Mi cuenta → Sala por Telegram.",
+"Your user has no registered email. Link it from the app: My account → Control room on Telegram.",
+"Seu usuário não tem e-mail cadastrado. Vincule-o pelo app: Minha conta → Central pelo Telegram."
+],
+[
+"Todavía no ha enviado reportes.",
+"You have not sent any reports yet.",
+"Você ainda não enviou relatórios."
+],
+[
+"Todavía no tiene reportes.",
+"It has no reports yet.",
+"Ainda não tem relatórios."
+],
+[
+"Vincúlelo desde la app: Mi cuenta → Sala por Telegram.",
+"Link it from the app: My account → Control room on Telegram.",
+"Vincule-o pelo app: Minha conta → Central pelo Telegram."
+],
+[
+"📊 Resumen del día",
+"📊 Daily summary",
+"📊 Resumo do dia"
+],
+[
+"🔗 Vincular (código a mi correo)",
+"🔗 Link (code to my email)",
+"🔗 Vincular (código no meu e-mail)"
+],
+[
+"Mi servicio",
+"My trip",
+"Meu serviço"
+],
+[
+"Mis reportes",
+"My reports",
+"Meus relatórios"
+],
+[
+"Programados",
+"Scheduled",
+"Programados"
+],
+[
+"Entregados hoy",
+"Delivered today",
+"Entregues hoje"
+],
+[
+"Vencimientos",
+"Expirations",
+"Vencimentos"
 ]
 ]

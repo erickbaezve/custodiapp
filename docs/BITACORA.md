@@ -31,6 +31,19 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.35 · 18 de noviembre de 2026 (Claude) — Lo de la app, también en Telegram
+
+**Pedido del dueño:** «la sala debe informar también si aprobó o no el reporte como confirmación; impleméntale más cosas que ya estén en el sistema, que no se te quede nada. ¿Para operador y coordinador no hay menú en Telegram?».
+
+**Qué se hizo:**
+- Nuevo `servidor/lib/tg_mas.php`. `tgm_avisar_revision()`: aviso con tarjeta (evento, ubicación, motivo, quién revisó y cuándo) a quien hizo el reporte; su chat sale de `tgChat` o de su ficha (Telegram o teléfono). Lo dispara `sync` cuando un `propuestas/*/items/*` pasa de «pendiente» a «aprobado» o «rechazado» (aprobación desde la app) y también `tgs_aprobar`/`tgs_rechazar` (desde Telegram).
+- Sala: `tgm_lista` (programados, entregados hoy), `tgm_historial` (12 reportes más recientes), `tgm_vencimientos` (mismas reglas que la barra de la app: 15 días), `tgm_gps` (equipos con señal y antigüedad), `tgm_resumen` (en curso, programados, entregados, reportes y críticas de hoy, por aprobar, pánico, documentos). Botones en el menú y comandos de texto.
+- Custodio y chofer: `tgm_mi_servicio` (ruta, carga, precintos, chofer y custodios, paradas programadas con su estado), `tgm_mis_reportes`, `tgm_contacto` (teléfono, WhatsApp con el código de país, correo).
+- **Menú de la sala**: sí existía, pero solo tras vincular el Telegram con el código de la app; por eso el dueño no lo veía. Ahora, si un coordinador u operador (por su usuario de Telegram o teléfono en el perfil) escribe /start sin vincular, se le ofrece «🔗 Vincular»: el código de 6 dígitos le llega a su correo registrado y se escribe en el chat (`tgm_enviar_codigo`, una vez cada 2 min).
+- Prueba `v1935_telegram_mas.php` (17/17): incluye una aprobación real desde la app (por `sync`, con un servidor que usa el Telegram simulado). Problema encontrado: el WhatsApp de la sala escrito con 0 (0414…) no se pasaba al formato internacional; corregido.
+
+---
+
 ## 1.9.34 · 18 de noviembre de 2026 (Claude) — Telegram: lugar con nombre y fotos selladas
 
 **Pedido del dueño:** «cuando sala aprueba dice "Ubicación GPS (Telegram)" y debe decir la ubicación exacta con nombre del buscador; todas las fotos que se envían en Telegram deben tener impresas ubicación, hora, nombre de la persona que envía, en fin todo lo que lleva un reporte; mira qué más puedes implementar».
