@@ -1,5 +1,9 @@
 [
 {
+"v": "v353 · 1.9.35",
+"t": "**Lo de la app, también en Telegram.** (1) Cuando la sala aprueba o no un reporte **desde la app** (no solo desde Telegram), quien lo hizo recibe por Telegram la confirmación: «✅ aprobado y enviado al cliente» o «✖ no enviado» con el motivo, quién lo revisó y la hora. (2) Menú de la sala: **🗓 Programados**, **✅ Entregados hoy**, **⚠️ Vencimientos** (documentos que vencen en 15 días o vencidos), **📡 GPS** con señal, **📊 Resumen del día** y **📜 Historial** en la ficha del servicio (también /programados, /entregados, /vencimientos, /gps, /resumen). (3) Menú del custodio y del chofer: **🚚 Mi servicio** (ruta, precintos, paradas programadas con su estado), **📜 Mis reportes** (aprobado, por aprobar, no enviado con el motivo) y **☎ Sala de control** (teléfono y WhatsApp). (4) Un coordinador u operador que escribe /start sin haber vinculado su Telegram ve **«🔗 Vincular (código a mi correo)»**: le llega un código de 6 dígitos a su correo y lo escribe en el chat."
+},
+{
 "v": "v352 · 1.9.34",
 "t": "**Telegram: lugar con nombre y fotos selladas.** La ubicación que se comparte por Telegram (y el GPS que elige la sala) queda con el **nombre del lugar**, igual que el buscador de la app: punto de control o ciudad del catálogo si está a menos de 200 m; si no, la dirección de OpenStreetMap (o LocationIQ con su clave) y el punto cercano («Autopista Regional del Centro, Maracay (Aragua) · a 2,0 km de Peaje Tazón»). Al aprobar un reporte viejo con «Ubicación GPS (Telegram)» se pone el nombre. **Cada foto de Telegram lleva impresa una franja** con quién la envía y su rol, guía, placa y cliente, fecha y hora, ubicación con nombre, coordenadas y precisión, el evento (o quién recibe, en la entrega) y la empresa. El reporte guarda «Posición del GPS de: Telegram de …» y la precisión (±m), que se ven en la app, en la tarjeta de aprobación y en el correo."
 },
