@@ -1254,7 +1254,7 @@ case 'bot_config': {
         if (!empty($in['tg_webhook'])) {
             if (!es_https()) err('El webhook de Telegram necesita HTTPS (candado). Sin HTTPS el bot responde cuando corre la tarea programada (cron) o alguien usa el sistema.');
             $sec = (string) cfg('telegram_secreto', ''); if ($sec === '') { $sec = bin2hex(random_bytes(16)); if (!cfg_guardar(['telegram_secreto' => $sec])) err('No se pudo guardar config.local.php.'); }
-            $r2 = tg_api('setWebhook', ['url' => url_base() . 'api/index.php?r=telegram', 'secret_token' => $sec, 'allowed_updates' => json_encode(['message', 'callback_query'])]);
+            $r2 = tg_api('setWebhook', ['url' => url_base() . 'api/index.php?r=telegram', 'secret_token' => $sec, 'allowed_updates' => json_encode(['message', 'edited_message', 'callback_query'])]);
             if (empty($r2['ok'])) err('Telegram no aceptó el webhook: ' . ($r2['description'] ?? 'sin respuesta'));
         } else { tg_api('deleteWebhook'); ajuste_guardar('tg_wh_off', '1'); }
         if (!empty($in['tg_webhook'])) ajuste_guardar('tg_wh_off', '');

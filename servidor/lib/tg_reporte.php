@@ -23,6 +23,31 @@ function tgr_persona($usr, $tel) {
     }
     return null;
 }
+/* 1.9.29: ubicación de Telegram como un GPS más del custodio o chofer (equipo «tg-<id>», protocolo «telegram»), aparte del de la app.
+   Cada punto entra por gps_punto(): recorrido, posición en vivo del servicio, paradas programadas y botones de ubicación del reporte. */
+function tgr_imei($id) { $i = 'tg-' . $id; return strlen($i) <= 32 ? $i : 'tg-' . substr(hash('sha256', (string) $id), 0, 29); }
+function tgr_vivo($chat, $m, $editado) {
+    $L = $m['location'] ?? null; if (!is_array($L) || !isset($L['latitude'], $L['longitude'])) return false;
+    $lat = (float) $L['latitude']; $lon = (float) $L['longitude']; if (abs($lat) > 90 || abs($lon) > 180 || ($lat == 0 && $lon == 0)) return false;
+    $vivo = !empty($L['live_period']);
+    $c = q1('SELECT usuario, telefono FROM telegram_chats WHERE chat_id=?', [$chat]) ?: [];
+    $usr = strtolower((string) ($m['from']['username'] ?? '')) ?: (string) ($c['usuario'] ?? '');
+    $p = tgr_persona($usr, (string) ($c['telefono'] ?? ''));
+    if (!$p) { if ($vivo && !$editado) tgr_enviar($chat, 'No encuentro su ficha de custodio o chofer con este Telegram. Pida a la sala de control que registre su usuario de Telegram (o su teléfono) en su ficha, y toque «Compartir mi número».'); return false; }
+    require_once __DIR__ . '/gps.php'; esquema_gps_asig(); $imei = tgr_imei($p['id']);
+    if (!q1('SELECT id FROM gps_dispositivos WHERE imei=?', [$imei])) {
+        try { q('INSERT INTO gps_dispositivos (id, imei, nombre, protocolo, placa, servicio_id, activo, creado, clave_hash) VALUES (?,?,?,?,?,?,1,?,?)', [nuevo_id(), $imei, 'Telegram · ' . $p['nombre'], 'telegram', '', '', ahora_ms(), hash('sha256', 'gps:' . bin2hex(random_bytes(12)))]); }
+        catch (PDOException $e) { if ($e->getCode() !== '23000') throw $e; }
+    }
+    q('UPDATE gps_dispositivos SET asig_tipo=?, asig_id=?, asig_nombre=?, nombre=?, intervalo=COALESCE(intervalo, 1) WHERE imei=?', [$p['tipo'], $p['id'], $p['nombre'], 'Telegram · ' . $p['nombre'], $imei]);
+    $d = q1('SELECT * FROM gps_dispositivos WHERE imei=?', [$imei]); if (!$d || !(int) $d['activo']) return true; // apagado por el coordinador en el Mapa de GPS
+    $t = ((int) ($m['edit_date'] ?? ($m['date'] ?? time()))) * 1000;
+    gps_punto($d, $imei, $lat, $lon, ['t' => $t, 'vel' => null, 'rumbo' => $L['heading'] ?? null, 'fuente' => 'telegram']);
+    if ($vivo && !$editado && !tgr_estado($chat)) {
+        tgr_enviar($chat, tgr_servicios($p) ? '📡 Ubicación en tiempo real activada. La sala de control ve su posición en el mapa mientras la siga compartiendo.' : '📡 Ubicación en tiempo real recibida. Aún no tiene servicios en curso: la sala de control la verá en el Mapa de GPS.');
+    }
+    return true;
+}
 function tgr_servicios($p) {
     $o = [];
     foreach (q("SELECT path, data FROM docs WHERE coll='servicios' AND eliminado=0")->fetchAll() as $r) {

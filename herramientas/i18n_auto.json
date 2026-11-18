@@ -21538,5 +21538,20 @@
 "Custodio eliminado, también de Usuarios.",
 "Escort deleted, also from Users.",
 "Escolta excluído, também de Usuários."
+],
+[
+"📡 Ubicación en tiempo real activada. La sala de control ve su posición en el mapa mientras la siga compartiendo.",
+"📡 Live location on. The control room sees your position on the map while you keep sharing it.",
+"📡 Localização em tempo real ativada. A central vê sua posição no mapa enquanto você continuar compartilhando."
+],
+[
+"📡 Ubicación en tiempo real recibida. Aún no tiene servicios en curso: la sala de control la verá en el Mapa de GPS.",
+"📡 Live location received. You have no trips in progress yet: the control room will see it on the GPS Map.",
+"📡 Localização em tempo real recebida. Você ainda não tem serviços em andamento: a central a verá no Mapa de GPS."
+],
+[
+"Telegram en tiempo real",
+"Telegram live location",
+"Telegram em tempo real"
 ]
 ]

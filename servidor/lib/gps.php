@@ -79,7 +79,7 @@ function gps_actualizar_servicio($d, $lat, $lon, $vel, $t, $fuente) {
     $prev = $s['gpsVivo']['ms'] ?? 0;
     // la posición en vivo del servicio se renueva cada ~15 min (el recorrido completo queda en gps_posiciones);
     // 1.9.10: la de un teléfono de custodio o chofer, al ritmo que configuró el panel (p. ej. cada 5 min)
-    $umbral = ($d['protocolo'] ?? '') === 'app' ? max(50000, gps_min_gps($d['intervalo'] ?? 5) * 48000) : 840000;
+    $umbral = in_array($d['protocolo'] ?? '', ['app', 'telegram'], true) ? max(50000, gps_min_gps($d['intervalo'] ?? 5) * 48000) : 840000;
     if ($t - $prev < $umbral) return;
     doc_put('servicios/' . $sid, merge_update(json_decode(json_encode($s)), ['gpsVivo' => ['coords' => round($lat, 6) . ',' . round($lon, 6), 'vel' => $vel, 'ms' => $t, 't' => gmdate('c', (int) ($t / 1000)), 'fuente' => $fuente, 'quien' => !empty($d['asig_tipo']) ? (($d['asig_tipo'] === 'chofer' ? 'Chofer ' : 'Custodio ') . ($d['asig_nombre'] ?? '')) : '', 'disp' => $d['nombre'] ?: $d['imei']]]), 'gps');
 }
