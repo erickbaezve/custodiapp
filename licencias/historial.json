@@ -1,5 +1,9 @@
 [
 {
+"v": "v348 · 1.9.30",
+"t": "**Alertas por Telegram.** (1) **/panico** en el bot: el custodio o chofer confirma el servicio y la sala recibe la alerta al instante con su última ubicación (sirve sin datos móviles en la app); se le pide compartir su ubicación en tiempo real. (2) La alerta de pánico de la app y cada **novedad crítica** llegan también a los coordinadores y operadores que vincularon su Telegram, con botones «Ver servicio» y «Última ubicación». (3) El correo del reporte aprobado por Telegram ahora trae el **historial completo del servicio**, como el de la app."
+},
+{
 "v": "v347 · 1.9.29",
 "t": "**Todo por Telegram.** (1) **Ubicación en tiempo real**: si el custodio o chofer comparte su ubicación en tiempo real con el bot, aparece como un GPS más («Custodio Ana · Telegram»), aparte del de la app: recorrido, posición en vivo del servicio, paradas y botones de ubicación del reporte. Se apaga desde el Mapa de GPS. (2) **Sala de control por Telegram** para coordinadores y operadores (sirve sin datos móviles): en *Mi cuenta → Sala por Telegram* se genera un código de un solo uso y se abre el bot. En el bot: *Por aprobar* (✅ Aprobar y enviar / ✖ No enviar con motivo, ver ubicación y fotos), *Enviar reporte* de cualquier servicio (con el GPS del servicio o escribiendo la ubicación), *En curso* y *Novedades* con la última ubicación, y búsqueda escribiendo la guía o la placa. Cada reporte nuevo por aprobar llega al instante por Telegram. El correo al cliente lo envía el servidor. Al quitar el acceso del usuario, el bot deja de responderle. (3) **Mensajes con formato**: todo lo del bot va en tarjetas con títulos en negrita, pasos numerados («Paso 2 de 5»), resumen del reporte antes de enviarlo, y /ayuda con los comandos."
 },
