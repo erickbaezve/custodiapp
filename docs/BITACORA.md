@@ -40,6 +40,7 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 - Servidor: enlace público de seguimiento (`escolta2` en la API pública y «Custodios» en `seguimiento.js`), API externa (`custodio2`), pánico (texto, Telegram y correo con «Custodios del servicio»), alerta de pánico a la sala por Telegram (Custodio 2) y correo/Telegram que arma el servidor (filas Chofer y Custodios).
 - Traducciones: «Carga» faltaba en inglés en el enlace público; «Custodio 2» ahora es «Escort 2» / «Escolta 2».
 - Prueba `v1933_dos_custodios.js` (12/12), incluye abrir el enlace público en el navegador.
+- **Problema encontrado en la prueba completa:** «Paradas programadas: editor» falló 2/9 de forma repetible. Causa: al tocar «Agregar parada» el foco iba a la fila nueva 30 ms después (setTimeout); si en ese lapso se escribía en otro campo, el foco tardío se lo quitaba y el texto caía en la parada nueva. Ahora se redibuja forzado y el foco va en el acto. 9/9 tres veces seguidas.
 
 ---
 

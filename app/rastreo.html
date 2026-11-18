@@ -5469,7 +5469,7 @@ app.addEventListener("click",function(e){
     st.almBusy=true;render();st.assets.deleteMany(ids0).then(function(r){st.almBusy=false;toast((r&&r.borradas!=null?r.borradas:ids0.length)+" fotos borradas.");cargarAlmacen()},function(e){st.almBusy=false;render();toast((e&&e.message)||"No se pudieron borrar.")});return}
   if(t.dataset.acc){var ak=t.dataset.acc.split("|");st.acc=st.acc||{};st.acc[ak[0]]=st.acc[ak[0]]===+ak[1]?-1:+ak[1];st.err="";render();return}
   if(t.dataset.fuerte){st.modal="dos";st.dosSub="";dosCargar();render();return}
-  if(t.id==="parAdd"){var rP=st.d.srv;parLista(rP).push({n:"",hora:"",min:""});render();setTimeout(function(){var L=document.querySelectorAll("[data-parn]");if(L.length)L[L.length-1].focus()},30);return}
+  if(t.id==="parAdd"){var rP=st.d.srv;parLista(rP).push({n:"",hora:"",min:""});render(true);var LP=document.querySelectorAll("[data-parn]");if(LP.length)LP[LP.length-1].focus();return} /* 1.9.33: el foco va a la parada nueva en el acto (antes, 30 ms después podía quitarle el foco a otro campo) */
   if(t.dataset.pardel!=null){var rD=st.d.srv;parLista(rD).splice(+t.dataset.pardel,1);parSync(rD);render();return}
   if(t.dataset.accall){if(t.dataset.accall==="esc")saveEsc(null);else saveCon(null);return} // 1.9.18: guarda todos los módulos de una vez
   if(t.dataset.accsave){var as=t.dataset.accsave.split("|"),fin=+as[1]>=(as[0]==="esc"?4:2);if(as[0]==="esc")saveEsc(fin?null:+as[1]+1);else saveCon(fin?null:+as[1]+1);return}
