@@ -1,5 +1,9 @@
 [
 {
+"v": "v346 · 1.9.28",
+"t": "**Un solo registro por persona.** Al habilitar o editar un custodio o chofer desde Usuarios, los datos (nombre, documento, teléfono, correo y Telegram) quedan también en su ficha de Custodios o Choferes y llegan a todos sus servicios y a su GPS. Funciona igual en sentido contrario: lo que se edita en la ficha actualiza su acceso. Al eliminar a un custodio o chofer en su panel, también se elimina de Usuarios (cuenta, acceso y chats), y viceversa."
+},
+{
 "v": "v345 · 1.9.27",
 "t": "**Corrección importante del panel de licencias:** desde la 1.9.24 el panel respondía «No autorizado» a todas las instalaciones y ninguna podía descargar la actualización («No se pudo descargar la actualización»). Ya funciona. Si una descarga se niega, el sistema muestra el motivo: clave que no existe, licencia vencida o suspendida, versión solo para el grupo piloto o archivo que falta en el panel. **Actualice primero el panel de licencias** (subiendo `rastreo-licencias.zip` en «Actualizar este panel»), después publique la versión y actualice los sistemas."
 },
