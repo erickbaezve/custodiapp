@@ -1,5 +1,9 @@
 [
 {
+"v": "v354 · 1.9.36",
+"t": "**Fotos selladas en todo el sistema, con mini mapa.** Toda foto de un reporte o de un servicio, enviada por la app de Android o iPhone, la web, la app de escritorio o Telegram, queda sellada en el servidor con el mismo formato discreto: abajo a la izquierda, sobre un velo degradado, el nombre, el rol y el usuario de quien la envía, guía, placa y cliente, el lugar con nombre, el evento, la fecha y hora **de la toma** (aunque se suba después, sin señal), las coordenadas y su precisión, la empresa y el canal («Enviado desde la app de Android»); abajo a la derecha, un **mini mapa** de OpenStreetMap con el punto. Sin ubicación se sella sin mapa. Las firmas, logos y documentos de las fichas no se sellan."
+},
+{
 "v": "v353 · 1.9.35",
 "t": "**Lo de la app, también en Telegram.** (1) Cuando la sala aprueba o no un reporte **desde la app** (no solo desde Telegram), quien lo hizo recibe por Telegram la confirmación: «✅ aprobado y enviado al cliente» o «✖ no enviado» con el motivo, quién lo revisó y la hora. (2) Menú de la sala: **🗓 Programados**, **✅ Entregados hoy**, **⚠️ Vencimientos** (documentos que vencen en 15 días o vencidos), **📡 GPS** con señal, **📊 Resumen del día** y **📜 Historial** en la ficha del servicio (también /programados, /entregados, /vencimientos, /gps, /resumen). (3) Menú del custodio y del chofer: **🚚 Mi servicio** (ruta, precintos, paradas programadas con su estado), **📜 Mis reportes** (aprobado, por aprobar, no enviado con el motivo) y **☎ Sala de control** (teléfono y WhatsApp). (4) Un coordinador u operador que escribe /start sin haber vinculado su Telegram ve **«🔗 Vincular (código a mi correo)»**: le llega un código de 6 dígitos a su correo y lo escribe en el chat."
 },

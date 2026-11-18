@@ -1,9 +1,9 @@
 {
- "version": "1.9.35",
- "fecha": "2026-11-18 04:55:47",
+ "version": "1.9.36",
+ "fecha": "2026-11-18 05:02:09",
  "php": "8.3.6",
- "ok": 1754,
- "total": 1754,
+ "ok": 1769,
+ "total": 1769,
  "todas_bien": true,
  "pruebas": [
   {
@@ -31,21 +31,21 @@
    "prueba": "GPS por SMS",
    "ok": 14,
    "total": 14,
-   "segundos": 0.6,
+   "segundos": 0.7,
    "fallas": []
   },
   {
    "prueba": "Datos ajenos y concurrencia",
    "ok": 16,
    "total": 16,
-   "segundos": 2.4,
+   "segundos": 2.3,
    "fallas": []
   },
   {
    "prueba": "Centro de seguridad",
    "ok": 24,
    "total": 24,
-   "segundos": 10.2,
+   "segundos": 10.1,
    "fallas": []
   },
   {
@@ -66,7 +66,7 @@
    "prueba": "Notificaciones push (API + Google)",
    "ok": 15,
    "total": 15,
-   "segundos": 0.9,
+   "segundos": 1.0,
    "fallas": []
   },
   {
@@ -94,7 +94,7 @@
    "prueba": "Panel de licencias: Difusión",
    "ok": 16,
    "total": 16,
-   "segundos": 0.4,
+   "segundos": 0.5,
    "fallas": []
   },
   {
@@ -185,14 +185,14 @@
    "prueba": "Push en la app Android (Firebase)",
    "ok": 20,
    "total": 20,
-   "segundos": 0.8,
+   "segundos": 0.9,
    "fallas": []
   },
   {
    "prueba": "PDF del informe y del cumplido en hoja carta",
    "ok": 24,
    "total": 24,
-   "segundos": 17.0,
+   "segundos": 17.4,
    "fallas": []
   },
   {
@@ -206,28 +206,28 @@
    "prueba": "Nombre de la ubicación: punto a 200 m o dirección exacta",
    "ok": 10,
    "total": 10,
-   "segundos": 2.9,
+   "segundos": 2.8,
    "fallas": []
   },
   {
    "prueba": "Vistas: itinerario, hora en listas, Eliminar y aviso del GPS",
    "ok": 15,
    "total": 15,
-   "segundos": 3.7,
+   "segundos": 3.6,
    "fallas": []
   },
   {
    "prueba": "Ventana de permisos del GPS en segundo plano",
    "ok": 15,
    "total": 15,
-   "segundos": 1.0,
+   "segundos": 0.9,
    "fallas": []
   },
   {
    "prueba": "Duplicados simultáneos, reintentos y GPS con memoria del servicio",
    "ok": 16,
    "total": 16,
-   "segundos": 1.6,
+   "segundos": 2.0,
    "fallas": []
   },
   {
@@ -269,7 +269,7 @@
    "prueba": "Documentos vencidos 1.9.18: el servicio no inicia la ruta",
    "ok": 9,
    "total": 9,
-   "segundos": 0.9,
+   "segundos": 1.0,
    "fallas": []
   },
   {
@@ -283,7 +283,7 @@
    "prueba": "Doble factor fuerte obligatorio para coordinadores (1.9.19)",
    "ok": 10,
    "total": 10,
-   "segundos": 1.0,
+   "segundos": 0.9,
    "fallas": []
   },
   {
@@ -304,7 +304,7 @@
    "prueba": "Política de seguridad sin scripts en línea: instalador y panel (1.9.19)",
    "ok": 6,
    "total": 6,
-   "segundos": 1.7,
+   "segundos": 1.6,
    "fallas": []
   },
   {
@@ -325,14 +325,14 @@
    "prueba": "Formularios de reporte, entrega y servicio ordenados (1.9.20)",
    "ok": 11,
    "total": 11,
-   "segundos": 0.7,
+   "segundos": 0.8,
    "fallas": []
   },
   {
    "prueba": "Chat: contactos de todos los custodios y choferes y buscador (1.9.20)",
    "ok": 9,
    "total": 9,
-   "segundos": 0.6,
+   "segundos": 0.7,
    "fallas": []
   },
   {
@@ -374,14 +374,14 @@
    "prueba": "Paradas programadas: editor y estado en el detalle (1.9.25)",
    "ok": 9,
    "total": 9,
-   "segundos": 1.0,
+   "segundos": 0.9,
    "fallas": []
   },
   {
    "prueba": "Reportes de custodios y choferes por Telegram (1.9.26)",
    "ok": 12,
    "total": 12,
-   "segundos": 1.9,
+   "segundos": 2.1,
    "fallas": []
   },
   {
@@ -402,7 +402,7 @@
    "prueba": "Ubicación en tiempo real de Telegram como un GPS más (1.9.29)",
    "ok": 10,
    "total": 10,
-   "segundos": 0.6,
+   "segundos": 0.5,
    "fallas": []
   },
   {
@@ -444,14 +444,14 @@
    "prueba": "Dos custodios en todo: compartir, Telegram, correo, PDF, enlace público, Excel y buscadores (1.9.33)",
    "ok": 12,
    "total": 12,
-   "segundos": 1.1,
+   "segundos": 1.0,
    "fallas": []
   },
   {
    "prueba": "Telegram: nombre del lugar y fotos selladas con los datos del reporte (1.9.34)",
    "ok": 11,
    "total": 11,
-   "segundos": 0.6,
+   "segundos": 1.1,
    "fallas": []
   },
   {
@@ -462,17 +462,31 @@
    "fallas": []
   },
   {
+   "prueba": "Fotos selladas en el servidor con mini mapa (app, web y Telegram) (1.9.36)",
+   "ok": 9,
+   "total": 9,
+   "segundos": 0.9,
+   "fallas": []
+  },
+  {
+   "prueba": "La app envía los datos de cada foto para el sello (1.9.36)",
+   "ok": 6,
+   "total": 6,
+   "segundos": 0.9,
+   "fallas": []
+  },
+  {
    "prueba": "Telegram: webhook con 403 se repara o se explica",
    "ok": 12,
    "total": 12,
-   "segundos": 0.5,
+   "segundos": 0.6,
    "fallas": []
   },
   {
    "prueba": "Barrido de pantallas (roles, tamaños y temas)",
    "ok": 954,
    "total": 954,
-   "segundos": 86.2,
+   "segundos": 86.1,
    "fallas": []
   }
  ]
