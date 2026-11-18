@@ -1,5 +1,9 @@
 [
 {
+"v": "v345 · 1.9.27",
+"t": "**Corrección importante del panel de licencias:** desde la 1.9.24 el panel respondía «No autorizado» a todas las instalaciones y ninguna podía descargar la actualización («No se pudo descargar la actualización»). Ya funciona. Si una descarga se niega, el sistema muestra el motivo: clave que no existe, licencia vencida o suspendida, versión solo para el grupo piloto o archivo que falta en el panel. **Actualice primero el panel de licencias** (subiendo `rastreo-licencias.zip` en «Actualizar este panel»), después publique la versión y actualice los sistemas."
+},
+{
 "v": "v344 · 1.9.26",
 "t": "**Reportes por Telegram.** El custodio o chofer escribe /reporte al bot de la empresa y el bot lo guía: elige el servicio, toca «📍 Enviar mi ubicación» (usa el GPS del teléfono), elige el evento, escribe el detalle (o «Sin detalle»), envía fotos y toca «Listo». En la entrega pide además el nombre y el documento de quien recibe y la foto del documento firmado (Telegram no permite firmar en pantalla). El reporte llega a «Reportes por aprobar», como desde la app. El bot reconoce a la persona por el usuario o el teléfono de Telegram registrado en su ficha de Custodios o Choferes."
 },
