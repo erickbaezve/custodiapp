@@ -295,6 +295,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 **Todo por Telegram (1.9.29)**
 - Ubicación en tiempo real de Telegram = un GPS más de la persona (equipo `tg-<id>`, protocolo `telegram`), por `edited_message`. Mostrar todos los GPS de cada persona, no solo el más reciente.
 - Sala por Telegram para coordinadores y operadores: vínculo con código de un solo uso guardado en el servidor (no en el perfil editable), menú (por aprobar, enviar reporte, en curso, novedades, búsqueda), aprobar/rechazar con las mismas reglas que la app, correo al cliente desde el servidor y aviso inmediato de cada reporte por aprobar.
+- Mensajes del bot en HTML de Telegram (parse_mode HTML) con respaldo en texto simple; escapar siempre lo que escribe la gente; tarjetas, pasos numerados y resumen antes de enviar.
 
 **Una persona, un registro (1.9.28)**
 - Habilitar o editar un custodio o chofer en Usuarios actualiza su ficha (nombre, documento, teléfono, correo, Telegram) y la propaga a sus servicios y al GPS.

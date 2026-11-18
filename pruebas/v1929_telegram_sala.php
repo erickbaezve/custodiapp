@@ -15,7 +15,7 @@ chdir($srv); require 'lib/auth.php'; require_once 'lib/docs.php'; require_once '
 $ok = 0; $n = 0; $T = function ($m, $c) use (&$ok, &$n) { $n++; if ($c) $ok++; echo ($c ? 'OK    ' : 'FALLA ') . $m . "\n"; };
 $ll = function () use ($dir) { $o = []; foreach (@file($dir . '/llamadas.txt') ?: [] as $l) $o[] = json_decode($l, true); @unlink($dir . '/llamadas.txt'); return $o; };
 $a = function ($L, $chat) { return array_values(array_filter($L, fn($x) => $x['f'] === 'sendMessage' && (string) ($x['p']['chat_id'] ?? '') === (string) $chat)); };
-$txt = fn($L, $chat) => implode("\n---\n", array_map(fn($x) => $x['p']['text'] ?? '', $a($L, $chat)));
+$txt = fn($L, $chat) => implode("\n---\n", array_map(fn($x) => html_entity_decode(strip_tags($x['p']['text'] ?? ''), ENT_QUOTES, 'UTF-8'), $a($L, $chat)));
 $X = 's' . getmypid(); $cs = '7' . substr((string) getmypid(), -6); $cc = '6' . substr((string) getmypid(), -6); // chat de la sala y del custodio
 tg_esquema();
 $adm = q1("SELECT id FROM usuarios WHERE rol='admin' AND activo=1 ORDER BY creado LIMIT 1"); $uid = $adm['id'];
@@ -60,7 +60,7 @@ try {
   // rechazar con motivo
   $repCustodio('Foto borrosa'); $ll(); [$pp2] = $pend();
   $S($btn($cs, 'jefe_' . $X, 'g:x:' . tgs_h($pp2))); $L = $ll();
-  $T('«No enviar» pide el motivo', strpos($txt($L, $cs), 'motivo') !== false);
+  $T('«No enviar» pide el motivo', stripos($txt($L, $cs), 'motivo') !== false);
   $S($msg($cs, 'jefe_' . $X, ['text' => 'La ubicación no coincide'])); $L = $ll(); $d2 = doc_get($pp2);
   $T('con el motivo queda rechazado y se le avisa al custodio', $d2['rev'] === 'rechazado' && $d2['motivo'] === 'La ubicación no coincide' && strpos($txt($L, $cc), 'Motivo: La ubicación no coincide') !== false);
   // menú y búsqueda
@@ -77,6 +77,11 @@ try {
   $S($btn($cs, 'jefe_' . $X, 'r:e:0')); $S($btn($cs, 'jefe_' . $X, 'r:sd')); $ll(); $S($btn($cs, 'jefe_' . $X, 'r:fin')); $L = $ll();
   $s = doc_get('servicios/s' . $X); $n2 = count(q("SELECT path FROM docs WHERE coll=? AND eliminado=0", ['servicios/s' . $X . '/reportes'])->fetchAll());
   $T('el reporte de la sala se publica directo (sin aprobación)', strpos($txt($L, $cs), 'Reporte publicado') !== false && $n2 === 2 && ($s['ubicacion'] ?? '') === 'Peaje de Tapa Tapa');
+  // formato: HTML de Telegram y lo escrito por la gente escapado
+  $S($msg($cs, 'jefe_' . $X, ['text' => '<b>ZZ9</b>'])); $L = $ll(); $raw = implode("\n", array_map(fn($x) => $x['p']['text'] ?? '', $a($L, $cs)));
+  $T('los mensajes van con formato (HTML de Telegram) y lo que escribe la gente se escapa', strpos($raw, '&lt;b&gt;ZZ9&lt;/b&gt;') !== false && strpos($raw, '<b>ZZ9</b>') === false && ($a($L, $cs)[0]['p']['parse_mode'] ?? '') === 'HTML');
+  $S($msg($cs, 'jefe_' . $X, ['text' => '/menu'])); $L = $ll(); $raw = $a($L, $cs)[0]['p']['text'] ?? '';
+  $T('el menú es una tarjeta con título, separador y filas', strpos($raw, '<b>🛰 Sala de control</b>') !== false && strpos($raw, '━━━') !== false && strpos($raw, '<b>Por aprobar:</b>') !== false);
   // sin acceso
   q('UPDATE usuarios SET activo=0 WHERE id=?', [$uid]);
   $S($btn($cs, 'jefe_' . $X, 'g:m')); $L = $ll();

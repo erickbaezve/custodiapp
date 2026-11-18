@@ -27,17 +27,17 @@ function tgs_codigo($uid) {
 function tgs_vincular($chat, $code) {
     $f = json_decode((string) ajuste('tgvf:' . $chat, ''), true) ?: ['n' => 0, 't' => time()];
     if ($f['t'] < time() - 3600) $f = ['n' => 0, 't' => time()];
-    if ($f['n'] >= 5) { tgr_enviar($chat, 'Demasiados intentos. Espere una hora y genere un código nuevo en la app.'); return true; }
+    if ($f['n'] >= 5) { tgr_enviar($chat, tgr_aviso('⛔', 'Demasiados intentos', 'Espere una hora y genere un código nuevo en la app.')); return true; }
     $code = preg_replace('/\D/', '', (string) $code); $v = $code !== '' ? json_decode((string) ajuste('tgv:' . $code, ''), true) : null;
-    if (!$v || ($v['t'] ?? 0) < time() - 600) { $f['n']++; ajuste_guardar('tgvf:' . $chat, json_encode($f)); tgr_enviar($chat, 'Código no válido o vencido. Genere uno nuevo en la app: Mi cuenta → Sala por Telegram.'); return true; }
+    if (!$v || ($v['t'] ?? 0) < time() - 600) { $f['n']++; ajuste_guardar('tgvf:' . $chat, json_encode($f)); tgr_enviar($chat, tgr_aviso('⚠️', 'Código no válido o vencido', 'Genere uno nuevo en la app: <b>Mi cuenta → Sala por Telegram</b>.')); return true; }
     ajuste_guardar('tgv:' . $code, ''); $uid = (string) $v['uid'];
     $ant = (string) ajuste('tgsu:' . $uid, ''); if ($ant !== '') ajuste_guardar('tgs:' . $ant, '');
     $otro = (string) ajuste('tgs:' . $chat, ''); if ($otro !== '' && $otro !== $uid) ajuste_guardar('tgsu:' . $otro, '');
     ajuste_guardar('tgs:' . $chat, $uid); ajuste_guardar('tgsu:' . $uid, (string) $chat); ajuste_guardar('tgvf:' . $chat, '');
     try { auditar('tg_sala_vinculado', $uid, $uid); } catch (Throwable $e) {}
     $u = tgs_usuario($chat);
-    if (!$u) { tgr_enviar($chat, 'Su usuario no tiene acceso de coordinador u operador.'); return true; }
-    tgr_enviar($chat, '✅ Telegram vinculado. Desde aquí puede manejar la sala de control aunque no tenga datos móviles.');
+    if (!$u) { tgr_enviar($chat, tgr_aviso('⛔', 'Sin acceso', 'Su usuario no tiene acceso de coordinador u operador.')); return true; }
+    tgr_enviar($chat, tgr_tarjeta('✅ Telegram vinculado', [['👤', 'Usuario', $u['nombre']], ['🛡', 'Rol', $u['rol'] === 'admin' ? 'Coordinador' : 'Operador']], 'Desde aquí puede manejar la sala de control aunque no tenga datos móviles. Comandos: /menu · /aprobar · /reporte · /ruta · /novedades'));
     tgs_menu($chat, $u); return true;
 }
 function tgs_desvincular($uid) {
@@ -94,53 +94,53 @@ function tgs_gps_nom($d) { return ($d['asig_tipo'] === 'chofer' ? 'Chofer ' : ($
 
 /* ---------- pantallas ---------- */
 function tgs_menu($chat, $u, $editar = null) {
-    $P = count(tgs_pendientes()); $S = tgs_servicios_activos(); $R = 0; $N = 0;
-    foreach ($S as $s) { if (in_array($s['estado'] ?? '', ['ruta', 'detenido', 'novedad', 'cargue'], true)) $R++; if (($s['estado'] ?? '') === 'novedad' || ($s['ultimoNivel'] ?? '') === 'crit' || !empty($s['panico'])) $N++; }
-    $txt = '🛰 Sala de control · ' . $u['nombre'] . "\n\n📋 Por aprobar: " . $P . "\n🚚 En curso: " . $R . "\n🔴 Con novedad: " . $N . "\n\nEscriba una guía o una placa para buscarla.";
+    $P = count(tgs_pendientes()); $S = tgs_servicios_activos(); $R = 0; $N = 0; $G = 0;
+    foreach ($S as $s) { $e = $s['estado'] ?? ''; if (in_array($e, ['ruta', 'detenido', 'novedad', 'cargue'], true)) $R++; if ($e === 'programado') $G++; if ($e === 'novedad' || ($s['ultimoNivel'] ?? '') === 'crit' || !empty($s['panico'])) $N++; }
+    $txt = tgr_tarjeta('🛰 Sala de control', [['👤', $u['rol'] === 'admin' ? 'Coordinador' : 'Operador', $u['nombre']], '-',
+        ['📋', 'Por aprobar', (string) $P], ['🚚', 'En curso', (string) $R], ['🗓', 'Programados', (string) $G], ['🔴', 'Con novedad', (string) $N]],
+        '🔎 Escriba una guía o una placa para buscarla. Actualizado ' . date('H:i') . '.');
     $kb = ['inline_keyboard' => [
-        [['text' => '📋 Por aprobar (' . $P . ')', 'callback_data' => 'g:p']],
-        [['text' => '📝 Enviar reporte', 'callback_data' => 'g:rep']],
-        [['text' => '🚚 En curso', 'callback_data' => 'g:r'], ['text' => '🔴 Novedades', 'callback_data' => 'g:n']],
+        [['text' => '📋 Por aprobar (' . $P . ')', 'callback_data' => 'g:p'], ['text' => '📝 Enviar reporte', 'callback_data' => 'g:rep']],
+        [['text' => '🚚 En curso (' . $R . ')', 'callback_data' => 'g:r'], ['text' => '🔴 Novedades (' . $N . ')', 'callback_data' => 'g:n']],
         [['text' => '🔄 Actualizar', 'callback_data' => 'g:m']],
     ]];
-    if ($editar) { $r = tg_api('editMessageText', ['chat_id' => $chat, 'message_id' => (int) $editar, 'text' => $txt, 'reply_markup' => json_encode($kb)]); if (!empty($r['ok']) || stripos((string) ($r['description'] ?? ''), 'not modified') !== false) return true; }
+    if ($editar) { $r = tg_api('editMessageText', ['chat_id' => $chat, 'message_id' => (int) $editar, 'text' => $txt, 'parse_mode' => 'HTML', 'reply_markup' => json_encode($kb)]); if (!empty($r['ok']) || stripos((string) ($r['description'] ?? ''), 'not modified') !== false) return true; }
     tgr_enviar($chat, $txt, $kb); return true;
 }
-function tgs_item_txt($d) {
-    $t = '📋 Reporte por aprobar · Guía ' . ($d['numero'] ?? '—') . ($d['cliente'] ? ' · ' . $d['cliente'] : '') . "\n"
-        . 'Por: ' . ($d['porNombre'] ?? '—') . ' · ' . tgs_hora($d['t'] ?? '') . (($d['fuente'] ?? '') === 'telegram' ? ' (Telegram)' : '') . "\n"
-        . '📍 ' . ($d['ubicacion'] ?? '—') . (!empty($d['coords']) ? ' (' . $d['coords'] . ')' : '') . "\n"
-        . 'Estado: ' . (TGS_ESTADOS[$d['estado'] ?? ''] ?? ($d['estado'] ?? '—')) . "\n"
-        . 'Evento: ' . ($d['novedadTipo'] ?? '—') . (!empty($d['novedad']) ? ': ' . $d['novedad'] : '');
-    if (!empty($d['recibeNombre']) || !empty($d['recibe'])) $t .= "\nRecibe: " . ($d['recibeNombre'] ?? $d['recibe']) . (!empty($d['recibeDoc']) ? ' · Doc. ' . $d['recibeDoc'] : '');
-    if (!empty($d['fotos'])) $t .= "\n📷 Fotos: " . count($d['fotos']);
-    return $t;
+function tgs_kb_menu($extra = []) { return ['inline_keyboard' => array_merge($extra, [[['text' => '☰ Menú', 'callback_data' => 'g:m']]])]; }
+function tgs_item_txt($d, $titulo = '📋 Reporte por aprobar') {
+    $rec = !empty($d['recibeNombre']) || !empty($d['recibe']) ? ($d['recibeNombre'] ?? $d['recibe']) . (!empty($d['recibeDoc']) ? ' · Doc. ' . $d['recibeDoc'] : '') : '';
+    return tgr_tarjeta($titulo . ' · Guía ' . tgh($d['numero'] ?? '—'), [
+        ['🏢', 'Cliente', (string) ($d['cliente'] ?? '')], ['🚛', 'Placa', (string) ($d['placa'] ?? '')],
+        ['👤', 'Por', ($d['porNombre'] ?? '—') . (($d['fuente'] ?? '') === 'telegram' ? ' (Telegram)' : '')], ['🕒', 'Hora', tgs_hora($d['t'] ?? '')], '-',
+        ['📍', 'Ubicación', ($d['ubicacion'] ?? '—') . (!empty($d['coords']) ? ' (' . $d['coords'] . ')' : '')],
+        ['🚦', 'Estado', TGS_ESTADOS[$d['estado'] ?? ''] ?? (string) ($d['estado'] ?? '')], ['📌', 'Evento', (string) ($d['novedadTipo'] ?? '')], ['✍️', 'Detalle', (string) ($d['novedad'] ?? '')],
+        ['🧑', 'Recibe', $rec], ['📷', 'Fotos', !empty($d['fotos']) ? (string) count($d['fotos']) : '']]);
 }
 function tgs_item_kb($path, $d) {
     $h = tgs_h($path); $F = [[['text' => '✅ Aprobar y enviar', 'callback_data' => 'g:a:' . $h], ['text' => '✖ No enviar', 'callback_data' => 'g:x:' . $h]]];
-    $F2 = []; if (!empty($d['coords'])) $F2[] = ['text' => '🗺 Ubicación', 'callback_data' => 'g:l:' . $h]; if (!empty($d['fotos'])) $F2[] = ['text' => '📷 Fotos', 'callback_data' => 'g:f:' . $h];
+    $F2 = []; if (!empty($d['coords'])) $F2[] = ['text' => '🗺 Ver ubicación', 'callback_data' => 'g:l:' . $h]; if (!empty($d['fotos'])) $F2[] = ['text' => '📷 Ver fotos (' . count($d['fotos']) . ')', 'callback_data' => 'g:f:' . $h];
     if ($F2) $F[] = $F2;
     return ['inline_keyboard' => $F];
 }
 function tgs_pend_lista($chat) {
     $P = tgs_pendientes();
-    if (!$P) { tgr_enviar($chat, '✓ No hay reportes por aprobar.', ['inline_keyboard' => [[['text' => '☰ Menú', 'callback_data' => 'g:m']]]]); return true; }
+    if (!$P) { tgr_enviar($chat, tgr_aviso('✅', 'Todo al día', 'No hay reportes por aprobar.'), tgs_kb_menu()); return true; }
+    tgr_enviar($chat, '📋 <b>Reportes por aprobar: ' . count($P) . '</b>' . "\n" . '<i>Del más antiguo al más reciente.</i>');
     $n = 0; foreach ($P as $p => $d) { if (++$n > 10) break; tgr_enviar($chat, tgs_item_txt($d), tgs_item_kb($p, $d)); }
-    if (count($P) > 10) tgr_enviar($chat, 'Se muestran 10 de ' . count($P) . '. Al aprobarlos aparecen los siguientes.', ['inline_keyboard' => [[['text' => '📋 Ver más', 'callback_data' => 'g:p']]]]);
+    if (count($P) > 10) tgr_enviar($chat, 'ℹ️ Se muestran 10 de <b>' . count($P) . '</b>. Al aprobarlos aparecen los siguientes.', ['inline_keyboard' => [[['text' => '📋 Ver más', 'callback_data' => 'g:p']]]]);
     return true;
 }
 function tgs_srv_txt($s) {
     $e = $s['escolta'] ?? []; $c = $s['conductor'] ?? [];
-    $t = tgs_ico($s) . ' Guía ' . ($s['numero'] ?? '—') . ($s['cliente'] ? ' · ' . $s['cliente'] : '') . "\n"
-        . tgs_ciudad($s['origen'] ?? '') . ' → ' . tgs_ciudad($s['destino'] ?? '') . "\n"
-        . 'Placa: ' . ($s['placa'] ?? '—') . "\n"
-        . 'Chofer: ' . ($c['nombre'] ?? '—') . (!empty($c['tel']) ? ' · ' . $c['tel'] : '') . "\n"
-        . 'Custodio: ' . (!empty($s['sinEscolta']) || empty($e['nombre']) ? 'Sin custodio' : $e['nombre'] . (!empty($e['tel']) ? ' · ' . $e['tel'] : '')) . (!empty($s['escolta2']['nombre']) ? "\nCustodio 2: " . $s['escolta2']['nombre'] : '') . "\n"
-        . 'Estado: ' . (TGS_ESTADOS[$s['estado'] ?? ''] ?? '—') . (!empty($s['actualizado']) ? ' · ' . tgs_hora($s['actualizado']) : '') . "\n"
-        . '📍 ' . ($s['ubicacion'] ?? '—') . "\n"
-        . 'Última novedad: ' . ($s['ultimaNovedad'] ?? '—');
-    if (!empty($s['gpsVivo']['ms'])) $t .= "\n📡 GPS: " . ($s['gpsVivo']['quien'] ?? 'en vivo') . ' · ' . tgs_hace($s['gpsVivo']['ms']);
-    return $t;
+    $F = [['🏢', 'Cliente', (string) ($s['cliente'] ?? '')], ['🛣', 'Ruta', tgs_ciudad($s['origen'] ?? '') . ' → ' . tgs_ciudad($s['destino'] ?? '')], ['🚛', 'Placa', (string) ($s['placa'] ?? '')], '-',
+        ['🧑‍✈️', 'Chofer', ($c['nombre'] ?? '—') . (!empty($c['tel']) ? ' · ' . $c['tel'] : '')],
+        ['🛡', 'Custodio', !empty($s['sinEscolta']) || empty($e['nombre']) ? 'Sin custodio' : $e['nombre'] . (!empty($e['tel']) ? ' · ' . $e['tel'] : '')],
+        ['🛡', 'Custodio 2', (string) ($s['escolta2']['nombre'] ?? '')], '-',
+        ['🚦', 'Estado', (TGS_ESTADOS[$s['estado'] ?? ''] ?? '—') . (!empty($s['actualizado']) ? ' · ' . tgs_hora($s['actualizado']) : '')],
+        ['📍', 'Ubicación', (string) ($s['ubicacion'] ?? '')], ['📌', 'Última novedad', (string) ($s['ultimaNovedad'] ?? '')],
+        ['📡', 'GPS', !empty($s['gpsVivo']['ms']) ? ($s['gpsVivo']['quien'] ?? 'en vivo') . ' · ' . tgs_hace($s['gpsVivo']['ms']) : '']];
+    return tgr_tarjeta(tgs_ico($s) . ' Guía ' . tgh($s['numero'] ?? '—'), $F);
 }
 function tgs_srv_lista($chat, $solo_novedad) {
     $o = []; foreach (tgs_servicios_activos() as $sid => $s) {
@@ -148,23 +148,25 @@ function tgs_srv_lista($chat, $solo_novedad) {
         if (!$solo_novedad && ($s['estado'] ?? '') === 'programado') continue;
         $o[$sid] = $s;
     }
-    if (!$o) { tgr_enviar($chat, $solo_novedad ? '✓ No hay servicios con novedad.' : 'No hay servicios en curso.', ['inline_keyboard' => [[['text' => '☰ Menú', 'callback_data' => 'g:m']]]]); return true; }
-    $txt = ($solo_novedad ? '🔴 Servicios con novedad' : '🚚 Servicios en curso') . ' (' . count($o) . ')'; $kb = [];
+    if (!$o) { tgr_enviar($chat, $solo_novedad ? tgr_aviso('✅', 'Sin novedades', 'No hay servicios con novedad.') : tgr_aviso('ℹ️', 'Sin servicios', 'No hay servicios en curso.'), tgs_kb_menu()); return true; }
+    $txt = '<b>' . ($solo_novedad ? '🔴 Servicios con novedad' : '🚚 Servicios en curso') . ' (' . count($o) . ')</b>' . "\n" . TGR_LINEA; $kb = [];
     foreach (array_slice($o, 0, 20, true) as $sid => $s) {
-        $txt .= "\n\n" . tgs_ico($s) . ' ' . ($s['numero'] ?? '—') . ' · ' . tgs_ciudad($s['origen'] ?? '') . ' → ' . tgs_ciudad($s['destino'] ?? '') . "\n   " . ($s['ubicacion'] ?? '—') . (!empty($s['actualizado']) ? ' · ' . tgs_hora($s['actualizado']) : '');
+        $txt .= "\n\n" . tgs_ico($s) . ' <b>' . tgh($s['numero'] ?? '—') . '</b> · ' . tgh(tgs_ciudad($s['origen'] ?? '') . ' → ' . tgs_ciudad($s['destino'] ?? '')) . "\n" . '    📍 ' . tgh($s['ubicacion'] ?? '—') . (!empty($s['actualizado']) ? ' · <i>' . tgh(tgs_hora($s['actualizado'])) . '</i>' : '')
+            . (!empty($s['ultimaNovedad']) && $solo_novedad ? "\n" . '    📌 ' . tgh(mb_substr($s['ultimaNovedad'], 0, 120)) : '');
         $kb[] = [['text' => tgs_ico($s) . ' ' . ($s['numero'] ?? '—') . ' · ' . ($s['placa'] ?? ''), 'callback_data' => 'g:s:' . $sid]];
     }
+    if (count($o) > 20) $txt .= "\n\n<i>Se muestran 20 de " . count($o) . '. Escriba la guía o la placa para buscar otro.</i>';
     $kb[] = [['text' => '☰ Menú', 'callback_data' => 'g:m']];
-    tgr_enviar($chat, mb_substr($txt, 0, 3900), ['inline_keyboard' => $kb]); return true;
+    tgr_enviar($chat, $txt, ['inline_keyboard' => $kb]); return true;
 }
 function tgs_srv_detalle($chat, $sid) {
-    $s = doc_get('servicios/' . $sid); if (!$s) { tgr_enviar($chat, 'Ese servicio ya no existe.'); return true; }
+    $s = doc_get('servicios/' . $sid); if (!$s) { tgr_enviar($chat, tgr_aviso('ℹ️', 'Servicio no disponible', 'Ese servicio ya no existe.')); return true; }
     $kb = [[['text' => '📝 Reportar', 'callback_data' => 'r:s:' . $sid], ['text' => '🗺 Última ubicación', 'callback_data' => 'g:L:' . $sid]], [['text' => '☰ Menú', 'callback_data' => 'g:m']]];
     tgr_enviar($chat, tgs_srv_txt($s), ['inline_keyboard' => $kb]); return true;
 }
 function tgs_ubicacion($chat, $coords, $txt) {
     $c = array_map('floatval', explode(',', str_replace(' ', '', (string) $coords)));
-    if (count($c) !== 2 || (!$c[0] && !$c[1])) { tgr_enviar($chat, 'Sin coordenadas registradas.'); return; }
+    if (count($c) !== 2 || (!$c[0] && !$c[1])) { tgr_enviar($chat, tgr_aviso('ℹ️', 'Sin coordenadas', 'No hay coordenadas registradas.')); return; }
     tg_api('sendLocation', ['chat_id' => $chat, 'latitude' => $c[0], 'longitude' => $c[1]]);
     if ($txt !== '') tgr_enviar($chat, $txt);
 }
@@ -215,9 +217,17 @@ function tgs_correo($sid, $s, $rep, $actor) {
     $html = correo_plantilla('Reporte de ubicación · Guía ' . ($s['numero'] ?? ''), $crit ? 'Novedad crítica en el servicio.' : 'Actualización del servicio.', $crit ? 'alerta' : ($rep['estado'] === 'entregado' ? 'ok' : 'info'), $filas, $m ? ['Ver en el mapa', $m] : null);
     $att = []; foreach (array_slice((array) ($rep['fotos'] ?? []), 0, 6) as $i => $f) { $b = tgs_foto_bytes($f); if ($b) $att[] = ['filename' => 'foto' . ($i + 1) . '.jpg', 'mimeType' => 'image/jpeg', 'content' => base64_encode($b)]; }
     $args = ['to' => $to, 'subject' => '[Guía ' . ($s['numero'] ?? '') . '] ' . ($crit ? '⚠ ALERTA · ' : '') . '[' . $est . '] ' . (!empty($s['cliente']) ? $s['cliente'] . ' · ' : '') . ($s['placa'] ?? '') . ' · ' . (!empty($rep['novedadTipo']) ? $rep['novedadTipo'] . ' · ' : '') . $rep['ubicacion'],
-        'body' => $text, 'htmlBody' => $html, 'attachments' => $att, 'telegram' => $tg, 'coords' => (string) ($rep['coords'] ?? '')];
+        'body' => $text, 'htmlBody' => $html, 'attachments' => $att, 'telegram' => $tg, 'coords' => (string) ($rep['coords'] ?? ''), 'telegramHtml' => tgs_tg_html($s, $rep, $filas, $m)];
     $op = 'tgs' . bin2hex(random_bytes(8)); $r = correo_encolar($op, $args, $actor); if ($r) return $r;
     $res = correo_procesar_cola(3); return (string) ($res[$op] ?? 'en cola');
+}
+/* aviso a los destinatarios por Telegram: la misma información en una tarjeta */
+function tgs_tg_html($s, $rep, $filas, $mapa) {
+    $crit = ($rep['estado'] ?? '') === 'novedad'; $fin = ($rep['estado'] ?? '') === 'entregado';
+    $ico = ['Hora exacta' => '🕒', 'Estado' => '🚦', 'Ubicación' => '📍', 'Novedad' => '📌', 'Reportado por' => '👤', 'Empresa' => '🏢', 'Servicio' => '🧾', 'Ruta' => '🛣', 'Placa' => '🚛', 'Recibe' => '🧑'];
+    $marca = trim((string) (((doc_get('config/general') ?: [])['marca']['nombre'] ?? '')));
+    $t = tgr_tarjeta(($crit ? '⚠️ ALERTA · Novedad crítica' : ($fin ? '✅ Carga entregada' : '📍 Reporte de ubicación')) . ' · Guía ' . tgh($s['numero'] ?? ''), array_map(fn($f) => [$ico[$f[0]] ?? '▫️', $f[0], $f[1]], $filas), $marca !== '' ? tgh($marca) : '');
+    return $t . ($mapa ? "\n" . '🗺 <a href="' . htmlspecialchars($mapa, ENT_QUOTES, 'UTF-8') . '">Ver en el mapa</a>' : '');
 }
 function tgs_aprobar($path, $d, $u) {
     $sid = (string) ($d['servicioId'] ?? ''); $s = $sid !== '' ? doc_get('servicios/' . $sid) : null; if (!$s) return [false, 'El servicio ya no existe.'];
@@ -227,19 +237,19 @@ function tgs_aprobar($path, $d, $u) {
     if ($rep['ubicacion'] === '') return [false, 'El reporte no tiene ubicación: revíselo en la app.'];
     try { [$rid, $co] = tgs_publicar($sid, $s, $rep, $u['uid']); } catch (DomainException $e) { return [false, $e->getMessage()]; }
     doc_put($path, array_merge($d, ['rev' => 'aprobado', 'revisadoPor' => $u['uid'], 'revisadoNombre' => $u['nombre'] . ' (Telegram)', 'revisadoEn' => gmdate('Y-m-d\TH:i:s.v\Z'), 'reporteId' => $rid, 'editadoAlAprobar' => false]), $u['uid']);
-    if (!empty($d['tgChat'])) tgr_enviar((string) $d['tgChat'], '✅ Su reporte de la guía ' . ($d['numero'] ?? '') . ' fue aprobado y enviado al cliente.');
+    if (!empty($d['tgChat'])) tgr_enviar((string) $d['tgChat'], '✅ Su reporte de la guía <b>' . tgh($d['numero'] ?? '') . '</b> fue aprobado y enviado al cliente.' . "\n" . '<i>' . tgh(($d['novedadTipo'] ?? '') . ' · ' . ($d['ubicacion'] ?? '')) . '</i>');
     try { auditar('reporte_aprobado_tg', ($d['numero'] ?? '') . ' · ' . ($d['novedadTipo'] ?? ''), $u['uid']); } catch (Throwable $e) {}
     return [true, $co];
 }
 function tgs_rechazar($path, $d, $u, $motivo) {
     doc_put($path, array_merge($d, ['rev' => 'rechazado', 'motivo' => $motivo, 'revisadoPor' => $u['uid'], 'revisadoNombre' => $u['nombre'] . ' (Telegram)', 'revisadoEn' => gmdate('Y-m-d\TH:i:s.v\Z')]), $u['uid']);
-    if (!empty($d['tgChat'])) tgr_enviar((string) $d['tgChat'], '✖ Su reporte de la guía ' . ($d['numero'] ?? '') . ' no se envió al cliente. Motivo: ' . $motivo);
+    if (!empty($d['tgChat'])) tgr_enviar((string) $d['tgChat'], '✖ Su reporte de la guía <b>' . tgh($d['numero'] ?? '') . '</b> no se envió al cliente. Motivo: ' . tgh($motivo) . "\n" . '<i>Puede enviar uno nuevo con /reporte.</i>');
     try { auditar('reporte_rechazado_tg', ($d['numero'] ?? '') . ' · ' . $motivo, $u['uid']); } catch (Throwable $e) {}
 }
 /* aviso al instante a la sala vinculada cuando llega un reporte por aprobar (desde la app o desde Telegram) */
 function tgs_avisar_pendiente($path, $d) {
     if (!tg_token() || ($d['rev'] ?? '') !== 'pendiente' || !empty($d['ejemplo'])) return;
-    foreach (tgs_chats() as $c) { try { tgr_enviar($c, '🔔 ' . tgs_item_txt($d), tgs_item_kb($path, $d)); } catch (Throwable $e) {} }
+    foreach (tgs_chats() as $c) { try { tgr_enviar($c, tgs_item_txt($d, '🔔 Nuevo reporte por aprobar'), tgs_item_kb($path, $d)); } catch (Throwable $e) {} }
 }
 
 /* ---------- conversación ---------- */
@@ -250,14 +260,16 @@ function tgs_mensaje($chat, $m) {
     $x = json_decode((string) ajuste('tgsx:' . $chat, ''), true);
     if ($x && ($x['t'] ?? 0) > time() - 900 && $txt !== '' && $txt[0] !== '/') {
         ajuste_guardar('tgsx:' . $chat, ''); $pd = tgs_pend_de((string) $x['h']);
-        if (!$pd) { tgr_enviar($chat, 'Ese reporte ya fue revisado por otra persona.'); return true; }
-        tgs_rechazar($pd[0], $pd[1], $u, mb_substr($txt, 0, 300)); tgr_enviar($chat, '✖ Reporte no enviado. Se avisó a ' . ($pd[1]['porNombre'] ?? 'quien lo hizo') . '.', ['inline_keyboard' => [[['text' => '📋 Por aprobar', 'callback_data' => 'g:p'], ['text' => '☰ Menú', 'callback_data' => 'g:m']]]]); return true;
+        if (!$pd) { tgr_enviar($chat, tgr_aviso('ℹ️', 'Ya revisado', 'Ese reporte ya fue revisado por otra persona.')); return true; }
+        tgs_rechazar($pd[0], $pd[1], $u, mb_substr($txt, 0, 300));
+        tgr_enviar($chat, tgr_tarjeta('✖ Reporte no enviado · Guía ' . tgh($pd[1]['numero'] ?? ''), [['👤', 'Avisado', $pd[1]['porNombre'] ?? 'quien lo hizo'], ['📝', 'Motivo', mb_substr($txt, 0, 300)]]), ['inline_keyboard' => [[['text' => '📋 Por aprobar', 'callback_data' => 'g:p'], ['text' => '☰ Menú', 'callback_data' => 'g:m']]]]); return true;
     }
     if ($txt === '' || preg_match('#^/(start|menu|sala|inicio)\b#i', $txt)) return tgs_menu($chat, $u);
     if (preg_match('#^/(aprobar|pendientes)\b#i', $txt)) return tgs_pend_lista($chat);
     if (preg_match('#^/(ruta|encurso)\b#i', $txt)) return tgs_srv_lista($chat, false);
     if (preg_match('#^/(novedades|alertas)\b#i', $txt)) return tgs_srv_lista($chat, true);
-    if (preg_match('#^/desvincular\b#i', $txt)) { tgs_desvincular($u['uid']); tgr_enviar($chat, 'Telegram desvinculado de su usuario.'); return true; }
+    if (preg_match('#^/desvincular\b#i', $txt)) { tgs_desvincular($u['uid']); tgr_enviar($chat, tgr_aviso('✅', 'Telegram desvinculado', 'Este Telegram ya no maneja la sala. Puede vincularlo de nuevo desde la app.')); return true; }
+    if (preg_match('#^/(ayuda|help|comandos)\b#i', $txt)) { tgr_enviar($chat, tgr_tarjeta('ℹ️ Comandos de la sala', [['☰', '/menu', 'resumen y botones'], ['📋', '/aprobar', 'reportes por aprobar'], ['📝', '/reporte', 'enviar un reporte'], ['🚚', '/ruta', 'servicios en curso'], ['🔴', '/novedades', 'servicios con novedad'], ['🔓', '/desvincular', 'quitar este Telegram']], 'También puede escribir una guía o una placa para buscarla.'), tgs_kb_menu()); return true; }
     // búsqueda por guía o placa
     $q = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $txt)); $hall = [];
     if (strlen($q) >= 3) foreach (q("SELECT path, data FROM docs WHERE coll='servicios' AND eliminado=0")->fetchAll() as $r) {
@@ -267,12 +279,12 @@ function tgs_mensaje($chat, $m) {
         if (count($hall) >= 8) break;
     }
     if (count($hall) === 1) return tgs_srv_detalle($chat, array_key_first($hall));
-    if ($hall) { $kb = []; foreach ($hall as $sid => $s) $kb[] = [['text' => tgs_ico($s) . ' ' . ($s['numero'] ?? '') . ' · ' . ($s['placa'] ?? ''), 'callback_data' => 'g:s:' . $sid]]; tgr_enviar($chat, 'Encontré ' . count($hall) . ' servicios:', ['inline_keyboard' => $kb]); return true; }
-    tgr_enviar($chat, 'No encontré servicios con «' . mb_substr($txt, 0, 40) . '».'); return tgs_menu($chat, $u);
+    if ($hall) { $kb = []; foreach ($hall as $sid => $s) $kb[] = [['text' => tgs_ico($s) . ' ' . ($s['numero'] ?? '') . ' · ' . ($s['placa'] ?? ''), 'callback_data' => 'g:s:' . $sid]]; $kb[] = [['text' => '☰ Menú', 'callback_data' => 'g:m']]; tgr_enviar($chat, '🔎 <b>Encontré ' . count($hall) . ' servicios</b> con «' . tgh(mb_substr($txt, 0, 40)) . '»:', ['inline_keyboard' => $kb]); return true; }
+    tgr_enviar($chat, '🔎 No encontré servicios con «' . tgh(mb_substr($txt, 0, 40)) . '».' . "\n" . '<i>Escriba la guía o la placa, o use el menú.</i>'); return tgs_menu($chat, $u);
 }
 function tgs_boton($chat, $data, $msgId = null) {
     if (strpos($data, 'g:') !== 0) return false;
-    $u = tgs_usuario($chat); if (!$u) { tgr_enviar($chat, 'Este Telegram no está vinculado a un coordinador u operador. Vincúlelo en la app: Mi cuenta → Sala por Telegram.'); return true; }
+    $u = tgs_usuario($chat); if (!$u) { tgr_enviar($chat, tgr_aviso('🔒', 'Sin vincular', 'Este Telegram no está vinculado a un coordinador u operador. Vincúlelo en la app: Mi cuenta → Sala por Telegram.')); return true; }
     if ($data === 'g:m') return tgs_menu($chat, $u, $msgId);
     if ($data === 'g:p') return tgs_pend_lista($chat);
     if ($data === 'g:r') return tgs_srv_lista($chat, false);
@@ -282,19 +294,19 @@ function tgs_boton($chat, $data, $msgId = null) {
     if (preg_match('/^g:L:([A-Za-z0-9_-]+)$/', $data, $mm)) {
         $s = doc_get('servicios/' . $mm[1]); if (!$s) return true;
         $G = tgs_gps_servicio($s);
-        if ($G) { $d = $G[0]; tgs_ubicacion($chat, $d['lat'] . ',' . $d['lon'], '📡 GPS de ' . tgs_gps_nom($d) . ' · ' . tgs_hace($d['ultimo']) . ($d['vel'] !== null ? ' · ' . round((float) $d['vel']) . ' km/h' : '')); }
-        else tgs_ubicacion($chat, (string) ($s['coords'] ?? ''), '📍 Último reporte: ' . ($s['ubicacion'] ?? '—') . (!empty($s['actualizado']) ? ' · ' . tgs_hora($s['actualizado']) : ''));
+        if ($G) { $d = $G[0]; tgs_ubicacion($chat, $d['lat'] . ',' . $d['lon'], tgr_tarjeta('📡 Última ubicación · Guía ' . tgh($s['numero'] ?? ''), [['📡', 'GPS', tgs_gps_nom($d)], ['🕒', 'Señal', tgs_hace($d['ultimo'])], ['🏎', 'Velocidad', $d['vel'] !== null ? round((float) $d['vel']) . ' km/h' : ''], ['🧭', 'Coordenadas', round((float) $d['lat'], 6) . ', ' . round((float) $d['lon'], 6)]])); }
+        else tgs_ubicacion($chat, (string) ($s['coords'] ?? ''), tgr_tarjeta('📍 Último reporte · Guía ' . tgh($s['numero'] ?? ''), [['📍', 'Ubicación', (string) ($s['ubicacion'] ?? '—')], ['🕒', 'Hora', tgs_hora($s['actualizado'] ?? '')]], 'Sin GPS con señal en este servicio.'));
         return true;
     }
     if (preg_match('/^g:([axlf]):([0-9a-f]{16})$/', $data, $mm)) {
         $pd = tgs_pend_de($mm[2]);
-        if (!$pd) { tgr_enviar($chat, 'Ese reporte ya fue revisado.'); return true; }
+        if (!$pd) { tgr_enviar($chat, tgr_aviso('ℹ️', 'Ya revisado', 'Ese reporte ya fue revisado.'), tgs_kb_menu([[['text' => '📋 Por aprobar', 'callback_data' => 'g:p']]])); return true; }
         [$path, $d] = $pd;
         if ($mm[1] === 'l') { tgs_ubicacion($chat, (string) ($d['coords'] ?? ''), ''); return true; }
         if ($mm[1] === 'f') { tgs_fotos($chat, (array) ($d['fotos'] ?? [])); return true; }
-        if ($mm[1] === 'x') { ajuste_guardar('tgsx:' . $chat, json_encode(['h' => $mm[2], 't' => time()])); tgr_enviar($chat, 'Escriba el motivo por el que no se envía (se le avisa a ' . ($d['porNombre'] ?? 'quien lo hizo') . '):'); return true; }
+        if ($mm[1] === 'x') { ajuste_guardar('tgsx:' . $chat, json_encode(['h' => $mm[2], 't' => time()])); tgr_enviar($chat, '✍️ <b>Motivo</b> · Guía ' . tgh($d['numero'] ?? '') . "\n" . 'Escriba por qué no se envía. Se le avisará a <b>' . tgh($d['porNombre'] ?? 'quien lo hizo') . '</b>.'); return true; }
         [$ok, $msg] = tgs_aprobar($path, $d, $u);
-        tgr_enviar($chat, $ok ? '✅ Aprobado y enviado. Guía ' . ($d['numero'] ?? '') . ' · Notificación: ' . $msg : 'No se aprobó: ' . $msg, ['inline_keyboard' => [[['text' => '📋 Por aprobar', 'callback_data' => 'g:p'], ['text' => '☰ Menú', 'callback_data' => 'g:m']]]]);
+        tgr_enviar($chat, $ok ? tgr_tarjeta('✅ Aprobado y enviado · Guía ' . tgh($d['numero'] ?? ''), [['📌', 'Evento', (string) ($d['novedadTipo'] ?? '')], ['📍', 'Ubicación', (string) ($d['ubicacion'] ?? '')], ['📨', 'Notificación', $msg]]) : tgr_aviso('⛔', 'No se aprobó', tgh($msg)), ['inline_keyboard' => [[['text' => '📋 Por aprobar', 'callback_data' => 'g:p'], ['text' => '☰ Menú', 'callback_data' => 'g:m']]]]);
         return true;
     }
     return tgs_menu($chat, $u);

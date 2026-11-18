@@ -46,7 +46,12 @@ function tg_registrar_update($u) {
     // 1.6.57: bot de consultas (si está activado): todo lo que no sea /start ni compartir número lo responde el bot
     if ($txt !== '' && strpos($txt, '/start') !== 0 && !isset($m['contact'])) { require_once __DIR__ . '/bot.php'; if (bot_tg_mensaje($chat, $txt, $usr, $tel)) return; }
     if (strpos($txt, '/start') === 0 || isset($m['contact'])) {
-        tg_api('sendMessage', ['chat_id' => $chat, 'text' => isset($m['contact']) ? 'Número registrado. Recibirá aquí los reportes de sus servicios.' : 'Listo. Recibirá aquí los reportes de sus servicios. Si la sala de control lo registró por su número de teléfono, toque el botón para compartirlo.',
+        // 1.9.29: bienvenida con formato; al custodio o chofer reconocido se le explica qué puede hacer desde Telegram
+        $base = isset($m['contact']) ? 'Número registrado. Recibirá aquí los reportes de sus servicios.' : 'Listo. Recibirá aquí los reportes de sus servicios. Si la sala de control lo registró por su número de teléfono, toque el botón para compartirlo.';
+        $bv = '👋 <b>' . (isset($m['contact']) ? '✅ ' : '') . htmlspecialchars($nom !== '' ? $nom : 'Bienvenido', ENT_NOQUOTES, 'UTF-8') . '</b>' . "\n" . $base;
+        try { require_once __DIR__ . '/tg_reporte.php'; $pp = tgr_persona((string) $usr, (string) $tel);
+            if ($pp) $bv .= "\n\n" . tgr_tarjeta('🛡 ' . ($pp['tipo'] === 'chofer' ? 'Chofer' : 'Custodio') . ' · ' . tgh($pp['nombre']), [['📝', '/reporte', 'enviar un reporte con ubicación, evento y fotos'], ['📡', 'Ubicación en tiempo real', 'compártala con este bot durante el viaje (📎 → Ubicación → En tiempo real)']], 'Sirve aunque no tenga datos móviles en la app.'); } catch (Throwable $e) {}
+        tg_api('sendMessage', ['chat_id' => $chat, 'text' => $bv, 'parse_mode' => 'HTML',
             'reply_markup' => json_encode(isset($m['contact']) ? ['remove_keyboard' => true] : ['keyboard' => [[['text' => 'Compartir mi número', 'request_contact' => true]]], 'resize_keyboard' => true, 'one_time_keyboard' => true])]);        require_once __DIR__ . '/bot.php'; if (!empty(bot_cfg()['tg']) && bot_persona('telegram', (string) $tel, (string) $usr)) bot_tg_mensaje($chat, 'menu', $usr, $tel);
     }
 }

@@ -15,7 +15,7 @@ putenv('RCC_TG_BASE=http://127.0.0.1:8069'); putenv('RCC_TELEGRAM_TOKEN=123456:'
 chdir($srv); require 'lib/auth.php'; require_once 'lib/docs.php'; require_once 'lib/telegram.php';
 $ok = 0; $n = 0; $T = function ($m, $c) use (&$ok, &$n) { $n++; if ($c) $ok++; echo ($c ? 'OK    ' : 'FALLA ') . $m . "\n"; };
 $ll = function () use ($dir) { $o = []; foreach (@file($dir . '/llamadas.txt') ?: [] as $l) $o[] = json_decode($l, true); @unlink($dir . '/llamadas.txt'); return $o; };
-$ult = function ($L) { $t = ''; foreach ($L as $x) if ($x['f'] === 'sendMessage') $t = $x['p']['text'] ?? ''; return $t; };
+$ult = function ($L) { $t = ''; foreach ($L as $x) if ($x['f'] === 'sendMessage') $t = html_entity_decode(strip_tags($x['p']['text'] ?? ''), ENT_QUOTES, 'UTF-8'); return $t; };
 $X = 'q' . getmypid(); $chat = '9' . substr((string) getmypid(), -6);
 tg_esquema();
 db()->beginTransaction();
@@ -39,7 +39,7 @@ try {
   $T('queda en «Reportes por aprobar» con ubicación, evento, detalle y foto', $it && $it['rev'] === 'pendiente' && $it['coords'] === '10.4806, -66.9036' && $it['novedadTipo'] === 'Alcabala o control' && count($it['fotos']) === 1 && $it['fuente'] === 'telegram');
   // entrega
   tg_registrar_update($msg(['text' => 'reporte'])); tg_registrar_update($btn('r:s:s' . $X)); tg_registrar_update($msg(['location' => ['latitude' => 10.16, 'longitude' => -68.0]])); tg_registrar_update($btn('r:e:5')); tg_registrar_update($btn('r:sd')); $L = $ll();
-  $T('entrega: pide el nombre de quien recibe', strpos($ult($L), 'nombre de quien recibe') !== false);
+  $T('entrega: pide el nombre de quien recibe', strpos($ult($L), 'de quien recibe') !== false);
   tg_registrar_update($msg(['text' => 'María Pérez'])); tg_registrar_update($msg(['text' => 'V-12345678'])); $L = $ll();
   $T('después el documento y la foto del documento firmado', strpos($ult($L), 'documento firmado') !== false);
   tg_registrar_update($msg(['photo' => [['file_id' => 'f2']]])); tg_registrar_update($btn('r:fin')); $ll();

@@ -21708,5 +21708,105 @@
 "Telegram desvinculado.",
 "Telegram unlinked.",
 "Telegram desvinculado."
+],
+[
+"Código no válido o vencido",
+"Invalid or expired code",
+"Código inválido ou vencido"
+],
+[
+"Desde aquí puede manejar la sala de control aunque no tenga datos móviles. Comandos: /menu · /aprobar · /reporte · /ruta · /novedades",
+"From here you can run the control room even without mobile data. Commands: /menu · /aprobar · /reporte · /ruta · /novedades",
+"Daqui você pode operar a central mesmo sem dados móveis. Comandos: /menu · /aprobar · /reporte · /ruta · /novedades"
+],
+[
+"Elija una opción.",
+"Choose an option.",
+"Escolha uma opção."
+],
+[
+"Ese paso ya pasó",
+"That step is over",
+"Essa etapa já passou"
+],
+[
+"Espere una hora y genere un código nuevo en la app.",
+"Wait an hour and generate a new code in the app.",
+"Aguarde uma hora e gere um novo código no app."
+],
+[
+"GPS sin posición",
+"GPS without position",
+"GPS sem posição"
+],
+[
+"No se aprobó",
+"Not approved",
+"Não foi aprovado"
+],
+[
+"No se publicó",
+"Not published",
+"Não foi publicado"
+],
+[
+"No tiene servicios en curso para reportar. Si cree que es un error, comuníquese con la sala de control.",
+"You have no trips in progress to report. If you think this is a mistake, contact the control room.",
+"Você não tem serviços em andamento para relatar. Se acha que é um erro, fale com a central."
+],
+[
+"Sin GPS con señal en este servicio.",
+"No GPS with signal on this trip.",
+"Sem GPS com sinal neste serviço."
+],
+[
+"Sirve aunque no tenga datos móviles en la app.",
+"Works even when the app has no mobile data.",
+"Funciona mesmo sem dados móveis no app."
+],
+[
+"También puede escribir una guía o una placa para buscarla.",
+"You can also type a waybill or a plate to search for it.",
+"Também pode escrever uma guia ou placa para buscá-la."
+],
+[
+"Toque la guía.",
+"Tap the waybill.",
+"Toque a guia."
+],
+[
+"Ubicación en tiempo real",
+"Live location",
+"Localização em tempo real"
+],
+[
+"compártala con este bot durante el viaje (📎 → Ubicación → En tiempo real)",
+"share it with this bot during the trip (📎 → Location → Share live location)",
+"compartilhe-a com este bot durante a viagem (📎 → Localização → Em tempo real)"
+],
+[
+"enviar un reporte con ubicación, evento y fotos",
+"send a report with location, event and photos",
+"enviar um relatório com localização, evento e fotos"
+],
+[
+"¿De cuál servicio es el reporte?",
+"Which trip is the report for?",
+"De qual serviço é o relatório?"
+],
+[
+"📍 Reporte de ubicación",
+"📍 Location report",
+"📍 Relatório de localização"
+],
+[
+"🔎 Escriba una guía o una placa para buscarla. Actualizado",
+"🔎 Type a waybill or a plate to search for it. Updated",
+"🔎 Escreva uma guia ou placa para buscá-la. Atualizado"
+],
+[
+"🗺 Ver ubicación",
+"🗺 View location",
+"🗺 Ver localização"
 ]
 ]
