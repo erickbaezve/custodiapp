@@ -20,6 +20,7 @@ function tg_registrar_update($u) {
     if (isset($u['callback_query']['message']['chat']['id'])) {
         $cq = $u['callback_query']; $chat = (string) $cq['message']['chat']['id']; tg_api('answerCallbackQuery', ['callback_query_id' => $cq['id'] ?? '', 'text' => '⏳']);
         $old = q1('SELECT * FROM telegram_chats WHERE chat_id=?', [$chat]); $usr = strtolower($cq['from']['username'] ?? '') ?: ($old['usuario'] ?? '');
+        try { require_once __DIR__ . '/tg_roles.php'; if (tgx_boton($chat, (string) ($cq['data'] ?? ''), $usr, (string) ($old['telefono'] ?? ''), $cq['message']['message_id'] ?? null)) return; } catch (Throwable $e) { error_log('[rcc] tg roles: ' . $e->getMessage()); } // 1.9.31
         try { require_once __DIR__ . '/tg_sala.php'; if (tgs_boton($chat, (string) ($cq['data'] ?? ''), $cq['message']['message_id'] ?? null)) return; } catch (Throwable $e) { error_log('[rcc] tg sala: ' . $e->getMessage()); } // 1.9.29
         try { require_once __DIR__ . '/tg_reporte.php'; if (tgr_boton($chat, (string) ($cq['data'] ?? ''), $usr, (string) ($old['telefono'] ?? ''))) return; } catch (Throwable $e) { error_log('[rcc] tg reporte: ' . $e->getMessage()); } // 1.9.26: reportes por Telegram
         require_once __DIR__ . '/bot.php'; bot_tg_mensaje($chat, (string) ($cq['data'] ?? 'menu'), $usr, (string) ($old['telefono'] ?? ''), $cq['message']['message_id'] ?? null); return;
@@ -40,6 +41,7 @@ function tg_registrar_update($u) {
     else q('INSERT INTO telegram_chats (chat_id, usuario, telefono, nombre, actualizado) VALUES (?,?,?,?,?)', [$chat, $usr, $tel, $nom, ahora_ms()]);
     $txt = $m['text'] ?? '';
     if (isset($m['location'])) { try { require_once __DIR__ . '/tg_reporte.php'; tgr_vivo($chat, $m, false); } catch (Throwable $e) { error_log('[rcc] tg ubicacion: ' . $e->getMessage()); } }
+    try { require_once __DIR__ . '/tg_roles.php'; if (!isset($m['contact']) && tgx_mensaje($chat, $m, (string) $usr, (string) $tel)) return; } catch (Throwable $e) { error_log('[rcc] tg roles: ' . $e->getMessage()); } // 1.9.31: menú según el rol
     try { require_once __DIR__ . '/tg_reporte.php'; if (strpos($txt, '/start') !== 0 && !isset($m['contact']) && tgr_mensaje($chat, $m, (string) $usr, (string) $tel)) return; } catch (Throwable $e) { error_log('[rcc] tg reporte: ' . $e->getMessage()); } // 1.9.26
     // 1.9.29: coordinadores y operadores vinculados manejan la sala desde Telegram (y «/start v123456» vincula)
     try { require_once __DIR__ . '/tg_sala.php'; if (!isset($m['contact']) && tgs_mensaje($chat, $m)) return; } catch (Throwable $e) { error_log('[rcc] tg sala: ' . $e->getMessage()); }
@@ -52,7 +54,7 @@ function tg_registrar_update($u) {
         try { require_once __DIR__ . '/tg_reporte.php'; $pp = tgr_persona((string) $usr, (string) $tel);
             if ($pp) $bv .= "\n\n" . tgr_tarjeta('🛡 ' . ($pp['tipo'] === 'chofer' ? 'Chofer' : 'Custodio') . ' · ' . tgh($pp['nombre']), [['📝', '/reporte', 'enviar un reporte con ubicación, evento y fotos'], ['📡', 'Ubicación en tiempo real', 'compártala con este bot durante el viaje (📎 → Ubicación → En tiempo real)'], ['🚨', '/panico', 'alerta inmediata a la sala de control']], 'Sirve aunque no tenga datos móviles en la app.'); } catch (Throwable $e) {}
         tg_api('sendMessage', ['chat_id' => $chat, 'text' => $bv, 'parse_mode' => 'HTML',
-            'reply_markup' => json_encode(isset($m['contact']) ? ['remove_keyboard' => true] : ['keyboard' => [[['text' => 'Compartir mi número', 'request_contact' => true]]], 'resize_keyboard' => true, 'one_time_keyboard' => true])]);        require_once __DIR__ . '/bot.php'; if (!empty(bot_cfg()['tg']) && bot_persona('telegram', (string) $tel, (string) $usr)) bot_tg_mensaje($chat, 'menu', $usr, $tel);
+            'reply_markup' => json_encode(isset($m['contact']) ? ['remove_keyboard' => true] : ['keyboard' => [[['text' => 'Compartir mi número', 'request_contact' => true]]], 'resize_keyboard' => true, 'one_time_keyboard' => true])]);        try { require_once __DIR__ . '/tg_roles.php'; tgx_inicio($chat, (string) $usr, (string) $tel); } catch (Throwable $e) { error_log('[rcc] tg roles: ' . $e->getMessage()); } // 1.9.31: al reconocerlo, su menú (o elegir rol)
     }
 }
 // Sin webhook (lo normal en cPanel) se leen los mensajes nuevos del bot antes de enviar

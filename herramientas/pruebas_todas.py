@@ -132,6 +132,7 @@ P = [
     ("Sala de control por Telegram: vincular, aprobar, rechazar, buscar y reportar (1.9.29)", ["php", "pruebas/v1929_telegram_sala.php", str(srv)]),
     ("Pantalla «Sala por Telegram» y GPS de Telegram en los reportes (1.9.29)", ["node", "pruebas/v1929_ui.js"]),
     ("Telegram: pánico, novedad crítica a la sala y correo con historial (1.9.30)", ["php", "pruebas/v1930_telegram_alertas.php", str(srv)]),
+    ("Telegram con varios roles: elegir rol, menú y comandos de cada uno (1.9.31)", ["php", "pruebas/v1931_telegram_roles.php", str(srv)]),
     ("Telegram: webhook con 403 se repara o se explica", ["php", "pruebas/v1918_telegram_webhook.php", str(srv)]),
     ("Barrido de pantallas (roles, tamaños y temas)", ["node", "pruebas/barrido.js"]),
 ]

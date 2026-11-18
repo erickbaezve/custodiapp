@@ -292,6 +292,9 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 - El chat de la sala lista a todos los custodios y choferes con acceso a la app, con buscador por nombre, documento, placa y guía.
 - Apps nativas: el servidor se pide una vez, se valida (versión e instalado) y no se puede cambiar.
 
+**El bot según el rol (1.9.31)**
+- Un Telegram puede tener varios roles (sala vinculada, custodio, chofer, visitante). Con uno, menú directo; con varios, selector y «Cambiar de rol». El rol elegido decide menú, comandos (setMyCommands por chat) y qué flujo atiende (reporte como chofer = solo sus servicios de chofer).
+
 **Alertas por Telegram (1.9.30)**
 - /panico en el bot (custodio o chofer, sin datos): misma función del servidor que el pánico de la app (`panico_alertar`), con la última ubicación de Telegram; a la sala vinculada le llegan el pánico y cada novedad crítica.
 - El correo del reporte que arma el servidor incluye el historial completo del servicio.
@@ -371,7 +374,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 13. **Reglas generales de estilo pisan las específicas** (el Pánico salía blanco en una plantilla). Con tokens por componente no pasa.
 14. **Permisos del servidor del dueño**: la carpeta del panel pertenece a otro usuario y PHP (`www`) no puede crear archivos nuevos. Las funciones nuevas del panel van en archivos existentes o el actualizador debe saltar los nuevos y avisar.
 
-## 11. Estado al 18-nov-2026 (versión PHP 1.9.30)
+## 11. Estado al 18-nov-2026 (versión PHP 1.9.31)
 
 - Hecho y probado: todo lo de las secciones 5, 5.1 y 5.2. Detalle versión por versión en `docs/BITACORA.md` y `docs/seguimiento/versiones.html`.
 - Pendiente del dueño (no es código): revocar el token del bot de Telegram que se compartió en un chat; endurecer el VPS (llave SSH, firewall, fail2ban, MySQL cerrado); reglas de Nginx si se usa; SPF/DKIM/DMARC; almacenamiento S3 para respaldos; correr las pruebas en el VPS con MySQL.
@@ -404,3 +407,4 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 38. **Una persona, un id interno, en los dos sentidos**: la ficha (escoltas/conductores) y el acceso (invitación + usuario + perfil con `escoltaId`) son la misma persona. Crear, editar o eliminar en cualquiera de los dos paneles debe reflejarse en el otro y en sus servicios (1.9.28: `escolta_habilitar`/`usuario_editar` → ficha + `fichas_propagar`; borrar la ficha → `purgar_persona`).
 39. **Lo que solo hace el cliente no existe sin el cliente**: el correo del reporte lo armaba la app; para aprobar desde Telegram (sin datos ni app abierta) el servidor necesita su propia versión. Toda acción que se pueda hacer por otro canal debe tener su lógica en el servidor.
 40. **Una acción crítica, una sola función**: el pánico vivía dentro de la ruta de la API; para dispararlo desde otro canal (Telegram) se movió a una función de biblioteca que usan los dos. Así el aviso, la bitácora y los permisos no se duplican.
+41. **Una identidad puede tener varios roles**: no asumir «primer rol que coincide». Reconocer todos, dejar elegir y recordar la elección; cada acción usa el rol elegido.

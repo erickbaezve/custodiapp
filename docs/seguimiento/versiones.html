@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.30",
+  actual: "1.9.31",
   fechaActual: "17 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.31", fecha: "18 nov 2026", titulo: "El bot de Telegram según el rol",
+      chips: [["ok","16/16 prueba nueva"]],
+      hecho: ["Con varios roles el bot pregunta cómo quiere usarlo y recuerda la elección; con uno, va directo a su menú.","«Cambiar de rol» en cada menú y comandos de Telegram propios de cada rol.","Menú del custodio y del chofer con sus servicios, reporte, pánico y ubicación en tiempo real."],
+      problemas: ["Antes la sala tenía prioridad y una persona que era custodio y chofer solo se reconocía como uno."],
+      archivos: ["servidor/lib/tg_roles.php","servidor/lib/tg_reporte.php","servidor/lib/tg_sala.php","servidor/lib/telegram.php"]
+    },
     {
       v: "1.9.30", fecha: "18 nov 2026", titulo: "Alertas por Telegram y correo con historial",
       chips: [["ok","10/10 prueba nueva"]],

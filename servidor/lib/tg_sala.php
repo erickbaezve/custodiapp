@@ -38,6 +38,7 @@ function tgs_vincular($chat, $code) {
     $u = tgs_usuario($chat);
     if (!$u) { tgr_enviar($chat, tgr_aviso('⛔', 'Sin acceso', 'Su usuario no tiene acceso de coordinador u operador.')); return true; }
     tgr_enviar($chat, tgr_tarjeta('✅ Telegram vinculado', [['👤', 'Usuario', $u['nombre']], ['🛡', 'Rol', $u['rol'] === 'admin' ? 'Coordinador' : 'Operador']], 'Desde aquí puede manejar la sala de control aunque no tenga datos móviles. Comandos: /menu · /aprobar · /reporte · /ruta · /novedades'));
+    require_once __DIR__ . '/tg_roles.php'; $k = $u['rol'] === 'admin' ? 'coordinador' : 'operador'; ajuste_guardar('tgmodo:' . $chat, $k); tgx_comandos($chat, $k, count(tgx_roles($chat)) > 1); // 1.9.31
     tgs_menu($chat, $u); return true;
 }
 function tgs_desvincular($uid) {
@@ -93,7 +94,8 @@ function tgs_gps_servicio($s) {
 function tgs_gps_nom($d) { return ($d['asig_tipo'] === 'chofer' ? 'Chofer ' : ($d['asig_tipo'] === 'custodio' ? 'Custodio ' : 'Equipo ')) . ($d['asig_nombre'] ?: ($d['nombre'] ?: $d['imei'])) . (($d['protocolo'] ?? '') === 'telegram' ? ' · Telegram' : ''); }
 
 /* ---------- pantallas ---------- */
-function tgs_menu($chat, $u, $editar = null) {
+function tgs_menu($chat, $u, $editar = null, $extra = null) {
+    if ($extra === null) { require_once __DIR__ . '/tg_roles.php'; $extra = tgx_kb_rol(count(tgx_roles($chat)) > 1); }
     $P = count(tgs_pendientes()); $S = tgs_servicios_activos(); $R = 0; $N = 0; $G = 0;
     foreach ($S as $s) { $e = $s['estado'] ?? ''; if (in_array($e, ['ruta', 'detenido', 'novedad', 'cargue'], true)) $R++; if ($e === 'programado') $G++; if ($e === 'novedad' || ($s['ultimoNivel'] ?? '') === 'crit' || !empty($s['panico'])) $N++; }
     $txt = tgr_tarjeta('🛰 Sala de control', [['👤', $u['rol'] === 'admin' ? 'Coordinador' : 'Operador', $u['nombre']], '-',
@@ -104,6 +106,7 @@ function tgs_menu($chat, $u, $editar = null) {
         [['text' => '🚚 En curso (' . $R . ')', 'callback_data' => 'g:r'], ['text' => '🔴 Novedades (' . $N . ')', 'callback_data' => 'g:n']],
         [['text' => '🔄 Actualizar', 'callback_data' => 'g:m']],
     ]];
+    $kb['inline_keyboard'] = array_merge($kb['inline_keyboard'], $extra);
     if ($editar) { $r = tg_api('editMessageText', ['chat_id' => $chat, 'message_id' => (int) $editar, 'text' => $txt, 'parse_mode' => 'HTML', 'reply_markup' => json_encode($kb)]); if (!empty($r['ok']) || stripos((string) ($r['description'] ?? ''), 'not modified') !== false) return true; }
     tgr_enviar($chat, $txt, $kb); return true;
 }
@@ -291,6 +294,7 @@ function tgs_mensaje($chat, $m) {
     $txt = trim((string) ($m['text'] ?? ''));
     if (preg_match('#^/(?:start\s+v|vincular\s*)(\d{6})\b#i', $txt, $mm)) return tgs_vincular($chat, $mm[1]);
     $u = tgs_usuario($chat); if (!$u) return false;
+    require_once __DIR__ . '/tg_roles.php'; if (!tgx_es_sala($chat)) return false; // 1.9.31: está usando el bot con otro rol
     $x = json_decode((string) ajuste('tgsx:' . $chat, ''), true);
     if ($x && ($x['t'] ?? 0) > time() - 900 && $txt !== '' && $txt[0] !== '/') {
         ajuste_guardar('tgsx:' . $chat, ''); $pd = tgs_pend_de((string) $x['h']);

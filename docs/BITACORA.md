@@ -31,6 +31,18 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.31 · 18 de noviembre de 2026 (Claude) — El bot de Telegram según el rol
+
+**Pedido del dueño:** «al inicio muéstrame un menú de cómo quiero interactuar: como operador, custodio, chofer o coordinador, teniendo en cuenta que ese usuario de Telegram puede tener varios roles; si solo es custodio, que se le muestre solo el menú de custodios; lo mismo para visitantes, operadores y coordinadores».
+
+**Qué se hizo:**
+- Nuevo `servidor/lib/tg_roles.php`: `tgx_roles` (sala vinculada → coordinador u operador; fichas de custodio y de chofer, `tgr_personas` ahora devuelve todas; visitante o destinatario por `bot_persona`), `tgx_modo` (rol elegido en el ajuste `tgmodo:<chat>`), `tgx_actor` (quién hace el reporte), selector «¿Cómo quiere usar el bot?», menú de cada rol, «🔄 Cambiar de rol» (/rol), /ayuda del rol y **comandos de Telegram por chat** (`setMyCommands` con `scope` de chat; los generales /start y /menu se cargan una vez).
+- El reporte por Telegram y la búsqueda de la sala respetan el rol elegido: como chofer solo ve sus servicios de chofer, y como custodio los de custodio; la sala solo atiende cuando está en modo coordinador u operador.
+- Al vincular la sala queda en modo coordinador u operador; al compartir el número se muestra el menú (o el selector).
+- Prueba `v1931_telegram_roles.php` (16/16). Las de Telegram anteriores siguen pasando.
+
+---
+
 ## 1.9.30 · 18 de noviembre de 2026 (Claude) — Alertas por Telegram y correo con historial
 
 **Pedido del dueño:** «¿qué más te falta? continúa con todo lo que te falte» (lo pendiente de la 1.9.29 y alertas para la sala por Telegram). Se trabajó en una copia aparte (git worktree) mientras corrían las pruebas de la 1.9.29, como pidió el dueño («no detengas las pruebas, lo nuevo lo vas dejando en cola»).

@@ -21833,5 +21833,35 @@
 "Se envió su última ubicación.",
 "Your last location was sent.",
 "Sua última localização foi enviada."
+],
+[
+"Cuando la sala le asigne un servicio aparecerá aquí.",
+"When the control room assigns you a trip it will appear here.",
+"Quando a central lhe atribuir um serviço, ele aparecerá aqui."
+],
+[
+"La sala lo ve en el mapa como un GPS más, aparte de la app. Para dejar de compartirla toque «Detener».",
+"The control room sees you on the map as one more GPS, apart from the app. To stop sharing, tap «Stop».",
+"A central o vê no mapa como mais um GPS, além do app. Para parar de compartilhar, toque em «Parar»."
+],
+[
+"Para que la sala lo siga, comparta su ubicación en tiempo real con este bot (📎 → Ubicación → En tiempo real).",
+"So the control room can follow you, share your live location with this bot (📎 → Location → Share live location).",
+"Para que a central o acompanhe, compartilhe sua localização em tempo real com este bot (📎 → Localização → Em tempo real)."
+],
+[
+"También puede escribir el número de guía o la placa.",
+"You can also type the waybill number or the plate.",
+"Também pode escrever o número da guia ou a placa."
+],
+[
+"elija «Ubicación»",
+"choose «Location»",
+"escolha «Localização»"
+],
+[
+"«Compartir ubicación en tiempo real» y elija «8 horas» o «Hasta que la detenga»",
+"«Share live location» and choose «8 hours» or «Until I turn it off»",
+"«Compartilhar localização em tempo real» e escolha «8 horas» ou «Até eu desativar»"
 ]
 ]

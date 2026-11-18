@@ -1,0 +1,115 @@
+<?php
+/* 1.9.31: un mismo Telegram puede tener varios roles (coordinador u operador vinculado, custodio, chofer, visitante o destinatario).
+   Al iniciar (/start, /menu) el bot reconoce todos: con uno solo va directo a su menú; con varios pregunta «¿Cómo quiere usar el bot?».
+   El rol elegido queda en el ajuste «tgmodo:<chat>», se cambia con «🔄 Cambiar de rol» o /rol, y decide qué menú, qué comandos
+   (botón «Menú» de Telegram, por chat con setMyCommands) y qué conversaciones atiende el bot. */
+require_once __DIR__ . '/docs.php';
+require_once __DIR__ . '/telegram.php';
+require_once __DIR__ . '/tg_reporte.php';
+require_once __DIR__ . '/tg_sala.php';
+
+const TGX_ROLES = ['coordinador' => '🛰 Coordinador', 'operador' => '🎧 Operador', 'custodio' => '🛡 Custodio', 'chofer' => '🚛 Chofer', 'visitante' => '👁 Visitante'];
+
+function tgx_ident($chat, $usr = null, $tel = null) {
+    if ($usr === null || $tel === null) { $c = q1('SELECT usuario, telefono FROM telegram_chats WHERE chat_id=?', [$chat]) ?: []; $usr = $usr ?? (string) ($c['usuario'] ?? ''); $tel = $tel ?? (string) ($c['telefono'] ?? ''); }
+    return [(string) $usr, (string) $tel];
+}
+/* todos los roles de este Telegram, en orden: sala, custodio, chofer, visitante */
+function tgx_roles($chat, $usr = null, $tel = null) {
+    [$usr, $tel] = tgx_ident($chat, $usr, $tel); $R = [];
+    $u = tgs_usuario($chat); if ($u) $R[$u['rol'] === 'admin' ? 'coordinador' : 'operador'] = $u;
+    foreach (tgr_personas($usr, $tel) as $p) if (!isset($R[$p['tipo']])) $R[$p['tipo']] = $p;
+    try { require_once __DIR__ . '/bot.php'; $v = bot_persona('telegram', $tel, $usr); if ($v) $R['visitante'] = ['tipo' => 'visitante', 'nombre' => (string) ($v['nombre'] ?? '')] + $v; } catch (Throwable $e) {}
+    return $R;
+}
+/* rol con el que está usando el bot: el elegido (si sigue vigente) o el primero */
+function tgx_modo($chat, $usr = null, $tel = null, $R = null) {
+    $R = $R ?? tgx_roles($chat, $usr, $tel); if (!$R) return '';
+    $m = (string) ajuste('tgmodo:' . $chat, ''); return isset($R[$m]) ? $m : array_key_first($R);
+}
+function tgx_es_sala($chat) { $m = tgx_modo($chat); return $m === 'coordinador' || $m === 'operador'; }
+/* quién hace el reporte: la sala o la ficha de custodio/chofer, según el rol elegido */
+function tgx_actor($chat, $usr, $tel) {
+    $R = tgx_roles($chat, $usr, $tel); $m = tgx_modo($chat, $usr, $tel, $R);
+    if (in_array($m, ['coordinador', 'operador', 'custodio', 'chofer'], true)) return $R[$m];
+    return $R['coordinador'] ?? $R['operador'] ?? $R['custodio'] ?? $R['chofer'] ?? null;
+}
+
+/* ---------- comandos del botón «Menú» de Telegram, según el rol ---------- */
+function tgx_comandos_de($k, $varios) {
+    $C = [
+        'sala' => [['menu', 'Sala de control'], ['aprobar', 'Reportes por aprobar'], ['reporte', 'Enviar un reporte'], ['ruta', 'Servicios en curso'], ['novedades', 'Servicios con novedad'], ['ayuda', 'Comandos']],
+        'persona' => [['menu', 'Mis servicios'], ['reporte', 'Enviar un reporte'], ['panico', 'Botón de pánico'], ['ayuda', 'Comandos']],
+        'visitante' => [['menu', 'Consultar mis servicios'], ['ayuda', 'Comandos']],
+    ][in_array($k, ['coordinador', 'operador'], true) ? 'sala' : (in_array($k, ['custodio', 'chofer'], true) ? 'persona' : 'visitante')];
+    if ($varios) $C[] = ['rol', 'Cambiar de rol'];
+    return array_map(fn($c) => ['command' => $c[0], 'description' => $c[1]], $C);
+}
+function tgx_comandos($chat, $k, $varios) {
+    try {
+        if (ajuste('tg_cmd_v', '') !== '1') { tg_api('setMyCommands', ['commands' => json_encode([['command' => 'start', 'description' => 'Empezar'], ['command' => 'menu', 'description' => 'Menú']])]); ajuste_guardar('tg_cmd_v', '1'); }
+        tg_api('setMyCommands', ['commands' => json_encode(tgx_comandos_de($k, $varios), JSON_UNESCAPED_UNICODE), 'scope' => json_encode(['type' => 'chat', 'chat_id' => (int) $chat])]);
+    } catch (Throwable $e) {}
+}
+
+/* ---------- pantallas ---------- */
+function tgx_elegir($chat, $R) {
+    $nom = ''; foreach ($R as $x) if (!empty($x['nombre'])) { $nom = $x['nombre']; break; }
+    $kb = []; foreach ($R as $k => $x) $kb[] = [['text' => TGX_ROLES[$k], 'callback_data' => 't:m:' . $k]];
+    tgr_enviar($chat, '👋 <b>' . tgh($nom !== '' ? $nom : 'Bienvenido') . '</b>' . "\n" . TGR_LINEA . "\n" . '🔀 <b>¿Cómo quiere usar el bot?</b>' . "\n" . 'Este Telegram tiene ' . count($R) . ' roles. Elija uno; puede cambiarlo cuando quiera con <b>«🔄 Cambiar de rol»</b> o /rol.', ['inline_keyboard' => $kb]);
+    return true;
+}
+function tgx_kb_rol($varios) { return $varios ? [[['text' => '🔄 Cambiar de rol', 'callback_data' => 't:rol']]] : []; }
+function tgx_menu($chat, $k, $R, $editar = null) {
+    $varios = count($R) > 1; $x = $R[$k];
+    if ($k === 'coordinador' || $k === 'operador') return tgs_menu($chat, $x, $editar, tgx_kb_rol($varios));
+    if ($k === 'custodio' || $k === 'chofer') {
+        $S = tgr_servicios($x); $F = [];
+        foreach (array_slice($S, 0, 6, true) as $s) $F[] = [tgr_ico($s), $s['numero'] ?? '', tgr_ciudad($s['origen'] ?? '') . ' → ' . tgr_ciudad($s['destino'] ?? '') . (!empty($s['placa']) ? ' · ' . $s['placa'] : '')];
+        $txt = tgr_tarjeta(TGX_ROLES[$k] . ' · ' . tgh($x['nombre']), $F ?: [['ℹ️', 'Servicios', 'No tiene servicios en curso']], $S ? 'Toque «Enviar reporte» para reportar en uno de sus servicios.' : 'Cuando la sala le asigne un servicio aparecerá aquí.');
+        $kb = [[['text' => '📝 Enviar reporte', 'callback_data' => 'r:new'], ['text' => '🚨 Pánico', 'callback_data' => 'r:pan']], [['text' => '📡 Ubicación en tiempo real', 'callback_data' => 't:viv'], ['text' => '🔄 Actualizar', 'callback_data' => 't:act']]];
+        tgr_enviar($chat, $txt, ['inline_keyboard' => array_merge($kb, tgx_kb_rol($varios))]); return true;
+    }
+    // visitante o destinatario: el bot de consultas (si está activado) o el aviso de que aquí recibe los reportes
+    require_once __DIR__ . '/bot.php';
+    if (!empty(bot_cfg()['tg']) && bot_licencia()) { [$usr, $tel] = tgx_ident($chat); bot_tg_mensaje($chat, 'menu', $usr, $tel); if ($varios) tgr_enviar($chat, '🔀 <i>Puede cambiar de rol cuando quiera.</i>', ['inline_keyboard' => tgx_kb_rol(true)]); return true; }
+    tgr_enviar($chat, tgr_tarjeta(TGX_ROLES['visitante'] . ' · ' . tgh($x['nombre'] ?? ''), [['🏢', 'Empresas', implode(', ', array_slice((array) ($x['empresas'] ?? []), 0, 5))]], 'Aquí recibirá los reportes de sus servicios.'), $varios ? ['inline_keyboard' => tgx_kb_rol(true)] : null);
+    return true;
+}
+/* /start, /menu: con un rol va directo; con varios pregunta (salvo que ya haya elegido y no pida cambiar) */
+function tgx_inicio($chat, $usr, $tel, $forzar_elegir = false) {
+    $R = tgx_roles($chat, $usr, $tel); if (!$R) return false;
+    $elegido = (string) ajuste('tgmodo:' . $chat, '');
+    if (count($R) > 1 && ($forzar_elegir || !isset($R[$elegido]))) return tgx_elegir($chat, $R);
+    $k = tgx_modo($chat, $usr, $tel, $R); ajuste_guardar('tgmodo:' . $chat, $k); tgx_comandos($chat, $k, count($R) > 1);
+    return tgx_menu($chat, $k, $R);
+}
+function tgx_ayuda($chat, $k, $varios) {
+    $L = array_map(fn($c) => ['▫️', '/' . $c['command'], $c['description']], tgx_comandos_de($k, $varios));
+    $pie = in_array($k, ['coordinador', 'operador'], true) ? 'También puede escribir una guía o una placa para buscarla.' : (in_array($k, ['custodio', 'chofer'], true) ? 'Para que la sala lo siga, comparta su ubicación en tiempo real con este bot (📎 → Ubicación → En tiempo real).' : 'También puede escribir el número de guía o la placa.');
+    tgr_enviar($chat, tgr_tarjeta('ℹ️ Comandos · ' . TGX_ROLES[$k], $L, $pie)); return true;
+}
+
+/* ---------- entrada ---------- */
+function tgx_mensaje($chat, $m, $usr, $tel) {
+    $txt = trim((string) ($m['text'] ?? ''));
+    if ($txt === '' || preg_match('#^/(start\s+v\d|vincular)#i', $txt)) return false; // el vínculo de la sala lo atiende tg_sala
+    if (preg_match('#^/rol\b#i', $txt)) { $R = tgx_roles($chat, $usr, $tel); if (!$R) return false; return count($R) > 1 ? tgx_elegir($chat, $R) : tgx_inicio($chat, $usr, $tel); }
+    if (preg_match('#^/(start|menu|inicio|sala)\b#i', $txt)) { tgr_fin($chat); return tgx_inicio($chat, $usr, $tel); }
+    if (preg_match('#^/(ayuda|help|comandos)\b#i', $txt)) { $R = tgx_roles($chat, $usr, $tel); if (!$R) return false; return tgx_ayuda($chat, tgx_modo($chat, $usr, $tel, $R), count($R) > 1); }
+    return false;
+}
+function tgx_boton($chat, $data, $usr, $tel, $msgId = null) {
+    if ($data === 't:rol') { $R = tgx_roles($chat, $usr, $tel); return $R ? tgx_elegir($chat, $R) : true; }
+    if (preg_match('/^t:m:(coordinador|operador|custodio|chofer|visitante)$/', $data, $mm)) {
+        $R = tgx_roles($chat, $usr, $tel); if (!isset($R[$mm[1]])) { tgr_enviar($chat, tgr_aviso('ℹ️', 'Rol no disponible', 'Este Telegram ya no tiene ese rol.')); return true; }
+        tgr_fin($chat); ajuste_guardar('tgmodo:' . $chat, $mm[1]); tgx_comandos($chat, $mm[1], count($R) > 1);
+        return tgx_menu($chat, $mm[1], $R);
+    }
+    if ($data === 't:act') { $R = tgx_roles($chat, $usr, $tel); return $R ? tgx_menu($chat, tgx_modo($chat, $usr, $tel, $R), $R) : true; }
+    if ($data === 't:viv') {
+        tgr_enviar($chat, tgr_tarjeta('📡 Ubicación en tiempo real', [['1️⃣', 'Paso 1', 'toque 📎 (adjuntar) en este chat'], ['2️⃣', 'Paso 2', 'elija «Ubicación»'], ['3️⃣', 'Paso 3', '«Compartir ubicación en tiempo real» y elija «8 horas» o «Hasta que la detenga»']], 'La sala lo ve en el mapa como un GPS más, aparte de la app. Para dejar de compartirla toque «Detener».'));
+        return true;
+    }
+    return false;
+}

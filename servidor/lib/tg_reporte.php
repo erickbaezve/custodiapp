@@ -10,18 +10,19 @@ require_once __DIR__ . '/telegram.php';
 const TGR_EVENTOS = ['Sin novedad', 'Inicio de ruta', 'Alcabala o control', 'Pinchazo o daño de llanta', 'Parada autorizada (programada)', 'Llegada a destino', 'Otra novedad'];
 
 function tgr_norm_tel($s) { $d = preg_replace('/\D/', '', (string) $s); return strlen($d) > 10 ? substr($d, -10) : $d; }
-/* custodio o chofer dueño de este Telegram */
-function tgr_persona($usr, $tel) {
-    $usr = ltrim(strtolower(trim((string) $usr)), '@'); $tel = tgr_norm_tel($tel);
+/* custodio o chofer dueño de este Telegram (1.9.31: tgr_personas devuelve todas sus fichas: puede ser custodio y chofer) */
+function tgr_persona($usr, $tel) { return tgr_personas($usr, $tel)[0] ?? null; }
+function tgr_personas($usr, $tel) {
+    $usr = ltrim(strtolower(trim((string) $usr)), '@'); $tel = tgr_norm_tel($tel); $o = [];
     foreach ([['escoltas', 'custodio'], ['conductores', 'chofer']] as [$col, $tipo]) {
         foreach (q("SELECT path, data FROM docs WHERE coll=? AND eliminado=0", [$col])->fetchAll() as $r) {
             $d = json_decode((string) $r['data'], true); if (!is_array($d) || (isset($d['activo']) && $d['activo'] === false)) continue;
             $tg = ltrim(strtolower(trim((string) ($d['telegram'] ?? ''))), '@');
             $ok = ($usr !== '' && $tg !== '' && $tg === $usr) || ($tel !== '' && strlen($tel) >= 7 && (tgr_norm_tel($d['tel'] ?? '') === $tel || tgr_norm_tel($tg) === $tel));
-            if ($ok) return ['id' => substr($r['path'], strlen($col) + 1), 'tipo' => $tipo, 'nombre' => (string) ($d['nombre'] ?? '')];
+            if ($ok) { $o[] = ['id' => substr($r['path'], strlen($col) + 1), 'tipo' => $tipo, 'nombre' => (string) ($d['nombre'] ?? '')]; break; }
         }
     }
-    return null;
+    return $o;
 }
 /* 1.9.29: ubicación de Telegram como un GPS más del custodio o chofer (equipo «tg-<id>», protocolo «telegram»), aparte del de la app.
    Cada punto entra por gps_punto(): recorrido, posición en vivo del servicio, paradas programadas y botones de ubicación del reporte. */
@@ -30,11 +31,11 @@ function tgr_vivo($chat, $m, $editado) {
     $L = $m['location'] ?? null; if (!is_array($L) || !isset($L['latitude'], $L['longitude'])) return false;
     $lat = (float) $L['latitude']; $lon = (float) $L['longitude']; if (abs($lat) > 90 || abs($lon) > 180 || ($lat == 0 && $lon == 0)) return false;
     $vivo = !empty($L['live_period']);
-    require_once __DIR__ . '/tg_sala.php'; if (tgs_usuario($chat)) return false; // la sala no es un GPS
+    require_once __DIR__ . '/tg_sala.php';
     $c = q1('SELECT usuario, telefono FROM telegram_chats WHERE chat_id=?', [$chat]) ?: [];
     $usr = strtolower((string) ($m['from']['username'] ?? '')) ?: (string) ($c['usuario'] ?? '');
     $p = tgr_persona($usr, (string) ($c['telefono'] ?? ''));
-    if (!$p) { if ($vivo && !$editado) tgr_enviar($chat, tgr_sin_ficha()); return false; }
+    if (!$p) { if ($vivo && !$editado && !tgs_usuario($chat)) tgr_enviar($chat, tgr_sin_ficha()); return false; } // la sala sin ficha no es un GPS
     require_once __DIR__ . '/gps.php'; esquema_gps_asig(); $imei = tgr_imei($p['id']);
     if (!q1('SELECT id FROM gps_dispositivos WHERE imei=?', [$imei])) {
         try { q('INSERT INTO gps_dispositivos (id, imei, nombre, protocolo, placa, servicio_id, activo, creado, clave_hash) VALUES (?,?,?,?,?,?,1,?,?)', [nuevo_id(), $imei, 'Telegram · ' . $p['nombre'], 'telegram', '', '', ahora_ms(), hash('sha256', 'gps:' . bin2hex(random_bytes(12)))]); }
@@ -150,7 +151,7 @@ function tgr_mensaje($chat, $m, $usr, $tel) {
     if (preg_match('#^/(panico|pánico|sos)\b#iu', $txt)) return tgr_panico_pedir($chat, $usr, $tel); // 1.9.30
     $inicio = preg_match('#^/?(reporte|reportar)\b#i', $txt);
     if (!$e && !$inicio) return false;
-    require_once __DIR__ . '/tg_sala.php'; $p = tgs_usuario($chat) ?: tgr_persona($usr, $tel);
+    require_once __DIR__ . '/tg_roles.php'; $p = tgx_actor($chat, $usr, $tel); // 1.9.31: según el rol elegido
     if (!$p) { if ($inicio) { tgr_enviar($chat, tgr_sin_ficha(), ['keyboard' => [[['text' => '📱 Compartir mi número', 'request_contact' => true]]], 'resize_keyboard' => true, 'one_time_keyboard' => true]); return true; } return false; }
     if ($inicio || !$e) return tgr_inicio($chat, $p);
     if (isset($m['location'])) {
@@ -210,7 +211,9 @@ function tgr_tras_detalle($chat, $e) {
 }
 function tgr_boton($chat, $data, $usr, $tel) {
     if (strpos($data, 'r:') !== 0) return false;
-    $e = tgr_estado($chat) ?? []; require_once __DIR__ . '/tg_sala.php'; $p = tgs_usuario($chat) ?: tgr_persona($usr, $tel);
+    $e = tgr_estado($chat) ?? []; require_once __DIR__ . '/tg_roles.php'; $p = tgx_actor($chat, $usr, $tel); // 1.9.31
+    if ($data === 'r:pan') return tgr_panico_pedir($chat, $usr, $tel);
+    if ($data === 'r:new') { if (!$p) { tgr_enviar($chat, tgr_sin_ficha()); return true; } return tgr_inicio($chat, $p); }
     if (preg_match('/^r:p:([A-Za-z0-9_-]+)$/', $data, $mm)) return tgr_panico_activar($chat, $mm[1], $usr, $tel); // 1.9.30
     if ($data === 'r:x') { tgr_fin($chat); tgr_enviar($chat, '✖ <b>Reporte cancelado.</b>' . "\n" . 'Para empezar otro escriba /reporte.', ['remove_keyboard' => true]); return true; }
     if (!$p) { tgr_enviar($chat, tgr_sin_ficha()); return true; }
