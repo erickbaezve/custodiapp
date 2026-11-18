@@ -135,6 +135,7 @@ P = [
     ("Telegram con varios roles: elegir rol, menú y comandos de cada uno (1.9.31)", ["php", "pruebas/v1931_telegram_roles.php", str(srv)]),
     ("Telegram con botones: pantallas en el mismo mensaje, Atrás, respuestas rápidas y cola de aprobación (1.9.32)", ["php", "pruebas/v1932_telegram_botones.php", str(srv)]),
     ("Dos custodios en todo: compartir, Telegram, correo, PDF, enlace público, Excel y buscadores (1.9.33)", ["node", "pruebas/v1933_dos_custodios.js"]),
+    ("Telegram: nombre del lugar y fotos selladas con los datos del reporte (1.9.34)", ["php", "pruebas/v1934_telegram_lugar_fotos.php", str(srv)]),
     ("Telegram: webhook con 403 se repara o se explica", ["php", "pruebas/v1918_telegram_webhook.php", str(srv)]),
     ("Barrido de pantallas (roles, tamaños y temas)", ["node", "pruebas/barrido.js"]),
 ]

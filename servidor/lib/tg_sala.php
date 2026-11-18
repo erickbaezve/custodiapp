@@ -116,6 +116,7 @@ function tgs_item_txt($d, $titulo = '📋 Reporte por aprobar') {
         ['🏢', 'Cliente', (string) ($d['cliente'] ?? '')], ['🚛', 'Placa', (string) ($d['placa'] ?? '')],
         ['👤', 'Por', ($d['porNombre'] ?? '—') . (($d['fuente'] ?? '') === 'telegram' ? ' (Telegram)' : '')], ['🕒', 'Hora', tgs_hora($d['t'] ?? '')], '-',
         ['📍', 'Ubicación', ($d['ubicacion'] ?? '—') . (!empty($d['coords']) ? ' (' . $d['coords'] . ')' : '')],
+        ['📡', 'GPS de', !empty($d['gpsQuien']) ? $d['gpsQuien'] . (!empty($d['precision']) ? ' (±' . $d['precision'] . ' m)' : '') : ''],
         ['🚦', 'Estado', TGS_ESTADOS[$d['estado'] ?? ''] ?? (string) ($d['estado'] ?? '')], ['📌', 'Evento', (string) ($d['novedadTipo'] ?? '')], ['✍️', 'Detalle', (string) ($d['novedad'] ?? '')],
         ['🧑', 'Recibe', $rec], ['📷', 'Fotos', !empty($d['fotos']) ? (string) count($d['fotos']) : '']]);
 }
@@ -220,6 +221,7 @@ function tgs_correo_args($sid, $s, $rep) {
         ['Reportado por', (string) ($rep['escoltaNombre'] ?? '') ?: (string) ($rep['porNombre'] ?? '')], ['Empresa', (string) ($s['cliente'] ?? '—')], ['Servicio', (string) ($s['numero'] ?? '')], ['Ruta', tgs_ciudad($s['origen'] ?? '') . ' → ' . tgs_ciudad($s['destino'] ?? '')], ['Placa', (string) ($s['placa'] ?? '')], ['Chofer', (string) ($s['conductor']['nombre'] ?? '')]];
     $cu = empty($s['sinEscolta']) ? array_values(array_filter([(string) ($s['escolta']['nombre'] ?? ''), (string) ($s['escolta2']['nombre'] ?? '')])) : []; // 1.9.33: los dos custodios
     $filas[] = [count($cu) > 1 ? 'Custodios' : 'Custodio', $cu ? implode(' · ', $cu) : 'Sin custodio'];
+    if (!empty($rep['gpsQuien'])) $filas[] = ['GPS de', $rep['gpsQuien'] . (!empty($rep['precision']) ? ' (±' . $rep['precision'] . ' m)' : '')]; // 1.9.34
     if (!empty($rep['recibeNombre'])) $filas[] = ['Recibe', $rep['recibeNombre'] . (!empty($rep['recibeDoc']) ? ' · Doc. ' . $rep['recibeDoc'] : '')];
     $text = ($crit ? "⚠ ALERTA: NOVEDAD CRÍTICA\n\n" : '') . 'REPORTE DE UBICACIÓN · ' . (!empty($s['cliente']) ? $s['cliente'] . ' · ' : '') . ($s['placa'] ?? '') . "\n\n" . implode("\n", array_map(fn($f) => $f[0] . ': ' . $f[1], $filas)) . ($m ? "\nMapa: " . $m : '');
     require_once __DIR__ . '/correo.php';
@@ -256,7 +258,8 @@ function tgs_aprobar($path, $d, $u) {
     $sid = (string) ($d['servicioId'] ?? ''); $s = $sid !== '' ? doc_get('servicios/' . $sid) : null; if (!$s) return [false, 'El servicio ya no existe.'];
     $rep = ['t' => (string) ($d['t'] ?? gmdate('c')), 'ubicacion' => (string) ($d['ubicacion'] ?? ''), 'coords' => (string) ($d['coords'] ?? ''), 'estado' => (string) (($d['estado'] ?? '') ?: ($s['estado'] ?? 'ruta')), 'novedadTipo' => (string) ($d['novedadTipo'] ?? ''), 'novedad' => (string) ($d['novedad'] ?? ''),
         'porId' => (string) ($d['porId'] ?? ''), 'porNombre' => 'Custodio', 'escoltaNombre' => (string) ($d['porNombre'] ?? ''), 'fotos' => array_values((array) ($d['fotos'] ?? [])), 'fuente' => 'escolta', 'aprobadoPor' => $u['uid'], 'aprobadoNombre' => $u['nombre'] . ' (Telegram)'];
-    foreach (['vel', 'km', 'fuenteGps', 'gpsQuien', 'precintosNuevos', 'recibe', 'recibeNombre', 'recibeDoc', 'recibeDocTipo', 'entregaTipo', 'entregaDet', 'firma'] as $k) if (isset($d[$k]) && $d[$k] !== '' && $d[$k] !== null) $rep[$k] = $d[$k];
+    if (!empty($rep['coords']) && preg_match('/^Ubicación GPS( \(Telegram\)| de |$)/u', $rep['ubicacion'])) { $ll = array_map('floatval', explode(',', str_replace(' ', '', $rep['coords']))); if (count($ll) === 2) { require_once __DIR__ . '/lugar.php'; $nm = lugar_nombre($ll[0], $ll[1]); if ($nm !== '') $rep['ubicacion'] = $nm; } } // 1.9.34
+    foreach (['vel', 'km', 'precision', 'fuenteGps', 'gpsQuien', 'precintosNuevos', 'recibe', 'recibeNombre', 'recibeDoc', 'recibeDocTipo', 'entregaTipo', 'entregaDet', 'firma'] as $k) if (isset($d[$k]) && $d[$k] !== '' && $d[$k] !== null) $rep[$k] = $d[$k];
     if ($rep['ubicacion'] === '') return [false, 'El reporte no tiene ubicación: revíselo en la app.'];
     try { [$rid, $co] = tgs_publicar($sid, $s, $rep, $u['uid']); } catch (DomainException $e) { return [false, $e->getMessage()]; }
     doc_put($path, array_merge($d, ['rev' => 'aprobado', 'revisadoPor' => $u['uid'], 'revisadoNombre' => $u['nombre'] . ' (Telegram)', 'revisadoEn' => gmdate('Y-m-d\TH:i:s.v\Z'), 'reporteId' => $rid, 'editadoAlAprobar' => false]), $u['uid']);

@@ -113,11 +113,12 @@ function tgr_resumen($e) {
 
 
 /* foto de Telegram → almacén de fotos del sistema (misma tabla que las fotos de la app) */
-function tgr_foto($fileId, $autor) {
+function tgr_foto($fileId, $autor, $sello = []) {
     $f = tg_api('getFile', ['file_id' => $fileId]); $ruta = (string) ($f['result']['file_path'] ?? ''); if ($ruta === '') return '';
     $tok = (string) cfg('telegram_token'); $base = getenv('RCC_TG_BASE') ?: 'https://api.telegram.org';
     $bytes = @file_get_contents($base . '/file/bot' . $tok . '/' . $ruta); if ($bytes === false || strlen($bytes) > 12 * 1024 * 1024) return '';
     $info = @getimagesizefromstring($bytes); $tipo = $info['mime'] ?? ''; if (!in_array($tipo, ['image/jpeg', 'image/png', 'image/webp'], true)) return '';
+    if ($sello) { require_once __DIR__ . '/lugar.php'; $sb = foto_sellar($bytes, $sello); if ($sb !== $bytes) { $bytes = $sb; $tipo = 'image/jpeg'; } } // 1.9.34: datos del reporte impresos
     require_once __DIR__ . '/almacen.php';
     $id = bin2hex(random_bytes(16)); $clave = 'fotos/reportes/' . gmdate('Y/m') . '/' . $id;
     almacen_guardar($clave, $bytes, $tipo);
@@ -130,6 +131,17 @@ function tgr_uid($p) {
     foreach (q("SELECT path, data FROM docs WHERE coll='perfiles' AND eliminado=0")->fetchAll() as $r) { $d = json_decode((string) $r['data'], true); if (($d['escoltaId'] ?? '') === $p['id']) return substr($r['path'], 9); }
     return 'tg-' . preg_replace('/[^A-Za-z0-9_-]/', '', $p['id']);
 }
+/* 1.9.34: lo que se imprime en cada foto (quién, guía, hora, ubicación con nombre, evento o entrega, empresa) */
+function tgr_sello($e, $p, $firma = false) {
+    $s = !empty($e['sid']) ? (doc_get('servicios/' . $e['sid']) ?: []) : []; $marca = trim((string) (((doc_get('config/general') ?: [])['marca']['nombre'] ?? '')));
+    $rol = ($p['tipo'] ?? '') === 'sala' ? (($p['rol'] ?? '') === 'admin' ? 'Coordinador' : 'Operador') : (($p['tipo'] ?? '') === 'chofer' ? 'Chofer' : 'Custodio');
+    return [($p['nombre'] ?? '') . ' · ' . $rol,
+        'Guía ' . ($s['numero'] ?? '') . (!empty($s['placa']) ? ' · Placa ' . $s['placa'] : '') . (!empty($s['cliente']) ? ' · ' . $s['cliente'] : ''),
+        function_exists('hora_local') ? hora_local(null, 'd/m/Y h:i:s a') : date('d/m/Y h:i:s a'),
+        'Ubicación: ' . (($e['ubicacion'] ?? '') ?: 'sin ubicación') . (!empty($e['coords']) ? ' (' . $e['coords'] . (!empty($e['precision']) ? ' ±' . $e['precision'] . ' m' : '') . ')' : ''),
+        $firma ? 'Entrega · Recibe: ' . ($e['recNom'] ?? '') . (!empty($e['recDoc']) ? ' · Doc. ' . $e['recDoc'] : '') : 'Evento: ' . ($e['evento'] ?? '') . (!empty($e['detalle']) ? ': ' . $e['detalle'] : ''),
+        ($marca !== '' ? $marca . ' · ' : '') . 'Enviado por Telegram'];
+}
 function tgr_estado_de($e, $s) { return $e['evento'] === 'Llegada a destino' ? 'entregado' : (($s['estado'] ?? '') === 'detenido' ? 'detenido' : 'ruta'); }
 function tgr_crear($e, $p, $chat = '') {
     $s = doc_get('servicios/' . $e['sid']); if (!$s) return false;
@@ -138,6 +150,7 @@ function tgr_crear($e, $p, $chat = '') {
         'ubicacion' => (string) ($e['ubicacion'] ?? 'Ubicación compartida por Telegram'), 'coords' => (string) ($e['coords'] ?? ''), 'estado' => tgr_estado_de($e, $s),
         'novedadTipo' => (string) $e['evento'], 'novedad' => (string) ($e['detalle'] ?? ''), 'porId' => $uid, 'porNombre' => $p['nombre'], 'rev' => 'pendiente', 'fotos' => array_values($e['fotos'] ?? []), 'fuente' => 'telegram'] + ($chat !== '' ? ['tgChat' => (string) $chat] : []);
     if (!empty($e['recNom'])) { $it['recibeNombre'] = $e['recNom']; $it['recibeDoc'] = (string) ($e['recDoc'] ?? ''); $it['entregaTipo'] = 'completa'; }
+    foreach (['gpsQuien', 'fuenteGps', 'precision'] as $k) if (!empty($e[$k])) $it[$k] = $e[$k]; // 1.9.34
     db()->beginTransaction();
     try { if (!doc_get('propuestas/' . $uid)) doc_put('propuestas/' . $uid, ['nombre' => $p['nombre'], 'escoltaId' => $p['id'], 't' => $t], 'telegram');
         $ip = 'propuestas/' . $uid . '/items/tg' . bin2hex(random_bytes(8)); doc_put($ip, $it, 'telegram'); db()->commit(); }
@@ -230,11 +243,14 @@ function tgr_mensaje($chat, $m, $usr, $tel) {
     if ($txt === '⬅️ Atrás') { tgr_enviar($chat, '⬅️', ['remove_keyboard' => true]); return tgr_atras($chat, $e, $p); }
     if (isset($m['location'])) {
         if ($e['paso'] !== 'ubi') return true;
-        $e['coords'] = round((float) $m['location']['latitude'], 6) . ', ' . round((float) $m['location']['longitude'], 6); $e['ubicacion'] = 'Ubicación GPS (Telegram)';
-        tgr_enviar($chat, '✅ <b>Ubicación recibida</b>' . "\n" . '<code>' . tgh($e['coords']) . '</code>', ['remove_keyboard' => true]); return tgr_pedir_evento($chat, $e);
+        $la = (float) $m['location']['latitude']; $lo = (float) $m['location']['longitude']; $e['coords'] = round($la, 6) . ', ' . round($lo, 6);
+        require_once __DIR__ . '/lugar.php'; $nom = lugar_nombre($la, $lo); // 1.9.34: el nombre del lugar, como el buscador de la app
+        $e['ubicacion'] = $nom !== '' ? $nom : 'Ubicación GPS (Telegram)'; $e['gpsQuien'] = 'Telegram de ' . ($p['nombre'] ?? ''); $e['fuenteGps'] = true;
+        if (!empty($m['location']['horizontal_accuracy'])) $e['precision'] = (int) round((float) $m['location']['horizontal_accuracy']);
+        tgr_enviar($chat, '✅ <b>Ubicación recibida</b>' . "\n" . '📍 ' . tgh($e['ubicacion']) . "\n" . '<code>' . tgh($e['coords']) . '</code>' . (!empty($e['precision']) ? ' · ±' . $e['precision'] . ' m' : ''), ['remove_keyboard' => true]); return tgr_pedir_evento($chat, $e);
     }
     if (!empty($m['photo']) && in_array($e['paso'], ['fot', 'firma'], true)) {
-        $ph = end($m['photo']); $id = tgr_foto((string) ($ph['file_id'] ?? ''), tgr_uid($p));
+        $ph = end($m['photo']); $id = tgr_foto((string) ($ph['file_id'] ?? ''), tgr_uid($p), tgr_sello($e, $p, $e['paso'] === 'firma'));
         if ($id === '') { tgr_enviar($chat, tgr_aviso('⚠️', 'No se pudo guardar la foto', 'Intente enviarla de nuevo.'), tgr_kb_listo()); return true; }
         $e['fotos'][] = $id; if ($e['paso'] === 'firma') $e['firmaFoto'] = $id;
         return tgr_pedir_fotos($chat, $e, '📷 <b>Foto ' . count($e['fotos']) . ' recibida.</b> Envíe otra o toque <b>«Listo»</b>:');
@@ -299,7 +315,8 @@ function tgr_boton($chat, $data, $usr, $tel) {
     if (preg_match('/^r:g:(\d)$/', $data, $mm) && ($e['paso'] ?? '') === 'ubi' && $sala) {
         $G = tgs_gps_servicio(doc_get('servicios/' . $e['sid']) ?: []); $d = $G[(int) $mm[1]] ?? null;
         if (!$d) { tgr_enviar($chat, tgr_aviso('⚠️', 'GPS sin posición', 'Ese GPS ya no tiene posición. Escriba la ubicación.'), ['inline_keyboard' => [tgr_kb_nav()]]); return true; }
-        $e['coords'] = round((float) $d['lat'], 6) . ', ' . round((float) $d['lon'], 6); $e['ubicacion'] = 'Ubicación GPS de ' . tgs_gps_nom($d); $e['gpsQuien'] = tgs_gps_nom($d); $e['fuenteGps'] = true;
+        require_once __DIR__ . '/lugar.php'; $nom = lugar_nombre((float) $d['lat'], (float) $d['lon']); // 1.9.34
+        $e['coords'] = round((float) $d['lat'], 6) . ', ' . round((float) $d['lon'], 6); $e['ubicacion'] = $nom !== '' ? $nom : 'Ubicación GPS de ' . tgs_gps_nom($d); $e['gpsQuien'] = tgs_gps_nom($d); $e['fuenteGps'] = true;
         tgr_enviar($chat, '✅ <b>' . tgh($e['ubicacion']) . '</b>' . "\n" . '<code>' . tgh($e['coords']) . '</code> · ' . tgh(tgs_hace($d['ultimo']))); return tgr_pedir_evento($chat, $e);
     }
     if ($data === 'r:sd' && ($e['paso'] ?? '') === 'det') { $e['detalle'] = ''; return tgr_tras_detalle($chat, $e); }
@@ -310,7 +327,7 @@ function tgr_boton($chat, $data, $usr, $tel) {
             if (!$s) { tgr_enviar($chat, tgr_aviso('ℹ️', 'Servicio no disponible', 'El servicio ya no existe.')); return true; }
             $rep = ['t' => gmdate('Y-m-d\TH:i:s.v\Z'), 'ubicacion' => (string) ($e['ubicacion'] ?? ''), 'coords' => (string) ($e['coords'] ?? ''), 'estado' => tgr_estado_de($e, $s), 'novedadTipo' => (string) $e['evento'], 'novedad' => (string) ($e['detalle'] ?? ''),
                 'porId' => $p['uid'], 'porNombre' => $p['nombre'], 'fotos' => array_values($e['fotos'] ?? []), 'fuente' => 'telegram'];
-            if (!empty($e['gpsQuien'])) { $rep['gpsQuien'] = $e['gpsQuien']; $rep['fuenteGps'] = true; }
+            if (!empty($e['gpsQuien'])) { $rep['gpsQuien'] = $e['gpsQuien']; $rep['fuenteGps'] = true; } if (!empty($e['precision'])) $rep['precision'] = $e['precision'];
             if (!empty($e['recNom'])) { $rep['recibeNombre'] = $e['recNom']; $rep['recibeDoc'] = (string) ($e['recDoc'] ?? ''); $rep['recibe'] = $e['recNom']; $rep['entregaTipo'] = 'completa'; }
             try { [$rid, $co] = tgs_publicar($e['sid'], $s, $rep, $p['uid']); } catch (DomainException $x) { tgr_enviar($chat, tgr_aviso('⛔', 'No se publicó', tgh($x->getMessage()))); return true; } catch (Throwable $x) { tgr_enviar($chat, tgr_aviso('⚠️', 'No se pudo guardar', 'Intente de nuevo.')); return true; }
             tgr_enviar($chat, '✅ <b>Reporte publicado</b>' . "\n\n" . $res . "\n\n" . '📨 <b>Notificación:</b> ' . tgh($co), ['inline_keyboard' => [[['text' => '📝 Otro reporte', 'callback_data' => 'g:rep'], ['text' => '☰ Menú', 'callback_data' => 'g:m']]]]); return true;

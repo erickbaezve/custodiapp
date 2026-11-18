@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.33",
+  actual: "1.9.34",
   fechaActual: "17 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.34", fecha: "18 nov 2026", titulo: "Telegram: lugar con nombre y fotos selladas",
+      chips: [["ok","11/11 prueba nueva"]],
+      hecho: ["La ubicación de Telegram y la del GPS de la sala quedan con el nombre del lugar, como en la app.","Cada foto de Telegram lleva impresos quién, guía, hora, ubicación, evento y empresa.","Se registra de qué GPS salió la posición y su precisión."],
+      problemas: ["Telegram dejaba «Ubicación GPS (Telegram)» sin nombre y las fotos sin datos."],
+      archivos: ["servidor/lib/lugar.php","servidor/lib/fuentes/","servidor/lib/tg_reporte.php","servidor/lib/tg_sala.php","app/rastreo.html"]
+    },
     {
       v: "1.9.33", fecha: "18 nov 2026", titulo: "Dos custodios en todo",
       chips: [["ok","12/12 prueba nueva"]],

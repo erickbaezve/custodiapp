@@ -31,6 +31,18 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.34 · 18 de noviembre de 2026 (Claude) — Telegram: lugar con nombre y fotos selladas
+
+**Pedido del dueño:** «cuando sala aprueba dice "Ubicación GPS (Telegram)" y debe decir la ubicación exacta con nombre del buscador; todas las fotos que se envían en Telegram deben tener impresas ubicación, hora, nombre de la persona que envía, en fin todo lo que lleva un reporte; mira qué más puedes implementar».
+
+**Qué se hizo:**
+- Nuevo `servidor/lib/lugar.php`: `lugar_nombre($lat, $lon)` con las mismas reglas que la app (`puntoCercano` + `viaCercana`): punto del catálogo a ≤200 m (exacto), si no dirección de OpenStreetMap o LocationIQ (clave de Integraciones → Mapas) + «· a X km de <punto>» (≤5 km). Caché 30 días en ajustes `geo:<lat4,lon4>`, 1,1 s entre consultas a OpenStreetMap, identificación genérica del cliente. `RCC_GEO_BASE` solo para pruebas.
+- `foto_sellar($bytes, $lineas)`: GD + fuente DejaVu (incluida en `servidor/lib/fuentes/` con su licencia, protegida por `.htaccess`); reduce a 1600 px, franja oscura abajo, primera línea en negrita amarilla, líneas largas pasan a la siguiente. `tgr_sello()` arma las líneas del reporte; la foto del documento firmado dice «Entrega · Recibe: …».
+- Telegram: la ubicación del custodio o chofer queda con nombre, `gpsQuien` = «Telegram de …», `fuenteGps` y `precision`; el GPS que elige la sala también se nombra; `tgs_aprobar` nombra los reportes viejos genéricos. Tarjeta de aprobación y correo del servidor con «GPS de … (±m)»; en la app el dato «Posición del GPS de» muestra la precisión.
+- Prueba `v1934_telegram_lugar_fotos.php` (11/11). Muestra: `docs/comercial/telegram-foto-sellada.jpg`.
+
+---
+
 ## 1.9.33 · 18 de noviembre de 2026 (Claude) — Dos custodios en todo
 
 **Pedido del dueño:** «recuerda que cuando hay 2 custodios deben salir 2 custodios tanto en el reporte como en los PDF como en los links, etc.».

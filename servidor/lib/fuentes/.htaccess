@@ -1,0 +1,2 @@
+# Solo las usa el servidor (sellado de fotos); no se sirven a la web
+Require all denied
