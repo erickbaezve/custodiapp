@@ -1,5 +1,9 @@
 [
 {
+"v": "v350 · 1.9.32",
+"t": "**Telegram con botones, dinámico.** Al tocar un botón la pantalla **se actualiza en el mismo mensaje** (el chat no se llena). Cada paso del reporte tiene **⬅️ Atrás** y **✖ Cancelar**; el detalle trae **respuestas rápidas** por evento (p. ej. «Revisión de documentos, todo en orden») y se puede escribir otro. La sala revisa los reportes **uno por uno en una tarjeta** («1 de 5», ⬅️ Anterior / Siguiente ➡️); al aprobar pasa al siguiente. **No enviar** ofrece los motivos en botones (o escribir otro) y «Volver al reporte». Ficha del servicio con «⬅️ En curso», «Última ubicación» con «Volver», menú con «🔎 Buscar guía o placa», y al terminar un reporte «📝 Otro reporte» / «☰ Menú»."
+},
+{
 "v": "v349 · 1.9.31",
 "t": "**El bot según el rol.** Un mismo Telegram puede ser coordinador u operador (vinculado), custodio, chofer y visitante. Con un solo rol, /start va directo a su menú; con varios, pregunta **«¿Cómo quiere usar el bot?»** y recuerda la elección. En cada menú está **«🔄 Cambiar de rol»** (y /rol). El botón «Menú» de Telegram muestra solo los comandos del rol: sala (/menu, /aprobar, /reporte, /ruta, /novedades), custodio o chofer (/menu, /reporte, /panico), visitante (/menu). Nuevo menú del custodio y del chofer con sus servicios, «Enviar reporte», «Pánico» y cómo compartir la ubicación en tiempo real. /ayuda muestra los comandos del rol actual."
 },
