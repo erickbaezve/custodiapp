@@ -52,7 +52,7 @@ def archivos(base, excluir=()):
         for n in sorted(nombres):
             p = pathlib.Path(raiz) / n
             rel = p.relative_to(base).as_posix()
-            if n in EXCLUIR_ARCH or rel in excluir:
+            if n in EXCLUIR_ARCH or rel in excluir or re.fullmatch(r"Custodiapp-v[\d.]+\.zip", rel):  # 1.9.29: zips de entrega copiados al proyecto
                 continue
             yield p, rel
 
