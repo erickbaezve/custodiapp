@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.32",
+  actual: "1.9.33",
   fechaActual: "17 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.33", fecha: "18 nov 2026", titulo: "Dos custodios en todo",
+      chips: [["ok","12/12 prueba nueva"]],
+      hecho: ["Con dos custodios salen los dos en reportes, correos, PDF, enlace público, Telegram, WhatsApp, Excel y buscadores.","Pánico y alertas de la sala con los dos custodios del servicio."],
+      problemas: ["Muchas salidas mostraban solo al primer custodio."],
+      archivos: ["app/rastreo.html","servidor/seguimiento.js","servidor/api/index.php","servidor/lib/panico.php","servidor/lib/tg_sala.php","servidor/lib/apiext.php"]
+    },
     {
       v: "1.9.32", fecha: "18 nov 2026", titulo: "Telegram con botones, dinámico e intuitivo",
       chips: [["ok","19/19 prueba nueva"]],

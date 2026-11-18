@@ -217,7 +217,9 @@ function tgs_correo_args($sid, $s, $rep) {
     if (!$to && !$tg) return 'sin destinatarios';
     $est = TGS_ESTADOS[$rep['estado']] ?? $rep['estado']; $crit = $rep['estado'] === 'novedad'; $m = !empty($rep['coords']) ? 'https://www.google.com/maps?q=' . rawurlencode(str_replace(' ', '', $rep['coords'])) : '';
     $filas = [['Hora exacta', tgs_hora($rep['t'])], ['Estado', $est], ['Ubicación', $rep['ubicacion'] . (!empty($rep['coords']) ? ' (' . $rep['coords'] . ')' : '')], ['Novedad', tgs_nov_txt($rep) ?: 'Sin novedad'],
-        ['Reportado por', (string) ($rep['escoltaNombre'] ?? '') ?: (string) ($rep['porNombre'] ?? '')], ['Empresa', (string) ($s['cliente'] ?? '—')], ['Servicio', (string) ($s['numero'] ?? '')], ['Ruta', tgs_ciudad($s['origen'] ?? '') . ' → ' . tgs_ciudad($s['destino'] ?? '')], ['Placa', (string) ($s['placa'] ?? '')]];
+        ['Reportado por', (string) ($rep['escoltaNombre'] ?? '') ?: (string) ($rep['porNombre'] ?? '')], ['Empresa', (string) ($s['cliente'] ?? '—')], ['Servicio', (string) ($s['numero'] ?? '')], ['Ruta', tgs_ciudad($s['origen'] ?? '') . ' → ' . tgs_ciudad($s['destino'] ?? '')], ['Placa', (string) ($s['placa'] ?? '')], ['Chofer', (string) ($s['conductor']['nombre'] ?? '')]];
+    $cu = empty($s['sinEscolta']) ? array_values(array_filter([(string) ($s['escolta']['nombre'] ?? ''), (string) ($s['escolta2']['nombre'] ?? '')])) : []; // 1.9.33: los dos custodios
+    $filas[] = [count($cu) > 1 ? 'Custodios' : 'Custodio', $cu ? implode(' · ', $cu) : 'Sin custodio'];
     if (!empty($rep['recibeNombre'])) $filas[] = ['Recibe', $rep['recibeNombre'] . (!empty($rep['recibeDoc']) ? ' · Doc. ' . $rep['recibeDoc'] : '')];
     $text = ($crit ? "⚠ ALERTA: NOVEDAD CRÍTICA\n\n" : '') . 'REPORTE DE UBICACIÓN · ' . (!empty($s['cliente']) ? $s['cliente'] . ' · ' : '') . ($s['placa'] ?? '') . "\n\n" . implode("\n", array_map(fn($f) => $f[0] . ': ' . $f[1], $filas)) . ($m ? "\nMapa: " . $m : '');
     require_once __DIR__ . '/correo.php';
@@ -245,7 +247,7 @@ function tgs_correo($sid, $s, $rep, $actor) {
 /* aviso a los destinatarios por Telegram: la misma información en una tarjeta */
 function tgs_tg_html($s, $rep, $filas, $mapa) {
     $crit = ($rep['estado'] ?? '') === 'novedad'; $fin = ($rep['estado'] ?? '') === 'entregado';
-    $ico = ['Hora exacta' => '🕒', 'Estado' => '🚦', 'Ubicación' => '📍', 'Novedad' => '📌', 'Reportado por' => '👤', 'Empresa' => '🏢', 'Servicio' => '🧾', 'Ruta' => '🛣', 'Placa' => '🚛', 'Recibe' => '🧑'];
+    $ico = ['Chofer' => '🧑‍✈️', 'Custodio' => '🛡', 'Custodios' => '🛡', 'Hora exacta' => '🕒', 'Estado' => '🚦', 'Ubicación' => '📍', 'Novedad' => '📌', 'Reportado por' => '👤', 'Empresa' => '🏢', 'Servicio' => '🧾', 'Ruta' => '🛣', 'Placa' => '🚛', 'Recibe' => '🧑'];
     $marca = trim((string) (((doc_get('config/general') ?: [])['marca']['nombre'] ?? '')));
     $t = tgr_tarjeta(($crit ? '⚠️ ALERTA · Novedad crítica' : ($fin ? '✅ Carga entregada' : '📍 Reporte de ubicación')) . ' · Guía ' . tgh($s['numero'] ?? ''), array_map(fn($f) => [$ico[$f[0]] ?? '▫️', $f[0], $f[1]], $filas), $marca !== '' ? tgh($marca) : '');
     return $t . ($mapa ? "\n" . '🗺 <a href="' . htmlspecialchars($mapa, ENT_QUOTES, 'UTF-8') . '">Ver en el mapa</a>' : '');
@@ -278,7 +280,7 @@ function tgs_alerta_panico($sv, $sid, $nombre, $co) {
     if (!tg_token()) return;
     $txt = tgr_tarjeta('🚨 BOTÓN DE PÁNICO · Guía ' . tgh($sv['numero'] ?? ''), [['👤', 'Activó', $nombre], ['🏢', 'Cliente', (string) ($sv['cliente'] ?? '')], ['🚛', 'Placa', (string) ($sv['placa'] ?? '')],
         ['🛣', 'Ruta', tgs_ciudad($sv['origen'] ?? '') . ' → ' . tgs_ciudad($sv['destino'] ?? '')], ['🧑‍✈️', 'Chofer', ($sv['conductor']['nombre'] ?? '') . (!empty($sv['conductor']['tel']) ? ' · ' . $sv['conductor']['tel'] : '')],
-        ['🛡', 'Custodio', ($sv['escolta']['nombre'] ?? '') . (!empty($sv['escolta']['tel']) ? ' · ' . $sv['escolta']['tel'] : '')], ['🕒', 'Hora', date('d/m H:i')], ['📍', 'Ubicación', $co !== '' ? $co : 'GPS no disponible']],
+        ['🛡', 'Custodio', ($sv['escolta']['nombre'] ?? '') . (!empty($sv['escolta']['tel']) ? ' · ' . $sv['escolta']['tel'] : '')], ['🛡', 'Custodio 2', ($sv['escolta2']['nombre'] ?? '') . (!empty($sv['escolta2']['tel']) ? ' · ' . $sv['escolta2']['tel'] : '')], ['🕒', 'Hora', date('d/m H:i')], ['📍', 'Ubicación', $co !== '' ? $co : 'GPS no disponible']],
         'Atienda de inmediato: comuníquese con el custodio y el chofer y, si corresponde, con las autoridades.');
     $kb = ['inline_keyboard' => [[['text' => '🚚 Ver servicio', 'callback_data' => 'g:s:' . $sid], ['text' => '🗺 Última ubicación', 'callback_data' => 'g:L:' . $sid]]]];
     foreach (tgs_chats() as $c) { try { tgr_enviar($c, $txt, $kb); if ($co !== '') { [$la, $lo] = explode(',', $co); tg_api('sendLocation', ['chat_id' => $c, 'latitude' => $la, 'longitude' => $lo]); } } catch (Throwable $e) {} }

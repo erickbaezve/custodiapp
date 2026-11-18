@@ -16551,8 +16551,8 @@
 ],
 [
 "Custodio 2",
-"Custodian 2",
-"Custódio 2"
+"Escort 2",
+"Escolta 2"
 ],
 [
 "Buscar chofer",
@@ -21993,5 +21993,20 @@
 "Reporte duplicado",
 "Duplicate report",
 "Relatório duplicado"
+],
+[
+"Carga",
+"Cargo",
+"Carga"
+],
+[
+"Custodios del servicio",
+"Trip escorts",
+"Escoltas do serviço"
+],
+[
+"Activó",
+"Activated by",
+"Acionado por"
 ]
 ]

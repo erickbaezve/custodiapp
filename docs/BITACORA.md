@@ -31,6 +31,18 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.33 · 18 de noviembre de 2026 (Claude) — Dos custodios en todo
+
+**Pedido del dueño:** «recuerda que cuando hay 2 custodios deben salir 2 custodios tanto en el reporte como en los PDF como en los links, etc.».
+
+**Qué se hizo:**
+- App: `escsDe(s)`, `escNoms(s)` y `escLbl(s)` (custodio 1 y 2, respetando «sin custodio»). Se usan en `shareTxt` (WhatsApp), `tgHtml` (Telegram), correo del reporte (fila «Custodios» con los dos; en el HTML uno por línea), `informeHtml` y `cumplidoHtml` (PDF: bloque «Custodio 2»), ficha del servicio (una ficha por custodio con sus botones de contacto), `idCard`, `mapaSelHtml`, línea de tiempo, lista de entregados (`entlFila`), Excel (misma columna, nombres y teléfonos separados por «·»), buscadores (`srvMatch`, lista, entregados, búsqueda global por nombre, documento o vehículo del custodio 2), estadísticas por custodio, `svsDe` (chats), `gpsExtSrv` e historial de cambios.
+- Servidor: enlace público de seguimiento (`escolta2` en la API pública y «Custodios» en `seguimiento.js`), API externa (`custodio2`), pánico (texto, Telegram y correo con «Custodios del servicio»), alerta de pánico a la sala por Telegram (Custodio 2) y correo/Telegram que arma el servidor (filas Chofer y Custodios).
+- Traducciones: «Carga» faltaba en inglés en el enlace público; «Custodio 2» ahora es «Escort 2» / «Escolta 2».
+- Prueba `v1933_dos_custodios.js` (12/12), incluye abrir el enlace público en el navegador.
+
+---
+
 ## 1.9.32 · 18 de noviembre de 2026 (Claude) — Telegram con botones, dinámico e intuitivo
 
 **Pedido del dueño:** «¿todas las acciones pueden estar en botones como siempre lo hemos venido haciendo? Que el flujo sea perfecto, dinámico e intuitivo».

@@ -292,6 +292,9 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 - El chat de la sala lista a todos los custodios y choferes con acceso a la app, con buscador por nombre, documento, placa y guía.
 - Apps nativas: el servidor se pide una vez, se valida (versión e instalado) y no se puede cambiar.
 
+**Dos custodios en todo (1.9.33)**
+- Un servicio puede tener custodio y custodio 2: toda salida (compartir, Telegram, correo, PDF, enlace público, Excel, buscadores, estadísticas, pánico, API) usa la lista de custodios, no solo el primero.
+
 **Telegram con botones (1.9.32)**
 - La respuesta a un botón edita el mensaje tocado; cada paso tiene Atrás/Cancelar; respuestas rápidas por evento; cola de aprobación en una tarjeta «1 de N»; motivos de rechazo en botones.
 
@@ -377,7 +380,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 13. **Reglas generales de estilo pisan las específicas** (el Pánico salía blanco en una plantilla). Con tokens por componente no pasa.
 14. **Permisos del servidor del dueño**: la carpeta del panel pertenece a otro usuario y PHP (`www`) no puede crear archivos nuevos. Las funciones nuevas del panel van en archivos existentes o el actualizador debe saltar los nuevos y avisar.
 
-## 11. Estado al 18-nov-2026 (versión PHP 1.9.32)
+## 11. Estado al 18-nov-2026 (versión PHP 1.9.33)
 
 - Hecho y probado: todo lo de las secciones 5, 5.1 y 5.2. Detalle versión por versión en `docs/BITACORA.md` y `docs/seguimiento/versiones.html`.
 - Pendiente del dueño (no es código): revocar el token del bot de Telegram que se compartió en un chat; endurecer el VPS (llave SSH, firewall, fail2ban, MySQL cerrado); reglas de Nginx si se usa; SPF/DKIM/DMARC; almacenamiento S3 para respaldos; correr las pruebas en el VPS con MySQL.
@@ -412,3 +415,4 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 40. **Una acción crítica, una sola función**: el pánico vivía dentro de la ruta de la API; para dispararlo desde otro canal (Telegram) se movió a una función de biblioteca que usan los dos. Así el aviso, la bitácora y los permisos no se duplican.
 41. **Una identidad puede tener varios roles**: no asumir «primer rol que coincide». Reconocer todos, dejar elegir y recordar la elección; cada acción usa el rol elegido.
 42. **En un bot, cada paso es una pantalla**: escribir cada paso como función (pedir X) permite «Atrás» sin duplicar textos, y editar el mensaje tocado evita que el chat se llene.
+43. **Un campo que puede ser lista, siempre por una función**: con `escsDe(s)` y no con `s.escolta` suelto. Cuando se agregó el custodio 2 (1.9.18) se actualizaron unos lugares y quedaron decenas mostrando solo al primero.
