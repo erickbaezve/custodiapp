@@ -545,7 +545,7 @@ case 'sync': {
         // El respaldo diario y la limpieza NUNCA frenan la respuesta: se hacen después de enviarla (o, sin esa opción, sin enviar el correo)
         register_shutdown_function(function () { ignore_user_abort(true); @set_time_limit(180); $fin = function_exists('fastcgi_finish_request'); if ($fin) @fastcgi_finish_request(); try { respaldo_auto($fin); require_once __DIR__ . '/../lib/limpieza.php'; limpieza_auto(); require_once __DIR__ . '/../lib/monitor.php'; monitor_revisar(); gps_purgar_auto(); } catch (Throwable $e) { error_log('[rcc] diario: ' . $e->getMessage()); } }); } $in = entrada(); $ctx = ctx_usuario($u);
     $raw = json_decode(file_get_contents('php://input'), false); // objetos: conserva {} vacíos
-    $resultados = []; $eventos = [];
+    $resultados = []; $eventos = []; $avisosTg = [];
     foreach (array_slice((array)($raw->ops ?? []), 0, 500) as $op) {
         $id = substr((string)($op->id ?? ''), 0, 64); $k = $op->k ?? ''; $path = $op->path ?? '';
         if (!$id) continue;
@@ -619,6 +619,7 @@ case 'sync': {
             if (!($k === 'delete' && $old === null)) doc_put($path, $new, $u['id']);
             // 1.9.28: al eliminar la ficha de un custodio o chofer también se eliminan su usuario, su acceso y su invitación (mismo id interno)
             if ($k === 'delete' && $old !== null && in_array($u['rol'], ['admin', 'operador'], true) && preg_match('#^(escoltas|conductores)/[A-Za-z0-9_-]+$#', $path)) purgar_persona($path, $u['id']);
+            if ($old === null && $new !== null && preg_match('#^propuestas/[A-Za-z0-9_-]+/items/[A-Za-z0-9_-]+$#', $path) && ((a_arr($new)['rev'] ?? '') === 'pendiente')) $avisosTg[] = [$path, a_arr($new)]; // 1.9.29: aviso a la sala por Telegram
             if ($k !== 'delete' && $old !== null) fichas_propagar($path, $old, $new, $u['id']); // 1.9.18: el cambio de la ficha llega a todos sus servicios y al GPS
             // Avisos automáticos (SMS / WhatsApp) en la salida y en la entrega
             if ($old === null && $new !== null && preg_match('#^servicios/([A-Za-z0-9_-]+)/reportes/#', $path, $mm)) { $nn = a_arr($new); $ev = ($nn['estado'] ?? '') === 'entregado' ? 'entrega' : ((($nn['novedadTipo'] ?? '') === 'Inicio de ruta') ? 'inicio' : ''); if ($ev) $eventos[] = [$mm[1], $ev]; }
@@ -654,6 +655,7 @@ case 'sync': {
         }
     }
     $correos = $u['rol'] !== 'escolta' ? correo_procesar_cola(3) : [];
+    if (!empty($avisosTg)) { try { require_once __DIR__ . '/../lib/tg_sala.php'; foreach ($avisosTg as $av) { $dv = doc_get($av[0]); if ($dv) tgs_avisar_pendiente($av[0], $dv); } } catch (Throwable $e) { error_log('[rcc] tg sala: ' . $e->getMessage()); } }
     try { require_once __DIR__ . '/../lib/mensajeria.php'; foreach ($eventos as $ev) msg_evento_servicio($ev[0], $ev[1]); msg_procesar(1); } catch (Throwable $e) { error_log('[rcc] mensajeria: ' . $e->getMessage()); }
     foreach ($resultados as &$rr) if (isset($correos[$rr['id']])) $rr['correo'] = $correos[$rr['id']];
     unset($rr);
@@ -1273,6 +1275,19 @@ case 'telegram_estado': {
     if (!tg_token()) responder(['activo' => false]);
     $me = tg_api('getMe'); tg_actualizar();
     responder(['activo' => !empty($me['ok']), 'bot' => $me['result']['username'] ?? '', 'contactos' => (int) q1('SELECT COUNT(*) n FROM telegram_chats')['n']]);
+}
+
+/* 1.9.29: sala de control por Telegram. «tg_sala» dice si el Telegram del usuario está vinculado; con accion=codigo genera un código de
+   un solo uso (10 min) y el enlace al bot; con accion=quitar lo desvincula. Solo coordinadores y operadores. */
+case 'tg_sala': {
+    $u = usuario_actual(); if (!in_array($u['rol'], ['admin', 'operador'], true)) err('Solo coordinadores y operadores.', 403);
+    require_once __DIR__ . '/../lib/tg_sala.php'; $in = entrada(); $acc = (string) ($in['accion'] ?? '');
+    if (!tg_token()) responder(['bot' => '', 'vinculado' => false, 'sinBot' => true]);
+    if ($acc === 'quitar') { solo_post(); tgs_desvincular($u['id']); auditar('tg_sala_desvinculado', $u['id'], $u['id']); }
+    $me = tg_api('getMe'); $bot = (string) ($me['result']['username'] ?? '');
+    $o = ['bot' => $bot, 'vinculado' => ((string) ajuste('tgsu:' . $u['id'], '')) !== ''];
+    if ($acc === 'codigo') { solo_post(); $c = tgs_codigo($u['id']); $o['codigo'] = $c; $o['enlace'] = $bot !== '' ? 'https://t.me/' . $bot . '?start=v' . $c : ''; }
+    responder($o);
 }
 
 default: require __DIR__ . '/extra.php';

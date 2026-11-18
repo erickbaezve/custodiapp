@@ -128,6 +128,9 @@ P = [
     ("Reportes de custodios y choferes por Telegram (1.9.26)", ["php", "pruebas/v1926_telegram_reporte.php", str(srv)]),
     ("Descarga real de la actualización desde el panel (1.9.27)", ["php", "pruebas/v1927_descarga.php", str(R)]),
     ("Habilitar o editar un custodio en Usuarios actualiza su ficha y sus servicios (1.9.28)", ["node", "pruebas/v1928_usuario_ficha.js"]),
+    ("Ubicación en tiempo real de Telegram como un GPS más (1.9.29)", ["php", "pruebas/v1929_telegram_vivo.php", str(srv)]),
+    ("Sala de control por Telegram: vincular, aprobar, rechazar, buscar y reportar (1.9.29)", ["php", "pruebas/v1929_telegram_sala.php", str(srv)]),
+    ("Pantalla «Sala por Telegram» y GPS de Telegram en los reportes (1.9.29)", ["node", "pruebas/v1929_ui.js"]),
     ("Telegram: webhook con 403 se repara o se explica", ["php", "pruebas/v1918_telegram_webhook.php", str(srv)]),
     ("Barrido de pantallas (roles, tamaños y temas)", ["node", "pruebas/barrido.js"]),
 ]

@@ -292,6 +292,10 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 - El chat de la sala lista a todos los custodios y choferes con acceso a la app, con buscador por nombre, documento, placa y guía.
 - Apps nativas: el servidor se pide una vez, se valida (versión e instalado) y no se puede cambiar.
 
+**Todo por Telegram (1.9.29)**
+- Ubicación en tiempo real de Telegram = un GPS más de la persona (equipo `tg-<id>`, protocolo `telegram`), por `edited_message`. Mostrar todos los GPS de cada persona, no solo el más reciente.
+- Sala por Telegram para coordinadores y operadores: vínculo con código de un solo uso guardado en el servidor (no en el perfil editable), menú (por aprobar, enviar reporte, en curso, novedades, búsqueda), aprobar/rechazar con las mismas reglas que la app, correo al cliente desde el servidor y aviso inmediato de cada reporte por aprobar.
+
 **Una persona, un registro (1.9.28)**
 - Habilitar o editar un custodio o chofer en Usuarios actualiza su ficha (nombre, documento, teléfono, correo, Telegram) y la propaga a sus servicios y al GPS.
 - Eliminar la ficha en Custodios o Choferes elimina también su usuario, sus sesiones, su perfil, su invitación y sus chats (y viceversa).
@@ -362,7 +366,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 13. **Reglas generales de estilo pisan las específicas** (el Pánico salía blanco en una plantilla). Con tokens por componente no pasa.
 14. **Permisos del servidor del dueño**: la carpeta del panel pertenece a otro usuario y PHP (`www`) no puede crear archivos nuevos. Las funciones nuevas del panel van en archivos existentes o el actualizador debe saltar los nuevos y avisar.
 
-## 11. Estado al 18-nov-2026 (versión PHP 1.9.28)
+## 11. Estado al 18-nov-2026 (versión PHP 1.9.29)
 
 - Hecho y probado: todo lo de las secciones 5, 5.1 y 5.2. Detalle versión por versión en `docs/BITACORA.md` y `docs/seguimiento/versiones.html`.
 - Pendiente del dueño (no es código): revocar el token del bot de Telegram que se compartió en un chat; endurecer el VPS (llave SSH, firewall, fail2ban, MySQL cerrado); reglas de Nginx si se usa; SPF/DKIM/DMARC; almacenamiento S3 para respaldos; correr las pruebas en el VPS con MySQL.
@@ -393,3 +397,4 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 36. **Una pantalla de ingreso no se recrea**: si ya está abierta, un nuevo «sesión vencida» no debe reiniciarla (la persona puede estar escribiendo el código).
 37. **Pruebe ejecutando, no leyendo**: una prueba que busca texto en el código pasó mientras la descarga de actualizaciones estaba rota para todos. Las rutas críticas se prueban haciéndolas.
 38. **Una persona, un id interno, en los dos sentidos**: la ficha (escoltas/conductores) y el acceso (invitación + usuario + perfil con `escoltaId`) son la misma persona. Crear, editar o eliminar en cualquiera de los dos paneles debe reflejarse en el otro y en sus servicios (1.9.28: `escolta_habilitar`/`usuario_editar` → ficha + `fichas_propagar`; borrar la ficha → `purgar_persona`).
+39. **Lo que solo hace el cliente no existe sin el cliente**: el correo del reporte lo armaba la app; para aprobar desde Telegram (sin datos ni app abierta) el servidor necesita su propia versión. Toda acción que se pueda hacer por otro canal debe tener su lógica en el servidor.

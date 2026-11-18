@@ -21553,5 +21553,160 @@
 "Telegram en tiempo real",
 "Telegram live location",
 "Telegram em tempo real"
+],
+[
+"Abrir el bot y vincular",
+"Open the bot and link",
+"Abrir o bot e vincular"
+],
+[
+"Actualización del servicio.",
+"Trip update.",
+"Atualização do serviço."
+],
+[
+"Código de vinculación (vence en 10 minutos)",
+"Link code (expires in 10 minutes)",
+"Código de vinculação (vence em 10 minutos)"
+],
+[
+"En el bot: /menu abre la sala, /aprobar muestra los reportes por aprobar, /reporte envía un reporte y al escribir una guía o una placa la busca.",
+"In the bot: /menu opens the control room, /aprobar shows the reports to approve, /reporte sends a report, and typing a waybill or plate searches for it.",
+"No bot: /menu abre a central, /aprobar mostra os relatórios a aprovar, /reporte envia um relatório e ao escrever uma guia ou placa ela é buscada."
+],
+[
+"Ese GPS ya no tiene posición. Escriba la ubicación.",
+"That GPS no longer has a position. Type the location.",
+"Esse GPS não tem mais posição. Escreva a localização."
+],
+[
+"Este Telegram no está vinculado a un coordinador u operador. Vincúlelo en la app: Mi cuenta → Sala por Telegram.",
+"This Telegram is not linked to a coordinator or operator. Link it in the app: My account → Control room on Telegram.",
+"Este Telegram não está vinculado a um coordenador ou operador. Vincule-o no app: Minha conta → Central pelo Telegram."
+],
+[
+"Generar código",
+"Generate code",
+"Gerar código"
+],
+[
+"Manejar la sala sin datos móviles",
+"Run the control room without mobile data",
+"Operar a central sem dados móveis"
+],
+[
+"Maneje la sala de control desde Telegram cuando no tenga datos móviles: apruebe o rechace reportes, envíe reportes de cualquier servicio, consulte los servicios en curso y su última ubicación, y reciba un aviso con cada reporte nuevo.",
+"Run the control room from Telegram when you have no mobile data: approve or reject reports, send reports for any trip, check trips in progress and their last location, and get an alert with every new report.",
+"Opere a central pelo Telegram quando não tiver dados móveis: aprove ou rejeite relatórios, envie relatórios de qualquer serviço, consulte os serviços em andamento e sua última localização, e receba um aviso a cada novo relatório."
+],
+[
+"No encontré servicios con «",
+"I found no trips matching «",
+"Não encontrei serviços com «"
+],
+[
+"No se aprobó:",
+"Not approved:",
+"Não foi aprovado:"
+],
+[
+"Novedad crítica en el servicio.",
+"Critical incident on the trip.",
+"Ocorrência crítica no serviço."
+],
+[
+"O escriba al bot: /vincular seguido del código.",
+"Or write to the bot: /vincular followed by the code.",
+"Ou escreva ao bot: /vincular seguido do código."
+],
+[
+"Primero configure el bot de Telegram de la empresa en Integraciones → Telegram.",
+"First set up the company's Telegram bot in Integrations → Telegram.",
+"Primeiro configure o bot de Telegram da empresa em Integrações → Telegram."
+],
+[
+"Sala por Telegram",
+"Control room on Telegram",
+"Central pelo Telegram"
+],
+[
+"Su Telegram aún no está vinculado.",
+"Your Telegram is not linked yet.",
+"Seu Telegram ainda não está vinculado."
+],
+[
+"Su Telegram está vinculado.",
+"Your Telegram is linked.",
+"Seu Telegram está vinculado."
+],
+[
+"la ubicación (por ejemplo «Peaje de Tapa Tapa») o comparta una ubicación de Telegram.",
+"the location (for example «Tapa Tapa toll») or share a Telegram location.",
+"a localização (por exemplo «Pedágio de Tapa Tapa») ou compartilhe uma localização do Telegram."
+],
+[
+"no se envió al cliente. Motivo:",
+"was not sent to the client. Reason:",
+"não foi enviado ao cliente. Motivo:"
+],
+[
+"· Notificación:",
+"· Notification:",
+"· Notificação:"
+],
+[
+"¿Desvincular su Telegram? Dejará de recibir los avisos y de manejar la sala desde el bot.",
+"Unlink your Telegram? You will stop receiving alerts and running the control room from the bot.",
+"Desvincular seu Telegram? Você deixará de receber avisos e de operar a central pelo bot."
+],
+[
+"✅ Reporte publicado en la guía",
+"✅ Report published on waybill",
+"✅ Relatório publicado na guia"
+],
+[
+"✅ Su reporte de la guía",
+"✅ Your report for waybill",
+"✅ Seu relatório da guia"
+],
+[
+"✅ Telegram vinculado. Desde aquí puede manejar la sala de control aunque no tenga datos móviles.",
+"✅ Telegram linked. From here you can run the control room even without mobile data.",
+"✅ Telegram vinculado. Daqui você pode operar a central mesmo sem dados móveis."
+],
+[
+"✖ Reporte no enviado. Se avisó a",
+"✖ Report not sent. Notified:",
+"✖ Relatório não enviado. Foi avisado(a):"
+],
+[
+"✖ Su reporte de la guía",
+"✖ Your report for waybill",
+"✖ Seu relatório da guia"
+],
+[
+"📡 GPS más reciente (",
+"📡 Most recent GPS (",
+"📡 GPS mais recente ("
+],
+[
+"Vincular otro Telegram",
+"Link another Telegram",
+"Vincular outro Telegram"
+],
+[
+"Desvincular",
+"Unlink",
+"Desvincular"
+],
+[
+"Vinculado",
+"Linked",
+"Vinculado"
+],
+[
+"Telegram desvinculado.",
+"Telegram unlinked.",
+"Telegram desvinculado."
 ]
 ]

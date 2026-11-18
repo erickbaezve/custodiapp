@@ -31,6 +31,19 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.29 · 18 de noviembre de 2026 (Claude) — Todo por Telegram: ubicación en tiempo real y sala de control
+
+**Pedidos del dueño:** «¿podemos usar la ubicación en tiempo real de Telegram para ubicarlo constantemente, aparte de la app?» y «los coordinadores y operadores también pueden aprobar o enviar reportes por Telegram, cada uno con su menú; Telegram debe ser la alternativa si no hay datos (muchos planes lo dan gratis); que todo el sistema se pueda manejar por Telegram».
+
+**Qué se hizo:**
+- **Ubicación en tiempo real** (`tg_reporte.php` → `tgr_vivo`): el mensaje con ubicación y cada actualización (`edited_message`) entran por `gps_punto()` en un equipo propio «tg-<id>» (protocolo `telegram`, asignado al custodio o chofer). El webhook y `getUpdates` ahora piden `edited_message` (`tg_wh_v` = 4 lo corrige solo una vez en webhooks viejos). La posición en vivo del servicio se renueva al ritmo de la persona (como la app). En la app, `gpsDelServicio` lista todos los GPS de cada persona (antes solo el más reciente) y el nombre dice «· Telegram».
+- **Sala por Telegram** (nuevo `servidor/lib/tg_sala.php`): vínculo con código de un solo uso de 10 min (`tg_sala` en la API, tarjeta en Mi cuenta), guardado en ajustes `tgs:<chat>`/`tgsu:<usuario>` y comprobado en cada mensaje (usuario activo, rol coordinador u operador); 5 intentos fallidos por hora. Menú con por aprobar, enviar reporte, en curso, novedades y búsqueda por guía o placa. Aprobar publica el reporte con las mismas reglas que la app (`tgs_publicar`: resumen del servicio, permanencia/demora, inicio y entrega, bloqueo por documentos vencidos, avisos de salida/entrega) y **el correo al cliente lo arma el servidor** (`tgs_correo` con `correo_plantilla`, fotos adjuntas y Telegram a los destinatarios). Rechazar pide el motivo. Quien envió el reporte por Telegram recibe el resultado. Cada reporte nuevo por aprobar (desde la app, vía `sync`, o desde Telegram) se avisa al instante a la sala vinculada.
+- Pruebas: `v1929_telegram_vivo.php` (10/10), `v1929_telegram_sala.php` (17/17), `v1929_ui.js` (8/8).
+
+**Pendiente:** el correo que arma el servidor es más simple que el de la app (sin el historial completo del servicio). La app sigue enviando el suyo cuando el reporte se aprueba desde la app.
+
+---
+
 ## 1.9.28 · 18 de noviembre de 2026 (Claude) — Habilitar o editar en Usuarios actualiza la ficha
 
 **Pedido del dueño:** «si habilito un custodio o lo edito, también debe editarse en el panel de Custodios: cada persona tiene un id interno».

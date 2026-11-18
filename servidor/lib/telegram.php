@@ -20,6 +20,7 @@ function tg_registrar_update($u) {
     if (isset($u['callback_query']['message']['chat']['id'])) {
         $cq = $u['callback_query']; $chat = (string) $cq['message']['chat']['id']; tg_api('answerCallbackQuery', ['callback_query_id' => $cq['id'] ?? '', 'text' => '⏳']);
         $old = q1('SELECT * FROM telegram_chats WHERE chat_id=?', [$chat]); $usr = strtolower($cq['from']['username'] ?? '') ?: ($old['usuario'] ?? '');
+        try { require_once __DIR__ . '/tg_sala.php'; if (tgs_boton($chat, (string) ($cq['data'] ?? ''), $cq['message']['message_id'] ?? null)) return; } catch (Throwable $e) { error_log('[rcc] tg sala: ' . $e->getMessage()); } // 1.9.29
         try { require_once __DIR__ . '/tg_reporte.php'; if (tgr_boton($chat, (string) ($cq['data'] ?? ''), $usr, (string) ($old['telefono'] ?? ''))) return; } catch (Throwable $e) { error_log('[rcc] tg reporte: ' . $e->getMessage()); } // 1.9.26: reportes por Telegram
         require_once __DIR__ . '/bot.php'; bot_tg_mensaje($chat, (string) ($cq['data'] ?? 'menu'), $usr, (string) ($old['telefono'] ?? ''), $cq['message']['message_id'] ?? null); return;
     }
@@ -40,6 +41,8 @@ function tg_registrar_update($u) {
     $txt = $m['text'] ?? '';
     if (isset($m['location'])) { try { require_once __DIR__ . '/tg_reporte.php'; tgr_vivo($chat, $m, false); } catch (Throwable $e) { error_log('[rcc] tg ubicacion: ' . $e->getMessage()); } }
     try { require_once __DIR__ . '/tg_reporte.php'; if (strpos($txt, '/start') !== 0 && !isset($m['contact']) && tgr_mensaje($chat, $m, (string) $usr, (string) $tel)) return; } catch (Throwable $e) { error_log('[rcc] tg reporte: ' . $e->getMessage()); } // 1.9.26
+    // 1.9.29: coordinadores y operadores vinculados manejan la sala desde Telegram (y «/start v123456» vincula)
+    try { require_once __DIR__ . '/tg_sala.php'; if (!isset($m['contact']) && tgs_mensaje($chat, $m)) return; } catch (Throwable $e) { error_log('[rcc] tg sala: ' . $e->getMessage()); }
     // 1.6.57: bot de consultas (si está activado): todo lo que no sea /start ni compartir número lo responde el bot
     if ($txt !== '' && strpos($txt, '/start') !== 0 && !isset($m['contact'])) { require_once __DIR__ . '/bot.php'; if (bot_tg_mensaje($chat, $txt, $usr, $tel)) return; }
     if (strpos($txt, '/start') === 0 || isset($m['contact'])) {

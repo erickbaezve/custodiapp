@@ -2800,6 +2800,7 @@ function dosHtml(){var D=st.dos||{},sub=st.dosSub||"";
   var AC=D.activos||[],RZ={sin_correo:"Falta su correo en «Mi perfil».",sin_tel:"Falta su teléfono en «Mi perfil».",sms_off:"El coordinador aún no habilitó el envío de SMS (Integraciones → SMS).",sms_agotado:"Se agotó el tope diario de SMS; vuelve a estar disponible mañana.",wa_off:"El coordinador aún no habilitó WhatsApp para enviar códigos (Integraciones → WhatsApp).",tg_sin_bot:"No hay un bot de Telegram configurado (Integraciones → Telegram).",tg_sin_chat:"Falta abrir el bot de la empresa en Telegram (escriba /start) y su usuario o teléfono en «Mi perfil»."};
   var sw=function(k,ok,t1,t2){var on=AC.indexOf(k)>=0,pr=on&&M===k;return '<div class="cvis" style="align-items:center"><span class="cvt"><b>'+t1+(pr?' <span class="pill st-ruta" style="font-size:10px">Principal</span>':(on?' <span class="pill" style="font-size:10px">Activo</span>':""))+'</b><span class="muted small">'+t2+'</span>'+(on&&!pr?'<span><button type="button" class="btn sm" data-dosprin="'+k+'">Hacer principal</button></span>':"")+'</span><input type="checkbox" class="swi" role="switch" data-dossw="'+k+'" aria-label="'+esc(t1)+'"'+(on?" checked":"")+(ok||on?"":" disabled")+'></div>'};
   var dest={correo:D.correo,sms:D.tel,whatsapp:D.tel,telegram:"su Telegram"};
+  if(sub==="tgs")return T0+back+tgsHtml()+err; /* 1.9.29: sala de control por Telegram */
   if(sub==="metodo"){
     var h=back+'<div><span class="lbl">Verificación en dos pasos</span><h2 class="mt">Métodos de verificación</h2><p class="muted small" style="margin:4px 0 0">Active <b>todos los que quiera</b>: puede tener varios a la vez. Al iniciar sesión se usa el <b>principal</b> y, si falla, puede elegir cualquiera de los otros que tenga activos. Los de mensaje se confirman con un código de prueba antes de activarse. Siempre debe quedar al menos uno.</p></div>';
     ["correo","sms","whatsapp","telegram"].forEach(function(k){var ok=av.indexOf(k)>=0,on=AC.indexOf(k)>=0;
@@ -2831,8 +2832,21 @@ function dosHtml(){var D=st.dos||{},sub=st.dosSub||"";
     card("📱","App de códigos",D.app?"Configurada":"Sin configurar",'data-dossub="app"')+
     card("🔐","Passkey y llaves",(D.passkeys||[]).length?(D.passkeys.length+(D.passkeys.length>1?" registradas":" registrada")):"Ninguna registrada",'data-dossub="passkey"')+
     card("📄","Mis datos personales","Descargar una copia",'id="misDatos"')+
+    (isOper()?card("✈️","Sala por Telegram",st.tgs&&st.tgs.vinculado?"Vinculado":"Manejar la sala sin datos móviles",'data-dossub="tgs"'):"")+
     (isAdmin()?card("⚙️","Seguridad del sistema","Dos pasos obligatorios y sesión única",'data-dossub="sis"')+card("🤖","Anti-spam (reCAPTCHA)",window.__rccCap?"Activo":"Apagado",'data-dossub="cap"')+card("📋","Bitácora de seguridad","Ingresos, fallos y cambios",'data-dossub="aud"'):"")+'</div>';
   return h4+err}
+
+/* 1.9.29: sala de control por Telegram. El Telegram del coordinador u operador se vincula con un código de un solo uso. */
+function tgsCargar(acc){if(acc==="quitar"&&!confirm("¿Desvincular su Telegram? Dejará de recibir los avisos y de manejar la sala desde el bot."))return;var prev=st.tgs||{};st.tgs={cargando:!acc,codigo:prev.codigo,enlace:prev.enlace,vinculado:prev.vinculado,bot:prev.bot};render();
+  llamarAPI("tg_sala",acc?{accion:acc}:{}).then(function(r){st.tgs={vinculado:!!r.vinculado,bot:r.bot||"",sinBot:!!r.sinBot,codigo:r.codigo||(acc==="quitar"?"":prev.codigo||""),enlace:r.enlace||(acc==="quitar"?"":prev.enlace||"")};if(acc==="quitar")toast("Telegram desvinculado.");render()}).catch(function(e){st.tgs={err:(e&&e.message)||"No se pudo consultar."};render()})}
+function tgsHtml(){var G=st.tgs||{};if(G.cargando)return '<p class="muted">Cargando…</p>';if(G.err)return '<div class="err">'+esc(G.err)+'</div>';
+  if(G.sinBot)return '<div class="note">'+"Primero configure el bot de Telegram de la empresa en Integraciones → Telegram."+'</div>';
+  var h='<p>'+"Maneje la sala de control desde Telegram cuando no tenga datos móviles: apruebe o rechace reportes, envíe reportes de cualquier servicio, consulte los servicios en curso y su última ubicación, y reciba un aviso con cada reporte nuevo."+'</p>'+
+    '<div class="note'+(G.vinculado?" ok":"")+'"><b>'+(G.vinculado?"Su Telegram está vinculado.":"Su Telegram aún no está vinculado.")+'</b>'+(G.bot?' <span class="muted">@'+esc(G.bot)+'</span>':"")+'</div>';
+  if(G.codigo)h+='<div class="f"><span class="lbl">'+"Código de vinculación (vence en 10 minutos)"+'</span><div class="mono" style="font-size:28px;letter-spacing:4px;margin:6px 0">'+esc(G.codigo)+'</div>'+(G.enlace?'<a class="btn primary" href="'+esc(G.enlace)+'" target="_blank" rel="noopener">'+"Abrir el bot y vincular"+'</a>':"")+'<p class="small muted">'+"O escriba al bot: /vincular seguido del código."+'</p></div>';
+  h+='<div class="actions"><button type="button" class="btn'+(G.codigo?"":" primary")+'" data-tgs="codigo">'+(G.vinculado?"Vincular otro Telegram":"Generar código")+'</button>'+(G.vinculado?'<button type="button" class="btn danger" data-tgs="quitar">'+"Desvincular"+'</button>':"")+'</div>'+
+    '<p class="small muted">'+"En el bot: /menu abre la sala, /aprobar muestra los reportes por aprobar, /reporte envía un reporte y al escribir una guía o una placa la busca."+'</p>';
+  return h}
 
 /* ===== Notificaciones del sistema (chat y alertas) ===== */
 function rccNp(k){try{return localStorage.getItem("rcc_np_"+k)!=="0"}catch(e){return true}}
@@ -5266,7 +5280,8 @@ app.addEventListener("click",function(e){
   if(t.id==="ciBuscar"){geoAuto("city",true);return}
   if(t.id==="ptGps"){if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(function(p){st.d.punto=st.d.punto||{};st.d.punto.coords=p.coords.latitude.toFixed(6)+", "+p.coords.longitude.toFixed(6);render()},function(){toast("No se pudo obtener la ubicación.")},{enableHighAccuracy:true,timeout:15000});return}
   if(t.id==="openAviso"){st.d.aviso={nivel:"prec"};st.err="";st.modal="aviso";render();return}
-  if(t.dataset&&t.dataset.dossub!=null){st.dosSub=t.dataset.dossub;if(st.dos){st.dos.msg="";st.dos.probando=null;st.dos.uri=null;st.dos.pkq=null}render();return}
+  if(t.dataset&&t.dataset.tgs!=null){tgsCargar(t.dataset.tgs);return}
+  if(t.dataset&&t.dataset.dossub!=null){st.dosSub=t.dataset.dossub;if(st.dosSub==="tgs")tgsCargar("");if(st.dos){st.dos.msg="";st.dos.probando=null;st.dos.uri=null;st.dos.pkq=null}render();return}
   var L2=window.claude&&window.claude.llamar;
   function dosErr(e){st.dos=st.dos||{};st.dos.msg=(e&&e.message)||"Error";render()}
   if(false){var cn=t.dataset.dosprobar;L2("dos_pasos",{accion:"probar",canal:cn}).then(function(r){st.dos.probando=cn;st.dos.dest=r.destino||"";st.dos.msg="";render()}).catch(dosErr);return}

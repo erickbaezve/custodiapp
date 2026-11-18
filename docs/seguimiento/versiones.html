@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.28",
+  actual: "1.9.29",
   fechaActual: "17 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.29", fecha: "18 nov 2026", titulo: "Todo por Telegram: ubicación en tiempo real y sala de control",
+      chips: [["ok","35/35 pruebas nuevas"]],
+      hecho: ["La ubicación en tiempo real de Telegram es un GPS más de la persona, aparte de la app.","Coordinadores y operadores manejan la sala por Telegram: aprobar, rechazar, reportar, en curso, novedades y búsqueda.","Aviso inmediato por Telegram de cada reporte por aprobar; el correo al cliente lo envía el servidor."],
+      problemas: ["El correo del reporte solo lo armaba la app: aprobar desde Telegram necesitaba una versión del servidor."],
+      archivos: ["servidor/lib/tg_sala.php","servidor/lib/tg_reporte.php","servidor/lib/telegram.php","servidor/lib/gps.php","servidor/api/index.php","app/rastreo.html"]
+    },
     {
       v: "1.9.28", fecha: "18 nov 2026", titulo: "Habilitar o editar en Usuarios actualiza la ficha y los servicios",
       chips: [["ok","8/8 prueba nueva"]],
