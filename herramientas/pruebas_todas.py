@@ -127,6 +127,7 @@ P = [
     ("Paradas programadas: editor y estado en el detalle (1.9.25)", ["node", "pruebas/v1925_paradas_ui.js"]),
     ("Reportes de custodios y choferes por Telegram (1.9.26)", ["php", "pruebas/v1926_telegram_reporte.php", str(srv)]),
     ("Descarga real de la actualización desde el panel (1.9.27)", ["php", "pruebas/v1927_descarga.php", str(R)]),
+    ("Habilitar o editar un custodio en Usuarios actualiza su ficha y sus servicios (1.9.28)", ["node", "pruebas/v1928_usuario_ficha.js"]),
     ("Telegram: webhook con 403 se repara o se explica", ["php", "pruebas/v1918_telegram_webhook.php", str(srv)]),
     ("Barrido de pantallas (roles, tamaños y temas)", ["node", "pruebas/barrido.js"]),
 ]

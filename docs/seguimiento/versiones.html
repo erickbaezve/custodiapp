@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.27",
+  actual: "1.9.28",
   fechaActual: "17 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.28", fecha: "18 nov 2026", titulo: "Habilitar o editar en Usuarios actualiza la ficha y los servicios",
+      chips: [["ok","6/6 prueba nueva"]],
+      hecho: ["Un solo registro por persona: Usuarios, Custodios/Choferes, servicios y GPS quedan iguales."],
+      problemas: ["El cambio hecho en Usuarios no llegaba a los servicios; al habilitar no se tocaba la ficha."],
+      archivos: ["servidor/api/index.php","pruebas/v1928_usuario_ficha.js"]
+    },
     {
       v: "1.9.27", fecha: "17 nov 2026", titulo: "Corrección: el panel volvió a entregar actualizaciones",
       chips: [["bad","error de 1.9.24 corregido"],["ok","7/7 descarga real"]],

@@ -31,6 +31,17 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.28 · 18 de noviembre de 2026 (Claude) — Habilitar o editar en Usuarios actualiza la ficha
+
+**Pedido del dueño:** «si habilito un custodio o lo edito, también debe editarse en el panel de Custodios: cada persona tiene un id interno».
+
+**Qué se hizo:**
+- `escolta_habilitar`: con `escoltaId`, copia a la ficha (`escoltas/` o `conductores/`) el nombre, el documento, el teléfono, el correo y el Telegram escritos, y llama a `fichas_propagar` (servicios y GPS). Todo en una transacción.
+- `usuario_editar`: ya actualizaba la ficha, pero no los servicios; ahora también llama a `fichas_propagar`.
+- Prueba `v1928_usuario_ficha.js` (6/6).
+
+---
+
 ## 1.9.27 · 17 de noviembre de 2026 (Claude) — Error grave: el panel no entregaba actualizaciones
 
 **Problema del dueño:** al actualizar, «No se pudo descargar la actualización».

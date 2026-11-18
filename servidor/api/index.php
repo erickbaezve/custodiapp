@@ -922,7 +922,8 @@ case 'usuario_editar': {
     $eid = (string) ($pf['escoltaId'] ?? ($iv['escoltaId'] ?? ''));
     if ($esc && $eid !== '') {
         $ch = !empty($pf['chofer']) || !empty($iv['chofer']); $rp = ($ch ? 'conductores/' : 'escoltas/') . $eid; $rd = doc_get($rp);
-        if ($rd) doc_put($rp, array_merge($rd, ['nombre' => $nombre, 'cedula' => $doc, 'docTipo' => $docTipo, 'tel' => $cam['tel'], 'correo' => $cam['correo'], 'telegram' => $cam['telegram']]), $a['id']);
+        if ($rd) { $nd = array_merge($rd, ['nombre' => $nombre, 'cedula' => $doc, 'docTipo' => $docTipo, 'tel' => $cam['tel'], 'correo' => $cam['correo'], 'telegram' => $cam['telegram']]); doc_put($rp, $nd, $a['id']);
+            fichas_propagar($rp, $rd, $nd, $a['id']); } // 1.9.28: el cambio hecho en Usuarios llega también a sus servicios y a su GPS
     }
     db()->commit(); auditar('usuario_editado', $uid !== '' ? $uid : $iid, $a['id']);
     responder(['ok' => true]);
@@ -958,7 +959,13 @@ case 'escolta_habilitar': {
     if (strlen(preg_replace('/\D/', '', (string) ($in['tel'] ?? ''))) < 7) err('El teléfono del custodio / chofer es obligatorio: complételo en su registro.');
     $h = hash('sha256', 'esc:' . $ced); $old = doc_get('invitaciones/' . $h) ?: [];
     $inv = array_merge($old, ['rol' => 'escolta', 'nombre' => trim((string) ($in['nombre'] ?? 'Custodio')), 'documento' => (string) ($in['documento'] ?? ''), 'escoltaId' => (string) ($in['escoltaId'] ?? ''), 'telegram' => trim((string) ($in['telegram'] ?? '')), 'tel' => (string) ($in['tel'] ?? ''), 'correo' => trim((string) ($in['correo'] ?? '')), 'verif' => array_values(array_intersect((array) ($in['verif'] ?? []), ['correo', 'telegram', 'whatsapp', 'sms'])), 'empresa' => (string) ($in['empresa'] ?? ''), 'cargo' => !empty($in['chofer']) ? 'Chofer' : 'Custodio', 'chofer' => !empty($in['chofer']), 'fin' => substr($ced, -3), 'creado' => $old['creado'] ?? gmdate('c'), 'por' => $a['id']]);
-    doc_put('invitaciones/' . $h, $inv, $a['id']);
+    db()->beginTransaction(); doc_put('invitaciones/' . $h, $inv, $a['id']);
+    /* 1.9.28: un solo registro por persona (id interno): lo escrito al habilitar también queda en su ficha de Custodios o Choferes y en sus servicios */
+    $eid = preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($inv['escoltaId'] ?? ''));
+    if ($eid !== '') foreach (['escoltas/', 'conductores/'] as $col) { $rd = doc_get($col . $eid); if (!$rd) continue;
+        $nd = $rd; foreach (['nombre' => 'nombre', 'cedula' => 'documento', 'docTipo' => 'docTipo', 'tel' => 'tel', 'correo' => 'correo', 'telegram' => 'telegram'] as $kf => $ki) { $v = trim((string) ($inv[$ki] ?? '')); if ($v !== '') $nd[$kf] = $v; }
+        if ($nd != $rd) { doc_put($col . $eid, $nd, $a['id']); fichas_propagar($col . $eid, $rd, $nd, $a['id']); } break; }
+    db()->commit();
     // Si el custodio cambió de cédula se reemplaza su acceso anterior (no se duplica en Usuarios)
     if (!empty($inv['escoltaId'])) foreach (q("SELECT path, data FROM docs WHERE coll='invitaciones' AND eliminado=0 AND path<>?", ['invitaciones/' . $h])->fetchAll() as $o) {
         $od = json_decode($o['data'], true); if (($od['rol'] ?? '') !== 'escolta' || ($od['escoltaId'] ?? '') !== $inv['escoltaId']) continue;
