@@ -1,5 +1,9 @@
 [
 {
+"v": "v347 · 1.9.29",
+"t": "**Todo por Telegram.** (1) **Ubicación en tiempo real**: si el custodio o chofer comparte su ubicación en tiempo real con el bot, aparece como un GPS más («Custodio Ana · Telegram»), aparte del de la app: recorrido, posición en vivo del servicio, paradas y botones de ubicación del reporte. Se apaga desde el Mapa de GPS. (2) **Sala de control por Telegram** para coordinadores y operadores (sirve sin datos móviles): en *Mi cuenta → Sala por Telegram* se genera un código de un solo uso y se abre el bot. En el bot: *Por aprobar* (✅ Aprobar y enviar / ✖ No enviar con motivo, ver ubicación y fotos), *Enviar reporte* de cualquier servicio (con el GPS del servicio o escribiendo la ubicación), *En curso* y *Novedades* con la última ubicación, y búsqueda escribiendo la guía o la placa. Cada reporte nuevo por aprobar llega al instante por Telegram. El correo al cliente lo envía el servidor. Al quitar el acceso del usuario, el bot deja de responderle. (3) **Mensajes con formato**: todo lo del bot va en tarjetas con títulos en negrita, pasos numerados («Paso 2 de 5»), resumen del reporte antes de enviarlo, y /ayuda con los comandos."
+},
+{
 "v": "v346 · 1.9.28",
 "t": "**Un solo registro por persona.** Al habilitar o editar un custodio o chofer desde Usuarios, los datos (nombre, documento, teléfono, correo y Telegram) quedan también en su ficha de Custodios o Choferes y llegan a todos sus servicios y a su GPS. Funciona igual en sentido contrario: lo que se edita en la ficha actualiza su acceso. Al eliminar a un custodio o chofer en su panel, también se elimina de Usuarios (cuenta, acceso y chats), y viceversa."
 },

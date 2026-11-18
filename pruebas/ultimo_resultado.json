@@ -1,16 +1,16 @@
 {
- "version": "1.9.28",
- "fecha": "2026-11-18 00:42:10",
+ "version": "1.9.29",
+ "fecha": "2026-11-18 04:00:42",
  "php": "8.3.6",
- "ok": 1632,
- "total": 1632,
+ "ok": 1669,
+ "total": 1669,
  "todas_bien": true,
  "pruebas": [
   {
    "prueba": "Sesiones del teléfono",
    "ok": 5,
    "total": 5,
-   "segundos": 0.8,
+   "segundos": 0.6,
    "fallas": []
   },
   {
@@ -24,7 +24,7 @@
    "prueba": "GPS de la app",
    "ok": 8,
    "total": 8,
-   "segundos": 0.7,
+   "segundos": 0.6,
    "fallas": []
   },
   {
@@ -38,14 +38,14 @@
    "prueba": "Datos ajenos y concurrencia",
    "ok": 16,
    "total": 16,
-   "segundos": 2.3,
+   "segundos": 2.4,
    "fallas": []
   },
   {
    "prueba": "Centro de seguridad",
    "ok": 24,
    "total": 24,
-   "segundos": 10.3,
+   "segundos": 10.2,
    "fallas": []
   },
   {
@@ -66,7 +66,7 @@
    "prueba": "Notificaciones push (API + Google)",
    "ok": 15,
    "total": 15,
-   "segundos": 1.1,
+   "segundos": 1.2,
    "fallas": []
   },
   {
@@ -87,7 +87,7 @@
    "prueba": "Respaldos: prueba de restauración",
    "ok": 9,
    "total": 9,
-   "segundos": 0.6,
+   "segundos": 0.5,
    "fallas": []
   },
   {
@@ -136,7 +136,7 @@
    "prueba": "Bot de Telegram propio de cada empresa",
    "ok": 10,
    "total": 10,
-   "segundos": 0.6,
+   "segundos": 0.5,
    "fallas": []
   },
   {
@@ -150,21 +150,21 @@
    "prueba": "Licencia: funciones activables y planes",
    "ok": 20,
    "total": 20,
-   "segundos": 1.1,
+   "segundos": 1.0,
    "fallas": []
   },
   {
    "prueba": "Cerrar todas las demás sesiones",
    "ok": 12,
    "total": 12,
-   "segundos": 2.2,
+   "segundos": 2.1,
    "fallas": []
   },
   {
    "prueba": "CRM de WhatsApp",
    "ok": 26,
    "total": 26,
-   "segundos": 2.7,
+   "segundos": 2.6,
    "fallas": []
   },
   {
@@ -178,28 +178,28 @@
    "prueba": "GPS y SMS solo con servicio en curso",
    "ok": 6,
    "total": 6,
-   "segundos": 0.4,
+   "segundos": 0.3,
    "fallas": []
   },
   {
    "prueba": "Push en la app Android (Firebase)",
    "ok": 20,
    "total": 20,
-   "segundos": 1.0,
+   "segundos": 0.9,
    "fallas": []
   },
   {
    "prueba": "PDF del informe y del cumplido en hoja carta",
    "ok": 24,
    "total": 24,
-   "segundos": 17.8,
+   "segundos": 17.6,
    "fallas": []
   },
   {
    "prueba": "Frecuencia del GPS y del SMS de cada teléfono",
    "ok": 18,
    "total": 18,
-   "segundos": 1.2,
+   "segundos": 1.1,
    "fallas": []
   },
   {
@@ -220,7 +220,7 @@
    "prueba": "Ventana de permisos del GPS en segundo plano",
    "ok": 15,
    "total": 15,
-   "segundos": 1.0,
+   "segundos": 0.9,
    "fallas": []
   },
   {
@@ -241,7 +241,7 @@
    "prueba": "Íconos de las apps desde un solo archivo",
    "ok": 10,
    "total": 10,
-   "segundos": 0.5,
+   "segundos": 0.8,
    "fallas": []
   },
   {
@@ -255,14 +255,14 @@
    "prueba": "Vistas 1.9.18: lista en celular con hora de 12 h e ingreso de la app",
    "ok": 21,
    "total": 21,
-   "segundos": 3.1,
+   "segundos": 3.2,
    "fallas": []
   },
   {
    "prueba": "Fichas 1.9.18: el cambio de custodio, chofer o camión llega a todos sus servicios y al GPS",
    "ok": 11,
    "total": 11,
-   "segundos": 0.5,
+   "segundos": 0.6,
    "fallas": []
   },
   {
@@ -297,7 +297,7 @@
    "prueba": "Licencias: clave pública del panel incluida en el paquete (1.9.19)",
    "ok": 9,
    "total": 9,
-   "segundos": 0.0,
+   "segundos": 0.1,
    "fallas": []
   },
   {
@@ -318,14 +318,14 @@
    "prueba": "Apps: servidor una sola vez, comprobado y sin poder cambiarlo (1.9.20)",
    "ok": 10,
    "total": 10,
-   "segundos": 1.7,
+   "segundos": 1.8,
    "fallas": []
   },
   {
    "prueba": "Formularios de reporte, entrega y servicio ordenados (1.9.20)",
    "ok": 11,
    "total": 11,
-   "segundos": 0.7,
+   "segundos": 0.8,
    "fallas": []
   },
   {
@@ -346,14 +346,14 @@
    "prueba": "Chofer con 2 custodios, sin señal, GPS en la entrega, descargas y portapapeles en las apps (1.9.22)",
    "ok": 12,
    "total": 12,
-   "segundos": 0.8,
+   "segundos": 0.7,
    "fallas": []
   },
   {
    "prueba": "Teclado que no se cierra, ingreso que no se reinicia, aviso de vencidos (1.9.23)",
    "ok": 6,
    "total": 6,
-   "segundos": 5.7,
+   "segundos": 5.8,
    "fallas": []
   },
   {
@@ -374,7 +374,7 @@
    "prueba": "Paradas programadas: editor y estado en el detalle (1.9.25)",
    "ok": 9,
    "total": 9,
-   "segundos": 1.2,
+   "segundos": 1.8,
    "fallas": []
   },
   {
@@ -395,7 +395,28 @@
    "prueba": "Habilitar o editar un custodio en Usuarios actualiza su ficha y sus servicios (1.9.28)",
    "ok": 8,
    "total": 8,
+   "segundos": 0.5,
+   "fallas": []
+  },
+  {
+   "prueba": "Ubicación en tiempo real de Telegram como un GPS más (1.9.29)",
+   "ok": 10,
+   "total": 10,
+   "segundos": 0.5,
+   "fallas": []
+  },
+  {
+   "prueba": "Sala de control por Telegram: vincular, aprobar, rechazar, buscar y reportar (1.9.29)",
+   "ok": 19,
+   "total": 19,
    "segundos": 0.6,
+   "fallas": []
+  },
+  {
+   "prueba": "Pantalla «Sala por Telegram» y GPS de Telegram en los reportes (1.9.29)",
+   "ok": 8,
+   "total": 8,
+   "segundos": 1.4,
    "fallas": []
   },
   {
@@ -409,7 +430,7 @@
    "prueba": "Barrido de pantallas (roles, tamaños y temas)",
    "ok": 954,
    "total": 954,
-   "segundos": 87.0,
+   "segundos": 86.9,
    "fallas": []
   }
  ]
