@@ -6,6 +6,8 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.provider.Settings;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
@@ -19,10 +21,68 @@ import com.getcapacitor.annotation.PermissionCallback;
 @CapacitorPlugin(name = "RccGps", permissions = {
     @Permission(alias = "location", strings = { Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION }),
     @Permission(alias = "notifications", strings = { "android.permission.POST_NOTIFICATIONS" }),
-    @Permission(alias = "sms", strings = { Manifest.permission.SEND_SMS })
+    @Permission(alias = "sms", strings = { Manifest.permission.SEND_SMS }),
+    // 1.9.14: «Permitir todo el tiempo»: sin él, Android corta el GPS con la app en segundo plano
+    @Permission(alias = "background", strings = { "android.permission.ACCESS_BACKGROUND_LOCATION" })
 })
 public class RccGpsPlugin extends Plugin {
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("rcc_gps", Context.MODE_PRIVATE); }
+
+    /** 1.9.17: íconos blancos en la barra de estado y de navegación. La app pinta su encabezado azul oscuro detrás de ellas
+     *  (Android 15+ dibuja de borde a borde) y con el tema claro del teléfono la hora y los íconos salían negros, sin contraste. */
+    @Override public void load() { barrasClaras(); }
+    @Override protected void handleOnResume() { super.handleOnResume(); barrasClaras(); }
+    private void barrasClaras() {
+        try {
+            // getContext() es la pantalla de la app; se usa como Activity básica (el método de Capacitor que la devuelve como AppCompatActivity exige esa librería en el complemento)
+            Context cx = getContext();
+            if (!(cx instanceof android.app.Activity)) return;
+            final android.app.Activity act = (android.app.Activity) cx;
+            act.runOnUiThread(() -> {
+                try {
+                    android.view.Window w = act.getWindow();
+                    WindowInsetsControllerCompat c = WindowCompat.getInsetsController(w, w.getDecorView());
+                    c.setAppearanceLightStatusBars(false);
+                    c.setAppearanceLightNavigationBars(false);
+                } catch (Exception ignored) {}
+            });
+        } catch (Exception ignored) {}
+    }
+
+    /** 1.9.22: guarda en la carpeta «Descargas» del teléfono los documentos que la app genera (PDF, Excel, CSV). En la vista web de
+     *  Android un enlace de descarga de un blob no hace nada; la app web manda el archivo en base64 y aquí se escribe. */
+    @PluginMethod
+    public void guardarArchivo(PluginCall call) {
+        String nombre = call.getString("nombre", "archivo");
+        String mime = call.getString("mime", "application/octet-stream");
+        String b64 = call.getString("base64", "");
+        try {
+            byte[] datos = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
+            nombre = nombre.replaceAll("[\\\\/:*?\"<>|]", "_");
+            String ruta;
+            if (android.os.Build.VERSION.SDK_INT >= 29) {
+                android.content.ContentValues v = new android.content.ContentValues();
+                v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, nombre);
+                v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, mime);
+                v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS + "/Custodiapp");
+                android.content.ContentResolver cr = getContext().getContentResolver();
+                android.net.Uri uri = cr.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                if (uri == null) { call.reject("No se pudo crear el archivo"); return; }
+                java.io.OutputStream os = cr.openOutputStream(uri);
+                if (os == null) { call.reject("No se pudo escribir el archivo"); return; }
+                os.write(datos); os.close();
+                ruta = "Descargas/Custodiapp/" + nombre;
+            } else {
+                java.io.File dir = new java.io.File(getContext().getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS), "Custodiapp");
+                if (!dir.exists()) dir.mkdirs();
+                java.io.File f = new java.io.File(dir, nombre);
+                java.io.FileOutputStream fo = new java.io.FileOutputStream(f);
+                fo.write(datos); fo.close();
+                ruta = f.getAbsolutePath();
+            }
+            JSObject r = new JSObject(); r.put("ruta", ruta); call.resolve(r);
+        } catch (Exception e) { call.reject("No se pudo guardar: " + e.getMessage()); }
+    }
 
     @PluginMethod
     public void start(PluginCall call) {
@@ -40,7 +100,7 @@ public class RccGpsPlugin extends Plugin {
         if (url.isEmpty() || imei.isEmpty() || clave.isEmpty()) { call.reject("Faltan datos del equipo"); return; }
         Context c = getContext();
         prefs(c).edit().putString("url", url).putString("imei", imei).putString("clave", clave)
-            .putInt("seg", Math.max(10, call.getInt("segundos", 30))).putBoolean("activo", true).putBoolean("clave_mala", false).apply();
+            .putInt("seg", Math.max(30, Math.min(3600, call.getInt("segundos", 300)))).putBoolean("activo", true).putBoolean("clave_mala", false).apply();
         ContextCompat.startForegroundService(c, new Intent(c, RccGpsService.class));
         call.resolve();
     }
@@ -50,7 +110,7 @@ public class RccGpsPlugin extends Plugin {
     public void smsConfig(PluginCall call) {
         String num = call.getString("numero", ""), eid = call.getString("eid", ""), sk = call.getString("sk", "");
         if (num.isEmpty() || eid.isEmpty() || sk.isEmpty()) { prefs(getContext()).edit().putString("sms_num", "").apply(); call.resolve(); return; }
-        prefs(getContext()).edit().putString("sms_num", num).putString("sms_eid", eid).putString("sms_sk", sk).putInt("sms_min", Math.max(5, call.getInt("minutos", 30))).apply();
+        prefs(getContext()).edit().putString("sms_num", num).putString("sms_eid", eid).putString("sms_sk", sk).putInt("sms_min", Math.max(5, Math.min(240, call.getInt("minutos", 30)))).apply();
         if (getPermissionState("sms") != PermissionState.GRANTED) { requestPermissionForAlias("sms", call, "permisoSms"); return; }
         JSObject r = new JSObject(); r.put("sms", true); call.resolve(r);
     }
@@ -98,6 +158,21 @@ public class RccGpsPlugin extends Plugin {
 
     @PluginMethod
     public void estadoPermisos(PluginCall call) { call.resolve(estadoPermisosObj()); }
+
+    /** 1.9.14: pide la ubicación «Permitir todo el tiempo». Android 11+ no la muestra en una ventana: abre la pantalla de permisos de
+     *  ubicación de la app, donde el custodio elige «Permitir todo el tiempo». Primero tiene que estar concedida la ubicación normal. */
+    @PluginMethod
+    public void pedirSegundoPlano(PluginCall call) {
+        if (android.os.Build.VERSION.SDK_INT < 29) { call.resolve(estadoPermisosObj()); return; }
+        if (getPermissionState("location") != PermissionState.GRANTED) { requestPermissionForAlias("location", call, "segundoPlanoUbic"); return; }
+        if (getPermissionState("background") == PermissionState.GRANTED) { call.resolve(estadoPermisosObj()); return; }
+        requestPermissionForAlias("background", call, "permisosListo");
+    }
+    @PermissionCallback
+    private void segundoPlanoUbic(PluginCall call) {
+        if (getPermissionState("location") != PermissionState.GRANTED) { call.resolve(estadoPermisosObj()); return; }
+        requestPermissionForAlias("background", call, "permisosListo");
+    }
 
     private JSObject estadoPermisosObj() {
         Context c = getContext(); JSObject r = new JSObject();
@@ -148,6 +223,7 @@ public class RccGpsPlugin extends Plugin {
         r.put("ultimo", p.getLong("ultimo_ok", 0));
         r.put("ultimoSms", p.getLong("sms_ultimo", 0));
         r.put("sms", !p.getString("sms_num", "").isEmpty() && getPermissionState("sms") == PermissionState.GRANTED);
+        r.put("segundos", RccGpsService.intervalo(getContext())); r.put("smsMin", RccGpsService.smsMin(getContext())); // 1.9.10: lo que configuró el panel
         call.resolve(r);
     }
 

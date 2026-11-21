@@ -71,32 +71,65 @@ function gps_actualizar_servicio($d, $lat, $lon, $vel, $t, $fuente) {
     }
     // Equipo asignado a una persona: se busca el servicio activo de ese chofer (por cédula) o custodio
     if ((!$s || ($s['estado'] ?? '') === 'entregado') && !empty($d['asig_tipo']) && !empty($d['asig_id'])) {
-        $s = null; $ced = '';
-        if ($d['asig_tipo'] === 'chofer') { $c = doc_get('conductores/' . $d['asig_id']) ?: []; $ced = preg_replace('/\D/', '', (string) ($c['cedula'] ?? '')); }
-        foreach (q("SELECT path, data FROM docs WHERE coll='servicios' AND eliminado=0")->fetchAll() as $r) {
-            $x = json_decode($r['data'], true); $e = $x['estado'] ?? '';
-            if ($e === 'entregado' || $e === 'programado') continue;
-            $ok = $d['asig_tipo'] === 'custodio' ? (($x['escolta']['escId'] ?? '') === $d['asig_id']) : ($ced !== '' && preg_replace('/\D/', '', (string) ($x['conductor']['cedula'] ?? '')) === $ced);
-            if ($ok) { $s = $x; $sid = substr($r['path'], 10); break; }
-        }
+        $s = null; $sid = '';
+        if ($h = gps_servicio_persona($d)) { $s = $h[1]; $sid = $h[0]; }
     }
     if (!$s || !$sid) return;
+    try { $s = gps_paradas($sid, $s, $lat, $lon, $t); } catch (Throwable $e) {} // 1.9.25: paradas programadas cumplidas con el GPS
     $prev = $s['gpsVivo']['ms'] ?? 0;
-    if ($t - $prev < 840000) return; // la posición en vivo del servicio se renueva cada ~15 min (el recorrido completo queda en gps_posiciones)
+    // la posición en vivo del servicio se renueva cada ~15 min (el recorrido completo queda en gps_posiciones);
+    // 1.9.10: la de un teléfono de custodio o chofer, al ritmo que configuró el panel (p. ej. cada 5 min)
+    $umbral = in_array($d['protocolo'] ?? '', ['app', 'telegram'], true) ? max(50000, gps_min_gps($d['intervalo'] ?? 5) * 48000) : 840000;
+    if ($t - $prev < $umbral) return;
     doc_put('servicios/' . $sid, merge_update(json_decode(json_encode($s)), ['gpsVivo' => ['coords' => round($lat, 6) . ',' . round($lon, 6), 'vel' => $vel, 'ms' => $t, 't' => gmdate('c', (int) ($t / 1000)), 'fuente' => $fuente, 'quien' => !empty($d['asig_tipo']) ? (($d['asig_tipo'] === 'chofer' ? 'Chofer ' : 'Custodio ') . ($d['asig_nombre'] ?? '')) : '', 'disp' => $d['nombre'] ?: $d['imei']]]), 'gps');
 }
 
+/* 1.9.25: paradas programadas. Si el GPS pasa a menos de 300 m de una parada con coordenadas, se anota la hora de llegada; al
+   alejarse más de 500 m, la de salida. La app muestra «✓ 13:42», el tiempo que estuvo y si pasó del permitido. */
+function gps_dist_m($a1, $o1, $a2, $o2) { $r = 6371000; $p = M_PI / 180; $x = sin(($a2 - $a1) * $p / 2) ** 2 + cos($a1 * $p) * cos($a2 * $p) * sin(($o2 - $o1) * $p / 2) ** 2; return 2 * $r * asin(min(1, sqrt($x))); }
+function gps_paradas($sid, $s, $lat, $lon, $t) {
+    $P = $s['paradasP'] ?? null; if (!is_array($P) || !$P || ($s['estado'] ?? '') === 'entregado') return $s;
+    $E = is_array($s['paradasEst'] ?? null) ? $s['paradasEst'] : []; $cambio = false;
+    foreach ($P as $i => $p) {
+        $c = array_map('floatval', explode(',', (string) ($p['coords'] ?? ''))); if (count($c) !== 2 || (!$c[0] && !$c[1])) continue;
+        $d = gps_dist_m($lat, $lon, $c[0], $c[1]); $e = is_array($E[$i] ?? null) ? $E[$i] : [];
+        if ($d <= 300 && empty($e['llego'])) { $e['llego'] = (int) $t; $cambio = true; }
+        elseif ($d > 500 && !empty($e['llego']) && empty($e['salio'])) { $e['salio'] = (int) $t; $cambio = true; }
+        $E[$i] = $e;
+    }
+    if ($cambio) { $s['paradasEst'] = $E; doc_put('servicios/' . $sid, $s, 'gps'); }
+    return $s;
+}
 // 1.9.4: ¿la persona dueña del teléfono (equipo «app-…») tiene un servicio en curso? Si no, la app de Android apaga su GPS y los SMS.
 function gps_persona_activa($imei) {
     $d = q1('SELECT * FROM gps_dispositivos WHERE imei=?', [$imei]); if (!$d || empty($d['asig_tipo']) || empty($d['asig_id'])) return true; // sin dueño conocido: no se corta
-    $ced = ''; if ($d['asig_tipo'] === 'chofer') { $c = doc_get('conductores/' . $d['asig_id']) ?: []; $ced = preg_replace('/\D/', '', (string) ($c['cedula'] ?? '')); }
-    foreach (q("SELECT data FROM docs WHERE coll='servicios' AND eliminado=0")->fetchAll() as $r) {
-        $x = json_decode($r['data'], true); $e = $x['estado'] ?? ''; if ($e === 'entregado' || $e === 'programado') continue;
-        if ($d['asig_tipo'] === 'custodio' ? (($x['escolta']['escId'] ?? '') === $d['asig_id']) : ($ced !== '' && preg_replace('/\D/', '', (string) ($x['conductor']['cedula'] ?? '')) === $ced)) return true;
-    }
-    return false;
+    return gps_servicio_persona($d) !== null;
 }
-function esquema_gps_asig() { static $h = false; if ($h) return; $h = true; foreach (['asig_tipo VARCHAR(12)', 'asig_id VARCHAR(80)', 'asig_nombre VARCHAR(120)', 'plataforma VARCHAR(80)', 'url_externa VARCHAR(500)', 'intervalo INT'] as $c) { try { db()->exec('ALTER TABLE gps_dispositivos ADD COLUMN ' . $c . ' NULL'); } catch (Throwable $e) {} } }
+/* 1.9.15: servicio en curso del custodio o chofer dueño del equipo, sin leer todos los servicios en cada posición.
+   Antes, cada punto de un teléfono decodificaba TODOS los servicios guardados dos veces (¿sigue activo? y ¿en cuál va?).
+   Ahora se recuerda el servicio (srv_cache) y se comprueba solo ese (una lectura por su clave); si terminó o no hay, se busca de nuevo
+   con las mismas reglas de antes. No se recuerda «sin servicio»: un servicio recién asignado se ve en el
+   siguiente punto (si no, el teléfono recibiría «detener» por error). Devuelve [id, datos] o null. */
+function gps_servicio_persona($d) {
+    esquema_gps_asig(); $imei = (string) ($d['imei'] ?? ''); $ahora = ahora_ms();
+    $vale = function ($x) use ($d) {
+        $e = $x['estado'] ?? ''; if (!$x || $e === 'entregado' || $e === 'programado') return false; // mismas reglas que antes de 1.9.15
+        if ($d['asig_tipo'] === 'custodio') return ($x['escolta']['escId'] ?? '') === $d['asig_id'] || ($x['escolta2']['escId'] ?? '') === $d['asig_id']; // 1.9.18: también el custodio 2
+        if (($x['conductor']['conId'] ?? '') !== '' && ($x['conductor']['conId'] ?? '') === $d['asig_id']) return true; // 1.9.18: chofer por su id
+        static $ceds = []; $k = (string) $d['asig_id'];
+        if (!isset($ceds[$k])) { $c = doc_get('conductores/' . $k) ?: []; $ceds[$k] = preg_replace('/\D/', '', (string) ($c['cedula'] ?? '')); }
+        return $ceds[$k] !== '' && preg_replace('/\D/', '', (string) ($x['conductor']['cedula'] ?? '')) === $ceds[$k];
+    };
+    $sc = (string) ($d['srv_cache'] ?? '');
+    if ($sc !== '') { $x = doc_get('servicios/' . $sc); if ($x && $vale($x)) return [$sc, $x]; }
+    $hall = null;
+    foreach (q("SELECT path, data FROM docs WHERE coll='servicios' AND eliminado=0")->fetchAll() as $r) {
+        $x = json_decode($r['data'], true); if ($vale($x)) { $hall = [substr($r['path'], 10), $x]; break; }
+    }
+    if ($imei !== '') q('UPDATE gps_dispositivos SET srv_cache=?, srv_cache_t=? WHERE imei=?', [$hall ? $hall[0] : '', $ahora, $imei]);
+    return $hall;
+}
+function esquema_gps_asig() { static $h = false; if ($h) return; $h = true; foreach (['asig_tipo VARCHAR(12)', 'asig_id VARCHAR(80)', 'asig_nombre VARCHAR(120)', 'plataforma VARCHAR(80)', 'url_externa VARCHAR(500)', 'intervalo INT', 'sms_min INT', 'srv_cache VARCHAR(80)', 'srv_cache_t BIGINT'] as $c) { try { db()->exec('ALTER TABLE gps_dispositivos ADD COLUMN ' . $c . ' NULL'); } catch (Throwable $e) {} } }
 
 /* ----- 1.6.87: ubicación por SMS cuando el custodio o chofer no tiene internet -----
    Formato del mensaje (lo arma la app): «Custodiapp ubicación CU1 <id> <lat> <lon> <hora base36> <firma>»
@@ -112,9 +145,18 @@ function gps_app_equipo($eid, $chofer, $nom, $clave_hash = null) {
         try { q('INSERT INTO gps_dispositivos (id, imei, nombre, protocolo, placa, servicio_id, activo, creado, clave_hash) VALUES (?,?,?,?,?,?,1,?,?)', [nuevo_id(), $imei, 'Teléfono · ' . $nom, 'app', '', '', ahora_ms(), $clave_hash ?: hash('sha256', 'gps:' . bin2hex(random_bytes(12)))]); }
         catch (PDOException $e) { if ($e->getCode() !== '23000') throw $e; if ($clave_hash) q('UPDATE gps_dispositivos SET clave_hash=?, activo=1, protocolo=?, nombre=? WHERE imei=?', [$clave_hash, 'app', 'Teléfono · ' . $nom, $imei]); }
     }
-    q('UPDATE gps_dispositivos SET asig_tipo=?, asig_id=?, asig_nombre=?, intervalo=? WHERE imei=?', [$chofer ? 'chofer' : 'custodio', $eid, $nom, 1, $imei]);
+    // 1.9.10: la frecuencia del teléfono la decide el panel (Mapa de GPS). Un teléfono que aún no la tiene (sms_min vacío) toma
+    // la de la empresa (5 min el GPS y 30 min el SMS); antes se forzaba 1 min en cada registro.
+    [$di, $ds] = gps_app_def();
+    q('UPDATE gps_dispositivos SET asig_tipo=?, asig_id=?, asig_nombre=?, intervalo=CASE WHEN sms_min IS NULL THEN ? ELSE intervalo END, sms_min=COALESCE(sms_min, ?) WHERE imei=?', [$chofer ? 'chofer' : 'custodio', $eid, $nom, $di, $ds, $imei]);
     return $imei;
 }
+/* 1.9.10: frecuencia de los teléfonos de custodios y choferes (app nativa). GPS en minutos (1–60) y SMS sin señal en minutos (10–240). */
+function gps_app_def() { $a = json_decode((string) ajuste('gps_app_def', ''), true) ?: []; return [gps_min_gps($a['gps'] ?? 5), gps_min_sms($a['sms'] ?? 30)]; }
+function gps_min_gps($v) { $v = (int) $v; return $v >= 1 && $v <= 60 ? $v : 5; }
+function gps_min_sms($v) { $v = (int) $v; return $v >= 10 && $v <= 240 ? $v : 30; }
+// Lo que se le dice al teléfono en cada respuesta («X-RCC-Cfg»): segundos entre posiciones y minutos entre SMS
+function gps_app_cfg($d) { [$di, $ds] = gps_app_def(); return ['seg' => gps_min_gps($d['intervalo'] ?? $di) * 60, 'sms' => gps_min_sms($d['sms_min'] ?? $ds)]; }
 // Procesa el texto de un SMS. Devuelve [aceptado(bool), motivo]
 function gps_sms_procesar($txt, $de = '') {
     if (!preg_match('/CU1\s+([A-Za-z0-9_-]{1,40})\s+(-?\d{1,3}\.\d{3,7})\s+(-?\d{1,3}\.\d{3,7})\s+([0-9a-z]{5,8})\s+([0-9a-f]{10})/i', (string) $txt, $m)) return [false, 'formato'];

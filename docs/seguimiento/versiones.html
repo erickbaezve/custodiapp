@@ -96,9 +96,9 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.9",
-  fechaActual: "9 nov 2026",
-  repositorio: { estado: "warn", texto: "Listo en local, GitHub para después" },
+  actual: "1.9.38",
+  fechaActual: "21 nov 2026",
+  repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
   pliego: [
     { estado: "hecho", version: "1.6.37", texto: "Cada destinatario relacionado con uno o varios clientes; se agrega solo al crear un servicio de ese cliente." },
@@ -179,15 +179,219 @@ var DATOS = {
     "Al actualizar a 1.6.40: asignar empresas a cada visitante (Usuarios → Editar datos); sin empresas no verán servicios.",
     "Probar en tu servidor. Antes de actualizar: revisar que custodios y choferes tengan correo o Telegram (si no, ya no podrán entrar).",
     "Editar los destinatarios existentes para asignarles su cliente (aparecen como «Sin cliente»).",
-    "Conectar GitHub (gh ya está instalado; el inicio de sesión falló y quedó para después) y subir el repositorio a «custodiapp».",
+    "Compilar el APK y la app de iPhone 1.9.10 y probar el GPS en segundo plano en teléfonos reales (pantalla apagada, vehículo detenido, modo avión para el SMS).",
+    "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
     {
-      v: "1.9.9", fecha: "21 nov 2026", titulo: "WhatsApp por OpenWA (alternativa no oficial)",
+      v: "1.9.38", fecha: "21 nov 2026", titulo: "WhatsApp por OpenWA (alternativa no oficial)",
       chips: [["ok","24/24 con OpenWA simulado"],["warn","sin probar con un OpenWA real"]],
       hecho: ["Proveedor de WhatsApp a elegir: Meta (oficial) u OpenWA (no oficial, con QR).","Conectar, QR y estado desde el panel; clave cifrada; webhook firmado.","Avisos, códigos, bot y CRM funcionan con OpenWA."],
-      problemas: ["El bot no respondía con OpenWA porque exigía el token de Meta (corregido)."],
+      problemas: ["El bot no respondía con OpenWA porque exigía el token de Meta (corregido).","Se hizo primero sobre main sin el trabajo del celular (1.9.10 a 1.9.37); se pasó encima como 1.9.38."],
       archivos: ["servidor/lib/openwa.php","servidor/lib/mensajeria.php","servidor/lib/wa_crm.php","servidor/lib/bot.php","servidor/api/index.php","servidor/api/extra.php","app/rastreo.html","pruebas/v199_openwa.js"]
+    },
+    {
+      v: "1.9.37", fecha: "18 nov 2026", titulo: "Coordinador y operador en el mismo Telegram",
+      chips: [["ok","11/11 prueba nueva"]],
+      hecho: ["Un mismo Telegram puede tener vinculados el usuario coordinador y el operador.","El bot ofrece «Vincular como operador» y el selector muestra los dos; cada uno actúa con su usuario."],
+      problemas: ["Al vincular el segundo usuario se reemplazaba el primero."],
+      archivos: ["servidor/lib/tg_sala.php","servidor/lib/tg_roles.php","servidor/lib/tg_mas.php"]
+    },
+    {
+      v: "1.9.36", fecha: "18 nov 2026", titulo: "Fotos selladas en todo el sistema, con mini mapa",
+      chips: [["ok","15/15 pruebas nuevas"]],
+      hecho: ["Toda foto de reporte o servicio (app, web, escritorio y Telegram) queda sellada en el servidor con el mismo formato discreto.","Mini mapa de la ubicación abajo a la derecha.","La hora impresa es la de la toma, aunque la foto se suba después sin señal."],
+      problemas: ["El sello solo existía en el teléfono del custodio y en Telegram, con formatos distintos."],
+      archivos: ["servidor/lib/lugar.php","servidor/api/index.php","servidor/rcc-offline.js","servidor/lib/tg_reporte.php","app/rastreo.html"]
+    },
+    {
+      v: "1.9.35", fecha: "18 nov 2026", titulo: "Lo de la app, también en Telegram",
+      chips: [["ok","17/17 prueba nueva"]],
+      hecho: ["Quien hizo el reporte recibe por Telegram si la sala lo aprobó o no, también cuando se revisa desde la app.","Sala: programados, entregados hoy, historial, vencimientos, GPS y resumen del día.","Custodio y chofer: mi servicio, mis reportes y contacto de la sala.","Coordinador u operador sin vincular: código por correo desde el bot."],
+      problemas: ["La confirmación solo llegaba si se aprobaba desde Telegram; el menú de la sala no aparecía sin vincular."],
+      archivos: ["servidor/lib/tg_mas.php","servidor/lib/tg_sala.php","servidor/lib/tg_roles.php","servidor/api/index.php"]
+    },
+    {
+      v: "1.9.34", fecha: "18 nov 2026", titulo: "Telegram: lugar con nombre y fotos selladas",
+      chips: [["ok","11/11 prueba nueva"]],
+      hecho: ["La ubicación de Telegram y la del GPS de la sala quedan con el nombre del lugar, como en la app.","Cada foto de Telegram lleva impresos quién, guía, hora, ubicación, evento y empresa.","Se registra de qué GPS salió la posición y su precisión."],
+      problemas: ["Telegram dejaba «Ubicación GPS (Telegram)» sin nombre y las fotos sin datos."],
+      archivos: ["servidor/lib/lugar.php","servidor/lib/fuentes/","servidor/lib/tg_reporte.php","servidor/lib/tg_sala.php","app/rastreo.html"]
+    },
+    {
+      v: "1.9.33", fecha: "18 nov 2026", titulo: "Dos custodios en todo",
+      chips: [["ok","12/12 prueba nueva"]],
+      hecho: ["Con dos custodios salen los dos en reportes, correos, PDF, enlace público, Telegram, WhatsApp, Excel y buscadores.","Pánico y alertas de la sala con los dos custodios del servicio."],
+      problemas: ["Muchas salidas mostraban solo al primer custodio."],
+      archivos: ["app/rastreo.html","servidor/seguimiento.js","servidor/api/index.php","servidor/lib/panico.php","servidor/lib/tg_sala.php","servidor/lib/apiext.php"]
+    },
+    {
+      v: "1.9.32", fecha: "18 nov 2026", titulo: "Telegram con botones, dinámico e intuitivo",
+      chips: [["ok","19/19 prueba nueva"]],
+      hecho: ["Las pantallas se actualizan en el mismo mensaje al tocar un botón.","Reporte con Atrás, Cancelar y respuestas rápidas por evento.","Aprobación uno por uno en una tarjeta y motivos de rechazo en botones."],
+      problemas: ["Cada respuesta era un mensaje nuevo y el chat se llenaba; había pasos que exigían escribir."],
+      archivos: ["servidor/lib/tg_reporte.php","servidor/lib/tg_sala.php","servidor/lib/tg_roles.php","servidor/lib/telegram.php"]
+    },
+    {
+      v: "1.9.31", fecha: "18 nov 2026", titulo: "El bot de Telegram según el rol",
+      chips: [["ok","16/16 prueba nueva"]],
+      hecho: ["Con varios roles el bot pregunta cómo quiere usarlo y recuerda la elección; con uno, va directo a su menú.","«Cambiar de rol» en cada menú y comandos de Telegram propios de cada rol.","Menú del custodio y del chofer con sus servicios, reporte, pánico y ubicación en tiempo real."],
+      problemas: ["Antes la sala tenía prioridad y una persona que era custodio y chofer solo se reconocía como uno."],
+      archivos: ["servidor/lib/tg_roles.php","servidor/lib/tg_reporte.php","servidor/lib/tg_sala.php","servidor/lib/telegram.php"]
+    },
+    {
+      v: "1.9.30", fecha: "18 nov 2026", titulo: "Alertas por Telegram y correo con historial",
+      chips: [["ok","10/10 prueba nueva"]],
+      hecho: ["/panico en el bot para custodios y choferes, con su última ubicación.","Pánico y novedad crítica llegan a la sala vinculada por Telegram.","El correo del reporte aprobado por Telegram trae el historial completo."],
+      problemas: ["El pánico estaba dentro de la API: se pasó a una función común para usarlo desde Telegram."],
+      archivos: ["servidor/lib/panico.php","servidor/lib/tg_sala.php","servidor/lib/tg_reporte.php","servidor/lib/correo.php","servidor/api/index.php"]
+    },
+    {
+      v: "1.9.29", fecha: "18 nov 2026", titulo: "Todo por Telegram: ubicación en tiempo real y sala de control",
+      chips: [["ok","37/37 pruebas nuevas"]],
+      hecho: ["La ubicación en tiempo real de Telegram es un GPS más de la persona, aparte de la app.","Coordinadores y operadores manejan la sala por Telegram: aprobar, rechazar, reportar, en curso, novedades y búsqueda.","Aviso inmediato por Telegram de cada reporte por aprobar; el correo al cliente lo envía el servidor.","Todos los mensajes del bot con formato: tarjetas, pasos numerados y resumen antes de enviar."],
+      problemas: ["El correo del reporte solo lo armaba la app: aprobar desde Telegram necesitaba una versión del servidor."],
+      archivos: ["servidor/lib/tg_sala.php","servidor/lib/tg_reporte.php","servidor/lib/telegram.php","servidor/lib/gps.php","servidor/api/index.php","app/rastreo.html"]
+    },
+    {
+      v: "1.9.28", fecha: "18 nov 2026", titulo: "Habilitar o editar en Usuarios actualiza la ficha y los servicios",
+      chips: [["ok","8/8 prueba nueva"]],
+      hecho: ["Un solo registro por persona: Usuarios, Custodios/Choferes, servicios y GPS quedan iguales.","Eliminar un custodio o chofer en su panel también lo elimina de Usuarios."],
+      problemas: ["El cambio hecho en Usuarios no llegaba a los servicios; al habilitar no se tocaba la ficha."],
+      archivos: ["servidor/api/index.php","pruebas/v1928_usuario_ficha.js"]
+    },
+    {
+      v: "1.9.27", fecha: "17 nov 2026", titulo: "Corrección: el panel volvió a entregar actualizaciones",
+      chips: [["bad","error de 1.9.24 corregido"],["ok","7/7 descarga real"]],
+      hecho: ["El panel entrega de nuevo las actualizaciones.","Si se niega, el sistema muestra el motivo exacto."],
+      problemas: ["Un comentario mal puesto en descargar.php hacía responder «No autorizado» a todas las instalaciones."],
+      archivos: ["licencias/descargar.php","servidor/lib/licencia.php","pruebas/v1927_descarga.php"]
+    },
+    {
+      v: "1.9.26", fecha: "17 nov 2026", titulo: "Reportes por Telegram",
+      chips: [["ok","12/12 prueba nueva"]],
+      hecho: ["/reporte en el bot: servicio, ubicación, evento, detalle y fotos.","Entrega con quién recibe y foto del documento firmado.","Llega a «Reportes por aprobar» como desde la app."],
+      problemas: [],
+      archivos: ["servidor/lib/tg_reporte.php","servidor/lib/telegram.php","pruebas/v1926_telegram_reporte.php"]
+    },
+    {
+      v: "1.9.25", fecha: "17 nov 2026", titulo: "Paradas programadas mejoradas",
+      chips: [["ok","17/17 pruebas nuevas"]],
+      hecho: ["Paradas con buscador, hora estimada y minutos permitidos.","Llegada y salida marcadas solas con el GPS.","Aviso en rojo si se pasa del tiempo permitido."],
+      problemas: [],
+      archivos: ["app/rastreo.html","servidor/lib/gps.php","pruebas/v1925_*"]
+    },
+    {
+      v: "1.9.24", fecha: "17 nov 2026", titulo: "Licencia vitalicia",
+      chips: [["ok","11/11 prueba nueva"]],
+      hecho: ["Clave vitalicia firmada (VIT-…) atada al dominio, sin depender del panel.","Actualizaciones para siempre desde el panel con esa misma clave.","El instalador la acepta y la comprueba sin conexión al panel."],
+      problemas: ["El instalador pasaba la clave a mayúsculas: habría roto la firma."],
+      archivos: ["licencias/lib.php","licencias/index.php","licencias/descargar.php","servidor/lib/licencia.php","servidor/instalar.php","pruebas/v1924_vitalicia.php"]
+    },
+    {
+      v: "1.9.23", fecha: "17 nov 2026", titulo: "Teclado, ingreso con código y aviso de vencidos en el celular",
+      chips: [["ok","6/6 prueba nueva"]],
+      hecho: ["El teclado ya no se cierra al escribir en un formulario.","El ingreso no vuelve al usuario mientras se escribe el código.","El aviso de documentos vencidos no se monta sobre los botones."],
+      problemas: ["La sincronización de fondo recreaba la pantalla de ingreso.","Redibujar el formulario mientras se escribe cerraba el teclado en Android."],
+      archivos: ["app/rastreo.html","servidor/rcc-offline.js","pruebas/v1923_teclado_ingreso.js"]
+    },
+    {
+      v: "1.9.22", fecha: "17 nov 2026", titulo: "Ajustes de uso: chofer con 2 custodios, sin señal, descargas y portapapeles en las apps",
+      chips: [["ok","11/11 prueba nueva"],["warn","recompilar las apps"]],
+      hecho: ["El chofer ve a los dos custodios.","Aviso claro sin señal (SMS automático o posiciones guardadas).","Precinto aparte de las fotos y fuera de la entrega.","Botones de GPS en la entrega desde la sala.","Ruta junto a la hora en la lista.","Barras fijas que no tapan el contenido.","Descargas en Android, iPhone, Windows y Mac; copiar y pegar en Mac."],
+      problemas: ["En Mac no había menú Edición: Cmd+C y Cmd+V no funcionaban.","En Android los enlaces de descarga no hacían nada."],
+      archivos: ["app/rastreo.html","servidor/rcc-offline.js","escritorio/main.js","movil/capacitor.config.json","movil/plugins/rcc-gps (Android)","pruebas/v1922_varios.js"]
+    },
+    {
+      v: "1.9.21", fecha: "17 nov 2026", titulo: "Volver de «Destinatario» en Nuevo usuario; app de Mac sin «dañada»",
+      chips: [["ok","5/5 prueba nueva"]],
+      hecho: ["En Nuevo usuario, desde el formulario del destinatario se vuelve a cualquier otro rol sin perder lo escrito.","App de Mac con firma ad hoc."],
+      problemas: ["Tocar «Destinatario» por error dejaba al coordinador atrapado en ese formulario."],
+      archivos: ["app/rastreo.html","escritorio/package.json","pruebas/v1920_usuario_rol.js"]
+    },
+    {
+      v: "1.9.20", fecha: "17 nov 2026", titulo: "Formularios ordenados, chat con todos y servidor fijo en las apps",
+      chips: [["ok","28/28 pruebas nuevas"],["warn","paradas y licencia vitalicia: siguiente versión"]],
+      hecho: ["Reporte en un bloque principal; lo opcional cerrado.","Entrega: quién recibe → firma y fotos → ubicación.","Nuevo servicio en el orden de la salida; destinatarios al final con resumen.","Chat con cualquier custodio o chofer con la app; buscador por nombre, documento, placa o guía.","Apps: servidor una sola vez, validado y sin poder cambiarlo."],
+      problemas: ["El buscador del chat solo veía a quienes estaban en ruta.","Las apps no preguntaron el servidor porque se compilaron con la dirección escrita."],
+      archivos: ["app/rastreo.html","escritorio/main.js","movil/www/index.html","pruebas/v1920_*"]
+    },
+    {
+      v: "1.9.19", fecha: "17 nov 2026", titulo: "Pendientes de seguridad",
+      chips: [["ok","34/34 pruebas nuevas"],["warn","nginx: excluir instalar.php de las cabeceras"]],
+      hecho: ["Coordinadores solo con app de códigos o passkey (opción, con 7 días de plazo).","Aviso de ingreso desde equipo o red nueva, también al coordinador principal.","Licencias: la clave pública del panel va en cada actualización; no se aceptan respuestas sin su firma.","Sin scripts en línea en el instalador ni en el panel de licencias.","Documentos vencidos: el aviso del servidor en el idioma de quien envía."],
+      problemas: ["El .htaccess del panel de licencias pisaba su política con nonce."],
+      archivos: ["servidor/lib/auth.php","servidor/lib/avisos.php","servidor/lib/licencia.php","servidor/lib/licencia_pub.php","licencias/lib.php","servidor/instalar.php","pruebas/v1919_*"]
+    },
+    {
+      v: "1.9.18", fecha: "17 nov 2026", titulo: "Fichas por id, documentos vencidos, GPS de todos y Telegram 403",
+      chips: [["ok","74/74 pruebas nuevas"],["warn","probar Telegram en el servidor real"]],
+      hecho: ["El cambio de un custodio, chofer o camión llega a todos sus servicios (también entregados) y a su GPS.","Sin iniciar la ruta si hay SOAT, tecnomecánica, licencia, porte de arma o certificado médico vencido.","«Guardar todo» en custodio y chofer; buscador al habilitar.","Ubicación más reciente entre 2 custodios y chofer; en la revisión, la de cualquiera.","Editar y eliminar rutas habituales y ciudades; la ciudad se ubica con su estado o referencia.","Telegram 403: se repara solo si fue la clave; si es el cortafuegos, se explica.","Celular: hora y ruta separadas en la lista; ingreso de la app debajo de la barra del teléfono."],
+      problemas: ["Al reinstalar cambiaba la clave del webhook y Telegram recibía 403.","Al teléfono del custodio 2 se le pedía apagar el GPS: no figuraba como activo."],
+      archivos: ["servidor/lib/docs.php","servidor/lib/telegram.php","servidor/lib/gps.php","servidor/api/index.php","app/rastreo.html","servidor/rcc-offline.css","pruebas/v1918_*"]
+    },
+    {
+      v: "1.9.17", fecha: "17 nov 2026", titulo: "Barra de estado del teléfono legible en las apps",
+      chips: [["ok","9/9 barra de estado"]],
+      hecho: ["Hora, batería y notificaciones en blanco sobre el encabezado oscuro (Android e iPhone)."],
+      problemas: ["Android 15+ dibuja la app detrás de la barra y el tema claro del teléfono ponía los íconos negros sobre azul oscuro."],
+      archivos: ["movil/configurar-nativo.js","movil/plugins/rcc-gps (Android)","pruebas/v1917_barra_estado.js"]
+    },
+    {
+      v: "1.9.16", fecha: "17 nov 2026", titulo: "Ícono de las 4 apps desde un solo archivo",
+      chips: [["ok","10/10 íconos"],["warn","falta subir el logo a marca/icono.png"]],
+      hecho: ["marca/icono.png genera los íconos de Android (cuadrado, redondo y adaptable), iPhone (1024 sin transparencia), Windows y Mac.","Color de fondo configurable (antes Android lo dejaba blanco)."],
+      problemas: ["Las apps llevaban el ícono viejo «RCC».","iPhone recibía un ícono de 512 px (Apple pide 1024 sin transparencia).","Android copiaba el ícono sin zona segura y sobre fondo blanco."],
+      archivos: ["herramientas/iconos_apps.py","marca/LEEME.md",".github/workflows/instaladores.yml","pruebas/v1916_iconos.py"]
+    },
+    {
+      v: "1.9.15", fecha: "17 nov 2026", titulo: "Revisión general: reportes que no se pierden, GPS liviano, Excel, sesiones y pruebas en GitHub",
+      chips: [["ok","barrido de 954 pantallas sin errores"],["ok","pruebas en GitHub en cada cambio"],["warn","pasos del VPS a cargo del dueño"]],
+      hecho: ["Con el servidor ocupado los reportes quedan en el teléfono y se reenvían (antes se podían perder).","Duplicados simultáneos: un solo registro, sin alertas falsas ni correos repetidos.","El GPS recuerda el servicio de cada teléfono (no lee todos los servicios en cada posición).","Excel con logo, RIF, CONFIDENCIAL y «Generado por» con nombre y rol.","Sesiones: días en el navegador y cierre por inactividad desde Seguridad.","Direcciones: caché, espera entre consultas y LocationIQ opcional.","Barrido automático de todas las pantallas por rol, tamaño y tema.","Las pruebas corren solas en GitHub."],
+      problemas: ["Un error temporal de la base marcaba el reporte como rechazado y el teléfono lo descartaba.","El mismo cambio llegando dos veces a la vez generaba una alerta crítica y error en la sincronización.","La política de seguridad no permitía LocationIQ (corregido al agregarlo)."],
+      archivos: ["servidor/api/index.php","servidor/lib/db.php","servidor/lib/gps.php","servidor/lib/auth.php","servidor/rcc-offline.js","servidor/.htaccess","app/rastreo.html",".github/workflows/pruebas.yml","pruebas/barrido.js","pruebas/v1915_*","docs/HARDENING.md"]
+    },
+    {
+      v: "1.9.14", fecha: "17 nov 2026", titulo: "Ventana de permisos del GPS en segundo plano y app compilada",
+      chips: [["ok","15/15 ventana de permisos"],["warn","probar en teléfonos reales"]],
+      hecho: ["Ventana al abrir la app del custodio o chofer con los pasos que faltan: ubicación «todo el tiempo/Siempre», batería sin restricciones (Android) y ubicación exacta (iPhone).","Obligatoria con un servicio en curso; «Más tarde» sin servicio.","Complemento nativo: pide «Permitir todo el tiempo» (Android) y «Siempre» (iPhone).","La compilación de GitHub ahora agrega al iPhone el permiso «Siempre» y la ubicación en segundo plano (antes faltaban)."],
+      problemas: ["El proyecto de iPhone generado en GitHub no tenía el modo de ubicación en segundo plano: iOS cortaba el GPS al salir de la app."],
+      archivos: ["app/rastreo.html","movil/plugins/rcc-gps (Android e iPhone)",".github/workflows/instaladores.yml","pruebas/v1914_permisos.js"]
+    },
+    {
+      v: "1.9.13", fecha: "17 nov 2026", titulo: "Itinerario en el celular, hora en las listas, «Eliminar» y aviso del GPS",
+      chips: [["ok","15/15 celular y computador"],["ok","la prueba detecta los 5 problemas con el código anterior"]],
+      hecho: ["Itinerario grande: fecha completa en una línea y botones más cerca del texto.","Itinerario mediano: con fecha y la ruta alineada.","En Ruta y Entregados en lista: fecha y hora.","Botón «Eliminar» en custodios y choferes.","Aviso del GPS completo, nombrando a la sala de control (3 idiomas)."],
+      problemas: ["Una regla de celular ocultaba la hora en las listas, también en computador cuando la columna es angosta."],
+      archivos: ["app/rastreo.html","pruebas/v1913_vistas.js"]
+    },
+    {
+      v: "1.9.12", fecha: "17 nov 2026", titulo: "Panel de licencias: aviso «Undefined array key» y límites de consultas",
+      chips: [["ok","5/5 prueba nueva"],["ok","la prueba reproduce el error con el código anterior"]],
+      hecho: ["La pantalla de ingreso del panel ya no muestra el aviso de PHP.","Abrir el panel ya no reinicia los límites de consultas de la API, contacto y pagos."],
+      problemas: ["Los intentos de ingreso y los límites de la API se guardaban en la misma lista con formatos distintos."],
+      archivos: ["licencias/index.php","pruebas/v1912_lic_intentos.sh"]
+    },
+    {
+      v: "1.9.11", fecha: "16 nov 2026", titulo: "Ubicación del reporte: nombre del punto a 200 m o dirección exacta",
+      chips: [["ok","10/10 ubicación"]],
+      hecho: ["A 200 m o menos de un punto de referencia se escribe su nombre exacto.","Más lejos: dirección exacta (calle, sector y ciudad) y el punto como referencia si está a menos de 5 km.","Ya no dice «cerca de» cuando la persona está dentro del pueblo.","Distancias de menos de 1 km en metros."],
+      problemas: ["Decía «cerca de Villa del Rosario» estando dentro de Villa del Rosario."],
+      archivos: ["app/rastreo.html","pruebas/v1911_ubicacion.js"]
+    },
+    {
+      v: "1.9.10", fecha: "16 nov 2026", titulo: "GPS en segundo plano y frecuencia configurable desde el panel",
+      chips: [["ok","pruebas del servidor"],["warn","APK e iPhone sin compilar ni probar en teléfonos reales"]],
+      hecho: ["El GPS del teléfono sigue enviando con la app en segundo plano y con el vehículo detenido.","Frecuencia del GPS (1–60 min) y del SMS sin señal (10–240 min) por teléfono o para todos, desde el Mapa de GPS (coordinador y operador).","El teléfono toma la frecuencia en su próximo envío.","En iPhone se avisa si falta la ubicación «Siempre»."],
+      problemas: ["Con el vehículo detenido no salía ni el GPS ni el SMS: el filtro de 30 m no entregaba posiciones nuevas.","iPhone no permite enviar SMS automáticos (límite de Apple)."],
+      archivos: ["movil/plugins/rcc-gps (Android e iPhone)","servidor/lib/gps.php","servidor/api/extra.php","app/rastreo.html","pruebas/v1910_gps_frecuencia.js"]
+    },
+    {
+      v: "1.9.9", fecha: "16 nov 2026", titulo: "Informe y cumplido en PDF: hoja carta, sin cortes y con logo",
+      chips: [["ok","24/24 prueba del PDF (teléfono oscuro y computador)"],["warn","falta probar en un iPhone real"]],
+      hecho: ["El informe y el cumplido en PDF salen en hoja carta, en modo claro y dentro del margen, también desde el teléfono en modo oscuro.","El logo conserva su proporción (no se recorta).","Las páginas se cortan entre filas y cuadros, nunca a mitad de una línea.","En iPhone el documento se dibuja varias veces para que aparezcan el logo, la firma y las fotos."],
+      problemas: ["La tabla del historial se salía del margen: el PDF tomaba los estilos de la pantalla del teléfono (resuelto con un marco aparte de ancho carta).","Logo y firma en blanco a veces: Safari dibuja la primera vez sin imágenes (resuelto dibujando de nuevo)."],
+      archivos: ["app/rastreo.html (PDF)","pruebas/v199_pdf_carta.js"]
     },
     {
       v: "1.9.8", fecha: "15 nov 2026", titulo: "Notificaciones de Android en 3 idiomas y guía al día",

@@ -20,7 +20,16 @@ function tg_registrar_update($u) {
     if (isset($u['callback_query']['message']['chat']['id'])) {
         $cq = $u['callback_query']; $chat = (string) $cq['message']['chat']['id']; tg_api('answerCallbackQuery', ['callback_query_id' => $cq['id'] ?? '', 'text' => '⏳']);
         $old = q1('SELECT * FROM telegram_chats WHERE chat_id=?', [$chat]); $usr = strtolower($cq['from']['username'] ?? '') ?: ($old['usuario'] ?? '');
+        try { require_once __DIR__ . '/tg_reporte.php'; tgr_editar_desde($chat, $cq['message']['message_id'] ?? null); } catch (Throwable $e) {} // 1.9.32: la respuesta reemplaza el mensaje tocado
+        try { require_once __DIR__ . '/tg_roles.php'; if (tgx_boton($chat, (string) ($cq['data'] ?? ''), $usr, (string) ($old['telefono'] ?? ''), $cq['message']['message_id'] ?? null)) return; } catch (Throwable $e) { error_log('[rcc] tg roles: ' . $e->getMessage()); } // 1.9.31
+        try { require_once __DIR__ . '/tg_sala.php'; if (tgs_boton($chat, (string) ($cq['data'] ?? ''), $cq['message']['message_id'] ?? null)) return; } catch (Throwable $e) { error_log('[rcc] tg sala: ' . $e->getMessage()); } // 1.9.29
+        try { require_once __DIR__ . '/tg_reporte.php'; if (tgr_boton($chat, (string) ($cq['data'] ?? ''), $usr, (string) ($old['telefono'] ?? ''))) return; } catch (Throwable $e) { error_log('[rcc] tg reporte: ' . $e->getMessage()); } // 1.9.26: reportes por Telegram
         require_once __DIR__ . '/bot.php'; bot_tg_mensaje($chat, (string) ($cq['data'] ?? 'menu'), $usr, (string) ($old['telefono'] ?? ''), $cq['message']['message_id'] ?? null); return;
+    }
+    // 1.9.29: ubicación en tiempo real de Telegram. Mientras la persona la comparte, Telegram envía cada movimiento como mensaje editado.
+    if (isset($u['edited_message']['location'], $u['edited_message']['chat']['id'])) {
+        try { require_once __DIR__ . '/tg_reporte.php'; tgr_vivo((string) $u['edited_message']['chat']['id'], $u['edited_message'], true); } catch (Throwable $e) { error_log('[rcc] tg ubicacion: ' . $e->getMessage()); }
+        return;
     }
     $m = $u['message'] ?? null; if (!$m || !isset($m['chat']['id'])) return;
     $chat = (string) $m['chat']['id']; $from = $m['from'] ?? [];
@@ -32,32 +41,67 @@ function tg_registrar_update($u) {
     if ($old) q('UPDATE telegram_chats SET usuario=?, telefono=?, nombre=?, actualizado=? WHERE chat_id=?', [$usr, $tel, $nom, ahora_ms(), $chat]);
     else q('INSERT INTO telegram_chats (chat_id, usuario, telefono, nombre, actualizado) VALUES (?,?,?,?,?)', [$chat, $usr, $tel, $nom, ahora_ms()]);
     $txt = $m['text'] ?? '';
+    if (isset($m['location'])) { try { require_once __DIR__ . '/tg_reporte.php'; tgr_vivo($chat, $m, false); } catch (Throwable $e) { error_log('[rcc] tg ubicacion: ' . $e->getMessage()); } }
+    try { require_once __DIR__ . '/tg_roles.php'; if (!isset($m['contact']) && tgx_mensaje($chat, $m, (string) $usr, (string) $tel)) return; } catch (Throwable $e) { error_log('[rcc] tg roles: ' . $e->getMessage()); } // 1.9.31: menú según el rol
+    try { require_once __DIR__ . '/tg_reporte.php'; if (strpos($txt, '/start') !== 0 && !isset($m['contact']) && tgr_mensaje($chat, $m, (string) $usr, (string) $tel)) return; } catch (Throwable $e) { error_log('[rcc] tg reporte: ' . $e->getMessage()); } // 1.9.26
+    // 1.9.29: coordinadores y operadores vinculados manejan la sala desde Telegram (y «/start v123456» vincula)
+    try { require_once __DIR__ . '/tg_sala.php'; if (!isset($m['contact']) && tgs_mensaje($chat, $m)) return; } catch (Throwable $e) { error_log('[rcc] tg sala: ' . $e->getMessage()); }
     // 1.6.57: bot de consultas (si está activado): todo lo que no sea /start ni compartir número lo responde el bot
     if ($txt !== '' && strpos($txt, '/start') !== 0 && !isset($m['contact'])) { require_once __DIR__ . '/bot.php'; if (bot_tg_mensaje($chat, $txt, $usr, $tel)) return; }
     if (strpos($txt, '/start') === 0 || isset($m['contact'])) {
-        tg_api('sendMessage', ['chat_id' => $chat, 'text' => isset($m['contact']) ? 'Número registrado. Recibirá aquí los reportes de sus servicios.' : 'Listo. Recibirá aquí los reportes de sus servicios. Si la sala de control lo registró por su número de teléfono, toque el botón para compartirlo.',
-            'reply_markup' => json_encode(isset($m['contact']) ? ['remove_keyboard' => true] : ['keyboard' => [[['text' => 'Compartir mi número', 'request_contact' => true]]], 'resize_keyboard' => true, 'one_time_keyboard' => true])]);        require_once __DIR__ . '/bot.php'; if (!empty(bot_cfg()['tg']) && bot_persona('telegram', (string) $tel, (string) $usr)) bot_tg_mensaje($chat, 'menu', $usr, $tel);
+        // 1.9.29: bienvenida con formato; al custodio o chofer reconocido se le explica qué puede hacer desde Telegram
+        $base = isset($m['contact']) ? 'Número registrado. Recibirá aquí los reportes de sus servicios.' : 'Listo. Recibirá aquí los reportes de sus servicios. Si la sala de control lo registró por su número de teléfono, toque el botón para compartirlo.';
+        $bv = '👋 <b>' . (isset($m['contact']) ? '✅ ' : '') . htmlspecialchars($nom !== '' ? $nom : 'Bienvenido', ENT_NOQUOTES, 'UTF-8') . '</b>' . "\n" . $base;
+        try { require_once __DIR__ . '/tg_reporte.php'; $pp = tgr_persona((string) $usr, (string) $tel);
+            if ($pp) $bv .= "\n\n" . tgr_tarjeta('🛡 ' . ($pp['tipo'] === 'chofer' ? 'Chofer' : 'Custodio') . ' · ' . tgh($pp['nombre']), [['📝', '/reporte', 'enviar un reporte con ubicación, evento y fotos'], ['📡', 'Ubicación en tiempo real', 'compártala con este bot durante el viaje (📎 → Ubicación → En tiempo real)'], ['🚨', '/panico', 'alerta inmediata a la sala de control']], 'Sirve aunque no tenga datos móviles en la app.'); } catch (Throwable $e) {}
+        tg_api('sendMessage', ['chat_id' => $chat, 'text' => $bv, 'parse_mode' => 'HTML',
+            'reply_markup' => json_encode(isset($m['contact']) ? ['remove_keyboard' => true] : ['keyboard' => [[['text' => 'Compartir mi número', 'request_contact' => true]]], 'resize_keyboard' => true, 'one_time_keyboard' => true])]);        try { require_once __DIR__ . '/tg_roles.php'; tgx_inicio($chat, (string) $usr, (string) $tel); } catch (Throwable $e) { error_log('[rcc] tg roles: ' . $e->getMessage()); } // 1.9.31: al reconocerlo, su menú (o elegir rol)
     }
 }
 // Sin webhook (lo normal en cPanel) se leen los mensajes nuevos del bot antes de enviar
 /* 1.6.78: los webhooks registrados antes de la 1.6.69 solo pedían «message»: Telegram no enviaba los toques de los botones. Se corrige solo una vez. */
 function tg_webhook_al_dia() {
-    if (ajuste('tg_wh_v', '') === '3') return;
+    if (ajuste('tg_wh_v', '') === '4') return; // 1.9.29: «4» = también pide los mensajes editados (ubicación en tiempo real)
     $i = tg_api('getWebhookInfo'); $url = (string) ($i['result']['url'] ?? '');
     if ($url === '') { // 1.6.82: sin webhook y con https se activa solo (respuesta inmediata del bot y de sus botones)
         if (ajuste('tg_wh_off', '') === '1' || !function_exists('es_https') || !es_https()) return; // sin https se reintenta luego
         $sec = (string) cfg('telegram_secreto', ''); if ($sec === '') { $sec = bin2hex(random_bytes(16)); if (!cfg_guardar(['telegram_secreto' => $sec])) return; }
-        $r = tg_api('setWebhook', ['url' => url_base() . 'api/index.php?r=telegram', 'secret_token' => $sec, 'allowed_updates' => json_encode(['message', 'callback_query'])]);
-        if (!empty($r['ok'])) { ajuste_guardar('tg_wh_v', '3'); auditar('bot_tg_webhook', 'activado solo (https)'); } return; }
-    ajuste_guardar('tg_wh_v', '3');
-    $al = (array) ($i['result']['allowed_updates'] ?? []); if ($al && in_array('callback_query', $al, true)) return;
-    $sec = (string) cfg('telegram_secreto', ''); $q = ['url' => $url, 'allowed_updates' => json_encode(['message', 'callback_query'])]; if ($sec !== '') $q['secret_token'] = $sec;
+        $r = tg_api('setWebhook', ['url' => url_base() . 'api/index.php?r=telegram', 'secret_token' => $sec, 'allowed_updates' => json_encode(['message', 'edited_message', 'callback_query'])]);
+        if (!empty($r['ok'])) { ajuste_guardar('tg_wh_v', '4'); auditar('bot_tg_webhook', 'activado solo (https)'); } return; }
+    ajuste_guardar('tg_wh_v', '4');
+    $al = (array) ($i['result']['allowed_updates'] ?? []); if ($al && in_array('callback_query', $al, true) && in_array('edited_message', $al, true)) return;
+    $sec = (string) cfg('telegram_secreto', ''); $q = ['url' => $url, 'allowed_updates' => json_encode(['message', 'edited_message', 'callback_query'])]; if ($sec !== '') $q['secret_token'] = $sec;
     tg_api('setWebhook', $q);
+}
+/* 1.9.18: «Wrong response from the webhook: 403 Forbidden». El webhook se registra con una clave secreta que Telegram envía en cada
+   mensaje; si la guardada en config.local.php no coincide (al reinstalar se escribe un archivo nuevo sin ella, o cambió el token),
+   el sistema rechaza todo y nadie aparece como «iniciado». Se anota cada rechazo para saber si el 403 lo dio el sistema
+   (se repara solo, volviendo a registrar el webhook con la clave vigente) o el servidor web (cortafuegos: se explica qué permitir). */
+function tg_wh_rechazo_anotar($motivo) {
+    try { $p = json_decode((string) ajuste('tg_wh_rech', ''), true) ?: []; if ((int) ($p['t'] ?? 0) > ahora_ms() - 60000) return;
+        ajuste_guardar('tg_wh_rech', json_encode(['t' => ahora_ms(), 'm' => $motivo])); } catch (Throwable $e) {}
+}
+function tg_wh_rechazo_reciente() { $p = json_decode((string) ajuste('tg_wh_rech', ''), true) ?: []; return (int) ($p['t'] ?? 0) > ahora_ms() - 48 * 3600000 ? $p : null; }
+/* Vuelve a registrar el webhook de ESTE sistema con su clave (si falta, crea una). Sin $forzar solo actúa si Telegram reporta un error
+   y el sistema anotó rechazos por clave. Devuelve null si no hizo nada, o [estado, mensaje]. */
+function tg_webhook_reparar($forzar = false) {
+    $i = tg_api('getWebhookInfo'); $url = (string) ($i['result']['url'] ?? '');
+    if ($url === '' || strpos($url, 'r=telegram') === false) return null; // sin webhook o de otro sistema: no se toca
+    $err = (string) ($i['result']['last_error_message'] ?? '');
+    if (!$forzar && !($err !== '' && tg_wh_rechazo_reciente())) return null;
+    $sec = (string) cfg('telegram_secreto', '');
+    if ($sec === '') { $sec = bin2hex(random_bytes(16)); if (!cfg_guardar(['telegram_secreto' => $sec])) return ['bad', 'No se pudo guardar la clave del webhook en config.local.php (dé permiso de escritura al archivo).']; }
+    $r = tg_api('setWebhook', ['url' => url_base() . 'api/index.php?r=telegram', 'secret_token' => $sec, 'allowed_updates' => json_encode(['message', 'edited_message', 'callback_query'])]);
+    if (empty($r['ok'])) return ['bad', 'Telegram no aceptó el webhook: ' . ($r['description'] ?? 'sin respuesta') . '.'];
+    ajuste_guardar('tg_wh_rech', ''); try { auditar('bot_tg_webhook', 'reparado: la clave no coincidía'); } catch (Throwable $e) {}
+    $pend = (int) ($i['result']['pending_update_count'] ?? 0);
+    return ['ok', 'Webhook reparado: la clave secreta no coincidía (pasa al reinstalar o al cambiar el token) y el sistema rechazaba los mensajes del bot.' . ($pend ? ' Los ' . $pend . ' mensajes en espera llegarán ahora.' : '') . ' Si alguien tocó «Iniciar» antes, pídale que lo toque de nuevo.'];
 }
 function tg_actualizar() {
     tg_esquema(); try { tg_webhook_al_dia(); } catch (Throwable $e) {}
+    try { if ((int) ajuste('tg_rep_t', 0) < time() - 600) { ajuste_guardar('tg_rep_t', (string) time()); tg_webhook_reparar(false); } } catch (Throwable $e) {} // 1.9.18: reparación automática
     $off = (int) ajuste('telegram_offset', 0);
-    $r = tg_api('getUpdates', ['offset' => $off, 'timeout' => 0, 'allowed_updates' => json_encode(['message', 'callback_query'])]);
+    $r = tg_api('getUpdates', ['offset' => $off, 'timeout' => 0, 'allowed_updates' => json_encode(['message', 'edited_message', 'callback_query'])]);
     if (empty($r['ok'])) return;
     foreach ($r['result'] as $u) { tg_registrar_update($u); $off = $u['update_id'] + 1; }
     ajuste_guardar('telegram_offset', (string)$off);
@@ -103,7 +147,15 @@ function tg_diagnostico($destino = '') {
     $o['bot'] = $me['result']['username'] ?? ''; $o['pasos'][] = ['ok', 'Token válido: bot @' . $o['bot'] . '.'];
     $wh = tg_api('getWebhookInfo'); $url = $wh['result']['url'] ?? '';
     if ($url && strpos($url, 'r=telegram') === false) $o['pasos'][] = ['bad', 'El bot tiene un webhook de otro sistema (' . $url . '). Los mensajes no llegan aquí. Bórrelo con el botón «Quitar webhook ajeno».'];
-    elseif ($url) $o['pasos'][] = ['ok', 'Webhook de este sistema activo.' . (!empty($wh['result']['last_error_message']) ? ' Último error: ' . $wh['result']['last_error_message'] : '')];
+    elseif ($url) {
+        // 1.9.18: si Telegram reporta un error, se distingue si lo causó el sistema (clave) o el servidor web (cortafuegos)
+        $le = (string) ($wh['result']['last_error_message'] ?? ''); $led = (int) ($wh['result']['last_error_date'] ?? 0); $pend = (int) ($wh['result']['pending_update_count'] ?? 0);
+        $rep = $le !== '' ? tg_webhook_reparar(false) : null;
+        if ($rep) $o['pasos'][] = $rep;
+        elseif ($le === '' || ($led && $led < time() - 3600)) $o['pasos'][] = ['ok', 'Webhook de este sistema activo.' . ($le !== '' ? ' (Último error, de hace más de una hora: ' . $le . ')' : '')];
+        elseif (stripos($le, '403') !== false || stripos($le, '401') !== false) $o['pasos'][] = ['bad', 'Telegram recibe «' . $le . '» del servidor web antes de llegar a Custodiapp: un cortafuegos bloquea a Telegram (en aaPanel: Nginx WAF / anti-CC o Security; también Cloudflare o ModSecurity del hosting). Permita las direcciones de Telegram 149.154.160.0/20 y 91.108.4.0/22, o la ruta /api/index.php?r=telegram. Mientras tanto toque «Usar sin webhook»: el sistema leerá los mensajes del bot cada vez que alguien lo use.' . ($pend ? ' Hay ' . $pend . ' mensajes en espera.' : '')];
+        else $o['pasos'][] = ['bad', 'Telegram no puede entregar los mensajes al webhook: ' . $le . ($pend ? ' (' . $pend . ' en espera)' : '') . '. Revise que el sitio tenga HTTPS válido y responda desde internet, o toque «Usar sin webhook».'];
+    }
     else { tg_actualizar(); $o['pasos'][] = ['ok', 'Lectura de mensajes del bot sin webhook: correcta.']; }
     tg_esquema();
     $o['contactos'] = q('SELECT chat_id, usuario, telefono, nombre FROM telegram_chats ORDER BY actualizado DESC LIMIT 50')->fetchAll();

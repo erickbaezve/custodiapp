@@ -8,7 +8,7 @@ if (!function_exists('str_contains')) { function str_contains($h, $n) { return $
 date_default_timezone_set(getenv('LIC_ZONA') ?: 'America/Caracas');
 const LIC_DATOS = __DIR__ . '/datos/licencias.php'; // con prefijo <?php exit: no se puede descargar aunque el servidor no lea .htaccess
 const LIC_PREF = "<?php exit; ?>\n";
-const LIC_VERSION = '1.9.9';
+const LIC_VERSION = '1.9.38';
 const FUNCIONES = [
   'telegram' => 'Telegram', 'whatsapp' => 'WhatsApp (compartir y API)', 'correo' => 'Envío de correos', 'estadisticas' => 'Analítica',
   'excel' => 'Descarga de Excel', 'chat' => 'Chat con custodios', 'fotos' => 'Fotos', 'archivo' => 'Archivo mensual',
@@ -134,6 +134,27 @@ function lic_sobre($body, $clave) {
   if ($par) { $o['firma2'] = base64_encode(sodium_crypto_sign_detached($body, $par['sk'])); $o['pub'] = base64_encode($par['pk']); }
   return json_encode($o, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 }
+/* 1.9.19: escribe la clave pública de este panel en lib/licencia_pub.php dentro del ZIP de la actualización. Así cada instalación
+   solo acepta licencias firmadas por este panel (la clave de licencia de un cliente ya no basta para fabricar una respuesta). */
+function lic_zip_fijar_pub(string $bytes): string {
+  $par = lic_par(); if (!$par || !class_exists('ZipArchive')) return $bytes;
+  $tmp = tempnam(sys_get_temp_dir(), 'rccz'); file_put_contents($tmp, $bytes); $z = new ZipArchive(); $hecho = 0;
+  if ($z->open($tmp) === true) {
+    for ($i = 0; $i < $z->numFiles; $i++) { $n = (string) $z->getNameIndex($i);
+      if (preg_match('#(^|/)lib/licencia_pub\.php$#', $n) && $z->locateName(substr($n, 0, -strlen('licencia_pub.php')) . 'licencia.php') !== false) { $nombres[] = $n; } }
+    foreach ($nombres ?? [] as $n) { $z->addFromString($n, "<?php\n/* Clave pública del panel de licencias (la escribió el panel al publicar). */\nreturn '" . base64_encode($par['pk']) . "';\n"); $hecho++; }
+    $z->close();
+  }
+  $o = $hecho ? (string) file_get_contents($tmp) : $bytes; @unlink($tmp); return $o;
+}
+/* 1.9.24: licencia vitalicia firmada (la verifica la instalación sin consultar el panel) */
+function lic_b64u($s) { return rtrim(strtr(base64_encode($s), '+/', '-_'), '='); }
+function lic_vit_emitir(array $c): string {
+  $par = lic_par(); if (!$par) return '';
+  $off = []; foreach (FUNCIONES as $k => $_) if (isset($c['funciones'][$k]) && !$c['funciones'][$k]) $off[] = $k;
+  $body = json_encode(['t' => 'vit', 'v' => 1, 'emp' => (string) ($c['nombre'] ?? ''), 'dom' => lic_dominio($c['dominio_fijo'] ?? ''), 'off' => $off, 'em' => date('Y-m-d'), 'n' => bin2hex(random_bytes(4))], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+  return 'VIT-' . lic_b64u($body) . '.' . lic_b64u(sodium_crypto_sign_detached($body, $par['sk']));
+}
 function lic_clave_nueva() { $a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; $o = ''; for ($i = 0; $i < 20; $i++) { $o .= $a[random_int(0, 31)]; if ($i % 5 == 4 && $i < 19) $o .= '-'; } return $o; }
 /* Estado calculado de una licencia */
 function lic_estado($c) {
@@ -145,6 +166,7 @@ function lic_estado($c) {
   foreach (FUNCIONES as $k => $_) $fun[$k] = !isset($c['funciones'][$k]) || (bool) $c['funciones'][$k];
   $e = ['estado' => 'activa', 'vence' => $c['vence'] ?? '', 'dias' => $dias, 'funciones' => $fun, 'aviso' => trim($c['aviso'] ?? ''), 'empresa' => $c['nombre'] ?? '', 'plan' => $c['plan'] ?? '', 'monto' => trim(($c['monto'] ?? '') . ' ' . ($c['moneda'] ?? '')), 'gracia' => (int) ($c['gracia'] ?? 3), 'desde' => $c['creado'] ?? '',
     'pagos' => array_map(fn($p) => ['t' => $p['t'], 'meses' => $p['meses'], 'monto' => $p['monto'] ?? '', 'ref' => $p['ref'] ?? ''], array_slice(array_reverse($c['pagos'] ?? []), 0, 12)), 'contacto_proveedor' => '', 'reportes' => array_map(fn($r) => ['fecha' => $r['fecha'] ?? '', 'monto' => $r['monto'] ?? '', 'ref' => $r['ref'] ?? '', 'estado' => $r['estado'] ?? 'pendiente', 'motivo' => $r['motivo'] ?? ''], array_slice(array_reverse($c['reportes'] ?? []), 0, 8))];
+  if (($c['tipo'] ?? '') === 'vitalicia') { $e['plan'] = 'Vitalicia'; $e['vence'] = ''; $e['dias'] = null; if (($c['estado'] ?? '') === 'suspendida') { $e['estado'] = 'suspendida'; } return $e; } // 1.9.24
   if (($c['estado'] ?? 'activa') === 'suspendida') { $e['estado'] = 'suspendida'; $e['aviso'] = $e['aviso'] ?: 'El servicio está suspendido. Comuníquese con su proveedor.'; }
   elseif ($dias !== null && $dias < -$gracia && ($c['liberado'] ?? '') !== ($c['vence'] ?? '')) { $e['estado'] = 'vencida'; $e['aviso'] = $e['aviso'] ?: 'Su suscripción venció el ' . $vence->format('d/m/Y') . '. Realice el pago para reactivar el sistema.'; }
   elseif ($dias !== null && $dias < 0 && $dias >= -$gracia) { $e['estado'] = 'aviso'; $e['aviso'] = $e['aviso'] ?: 'Pago pendiente: su suscripción venció el ' . $vence->format('d/m/Y') . '. El sistema se bloqueará en ' . ($gracia + $dias + 1) . ' día(s).'; }

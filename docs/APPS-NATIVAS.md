@@ -45,3 +45,24 @@ Complemento propio en `movil/plugins/rcc-gps` (sin licencias de terceros), insta
 - Se identifica al iniciar sesión (`r=gps_app`); si la clave cambia, la app la renueva y reinicia el servicio.
 - **Importante:** este código no se pudo compilar en este equipo (no hay Android Studio ni Xcode completo). Al compilar por primera vez revise los errores que marque Android Studio/Xcode y pruebe en teléfonos reales: cerrar la app, apagar la pantalla, reiniciar el teléfono y quedarse sin señal.
 - Android 14+: tras reiniciar el teléfono, Android puede impedir reanudar el GPS en segundo plano sin el permiso de ubicación «Permitir todo el tiempo»; en ese caso se reanuda al abrir la app.
+
+## Frecuencia del GPS y del SMS desde el panel · 1.9.10
+- **Mapa de GPS** → toque el teléfono del custodio o chofer → «Frecuencia del teléfono»: cada cuánto envía el GPS (1 a 60 min, 5 por defecto) y cada cuánto sale el SMS sin señal (10 a 240 min, 30 por defecto). Lo pueden cambiar el coordinador y el operador. «Aplicar a todos los teléfonos» lo fija también para los teléfonos nuevos.
+- El teléfono recibe la frecuencia en la respuesta de cada envío (cabecera `X-RCC-Cfg: seg=300;sms=30`) y al registrarse (`r=gps_app`, `r=gps_sms_clave`). No hace falta reinstalar ni volver a entrar.
+- **Android:** sin distancia mínima (antes 30 m: con el vehículo detenido no llegaba ninguna posición y por eso dejaban de salir el GPS y el SMS). Un latido cada minuto pide la ubicación si pasó el intervalo, reintenta lo pendiente y manda el SMS sin datos ni wifi. Una alarma permitida en reposo (`setAndAllowWhileIdle`) despierta el servicio en el reposo profundo (Doze). Para que funcione con la pantalla apagada mucho tiempo, la app debe estar **sin restricciones de batería** (botón «Evitar que el teléfono lo detenga»); en Xiaomi, Huawei, Oppo y Samsung además «Inicio automático» y «Sin restricciones» en los ajustes de batería del fabricante.
+- **iPhone:** sin filtro de distancia; toma la frecuencia del panel. Necesita la ubicación **«Siempre»** y «Ubicación exacta» (con «Mientras se usa», iOS corta el GPS al salir de la app: la app ahora lo avisa). **iPhone no permite que una app envíe SMS sola**: sin señal el custodio debe tocar «Enviar ubicación por SMS».
+- Requiere compilar e instalar el APK / la app de iPhone 1.9.10.
+
+## Ventana de permisos del GPS en segundo plano · 1.9.14
+- Al abrir la app, si falta algo, el custodio o chofer ve «Active el GPS en segundo plano» con un botón por paso. Android: ubicación, «Permitir todo el tiempo» (`pedirSegundoPlano`, abre la pantalla de permisos de ubicación en Android 11+) y batería sin restricciones (`sinOptimizar`). iPhone: «Siempre» (`pedirSiempre`; si iOS ya preguntó, abre Ajustes) y «Ubicación exacta».
+- Obligatoria mientras tenga un servicio en curso; sin servicio, «Más tarde». Al quedar todo listo avisa una vez.
+- Con un APK anterior a 1.9.14 los botones abren Ajustes.
+- **Compilación en GitHub (Actions → Instaladores):** desde 1.9.14 corre `configurar-nativo.js` en Android e iPhone. En iPhone agrega `NSLocationAlwaysAndWhenInUseUsageDescription` y `UIBackgroundModes: location`; sin ellos iOS corta el GPS al salir de la app (las compilaciones anteriores no los traían).
+
+## Ícono de las apps · 1.9.16
+- Un solo archivo: `marca/icono.png` (1024 × 1024, logo centrado, ideal transparente) y opcional `marca/icono-fondo.txt` con el color de fondo.
+- `herramientas/iconos_apps.py` genera Android (cuadrado, redondo y adaptable dentro de la zona segura de 66 dp, con `ic_launcher_background` del color elegido), iPhone (1024 × 1024 sin transparencia) y `escritorio/build/icon.png` (Windows y Mac). La compilación en GitHub lo corre en las 4 apps.
+
+## Barra de estado · 1.9.17
+- `configurar-nativo.js` deja la hora, la batería y las notificaciones en blanco sobre el encabezado oscuro: en Android con `windowLightStatusBar=false`, y el complemento lo refuerza al abrir y al volver; en iPhone con `UIStatusBarStyleLightContent` y `UIViewControllerBasedStatusBarAppearance=false`.
+

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Servidor de pruebas local (SQLite) para Custodiapp. Uso: preparar.sh <carpeta servidor> <carpeta trabajo> [puerto]
-SRC="$1"; W="$2"; PORT="${3:-8095}"; PHP=/opt/homebrew/bin/php
+SRC="$1"; W="$2"; PORT="${3:-8095}"; PHP="${PHP_BIN:-$(command -v php || echo /opt/homebrew/bin/php)}" # 1.9.15: el PHP del equipo (Mac con Homebrew, Linux o GitHub)
 pkill -f "php -S 127.0.0.1:$PORT" 2>/dev/null; sleep 0.5
 rm -rf "$W/srv"; mkdir -p "$W/srv"; cp -R "$SRC/." "$W/srv/"; rm -rf "$W/srv/datos"; mkdir -p "$W/srv/datos"
 # 1.6.65: el captcha propio (1.6.62) se apaga solo en el servidor de pruebas (las pruebas de API no pueden resolverlo)

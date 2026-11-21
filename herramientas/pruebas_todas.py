@@ -44,9 +44,11 @@ if r.returncode:
     sys.exit("No se pudo preparar el servidor de pruebas: " + r.stderr[-400:])
 srv = W / "srv"
 # los correos no salen: se guardan en correos.txt; «falla@demo.test» simula un buzón que rechaza
-parche(srv / "lib/correo.php", "function enviar_correo($para, $asunto, $texto, $html, $adjuntos = []) {\n",
+# (1.9.19: la prueba de muchos destinatarios pone RCC_SMTP_REAL=1 para hablar con su servidor SMTP simulado)
+parche(srv / "lib/correo.php", "function enviar_correo($para, $asunto, $texto, $html, $adjuntos = [], $oculto = false) {\n",
+       "    if (getenv('RCC_SMTP_REAL')) goto real;\n"
        "    if (in_array('falla@demo.test', (array) $para, true)) throw new RuntimeException('buzón inexistente (prueba)');\n"
-       f"    file_put_contents('{W}/correos.txt', json_encode(['para'=>$para,'asunto'=>$asunto,'html'=>$html,'texto'=>$texto]).\"\\n\", FILE_APPEND); return;\n")
+       f"    file_put_contents('{W}/correos.txt', json_encode(['para'=>$para,'asunto'=>$asunto,'html'=>$html,'texto'=>$texto]).\"\\n\", FILE_APPEND); return;\n    real:\n")
 (W / "correos.txt").write_text("")
 # huellas de integridad de esta copia (lleva dos archivos de captura cambiados a propósito)
 sh([sys.executable, str(R / "herramientas/integridad.py")])
@@ -86,6 +88,7 @@ P = [
     ("Auditoría interna: ataques a la API", ["node", "pruebas/v187_auditoria.js"]),
     ("Auditoría interna: correo, integridad y deshacer", ["php", "pruebas/v187_auditoria.php", str(srv)]),
     ("Auditoría interna: panel de licencias", ["zsh", "pruebas/v187_lic_auditoria.sh", str(L)]),
+    ("Panel de licencias: intentos de ingreso y límites", ["zsh", "pruebas/v1912_lic_intentos.sh", str(L)]),
     ("Instalador: app de códigos y Telegram", ["zsh", "pruebas/v189_instalador_totp.sh", str(R / "servidor"), str(W / "inst"), str(R / "licencias")]),
     ("Bot de Telegram propio de cada empresa", ["php", "pruebas/v190_telegram_bot.php", str(srv)]),
     ("Notificaciones push: listas propias", ["node", "pruebas/v190_push_listas.js"]),
@@ -95,7 +98,51 @@ P = [
     ("Sesión de custodios y choferes sin vencimiento", ["php", "pruebas/v192_sesion_escolta.php", str(srv)]),
     ("GPS y SMS solo con servicio en curso", ["php", "pruebas/v194_gps_detener.php", str(srv)]),
     ("Push en la app Android (Firebase)", ["node", "pruebas/v197_push_fcm.js"]),
-    ("WhatsApp por OpenWA (no oficial)", ["node", "pruebas/v199_openwa.js"]),
+    ("PDF del informe y del cumplido en hoja carta", ["node", "pruebas/v199_pdf_carta.js"]),
+    ("Frecuencia del GPS y del SMS de cada teléfono", ["node", "pruebas/v1910_gps_frecuencia.js"]),
+    ("Nombre de la ubicación: punto a 200 m o dirección exacta", ["node", "pruebas/v1911_ubicacion.js"]),
+    ("Vistas: itinerario, hora en listas, Eliminar y aviso del GPS", ["node", "pruebas/v1913_vistas.js"]),
+    ("Ventana de permisos del GPS en segundo plano", ["node", "pruebas/v1914_permisos.js"]),
+    ("Duplicados simultáneos, reintentos y GPS con memoria del servicio", ["node", "pruebas/v1915_duplicados_gps.js"]),
+    ("Excel con logo y confidencialidad, inactividad y direcciones", ["node", "pruebas/v1915_excel_sesion.js"]),
+    ("Íconos de las apps desde un solo archivo", [sys.executable, "pruebas/v1916_iconos.py"]),
+    ("Barra de estado clara en las apps nativas", ["node", "pruebas/v1917_barra_estado.js"]),
+    ("Vistas 1.9.18: lista en celular con hora de 12 h e ingreso de la app", ["node", "pruebas/v1918_vistas.js"]),
+    ("Fichas 1.9.18: el cambio de custodio, chofer o camión llega a todos sus servicios y al GPS", ["node", "pruebas/v1918_fichas.js"]),
+    ("Documentos vencidos 1.9.18: el servicio no inicia la ruta", ["node", "pruebas/v1918_vencidos.js"]),
+    ("Pantallas 1.9.18: Guardar todo, buscador al habilitar, GPS de todos, editar rutas y ciudades", ["node", "pruebas/v1918_ui.js"]),
+    ("Doble factor fuerte obligatorio para coordinadores (1.9.19)", ["node", "pruebas/v1919_dos_fuerte.js"]),
+    ("Aviso de ingreso desde un equipo nuevo (1.9.19)", ["php", "pruebas/v1919_equipo_nuevo.php", str(srv)]),
+    ("Licencias: clave pública del panel incluida en el paquete (1.9.19)", ["php", "pruebas/v1919_licencia_pub.php", str(srv), str(R)]),
+    ("Política de seguridad sin scripts en línea: instalador y panel (1.9.19)", ["node", "pruebas/v1919_csp.js"]),
+    ("Reportes a 20 o más destinatarios: copia oculta, grupos y reintento sin repetir (1.9.19)", ["php", "pruebas/v1919_correos_muchos.php", str(srv)]),
+    ("Apps: servidor una sola vez, comprobado y sin poder cambiarlo (1.9.20)", ["node", "pruebas/v1920_apps_servidor.js"]),
+    ("Formularios de reporte, entrega y servicio ordenados (1.9.20)", ["node", "pruebas/v1920_formularios.js"]),
+    ("Chat: contactos de todos los custodios y choferes y buscador (1.9.20)", ["node", "pruebas/v1920_chat_contactos.js"]),
+    ("Nuevo usuario: volver de Destinatario a otro rol (1.9.21)", ["node", "pruebas/v1920_usuario_rol.js"]),
+    ("Chofer con 2 custodios, sin señal, GPS en la entrega, descargas y portapapeles en las apps (1.9.22)", ["node", "pruebas/v1922_varios.js"]),
+    ("Teclado que no se cierra, ingreso que no se reinicia, aviso de vencidos (1.9.23)", ["node", "pruebas/v1923_teclado_ingreso.js"]),
+    ("Licencia vitalicia firmada, atada al dominio y sin panel (1.9.24)", ["php", "pruebas/v1924_vitalicia.php", str(srv), str(R)]),
+    ("Paradas programadas: llegada y salida con el GPS (1.9.25)", ["php", "pruebas/v1925_paradas.php", str(srv)]),
+    ("Paradas programadas: editor y estado en el detalle (1.9.25)", ["node", "pruebas/v1925_paradas_ui.js"]),
+    ("Reportes de custodios y choferes por Telegram (1.9.26)", ["php", "pruebas/v1926_telegram_reporte.php", str(srv)]),
+    ("Descarga real de la actualización desde el panel (1.9.27)", ["php", "pruebas/v1927_descarga.php", str(R)]),
+    ("Habilitar o editar un custodio en Usuarios actualiza su ficha y sus servicios (1.9.28)", ["node", "pruebas/v1928_usuario_ficha.js"]),
+    ("Ubicación en tiempo real de Telegram como un GPS más (1.9.29)", ["php", "pruebas/v1929_telegram_vivo.php", str(srv)]),
+    ("Sala de control por Telegram: vincular, aprobar, rechazar, buscar y reportar (1.9.29)", ["php", "pruebas/v1929_telegram_sala.php", str(srv)]),
+    ("Pantalla «Sala por Telegram» y GPS de Telegram en los reportes (1.9.29)", ["node", "pruebas/v1929_ui.js"]),
+    ("Telegram: pánico, novedad crítica a la sala y correo con historial (1.9.30)", ["php", "pruebas/v1930_telegram_alertas.php", str(srv)]),
+    ("Telegram con varios roles: elegir rol, menú y comandos de cada uno (1.9.31)", ["php", "pruebas/v1931_telegram_roles.php", str(srv)]),
+    ("Telegram con botones: pantallas en el mismo mensaje, Atrás, respuestas rápidas y cola de aprobación (1.9.32)", ["php", "pruebas/v1932_telegram_botones.php", str(srv)]),
+    ("Dos custodios en todo: compartir, Telegram, correo, PDF, enlace público, Excel y buscadores (1.9.33)", ["node", "pruebas/v1933_dos_custodios.js"]),
+    ("Telegram: nombre del lugar y fotos selladas con los datos del reporte (1.9.34)", ["php", "pruebas/v1934_telegram_lugar_fotos.php", str(srv)]),
+    ("Telegram: aviso de aprobación desde la app, más funciones de la sala y del custodio, vínculo por correo (1.9.35)", ["php", "pruebas/v1935_telegram_mas.php", str(srv)]),
+    ("Fotos selladas en el servidor con mini mapa (app, web y Telegram) (1.9.36)", ["php", "pruebas/v1936_fotos_selladas.php", str(srv)]),
+    ("La app envía los datos de cada foto para el sello (1.9.36)", ["node", "pruebas/v1936_fotos_ui.js"]),
+    ("Telegram: coordinador y operador en el mismo Telegram (1.9.37)", ["php", "pruebas/v1937_telegram_dos_usuarios.php", str(srv)]),
+    ("Telegram: webhook con 403 se repara o se explica", ["php", "pruebas/v1918_telegram_webhook.php", str(srv)]),
+    ("WhatsApp por OpenWA (no oficial) (1.9.38)", ["node", "pruebas/v199_openwa.js"]),
+    ("Barrido de pantallas (roles, tamaños y temas)", ["node", "pruebas/barrido.js"]),
 ]
 res = []
 for nombre, cmd in P:

@@ -1,0 +1,47 @@
+# 1.9.15: corre todas las pruebas automáticas (herramientas/pruebas_todas.py) en cada subida y en cada solicitud de cambios.
+# Si alguna falla, GitHub lo marca en rojo y deja el resultado en «Artifacts» (pruebas/ultimo_resultado.json).
+# También se puede lanzar a mano: pestaña «Actions» → «Pruebas» → «Run workflow».
+name: Pruebas
+on:
+  push:
+    branches: ["**"]
+    paths-ignore: ["docs/**", "**/*.md"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: pdo_sqlite, pdo_mysql, openssl, curl, mbstring, zip, gd, intl, sodium
+          ini-values: memory_limit=512M
+          coverage: none
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Herramientas (zsh, Playwright con Chromium)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq zsh
+          python3 -m pip install --quiet pillow || sudo apt-get install -y -qq python3-pil
+          mkdir -p "$RUNNER_TEMP/nm" && cd "$RUNNER_TEMP/nm" && npm init -y >/dev/null
+          npm install --silent playwright@1.49.1 terser clean-css acorn
+          npx playwright install --with-deps chromium
+      - name: Traducciones y compilación de la app
+        run: |
+          python3 herramientas/gen_i18n.py
+          NODE_PATH="$RUNNER_TEMP/nm/node_modules" python3 herramientas/construir_app.py
+          git diff --stat -- servidor/app.js servidor/index.html | tail -1 || true
+      - name: Todas las pruebas
+        run: NODE_PATH="$RUNNER_TEMP/nm/node_modules" PHP_CLI_SERVER_WORKERS=4 python3 herramientas/pruebas_todas.py
+      - name: Resultado
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: resultado-pruebas, path: pruebas/ultimo_resultado.json }

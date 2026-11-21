@@ -62,6 +62,8 @@ case 'gps': {
     if ($code !== 200) err($msg, $code);
     // 1.9.4: al teléfono del custodio o chofer se le avisa cuando ya no tiene servicios en curso (la app apaga el GPS y los SMS)
     if (str_starts_with($idg, 'app-') && !gps_persona_activa($idg)) header('X-RCC-Detener: 1');
+    // 1.9.10: el teléfono toma en cada envío la frecuencia que fijó el panel (GPS y SMS sin señal)
+    if (str_starts_with($idg, 'app-')) { esquema_gps_asig(); $dg = q1('SELECT intervalo, sms_min FROM gps_dispositivos WHERE imei=?', [preg_replace('/[^A-Za-z0-9_.:-]/', '', $idg)]); if ($dg) { $cf = gps_app_cfg($dg); header('X-RCC-Cfg: seg=' . $cf['seg'] . ';sms=' . $cf['sms']); } }
     echo '[]'; exit; // OwnTracks espera un arreglo JSON
 }
 case 'gps_app': {
@@ -76,7 +78,8 @@ case 'gps_app': {
     $clave = rtrim(strtr(base64_encode(random_bytes(12)), '+/', 'AB'), '='); $h = hash('sha256', 'gps:' . $clave);
     gps_app_equipo($eid, $chofer, $nom, $h);
     auditar('gps_app', $imei, $u['id']);
-    responder(['imei' => $imei, 'clave' => $clave, 'url' => url_base() . 'api/index.php?r=gps&id=' . rawurlencode($imei)]);
+    $cf = gps_app_cfg(q1('SELECT intervalo, sms_min FROM gps_dispositivos WHERE imei=?', [$imei]) ?: []);
+    responder(['imei' => $imei, 'clave' => $clave, 'url' => url_base() . 'api/index.php?r=gps&id=' . rawurlencode($imei), 'segundos' => $cf['seg'], 'sms_min' => $cf['sms']]);
 }
 case 'gps_sms_clave': {
     // 1.6.87: clave para firmar los SMS de ubicación (estable por persona) y número que los recibe. No cambia la clave del GPS por internet.
@@ -86,7 +89,31 @@ case 'gps_sms_clave': {
     $num = preg_replace('/[^0-9+]/', '', (string) ajuste('gps_sms_num', '')); if ($num === '') responder(['sms' => '']);
     $ctx = ctx_usuario($u); $eid = preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($ctx['perfil']['escoltaId'] ?? '')); if ($eid === '') err('Su usuario no está asociado a un custodio o chofer.');
     gps_app_equipo($eid, !empty($ctx['perfil']['chofer']), mb_substr(trim((string) ($ctx['perfil']['nombre'] ?? $u['nombre'] ?? $u['usuario'])), 0, 100));
-    responder(['sms' => $num, 'eid' => $eid, 'sk' => gps_sms_clave($eid)]);
+    $cf = gps_app_cfg(q1('SELECT intervalo, sms_min FROM gps_dispositivos WHERE imei=?', ['app-' . $eid]) ?: []);
+    responder(['sms' => $num, 'eid' => $eid, 'sk' => gps_sms_clave($eid), 'minutos' => $cf['sms']]);
+}
+case 'gps_frecuencia': {
+    // 1.9.10: el coordinador o el operador fija cada cuánto envía la ubicación el teléfono de un custodio o chofer y cada cuánto
+    // sale el SMS sin señal. El teléfono lo toma en su próximo envío. «todos»: a todos los teléfonos y como valor de la empresa.
+    solo_post(); $u = usuario_actual(); if (!in_array($u['rol'], ['admin', 'operador'], true)) err('Sin permiso', 403);
+    require_once __DIR__ . '/../lib/gps.php';
+    if (!licencia_funcion('gps')) err('El rastreo GPS no está incluido en el plan contratado.', 402);
+    $in = entrada(); $g = (int) ($in['gps'] ?? 0); $s = (int) ($in['sms'] ?? 0);
+    if ($g < 1 || $g > 60) err('El GPS se envía cada 1 a 60 minutos.');
+    if ($s < 10 || $s > 240) err('El SMS sin señal sale cada 10 a 240 minutos.');
+    esquema_gps_asig();
+    if (!empty($in['todos'])) {
+        ajuste_guardar('gps_app_def', json_encode(['gps' => $g, 'sms' => $s]));
+        $n = q("UPDATE gps_dispositivos SET intervalo=?, sms_min=? WHERE protocolo='app'", [$g, $s])->rowCount();
+        auditar('gps_frecuencia', 'todos: GPS ' . $g . ' min, SMS ' . $s . ' min', $u['id']);
+        responder(['ok' => true, 'equipos' => $n]);
+    }
+    $imei = preg_replace('/[^A-Za-z0-9_.:-]/', '', (string) ($in['imei'] ?? ''));
+    $d = q1('SELECT imei, protocolo FROM gps_dispositivos WHERE imei=?', [$imei]); if (!$d) err('Equipo no encontrado.', 404);
+    if ($d['protocolo'] !== 'app') err('Solo los teléfonos con la app de Custodiapp reciben la frecuencia desde aquí. En otros equipos se configura en el propio equipo.');
+    q('UPDATE gps_dispositivos SET intervalo=?, sms_min=? WHERE imei=?', [$g, $s, $imei]);
+    auditar('gps_frecuencia', $imei . ': GPS ' . $g . ' min, SMS ' . $s . ' min', $u['id']);
+    responder(['ok' => true, 'equipos' => 1]);
 }
 case 'gps_sms_cfg': {
     // 1.6.87: número que recibe los SMS de ubicación y dirección (con clave) para la app pasarela o el proveedor de SMS
@@ -119,8 +146,9 @@ case 'gps_dispositivos': {
     if (!licencia_funcion('gps')) responder(['dispositivos' => [], 'plan' => false]);
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
         esquema_gps_asig();
-        $L = q('SELECT id, imei, nombre, protocolo, placa, servicio_id, activo, ultimo, lat, lon, vel, asig_tipo, asig_id, asig_nombre, plataforma, url_externa, intervalo FROM gps_dispositivos ORDER BY nombre')->fetchAll();
-        responder(['dispositivos' => $L, 'url' => url_base() . 'api/index.php?r=gps']);
+        $L = q('SELECT id, imei, nombre, protocolo, placa, servicio_id, activo, ultimo, lat, lon, vel, asig_tipo, asig_id, asig_nombre, plataforma, url_externa, intervalo, sms_min FROM gps_dispositivos ORDER BY nombre')->fetchAll();
+        [$di, $ds] = gps_app_def();
+        responder(['dispositivos' => $L, 'url' => url_base() . 'api/index.php?r=gps', 'app_def' => ['gps' => $di, 'sms' => $ds]]);
     }
     if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);
     $in = entrada(); $imei = preg_replace('/[^A-Za-z0-9_.:-]/', '', (string) ($in['imei'] ?? ''));
@@ -167,7 +195,7 @@ case 'usuario_dos_reset': {
     $in = entrada(); $u = q1('SELECT * FROM usuarios WHERE id=?', [(string) ($in['uid'] ?? '')]);
     if (!$u || $u['rol'] === 'escolta') err('Usuario no encontrado.', 404);
     if ($u['rol'] === 'admin' && $u['id'] !== $a['id'] && $a['id'] !== primer_admin_id()) err('Solo el coordinador principal puede restablecer a otro coordinador.', 403);
-    foreach (['2fa:', '2fa_disp:', '2fa_canal:', 'totp_p:', '2fa_metodo:', '2fa_cfg:', 'passkeys:'] as $k) { try { ajuste_guardar($k . $u['id'], ''); } catch (Throwable $e) {} }
+    foreach (['2fa:', '2fa_disp:', '2fa_canal:', 'totp_p:', '2fa_metodo:', '2fa_cfg:', 'passkeys:', 'fuerte_plazo:', '2fa_dispF:'] as $k) { try { ajuste_guardar($k . $u['id'], ''); } catch (Throwable $e) {} }
     q('UPDATE usuarios SET totp=NULL, intentos=0, bloqueado_hasta=0 WHERE id=?', [$u['id']]); q('DELETE FROM sesiones WHERE usuario_id=?', [$u['id']]);
     auditar('dos_pasos_restablecido', $u['usuario'], $a['id'], 'aviso'); responder(['ok' => true]);
 }
@@ -230,8 +258,9 @@ case 'dos_pasos': {
         q('UPDATE usuarios SET totp=? WHERE id=?', [cifrar($sec), $u['id']]); ajuste_guardar('totp_p:' . $u['id'], ''); $agregarAct('app'); if (dos_metodo($u, $pf)['metodo'] === '' || dos_metodo($u, $pf)['metodo'] === 'auto') ajuste_guardar('2fa_metodo:' . $u['id'], 'app');
         auditar('dos_pasos_app', 'activada', $u['id'], 'aviso'); responder(['ok' => true]);
     }
+    $ultimoFuerte = function ($mt) use ($u) { if (dos_fuerte_exigido($u) && dos_fuerte_metodos($u) === [$mt] && !($mt === 'passkey' && count(passkeys_de($u['id'])) > 1)) err('Su empresa exige app de códigos o passkey a los coordinadores: configure otro de esos métodos antes de quitar este.'); }; // 1.9.19
     if ($acc === 'quitar') {
-        $conf_clave(); q('UPDATE usuarios SET totp=NULL WHERE id=?', [$u['id']]);
+        $ultimoFuerte('app'); $conf_clave(); q('UPDATE usuarios SET totp=NULL WHERE id=?', [$u['id']]);
         if ((string) ajuste('2fa_metodo:' . $u['id'], '') === 'app') $fallback();
         auditar('dos_pasos_app', 'quitada', $u['id'], 'aviso'); responder(['ok' => true]);
     }
@@ -253,7 +282,7 @@ case 'dos_pasos': {
         auditar('dos_pasos_passkey', 'registrada', $u['id'], 'aviso'); responder(['ok' => true]);
     }
     if ($acc === 'passkey_quitar') {
-        $conf_clave(); $id = (string) ($in['id'] ?? ''); $PK = array_values(array_filter(passkeys_de($u['id']), fn($c) => $c['id'] !== $id)); passkeys_guardar($u['id'], $PK);
+        $ultimoFuerte('passkey'); $conf_clave(); $id = (string) ($in['id'] ?? ''); $PK = array_values(array_filter(passkeys_de($u['id']), fn($c) => $c['id'] !== $id)); passkeys_guardar($u['id'], $PK);
         if (!$PK && (string) ajuste('2fa_metodo:' . $u['id'], '') === 'passkey') $fallback();
         auditar('dos_pasos_passkey', 'quitada', $u['id'], 'aviso'); responder(['ok' => true]);
     }

@@ -31,7 +31,7 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
-## 1.9.9 · 21 de noviembre de 2026 (Claude) — WhatsApp por OpenWA como alternativa a la API de Meta
+## 1.9.38 · 21 de noviembre de 2026 (Claude) — WhatsApp por OpenWA como alternativa a la API de Meta
 
 **Pedido del dueño:** integrar de forma alterna OpenWA (https://www.open-wa.org/ y https://github.com/rmyndharis/OpenWA: es el mismo proyecto; MIT; servidor NestJS en Docker, puerto 2785).
 
@@ -68,6 +68,720 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 **Prueba nueva:** `v199_openwa.js` (24), con un OpenWA simulado. La de Meta (`v192_wa_crm.js`) sigue en 26/26.
 
 **Sin probar:** con un OpenWA real (Docker) y un número real.
+
+
+**Compatibilidad PHP 8.5:** `imagedestroy()` (fotos selladas de la 1.9.34–1.9.36, `lib/lugar.php` y `api/index.php`) es obsoleta en PHP 8.5 y su aviso rompía la lectura de resultados de 5 pruebas. Se reemplazó por `img_libera()` (`lib/db.php`), que solo la llama en PHP < 8.
+
+**Pruebas:** 1804/1804 en este Mac (PHP 8.5), con `playwright` (Chromium) y `Pillow` instalados para las pruebas de pantallas e íconos.
+
+**Integración con el trabajo del celular:** se hizo primero como «1.9.9» sobre `main` sin saber que la sesión del celular había seguido hasta la 1.9.37 en la rama `claude/pdf-carta-1.9.9` (PR abierto). Se pasó a esa rama como **1.9.38** (rama `claude/openwa-1.9.38`). El commit «1.9.9 OpenWA» que quedó en `main` está pendiente de decisión del dueño.
+
+---
+
+## 1.9.37 · 18 de noviembre de 2026 (Claude) — Coordinador y operador en el mismo Telegram
+
+**Pedido del dueño:** «tengo el mismo usuario de Telegram para coordinador y para operador pero no encuentro la manera de entrar como operador; pude entrar como coordinador».
+
+**Causa:** cada Telegram guardaba un solo usuario de la sala (`tgs:<chat>` = un id); al vincular el segundo se borraba el primero, y `tgm_staff_candidato` solo ofrecía vincular si no había ningún usuario de la sala vinculado.
+
+**Qué se hizo:**
+- `tgs:<chat>` guarda una lista (JSON; el formato viejo, un id suelto, se sigue leyendo). `tgs_usuarios($chat)` devuelve los usuarios de la sala por rol; `tgs_usuario($chat)` el del rol elegido (`tgmodo`). `tgs_vincular` agrega a la lista; `tgs_desvincular` quita solo ese usuario; `tgs_chats` no repite el chat (y devuelve los ids como texto).
+- `tgx_roles` incluye coordinador y operador a la vez; el selector muestra el nombre de cada uno y los botones «🔗 Vincular como …» de los usuarios de la sala de esa persona que aún no están vinculados (`tgm_staff_candidatos`, por usuario de Telegram o teléfono del perfil). `/start` lo ofrece una vez al día; el código va al correo de ESE usuario (`t:vinc:<id>`, solo si coincide con el Telegram).
+- Prueba `v1937_telegram_dos_usuarios.php` (11/11). Problema encontrado en la prueba: los ids de chat usados como claves de un arreglo PHP se volvían números; corregido.
+
+---
+
+## 1.9.36 · 18 de noviembre de 2026 (Claude) — Fotos selladas en todo el sistema, con mini mapa
+
+**Pedido del dueño:** «toda foto que se envíe por medio del sistema, bien sea apps o web, tenga esos datos de la persona y usuario que envía; mejora el formato y a la derecha, abajo, la ubicación en imagen; todo de manera sutil, que no sea intrusivo».
+
+**Qué se hizo:**
+- `servidor/lib/lugar.php`: `foto_sello($bytes, $d)` reemplaza a `foto_sellar` (que queda como compatibilidad). Velo degradado (de transparente a oscuro suave), texto a la izquierda en tamaños chicos (nombre y rol en amarillo, usuario en gris al lado; guía · placa · cliente; lugar; evento; fecha · coordenadas ±m; empresa · «Enviado desde …»), líneas largas a una segunda línea. Mini mapa abajo a la derecha: `foto_mapa()` une hasta 4 mosaicos de OpenStreetMap (zoom 16) centrados en el punto, con pin, crédito «© OpenStreetMap» y bordes redondeados; los mosaicos se guardan 30 días en `datos/mapas/`. `RCC_TILE_BASE` solo para pruebas.
+- `foto_subir` (API): las imágenes de las carpetas «reportes» y «servicios» se sellan con `foto_datos_subida()`: quién, rol y usuario salen de la sesión (no del teléfono); guía, placa y cliente del servicio (`sid`); lugar con `lugar_nombre`; la hora es la de la toma si es razonable (≤7 días), si no la de subida. Firmas, logos y documentos de fichas no se sellan.
+- App: ya no sella en el teléfono (`fotoSellada` quedó sin uso); cada foto guarda la posición y la hora de la toma y viaja con `fotoMeta()` (servicio, coordenadas o las del reporte, precisión, evento, canal). La cola de la app (`rcc-offline.js`) guarda esos datos y los envía como `sello`.
+- Telegram usa el mismo formato (`tgr_sello` devuelve los datos; incluye el @usuario de Telegram).
+- Pruebas: `v1936_fotos_selladas.php` (9/9, subida real por la API con mapas simulados) y `v1936_fotos_ui.js` (6/6). Muestra: `docs/comercial/foto-sellada-mapa.jpg`.
+
+---
+
+## 1.9.35 · 18 de noviembre de 2026 (Claude) — Lo de la app, también en Telegram
+
+**Pedido del dueño:** «la sala debe informar también si aprobó o no el reporte como confirmación; impleméntale más cosas que ya estén en el sistema, que no se te quede nada. ¿Para operador y coordinador no hay menú en Telegram?».
+
+**Qué se hizo:**
+- Nuevo `servidor/lib/tg_mas.php`. `tgm_avisar_revision()`: aviso con tarjeta (evento, ubicación, motivo, quién revisó y cuándo) a quien hizo el reporte; su chat sale de `tgChat` o de su ficha (Telegram o teléfono). Lo dispara `sync` cuando un `propuestas/*/items/*` pasa de «pendiente» a «aprobado» o «rechazado» (aprobación desde la app) y también `tgs_aprobar`/`tgs_rechazar` (desde Telegram).
+- Sala: `tgm_lista` (programados, entregados hoy), `tgm_historial` (12 reportes más recientes), `tgm_vencimientos` (mismas reglas que la barra de la app: 15 días), `tgm_gps` (equipos con señal y antigüedad), `tgm_resumen` (en curso, programados, entregados, reportes y críticas de hoy, por aprobar, pánico, documentos). Botones en el menú y comandos de texto.
+- Custodio y chofer: `tgm_mi_servicio` (ruta, carga, precintos, chofer y custodios, paradas programadas con su estado), `tgm_mis_reportes`, `tgm_contacto` (teléfono, WhatsApp con el código de país, correo).
+- **Menú de la sala**: sí existía, pero solo tras vincular el Telegram con el código de la app; por eso el dueño no lo veía. Ahora, si un coordinador u operador (por su usuario de Telegram o teléfono en el perfil) escribe /start sin vincular, se le ofrece «🔗 Vincular»: el código de 6 dígitos le llega a su correo registrado y se escribe en el chat (`tgm_enviar_codigo`, una vez cada 2 min).
+- Prueba `v1935_telegram_mas.php` (17/17): incluye una aprobación real desde la app (por `sync`, con un servidor que usa el Telegram simulado). Problema encontrado: el WhatsApp de la sala escrito con 0 (0414…) no se pasaba al formato internacional; corregido.
+
+---
+
+## 1.9.34 · 18 de noviembre de 2026 (Claude) — Telegram: lugar con nombre y fotos selladas
+
+**Pedido del dueño:** «cuando sala aprueba dice "Ubicación GPS (Telegram)" y debe decir la ubicación exacta con nombre del buscador; todas las fotos que se envían en Telegram deben tener impresas ubicación, hora, nombre de la persona que envía, en fin todo lo que lleva un reporte; mira qué más puedes implementar».
+
+**Qué se hizo:**
+- Nuevo `servidor/lib/lugar.php`: `lugar_nombre($lat, $lon)` con las mismas reglas que la app (`puntoCercano` + `viaCercana`): punto del catálogo a ≤200 m (exacto), si no dirección de OpenStreetMap o LocationIQ (clave de Integraciones → Mapas) + «· a X km de <punto>» (≤5 km). Caché 30 días en ajustes `geo:<lat4,lon4>`, 1,1 s entre consultas a OpenStreetMap, identificación genérica del cliente. `RCC_GEO_BASE` solo para pruebas.
+- `foto_sellar($bytes, $lineas)`: GD + fuente DejaVu (incluida en `servidor/lib/fuentes/` con su licencia, protegida por `.htaccess`); reduce a 1600 px, franja oscura abajo, primera línea en negrita amarilla, líneas largas pasan a la siguiente. `tgr_sello()` arma las líneas del reporte; la foto del documento firmado dice «Entrega · Recibe: …».
+- Telegram: la ubicación del custodio o chofer queda con nombre, `gpsQuien` = «Telegram de …», `fuenteGps` y `precision`; el GPS que elige la sala también se nombra; `tgs_aprobar` nombra los reportes viejos genéricos. Tarjeta de aprobación y correo del servidor con «GPS de … (±m)»; en la app el dato «Posición del GPS de» muestra la precisión.
+- Prueba `v1934_telegram_lugar_fotos.php` (11/11). Muestra: `docs/comercial/telegram-foto-sellada.jpg`.
+
+---
+
+## 1.9.33 · 18 de noviembre de 2026 (Claude) — Dos custodios en todo
+
+**Pedido del dueño:** «recuerda que cuando hay 2 custodios deben salir 2 custodios tanto en el reporte como en los PDF como en los links, etc.».
+
+**Qué se hizo:**
+- App: `escsDe(s)`, `escNoms(s)` y `escLbl(s)` (custodio 1 y 2, respetando «sin custodio»). Se usan en `shareTxt` (WhatsApp), `tgHtml` (Telegram), correo del reporte (fila «Custodios» con los dos; en el HTML uno por línea), `informeHtml` y `cumplidoHtml` (PDF: bloque «Custodio 2»), ficha del servicio (una ficha por custodio con sus botones de contacto), `idCard`, `mapaSelHtml`, línea de tiempo, lista de entregados (`entlFila`), Excel (misma columna, nombres y teléfonos separados por «·»), buscadores (`srvMatch`, lista, entregados, búsqueda global por nombre, documento o vehículo del custodio 2), estadísticas por custodio, `svsDe` (chats), `gpsExtSrv` e historial de cambios.
+- Servidor: enlace público de seguimiento (`escolta2` en la API pública y «Custodios» en `seguimiento.js`), API externa (`custodio2`), pánico (texto, Telegram y correo con «Custodios del servicio»), alerta de pánico a la sala por Telegram (Custodio 2) y correo/Telegram que arma el servidor (filas Chofer y Custodios).
+- Traducciones: «Carga» faltaba en inglés en el enlace público; «Custodio 2» ahora es «Escort 2» / «Escolta 2».
+- Prueba `v1933_dos_custodios.js` (12/12), incluye abrir el enlace público en el navegador.
+- **Problema encontrado en la prueba completa:** «Paradas programadas: editor» falló 2/9 de forma repetible. Causa: al tocar «Agregar parada» el foco iba a la fila nueva 30 ms después (setTimeout); si en ese lapso se escribía en otro campo, el foco tardío se lo quitaba y el texto caía en la parada nueva. Ahora se redibuja forzado y el foco va en el acto. 9/9 tres veces seguidas.
+
+---
+
+## 1.9.32 · 18 de noviembre de 2026 (Claude) — Telegram con botones, dinámico e intuitivo
+
+**Pedido del dueño:** «¿todas las acciones pueden estar en botones como siempre lo hemos venido haciendo? Que el flujo sea perfecto, dinámico e intuitivo».
+
+**Qué se hizo:**
+- **Pantallas en el mismo mensaje**: al tocar un botón, `tgr_enviar` edita el mensaje tocado (`editMessageText`, `tgr_editar_desde` desde el receptor de botones); si la respuesta necesita teclado de respuesta (ubicación), quita los botones viejos y envía una nueva. «Última ubicación» envía el mapa y la tarjeta debajo.
+- **Reporte**: cada paso es una función (`tgr_pedir_ubi/evento/detalle/recnom/recdoc/firma/fotos`) con **⬅️ Atrás** (`tgr_atras`, conserva lo respondido) y **✖ Cancelar**; en la ubicación del custodio, «Atrás» y «Cancelar» van en el teclado junto a «Enviar mi ubicación». Eventos en dos columnas. **Respuestas rápidas** del detalle por evento (`TGR_FRASES`). Al terminar o cancelar: «📝 Otro reporte» / «☰ Menú».
+- **Sala**: cola de aprobación en **una tarjeta** (`tgs_pend_lista($i)`, «1 de N», anterior/siguiente); aprobar o rechazar pasa al siguiente en la misma tarjeta. **No enviar** con motivos en botones (`TGS_MOTIVOS`), escribir otro o «Volver al reporte». Ficha con «⬅️ En curso»; menú con «🔎 Buscar guía o placa»; avisos al custodio con «Menú» / «Nuevo reporte»; el «Cancelar» del pánico vuelve al menú.
+- Pruebas: `v1932_telegram_botones.php` (19/19). Las de Telegram anteriores ahora cuentan también los mensajes editados.
+
+---
+
+## 1.9.31 · 18 de noviembre de 2026 (Claude) — El bot de Telegram según el rol
+
+**Pedido del dueño:** «al inicio muéstrame un menú de cómo quiero interactuar: como operador, custodio, chofer o coordinador, teniendo en cuenta que ese usuario de Telegram puede tener varios roles; si solo es custodio, que se le muestre solo el menú de custodios; lo mismo para visitantes, operadores y coordinadores».
+
+**Qué se hizo:**
+- Nuevo `servidor/lib/tg_roles.php`: `tgx_roles` (sala vinculada → coordinador u operador; fichas de custodio y de chofer, `tgr_personas` ahora devuelve todas; visitante o destinatario por `bot_persona`), `tgx_modo` (rol elegido en el ajuste `tgmodo:<chat>`), `tgx_actor` (quién hace el reporte), selector «¿Cómo quiere usar el bot?», menú de cada rol, «🔄 Cambiar de rol» (/rol), /ayuda del rol y **comandos de Telegram por chat** (`setMyCommands` con `scope` de chat; los generales /start y /menu se cargan una vez).
+- El reporte por Telegram y la búsqueda de la sala respetan el rol elegido: como chofer solo ve sus servicios de chofer, y como custodio los de custodio; la sala solo atiende cuando está en modo coordinador u operador.
+- Al vincular la sala queda en modo coordinador u operador; al compartir el número se muestra el menú (o el selector).
+- Prueba `v1931_telegram_roles.php` (16/16). Las de Telegram anteriores siguen pasando.
+
+---
+
+## 1.9.30 · 18 de noviembre de 2026 (Claude) — Alertas por Telegram y correo con historial
+
+**Pedido del dueño:** «¿qué más te falta? continúa con todo lo que te falte» (lo pendiente de la 1.9.29 y alertas para la sala por Telegram). Se trabajó en una copia aparte (git worktree) mientras corrían las pruebas de la 1.9.29, como pidió el dueño («no detengas las pruebas, lo nuevo lo vas dejando en cola»).
+
+**Qué se hizo:**
+- `servidor/lib/panico.php` (nuevo): `panico_alertar()` reúne el aviso de pánico (Telegram y correo a los destinatarios marcados para todos, bitácora) que estaba dentro de la API; la usan la app (`panico`) y el bot.
+- Bot: **/panico** (también /sos) para custodios y choferes: botón «CONFIRMAR PÁNICO» por servicio en curso, ubicación = la última de su Telegram (<15 min) o la posición en vivo del servicio, una alerta por minuto como máximo, y pide compartir la ubicación en tiempo real. La bienvenida (/start) lo explica.
+- Sala por Telegram: `tgs_alerta_panico` (tarjeta + mapa + botones) y `tgs_alerta_novedad` (novedad crítica). La novedad crítica se detecta en `sync` (reporte nuevo con estado «novedad», se envía después de guardar) y al publicar desde Telegram.
+- Correo del servidor (`tgs_correo_args`) con **historial completo** del servicio en texto y en HTML (debajo de los datos del reporte: `correo_plantilla` acepta `$despues`). Resuelve el pendiente de la 1.9.29.
+- Empaquetador: no incluye los zips de entrega copiados a la raíz del proyecto (la 1.9.29 salió primero con 14,8 MB por eso; se rehízo con 7,9 MB antes de enviarla).
+- Prueba `v1930_telegram_alertas.php` (10/10).
+
+---
+
+## 1.9.29 · 18 de noviembre de 2026 (Claude) — Todo por Telegram: ubicación en tiempo real y sala de control
+
+**Pedidos del dueño:** «¿podemos usar la ubicación en tiempo real de Telegram para ubicarlo constantemente, aparte de la app?» y «los coordinadores y operadores también pueden aprobar o enviar reportes por Telegram, cada uno con su menú; Telegram debe ser la alternativa si no hay datos (muchos planes lo dan gratis); que todo el sistema se pueda manejar por Telegram».
+
+**Qué se hizo:**
+- **Ubicación en tiempo real** (`tg_reporte.php` → `tgr_vivo`): el mensaje con ubicación y cada actualización (`edited_message`) entran por `gps_punto()` en un equipo propio «tg-<id>» (protocolo `telegram`, asignado al custodio o chofer). El webhook y `getUpdates` ahora piden `edited_message` (`tg_wh_v` = 4 lo corrige solo una vez en webhooks viejos). La posición en vivo del servicio se renueva al ritmo de la persona (como la app). En la app, `gpsDelServicio` lista todos los GPS de cada persona (antes solo el más reciente) y el nombre dice «· Telegram».
+- **Sala por Telegram** (nuevo `servidor/lib/tg_sala.php`): vínculo con código de un solo uso de 10 min (`tg_sala` en la API, tarjeta en Mi cuenta), guardado en ajustes `tgs:<chat>`/`tgsu:<usuario>` y comprobado en cada mensaje (usuario activo, rol coordinador u operador); 5 intentos fallidos por hora. Menú con por aprobar, enviar reporte, en curso, novedades y búsqueda por guía o placa. Aprobar publica el reporte con las mismas reglas que la app (`tgs_publicar`: resumen del servicio, permanencia/demora, inicio y entrega, bloqueo por documentos vencidos, avisos de salida/entrega) y **el correo al cliente lo arma el servidor** (`tgs_correo` con `correo_plantilla`, fotos adjuntas y Telegram a los destinatarios). Rechazar pide el motivo. Quien envió el reporte por Telegram recibe el resultado. Cada reporte nuevo por aprobar (desde la app, vía `sync`, o desde Telegram) se avisa al instante a la sala vinculada.
+- **Formato de todos los mensajes del bot** (pedido: «todo lo que se haga en Telegram debe ir con formato bien estructurado»): `tgr_enviar` manda HTML de Telegram (si Telegram rechaza el formato, reenvía en texto simple); lo que escribe la gente pasa por `tgh()` (escapado). Tarjetas (`tgr_tarjeta`: título en negrita, separador y filas «ícono **Etiqueta:** valor»), avisos (`tgr_aviso`), pasos numerados del reporte («📝 Nuevo reporte · Paso 2 de 5» con la guía elegida) y **resumen del reporte antes de enviarlo**. Menú de la sala, reportes por aprobar, servicios en curso, detalle del servicio, última ubicación, confirmaciones, bienvenida (/start explica /reporte y la ubicación en tiempo real al custodio o chofer), /ayuda, y el aviso por Telegram a los destinatarios del cliente cuando el reporte sale del servidor. Vista previa con mensajes reales: `docs/comercial/telegram-vista-previa.png`.
+- Pruebas: `v1929_telegram_vivo.php` (10/10), `v1929_telegram_sala.php` (19/19, incluye formato y escapado), `v1929_ui.js` (8/8). En `v1926_telegram_reporte.php` se leen los textos sin etiquetas y se ajustó una frase.
+
+**Pendiente:** el correo que arma el servidor es más simple que el de la app (sin el historial completo del servicio). La app sigue enviando el suyo cuando el reporte se aprueba desde la app.
+
+---
+
+## 1.9.28 · 18 de noviembre de 2026 (Claude) — Habilitar o editar en Usuarios actualiza la ficha
+
+**Pedido del dueño:** «si habilito un custodio o lo edito, también debe editarse en el panel de Custodios: cada persona tiene un id interno».
+
+**Qué se hizo:**
+- `escolta_habilitar`: con `escoltaId`, copia a la ficha (`escoltas/` o `conductores/`) el nombre, el documento, el teléfono, el correo y el Telegram escritos, y llama a `fichas_propagar` (servicios y GPS). Todo en una transacción.
+- `usuario_editar`: ya actualizaba la ficha, pero no los servicios; ahora también llama a `fichas_propagar`.
+- Pedido siguiente del dueño: «si elimino choferes o custodios, ¿por qué no se eliminan del panel de Usuarios?». Ahora, al borrar la ficha en Custodios o Choferes (operación `delete` de `sync`, coordinador u operador), se llama a `purgar_persona`: se eliminan su usuario, sus sesiones, su perfil, su invitación y sus chats. El aviso dice «…eliminado, también de Usuarios» (es/en/pt). Antes solo funcionaba en el otro sentido (borrar en Usuarios borraba la ficha).
+- Prueba `v1928_usuario_ficha.js` (8/8).
+
+---
+
+## 1.9.27 · 17 de noviembre de 2026 (Claude) — Error grave: el panel no entregaba actualizaciones
+
+**Problema del dueño:** al actualizar, «No se pudo descargar la actualización».
+
+**Causa (error mío en 1.9.24):**
+- en `licencias/descargar.php` agregué el comentario `// 1.9.24: …` en la misma línea, antes de `$d = lic_leer(); $ok = false;`, así que esa parte quedó comentada;
+- sin `$d`, ningún cliente coincidía y el panel respondía 403 a todos;
+- la prueba `v1924_vitalicia.php` solo revisaba que el texto existiera, sin descargar de verdad.
+
+**Qué se hizo:**
+- Línea corregida. `descargar.php` ahora dice el motivo del 403: clave que no existe, licencia vencida o suspendida, versión solo para piloto, o archivo que falta.
+- El actualizador del sistema muestra el código y el motivo que devuelve el panel.
+- Nueva prueba `v1927_descarga.php` (7/7), que descarga de verdad con `php -S`.
+- Revisé el resto del código buscando otros casos de código detrás de un comentario `//`: no hay.
+
+**Lección:** una prueba que solo busca texto en el código no prueba que funcione; las rutas críticas (descarga, ingreso) se prueban ejecutándolas.
+
+**Para el dueño:** primero actualizar el panel de licencias con `rastreo-licencias.zip` (Actualizar este panel), después publicar la 1.9.27 y actualizar los sistemas.
+
+---
+
+## 1.9.26 · 17 de noviembre de 2026 (Claude) — Reportes por Telegram
+
+**Pedido del dueño:** que choferes y custodios puedan enviar reportes por Telegram con todo lo que pide la app (ubicación, fotos, firma).
+
+**Qué se hizo:**
+- `servidor/lib/tg_reporte.php`:
+  - conversación por estado (`ajuste tgr:<chat>`, dura 30 min): `/reporte` → servicio → ubicación (`request_location`) → evento → detalle → fotos → Listo;
+  - en la entrega: nombre y documento de quien recibe, más la foto del documento firmado (obligatoria);
+  - `tgr_persona` reconoce a la persona por el usuario o el teléfono de Telegram de su ficha (`escoltas` / `conductores`);
+  - `tgr_foto` descarga la foto con `getFile` y la guarda en el almacén de fotos;
+  - `tgr_crear` escribe en `propuestas/<uid>/items` (el uid es el de su usuario de la app o `tg-<id>`), así que la sala lo ve en «Reportes por aprobar».
+- `telegram.php`: los botones `r:…` y los mensajes de una conversación abierta van primero a `tgr_*`; si no, sigue el bot de consultas.
+- Prueba `v1926_telegram_reporte.php` (12/12), con un Telegram simulado.
+
+**Limitación:** Telegram no permite firmar en pantalla; la firma se reemplaza por la foto del documento firmado.
+
+---
+
+## 1.9.25 · 17 de noviembre de 2026 (Claude) — Paradas programadas mejoradas
+
+**Pedido del dueño (aprobado):** elegir las paradas del catálogo, con hora y tiempo permitido, marcarlas cumplidas con el GPS y avisar si se pasa del tiempo.
+
+**Qué se hizo:**
+- **Formulario:** `parEditor` (una fila por parada: buscador `dl_ubic`, hora, minutos, quitar), `parLista`/`parSync`. Los nombres siguen en `paradasTxt`, así que las rutas habituales y el resumen funcionan igual.
+- Al guardar: `paradasP` = `[{n, hora, min, coords}]`, con las coordenadas del punto de control o de la ciudad (`parCoords`).
+- **Servidor:** `gps_paradas` en `gps_actualizar_servicio`, con cada posición y antes del límite de frecuencia: a 300 m o menos anota `llego`, a más de 500 m anota `salio` (`paradasEst`). `gps_dist_m` calcula la distancia (haversine).
+- **Detalle:** `parEstadoHtml` muestra ✓ llegó y salió con los minutos, ⚠ si pasó del tiempo permitido, «pendiente», o «sin coordenadas».
+- Pruebas `v1925_paradas.php` (8/8) y `v1925_paradas_ui.js` (9/9).
+
+**Reporte de la sala (pedido del dueño):**
+- la botonera de GPS del reporte (`gpsBotonesHtml`) ahora sale también con un solo GPS y reemplaza el botón suelto «Ubicación del GPS», igual que en la revisión;
+- antes solo salía con 2 GPS o más;
+- `v1922_varios.js` pasó a 12/12.
+
+**Pendiente:** alerta en la campana cuando se pasa del tiempo en una parada (hoy se ve en el detalle); parada no programada como alerta propia.
+
+---
+
+## 1.9.24 · 17 de noviembre de 2026 (Claude) — Licencia vitalicia
+
+**Pedido del dueño:** vender una licencia vitalicia que no dependa del panel, atada a un solo dominio, con actualizaciones para siempre.
+
+**Qué se hizo:**
+- **Panel:**
+  - en el cliente, «Tipo de licencia» (membresía o vitalicia); la vitalicia exige el dominio;
+  - al guardar, `lic_vit_emitir` firma con Ed25519 (`lic_par`) el cuerpo `{t:"vit", emp, dom, off:[funciones apagadas], em, n}` → clave `VIT-<b64url cuerpo>.<b64url firma>`, que se muestra para copiar;
+  - `lic_estado`: una vitalicia nunca vence (solo puede quedar suspendida);
+  - `descargar.php` acepta también la clave vitalicia.
+- **Instalación:**
+  - `licencia_estado`: con una clave `VIT-` llama a `licencia_vitalicia`, que verifica la firma con la clave pública fija (`config` → `lib/licencia_pub.php` → base de datos), el dominio (también subdominios y `www`) y las funciones apagadas, sin red;
+  - `licencia_clave_cfg` conserva las mayúsculas y minúsculas de la vitalicia (antes todo pasaba a mayúsculas).
+- **Instalador:**
+  - `inst_clave` e `inst_vit`: no pasa la clave a mayúsculas y la comprueba con `lib/licencia_pub.php`;
+  - la URL del panel queda opcional.
+- Prueba `v1924_vitalicia.php` (11/11).
+
+**Limitación:** una vitalicia no se puede suspender a distancia; suspenderla en el panel solo corta las actualizaciones.
+
+---
+
+## 1.9.23 · 17 de noviembre de 2026 (Claude) — Teclado, ingreso con código y aviso de vencidos
+
+**Problemas del dueño (app móvil):**
+- el teclado se cerraba solo al escribir en un formulario;
+- al validar el código de verificación volvía a pedir el usuario;
+- el aviso de documentos vencidos tocaba los botones en los modos de vista.
+
+**Causas y arreglos:**
+- **Teclado:** `render()` reemplaza el DOM. Con una sincronización o una señal del GPS mientras se escribe, Android cierra el teclado aunque el foco se restaure.
+  - Ahora, en pantallas táctiles y dentro de un `<form>`, si hubo tecleo en los últimos 3 s el redibujo espera (`TECLEO`, `escribiendo()`). Se hace al dejar de escribir o al salir del campo.
+  - Los buscadores (fuera de formularios) siguen al instante.
+- **Ingreso:** `rcc-offline.js` → `pedirIngreso` se llamaba en cada sincronización con 401 y recreaba la pantalla de ingreso, con el estado en blanco. Ahora no hace nada si `#rcc-login` ya existe.
+- **Aviso de vencidos:** `.venc-ini` en bloque, máximo 2 líneas, sin desbordarse.
+- Prueba `v1923_teclado_ingreso.js` (6/6).
+
+**Nota:** «elegir la ubicación más reciente, la del custodio o la del chofer» al hacer el reporte desde la sala ya está en 1.9.22 (botones en el bloque principal). La captura del dueño era de un servidor en 1.9.20.
+
+---
+
+## 1.9.22 · 17 de noviembre de 2026 (Claude) — Ajustes de uso con capturas del dueño
+
+**Pedidos:**
+- el chofer con 2 custodios solo veía uno;
+- «Pantalla encendida» asustaba (parecía que agotaba la batería);
+- no había aviso sin señal;
+- la barra del teléfono quedaba oscura en el ingreso;
+- el precinto no debía estar en la entrega y debía ir aparte de las fotos;
+- el contenido se veía cortado bajo el encabezado;
+- en la lista, la ruta debía ir al lado de la hora;
+- dónde quedan las descargas en las apps; copiar y pegar no funcionaba;
+- la entrega desde la sala debía tener los botones de GPS de la revisión.
+
+**Qué se hizo:**
+- `filaContacto`: lista a todos los custodios (`escolta`, `escolta2`); el custodio ve también a su compañero. Etiqueta «Custodios» o «Chofer y custodios».
+- `gtSinRed` cuenta los puntos pendientes del GPS nativo. Sin señal siempre hay aviso: con SMS «se envía sola por SMS cada N minutos»; sin SMS «se guardan y se envían al volver». La versión web dice «GPS en vivo…».
+- Barra de estado: `capacitor.config.json` → `plugins.SystemBars.style = "DARK"`, y `rcc-offline.js` llama a `SystemBars.setStyle({style:"DARK"})` al abrir y al volver.
+- Reporte: «Fotos (opcional)» y «Cambio de precinto (solo si lo cambió)» separados; la entrega no tiene precinto. `gpsBotonesHtml` pone un botón por GPS en el bloque principal (reporte y entrega) y reemplaza la lista desplegable.
+- Encabezado: `--rjh` (alto de la barra de la hora) más `--hdrh`; `.sala.stk` y `.md-l` se pegan debajo de ambas (antes `70px` fijos se montaban con el encabezado alto de la app). Se agregaron `scroll-padding-top` y una sombra bajo la barra de la hora.
+- Lista: la ruta abreviada va en la fila de la fecha, junto a la hora (columna 2, con espacio).
+- Descargas:
+  - `downloads.save`: en Android usa `RccGps.guardarArchivo` (MediaStore → Descargas/Custodiapp); en iPhone, `navigator.share` con el archivo;
+  - `bajarBlob` reúne el CSV y «Mis datos»;
+  - Electron: `will-download` guarda en Descargas con una notificación que abre la carpeta.
+- Portapapeles: menú «Edición» en Electron (en Mac, sin él, Cmd+C y Cmd+V no funcionan) y permiso `clipboard-read`.
+- Prueba `v1922_varios.js` (11/11). Se ajustaron `v1918_vistas.js` (ruta junto a la hora) y `v1920_formularios.js` (11/11).
+
+**Pendiente:**
+- recompilar las apps (Android: `guardarArchivo` y SystemBars; escritorio: menú Edición y descargas);
+- paradas mejoradas y licencia vitalicia;
+- reportes por Telegram (propuesta al dueño).
+
+---
+
+## 1.9.21 · 17 de noviembre de 2026 (Claude) — Volver de «Destinatario» en Nuevo usuario; app de Mac firmada ad hoc
+
+**Problema del dueño:** en Usuarios → Nuevo usuario, al tocar «Destinatario» se abría el formulario de destinatarios y no había forma
+de volver a Operador o Coordinador. Además, la app de Mac aparecía como «dañada».
+
+**Qué se hizo:**
+- `invRoles()` e `invRolSeg()` comparten los botones de rol.
+  - `destForm` los muestra cuando se llegó desde «Nuevo usuario» (`dest.desdeUsr`) y no al editar un destinatario.
+  - Al tocar otro rol se vuelve a `inv` con el nombre, el correo, el teléfono y el Telegram ya escritos.
+- `escritorio/package.json`: `mac.identity = "-"` (firma ad hoc).
+  - Sin firma, macOS en Apple Silicon marca la app como dañada.
+  - Para que abra sin ninguna advertencia hace falta Developer ID y notarización (cuenta de Apple Developer).
+- Compilación de las apps lanzada sin dirección de servidor (run 44148736289).
+- Prueba `v1920_usuario_rol.js` (5/5).
+
+**Pendiente:** paradas mejoradas y licencia vitalicia (1.9.22).
+
+---
+
+## 1.9.20 · 17 de noviembre de 2026 (Claude) — Formularios ordenados, chat con todos y servidor fijo en las apps
+
+**Pedidos del dueño:**
+- reordenar «Nuevo servicio» (destinatarios al final);
+- simplificar «Ingresar reporte» uniendo evento y detalle con la ubicación;
+- ordenar «Registrar entrega»;
+- que la sala pueda abrir un chat con cualquier custodio o chofer (el buscador «no funcionaba»);
+- que las apps pidan el servidor una sola vez, sin poder cambiarlo y comprobando que está conectado.
+
+**Qué se hizo:**
+- `ubiForm`:
+  - **Reporte normal:** bloque «Reporte» abierto (ubicación, estado, GPS, evento, detalle). Cerrados: «Más datos (opcional)» (velocidad, vía, hora y GPS a usar) y «Precintos y fotos (opcional)».
+  - **Entrega:** «Quién recibe» → «Firma y fotos» → «Ubicación y evento» → «Más datos». `firmaHtml` se separó en `firmaCanvasHtml` y `recibeHtml`.
+- **Nuevo servicio:** Servicio, Carga y programación, Camión, Chofer, Custodio, Precintos (ahora marca «Pendiente»), Paradas, Mercancía, Fotos, Observaciones y Destinatarios. Los destinatarios van cerrados, con un resumen como «2 destinatarios · correo, Telegram».
+- **Chat:** la lista solo tenía a quienes estaban en ruta o ya tenían conversación, por eso el buscador no encontraba a los demás.
+  - `escChatsC` agrega a todos los custodios y choferes con acceso a la app (invitaciones con `escoltaId`, fichas activas).
+  - El buscador mira nombre, tipo, documento, placa y guía.
+- **Apps:**
+  - la última compilación se lanzó con la dirección del servidor escrita, por eso no la preguntó;
+  - ahora, compiladas sin dirección, la piden una vez y exigen que responda como Custodiapp (`estado` con versión) e instalado;
+  - escritorio: se quitó «Cambiar servidor…» y `rcc:guardar` no reemplaza una dirección ya guardada. «Servidor y conexión…» solo la muestra y comprueba la conexión;
+  - móvil: se quitó `?cambiar`;
+  - si al abrir no hay internet, igual abren: trabajan con los datos guardados y muestran «Sin conexión».
+
+**Pruebas nuevas:** `v1920_formularios.js` (9/9), `v1920_chat_contactos.js` (9/9), `v1920_apps_servidor.js` (10/10).
+
+**Pendiente (aprobado por el dueño, siguiente versión):**
+- paradas mejoradas: catálogo con buscador, hora y tiempo permitido, cumplidas con GPS, alertas;
+- licencia vitalicia: clave firmada atada al dominio, actualizaciones para siempre.
+
+---
+
+## 1.9.19 · 17 de noviembre de 2026 (Claude) — Pendientes de seguridad
+
+**Pedido del dueño:** «has lo que queda pendiente» (lista de seguridad que se le dio después de la 1.9.18).
+
+**Qué se hizo:**
+- **Doble factor fuerte para coordinadores** (`config/general.seguridad.adminFuerte`; `dos_fuerte_*` en `lib/auth.php`; ingreso en `api/index.php`):
+  - con la opción encendida, el coordinador que tiene app o passkey solo puede entrar con ellas (no se aceptan códigos por correo, SMS, WhatsApp ni Telegram);
+  - quien no tiene ninguna dispone de 7 días (`fuerte_plazo:<uid>`; `yo` devuelve `fuerte_dias` y la app muestra el aviso). Vencido el plazo, no entra (403) hasta que el coordinador principal le restablezca la verificación;
+  - no puede quitar su último método fuerte. Un equipo de confianza ganado con un código por correo no se salta la app (`2fa_dispF`);
+  - quien enciende la opción debe tener ya app o passkey, para no quedar por fuera. Emergencia: `'dos_fuerte_off' => true` en `config.local.php`.
+- **Aviso de equipo nuevo** (`lib/avisos.php`):
+  - huella del equipo más los 3 primeros bloques de la IP; se guardan las últimas 20 por usuario en `av_eq:<uid>`;
+  - con una huella nueva, el aviso va en rojo y queda en la bitácora (`ingreso_equipo_nuevo`). Si es un coordinador, también le llega al coordinador principal;
+  - la primera vez de todas no cuenta como «nuevo».
+- **Clave de firma de licencias separada:**
+  - `servidor/lib/licencia_pub.php` (fuera del manifiesto de integridad) lleva la clave pública del panel. Al publicar, el panel la escribe en el ZIP (`lic_zip_fijar_pub`), y `empaquetar.py` la toma de `marca/licencia_pub.txt` si existe;
+  - con esa clave, `licencia_firma_ok` solo acepta Ed25519: una respuesta hecha con el HMAC de la clave de licencia, o firmada con otra llave, se rechaza;
+  - el panel muestra la clave pública en «Cómo conectar una instalación».
+- **CSP:**
+  - el instalador manda su política con nonce y sus `onclick`/`onchange` pasaron a `data-*` con delegación; `.htaccess` quita la política general solo para él;
+  - el `.htaccess` del panel de licencias usa `setifempty` y ya no permite scripts en línea (antes pisaba la política con nonce de `index.php`).
+- El mensaje del servidor por documentos vencidos sale en el idioma de quien envía (`fichas_vencidas($s, $idioma)`).
+- `HARDENING.md` §8 al día; traducciones en/pt.
+
+**Pruebas nuevas:** `v1919_dos_fuerte.js` (10/10), `v1919_equipo_nuevo.php` (9/9), `v1919_licencia_pub.php` (9/9), `v1919_csp.js` (6/6);
+`v1918_vencidos.js` pasó a 9/9.
+
+**Reportes a 20 o más destinatarios** (pedido del dueño):
+- Antes, un reporte salía como un solo correo con todos los destinatarios a la vista en «Para».
+- Ahora `correo_procesar_cola`:
+  - limpia la lista (sin repetidos ni inválidos; tope `CORREO_MAX` = 200);
+  - envía en grupos de `CORREO_GRUPO` = 40 con copia oculta (SMTP: el «Para» muestra al remitente; `mail()`: encabezado Bcc; Brevo y Resend: campo `bcc`);
+  - anota en `carga._ok` a quién ya le llegó, para que el reintento de un grupo fallido no repita.
+- Con un solo destinatario se envía igual que antes.
+- Prueba `v1919_correos_muchos.php` (8/8), con un SMTP simulado.
+
+**Carrera en correos duplicados:** la batería completa falló una vez («8 envíos simultáneos del mismo correo: 2 en la cola»).
+- Antes se encolaba el correo y después se registraba la operación.
+- Ahora se reserva primero la operación (clave única) y solo quien la gana encola. Si el encolado falla, se libera la reserva y se responde
+  «reintentar».
+- `v1915_duplicados_gps.js` pasó 5 veces seguidas.
+
+**Hallazgo:** el ingreso «sin clave» pone siempre `$sinClave = true`, así que los «equipos de confianza» nunca se saltan la verificación. No se
+cambió (es más seguro así); la regla nueva solo protege si algún día se vuelven a recordar equipos.
+
+**Pendiente:** licencia vitalicia (propuesta al dueño, sin construir); nginx: excluir `instalar.php` de las cabeceras del sitio o instalar antes.
+
+---
+
+## 1.9.18 · 17 de noviembre de 2026 (Claude) — Fichas por id, documentos vencidos, GPS de todos y Telegram 403
+
+**Pedidos del dueño:** (1) la lista de En Ruta y Entregados en celular: la hora de 12 h se montaba sobre la ruta; (2) en la app de
+Android la pantalla de ingreso quedaba debajo de la barra del teléfono; (3) Telegram: «Wrong response from the webhook: 403 Forbidden»;
+(4) al cambiar el nombre de un custodio o chofer, los servicios (también los entregados) y el GPS seguían con el nombre viejo;
+(5) botón «Guardar todo» en los formularios por módulos; (6) no dejar iniciar un servicio con seguro o permisos vencidos; (7) ciudades
+con estado o referencia para ubicarlas bien, y editar y eliminar rutas habituales, ciudades y puntos; (8) con 2 custodios y chofer,
+tomar la ubicación más reciente de los tres, y al revisar un reporte poder traer la de cualquiera; (9) buscador al habilitar custodio o chofer.
+
+**Qué se hizo:**
+- Lista en celular (`app/rastreo.html`, regla `@container (max-width:760px)` de `.srow.lst`): guía y empresa juntas arriba, estado a la
+  derecha; abajo, fecha y hora a la izquierda (con puntos suspensivos si no cabe) y la ruta a la derecha.
+- Ingreso en la app (`servidor/rcc-offline.css`): `#rcc-login` deja el alto de `env(safe-area-inset-top)` y lo pinta con el color del
+  encabezado. Los modales (`.pmodal`) también respetan las zonas seguras.
+- Telegram (`servidor/lib/telegram.php`, `servidor/api/index.php`):
+  - Causa probable: al reinstalar se escribe un `config.local.php` nuevo sin `telegram_secreto` (o con otro), pero el webhook sigue
+    registrado con la clave anterior; el sistema responde 403 a cada mensaje.
+  - El sistema anota sus propios rechazos (`tg_wh_rechazo_anotar`). Si Telegram informa 403/401 y el sistema rechazó algo en las últimas 48 h,
+    `tg_webhook_reparar` vuelve a registrar el webhook con la clave vigente (y crea una si falta). Lo hace el diagnóstico y, como máximo cada 10
+    min, la lectura periódica.
+  - Si el sistema no rechazó nada, el 403 lo dio el servidor web: el diagnóstico culpa al cortafuegos (aaPanel WAF/anti-CC, Cloudflare,
+    ModSecurity), da las IP de Telegram y propone «Usar sin webhook», que ya no se reactiva solo (`tg_wh_off`).
+  - Un error de hace más de una hora ya no se muestra como falla actual.
+- Fichas por id (`servidor/lib/docs.php` → `fichas_propagar`, llamada en `sync` después de guardar):
+  - Al cambiar `escoltas/X`, `conductores/X` o `camiones/X` se copian **solo los campos que cambiaron** a todos los servicios que lo llevan
+    (escolta, escolta2 o conductor por `escId`/`conId`; camión por `camId` o, en servicios viejos, por la placa anterior).
+  - Se renombra el GPS asignado (`gps_dispositivos.asig_nombre`) y el chat con la sala. Queda en la auditoría.
+  - Los servicios ahora guardan `camId` cuando el camión se eligió de la lista.
+- Documentos vencidos (`fichas_vencidas` en `docs.php`; `vencInicio` en la app):
+  - Licencia, SOAT, tecnomecánica y porte de arma (si es armado) del custodio y del custodio 2; licencia y certificado médico del chofer;
+    SOAT y tecnomecánica del camión.
+  - El servidor rechaza el reporte «Inicio de ruta» de un servicio sin iniciar, también si viene del teléfono del custodio. La app avisa en el
+    formulario del reporte y en Itinerario.
+- «Guardar todo» en las fichas de custodio y chofer: guarda todos los módulos (los datos de los módulos cerrados ya estaban en el borrador)
+  y cierra. Se conservan los botones de cada módulo.
+- Habilitar custodio o chofer: el `<select>` se cambió por el buscador `pkHtml` (nombre, documento o placa; marca quién ya tiene acceso).
+- GPS de todos:
+  - `gpsDelServicio` incluye al custodio 2. En la revisión hay un botón por cada GPS más «Más reciente», y la posición guarda de quién es.
+  - Servidor: `gps_servicio_persona` reconoce al custodio 2 y al chofer por su id. Antes, al teléfono del custodio 2 se le pedía apagar el
+    GPS (`X-RCC-Detener`) porque no figuraba como activo.
+- Rutas y ciudades:
+  - Editar ruta habitual (en su lugar, sin duplicar).
+  - Editar y eliminar ciudades, también las predefinidas: se ocultan con `catalogo.ciudadesOcultas` y, si se editaron, queda la versión
+    corregida.
+  - El nombre nuevo llega a las rutas (origen, destino y paradas) y a los servicios.
+  - El estado o referencia se usa al geocodificar y se busca también al escribirlo.
+  - Los puntos de control ya tenían Editar y Eliminar.
+- Traducciones en/pt de todo lo nuevo; reglas en `i18n_extra.py` para los textos con nombres y fechas.
+
+**Pruebas nuevas** (en `herramientas/pruebas_todas.py`):
+- `v1918_vistas.js` (21/21): lista en 360, 412 y 1366 px con hora de 12 h; ingreso con zona segura.
+- `v1918_telegram_webhook.php` (12/12): Telegram simulado.
+- `v1918_fichas.js` (11/11): propagación por id, entregados, placa vieja, GPS y lo corregido a mano.
+- `v1918_vencidos.js` (8/8): servidor y pantalla.
+- `v1918_ui.js` (22/22): Guardar todo, buscador, GPS de los tres y rutas y ciudades.
+
+**Problemas encontrados:**
+- El servidor de pruebas sirve una copia de `servidor/`: hay que volver a copiar los archivos PHP cambiados antes de correr una prueba
+  suelta (`pruebas_todas.py` lo prepara limpio).
+- El nombre de las ciudades predefinidas incluye el estado («Caracas (Distrito Capital)»).
+
+**Pendiente:**
+- El detalle del documento vencido en el mensaje del servidor queda en español (va con el nombre de la persona). La pantalla sí lo traduce
+  ítem por ítem.
+- Sin cambios nativos en esta versión: no hace falta recompilar la app para lo de esta entrega. La zona segura del ingreso sí se ve en la
+  app al actualizar el servidor, porque la app carga el CSS del servidor.
+
+---
+
+## 1.9.17 · 17 de noviembre de 2026 (Claude) — Barra de estado del teléfono legible
+
+**Problema del dueño** (captura en Android): la barra de arriba, con la hora y las notificaciones, no se distinguía: íconos negros sobre el azul oscuro del encabezado. Preguntó además si el aviso verde del GPS estaba cortado. No lo estaba: la pantalla estaba desplazada y el comienzo del aviso quedaba bajo la barra superior fija.
+
+**Causa:**
+- La app apunta al SDK 36. Android 15+ obliga a dibujar de borde a borde, así que el encabezado `#16202b` queda detrás de la barra de estado.
+- El tema de Capacitor (`Theme.AppCompat.DayNight.NoActionBar`) pone íconos oscuros cuando el teléfono está en modo claro.
+- En iPhone, la plantilla deja `UIViewControllerBasedStatusBarAppearance = true` con el estilo por defecto, que es texto oscuro.
+
+**Qué se hizo:**
+- `movil/configurar-nativo.js`:
+  - Android: `windowLightStatusBar=false` y `statusBarColor` en `AppTheme.NoActionBar`. No se usa `windowLightNavigationBar`, que exige API 27 cuando el mínimo es 24;
+  - iPhone: `UIViewControllerBasedStatusBarAppearance=false` y `UIStatusBarStyle=UIStatusBarStyleLightContent`;
+  - idempotente: correrlo dos veces no duplica nada.
+- `RccGpsPlugin` (Android): `load()` y `handleOnResume()` aplican `setAppearanceLightStatusBars(false)` y lo mismo a la barra de navegación (`WindowInsetsControllerCompat`).
+- Prueba `pruebas/v1917_barra_estado.js`, sobre copias reales de las plantillas de Capacitor 8 en `pruebas/datos_v1917`: 10/10.
+- **Error de compilación encontrado en GitHub:** `getActivity()` del complemento devuelve `AppCompatActivity`, que no está entre las dependencias del complemento («cannot access AppCompatActivity»). Se cambió por `getContext()` usado como `android.app.Activity`, y la prueba ahora lo vigila.
+
+---
+
+## 1.9.16 · 17 de noviembre de 2026 (Claude) — Ícono de las apps desde un solo archivo
+
+**Pregunta del dueño:** cómo poner el ícono o logo en las apps de Windows, Mac, Android e iPhone. Mandó su logo, un escudo blanco con pin y señal.
+
+**Lo que había:**
+- Windows y Mac usaban `escritorio/build/icon.png`.
+- Android copiaba `servidor/icons/icon-512.png` en todas las densidades. En el ícono adaptable (Android 8+) eso no deja zona segura y la plantilla de Capacitor deja el fondo blanco: logo recortado sobre blanco.
+- iPhone copiaba ese mismo ícono de 512 px a `AppIcon-512@2x.png`, donde Apple exige 1024 × 1024 sin transparencia.
+- Todos esos archivos eran el logo viejo «RCC», no el escudo de Custodiapp. El escudo está solo en el servidor del dueño (subido desde el panel).
+
+**Qué se hizo:**
+- `herramientas/iconos_apps.py` (Pillow), desde `marca/icono.png` (o `servidor/icons/icon-1024.png` si no existe):
+  - Android: `ic_launcher`, `ic_launcher_round` e `ic_launcher_foreground` en 5 densidades, con el logo dentro de la zona segura de 66 dp, y `values/ic_launcher_background.xml` con el color elegido;
+  - iPhone: 1024 × 1024 RGB;
+  - escritorio: 1024 × 1024.
+  - Color de fondo: `marca/icono-fondo.txt`, el color de las esquinas del logo si es opaco, o #16202b.
+- `instaladores.yml`: las 4 apps usan el generador (Windows y Mac con `setup-python`).
+- `marca/LEEME.md` con los pasos, también para subir el archivo desde el celular.
+- Prueba `pruebas/v1916_iconos.py`: 10/10. Necesita Pillow: en el Mac, `pip3 install pillow`; en GitHub se instala sola.
+- Se intentó usar `@capacitor/assets`, pero el sistema de permisos no dejó descargarlo; se hizo propio para no depender de él.
+
+**Pendiente del dueño:** subir el logo a `marca/icono.png`. La imagen del chat no llegó como archivo a este entorno, y el servidor `app.custodiapp.tech` no es accesible desde aquí. Después, compilar en GitHub (Actions → Instaladores).
+
+---
+
+## 1.9.15 · 17 de noviembre de 2026 (Claude) — Revisión general: errores encontrados y lo que faltaba
+
+**Pedido del dueño:** «haz todo lo que falta sin romper y sin sobrescribir; revisa todos los errores».
+
+**Revisión hecha:**
+- Sintaxis de todo el PHP (`php -l`) y el JavaScript (`node --check`): sin errores.
+- Batería completa registrando cada aviso de PHP en un archivo: ningún «Warning», «Undefined» ni «Deprecated».
+- **Barrido nuevo** (`pruebas/barrido.js`):
+  - recorre 36 pantallas como coordinador, 11 como operador, 3 como custodio y 3 como visitante, en 375, 768 y 1366 px, en modo claro y oscuro;
+  - busca errores de JavaScript, desbordes a lo ancho y pantallas vacías;
+  - resultado: 954/954. Se comprobó que detecta fallas sembradas a propósito.
+
+**Errores encontrados y corregidos:**
+1. **Reportes que se podían perder** (`api/index.php`, `rcc-offline.js`).
+   - Problema: ante un error pasajero de la base (bloqueo de SQLite, deadlock o espera de MySQL), el servidor marcaba la operación como «rechazado» en `ops`. El teléfono la sacaba de la cola y descartaba el cambio, y un reenvío se tomaba como duplicado.
+   - Arreglo:
+     - `sync_error_temporal()` reconoce esos errores;
+     - el servidor reintenta 2 veces y, si sigue, responde `retry:true` sin marcar nada;
+     - el cliente deja el cambio en la cola;
+     - los avisos SMS/WhatsApp de un intento deshecho se descartan (`$eventos`).
+2. **Mismo cambio enviado dos veces a la vez** (reintentos con mala señal).
+   - Problema: la segunda petición chocaba con `UNIQUE ops.op_id`, avisaba un error crítico a los coordinadores, y al registrar «rechazado» chocaba otra vez (error 500 en la sincronización). En los correos quedaba el mismo correo varias veces en la cola.
+   - Arreglo: se responde como duplicado (`ok`, `dup`), sin auditoría, y se deja un solo correo.
+3. **GPS: lectura de todos los servicios en cada posición**, dos veces: en `gps_persona_activa` y en `gps_actualizar_servicio`.
+   - Arreglo: `gps_servicio_persona()` recuerda el servicio en `gps_dispositivos.srv_cache` y lo comprueba por su clave. Si terminó, busca de nuevo con las mismas reglas de antes.
+   - No recuerda «sin servicio»: así un servicio recién asignado no provoca un «detener» por error.
+   - Se probó y se descartó filtrar por texto (`"estado":"entregado"` dentro del JSON), porque un dato interno podía excluir un servicio en curso.
+4. **La política de seguridad (CSP) no permitía LocationIQ** en `.htaccess` ni en la guía de nginx: se agregó `https://us1.locationiq.com`.
+
+**Lo que faltaba (pedido o aprobado):**
+- **Excel** (`xlsxPro`):
+  - en cada hoja de datos, encabezado con empresa y RIF, título y fecha, franja «CONFIDENCIAL · Uso interno de …» y «Generado el … por <nombre> (<rol>)», con la hora de la empresa;
+  - logo de la empresa (imagen PNG en `xl/media`, precargada en `xlsLogoPrep`; si no carga, el Excel sale sin logo);
+  - pie de impresión con el autor; autor, «Confidencial» y descripción en `docProps/core.xml`;
+  - se comprobó que el archivo se abre (openpyxl) con y sin logo y con gráficos.
+- **Sesiones** (Mi empresa → Seguridad):
+  - `sesionDias`, que lee `sesion_dias()` (1 a 365; si no se elige, el valor del archivo de configuración);
+  - `inactividadMin`: cierre por inactividad en el navegador o escritorio para coordinadores, operadores y visitantes, con aviso 1 minuto antes y mensaje en la pantalla de ingreso.
+- **Direcciones:**
+  - caché de 30 días por punto (~11 m, máximo 300);
+  - una consulta cada 1,1 s (regla de uso de OpenStreetMap);
+  - proveedor LocationIQ con clave (Integraciones → Mapas).
+- **GitHub:**
+  - `.github/workflows/pruebas.yml` corre `pruebas_todas.py` en cada subida;
+  - `preparar_servidor_local.sh` usa el PHP del equipo (antes, la ruta fija de Homebrew).
+- **Guía del VPS paso a paso** (aaPanel) en `docs/HARDENING.md` §1.9.15: token de Telegram, SSH con llave, firewall, MySQL local, fail2ban, SPF/DKIM/DMARC, respaldos fuera y comprobación.
+
+**Pruebas nuevas:**
+- `v1915_duplicados_gps.js`: 16/16. Con el servidor anterior da 1/10: error 500, 2 reportes perdidos, 3 correos iguales y 4 alertas falsas.
+- `v1915_excel_sesion.js`: 18/18.
+- `barrido.js`: 954/954.
+
+**Pendiente del dueño:** los pasos del VPS (no hay acceso desde aquí), probar las apps en teléfonos reales y, si se quiere, la firma del APK en los secretos de GitHub.
+
+---
+
+## 1.9.14 · 17 de noviembre de 2026 (Claude) — Ventana de permisos del GPS en segundo plano y app compilada
+
+**Pedido del dueño:** al abrir la app del custodio o chofer, una ventana que pida los permisos de batería y lo necesario para que la app siga enviando la ubicación en segundo plano, y generar la app con esos cambios.
+
+**Lo que había:** al iniciar, Android pedía ubicación, notificaciones y SMS. Si faltaba algo, un aviso fijo mostraba pasos, pero no pedía «Permitir todo el tiempo» ni la batería sin restricciones, que son justo lo que mantiene el GPS en segundo plano. En iPhone no había nada.
+
+**Hallazgo:** el trabajo «iphone» de `.github/workflows/instaladores.yml` no corría `configurar-nativo.js`. El proyecto de Xcode generado no tenía `NSLocationAlwaysAndWhenInUseUsageDescription` ni `UIBackgroundModes: location`, así que iOS cortaba el GPS al salir de la app.
+
+**Qué se hizo:**
+- `app/rastreo.html`:
+  - `permFalta` y `permModalHtml`: ventana «Active el GPS en segundo plano» con un paso y un botón por permiso que falta (Android: ubicación, «Permitir todo el tiempo» y batería; iPhone: «Siempre» y ubicación exacta);
+  - obligatoria con un servicio en curso; sin servicio, «Más tarde»;
+  - aviso «Listo» una sola vez al quedar todo concedido;
+  - botones `pmUbic`, `pmSiempre`, `pmRev` y `pmLuego`. Con un APK anterior (método no implementado) abren Ajustes;
+  - en la app web, el aviso del GPS recomienda la app nativa para el segundo plano;
+  - estilos `.pmodal` y textos en los 3 idiomas.
+- Complemento:
+  - Android: permiso `background` (`ACCESS_BACKGROUND_LOCATION`) y `pedirSegundoPlano()`, que primero pide la ubicación normal;
+  - iPhone: `pedirSiempre()` (`requestAlwaysAuthorization` o Ajustes).
+- Workflow: `node configurar-nativo.js` antes de `npx cap sync` en Android y en iPhone.
+- Prueba nueva `pruebas/v1914_permisos.js` (complemento simulado, incluido un APK viejo): 15/15.
+
+**Pendiente:**
+- Probar en teléfonos reales.
+- El código nativo no se compila en este contenedor: se compila en GitHub Actions («Instaladores»).
+
+**Compilación en GitHub** (17-nov, ejecución 44078620484, servidor `https://app.custodiapp.tech/`):
+- La primera ejecución falló en Android e iPhone. El workflow usaba Node 20 y Capacitor 8 exige Node 22 (error que venía de antes: los APK anteriores se compilaban en el Mac). Se pasó a Node 22.
+- Con Node 22 compilaron Android (APK de depuración, `assembleDebug`), iPhone (proyecto de Xcode verificado), Windows y Mac.
+- El APK sale sin firmar con la llave de la empresa porque el repositorio no tiene los secretos `ANDROID_KEYSTORE_*`. Si el teléfono tiene un APK firmado en el Mac, hay que desinstalarlo antes de instalar este.
+- El APK sale firmado solo si el repositorio tiene los secretos de la firma; si no, sale de depuración (instalable a mano).
+
+---
+
+## 1.9.13 · 17 de noviembre de 2026 (Claude) — Itinerario en el celular, hora en las listas, «Eliminar» y aviso del GPS
+
+**Pedido del dueño** (capturas en el celular):
+1. Itinerario, vista grande: la fecha se veía mal («14/11/202 / 6») y los botones quedaban muy separados del texto.
+2. Itinerario, vista mediana: no aparecía la fecha.
+3. En Ruta y Entregados en lista: no aparecía la hora.
+4. El botón «Suprimir datos personales (eliminar de raíz)» debe decir solo «Eliminar».
+5. El aviso del GPS del custodio parecía cortado y debía nombrar a la sala de control.
+
+**Causas:**
+- La columna de la fecha del itinerario (72 px) partía «14/11/2026».
+- La regla de celular `.fids.fcomp .fd{display:none}` ocultaba la fecha en la vista mediana, y la columna de la hora y el estado no tenía ancho fijo, así que la ruta se corría según el largo de la etiqueta.
+- `@container (max-width:760px) .srow.lst .l-t .muted{display:none}` ocultaba la hora en las listas. Es una consulta de contenedor, así que también ocultaba la hora en computador, donde la columna de la lista es angosta.
+
+**Qué se hizo** (`app/rastreo.html`):
+- Bloque CSS 1.9.13 al final de la hoja principal:
+  - vista grande: columna de 92 px, fecha sin cortes y botones a 6 px del texto;
+  - vista mediana: fecha visible en la zona «d» y columna fija de 86 px;
+  - listas: la hora siempre visible y columna de 104 px.
+- Botón «Eliminar» en custodios y choferes. Se mantienen el título (Ley 1581 / RGPD) y la confirmación que explica que borra de raíz.
+- `gtChip`: «GPS activo: la sala de control de <empresa> recibe su ubicación cada N min…». La app web pide no cerrarla y la nativa aclara que sigue en segundo plano y, en Android, el SMS. Reglas de traducción en EN y PT.
+- Prueba nueva `pruebas/v1913_vistas.js`, en celular de 412 px y computador de 1366 px: 15/15. Con el código anterior da 5/15 (reproduce los 5 problemas).
+- Se revisaron con capturas las tres vistas del itinerario y las listas en celular y en computador.
+
+---
+
+## 1.9.12 · 17 de noviembre de 2026 (Claude) — Panel de licencias: «Undefined array key "t"» y límites de consultas
+
+**Problema del dueño:** en el panel de licencias (servidor real) aparecía «Warning: Undefined array key "t" in licencias/index.php on line 159».
+
+**Causa:** `$d['intentos']` guarda dos cosas distintas:
+- los intentos de ingreso del panel (`index.php`): lista de `['ip' => …, 't' => …]`;
+- los límites de `api.php`, `contacto.php`, `pago.php` y `mp.php`: claves de texto (`api:<md5 ip>`…) con una lista de horas.
+
+`index.php` filtraba toda la lista como si fueran intentos de ingreso: aviso por cada límite (no tienen `t`) y, al guardar tras un ingreso fallido, los límites se borraban, así que se reiniciaban.
+
+**Qué se hizo:**
+- `licencias/index.php` separa las dos cosas. Filtra solo las entradas numéricas con `ip` y `t` (últimos 15 min), conserva tal cual las de clave de texto y cuenta los intentos solo entre las de ingreso.
+- Prueba nueva `pruebas/v1912_lic_intentos.sh`, con un servidor propio con `display_errors=1` como el del dueño: 5/5. Con el `index.php` anterior da 2/5 (reproduce el aviso y el borrado de los límites). Se agregó a `pruebas_todas.py`.
+
+**Para el dueño:** subir el panel de licencias actualizado (`licencias/index.php`).
+
+**Pendiente** (esperando visto bueno): Excel con logo, franja de confidencialidad en cada hoja y «Generado el … por <nombre> (<rol>)».
+
+---
+
+## 1.9.11 · 16 de noviembre de 2026 (Claude) — Ubicación del reporte: punto a 200 m o dirección exacta
+
+**Problema del dueño:** en el reporte del custodio o chofer, «Ubicación actual» decía «Vía Calle 1 N, cerca de Villa del Rosario» estando dentro de Villa del Rosario. Pidió que, a unos metros de un punto de referencia (por ejemplo 200 m), se escriba el nombre exacto del punto y, si no, la ubicación exacta.
+
+**Causas encontradas:**
+1. `viaCercana` (Nominatim, zoom 16) armaba siempre «Vía <calle>, cerca de <pueblo>», aunque OpenStreetMap ubica el punto dentro del pueblo.
+2. `puntoCercano` daba el nombre exacto hasta 800 m y luego «A x km de», y la dirección se consultaba solo a más de 3 km.
+
+**Qué se hizo** (`app/rastreo.html`):
+- `RADIO_PUNTO_KM = 0.2`: a 200 m o menos, `puntoCercano` devuelve el nombre exacto (`exacto: true`) y no se consulta la dirección.
+- `viaCercana` (zoom 18) arma «calle, sector, pueblo o ciudad» (en zona rural, «municipio X»), sin «cerca de» ni «Vía».
+- `ubiTexto(dirección, punto)` agrega el punto como referencia si está a menos de 5 km («· a 610 m de Peaje …»).
+- Menos de 1 km se muestra en metros.
+- Se aplica en «Ubicación del GPS» del custodio o chofer y del operador.
+- Prueba nueva `pruebas/v1911_ubicacion.js` (Playwright, Nominatim simulado): 10/10.
+
+**Pendiente:** el radio de 200 m es fijo en el código; si el dueño lo quiere configurable, se puede llevar a Mi empresa.
+
+---
+
+## 1.9.10 · 16 de noviembre de 2026 (Claude) — GPS del teléfono en segundo plano y frecuencia desde el panel
+
+**Problema del dueño:** con la app nativa (Android y iPhone) en segundo plano, a veces el teléfono dejaba de mandar la ubicación y tampoco salían los SMS, aunque tenía los permisos. Pidió GPS cada 5 min, SMS cada 30 min y poder configurarlos desde el panel del operador o del coordinador, para cada teléfono.
+
+**Causas encontradas:**
+1. **Android:** `LocationRequest` con `setMinUpdateDistanceMeters(30)`. Con el vehículo detenido no llega ninguna posición nueva, y el envío y el SMS (`smsSinRed`) solo corrían al llegar una. Resultado: ni GPS ni SMS mientras el camión está parado o en una alcabala.
+2. **Android:** no había un temporizador propio. En reposo profundo (Doze) Android retrasa la ubicación y nada volvía a intentar.
+3. **iPhone:** `distanceFilter = 30`, el mismo efecto con el vehículo detenido. Además el servidor no le podía decir que parara (`X-RCC-Detener` solo lo leía Android).
+4. **iPhone:** con permiso «Mientras se usa», iOS corta el GPS al salir de la app, y la app no lo avisaba (la revisión de permisos era solo de Android).
+5. El registro del teléfono (`gps_app_equipo`) forzaba `intervalo=1` en cada ingreso, y el aviso del custodio decía siempre «cada 15 minutos».
+
+**Qué se hizo:**
+- **Android** (`RccGpsService`, `RccGpsBoot`, `RccGpsPlugin`):
+  - sin distancia mínima;
+  - latido cada minuto (HandlerThread + `PARTIAL_WAKE_LOCK` renovado): pide la ubicación si pasó el intervalo (`getCurrentLocation`), reintenta lo pendiente y, sin datos ni wifi, manda el SMS;
+  - alarma `setAndAllowWhileIdle` (no necesita permiso de alarmas exactas) que despierta el servicio en Doze por medio de `RccGpsBoot` (acción `LATIDO`);
+  - un punto por intervalo;
+  - lee `X-RCC-Cfg` (seg y sms), vuelve a pedir la ubicación con el nuevo intervalo y actualiza la notificación con los minutos reales;
+  - el tope de SMS depende de los minutos;
+  - `estado()` devuelve `segundos` y `smsMin`.
+- **iPhone** (`RccGpsPlugin.swift`):
+  - `kCLDistanceFilterNone` y un envío por intervalo;
+  - reintento de lo pendiente cada 60 s;
+  - lee `X-RCC-Cfg` y `X-RCC-Detener`;
+  - métodos nuevos `estadoPermisos` («Siempre», ubicación exacta, actualización en segundo plano, modo de ahorro) y `ajustesApp`.
+- **Servidor:**
+  - columna `sms_min`;
+  - `gps_app_def()` con el valor de la empresa (ajuste `gps_app_def`, 5 y 30 min);
+  - `gps_app_equipo` ya no pisa la frecuencia;
+  - el receptor `r=gps` envía `X-RCC-Cfg` a los teléfonos `app-…`;
+  - `gps_app` y `gps_sms_clave` devuelven la frecuencia;
+  - ruta nueva `gps_frecuencia` (coordinador y operador; un teléfono o `todos`; rangos 1–60 y 10–240; solo equipos `app`; auditada);
+  - `gps_dispositivos` lista `sms_min` y `app_def`;
+  - la posición en vivo del servicio de un teléfono se renueva al ritmo configurado (antes cada 14 min).
+- **Panel** (`app/rastreo.html`):
+  - Mapa de GPS → detalle del teléfono → «Frecuencia del teléfono» (`gpsFrecHtml`), con la casilla «Aplicar a todos los teléfonos»;
+  - el custodio ve los minutos reales;
+  - aviso de permisos para iPhone.
+  - Textos en los 3 idiomas.
+- Prueba nueva `pruebas/v1910_gps_frecuencia.js`, agregada a `pruebas_todas.py`.
+
+**Pendiente:**
+- **Compilar el APK y la app de iPhone 1.9.10.** El código nativo no se pudo compilar aquí (no hay Android SDK ni Xcode): revisar los errores al compilar y probar en teléfonos reales con la app en segundo plano, la pantalla apagada 30 min, el vehículo detenido y en modo avión (SMS).
+- En Xiaomi, Huawei, Oppo y Samsung puede hacer falta «Inicio automático» y batería «Sin restricciones» en los ajustes del fabricante.
+- iPhone no puede enviar SMS solo (límite de Apple).
+
+---
+
+## 1.9.9 · 16 de noviembre de 2026 (Claude) — Informe y cumplido en PDF: hoja carta, sin cortes y con logo
+
+**Problema del dueño** (capturas desde el iPhone): al descargar el cumplido o el informe en PDF, a veces no se veía el logo ni parte de la información porque se salía del margen. Pidió hoja carta sin letras cortadas; sospechaba del modo claro/oscuro.
+
+**Causas encontradas:**
+1. `pdfDesdeHtml` armaba el documento dentro de la misma página y copiaba los **estilos calculados de la pantalla** de quien descargaba. En el teléfono entraban las reglas `@media (max-width:…)` y en modo oscuro las del tema. La rejilla del historial solo existía en `@media print`, así que en pantalla quedaba una tabla que se desbordaba y se cortaba a la derecha.
+2. **Safari (iPhone)** dibuja la primera vez un SVG con `foreignObject` sin sus imágenes, por eso el logo, la firma y las fotos salían en blanco «a veces».
+3. El logo usaba `height` fijo con `object-fit:contain`, que no se respeta al dibujar, y por eso se recortaba.
+4. La hoja era A4 y se cortaba cada página a altura fija, aunque partiera una línea a la mitad.
+
+**Qué se hizo** (`app/rastreo.html`):
+- `pdfMarco(816)`: el documento se arma en un **iframe aparte de 816 px** (ancho carta a 96 ppp) con las mismas hojas de estilo, `data-theme="light"` fijo y sin las clases del `body` de la pantalla. Las reglas de celular y del modo oscuro ya no lo tocan. El iframe se quita al terminar.
+- CSS `.pdfdoc …`: la misma rejilla del historial que en la impresión, columnas `minmax(0,…)` y `overflow-wrap:anywhere`, así nada pasa del margen.
+- `pdfTraducir`: aplica el idioma a mano, porque el traductor de la pantalla (MutationObserver del `body`) no ve el iframe.
+- `pdfDibujar`: dibuja el SVG tres veces (0, 300 y 450 ms) para que Safari incluya las imágenes.
+- `pdfCortes` y paginación: corta entre filas, cuadros y líneas (`tr`, `.ibox`, `dt`, `p`…). Margen de 34 px arriba y abajo en cada página.
+- `pdfArmar`: hoja **carta 612 × 792 pt** y desplazamiento superior por página. `@page` de la impresión de respaldo también en `letter`.
+- `cabBrandDoc`: el logo usa `width/height:auto` con `max-height`/`max-width` (proporción real, sin recorte).
+- `pdfClonarEstilos` calcula los estilos con la ventana del iframe.
+- Prueba nueva `pruebas/v199_pdf_carta.js` (Playwright + Chromium, sin servidor PHP): emula un iPhone en modo oscuro y un computador en modo claro. Comprueba que nada pase del margen derecho, el tema claro, la proporción de un logo 4:1, el PDF carta válido, la rejilla del historial y las varias páginas. Resultado: 24/24. Se agregó a `herramientas/pruebas_todas.py`.
+
+**Pendiente:**
+- Probar en un iPhone real. Chromium no reproduce la falla de las imágenes de Safari: el redibujado es la solución conocida, pero no se pudo verificar aquí.
+- El GPS en PDF (`gpsPdf`), la ficha del perfil y la de la cámara usan el mismo `pdfDesdeHtml`, así que también pasan a carta. No se revisaron una por una.
 
 ---
 

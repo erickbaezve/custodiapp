@@ -16551,8 +16551,8 @@
 ],
 [
 "Custodio 2",
-"Custodian 2",
-"Custódio 2"
+"Escort 2",
+"Escolta 2"
 ],
 [
 "Buscar chofer",
@@ -20683,6 +20683,1541 @@
 "Notificaciones → activar.",
 "Notifications → turn on.",
 "Notificações → ativar."
+],
+[
+"; sin señal, sale sola por SMS cada",
+"; without signal, it is sent automatically by SMS every",
+"; sem sinal, é enviada automaticamente por SMS a cada"
+],
+[
+"Actualización en segundo plano:",
+"Background App Refresh:",
+"Atualização em segundo plano:"
+],
+[
+"Ajustes → Custodiapp → Ubicación →",
+"Settings → Custodiapp → Location →",
+"Ajustes → Custodiapp → Localização →"
+],
+[
+"Ajustes → Custodiapp → Ubicación → active «Ubicación exacta».",
+"Settings → Custodiapp → Location → turn on «Precise Location».",
+"Ajustes → Custodiapp → Localização → ative «Localização Precisa»."
+],
+[
+"Ajustes → General → Actualización en segundo plano → activada (y Custodiapp activada).",
+"Settings → General → Background App Refresh → on (and Custodiapp on).",
+"Ajustes → Geral → Atualização em segundo plano → ativada (e Custodiapp ativada)."
+],
+[
+"Aplicar a todos los teléfonos de custodios y choferes (y a los nuevos)",
+"Apply to all escort and driver phones (and new ones)",
+"Aplicar a todos os telefones de escoltas e motoristas (e aos novos)"
+],
+[
+"El GPS se envía cada 1 a 60 minutos.",
+"The GPS is sent every 1 to 60 minutes.",
+"O GPS é enviado a cada 1 a 60 minutos."
+],
+[
+"El SMS sin señal sale cada 10 a 240 minutos.",
+"The no-signal SMS is sent every 10 to 240 minutes.",
+"O SMS sem sinal sai a cada 10 a 240 minutos."
+],
+[
+"Enviar el GPS cada",
+"Send the GPS every",
+"Enviar o GPS a cada"
+],
+[
+"Frecuencia del teléfono",
+"Phone frequency",
+"Frequência do telefone"
+],
+[
+"Frecuencia guardada. El teléfono la toma en su próximo envío.",
+"Frequency saved. The phone picks it up on its next send.",
+"Frequência salva. O telefone a recebe no próximo envio."
+],
+[
+"La app de Custodiapp del",
+"The Custodiapp app of the",
+"O app Custodiapp do"
+],
+[
+"Modo de ahorro de batería:",
+"Low Power Mode:",
+"Modo de pouca energia:"
+],
+[
+"SMS sin señal cada",
+"No-signal SMS every",
+"SMS sem sinal a cada"
+],
+[
+"Solo los teléfonos con la app de Custodiapp reciben la frecuencia desde aquí. En otros equipos se configura en el propio equipo.",
+"Only phones with the Custodiapp app receive the frequency from here. Other devices are configured on the device itself.",
+"Somente os telefones com o app Custodiapp recebem a frequência daqui. Em outros equipamentos ela é configurada no próprio equipamento."
+],
+[
+"Ubicación exacta:",
+"Precise Location:",
+"Localização Precisa:"
+],
+[
+"compartiendo su ubicación cada",
+"sharing your location every",
+"compartilhando sua localização a cada"
+],
+[
+"desactívelo durante el servicio (Ajustes → Batería).",
+"turn it off during the trip (Settings → Battery).",
+"desative-o durante o serviço (Ajustes → Bateria)."
+],
+[
+"envía su ubicación cada cierto tiempo, también en segundo plano o con la pantalla apagada. Sin datos ni wifi, en Android sale sola por SMS (iPhone no permite enviar SMS automáticos). El cambio llega al teléfono en su próximo envío.",
+"sends its location at regular intervals, also in the background or with the screen off. Without data or wifi, on Android it is sent automatically by SMS (iPhone does not allow automatic SMS). The change reaches the phone on its next send.",
+"envia sua localização a cada certo tempo, também em segundo plano ou com a tela apagada. Sem dados nem wifi, no Android sai sozinha por SMS (o iPhone não permite enviar SMS automáticos). A mudança chega ao telefone no próximo envio."
+],
+[
+"min, también con la app cerrada o en segundo plano",
+"min, also with the app closed or in the background",
+"min, também com o app fechado ou em segundo plano"
+],
+[
+"para que el GPS funcione con la app en segundo plano:",
+"so the GPS works with the app in the background:",
+"para que o GPS funcione com o app em segundo plano:"
+],
+[
+"teléfonos.",
+"phones.",
+"telefones."
+],
+[
+"«Ubicación exacta»",
+"«Precise Location»",
+"«Localização Precisa»"
+],
+[
+"Con «Mientras se usa» el GPS se detiene al salir de la app.",
+"With «While Using the App» the GPS stops when you leave the app.",
+"Com «Durante o uso do app» o GPS para ao sair do app."
+],
+[
+"«Siempre»",
+"«Always»",
+"«Sempre»"
+],
+[
+"minutos)",
+"minutes)",
+"minutos)"
+],
+[
+"Si se queda sin señal, se envía sola por SMS cada",
+"If you lose signal, it is sent automatically by SMS every",
+"Se ficar sem sinal, é enviada automaticamente por SMS a cada"
+],
+[
+"buscando la señal del GPS…",
+"looking for the GPS signal…",
+"procurando o sinal do GPS…"
+],
+[
+"min mientras esta app esté abierta. No la cierre durante el servicio.",
+"min while this app is open. Do not close it during the trip.",
+"min enquanto este app estiver aberto. Não o feche durante o serviço."
+],
+[
+"min, también con la app cerrada o en segundo plano.",
+"min, also with the app closed or in the background.",
+"min, também com o app fechado ou em segundo plano."
+],
+[
+"recibe su ubicación cada",
+"receives your location every",
+"recebe sua localização a cada"
+],
+[
+"GPS activo:",
+"GPS on:",
+"GPS ativo:"
+],
+[
+"Pantalla encendida",
+"Screen on",
+"Tela ligada"
+],
+[
+"Active el GPS en segundo plano",
+"Turn on background GPS",
+"Ative o GPS em segundo plano"
+],
+[
+"Batería sin restricciones",
+"Unrestricted battery",
+"Bateria sem restrições"
+],
+[
+"En el mismo lugar, active «Ubicación exacta».",
+"In the same place, turn on «Precise Location».",
+"No mesmo lugar, ative «Localização Precisa»."
+],
+[
+"En la pantalla que se abre, toque «Ubicación» y elija «Permitir todo el tiempo». Sin esto el GPS se detiene con la app en segundo plano.",
+"On the screen that opens, tap «Location» and choose «Allow all the time». Without this, GPS stops when the app is in the background.",
+"Na tela que se abre, toque em «Localização» e escolha «Permitir o tempo todo». Sem isso o GPS para com o app em segundo plano."
+],
+[
+"Para que la sala de control",
+"So that the control room",
+"Para que a sala de controle"
+],
+[
+"Permita que la app use la ubicación.",
+"Allow the app to use your location.",
+"Permita que o app use a localização."
+],
+[
+"Permitir todo el tiempo",
+"Allow all the time",
+"Permitir o tempo todo"
+],
+[
+"Permitir ubicación",
+"Allow location",
+"Permitir localização"
+],
+[
+"Revisando los permisos…",
+"Checking permissions…",
+"Verificando as permissões…"
+],
+[
+"Tiene un servicio en curso: estos permisos son obligatorios.",
+"You have a trip in progress: these permissions are required.",
+"Você tem um serviço em andamento: estas permissões são obrigatórias."
+],
+[
+"Toque «Permitir» para que el teléfono no detenga la app. En Xiaomi, Huawei, Oppo o Samsung active también «Inicio automático» y batería «Sin restricciones» en los ajustes de la app.",
+"Tap «Allow» so the phone does not stop the app. On Xiaomi, Huawei, Oppo or Samsung also turn on «Autostart» and «Unrestricted» battery in the app settings.",
+"Toque em «Permitir» para que o telefone não pare o app. Em Xiaomi, Huawei, Oppo ou Samsung ative também «Início automático» e bateria «Sem restrições» nos ajustes do app."
+],
+[
+"Ubicación exacta",
+"Precise Location",
+"Localização Precisa"
+],
+[
+"Ubicación «Permitir todo el tiempo»",
+"Location «Allow all the time»",
+"Localização «Permitir o tempo todo»"
+],
+[
+"Ubicación «Siempre»",
+"Location «Always»",
+"Localização «Sempre»"
+],
+[
+"min mientras esta app esté abierta. No la cierre durante el servicio. Para que se envíe también en segundo plano o con la pantalla apagada, use la app de Custodiapp para Android o iPhone (pídala a la sala de control).",
+"min while this app is open. Do not close it during the trip. To keep sending it in the background or with the screen off, use the Custodiapp app for Android or iPhone (ask the control room for it).",
+"min enquanto este app estiver aberto. Não o feche durante o serviço. Para enviar também em segundo plano ou com a tela apagada, use o app Custodiapp para Android ou iPhone (peça à sala de controle)."
+],
+[
+"reciba su ubicación aunque la app esté en segundo plano o con la pantalla apagada, complete estos pasos:",
+"receives your location even when the app is in the background or the screen is off, complete these steps:",
+"receba sua localização mesmo com o app em segundo plano ou a tela apagada, conclua estes passos:"
+],
+[
+"Permitir «Siempre»",
+"Allow «Always»",
+"Permitir «Sempre»"
+],
+[
+"Abrir Ajustes",
+"Open Settings",
+"Abrir Ajustes"
+],
+[
+"Ya lo hice, revisar",
+"Done, check again",
+"Já fiz, verificar"
+],
+[
+"Listo: su ubicación se envía aunque la app esté en segundo plano.",
+"Done: your location is sent even when the app is in the background.",
+"Pronto: sua localização é enviada mesmo com o app em segundo plano."
+],
+[
+"(se reintentará):",
+"(will be retried):",
+"(será repetido):"
+],
+[
+"CONFIDENCIAL · Uso interno de",
+"CONFIDENTIAL · Internal use of",
+"CONFIDENCIAL · Uso interno de"
+],
+[
+"Cerrar la sesión tras un tiempo sin uso",
+"Sign out after a period of inactivity",
+"Encerrar a sessão após um tempo sem uso"
+],
+[
+"Clave de LocationIQ",
+"LocationIQ key",
+"Chave do LocationIQ"
+],
+[
+"Direcciones de los reportes",
+"Report addresses",
+"Endereços dos relatórios"
+],
+[
+"El servicio gratis de OpenStreetMap admite pocas consultas y puede bloquear a empresas con muchos reportes. El sistema guarda las direcciones ya consultadas y espera entre consultas; para uso intensivo cree una clave en locationiq.com (tiene plan gratis) y restrínjala a su dominio.",
+"The free OpenStreetMap service allows few lookups and may block companies with many reports. The system stores addresses already looked up and waits between lookups; for heavy use create a key at locationiq.com (it has a free plan) and restrict it to your domain.",
+"O serviço gratuito do OpenStreetMap permite poucas consultas e pode bloquear empresas com muitos relatórios. O sistema guarda os endereços já consultados e espera entre consultas; para uso intenso crie uma chave em locationiq.com (tem plano gratuito) e restrinja-a ao seu domínio."
+],
+[
+"La sesión en el navegador dura",
+"The browser session lasts",
+"A sessão no navegador dura"
+],
+[
+"LocationIQ (con clave)",
+"LocationIQ (with key)",
+"LocationIQ (com chave)"
+],
+[
+"OpenStreetMap (gratis, uso limitado)",
+"OpenStreetMap (free, limited use)",
+"OpenStreetMap (grátis, uso limitado)"
+],
+[
+"No cerrar",
+"Do not sign out",
+"Não encerrar"
+],
+[
+"No lo comparta ni lo reenvíe sin autorización.",
+"Do not share or forward it without authorization.",
+"Não o compartilhe nem o reenvie sem autorização."
+],
+[
+"Para computadores compartidos de la sala de control. No aplica a custodios ni choferes.",
+"For shared control-room computers. Does not apply to escorts or drivers.",
+"Para computadores compartilhados da sala de controle. Não se aplica a escoltas nem motoristas."
+],
+[
+"Se renueva mientras se use. Custodios, choferes y la app del teléfono no caducan (90 días sin uso).",
+"It renews while in use. Escorts, drivers and the phone app do not expire (90 days without use).",
+"Renova-se enquanto for usada. Escoltas, motoristas e o app do telefone não expiram (90 dias sem uso)."
+],
+[
+"Su sesión se cerrará en 1 minuto por inactividad. Toque la pantalla para seguir.",
+"Your session will close in 1 minute due to inactivity. Tap the screen to continue.",
+"Sua sessão será encerrada em 1 minuto por inatividade. Toque na tela para continuar."
+],
+[
+"día",
+"day",
+"dia"
+],
+[
+"servidor ocupado; se reintentará",
+"server busy; it will be retried",
+"servidor ocupado; será repetido"
+],
+[
+"Guardar todo",
+"Save all",
+"Salvar tudo"
+],
+[
+"Guarda los datos de todos los módulos de una vez",
+"Saves the data of all sections at once",
+"Salva os dados de todos os módulos de uma vez"
+],
+[
+"Estado, departamento o referencia",
+"State, department or reference",
+"Estado, departamento ou referência"
+],
+[
+"Ej. Carabobo · sirve para ubicarla con precisión",
+"E.g. Carabobo · helps locate it precisely",
+"Ex. Carabobo · ajuda a localizá-la com precisão"
+],
+[
+"Más reciente",
+"Most recent",
+"Mais recente"
+],
+[
+"Ningún GPS del servicio tiene posición todavía. Escriba la ubicación.",
+"No GPS of this trip has a position yet. Type the location.",
+"Nenhum GPS do serviço tem posição ainda. Escreva a localização."
+],
+[
+"Ruta actualizada.",
+"Route updated.",
+"Rota atualizada."
+],
+[
+"Ciudad actualizada.",
+"City updated.",
+"Cidade atualizada."
+],
+[
+"Editar ruta habitual",
+"Edit regular route",
+"Editar rota habitual"
+],
+[
+"Editar ciudad o punto",
+"Edit city or place",
+"Editar cidade ou ponto"
+],
+[
+"Usar sin webhook",
+"Use without webhook",
+"Usar sem webhook"
+],
+[
+"No se puede iniciar el servicio: hay documentos vencidos. Actualice la ficha antes de salir.",
+"The trip cannot start: there are expired documents. Update the record before leaving.",
+"O serviço não pode iniciar: há documentos vencidos. Atualize o cadastro antes de sair."
+],
+[
+"Documentos vencidos:",
+"Expired documents:",
+"Documentos vencidos:"
+],
+[
+"SOAT",
+"Mandatory insurance (SOAT)",
+"Seguro obrigatório (SOAT)"
+],
+[
+"Tecnomecánica",
+"Technical inspection",
+"Inspeção técnica"
+],
+[
+"reparado: la clave no coincidía",
+"repaired: the key did not match",
+"reparado: a chave não coincidia"
+],
+[
+"(venció el",
+"(expired on",
+"(venceu em"
+],
+[
+"(Último error, de hace más de una hora:",
+"(Last error, more than an hour ago:",
+"(Último erro, de mais de uma hora atrás:"
+],
+[
+"Si alguien tocó «Iniciar» antes, pídale que lo toque de nuevo.",
+"If someone tapped «Start» before, ask them to tap it again.",
+"Se alguém tocou em «Iniciar» antes, peça que toque de novo."
+],
+[
+"Ubicación GPS de",
+"GPS location of",
+"Localização GPS de"
+],
+[
+"Ubicación del GPS de",
+"GPS location of",
+"Localização do GPS de"
+],
+[
+"Webhook reparado: la clave secreta no coincidía (pasa al reinstalar o al cambiar el token) y el sistema rechazaba los mensajes del bot.",
+"Webhook repaired: the secret key did not match (this happens after reinstalling or changing the token) and the system was rejecting the bot's messages.",
+"Webhook reparado: a chave secreta não coincidia (acontece ao reinstalar ou trocar o token) e o sistema rejeitava as mensagens do bot."
+],
+[
+"mensajes en espera llegarán ahora.",
+"waiting messages will arrive now.",
+"mensagens em espera chegarão agora."
+],
+[
+"Su empresa exige que los coordinadores entren con app de códigos o passkey.",
+"Your company requires administrators to sign in with an authenticator app or passkey.",
+"Sua empresa exige que os coordenadores entrem com app de códigos ou passkey."
+],
+[
+"Le quedan % días para configurarla; después no podrá entrar.",
+"You have % days left to set it up; after that you will not be able to sign in.",
+"Restam % dias para configurá-la; depois não poderá entrar."
+],
+[
+"Hoy es el último día para configurarla; después no podrá entrar.",
+"Today is the last day to set it up; after that you will not be able to sign in.",
+"Hoje é o último dia para configurá-la; depois não poderá entrar."
+],
+[
+"Coordinadores: solo con app de códigos o passkey",
+"Administrators: authenticator app or passkey only",
+"Coordenadores: só com app de códigos ou passkey"
+],
+[
+"Los coordinadores no podrán entrar con un código por correo, SMS, WhatsApp o Telegram (quien tome su correo o su Telegram no entra). Quien aún no la tenga dispone de 7 días para configurarla.",
+"Administrators will not be able to sign in with a code by email, SMS, WhatsApp or Telegram (someone who takes over their email or Telegram cannot get in). Anyone who does not have one yet has 7 days to set it up.",
+"Os coordenadores não poderão entrar com um código por e-mail, SMS, WhatsApp ou Telegram (quem tomar o e-mail ou o Telegram deles não entra). Quem ainda não tiver tem 7 dias para configurá-la."
+],
+[
+"Primero configure su app de códigos o su passkey en Seguridad de mi cuenta.",
+"First set up your authenticator app or passkey in My account security.",
+"Primeiro configure seu app de códigos ou sua passkey em Segurança da minha conta."
+],
+[
+"Su empresa exige que los coordinadores entren con app de códigos o passkey, y venció el plazo para configurarla. Pida al coordinador principal que restablezca su verificación en Usuarios; tendrá 7 días más.",
+"Your company requires administrators to sign in with an authenticator app or passkey, and the deadline to set it up has passed. Ask the main administrator to reset your verification in Users; you will get 7 more days.",
+"Sua empresa exige que os coordenadores entrem com app de códigos ou passkey, e o prazo para configurá-la venceu. Peça ao coordenador principal que redefina sua verificação em Usuários; terá mais 7 dias."
+],
+[
+"Su empresa exige app de códigos o passkey a los coordinadores: configure otro de esos métodos antes de quitar este.",
+"Your company requires an authenticator app or passkey for administrators: set up another of those methods before removing this one.",
+"Sua empresa exige app de códigos ou passkey dos coordenadores: configure outro desses métodos antes de remover este."
+],
+[
+"Coordinador que entró desde un equipo nuevo",
+"Administrator who signed in from a new device",
+"Coordenador que acessou de um dispositivo novo"
+],
+[
+"Si no fue usted, cierre las demás sesiones y avise al coordinador principal.",
+"If it was not you, close the other sessions and tell the main administrator.",
+"Se não foi você, encerre as outras sessões e avise o coordenador principal."
+],
+[
+"Clave pública de firma (va sola en cada actualización que publique; para un paquete armado a mano, guárdela en",
+"Public signing key (it is included automatically in every update you publish; for a package built by hand, save it in",
+"Chave pública de assinatura (vai sozinha em cada atualização que publicar; para um pacote montado à mão, salve-a em"
+],
+[
+"antes de empaquetar):",
+"before packaging):",
+"antes de empacotar):"
+],
+[
+"Chats con custodios y choferes",
+"Chats with escorts and drivers",
+"Chats com escoltas e motoristas"
+],
+[
+"Custodios y choferes con la app (los que están en ruta, primero)",
+"Escorts and drivers with the app (those on the road first)",
+"Escoltas e motoristas com o app (os que estão em rota, primeiro)"
+],
+[
+"Firma y fotos",
+"Signature and photos",
+"Assinatura e fotos"
+],
+[
+"Quién recibe",
+"Who receives",
+"Quem recebe"
+],
+[
+"Sin destinatarios activos",
+"No active recipients",
+"Sem destinatários ativos"
+],
+[
+"Ubicación y evento",
+"Location and event",
+"Localização e evento"
+],
+[
+"Reporte",
+"Report",
+"Relatório"
+],
+[
+"Más datos (opcional)",
+"More details (optional)",
+"Mais dados (opcional)"
+],
+[
+"Precintos y fotos (opcional)",
+"Seals and photos (optional)",
+"Lacres e fotos (opcional)"
+],
+[
+"Buscar custodio o chofer: nombre, documento, placa o guía",
+"Search escort or driver: name, ID, plate or waybill",
+"Buscar escolta ou motorista: nome, documento, placa ou guia"
+],
+[
+"Servidor y conexión…",
+"Server and connection…",
+"Servidor e conexão…"
+],
+[
+"Esa dirección no es un servidor de Custodiapp. Revise la dirección que le dio su administrador.",
+"That address is not a Custodiapp server. Check the address your administrator gave you.",
+"Esse endereço não é um servidor do Custodiapp. Verifique o endereço que o administrador lhe deu."
+],
+[
+"Cambio de precinto (solo si lo cambió)",
+"Seal change (only if you changed it)",
+"Troca de lacre (só se trocou)"
+],
+[
+"Chofer y custodios",
+"Driver and escorts",
+"Motorista e escoltas"
+],
+[
+"Otro custodio",
+"Other escort",
+"Outra escolta"
+],
+[
+"No se pudo descargar.",
+"Could not download.",
+"Não foi possível baixar."
+],
+[
+"Solo si cambió el precinto (ej. P-1234, P-1235)",
+"Only if you changed the seal (e.g. P-1234, P-1235)",
+"Só se trocou o lacre (ex. P-1234, P-1235)"
+],
+[
+"sus posiciones se guardan en el teléfono y se envían solas al volver los datos o el wifi.",
+"your positions are saved on the phone and sent automatically when data or wifi comes back.",
+"suas posições ficam salvas no telefone e são enviadas sozinhas quando voltarem os dados ou o wifi."
+],
+[
+"✓ GPS en vivo mientras dure el servicio. Puede bajar el brillo para ahorrar batería.",
+"✓ Live GPS for the whole trip. You can lower the brightness to save battery.",
+"✓ GPS ao vivo enquanto durar o serviço. Pode baixar o brilho para economizar bateria."
+],
+[
+"📶 Sin señal:",
+"📶 No signal:",
+"📶 Sem sinal:"
+],
+[
+"Fotos (opcional)",
+"Photos (optional)",
+"Fotos (opcional)"
+],
+[
+"Si cambió o colocó un precinto en ruta, escriba aquí los números nuevos. Si no, déjelo en blanco.",
+"If you changed or placed a seal on the road, type the new numbers here. If not, leave it blank.",
+"Se trocou ou colocou um lacre na rota, escreva aqui os números novos. Se não, deixe em branco."
+],
+[
+"Edición",
+"Edit",
+"Edição"
+],
+[
+"Entréguele esta clave al cliente: la pega en el instalador o en su",
+"Give this key to the client: they paste it in the installer or in their",
+"Entregue esta chave ao cliente: ele a cola no instalador ou no seu"
+],
+[
+"Falta la clave pública del proveedor para comprobar la licencia vitalicia: instale el paquete que le entregó su proveedor.",
+"The provider's public key is missing to verify the lifetime license: install the package your provider gave you.",
+"Falta a chave pública do fornecedor para verificar a licença vitalícia: instale o pacote que o seu fornecedor entregou."
+],
+[
+"La clave vitalicia está incompleta. Cópiela de nuevo tal como la entregó su proveedor.",
+"The lifetime key is incomplete. Copy it again exactly as your provider gave it.",
+"A chave vitalícia está incompleta. Copie-a de novo exatamente como o fornecedor a entregou."
+],
+[
+"La clave vitalicia no es válida (la firma no coincide).",
+"The lifetime key is not valid (the signature does not match).",
+"A chave vitalícia não é válida (a assinatura não coincide)."
+],
+[
+"La clave vitalicia no es válida.",
+"The lifetime key is not valid.",
+"A chave vitalícia não é válida."
+],
+[
+"La licencia vitalicia necesita el dominio autorizado (por ejemplo rastreo.empresa.com).",
+"The lifetime license needs the authorized domain (e.g. rastreo.empresa.com).",
+"A licença vitalícia precisa do domínio autorizado (por exemplo rastreo.empresa.com)."
+],
+[
+"Tipo de licencia",
+"License type",
+"Tipo de licença"
+],
+[
+"Licencia vitalicia",
+"Lifetime license",
+"Licença vitalícia"
+],
+[
+"Membresía (se renueva por período)",
+"Membership (renewed per period)",
+"Assinatura (renovada por período)"
+],
+[
+"Vitalicia (un solo pago, para siempre)",
+"Lifetime (one payment, forever)",
+"Vitalícia (um só pagamento, para sempre)"
+],
+[
+"como clave de licencia. Funciona solo en su dominio, sin consultar este panel; las actualizaciones siguen saliendo de aquí (si lo suspende, deja de recibir actualizaciones pero su sistema sigue funcionando).",
+"as the license key. It works only on their domain, without contacting this panel; updates still come from here (if you suspend it, it stops receiving updates but their system keeps working).",
+"como chave de licença. Funciona só no domínio dele, sem consultar este painel; as atualizações continuam saindo daqui (se suspender, deixa de receber atualizações, mas o sistema continua funcionando)."
+],
+[
+"Busque un punto de control, peaje o ciudad",
+"Search for a checkpoint, toll or city",
+"Busque um ponto de controle, pedágio ou cidade"
+],
+[
+"Parada",
+"Stop",
+"Parada"
+],
+[
+"Hora estimada",
+"Estimated time",
+"Hora estimada"
+],
+[
+"Minutos permitidos",
+"Allowed minutes",
+"Minutos permitidos"
+],
+[
+"Quitar parada",
+"Remove stop",
+"Remover parada"
+],
+[
+"Sin paradas programadas.",
+"No planned stops.",
+"Sem paradas programadas."
+],
+[
+"Agregar parada",
+"Add stop",
+"Adicionar parada"
+],
+[
+"Hora estimada y minutos permitidos son opcionales. Con el GPS, cada parada se marca sola al llegar y al salir; si pasa del tiempo permitido, se avisa.",
+"Estimated time and allowed minutes are optional. With GPS, each stop is marked automatically on arrival and departure; if the allowed time is exceeded, you are warned.",
+"Hora estimada e minutos permitidos são opcionais. Com o GPS, cada parada é marcada sozinha ao chegar e ao sair; se passar do tempo permitido, avisa."
+],
+[
+"estimada",
+"estimated",
+"estimada"
+],
+[
+"llegó",
+"arrived",
+"chegou"
+],
+[
+"salió",
+"left",
+"saiu"
+],
+[
+"en la parada",
+"at the stop",
+"na parada"
+],
+[
+"pasó del tiempo permitido",
+"exceeded the allowed time",
+"passou do tempo permitido"
+],
+[
+"pendiente",
+"pending",
+"pendente"
+],
+[
+"sin coordenadas: no se marca con el GPS",
+"no coordinates: not marked by GPS",
+"sem coordenadas: não é marcada pelo GPS"
+],
+[
+"Ese paso ya pasó. Para empezar de nuevo escriba /reporte.",
+"That step is over. To start again type /reporte.",
+"Esse passo já passou. Para começar de novo escreva /reporte."
+],
+[
+"Ese servicio ya no está en curso.",
+"That trip is no longer in progress.",
+"Esse serviço não está mais em andamento."
+],
+[
+"Ubicación GPS (Telegram)",
+"GPS location (Telegram)",
+"Localização GPS (Telegram)"
+],
+[
+"Ubicación compartida por Telegram",
+"Location shared via Telegram",
+"Localização compartilhada pelo Telegram"
+],
+[
+"recibida. Envíe otra o toque «Listo».",
+"received. Send another or tap «Done».",
+"recebida. Envie outra ou toque em «Pronto»."
+],
+[
+"¿Qué evento reporta?",
+"What event are you reporting?",
+"Que evento está reportando?"
+],
+[
+"✓ Ubicación recibida.",
+"✓ Location received.",
+"✓ Localização recebida."
+],
+[
+"📍 Enviar mi ubicación",
+"📍 Send my location",
+"📍 Enviar minha localização"
+],
+[
+"📍 Toque «Enviar mi ubicación» para compartir dónde está (usa el GPS del teléfono).",
+"📍 Tap «Send my location» to share where you are (uses the phone's GPS).",
+"📍 Toque em «Enviar minha localização» para compartilhar onde está (usa o GPS do telefone)."
+],
+[
+"No encuentro su ficha de custodio o chofer con este Telegram. Pida a la sala de control que registre su usuario de Telegram (o su teléfono) en su ficha, y toque «Compartir mi número».",
+"I can't find your escort or driver record with this Telegram. Ask the control room to register your Telegram user (or your phone) in your record, and tap «Share my number».",
+"Não encontro seu cadastro de escolta ou motorista com este Telegram. Peça à sala de controle que registre seu usuário do Telegram (ou seu telefone) no cadastro e toque em «Compartilhar meu número»."
+],
+[
+"La clave de licencia no existe en el panel.",
+"The license key does not exist in the panel.",
+"A chave de licença não existe no painel."
+],
+[
+"La versión está publicada solo para el grupo piloto.",
+"The version is published only for the pilot group.",
+"A versão está publicada só para o grupo piloto."
+],
+[
+"El panel no tiene el archivo de la actualización: vuelva a publicarla.",
+"The panel does not have the update file: publish it again.",
+"O painel não tem o arquivo da atualização: publique-a de novo."
+],
+[
+"No autorizado:",
+"Not authorized:",
+"Não autorizado:"
+],
+[
+"El servidor de licencias respondió",
+"The license server answered",
+"O servidor de licenças respondeu"
+],
+[
+"La licencia está",
+"The license is",
+"A licença está"
+],
+[
+"Chofer eliminado, también de Usuarios.",
+"Driver deleted, also from Users.",
+"Motorista excluído, também de Usuários."
+],
+[
+"Custodio eliminado, también de Usuarios.",
+"Escort deleted, also from Users.",
+"Escolta excluído, também de Usuários."
+],
+[
+"📡 Ubicación en tiempo real activada. La sala de control ve su posición en el mapa mientras la siga compartiendo.",
+"📡 Live location on. The control room sees your position on the map while you keep sharing it.",
+"📡 Localização em tempo real ativada. A central vê sua posição no mapa enquanto você continuar compartilhando."
+],
+[
+"📡 Ubicación en tiempo real recibida. Aún no tiene servicios en curso: la sala de control la verá en el Mapa de GPS.",
+"📡 Live location received. You have no trips in progress yet: the control room will see it on the GPS Map.",
+"📡 Localização em tempo real recebida. Você ainda não tem serviços em andamento: a central a verá no Mapa de GPS."
+],
+[
+"Telegram en tiempo real",
+"Telegram live location",
+"Telegram em tempo real"
+],
+[
+"Abrir el bot y vincular",
+"Open the bot and link",
+"Abrir o bot e vincular"
+],
+[
+"Actualización del servicio.",
+"Trip update.",
+"Atualização do serviço."
+],
+[
+"Código de vinculación (vence en 10 minutos)",
+"Link code (expires in 10 minutes)",
+"Código de vinculação (vence em 10 minutos)"
+],
+[
+"En el bot: /menu abre la sala, /aprobar muestra los reportes por aprobar, /reporte envía un reporte y al escribir una guía o una placa la busca.",
+"In the bot: /menu opens the control room, /aprobar shows the reports to approve, /reporte sends a report, and typing a waybill or plate searches for it.",
+"No bot: /menu abre a central, /aprobar mostra os relatórios a aprovar, /reporte envia um relatório e ao escrever uma guia ou placa ela é buscada."
+],
+[
+"Ese GPS ya no tiene posición. Escriba la ubicación.",
+"That GPS no longer has a position. Type the location.",
+"Esse GPS não tem mais posição. Escreva a localização."
+],
+[
+"Este Telegram no está vinculado a un coordinador u operador. Vincúlelo en la app: Mi cuenta → Sala por Telegram.",
+"This Telegram is not linked to a coordinator or operator. Link it in the app: My account → Control room on Telegram.",
+"Este Telegram não está vinculado a um coordenador ou operador. Vincule-o no app: Minha conta → Central pelo Telegram."
+],
+[
+"Generar código",
+"Generate code",
+"Gerar código"
+],
+[
+"Manejar la sala sin datos móviles",
+"Run the control room without mobile data",
+"Operar a central sem dados móveis"
+],
+[
+"Maneje la sala de control desde Telegram cuando no tenga datos móviles: apruebe o rechace reportes, envíe reportes de cualquier servicio, consulte los servicios en curso y su última ubicación, y reciba un aviso con cada reporte nuevo.",
+"Run the control room from Telegram when you have no mobile data: approve or reject reports, send reports for any trip, check trips in progress and their last location, and get an alert with every new report.",
+"Opere a central pelo Telegram quando não tiver dados móveis: aprove ou rejeite relatórios, envie relatórios de qualquer serviço, consulte os serviços em andamento e sua última localização, e receba um aviso a cada novo relatório."
+],
+[
+"No encontré servicios con «",
+"I found no trips matching «",
+"Não encontrei serviços com «"
+],
+[
+"No se aprobó:",
+"Not approved:",
+"Não foi aprovado:"
+],
+[
+"Novedad crítica en el servicio.",
+"Critical incident on the trip.",
+"Ocorrência crítica no serviço."
+],
+[
+"O escriba al bot: /vincular seguido del código.",
+"Or write to the bot: /vincular followed by the code.",
+"Ou escreva ao bot: /vincular seguido do código."
+],
+[
+"Primero configure el bot de Telegram de la empresa en Integraciones → Telegram.",
+"First set up the company's Telegram bot in Integrations → Telegram.",
+"Primeiro configure o bot de Telegram da empresa em Integrações → Telegram."
+],
+[
+"Sala por Telegram",
+"Control room on Telegram",
+"Central pelo Telegram"
+],
+[
+"Su Telegram aún no está vinculado.",
+"Your Telegram is not linked yet.",
+"Seu Telegram ainda não está vinculado."
+],
+[
+"Su Telegram está vinculado.",
+"Your Telegram is linked.",
+"Seu Telegram está vinculado."
+],
+[
+"la ubicación (por ejemplo «Peaje de Tapa Tapa») o comparta una ubicación de Telegram.",
+"the location (for example «Tapa Tapa toll») or share a Telegram location.",
+"a localização (por exemplo «Pedágio de Tapa Tapa») ou compartilhe uma localização do Telegram."
+],
+[
+"no se envió al cliente. Motivo:",
+"was not sent to the client. Reason:",
+"não foi enviado ao cliente. Motivo:"
+],
+[
+"· Notificación:",
+"· Notification:",
+"· Notificação:"
+],
+[
+"¿Desvincular su Telegram? Dejará de recibir los avisos y de manejar la sala desde el bot.",
+"Unlink your Telegram? You will stop receiving alerts and running the control room from the bot.",
+"Desvincular seu Telegram? Você deixará de receber avisos e de operar a central pelo bot."
+],
+[
+"✅ Reporte publicado en la guía",
+"✅ Report published on waybill",
+"✅ Relatório publicado na guia"
+],
+[
+"✅ Su reporte de la guía",
+"✅ Your report for waybill",
+"✅ Seu relatório da guia"
+],
+[
+"✅ Telegram vinculado. Desde aquí puede manejar la sala de control aunque no tenga datos móviles.",
+"✅ Telegram linked. From here you can run the control room even without mobile data.",
+"✅ Telegram vinculado. Daqui você pode operar a central mesmo sem dados móveis."
+],
+[
+"✖ Reporte no enviado. Se avisó a",
+"✖ Report not sent. Notified:",
+"✖ Relatório não enviado. Foi avisado(a):"
+],
+[
+"✖ Su reporte de la guía",
+"✖ Your report for waybill",
+"✖ Seu relatório da guia"
+],
+[
+"📡 GPS más reciente (",
+"📡 Most recent GPS (",
+"📡 GPS mais recente ("
+],
+[
+"Vincular otro Telegram",
+"Link another Telegram",
+"Vincular outro Telegram"
+],
+[
+"Desvincular",
+"Unlink",
+"Desvincular"
+],
+[
+"Vinculado",
+"Linked",
+"Vinculado"
+],
+[
+"Telegram desvinculado.",
+"Telegram unlinked.",
+"Telegram desvinculado."
+],
+[
+"Código no válido o vencido",
+"Invalid or expired code",
+"Código inválido ou vencido"
+],
+[
+"Desde aquí puede manejar la sala de control aunque no tenga datos móviles. Comandos: /menu · /aprobar · /reporte · /ruta · /novedades",
+"From here you can run the control room even without mobile data. Commands: /menu · /aprobar · /reporte · /ruta · /novedades",
+"Daqui você pode operar a central mesmo sem dados móveis. Comandos: /menu · /aprobar · /reporte · /ruta · /novedades"
+],
+[
+"Elija una opción.",
+"Choose an option.",
+"Escolha uma opção."
+],
+[
+"Ese paso ya pasó",
+"That step is over",
+"Essa etapa já passou"
+],
+[
+"Espere una hora y genere un código nuevo en la app.",
+"Wait an hour and generate a new code in the app.",
+"Aguarde uma hora e gere um novo código no app."
+],
+[
+"GPS sin posición",
+"GPS without position",
+"GPS sem posição"
+],
+[
+"No se aprobó",
+"Not approved",
+"Não foi aprovado"
+],
+[
+"No se publicó",
+"Not published",
+"Não foi publicado"
+],
+[
+"No tiene servicios en curso para reportar. Si cree que es un error, comuníquese con la sala de control.",
+"You have no trips in progress to report. If you think this is a mistake, contact the control room.",
+"Você não tem serviços em andamento para relatar. Se acha que é um erro, fale com a central."
+],
+[
+"Sin GPS con señal en este servicio.",
+"No GPS with signal on this trip.",
+"Sem GPS com sinal neste serviço."
+],
+[
+"Sirve aunque no tenga datos móviles en la app.",
+"Works even when the app has no mobile data.",
+"Funciona mesmo sem dados móveis no app."
+],
+[
+"También puede escribir una guía o una placa para buscarla.",
+"You can also type a waybill or a plate to search for it.",
+"Também pode escrever uma guia ou placa para buscá-la."
+],
+[
+"Toque la guía.",
+"Tap the waybill.",
+"Toque a guia."
+],
+[
+"Ubicación en tiempo real",
+"Live location",
+"Localização em tempo real"
+],
+[
+"compártala con este bot durante el viaje (📎 → Ubicación → En tiempo real)",
+"share it with this bot during the trip (📎 → Location → Share live location)",
+"compartilhe-a com este bot durante a viagem (📎 → Localização → Em tempo real)"
+],
+[
+"enviar un reporte con ubicación, evento y fotos",
+"send a report with location, event and photos",
+"enviar um relatório com localização, evento e fotos"
+],
+[
+"¿De cuál servicio es el reporte?",
+"Which trip is the report for?",
+"De qual serviço é o relatório?"
+],
+[
+"📍 Reporte de ubicación",
+"📍 Location report",
+"📍 Relatório de localização"
+],
+[
+"🔎 Escriba una guía o una placa para buscarla. Actualizado",
+"🔎 Type a waybill or a plate to search for it. Updated",
+"🔎 Escreva uma guia ou placa para buscá-la. Atualizado"
+],
+[
+"🗺 Ver ubicación",
+"🗺 View location",
+"🗺 Ver localização"
+],
+[
+"Atienda de inmediato: comuníquese con el custodio y el chofer y, si corresponde, con las autoridades.",
+"Act immediately: contact the escort and the driver and, if needed, the authorities.",
+"Atenda imediatamente: fale com o escolta e o motorista e, se for o caso, com as autoridades."
+],
+[
+"El botón de pánico funciona con un servicio en curso. Si está en peligro, llame a la sala de control o a las autoridades.",
+"The panic button works with a trip in progress. If you are in danger, call the control room or the authorities.",
+"O botão de pânico funciona com um serviço em andamento. Se estiver em perigo, ligue para a central ou para as autoridades."
+],
+[
+"La sala de control ya recibió su alerta. Si puede, comparta su ubicación en tiempo real.",
+"The control room already received your alert. If you can, share your live location.",
+"A central já recebeu seu alerta. Se puder, compartilhe sua localização em tempo real."
+],
+[
+"No tenemos su ubicación reciente.",
+"We don't have your recent location.",
+"Não temos sua localização recente."
+],
+[
+"Se envió su última ubicación.",
+"Your last location was sent.",
+"Sua última localização foi enviada."
+],
+[
+"Cuando la sala le asigne un servicio aparecerá aquí.",
+"When the control room assigns you a trip it will appear here.",
+"Quando a central lhe atribuir um serviço, ele aparecerá aqui."
+],
+[
+"La sala lo ve en el mapa como un GPS más, aparte de la app. Para dejar de compartirla toque «Detener».",
+"The control room sees you on the map as one more GPS, apart from the app. To stop sharing, tap «Stop».",
+"A central o vê no mapa como mais um GPS, além do app. Para parar de compartilhar, toque em «Parar»."
+],
+[
+"Para que la sala lo siga, comparta su ubicación en tiempo real con este bot (📎 → Ubicación → En tiempo real).",
+"So the control room can follow you, share your live location with this bot (📎 → Location → Share live location).",
+"Para que a central o acompanhe, compartilhe sua localização em tempo real com este bot (📎 → Localização → Em tempo real)."
+],
+[
+"También puede escribir el número de guía o la placa.",
+"You can also type the waybill number or the plate.",
+"Também pode escrever o número da guia ou a placa."
+],
+[
+"elija «Ubicación»",
+"choose «Location»",
+"escolha «Localização»"
+],
+[
+"«Compartir ubicación en tiempo real» y elija «8 horas» o «Hasta que la detenga»",
+"«Share live location» and choose «8 hours» or «Until I turn it off»",
+"«Compartilhar localização em tempo real» e escolha «8 horas» ou «Até eu desativar»"
+],
+[
+"Falta información en el detalle",
+"Missing information in the detail",
+"Falta informação no detalhe"
+],
+[
+"La ubicación no coincide",
+"The location does not match",
+"A localização não confere"
+],
+[
+"Revisión de documentos, todo en orden",
+"Document check, all in order",
+"Revisão de documentos, tudo em ordem"
+],
+[
+"Revisión de la carga, todo en orden",
+"Cargo check, all in order",
+"Revisão da carga, tudo em ordem"
+],
+[
+"Toque una opción.",
+"Tap an option.",
+"Toque uma opção."
+],
+[
+"Tránsito fluido",
+"Traffic flowing",
+"Trânsito fluindo"
+],
+[
+"Tránsito lento",
+"Slow traffic",
+"Trânsito lento"
+],
+[
+"la ubicación (por ejemplo «Peaje de Tapa Tapa»).",
+"the location (for example «Tapa Tapa toll»).",
+"a localização (por exemplo «Pedágio de Tapa Tapa»)."
+],
+[
+"⬅️ Volver al menú",
+"⬅️ Back to menu",
+"⬅️ Voltar ao menu"
+],
+[
+"🔎 Buscar guía o placa",
+"🔎 Search waybill or plate",
+"🔎 Buscar guia ou placa"
+],
+[
+"Todo en orden",
+"All in order",
+"Tudo em ordem"
+],
+[
+"Salida a tiempo",
+"Departed on time",
+"Saída no horário"
+],
+[
+"Salida con retraso",
+"Departed late",
+"Saída com atraso"
+],
+[
+"Carga verificada y precintada",
+"Cargo checked and sealed",
+"Carga verificada e lacrada"
+],
+[
+"Retenidos en la alcabala",
+"Held at the checkpoint",
+"Retidos no posto de controle"
+],
+[
+"Cambio de llanta en curso",
+"Tire change in progress",
+"Troca de pneu em andamento"
+],
+[
+"Esperando auxilio",
+"Waiting for assistance",
+"Aguardando socorro"
+],
+[
+"Llanta cambiada, seguimos en ruta",
+"Tire changed, back on the road",
+"Pneu trocado, seguimos na rota"
+],
+[
+"Parada para combustible",
+"Fuel stop",
+"Parada para abastecer"
+],
+[
+"Descanso del chofer",
+"Driver rest",
+"Descanso do motorista"
+],
+[
+"Llegada sin novedad",
+"Arrived without incidents",
+"Chegada sem ocorrências"
+],
+[
+"Esperando para descargar",
+"Waiting to unload",
+"Aguardando para descarregar"
+],
+[
+"Descargando",
+"Unloading",
+"Descarregando"
+],
+[
+"Fotos poco claras o faltantes",
+"Unclear or missing photos",
+"Fotos pouco nítidas ou faltando"
+],
+[
+"Evento equivocado",
+"Wrong event",
+"Evento errado"
+],
+[
+"Reporte duplicado",
+"Duplicate report",
+"Relatório duplicado"
+],
+[
+"Carga",
+"Cargo",
+"Carga"
+],
+[
+"Custodios del servicio",
+"Trip escorts",
+"Escoltas do serviço"
+],
+[
+"Activó",
+"Activated by",
+"Acionado por"
+],
+[
+"sin ubicación",
+"no location",
+"sem localização"
+],
+[
+"Enviado por Telegram",
+"Sent via Telegram",
+"Enviado pelo Telegram"
+],
+[
+"Ubicación recibida",
+"Location received",
+"Localização recebida"
+],
+[
+"Con pánico activo",
+"With active panic",
+"Com pânico ativo"
+],
+[
+"Corrija lo indicado y envíe un reporte nuevo.",
+"Fix what was pointed out and send a new report.",
+"Corrija o indicado e envie um novo relatório."
+],
+[
+"Código enviado",
+"Code sent",
+"Código enviado"
+],
+[
+"Código para vincular Telegram:",
+"Code to link Telegram:",
+"Código para vincular o Telegram:"
+],
+[
+"Código ya enviado",
+"Code already sent",
+"Código já enviado"
+],
+[
+"En una emergencia use /panico: la sala recibe la alerta al instante con su ubicación.",
+"In an emergency use /panico: the control room gets the alert instantly with your location.",
+"Em uma emergência use /panico: a central recebe o alerta na hora com sua localização."
+],
+[
+"Escriba este código en el chat del bot. Vence en 10 minutos. Si usted no lo pidió, ignore este correo.",
+"Type this code in the bot chat. It expires in 10 minutes. If you did not request it, ignore this email.",
+"Escreva este código no chat do bot. Vence em 10 minutos. Se você não pediu, ignore este e-mail."
+],
+[
+"Este Telegram no corresponde a un coordinador u operador. Vincúlelo desde la app: Mi cuenta → Sala por Telegram.",
+"This Telegram does not belong to a coordinator or operator. Link it from the app: My account → Control room on Telegram.",
+"Este Telegram não pertence a um coordenador ou operador. Vincule-o pelo app: Minha conta → Central pelo Telegram."
+],
+[
+"GPS con señal",
+"GPS with signal",
+"GPS com sinal"
+],
+[
+"Gracias. El cliente ya recibió su reporte.",
+"Thank you. The client has received your report.",
+"Obrigado. O cliente já recebeu seu relatório."
+],
+[
+"Hoy no se ha entregado ningún servicio.",
+"No trips have been delivered today.",
+"Nenhum serviço foi entregue hoje."
+],
+[
+"La empresa aún no cargó sus datos de contacto. En una emergencia use /panico.",
+"The company has not loaded its contact details yet. In an emergency use /panico.",
+"A empresa ainda não cadastrou seus contatos. Em uma emergência use /panico."
+],
+[
+"Ningún documento vence en los próximos 15 días.",
+"No documents expire in the next 15 days.",
+"Nenhum documento vence nos próximos 15 dias."
+],
+[
+"Ningún equipo GPS ha enviado señal todavía.",
+"No GPS device has sent a signal yet.",
+"Nenhum GPS enviou sinal ainda."
+],
+[
+"Novedades críticas hoy",
+"Critical incidents today",
+"Ocorrências críticas hoje"
+],
+[
+"Resumen del día",
+"Daily summary",
+"Resumo do dia"
+],
+[
+"Revise su correo y escriba aquí el código de 6 dígitos.",
+"Check your email and type the 6-digit code here.",
+"Verifique seu e-mail e escreva aqui o código de 6 dígitos."
+],
+[
+"Su código para vincular Telegram con la sala de control es",
+"Your code to link Telegram with the control room is",
+"Seu código para vincular o Telegram à central é"
+],
+[
+"Su usuario no tiene correo registrado. Vincúlelo desde la app: Mi cuenta → Sala por Telegram.",
+"Your user has no registered email. Link it from the app: My account → Control room on Telegram.",
+"Seu usuário não tem e-mail cadastrado. Vincule-o pelo app: Minha conta → Central pelo Telegram."
+],
+[
+"Todavía no ha enviado reportes.",
+"You have not sent any reports yet.",
+"Você ainda não enviou relatórios."
+],
+[
+"Todavía no tiene reportes.",
+"It has no reports yet.",
+"Ainda não tem relatórios."
+],
+[
+"Vincúlelo desde la app: Mi cuenta → Sala por Telegram.",
+"Link it from the app: My account → Control room on Telegram.",
+"Vincule-o pelo app: Minha conta → Central pelo Telegram."
+],
+[
+"📊 Resumen del día",
+"📊 Daily summary",
+"📊 Resumo do dia"
+],
+[
+"🔗 Vincular (código a mi correo)",
+"🔗 Link (code to my email)",
+"🔗 Vincular (código no meu e-mail)"
+],
+[
+"Mi servicio",
+"My trip",
+"Meu serviço"
+],
+[
+"Mis reportes",
+"My reports",
+"Meus relatórios"
+],
+[
+"Programados",
+"Scheduled",
+"Programados"
+],
+[
+"Entregados hoy",
+"Delivered today",
+"Entregues hoje"
+],
+[
+"Vencimientos",
+"Expirations",
+"Vencimentos"
+],
+[
+"la app de Android",
+"the Android app",
+"o app de Android"
+],
+[
+"la app de iPhone",
+"the iPhone app",
+"o app de iPhone"
+],
+[
+"la app de escritorio",
+"the desktop app",
+"o app de computador"
+],
+[
+"la web",
+"the web",
+"a web"
+],
+[
+"Enviado desde",
+"Sent from",
+"Enviado de"
+],
+[
+"(código a mi correo)",
+"(code to my email)",
+"(código no meu e-mail)"
+],
+[
+"Desde aquí puede manejar la sala de control aunque no tenga datos móviles.",
+"From here you can run the control room even without mobile data.",
+"Daqui você pode operar a central mesmo sem dados móveis."
+],
+[
+"Se quitó el usuario",
+"Removed user",
+"Foi removido o usuário"
+],
+[
+"Vincular como",
+"Link as",
+"Vincular como"
+],
+[
+"Este Telegram tiene varios usuarios de la sala: cambie con «🔄 Cambiar de rol».",
+"This Telegram has several control room users: switch with «🔄 Change role».",
+"Este Telegram tem vários usuários da central: troque com «🔄 Trocar de função»."
 ],
 [
 "conecta un número escaneando un QR, como WhatsApp Web. WhatsApp puede bloquear el número: use un número dedicado, no el personal, y no envíe mensajes masivos. Para uso comercial estable, la API oficial de Meta es la recomendada.",

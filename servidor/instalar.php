@@ -5,6 +5,19 @@ require_once __DIR__ . '/lib/docs.php';
 require_once __DIR__ . '/lib/seguridad.php';
 header('Content-Type: text/html; charset=utf-8');
 header('X-Frame-Options: DENY');
+/* 1.9.24: la clave vitalicia (VIT-…) distingue mayúsculas y se comprueba aquí mismo con la clave pública del proveedor */
+function inst_clave($s) { $s = trim((string) $s); return str_starts_with(strtoupper($s), 'VIT-') ? 'VIT-' . substr($s, 4) : strtoupper($s); }
+function inst_vit($k) {
+    $pub = is_file(__DIR__ . '/lib/licencia_pub.php') ? trim((string) (include __DIR__ . '/lib/licencia_pub.php')) : ''; $pk = base64_decode($pub, true);
+    if (!function_exists('sodium_crypto_sign_verify_detached') || $pk === false || strlen($pk) !== 32) return 'Este paquete no trae la clave pública del proveedor: descargue el instalador oficial de su proveedor.';
+    $d = fn($x) => base64_decode(strtr($x, '-_', '+/') . str_repeat('=', (4 - strlen($x) % 4) % 4), true);
+    if (!preg_match('/^VIT-([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/', $k, $m) || ($b = $d($m[1])) === false || ($g = $d($m[2])) === false || strlen($g) !== 64 || !sodium_crypto_sign_verify_detached($g, $b, $pk)) return 'La clave vitalicia no es válida. Cópiela completa, tal como se la entregó su proveedor.';
+    $j = json_decode($b, true); $h = preg_replace('/^www\./', '', strtolower(preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? ''))); $dom = strtolower((string) ($j['dom'] ?? ''));
+    if ($dom !== '' && $h !== $dom && !str_ends_with($h, '.' . $dom) && !in_array($h, ['localhost', '127.0.0.1'], true)) return 'Esta licencia vitalicia es para ' . $dom . '; aquí está instalando en ' . $h . '.';
+    return '';
+}
+$NONCE = base64_encode(random_bytes(16)); // 1.9.19: scripts en línea solo con este nonce (sin 'unsafe-inline')
+header("Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-$NONCE'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
 
 /* Correo de prueba con el formato de la empresa (usa los datos del formulario: aún no hay base de datos) */
 function inst_prueba_html($v, $modo, $sh, $rem) {
@@ -138,8 +151,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $paso === 2 && empty($_POST['accion
     } elseif (!$err && !empty($_FILES['emp_logo']['error']) && $_FILES['emp_logo']['error'] !== UPLOAD_ERR_NO_FILE) $err = 'No se pudo recibir el logo (¿supera el límite de subida del hosting?). Puede subirlo después en Más → Mi empresa.';
     // Licencia: se valida con el servidor de licencias del proveedor
     if (!$err && !$porEntorno) {
-        $lu = trim($v['licencia_url'] ?? ''); $lc = strtoupper(trim($v['licencia_clave'] ?? ''));
-        if ($lu === '' || $lc === '') $err = 'Escriba la URL del servidor de licencias y su clave de licencia (se las entrega su proveedor).';
+        $lu = trim($v['licencia_url'] ?? ''); $lc = inst_clave($v['licencia_clave'] ?? '');
+        if (str_starts_with($lc, 'VIT-')) { $ve = inst_vit($lc); if ($ve !== '') $err = $ve; }
+        elseif ($lu === '' || $lc === '') $err = 'Escriba la URL del servidor de licencias y su clave de licencia (se las entrega su proveedor).';
         else {
             $raw = @file_get_contents($lu . (str_contains($lu, '?') ? '&' : '?') . http_build_query(['clave' => $lc, 'dominio' => $_SERVER['HTTP_HOST'] ?? '', 'v' => '1.1.0']), false, stream_context_create(['http' => ['timeout' => 8, 'ignore_errors' => true]]));
             $j = $raw ? json_decode($raw, true) : null;
@@ -208,7 +222,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $paso === 2 && empty($_POST['accion
                 $c['correo_modo'] = $v['correo_modo'] ?? 'smtp';
                 foreach (['smtp_host', 'smtp_puerto', 'smtp_seguridad', 'smtp_usuario', 'smtp_clave', 'api_proveedor', 'api_clave'] as $k) if (isset($v[$k])) $c[$k] = trim($v[$k]);
                 $c['correo_remitente'] = trim($v['correo_remitente'] ?? '') ?: trim($v['smtp_usuario'] ?? ''); $c['nombre_remitente'] = 'Sala de control · ' . $nombre;
-                foreach (['licencia_url', 'licencia_clave'] as $k) if (trim($v[$k] ?? '') !== '') $c[$k] = $k === 'licencia_clave' ? strtoupper(trim($v[$k])) : trim($v[$k]);
+                foreach (['licencia_url', 'licencia_clave'] as $k) if (trim($v[$k] ?? '') !== '') $c[$k] = $k === 'licencia_clave' ? inst_clave($v[$k]) : trim($v[$k]);
                 foreach (['recaptcha_sitio', 'recaptcha_secreto', 'telegram_token', 'sms_clave', 'wa_token'] as $k) if (trim($v[$k] ?? '') !== '') $c[$k] = trim($v[$k]);
                 @file_put_contents($cfgFile, "<?php\n// Generado por el instalador. No lo comparta.\nreturn " . var_export($c, true) . ";\n");
             }
@@ -381,11 +395,11 @@ details.sub{margin-top:10px;border:1px dashed var(--line);border-radius:10px;pad
   <?php endif; ?>
   <?php if (!$porEntorno): ?>
   <fieldset class="mod lic" data-mod="licencia" data-probar="probar_licencia" data-pl="Comprobar licencia y llenar datos" data-mt="Licencia"><legend>Licencia</legend><p class="small muted">Datos que le entrega su proveedor. Sin una licencia válida el sistema no se instala. Al comprobarla se llenan solos el nombre de la empresa, el contacto y el correo que su proveedor registró (puede cambiarlos).</p><div class="g2">
-    <label>URL del servidor de licencias<input name="licencia_url" value="<?= h($v['licencia_url'] ?? '') ?>" placeholder="https://proveedor.com/licencias/api.php" required></label>
-    <label>Clave de licencia<input name="licencia_clave" value="<?= h($v['licencia_clave'] ?? '') ?>" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" required autocapitalize="characters"></label></div></fieldset>
+    <label>URL del servidor de licencias<input name="licencia_url" value="<?= h($v['licencia_url'] ?? '') ?>" placeholder="https://proveedor.com/licencias/api.php (opcional con licencia vitalicia)"></label>
+    <label>Clave de licencia<input name="licencia_clave" value="<?= h($v['licencia_clave'] ?? '') ?>" placeholder="XXXXX-XXXXX-XXXXX-XXXXX o la clave vitalicia VIT-…" required autocapitalize="none" spellcheck="false"></label></div></fieldset>
   <details open data-mod="correo" data-probar="probar_correo" data-pl="Enviar correo de prueba" data-mt="Correo de salida"><summary>Correo de salida para los reportes (obligatorio)</summary>
     <p class="small muted">Al pulsar «Instalar» se envía un correo de prueba a su correo. Si no llega o falla, no se instala.</p>
-    <label>Forma de envío<select name="correo_modo" id="cmodo" onchange="modo()">
+    <label>Forma de envío<select name="correo_modo" id="cmodo" data-onchange-modo="1">
       <option value="smtp"<?= ($v['correo_modo'] ?? 'smtp') === 'smtp' ? ' selected' : '' ?>>SMTP (cPanel, Gmail, Outlook…)</option>
       <option value="api"<?= ($v['correo_modo'] ?? '') === 'api' ? ' selected' : '' ?>>Servicio de envío por API: Brevo o Resend (si su hosting bloquea los puertos 465/587)</option>
       <option value="mail"<?= ($v['correo_modo'] ?? '') === 'mail' ? ' selected' : '' ?>>Correo interno del hosting (función mail de PHP)</option></select></label>
@@ -399,13 +413,13 @@ details.sub{margin-top:10px;border:1px dashed var(--line);border-radius:10px;pad
     <div id="ayuda" class="small" style="margin:8px 0"></div>
     <p class="small muted">Use una cuenta de correo de su empresa. En cPanel: <b>Cuentas de correo electrónico → Conectar dispositivos</b>; en Google Workspace, Microsoft 365 u otro proveedor, en su panel de correo. Allí se muestra estos datos.</p>
     <div class="chips" id="m_smtp1">
-      <button type="button" onclick="pre('mail.<?= h(preg_replace('/^www\./', '', $_SERVER['HTTP_HOST'] ?? 'sudominio.com')) ?>',465,'ssl','cpanel')">Correo de cPanel</button>
-      <button type="button" onclick="pre('smtp.gmail.com',465,'ssl','gmail')">Gmail / Google Workspace</button>
-      <button type="button" onclick="pre('smtp.office365.com',587,'tls','ms')">Outlook / Microsoft 365</button>
-      <button type="button" onclick="pre('smtp.mail.yahoo.com',465,'ssl','yahoo')">Yahoo</button>
-      <button type="button" onclick="pre('smtp.zoho.com',465,'ssl','zoho')">Zoho</button>
-      <button type="button" onclick="pre('localhost',25,'ninguna','local')">Puertos bloqueados: servidor local</button>
-      <button type="button" onclick="pre('smtp-relay.brevo.com',2525,'tls','b2525')">Brevo SMTP puerto 2525</button>
+      <button type="button" data-pre-h="mail.<?= h(preg_replace('/^www\./', '', $_SERVER['HTTP_HOST'] ?? 'sudominio.com')) ?>" data-pre-p="465" data-pre-s="ssl" data-pre-k="cpanel">Correo de cPanel</button>
+      <button type="button" data-pre-h="smtp.gmail.com" data-pre-p="465" data-pre-s="ssl" data-pre-k="gmail">Gmail / Google Workspace</button>
+      <button type="button" data-pre-h="smtp.office365.com" data-pre-p="587" data-pre-s="tls" data-pre-k="ms">Outlook / Microsoft 365</button>
+      <button type="button" data-pre-h="smtp.mail.yahoo.com" data-pre-p="465" data-pre-s="ssl" data-pre-k="yahoo">Yahoo</button>
+      <button type="button" data-pre-h="smtp.zoho.com" data-pre-p="465" data-pre-s="ssl" data-pre-k="zoho">Zoho</button>
+      <button type="button" data-pre-h="localhost" data-pre-p="25" data-pre-s="ninguna" data-pre-k="local">Puertos bloqueados: servidor local</button>
+      <button type="button" data-pre-h="smtp-relay.brevo.com" data-pre-p="2525" data-pre-s="tls" data-pre-k="b2525">Brevo SMTP puerto 2525</button>
     </div>
     <div class="g2" style="margin-top:10px" id="m_smtp2">
       <label>Servidor SMTP<input id="sh" name="smtp_host" value="<?= h($v['smtp_host'] ?? '') ?>"></label>
@@ -489,16 +503,16 @@ details.sub{margin-top:10px;border:1px dashed var(--line);border-radius:10px;pad
   <label style="display:flex;gap:8px;align-items:center;flex-direction:row"><input type="checkbox" name="ejemplos" value="1" checked style="width:auto"> Cargar datos de ejemplo (Empresa Ejemplo, Chofer Ejemplo, Custodio Ejemplo, una ruta, 4 servicios: en ruta, con alcabala, programado sin custodio y entregado; 2 reportes del custodio por aprobar y un chat). Puede borrarlos luego desde el menú.</label>
   <button class="btn"<?= $bq ? ' disabled' : '' ?>>Instalar</button>
 </form>
-<script src="rcc-qr.js"></script>
-<script>(function(){var F=document.querySelector('form.card[autocomplete="off"]');if(!F)return;function up(){var sec=document.getElementById('tp_sec').value,u=(F.elements['admin_usuario'].value||'admin').trim(),e=(F.elements['empresa']?F.elements['empresa'].value:'')||'Custodiapp',uri='otpauth://totp/'+encodeURIComponent(e+':'+u)+'?secret='+sec+'&issuer='+encodeURIComponent(e)+'&digits=6&period=30';try{document.getElementById('tp_qr').innerHTML=qrSvg(uri,156)}catch(x){}document.getElementById('tp_ab').href=uri}up();F.elements['admin_usuario'].addEventListener('input',up);if(F.elements['empresa'])F.elements['empresa'].addEventListener('input',up)})()</script>
-<script>(function(){var F=document.querySelector('form.card[autocomplete="off"]'),b=document.getElementById('pk_btn');if(!F||!b)return;var est=document.getElementById('pk_est');
+<script nonce="<?= $NONCE ?>" src="rcc-qr.js"></script>
+<script nonce="<?= $NONCE ?>">(function(){var F=document.querySelector('form.card[autocomplete="off"]');if(!F)return;function up(){var sec=document.getElementById('tp_sec').value,u=(F.elements['admin_usuario'].value||'admin').trim(),e=(F.elements['empresa']?F.elements['empresa'].value:'')||'Custodiapp',uri='otpauth://totp/'+encodeURIComponent(e+':'+u)+'?secret='+sec+'&issuer='+encodeURIComponent(e)+'&digits=6&period=30';try{document.getElementById('tp_qr').innerHTML=qrSvg(uri,156)}catch(x){}document.getElementById('tp_ab').href=uri}up();F.elements['admin_usuario'].addEventListener('input',up);if(F.elements['empresa'])F.elements['empresa'].addEventListener('input',up)})()</script>
+<script nonce="<?= $NONCE ?>">(function(){var F=document.querySelector('form.card[autocomplete="off"]'),b=document.getElementById('pk_btn');if(!F||!b)return;var est=document.getElementById('pk_est');
 function u8(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var x=atob(s),a=new Uint8Array(x.length);for(var i=0;i<x.length;i++)a[i]=x.charCodeAt(i);return a}
 function b64(buf){var a=new Uint8Array(buf),s='';for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 if(!window.PublicKeyCredential||!navigator.credentials){b.disabled=true;est.textContent='Este navegador no admite passkeys: use la app de códigos o regístrela al primer ingreso.';return}
 b.addEventListener('click',function(){var us=(F.elements['admin_usuario'].value||'').trim().toLowerCase();if(!us){est.textContent='Escriba antes el usuario de acceso.';return}
 var nm=(F.elements['admin_nombre'].value||us),em=(F.elements['empresa']?F.elements['empresa'].value:'')||'Custodiapp';est.textContent='Siga las instrucciones del navegador…';
 navigator.credentials.create({publicKey:{challenge:u8(document.getElementById('pk_ch').value),rp:{name:em,id:location.hostname},user:{id:new TextEncoder().encode(us),name:us,displayName:nm},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{residentKey:'preferred',userVerification:'preferred'},attestation:'none',timeout:60000}}).then(function(c){document.getElementById('pk_cdj').value=b64(c.response.clientDataJSON);document.getElementById('pk_att').value=b64(c.response.attestationObject);est.textContent='✔ Passkey registrada. Se guardará al terminar la instalación.';est.style.color='#1f7a4d';b.textContent='🔐 Registrar otra'},function(e){est.textContent=(e&&e.name==='NotAllowedError')?'Cancelado o sin respuesta. Intente de nuevo.':'No se pudo registrar: '+(e&&e.message||e);est.style.color='#b3261e'})})})()</script>
-<script>
+<script nonce="<?= $NONCE ?>">
 (function(){var F=document.querySelector('form.card[autocomplete="off"]');if(!F)return;var KEY='rcc_inst_v1',D={};try{D=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 var SKIP={gps_clave:1,admin_clave:1,admin_clave2:1,clave_instalacion:1,sms_clave:1,wa_token:1,smtp_clave:1,api_clave:1,recaptcha_secreto:1,telegram_token:1};
 function sv(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
@@ -535,7 +549,7 @@ window.instLlenar=function(c){if(!c)return;var n=0,put=function(nm,v){var el=F.e
 F.addEventListener('submit',function(){/* al instalar se limpia el borrador */try{localStorage.removeItem(KEY)}catch(e){}});
 })();
 </script>
-<script>
+<script nonce="<?= $NONCE ?>">
 /* Módulos en acordeón: se llena uno, se guarda y se abre el siguiente */
 (function(){var F=document.querySelector('form.card[enctype]');if(!F)return;
 var CH='<svg class="acc-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
@@ -570,7 +584,7 @@ var inp=F.querySelector('input[name="emp_logo"]');if(inp){var lb=inp.closest('la
  box.addEventListener('drop',function(e){var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f&&/^image\/(png|jpeg|webp)$/.test(f.type)){var dt=new DataTransfer();dt.items.add(f);inp.files=dt.files;mostrar()}})}}
 })();
 </script>
-<script>
+<script nonce="<?= $NONCE ?>">
 (function(){
 var SP={android:{url:['URL de la pasarela','https://api.sms-gate.app/3rdparty/v1/message  ·  o http://IP-del-celular:8080'],usuario:['Usuario de la app',''],clave:['Contraseña de la app',''],desde:null,h:'<b>SMS Gateway for Android:</b> instale la app «SMS Gateway» en un celular Android con chip, actívela y copie el usuario y la contraseña que muestra. Para uso en la nube deje la URL por defecto; en red local escriba la IP del celular.'},
 traccar:{url:['URL del celular (http://IP:puerto)','http://192.168.1.50:8082'],usuario:null,clave:['Token de autorización',''],desde:null,h:'<b>Traccar SMS Gateway:</b> instale la app en un celular Android, copie la URL local y el token que muestra y péguelos aquí.'},
@@ -592,7 +606,7 @@ var gp=document.getElementById('gps_prot');function gpsUI(){var e=document.getEl
 if(gp){gp.addEventListener('change',gpsUI);gpsUI()}
 })();
 </script>
-<script>var AY={cpanel:'<b>cPanel:</b> cPanel → Cuentas de correo electrónico → cree la cuenta (ej. reportes@sudominio.com) → «Conectar dispositivos» muestra servidor y puerto. Use la clave de esa cuenta.',
+<script nonce="<?= $NONCE ?>">var AY={cpanel:'<b>cPanel:</b> cPanel → Cuentas de correo electrónico → cree la cuenta (ej. reportes@sudominio.com) → «Conectar dispositivos» muestra servidor y puerto. Use la clave de esa cuenta.',
 gmail:'<b>Gmail / Google Workspace:</b> 1) myaccount.google.com → Seguridad → active la <b>verificación en dos pasos</b>. 2) Busque «<b>Contraseñas de aplicaciones</b>», cree una llamada «Rastreo» y copie los 16 caracteres. 3) Péguela aquí como clave (sin espacios). Su clave normal de Gmail <b>no</b> funciona.',
 ms:'<b>Outlook / Microsoft 365:</b> en cuentas de empresa, el administrador debe habilitar «SMTP autenticado» para el buzón (Centro de administración → Usuarios → Correo → Administrar aplicaciones de correo). En Outlook.com personal active la verificación en dos pasos y cree una <b>contraseña de aplicación</b> en account.microsoft.com → Seguridad.',
 yahoo:'<b>Yahoo:</b> login.yahoo.com → Seguridad de la cuenta → «<b>Generar contraseña de aplicación</b>». Use esa contraseña aquí.',
@@ -611,7 +625,7 @@ function pre(h,p,s,k){document.getElementById('sh').value=h;document.getElementB
   <p class="muted small">Este instalador quedó bloqueado. Puede borrarlo si lo desea.</p>
 </div>
 <?php endif; ?>
-</main><script src="rcc-i18n.js"></script><script>
+</main><script nonce="<?= $NONCE ?>">/* 1.9.19: sin atributos onclick (CSP sin unsafe-inline) */document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-pre-h]");if(b&&typeof pre==="function")pre(b.dataset.preH,+b.dataset.preP,b.dataset.preS,b.dataset.preK)});document.addEventListener("change",function(e){if(e.target&&e.target.matches&&e.target.matches("[data-onchange-modo]")&&typeof modo==="function")modo()});</script><script nonce="<?= $NONCE ?>" src="rcc-i18n.js"></script><script nonce="<?= $NONCE ?>">
 /* Ojo para mostrar u ocultar contraseñas: se agrega solo a cada campo de contraseña */
 (function(){var OJO='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',NO='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.9 8.3 2 12 2 12s3.6 7 10 7a10 10 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
   function poner(i){if(i.dataset.ojo)return;i.dataset.ojo="1";var w=document.createElement("span");w.className="pwdw";w.style.cssText="position:relative;display:block;width:100%";i.parentNode.insertBefore(w,i);w.appendChild(i);i.style.paddingRight="44px";i.style.width="100%";i.style.boxSizing="border-box";
@@ -705,7 +719,8 @@ function inst_ajax($v, $porEntorno) {
         inst_json(false, 'El código no coincide. Revise que escaneó este QR y que la hora del teléfono esté en automático, y escriba el código actual.');
     }
     if ($a === 'probar_licencia') {
-        $lu = trim($v['licencia_url'] ?? ''); $lc = strtoupper(trim($v['licencia_clave'] ?? ''));
+        $lu = trim($v['licencia_url'] ?? ''); $lc = inst_clave($v['licencia_clave'] ?? '');
+        if (str_starts_with($lc, 'VIT-')) { $ve = inst_vit($lc); inst_json($ve === '', $ve === '' ? 'Licencia vitalicia válida para este dominio.' : $ve); }
         if ($lu === '' || $lc === '') inst_json(false, 'Escriba la URL del servidor de licencias y la clave.');
         if (!preg_match('#^https?://#i', $lu)) inst_json(false, 'La URL debe empezar por https://');
         [$raw, $e] = inst_http($lu . (str_contains($lu, '?') ? '&' : '?') . http_build_query(['clave' => $lc, 'dominio' => $_SERVER['HTTP_HOST'] ?? '', 'v' => '1.1.0']));

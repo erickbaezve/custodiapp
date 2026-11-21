@@ -212,7 +212,9 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 
 **Iconos**: favicon (.ico + PNG 192) también en la página pública de seguimiento; ícono de iPhone 180 px sin transparencia; ícono «maskable» con 10 % de margen; favicon por defecto en el panel.
 
-### 5.3 Agregado en la versión PHP 1.9.1 a 1.9.9 (paridad obligatoria)
+### 5.3 Agregado en la versión PHP 1.9.1 a 1.9.11 (paridad obligatoria)
+
+**WhatsApp por OpenWA (1.9.38, alternativa no oficial)**: proveedor a elegir junto a la API de Meta. Servidor OpenWA propio (Docker `ghcr.io/rmyndharis/openwa`, puerto 2785, `X-API-Key`). «Conectar» crea/arranca la sesión y registra un webhook por sesión con secreto propio (firma `X-OpenWA-Signature: sha256=` HMAC-SHA256 del cuerpo crudo); el QR (`qrCode` data URL) se muestra en el panel. Envío `POST /api/sessions/{id}/messages/send-text {chatId:"<número>@c.us", text}`. Con OpenWA: avisos y códigos como texto (sin plantillas), CRM sin ventana de 24 h, el bot responde con texto (opciones numeradas). Dirección permitida: mismo servidor o https pública (SSRF). Advertir siempre: no oficial, riesgo de bloqueo del número.
 
 **Usuarios y formularios**
 - «Editar» un usuario (operador, coordinador, visitante) abre siempre el formulario de edición del mismo usuario; nunca uno de alta. Si es visitante, su destinatario (mismo correo) se actualiza con los mismos datos. (Error de la 1.9.0: el visitante abría «Agregar destinatario» y al guardar se creaba otro usuario.)
@@ -226,8 +228,6 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 - El mismo webhook firmado (`X-Hub-Signature-256`) guarda cada mensaje entrante (texto, botones, ubicación, contacto, archivos como texto con ícono) sin duplicar por `wamid`, y los estados enviado → entregado → leído (nunca retroceden; fallido aparte).
 - Bandeja con filtros (abiertos, sin leer, mis chats, cerrados, etiquetas) y búsqueda; ficha con nombre, hasta 8 etiquetas, asignado (solo coordinador/operador) y nota interna; cerrar/reabrir (se reabre sola si el contacto escribe); reconoce custodios, choferes, clientes y destinatarios por los últimos 9 dígitos.
 - Texto libre solo dentro de las 24 h desde el último mensaje del contacto; fuera de esa ventana o a un número nuevo, **plantilla aprobada** (nombre `[a-z0-9_]`, idioma, hasta 10 parámetros). Las respuestas del bot también quedan en la conversación. Actualización cada 8 s; en el celular, lista o chat con «←».
-
-**WhatsApp por OpenWA (1.9.9, alternativa no oficial)**: proveedor a elegir junto a la API de Meta. Servidor OpenWA propio (Docker `ghcr.io/rmyndharis/openwa`, puerto 2785, `X-API-Key`). «Conectar» crea/arranca la sesión y registra un webhook por sesión con secreto propio (firma `X-OpenWA-Signature: sha256=` HMAC-SHA256 del cuerpo crudo); el QR (`qrCode` data URL) se muestra en el panel. Envío `POST /api/sessions/{id}/messages/send-text {chatId:"<número>@c.us", text}`. Con OpenWA: avisos y códigos como texto (sin plantillas), CRM sin ventana de 24 h, el bot responde con texto (opciones numeradas). Dirección permitida: mismo servidor o https pública (SSRF). Advertir siempre: no oficial, riesgo de bloqueo del número.
 
 **Correo de entrega**: debajo del mapa, la **firma de quien recibe** (nombre y documento, fecha y hora, ubicación con coordenadas y quién la tomó) y la **foto de la entrega**; se publican con el enlace del servicio (solo ids incluidos en su lista pública).
 
@@ -257,6 +257,100 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 - **Pruebas antes de cada versión**: como en la versión PHP (`herramientas/pruebas_todas.py`, 197 comprobaciones incluidas 30 de ataque), el empaquetado debe **negarse** a salir si las pruebas no pasaron en esa versión y si el código no está minificado.
 - **Instalable** desde el navegador en Android, iPhone, Windows y Mac (manifiesto con `start_url`, `scope`, `id` e íconos con fondo).
 
+
+**Documentos PDF (1.9.9)**
+- El informe de servicio y el cumplido de entrega se descargan en **hoja carta** (612 × 792 pt), siempre en modo claro, con todo el texto dentro del margen, sin importar el dispositivo ni el tema de quien los descarga.
+- El logo conserva su proporción (alto y ancho máximos, sin recortar). Las páginas se cortan entre filas o cuadros, nunca a mitad de una línea de texto.
+- En Custodiapp 2 genere el PDF en el servidor (p. ej. Playwright/Chromium con `page.pdf({format:"Letter"})`) a partir de una plantilla propia; no lo arme con los estilos de la pantalla del usuario.
+
+**GPS del teléfono: frecuencia desde el panel (1.9.10)**
+- Cada teléfono (app nativa) tiene su frecuencia de GPS (1–60 min, 5 por defecto) y de SMS sin señal (10–240 min, 30 por defecto). La cambian el coordinador y el operador desde el Mapa de GPS, para uno o para todos (y queda como valor de la empresa). Se audita.
+- El teléfono la recibe en cada respuesta del receptor de posiciones (`X-RCC-Cfg: seg=…;sms=…`) y al registrarse. La posición en vivo del servicio se renueva al ritmo del teléfono (no cada 15 min).
+- El servicio nativo no usa distancia mínima y tiene un latido propio: con el vehículo detenido igual envía; sin datos ni wifi manda el SMS (solo Android; iPhone no lo permite).
+
+**Nombre de la ubicación del reporte (1.9.11)**
+- A 200 m o menos de un punto de referencia del catálogo (o del centro de una ciudad del catálogo) la ubicación es el nombre exacto del punto.
+- Más lejos: dirección exacta por geocodificación inversa (calle, sector, pueblo o ciudad; en zona rural, «municipio X»), sin «cerca de», y el punto más cercano como referencia si está a menos de 5 km. Menos de 1 km se muestra en metros.
+
+**Listas y avisos (1.9.13)**
+- Toda vista de lista de servicios (En Ruta, Entregados, Itinerario en sus tres tamaños) muestra fecha **y hora**, en celular y computador.
+- El aviso del GPS del custodio nombra a la sala de control de la empresa y dice cada cuánto recibe la ubicación; en la web, que no cierre la app.
+
+**Permisos del GPS en segundo plano (1.9.14)**
+- Al abrir la app nativa, el custodio o chofer ve una ventana con lo que falta para el GPS en segundo plano (Android: ubicación, «Permitir todo el tiempo», batería sin restricciones; iPhone: «Siempre», ubicación exacta), con un botón por paso. Obligatoria con un servicio en curso.
+- La compilación de iPhone debe declarar `UIBackgroundModes: location` y el texto de «Siempre»; sin eso iOS corta el GPS.
+
+**Robustez (1.9.15)**
+- Sincronización: un error pasajero de la base (bloqueo, deadlock, espera) se reintenta en el servidor y, si persiste, se responde «reintentar»; el cliente conserva el cambio. Nunca marcar como rechazado algo que no se procesó. Duplicados simultáneos (mismo id) = éxito duplicado, sin alertas.
+- GPS: el equipo recuerda su servicio en curso; nada de recorrer todos los servicios por posición (en Custodiapp 2: tabla `servicio_activo_por_persona` o índice).
+- Excel: logo, empresa y RIF, franja CONFIDENCIAL en cada hoja, «Generado el … por nombre (rol)» y autor en las propiedades.
+- Sesiones: duración en el navegador configurable y cierre por inactividad (no a custodios ni choferes).
+- Geocodificación: caché, una consulta por segundo y proveedor configurable.
+- CI: todas las pruebas y un barrido de pantallas por rol, tamaño y tema en cada subida.
+
+**Formularios y apps (1.9.20)**
+- El reporte normal es un solo bloque (ubicación con botón del GPS, estado, evento y detalle); lo opcional, cerrado. La entrega va en el orden real: quién recibe, firma y fotos, ubicación.
+- Nuevo servicio en el orden de la salida; destinatarios al final con resumen.
+- El chat de la sala lista a todos los custodios y choferes con acceso a la app, con buscador por nombre, documento, placa y guía.
+- Apps nativas: el servidor se pide una vez, se valida (versión e instalado) y no se puede cambiar.
+
+**Coordinador y operador en el mismo Telegram (1.9.37)**
+- Un chat puede tener vinculados varios usuarios de la sala; el rol elegido decide con qué usuario se actúa.
+
+**Fotos selladas en todo el sistema (1.9.36)**
+- El sello lo pone el servidor al subir (reportes y servicios), con los datos de la sesión y los que envía el cliente (servicio, coordenadas, hora de la toma, evento, canal), y un mini mapa (mosaicos OSM con caché). Mismo formato en app, web y Telegram.
+
+**Lo de la app, también en Telegram (1.9.35)**
+- Aviso al autor cuando la sala aprueba o no (desde la app vía sync, o desde Telegram). Sala: programados, entregados hoy, historial, vencimientos, GPS, resumen. Custodio/chofer: mi servicio, mis reportes, contacto. Vínculo de la sala con código por correo.
+
+**Telegram: lugar con nombre y fotos selladas (1.9.34)**
+- El servidor nombra puntos GPS como la app (catálogo ≤200 m, dirección OSM/LocationIQ con caché, punto cercano ≤5 km) y sella las fotos de Telegram con los datos del reporte (fuente TTF incluida).
+
+**Dos custodios en todo (1.9.33)**
+- Un servicio puede tener custodio y custodio 2: toda salida (compartir, Telegram, correo, PDF, enlace público, Excel, buscadores, estadísticas, pánico, API) usa la lista de custodios, no solo el primero.
+
+**Telegram con botones (1.9.32)**
+- La respuesta a un botón edita el mensaje tocado; cada paso tiene Atrás/Cancelar; respuestas rápidas por evento; cola de aprobación en una tarjeta «1 de N»; motivos de rechazo en botones.
+
+**El bot según el rol (1.9.31)**
+- Un Telegram puede tener varios roles (sala vinculada, custodio, chofer, visitante). Con uno, menú directo; con varios, selector y «Cambiar de rol». El rol elegido decide menú, comandos (setMyCommands por chat) y qué flujo atiende (reporte como chofer = solo sus servicios de chofer).
+
+**Alertas por Telegram (1.9.30)**
+- /panico en el bot (custodio o chofer, sin datos): misma función del servidor que el pánico de la app (`panico_alertar`), con la última ubicación de Telegram; a la sala vinculada le llegan el pánico y cada novedad crítica.
+- El correo del reporte que arma el servidor incluye el historial completo del servicio.
+
+**Todo por Telegram (1.9.29)**
+- Ubicación en tiempo real de Telegram = un GPS más de la persona (equipo `tg-<id>`, protocolo `telegram`), por `edited_message`. Mostrar todos los GPS de cada persona, no solo el más reciente.
+- Sala por Telegram para coordinadores y operadores: vínculo con código de un solo uso guardado en el servidor (no en el perfil editable), menú (por aprobar, enviar reporte, en curso, novedades, búsqueda), aprobar/rechazar con las mismas reglas que la app, correo al cliente desde el servidor y aviso inmediato de cada reporte por aprobar.
+- Mensajes del bot en HTML de Telegram (parse_mode HTML) con respaldo en texto simple; escapar siempre lo que escribe la gente; tarjetas, pasos numerados y resumen antes de enviar.
+
+**Una persona, un registro (1.9.28)**
+- Habilitar o editar un custodio o chofer en Usuarios actualiza su ficha (nombre, documento, teléfono, correo, Telegram) y la propaga a sus servicios y al GPS.
+- Eliminar la ficha en Custodios o Choferes elimina también su usuario, sus sesiones, su perfil, su invitación y sus chats (y viceversa).
+
+**Reportes por Telegram (1.9.26)**
+- Conversación guiada del bot (servicio, ubicación, evento, detalle, fotos; entrega con quién recibe y foto del documento firmado), que termina en la misma cola de aprobación que la app.
+
+**Paradas programadas (1.9.25)**
+- Cada parada con nombre, coordenadas, hora estimada y minutos permitidos; el servidor marca llegada (≤ 300 m) y salida (> 500 m) con cada posición GPS.
+
+**Licencia vitalicia (1.9.24)**
+- Clave firmada (Ed25519) por el panel con empresa, dominio y funciones apagadas; la instalación la verifica sin red con la clave pública fija. Nunca la pase a mayúsculas.
+
+**Seguridad (1.9.19)**
+- Opción para exigir a los coordinadores app de códigos o passkey, con plazo de 7 días, bloqueo después y salida de emergencia en la configuración del servidor. No permitir quitar el último método fuerte.
+- Aviso de ingreso desde un equipo o una red nueva (huella del equipo y prefijo de la IP), con copia al coordinador principal si quien entra es coordinador.
+- Licencias: la clave pública del panel viaja en el paquete; la instalación no acepta firmas simétricas cuando la tiene.
+- Ningún script en línea en ninguna página (nonce donde haga falta; nada de `onclick`).
+
+**Fichas por id y reglas de inicio (1.9.18)**
+- Custodio, chofer y camión se referencian por id en el servicio (en Custodiapp 2: claves foráneas). Si se guarda una copia en el servicio, el cambio de la ficha debe propagarse a todos los servicios, también a los entregados, y al nombre del GPS. Solo se copian los campos que cambiaron.
+- Un servicio no puede iniciar la ruta si el custodio, el custodio 2, el chofer o el camión tienen vencido un documento (licencia, SOAT, tecnomecánica, porte de arma si es armado, certificado médico). Lo valida el servidor.
+- «Guardar todo» en los formularios por módulos, además del botón de cada módulo.
+- Habilitar custodio o chofer con un buscador (nombre, documento o placa), no con una lista.
+- GPS: el servicio considera los equipos del custodio, del custodio 2, del chofer y del camión. El reporte usa el más reciente, y en la revisión se puede elegir cualquiera; el reporte guarda de quién es la posición.
+- Rutas habituales, ciudades (también las predefinidas, que se ocultan) y puntos: editar y eliminar. El nombre corregido llega a las rutas y a los servicios. La ciudad nueva se geocodifica con nombre, estado o referencia y país.
+- Telegram con webhook: registre siempre `secret_token` y anote los rechazos propios. Si Telegram informa 403 y hubo rechazos propios, vuelva a registrar el webhook con la clave vigente. Si no los hubo, es el cortafuegos.
 ## 7. Fases (cada una termina con versión, bitácora y demostración)
 
 | Fase | Contenido | Se da por terminada cuando |
@@ -300,7 +394,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 13. **Reglas generales de estilo pisan las específicas** (el Pánico salía blanco en una plantilla). Con tokens por componente no pasa.
 14. **Permisos del servidor del dueño**: la carpeta del panel pertenece a otro usuario y PHP (`www`) no puede crear archivos nuevos. Las funciones nuevas del panel van en archivos existentes o el actualizador debe saltar los nuevos y avisar.
 
-## 11. Estado al 15-nov-2026 (versión PHP 1.9.8)
+## 11. Estado al 18-nov-2026 (versión PHP 1.9.37)
 
 - Hecho y probado: todo lo de las secciones 5, 5.1 y 5.2. Detalle versión por versión en `docs/BITACORA.md` y `docs/seguimiento/versiones.html`.
 - Pendiente del dueño (no es código): revocar el token del bot de Telegram que se compartió en un chat; endurecer el VPS (llave SSH, firewall, fail2ban, MySQL cerrado); reglas de Nginx si se usa; SPF/DKIM/DMARC; almacenamiento S3 para respaldos; correr las pruebas en el VPS con MySQL.
@@ -315,3 +409,28 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 20. **Android restringe SMS y accesibilidad** en apps instaladas fuera de la tienda: explique el paso «Permitir ajustes restringidos» dentro de la app.
 21. **Capacitor 8 exige Java 21** y compileSdk 36; con Java 17 falla con «invalid source release: 21».
 22. **Nombres de métodos del plugin**: un `@PluginMethod` no puede llamarse igual que un `@PermissionCallback` existente (la compilación falla).
+23. **Un documento no puede depender de la pantalla de quien lo descarga**: el PDF se armaba con los estilos calculados en la pantalla; en el teléfono entraban las reglas de pantallas angostas y en modo oscuro los colores del tema, y la tabla se salía del margen. Además Safari dibuja la primera vez un SVG con `foreignObject` sin sus imágenes (logo y firma en blanco). Plantilla propia, ancho fijo de la hoja y tema claro fijo.
+24. **Un rastreador no puede depender de que el teléfono se mueva**: el GPS nativo pedía posiciones con distancia mínima de 30 m y todo (envío y SMS) colgaba de la llegada de una posición nueva; con el camión detenido no salía nada. Latido propio con alarma permitida en reposo, sin distancia mínima, y la frecuencia la manda el servidor.
+25. **Un dato, un formato**: el panel de licencias guardaba en la misma lista los intentos de ingreso y los límites de consultas de la API, con formatos distintos; el filtro de uno daba avisos y borraba los otros. En Custodiapp 2, una tabla por cosa (o al menos un tipo por colección) y límites en Redis o en su propia tabla.
+26. **Un error pasajero no es un rechazo**: la versión PHP marcaba como «rechazado» cualquier error, incluso un bloqueo momentáneo de la base, y el cliente descartaba el reporte. Distinga errores definitivos (permiso, validación) de pasajeros (bloqueo, red) y deje que el cliente reintente estos.
+27. **Copias sin vínculo envejecen**: el servicio guardaba el nombre del custodio y del chofer sin propagar los cambios de la ficha, y corregir un nombre no llegaba a los servicios ni al GPS. Use ids o propague por id.
+28. **Toda lista de personas de un servicio debe contar a todas**: el custodio 2 no figuraba como activo y a su teléfono se le pedía apagar el GPS.
+29. **Una clave secreta que cambia al reinstalar** deja huérfano al webhook (403 en cada mensaje). Guárdela en la base o vuelva a registrar el webhook al detectarlo.
+30. **Una política que nadie puede cumplir te deja afuera**: toda exigencia nueva de seguridad necesita plazo, aviso, quien pueda restablecer y una salida de emergencia en el servidor.
+31. **Dos cabeceras CSP se suman**: la del servidor web y la de PHP se aplican las dos; una política general sin nonce rompe la página que trae su propio nonce.
+32. **Una lista que solo muestra «los activos» parece un buscador roto**: si el usuario busca a alguien que no está en la lista, cree que la búsqueda falla. Liste a todos los que se pueden contactar.
+33. **Una vista web no descarga como un navegador**: en Android un enlace a un blob no hace nada y en Electron sin menú Edición no hay copiar/pegar en Mac. Pruebe descargas y portapapeles en cada plataforma.
+34. **Lo fijo en la pantalla se mide, no se supone**: las barras pegadas con alturas fijas se montan cuando el encabezado crece (zona segura, dos líneas).
+35. **No redibuje bajo los dedos**: en el teléfono, reemplazar el formulario mientras se escribe cierra el teclado. Con un framework (Custodiapp 2) esto no pasa si se actualiza por diferencias, nunca reemplazando el formulario entero.
+36. **Una pantalla de ingreso no se recrea**: si ya está abierta, un nuevo «sesión vencida» no debe reiniciarla (la persona puede estar escribiendo el código).
+37. **Pruebe ejecutando, no leyendo**: una prueba que busca texto en el código pasó mientras la descarga de actualizaciones estaba rota para todos. Las rutas críticas se prueban haciéndolas.
+38. **Una persona, un id interno, en los dos sentidos**: la ficha (escoltas/conductores) y el acceso (invitación + usuario + perfil con `escoltaId`) son la misma persona. Crear, editar o eliminar en cualquiera de los dos paneles debe reflejarse en el otro y en sus servicios (1.9.28: `escolta_habilitar`/`usuario_editar` → ficha + `fichas_propagar`; borrar la ficha → `purgar_persona`).
+39. **Lo que solo hace el cliente no existe sin el cliente**: el correo del reporte lo armaba la app; para aprobar desde Telegram (sin datos ni app abierta) el servidor necesita su propia versión. Toda acción que se pueda hacer por otro canal debe tener su lógica en el servidor.
+40. **Una acción crítica, una sola función**: el pánico vivía dentro de la ruta de la API; para dispararlo desde otro canal (Telegram) se movió a una función de biblioteca que usan los dos. Así el aviso, la bitácora y los permisos no se duplican.
+41. **Una identidad puede tener varios roles**: no asumir «primer rol que coincide». Reconocer todos, dejar elegir y recordar la elección; cada acción usa el rol elegido.
+42. **En un bot, cada paso es una pantalla**: escribir cada paso como función (pedir X) permite «Atrás» sin duplicar textos, y editar el mensaje tocado evita que el chat se llene.
+43. **Un campo que puede ser lista, siempre por una función**: con `escsDe(s)` y no con `s.escolta` suelto. Cuando se agregó el custodio 2 (1.9.18) se actualizaron unos lugares y quedaron decenas mostrando solo al primero.
+44. **Las reglas de presentación también viven en el servidor**: nombrar un lugar o sellar una foto lo hacía solo la app; los canales sin app (Telegram) necesitan la misma regla del lado del servidor, con la misma salida.
+45. **Un evento, todos los canales**: aprobar un reporte puede ocurrir en la app o en Telegram; el aviso al autor debe salir del servidor al detectar el cambio de estado (sync), no del canal donde se tocó el botón.
+46. **Lo que identifica a una persona, del servidor**: en el sello, quién envía la foto sale de la sesión, no de lo que manda el teléfono; el cliente solo aporta el contexto (servicio, ubicación, hora de la toma).
+47. **Una persona puede tener varias cuentas**: el vínculo canal ↔ usuario debe ser muchos-a-uno del lado del canal (un Telegram, varios usuarios), no uno-a-uno.

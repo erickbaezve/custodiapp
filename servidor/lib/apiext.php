@@ -72,7 +72,7 @@ function api_claves_admin(array $in, array $u): void {
 /* ---------------- Lectura ---------------- */
 function api_srv_salida(array $s, string $id, array $k, bool $detalle = false): array {
     $o = ['id' => $id, 'numero' => $s['numero'] ?? '', 'cliente' => $s['cliente'] ?? '', 'estado' => !empty($s['entregadoEn']) ? 'entregado' : ($s['estado'] ?? ''), 'origen' => $s['origen'] ?? '', 'destino' => $s['destino'] ?? '',
-        'placa' => $s['placa'] ?? '', 'carga' => $s['carga'] ?? '', 'precintos' => array_values((array) ($s['precintos'] ?? [])), 'conductor' => ($s['conductor']['nombre'] ?? ''), 'custodio' => empty($s['sinEscolta']) ? ($s['escolta']['nombre'] ?? '') : '',
+        'placa' => $s['placa'] ?? '', 'carga' => $s['carga'] ?? '', 'precintos' => array_values((array) ($s['precintos'] ?? [])), 'conductor' => ($s['conductor']['nombre'] ?? ''), 'custodio' => empty($s['sinEscolta']) ? ($s['escolta']['nombre'] ?? '') : '', 'custodio2' => empty($s['sinEscolta']) ? (string) ($s['escolta2']['nombre'] ?? '') : '', // 1.9.33
         'inicioRuta' => $s['inicioRuta'] ?? null, 'entregadoEn' => $s['entregadoEn'] ?? null, 'actualizado' => $s['actualizado'] ?? null, 'ubicacion' => $s['ubicacion'] ?? '', 'ultimaNovedad' => $s['ultimaNovedad'] ?? ''];
     if (in_array('ubicacion', $k['alcances'], true) && isset($s['gpsVivo']['coords'])) {
         $p = explode(',', (string) $s['gpsVivo']['coords']); $o['gps'] = ['lat' => (float) ($p[0] ?? 0), 'lon' => (float) ($p[1] ?? 0), 'velocidad' => $s['gpsVivo']['vel'] ?? null, 'fecha' => $s['gpsVivo']['t'] ?? null];

@@ -5,6 +5,9 @@
 try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = new Date().getHours(); document.documentElement.setAttribute("data-theme", tm === "auto" ? (hh >= 19 || hh < 6 ? "dark" : "light") : tm); })(); } catch (e) {}
 (function () {
   "use strict";
+  /* 1.9.22: en la app nativa, íconos de la barra del teléfono siempre claros (el encabezado es oscuro), también en el ingreso y con el teléfono en modo claro */
+  try { var SB = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SystemBars; if (SB && SB.setStyle) { SB.setStyle({ style: "DARK" }); document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") try { SB.setStyle({ style: "DARK" }); } catch (e) {} }); } } catch (e) {}
+
   /* Pantalla «Cargando…»: pinta de inmediato los colores, el logo y el nombre guardados en el equipo (antes de que cargue la aplicación) */
   (function () {
     try {
@@ -229,7 +232,7 @@ try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = n
         return p.then(function () {
           return photoBlob(o.fid).then(function (b) {
             if (!b) return tx("outbox", "readwrite", function (s) { s.delete(o.seq); });
-            var fd = new FormData(); fd.append("id", o.fid); fd.append("carpeta", o.carpeta || ""); fd.append("archivo", b, o.fid + ".jpg");
+            var fd = new FormData(); fd.append("id", o.fid); fd.append("carpeta", o.carpeta || ""); fd.append("archivo", b, o.fid + ".jpg"); if (o.meta) fd.append("sello", JSON.stringify(o.meta));
             return api("foto_subir", fd, { timeout: 120000 }).then(function () { return tx("outbox", "readwrite", function (s) { s.delete(o.seq); }); }, function (e) {
               // Rechazo definitivo del servidor (tamaño, formato, plan): sale de la cola y se avisa; nunca bloquea lo demás
               if (e && e.status && e.status >= 400 && e.status < 500 && [401, 408, 429].indexOf(e.status) < 0) {
@@ -251,7 +254,7 @@ try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = n
           var rech = [];
           return tx("outbox", "readwrite", function (s) {
             var vistos = {};
-            S.mailRes = S.mailRes || {}; (res.resultados || []).forEach(function (r) { var o = bySeq[r.id]; vistos[r.id] = 1; if (o) s.delete(o.seq); if (!r.ok) rech.push(r); if (r.ok && r.conflicto && r.conflicto.length) S.conf = (S.conf || 0) + 1; if (o && o.k === "correo") S.mailRes[r.id] = r.ok ? (r.correo != null ? r.correo : (r.dup ? "enviado" : "")) : "error: " + (r.error || "rechazado"); });
+            S.mailRes = S.mailRes || {}; (res.resultados || []).forEach(function (r) { var o = bySeq[r.id]; vistos[r.id] = 1; if (r.retry) return; /* 1.9.15: servidor ocupado: el cambio queda en la cola y sale en la próxima sincronización */ if (o) s.delete(o.seq); if (!r.ok) rech.push(r); if (r.ok && r.conflicto && r.conflicto.length) S.conf = (S.conf || 0) + 1; if (o && o.k === "correo") S.mailRes[r.id] = r.ok ? (r.correo != null ? r.correo : (r.dup ? "enviado" : "")) : "error: " + (r.error || "rechazado"); });
             if (res.canales && res.canales.length) { try { window.dispatchEvent(new CustomEvent("rcc-canales", { detail: res.canales })); } catch (e) {} }
             // Lo que el servidor no reconoció (sin identificador u operación inválida) ya no se puede enviar: sale de la cola
             lote.forEach(function (o) { if (!vistos[o.id] && (!o.id || (o.k !== "correo" && !o.path))) s.delete(o.seq); });
@@ -434,7 +437,11 @@ try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = n
     }, function (e) { throw new Error(e && e.name === "NotAllowedError" ? "Verificación cancelada o sin respuesta de la llave. Intente de nuevo." : "No se pudo usar la passkey: " + (e && e.message || e)); });
   }
   function pedirIngreso(vencida) {
+    /* 1.9.23: si la pantalla de ingreso ya está abierta (por ejemplo, esperando el código de verificación), no se reinicia.
+       Antes la sincronización de fondo, al recibir «sesión vencida», la volvía a crear y devolvía a la persona al usuario. */
+    if (document.getElementById("rcc-login")) return;
     overlayCss();
+    var inactMsg = lsGet("rcc_inact") === "1"; if (inactMsg) { try { localStorage.removeItem("rcc_inact"); } catch (e) {} } // 1.9.15: cierre por inactividad
     var escCed = "", escTipo = "", escPaso = "", rolIng = "custodio", modo = "clave", paso = 0, act = null, info = "", dos = null, usr = "", cl = "", pt = "", mt = null, otros = false, escD = null;
     estadoServidor().then(function () { pinta(); });
     var el = document.getElementById("rcc-login");
@@ -457,6 +464,7 @@ try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = n
         '<div><span class="lbl">Inicio de sesión</span><h2>' + (modo === "codigo" ? "Verificación en dos pasos" : modo === "clave" || modo === "metodo" || modo === "escolta" ? "Ingreso al sistema" : false ? (rolIng === "chofer" ? "Ingreso de chofer" : "Ingreso de custodio") : "Código de invitación") + '</h2></div>' +
         
         (vencida ? '<div class="note warn">Su sesión venció. Ingrese de nuevo; los cambios guardados en este equipo se enviarán después.</div>' : "") +
+        (inactMsg ? '<div class="note warn">Su sesión se cerró por inactividad. Ingrese de nuevo.</div>' : "") + /* 1.9.15 */
         (info ? '<div class="note info" role="status">' + esc(info) + "</div>" : "") + f +
         (!busy && (RC.key && RC.v !== "v3" || RC.propio) && modo !== "metodo" && modo !== "codigo" && !(modo === "escolta" && escPaso) && !(modo === "activar" && paso === 1) ? '<div id="rl_cap" style="min-height:78px"></div>' : "") +
         (err ? '<div class="note bad" role="alert">' + esc(err) + "</div>" : "") +
@@ -560,10 +568,10 @@ try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = n
     list: function (carpeta) { return api("fotos_lista", carpeta ? { carpeta: carpeta } : undefined); },
     deleteMany: function (ids) { return api("fotos_borrar", { ids: ids }).then(function (r) { return caches.open(FOTOS).then(function (c) { return Promise.all(ids.map(function (id) { return c.delete(BLOB + id); })); }).catch(function () {}).then(function () { return r; }); }); },
     delete: function (id) { return api("foto_borrar", { id: id }).then(function () { return caches.open(FOTOS).then(function (c) { return c.delete(BLOB + id); }).catch(function () {}); }); },
-    upload: function (blob, carpeta) {
+    upload: function (blob, carpeta, meta) {
       var id = hex(16);
       return caches.open(FOTOS).then(function (c) { return c.put(BLOB + id, new Response(blob, { headers: { "Content-Type": blob.type || "image/jpeg" } })); })
-        .then(function () { return enqueue({ k: "foto", fid: id, carpeta: String(carpeta || "") }); })
+        .then(function () { return enqueue({ k: "foto", fid: id, carpeta: String(carpeta || ""), meta: meta || null }); }) /* 1.9.36: datos para el sello (quién, servicio, ubicación, hora) */
         .then(function () { return { id: id, url: BLOB + id, sizeBytes: blob.size, contentType: blob.type || "image/jpeg" }; });
     }
   };
@@ -586,8 +594,20 @@ try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = n
   };
   var downloadsApi = {
     save: function (o) {
-      var b = new Blob([o.data], { type: o.mimeType || "application/octet-stream" }), u = URL.createObjectURL(b), a = document.createElement("a");
-      a.href = u; a.download = o.filename || "archivo"; document.body.appendChild(a); a.click(); try { window.dispatchEvent(new Event("rcc-descarga")); } catch (x) {} setTimeout(function () { URL.revokeObjectURL(u); a.remove(); }, 2000);
+      var b = new Blob([o.data], { type: o.mimeType || "application/octet-stream" }), nom = o.filename || "archivo";
+      /* 1.9.22: en las apps de Android e iPhone un enlace de descarga no hace nada. Android: se guarda en Descargas/Custodiapp;
+         iPhone (y si falla): se abre «Compartir» para guardarlo en Archivos, enviarlo por WhatsApp o correo. */
+      var P = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins, RG = P && P.RccGps;
+      var aviso = function (t) { try { window.dispatchEvent(new CustomEvent("rcc-aviso", { detail: t })); } catch (x) {} };
+      var compartir = function () { try { var f = new File([b], nom, { type: b.type }); if (navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f], title: nom }).then(function () { return { status: "saved" }; }); } catch (x) {} return null; };
+      if (P) {
+        var conRG = RG && RG.guardarArchivo ? new Promise(function (ok, no) { var fr = new FileReader(); fr.onload = function () { ok(String(fr.result).split(",")[1] || ""); }; fr.onerror = no; fr.readAsDataURL(b); })
+          .then(function (b64) { return RG.guardarArchivo({ nombre: nom, mime: b.type, base64: b64 }); })
+          .then(function (r) { aviso("Guardado en " + ((r && r.ruta) || "Descargas/Custodiapp")); return { status: "saved" }; }) : Promise.reject(new Error("sin plugin"));
+        return conRG.catch(function () { return compartir() || Promise.reject(new Error("No se pudo guardar el archivo en este teléfono.")); });
+      }
+      var u = URL.createObjectURL(b), a = document.createElement("a");
+      a.href = u; a.download = nom; document.body.appendChild(a); a.click(); try { window.dispatchEvent(new Event("rcc-descarga")); } catch (x) {} setTimeout(function () { URL.revokeObjectURL(u); a.remove(); }, 2000);
       return Promise.resolve({ status: "saved" });
     }
   };

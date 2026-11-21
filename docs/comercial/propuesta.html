@@ -1,0 +1,230 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Propuesta comercial · Custodiapp</title>
+<style>
+@page{size:Letter;margin:0}
+:root{--navy:#16202b;--navy2:#22303f;--blue:#2f6fde;--orange:#e08a00;--ink:#16202b;--muted:#5b6876;--line:#d5dce3;--soft:#eef1f4;--ok:#1f7a4d}
+*{box-sizing:border-box}
+body{margin:0;font:10.5pt/1.5 "Helvetica Neue",Arial,sans-serif;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:8.5in;height:11in;position:relative;overflow:hidden;page-break-after:always;padding:.75in .8in .9in}
+.page:last-child{page-break-after:auto}
+.foot{position:absolute;left:.8in;right:.8in;bottom:.4in;display:flex;justify-content:space-between;font-size:8pt;color:var(--muted);border-top:1px solid var(--line);padding-top:6px}
+h1{font-size:30pt;line-height:1.05;margin:0}
+h2{font-size:17pt;margin:0 0 6px;color:var(--navy)}
+h2 .n{color:var(--orange);margin-right:8px}
+h3{font-size:11pt;margin:14px 0 4px;color:var(--navy)}
+p{margin:0 0 8px}
+.lead{font-size:12pt;color:var(--muted);margin-bottom:14px}
+.kick{font-size:8.5pt;letter-spacing:.14em;text-transform:uppercase;color:var(--orange);font-weight:700}
+/* portada */
+.cover{background:var(--navy);color:#fff;padding:1in .9in}
+.cover .brand{display:flex;align-items:center;gap:14px;font-weight:800;letter-spacing:.12em;font-size:15pt}
+.cover h1{color:#fff;font-size:40pt;margin-top:2.1in}
+.cover .sub{font-size:15pt;color:#c8d2dc;margin-top:12px;max-width:5.8in}
+.cover .stripe{position:absolute;left:0;right:0;bottom:2.2in;height:10px;background:repeating-linear-gradient(90deg,var(--orange) 0 60px,transparent 60px 90px)}
+.cover .meta{position:absolute;left:.9in;bottom:1in;font-size:10pt;color:#c8d2dc;line-height:1.7}
+.cover .meta b{color:#fff}
+/* tarjetas */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff}
+.card.soft{background:var(--soft);border-color:transparent}
+.card h4{margin:0 0 4px;font-size:10.5pt}
+.card p{font-size:9.5pt;color:var(--muted);margin:0}
+.pain{border-left:4px solid #b3261e}
+.gain{border-left:4px solid var(--ok)}
+ul{margin:4px 0 8px;padding-left:18px}li{margin:2px 0}
+table{width:100%;border-collapse:collapse;font-size:9.3pt;margin:6px 0 10px}
+th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:600}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:nth-child(even) td{background:#f7f9fb}
+.yes{color:var(--ok);font-weight:700;text-align:center}.no{color:#b8c1ca;text-align:center}
+td.c,th.c{text-align:center}
+.big{font-size:22pt;font-weight:800;color:var(--navy)}
+.tag{display:inline-block;font-size:8pt;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--navy)}
+.note{background:#fff7e6;border:1px solid #f1d39a;border-radius:8px;padding:8px 12px;font-size:9.5pt}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0}
+.steps li{counter-increment:s;position:relative;padding:6px 0 6px 38px;border-bottom:1px dashed var(--line)}
+.steps li::before{content:counter(s);position:absolute;left:0;top:5px;width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font-weight:700;display:grid;place-items:center;font-size:10pt}
+svg text{font-family:"Helvetica Neue",Arial,sans-serif}
+</style></head><body>
+
+<!-- 1 · Portada -->
+<section class="page cover">
+  <div class="brand"><svg width="44" height="50" viewBox="0 0 44 50"><path d="M22 2 40 9v14c0 12-8 20-18 25C12 43 4 35 4 23V9z" fill="none" stroke="#fff" stroke-width="3"/><circle cx="22" cy="21" r="6" fill="none" stroke="#fff" stroke-width="3"/><path d="M22 27v9" stroke="#fff" stroke-width="3"/></svg>CUSTODIAPP</div>
+  <h1>Control en cada kilómetro</h1>
+  <div class="sub">Propuesta comercial para empresas de custodia y transporte de carga crítica: trazabilidad, evidencia y comunicación con el cliente en una sola plataforma.</div>
+  <div class="stripe"></div>
+  <div class="meta"><b>Propuesta comercial</b><br>Versión del sistema 1.9.22 · Noviembre de 2026<br>Desarrollado por Erick Baez</div>
+</section>
+
+<!-- 2 · Problema y solución -->
+<section class="page">
+  <div class="kick">Resumen</div>
+  <h2><span class="n">01</span>El problema y la solución</h2>
+  <p class="lead">Hoy la custodia se controla con llamadas, WhatsApp y hojas de cálculo: cuando el cliente pregunta «¿dónde va mi carga?», nadie tiene la respuesta con prueba. Custodiapp la da en segundos, con evidencia que nadie puede alterar.</p>
+  <div class="grid2">
+    <div>
+      <h3>Lo que pasa hoy</h3>
+      <div class="card pain" style="margin-bottom:8px"><h4>Reportes que se pierden</h4><p>Llegan tarde, sin hora exacta ni ubicación verificable.</p></div>
+      <div class="card pain" style="margin-bottom:8px"><h4>Documentos vencidos</h4><p>Custodios, choferes o camiones salen con SOAT, licencia o permisos vencidos.</p></div>
+      <div class="card pain" style="margin-bottom:8px"><h4>El cliente se entera tarde</h4><p>Alcabalas, pinchazos y desvíos llegan por teléfono, si llegan.</p></div>
+      <div class="card pain"><h4>Entregas en discusión</h4><p>Sin firma ni foto, la entrega se discute al momento de cobrar.</p></div>
+    </div>
+    <div>
+      <h3>Con Custodiapp</h3>
+      <div class="card gain" style="margin-bottom:8px"><h4>Cada reporte con prueba</h4><p>Hora, GPS, nombre del lugar y fotos con sello; la sala lo revisa antes de enviarlo.</p></div>
+      <div class="card gain" style="margin-bottom:8px"><h4>No se sale con documentos vencidos</h4><p>El sistema bloquea el inicio de ruta y avisa qué está vencido.</p></div>
+      <div class="card gain" style="margin-bottom:8px"><h4>El cliente sigue su carga</h4><p>Correo, Telegram o WhatsApp en cada reporte y un enlace con la posición en vivo.</p></div>
+      <div class="card gain"><h4>Cumplido de entrega en PDF</h4><p>Firma en pantalla, foto, quién recibe y código de verificación.</p></div>
+    </div>
+  </div>
+  <h3 style="margin-top:18px">Quién usa Custodiapp</h3>
+  <div class="grid4">
+    <div class="card soft"><h4>Sala de control</h4><p>Programa salidas, vigila en el mapa, aprueba reportes y atiende alertas.</p></div>
+    <div class="card soft"><h4>Custodio y chofer</h4><p>Reporta desde el teléfono; el GPS se envía solo y sin datos sale por SMS.</p></div>
+    <div class="card soft"><h4>Coordinador</h4><p>Configura empresa, usuarios, catálogos e integraciones; ve analítica.</p></div>
+    <div class="card soft"><h4>Cliente</h4><p>Recibe cada reporte y sigue su carga en vivo, sin instalar nada.</p></div>
+  </div>
+  <p style="margin-top:12px;font-size:9.5pt;color:var(--muted)">Disponible en el navegador y como app para Android, iPhone, Windows y Mac. Funciona sin internet y sincroniza al volver la señal. En español, inglés y portugués, con la marca, el logo y los colores de su empresa.</p>
+  <div class="foot"><span>Custodiapp · Propuesta comercial</span><span>2</span></div>
+</section>
+
+<!-- 3 · Esquema de funcionamiento -->
+<section class="page">
+  <div class="kick">Esquema de funcionamiento</div>
+  <h2><span class="n">02</span>Cómo funciona un servicio</h2>
+  <p class="lead">Cada servicio recorre seis etapas. Las personas reportan desde la app, el servidor lo guarda y el cliente se entera en cada paso.</p>
+  <svg viewBox="0 0 700 560" width="100%">
+    <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#5b6876"/></marker></defs>
+    <!-- carretera de etapas -->
+    <g font-size="11.5">
+      <rect x="10" y="10" width="680" height="150" rx="12" fill="#eef1f4"/>
+      <text x="24" y="32" font-size="10" font-weight="700" fill="#e08a00" letter-spacing="1.5">RECORRIDO DEL SERVICIO</text>
+      <g>
+        <rect x="24" y="46" width="100" height="96" rx="9" fill="#16202b"/><text x="74" y="70" text-anchor="middle" fill="#e08a00" font-weight="800" font-size="16">1</text><text x="74" y="92" text-anchor="middle" fill="#fff" font-weight="700">Programar</text><text x="74" y="110" text-anchor="middle" fill="#c8d2dc" font-size="9.5">ruta, camión,</text><text x="74" y="123" text-anchor="middle" fill="#c8d2dc" font-size="9.5">chofer, custodios</text>
+        <rect x="136" y="46" width="100" height="96" rx="9" fill="#16202b"/><text x="186" y="70" text-anchor="middle" fill="#e08a00" font-weight="800" font-size="16">2</text><text x="186" y="92" text-anchor="middle" fill="#fff" font-weight="700">Iniciar ruta</text><text x="186" y="110" text-anchor="middle" fill="#c8d2dc" font-size="9.5">revisa documentos</text><text x="186" y="123" text-anchor="middle" fill="#c8d2dc" font-size="9.5">vencidos</text>
+        <rect x="248" y="46" width="100" height="96" rx="9" fill="#16202b"/><text x="298" y="70" text-anchor="middle" fill="#e08a00" font-weight="800" font-size="16">3</text><text x="298" y="92" text-anchor="middle" fill="#fff" font-weight="700">En ruta</text><text x="298" y="110" text-anchor="middle" fill="#c8d2dc" font-size="9.5">GPS cada 5 min</text><text x="298" y="123" text-anchor="middle" fill="#c8d2dc" font-size="9.5">y reportes con foto</text>
+        <rect x="360" y="46" width="100" height="96" rx="9" fill="#b3261e"/><text x="410" y="70" text-anchor="middle" fill="#fff" font-weight="800" font-size="16">!</text><text x="410" y="92" text-anchor="middle" fill="#fff" font-weight="700">Alertas</text><text x="410" y="110" text-anchor="middle" fill="#fbe4e2" font-size="9.5">atraso, velocidad,</text><text x="410" y="123" text-anchor="middle" fill="#fbe4e2" font-size="9.5">pánico, sin señal</text>
+        <rect x="472" y="46" width="100" height="96" rx="9" fill="#16202b"/><text x="522" y="70" text-anchor="middle" fill="#e08a00" font-weight="800" font-size="16">4</text><text x="522" y="92" text-anchor="middle" fill="#fff" font-weight="700">Entrega</text><text x="522" y="110" text-anchor="middle" fill="#c8d2dc" font-size="9.5">firma, foto y</text><text x="522" y="123" text-anchor="middle" fill="#c8d2dc" font-size="9.5">quién recibe</text>
+        <rect x="584" y="46" width="94" height="96" rx="9" fill="#1f7a4d"/><text x="631" y="70" text-anchor="middle" fill="#fff" font-weight="800" font-size="16">5</text><text x="631" y="92" text-anchor="middle" fill="#fff" font-weight="700">Archivo</text><text x="631" y="110" text-anchor="middle" fill="#dff3e8" font-size="9.5">cumplido PDF,</text><text x="631" y="123" text-anchor="middle" fill="#dff3e8" font-size="9.5">Excel, analítica</text>
+      </g>
+    </g>
+    <!-- arquitectura -->
+    <text x="24" y="196" font-size="10" font-weight="700" fill="#e08a00" letter-spacing="1.5">QUIÉN SE CONECTA CON QUÉ</text>
+    <g font-size="11">
+      <!-- campo -->
+      <rect x="20" y="214" width="180" height="150" rx="12" fill="#fff" stroke="#d5dce3"/>
+      <text x="110" y="238" text-anchor="middle" font-weight="700" fill="#16202b">En la vía</text>
+      <rect x="36" y="252" width="148" height="44" rx="8" fill="#eef1f4"/><text x="110" y="270" text-anchor="middle" font-weight="600">App del custodio</text><text x="110" y="286" text-anchor="middle" font-size="9.5" fill="#5b6876">reportes, fotos, GPS</text>
+      <rect x="36" y="304" width="148" height="44" rx="8" fill="#eef1f4"/><text x="110" y="322" text-anchor="middle" font-weight="600">App del chofer</text><text x="110" y="338" text-anchor="middle" font-size="9.5" fill="#5b6876">GPS y SMS sin señal</text>
+      <!-- servidor -->
+      <rect x="260" y="214" width="180" height="150" rx="12" fill="#16202b"/>
+      <text x="350" y="242" text-anchor="middle" font-weight="700" fill="#fff">Servidor Custodiapp</text>
+      <text x="350" y="262" text-anchor="middle" font-size="9.5" fill="#c8d2dc">en el servidor de su empresa</text>
+      <text x="350" y="290" text-anchor="middle" font-size="9.5" fill="#fff">Servicios · reportes · GPS</text>
+      <text x="350" y="306" text-anchor="middle" font-size="9.5" fill="#fff">Bitácora sellada</text>
+      <text x="350" y="322" text-anchor="middle" font-size="9.5" fill="#fff">Respaldos cifrados</text>
+      <text x="350" y="346" text-anchor="middle" font-size="9" fill="#e08a00" font-weight="700">FUNCIONA SIN INTERNET Y SINCRONIZA</text>
+      <!-- sala -->
+      <rect x="500" y="214" width="180" height="150" rx="12" fill="#fff" stroke="#d5dce3"/>
+      <text x="590" y="238" text-anchor="middle" font-weight="700" fill="#16202b">Sala de control</text>
+      <rect x="516" y="252" width="148" height="44" rx="8" fill="#eef1f4"/><text x="590" y="270" text-anchor="middle" font-weight="600">Monitoreo en vivo</text><text x="590" y="286" text-anchor="middle" font-size="9.5" fill="#5b6876">mapa, alertas, modo TV</text>
+      <rect x="516" y="304" width="148" height="44" rx="8" fill="#eef1f4"/><text x="590" y="322" text-anchor="middle" font-weight="600">Revisión y chat</text><text x="590" y="338" text-anchor="middle" font-size="9.5" fill="#5b6876">aprueba y responde</text>
+      <!-- flechas -->
+      <line x1="200" y1="274" x2="256" y2="274" stroke="#5b6876" stroke-width="2" marker-end="url(#a)"/>
+      <line x1="200" y1="326" x2="256" y2="326" stroke="#5b6876" stroke-width="2" marker-end="url(#a)" stroke-dasharray="5 4"/>
+      <text x="228" y="318" text-anchor="middle" font-size="8.5" fill="#5b6876">SMS</text>
+      <line x1="440" y1="274" x2="496" y2="274" stroke="#5b6876" stroke-width="2" marker-end="url(#a)"/>
+      <line x1="496" y1="326" x2="444" y2="326" stroke="#5b6876" stroke-width="2" marker-end="url(#a)"/>
+      <!-- cliente -->
+      <rect x="160" y="420" width="380" height="110" rx="12" fill="#fff7e6" stroke="#f1d39a"/>
+      <text x="350" y="446" text-anchor="middle" font-weight="700" fill="#16202b">Su cliente</text>
+      <rect x="176" y="458" width="110" height="56" rx="8" fill="#fff"/><text x="231" y="482" text-anchor="middle" font-weight="600" font-size="10">Correo</text><text x="231" y="498" text-anchor="middle" font-size="9" fill="#5b6876">cada reporte</text>
+      <rect x="295" y="458" width="110" height="56" rx="8" fill="#fff"/><text x="350" y="482" text-anchor="middle" font-weight="600" font-size="10">Telegram / WhatsApp</text><text x="350" y="498" text-anchor="middle" font-size="9" fill="#5b6876">avisos y bot</text>
+      <rect x="414" y="458" width="110" height="56" rx="8" fill="#fff"/><text x="469" y="482" text-anchor="middle" font-weight="600" font-size="10">Enlace en vivo</text><text x="469" y="498" text-anchor="middle" font-size="9" fill="#5b6876">sin instalar nada</text>
+      <line x1="350" y1="364" x2="350" y2="416" stroke="#5b6876" stroke-width="2" marker-end="url(#a)"/>
+      <text x="358" y="394" font-size="9" fill="#5b6876">reporte aprobado por la sala</text>
+    </g>
+  </svg>
+  <div class="foot"><span>Custodiapp · Propuesta comercial</span><span>3</span></div>
+</section>
+
+<!-- 4 · Funciones -->
+<section class="page">
+  <div class="kick">Funciones principales</div>
+  <h2><span class="n">03</span>Todo lo que incluye la plataforma</h2>
+  <div class="grid2" style="margin-top:10px">
+    <div class="card"><h4>Operación</h4><ul><li>Programación de salidas e itinerario</li><li>Uno o dos custodios por servicio</li><li>Bloqueo por documentos vencidos</li><li>Precintos, carga peligrosa y cadena de frío</li><li>Entrega pactada, parcial y OTIF</li><li>Cumplido de entrega en PDF</li></ul></div>
+    <div class="card"><h4>Rastreo y GPS</h4><ul><li>GPS del teléfono en segundo plano</li><li>SMS automático sin datos</li><li>Rastreadores Teltonika, Concox, Traccar, OwnTracks</li><li>Mapa con recorrido reproducible</li><li>Alertas de velocidad y desvío</li><li>Ubicación con nombre del punto de control</li></ul></div>
+    <div class="card"><h4>Comunicación</h4><ul><li>Correo a 20 o más destinatarios por reporte</li><li>Telegram, WhatsApp y SMS</li><li>Chat de la sala con custodios y choferes</li><li>Notificaciones push en el teléfono</li><li>Bot de consultas por guía o placa</li><li>Difusión y CRM de WhatsApp</li></ul></div>
+    <div class="card"><h4>Análisis y control</h4><ul><li>Dashboard y monitoreo en vivo</li><li>Modo TV para la sala</li><li>Informes PDF y Excel con su marca</li><li>Analítica de custodios, choferes y camiones</li><li>API y webhooks para sus sistemas</li><li>Panel para destinatarios del cliente</li></ul></div>
+  </div>
+  <h3 style="margin-top:16px">Seguridad</h3>
+  <div class="grid2">
+    <div class="card soft"><p><b>Ingreso sin claves:</b> código por correo, Telegram o WhatsApp, app de códigos o passkey. Doble factor obligatorio para coordinadores, si se exige.</p></div>
+    <div class="card soft"><p><b>Evidencia que no se altera:</b> bitácora con el valor antes y después de cada cambio y auditoría con sellos encadenados.</p></div>
+    <div class="card soft"><p><b>Sus datos en su servidor:</b> respaldos diarios cifrados (AES-256) y centro de seguridad con sesiones e integridad.</p></div>
+    <div class="card soft"><p><b>Calidad comprobada:</b> cada versión pasa más de 1.500 comprobaciones automáticas antes de entregarse.</p></div>
+  </div>
+  <div class="foot"><span>Custodiapp · Propuesta comercial</span><span>4</span></div>
+</section>
+
+<!-- 5 · Planes -->
+<section class="page">
+  <div class="kick">Planes</div>
+  <h2><span class="n">04</span>Elija su plan</h2>
+  <p class="lead">Cada plan suma funciones al anterior. También se arma un plan a medida activando funciones sueltas.</p>
+  <table>
+    <tr><th style="width:44%">Función</th><th class="c">Básico</th><th class="c">Profesional</th><th class="c">Empresarial</th><th class="c">Total</th></tr>
+    <tr><td>App de custodios, fotos, correo al cliente</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+    <tr><td>Enlace público de seguimiento</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+    <tr><td>Cumplido de entrega PDF, detalle de la carga</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+    <tr><td>Dashboard, minutas de turno, Excel</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+    <tr><td>Telegram, WhatsApp, chat y notificaciones push</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+    <tr><td>Monitoreo en vivo, informes PDF, estadísticas</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+    <tr><td>Archivo mensual, panel de destinatarios, centro de seguridad</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+    <tr><td>GPS (teléfono y rastreadores) y mapa de recorrido</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+    <tr><td>SMS sin señal, entrega pactada y OTIF</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+    <tr><td>Difusión y CRM de WhatsApp</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+    <tr><td>Modo TV, alertas de velocidad y desvío</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td></tr>
+    <tr><td>Bot de consultas, API y webhooks, auditoría verificable</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td></tr>
+    <tr><td><b>Funciones incluidas</b></td><td class="c"><b>9</b></td><td class="c"><b>19</b></td><td class="c"><b>25</b></td><td class="c"><b>Todas</b></td></tr>
+  </table>
+  <h3>Formas de licencia</h3>
+  <div class="grid2">
+    <div class="card"><span class="tag">Membresía</span><h4 style="margin-top:6px">Mensual o anual</h4><p>Se renueva por período y se paga en línea. Incluye todas las actualizaciones mientras esté al día.</p></div>
+    <div class="card"><span class="tag">Un solo pago</span><h4 style="margin-top:6px">Vitalicia</h4><p>Clave firmada atada al dominio de su empresa. Funciona para siempre sin depender de terceros y con actualizaciones incluidas para siempre.</p></div>
+  </div>
+  <div class="foot"><span>Custodiapp · Propuesta comercial</span><span>5</span></div>
+</section>
+
+<!-- 6 · Inversión e implementación -->
+<section class="page">
+  <div class="kick">Inversión e implementación</div>
+  <h2><span class="n">05</span>Inversión</h2>
+  <table>
+    <tr><th>Plan</th><th class="c">Mensual</th><th class="c">Anual</th><th class="c">Vitalicia</th></tr>
+    <tr><td><b>Básico</b></td><td class="c">________</td><td class="c">________</td><td class="c">________</td></tr>
+    <tr><td><b>Profesional</b></td><td class="c">________</td><td class="c">________</td><td class="c">________</td></tr>
+    <tr><td><b>Empresarial</b></td><td class="c">________</td><td class="c">________</td><td class="c">________</td></tr>
+    <tr><td><b>Total</b></td><td class="c">________</td><td class="c">________</td><td class="c">________</td></tr>
+  </table>
+  <p style="font-size:9pt;color:var(--muted)">Precios en ______ · Incluye instalación, configuración inicial y capacitación. No incluye el servidor ni los costos de los proveedores de SMS o WhatsApp.</p>
+  <h2 style="margin-top:22px"><span class="n">06</span>Implementación</h2>
+  <ol class="steps">
+    <li><b>Instalación</b> en el servidor de su empresa (cPanel, VPS, Google Cloud o AWS), con un asistente web.</li>
+    <li><b>Configuración:</b> marca, usuarios, clientes y destinatarios, camiones, rutas y puntos de control.</li>
+    <li><b>Integraciones:</b> correo, Telegram, WhatsApp, SMS, notificaciones push y equipos GPS.</li>
+    <li><b>Apps</b> en Android, iPhone, Windows y Mac para la sala, custodios y choferes.</li>
+    <li><b>Capacitación</b> de la sala de control, custodios y choferes, con el manual de uso.</li>
+  </ol>
+  <h3 style="margin-top:16px">Próximos pasos</h3>
+  <div class="grid4">
+    <div class="card soft"><h4>1 · Demostración</h4><p>En vivo, con datos de ejemplo.</p></div>
+    <div class="card soft"><h4>2 · Plan</h4><p>Elegir plan y forma de licencia.</p></div>
+    <div class="card soft"><h4>3 · Instalación</h4><p>En su servidor, con su marca.</p></div>
+    <div class="card soft"><h4>4 · Arranque</h4><p>Primeros servicios acompañados.</p></div>
+  </div>
+  <div class="card" style="margin-top:18px;border-color:var(--navy)"><h4>Contacto</h4><p>Erick Baez · Desarrollador de Custodiapp</p></div>
+  <div class="foot"><span>Custodiapp · Propuesta comercial</span><span>6</span></div>
+</section>
+</body></html>
