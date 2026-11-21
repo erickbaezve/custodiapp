@@ -144,6 +144,7 @@ P = [
     ("Código de barras de la guía, «Aviso de vía» y cédulas únicas (1.9.38)", ["node", "pruebas/v1938_ui.js"]),
     ("Precinto por Telegram, ejemplos, vincular otro usuario, fotos de la sala y chofer con GPS (1.9.38)", ["php", "pruebas/v1938_servidor.php", str(srv)]),
     ("Telegram: webhook con 403 se repara o se explica", ["php", "pruebas/v1918_telegram_webhook.php", str(srv)]),
+    ("WhatsApp por OpenWA (no oficial) (1.9.38)", ["node", "pruebas/v199_openwa.js"]),
     ("Barrido de pantallas (roles, tamaños y temas)", ["node", "pruebas/barrido.js"]),
 ]
 res = []

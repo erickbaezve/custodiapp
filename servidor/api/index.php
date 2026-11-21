@@ -766,10 +766,10 @@ case 'foto_subir': {
         $im = @imagecreatefromstring($bytes);
         if ($im) {
             $w = imagesx($im); $h = imagesy($im); $k = min(1, $Q[0] / max($w, $h));
-            if ($k < 1) { $nw = (int) round($w * $k); $nh = (int) round($h * $k); $r = imagecreatetruecolor($nw, $nh); imagealphablending($r, false); imagesavealpha($r, true); imagecopyresampled($r, $im, 0, 0, 0, 0, $nw, $nh, $w, $h); imagedestroy($im); $im = $r; }
+            if ($k < 1) { $nw = (int) round($w * $k); $nh = (int) round($h * $k); $r = imagecreatetruecolor($nw, $nh); imagealphablending($r, false); imagesavealpha($r, true); imagecopyresampled($r, $im, 0, 0, 0, 0, $nw, $nh, $w, $h); img_libera($im); $im = $r; }
             $png = $tipo === 'image/png' && in_array($carpPre, ['logos', 'firmas'], true);
-            if (!$png && $tipo !== 'image/jpeg') { $bg = imagecreatetruecolor(imagesx($im), imagesy($im)); imagefill($bg, 0, 0, imagecolorallocate($bg, 255, 255, 255)); imagecopy($bg, $im, 0, 0, 0, 0, imagesx($im), imagesy($im)); imagedestroy($im); $im = $bg; }
-            ob_start(); if ($png) { imagesavealpha($im, true); imagepng($im, null, 9); $nt = 'image/png'; } else { imagejpeg($im, null, $Q[1]); $nt = 'image/jpeg'; } $nb = ob_get_clean(); imagedestroy($im);
+            if (!$png && $tipo !== 'image/jpeg') { $bg = imagecreatetruecolor(imagesx($im), imagesy($im)); imagefill($bg, 0, 0, imagecolorallocate($bg, 255, 255, 255)); imagecopy($bg, $im, 0, 0, 0, 0, imagesx($im), imagesy($im)); img_libera($im); $im = $bg; }
+            ob_start(); if ($png) { imagesavealpha($im, true); imagepng($im, null, 9); $nt = 'image/png'; } else { imagejpeg($im, null, $Q[1]); $nt = 'image/jpeg'; } $nb = ob_get_clean(); img_libera($im);
             if ($nb !== '' && strlen($nb) < strlen($bytes) * 0.95) { $bytes = $nb; $tipo = $nt; }
         }
     }
@@ -1082,9 +1082,9 @@ case 'optimizar': {
             $b = almacen_leer($f['almacen'], $f['clave']); if ($b === null) continue;
             $im = @imagecreatefromstring($b); if (!$im) continue;
             $w = imagesx($im); $h = imagesy($im); $k = min(1, $max / max($w, $h));
-            if ($k < 1) { $nw = (int) round($w * $k); $nh = (int) round($h * $k); $r = imagecreatetruecolor($nw, $nh); imagecopyresampled($r, $im, 0, 0, 0, 0, $nw, $nh, $w, $h); imagedestroy($im); $im = $r; }
-            if ($f['tipo'] !== 'image/jpeg') { $bg = imagecreatetruecolor(imagesx($im), imagesy($im)); imagefill($bg, 0, 0, imagecolorallocate($bg, 255, 255, 255)); imagecopy($bg, $im, 0, 0, 0, 0, imagesx($im), imagesy($im)); imagedestroy($im); $im = $bg; }
-            ob_start(); imagejpeg($im, null, $cal); $nb = ob_get_clean(); imagedestroy($im);
+            if ($k < 1) { $nw = (int) round($w * $k); $nh = (int) round($h * $k); $r = imagecreatetruecolor($nw, $nh); imagecopyresampled($r, $im, 0, 0, 0, 0, $nw, $nh, $w, $h); img_libera($im); $im = $r; }
+            if ($f['tipo'] !== 'image/jpeg') { $bg = imagecreatetruecolor(imagesx($im), imagesy($im)); imagefill($bg, 0, 0, imagecolorallocate($bg, 255, 255, 255)); imagecopy($bg, $im, 0, 0, 0, 0, imagesx($im), imagesy($im)); img_libera($im); $im = $bg; }
+            ob_start(); imagejpeg($im, null, $cal); $nb = ob_get_clean(); img_libera($im);
             if (strlen($nb) >= strlen($b) * 0.9) continue; // no vale la pena
             if ($f['almacen'] === 'local') { $ruta = dir_datos() . '/' . $f['clave']; if (@file_put_contents($ruta, $nb) === false) continue; }
             elseif ($f['almacen'] === 's3') { try { s3_req('PUT', $f['clave'], $nb, 'image/jpeg'); } catch (Throwable $e) { continue; } }

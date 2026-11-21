@@ -27,6 +27,8 @@ function sync_error_temporal($e) { if (!($e instanceof PDOException)) return fal
   return in_array($c, ['5', '6', '1205', '1213', '2006', '2013'], true) || (bool) preg_match('/database (table )?is locked|database is busy|Deadlock found|Lock wait timeout|server has gone away|Lost connection/i', $m); }
 function q($sql, $p = []) { $s = db()->prepare($sql); $s->execute($p); return $s; }
 function q1($sql, $p = []) { $r = q($sql, $p)->fetch(); return $r ?: null; }
+// 1.9.38: imagedestroy() no hace nada desde PHP 8 y es obsoleta en PHP 8.5 (aviso que rompía la lectura de resultados): solo se llama en PHP 7
+function img_libera($im) { if (PHP_VERSION_ID < 80000 && $im) imagedestroy($im); }
 function ahora_ms() { return (int) round(microtime(true) * 1000); }
 function nuevo_id($n = 20) {
     $a = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'; $o = '';

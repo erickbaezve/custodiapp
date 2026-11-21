@@ -43,6 +43,7 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 - Sello de fotos: `ubiDe` («Ubicación de: …»). En fotos de la sala sin ubicación propia, el servidor usa el GPS más reciente del servicio (o el último reporte) y dice de quién es; con la ubicación del reporte, de quién salió.
 - **«No aparece la opción de operador»**: las capturas del dueño muestran la v1.9.36; el vínculo de coordinador y operador en el mismo Telegram llegó en la 1.9.37.
 - Pruebas: `v1938_ui.js` (10/10, incluye leer el código de barras), `v1938_servidor.php` (14/14).
+- **Segunda unión con main**: la otra sesión volvió a publicar en main («Custodiapp 1.9.38: WhatsApp por OpenWA» + unión de esta rama hasta la 1.9.37). Se unió otra vez: código automático; de main entra `img_libera()` en `db.php` (imagedestroy es obsoleta en PHP 8.5 y su aviso rompía resultados; `lugar.php` ya la usa) y `LIC_VERSION` del panel pasa a 1.9.38; documentos y generados de esta rama.
 
 ---
 
