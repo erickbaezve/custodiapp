@@ -97,7 +97,7 @@ footer{font-size:.82rem;color:var(--muted)}
 <script>
 var DATOS = {
   actual: "1.9.38",
-  fechaActual: "17 nov 2026",
+  fechaActual: "21 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
   pliego: [
@@ -185,10 +185,10 @@ var DATOS = {
   versiones: [
     {
       v: "1.9.38", fecha: "21 nov 2026", titulo: "WhatsApp por OpenWA, código de barras y ajustes",
-      chips: [["ok","24/24 pruebas nuevas"],["ok","OpenWA 26/26"]],
-      hecho: ["WhatsApp por OpenWA (servidor propio): avisos con pin de ubicación y fotos del comprobante.","Código de barras de la guía en pantalla y PDF.","Cambio de precinto por Telegram; ejemplos visibles en Telegram; vincular otro usuario.","Fotos de la sala con la ubicación más reciente y de quién es.","Cédulas únicas; chofer con GPS aparece como chofer; «Aviso de vía» naranja y a lo ancho."],
-      problemas: ["Otra sesión publicó OpenWA en la rama principal y el PR quedó con conflicto: se unió."],
-      archivos: ["servidor/lib/openwa.php","servidor/lib/mensajeria.php","app/rastreo.html","servidor/lib/tg_reporte.php","servidor/lib/tg_sala.php","servidor/lib/lugar.php","servidor/lib/gps.php","servidor/api/index.php"]
+      chips: [["ok","1856/1856 pruebas"],["ok","OpenWA 26/26 (simulado)"],["warn","OpenWA sin probar con un servidor real"]],
+      hecho: ["Proveedor de WhatsApp a elegir: Meta (oficial) u OpenWA (no oficial, con QR); conectar, QR y estado desde el panel; clave cifrada; webhook firmado.","Avisos, códigos, bot y CRM funcionan con OpenWA; los avisos llevan además pin de ubicación y fotos del comprobante.","Código de barras de la guía en pantalla y PDF.","Cambio de precinto por Telegram; ejemplos visibles en Telegram; vincular otro usuario.","Fotos de la sala con la ubicación más reciente y de quién es.","Cédulas únicas; chofer con GPS aparece como chofer; «Aviso de vía» naranja y a lo ancho."],
+      problemas: ["El bot no respondía con OpenWA porque exigía el token de Meta (corregido).","OpenWA se hizo primero sobre main sin el trabajo del celular; se unió dos veces con esta rama, sin perder nada."],
+      archivos: ["servidor/lib/openwa.php","servidor/lib/mensajeria.php","servidor/lib/wa_crm.php","servidor/lib/bot.php","app/rastreo.html","servidor/lib/tg_reporte.php","servidor/lib/tg_sala.php","servidor/lib/lugar.php","servidor/lib/gps.php","servidor/api/index.php","servidor/api/extra.php"]
     },
     {
       v: "1.9.37", fecha: "18 nov 2026", titulo: "Coordinador y operador en el mismo Telegram",
