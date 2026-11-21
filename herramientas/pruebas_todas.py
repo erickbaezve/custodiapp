@@ -95,6 +95,7 @@ P = [
     ("Sesión de custodios y choferes sin vencimiento", ["php", "pruebas/v192_sesion_escolta.php", str(srv)]),
     ("GPS y SMS solo con servicio en curso", ["php", "pruebas/v194_gps_detener.php", str(srv)]),
     ("Push en la app Android (Firebase)", ["node", "pruebas/v197_push_fcm.js"]),
+    ("WhatsApp por OpenWA (no oficial)", ["node", "pruebas/v199_openwa.js"]),
 ]
 res = []
 for nombre, cmd in P:

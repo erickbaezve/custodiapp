@@ -177,6 +177,19 @@ if ($r === 'wa_webhook') {
     try { bot_wa_webhook($raw); } catch (Throwable $e) { error_log('[rcc] bot wa: ' . $e->getMessage()); }
     exit;
 }
+if ($r === 'owa_webhook') {
+    // 1.9.9: webhook de OpenWA (WhatsApp no oficial). Firma HMAC-SHA256 del cuerpo con el secreto registrado al «Conectar».
+    require_once __DIR__ . '/../lib/mensajeria.php'; require_once __DIR__ . '/../lib/openwa.php';
+    $raw = (string) file_get_contents('php://input');
+    if (!owa_firma_ok($raw, $_SERVER['HTTP_X_OPENWA_SIGNATURE'] ?? '')) { http_response_code(403); exit('Firma no válida'); }
+    if (!owa_es() || !licencia_ok_funcion('whatsapp')) { http_response_code(200); exit('ok'); }
+    http_response_code(200); header('Content-Type: text/plain'); echo 'ok'; @session_write_close(); if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+    $meta = owa_a_meta($raw);
+    if ($meta) { $mraw = json_encode($meta, JSON_UNESCAPED_UNICODE);
+        try { require_once __DIR__ . '/../lib/wa_crm.php'; wa_crm_registrar($mraw); } catch (Throwable $e) { error_log('[rcc] owa crm: ' . $e->getMessage()); }
+        try { require_once __DIR__ . '/../lib/bot.php'; bot_wa_webhook($mraw); } catch (Throwable $e) { error_log('[rcc] owa bot: ' . $e->getMessage()); } }
+    exit;
+}
 if ($r === 'seguimiento') {
     // Público y de solo lectura: datos mínimos del servicio para el cliente (sin teléfonos ni cédulas)
     header('Access-Control-Allow-Origin: *'); limite('seg:' . ip_cliente(), 60, 5);
@@ -1219,7 +1232,8 @@ case 'bot_config': {
     }
     $wh = cfg('telegram_token') ? tg_api('getWebhookInfo') : [];
     $W = wa_cfg(); $waMot = '';
-    if (($W['phoneId'] ?? '') === '' || !cfg('wa_token')) $waMot = 'Falta el ID del número o el token de Meta en «WhatsApp API».';
+    if (($W['proveedor'] ?? 'meta') === 'openwa') { if (!wa_activo()) $waMot = 'WhatsApp por OpenWA no está conectado o está apagado: revise «WhatsApp API» (Conectar y escanear el QR).'; }
+    elseif (($W['phoneId'] ?? '') === '' || !cfg('wa_token')) $waMot = 'Falta el ID del número o el token de Meta en «WhatsApp API».';
     elseif (empty($W['activo'])) $waMot = 'WhatsApp API está configurada pero apagada: actívela en «WhatsApp API».';
     elseif (!licencia_ok_funcion('whatsapp')) $waMot = 'Su plan no incluye WhatsApp. Pida a su proveedor que lo active.';
     responder(['cfg' => array_diff_key($c, ['wa_verify' => 1]), 'wa_verify' => $c['wa_verify'], 'wa_url' => url_base() . 'api/index.php?r=wa_webhook', 'wa_secreto' => (bool) cfg('wa_app_secreto'), 'wa_listo' => wa_activo(), 'wa_motivo' => $waMot,

@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.8",
+  actual: "1.9.9",
   fechaActual: "9 nov 2026",
   repositorio: { estado: "warn", texto: "Listo en local, GitHub para después" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -182,6 +182,13 @@ var DATOS = {
     "Conectar GitHub (gh ya está instalado; el inicio de sesión falló y quedó para después) y subir el repositorio a «custodiapp».",
   ],
   versiones: [
+    {
+      v: "1.9.9", fecha: "21 nov 2026", titulo: "WhatsApp por OpenWA (alternativa no oficial)",
+      chips: [["ok","24/24 con OpenWA simulado"],["warn","sin probar con un OpenWA real"]],
+      hecho: ["Proveedor de WhatsApp a elegir: Meta (oficial) u OpenWA (no oficial, con QR).","Conectar, QR y estado desde el panel; clave cifrada; webhook firmado.","Avisos, códigos, bot y CRM funcionan con OpenWA."],
+      problemas: ["El bot no respondía con OpenWA porque exigía el token de Meta (corregido)."],
+      archivos: ["servidor/lib/openwa.php","servidor/lib/mensajeria.php","servidor/lib/wa_crm.php","servidor/lib/bot.php","servidor/api/index.php","servidor/api/extra.php","app/rastreo.html","pruebas/v199_openwa.js"]
+    },
     {
       v: "1.9.8", fecha: "15 nov 2026", titulo: "Notificaciones de Android en 3 idiomas y guía al día",
       chips: [["ok","APK 1.9.8"]],

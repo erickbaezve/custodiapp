@@ -1,9 +1,9 @@
 {
- "version": "1.9.8",
- "fecha": "2026-11-15 23:22:16",
+ "version": "1.9.9",
+ "fecha": "2026-11-21 14:39:06",
  "php": "8.5.12",
- "ok": 312,
- "total": 312,
+ "ok": 336,
+ "total": 336,
  "todas_bien": true,
  "pruebas": [
   {
@@ -31,14 +31,14 @@
    "prueba": "GPS por SMS",
    "ok": 14,
    "total": 14,
-   "segundos": 1.2,
+   "segundos": 1.3,
    "fallas": []
   },
   {
    "prueba": "Datos ajenos y concurrencia",
    "ok": 16,
    "total": 16,
-   "segundos": 3.3,
+   "segundos": 3.4,
    "fallas": []
   },
   {
@@ -73,7 +73,7 @@
    "prueba": "Cifrado push",
    "ok": 7,
    "total": 7,
-   "segundos": 0.0,
+   "segundos": 0.1,
    "fallas": []
   },
   {
@@ -101,7 +101,7 @@
    "prueba": "Auditoría interna: ataques a la API",
    "ok": 16,
    "total": 16,
-   "segundos": 2.0,
+   "segundos": 1.9,
    "fallas": []
   },
   {
@@ -115,14 +115,14 @@
    "prueba": "Auditoría interna: panel de licencias",
    "ok": 7,
    "total": 7,
-   "segundos": 0.4,
+   "segundos": 0.3,
    "fallas": []
   },
   {
    "prueba": "Instalador: app de códigos y Telegram",
    "ok": 10,
    "total": 10,
-   "segundos": 6.1,
+   "segundos": 6.2,
    "fallas": []
   },
   {
@@ -136,14 +136,14 @@
    "prueba": "Notificaciones push: listas propias",
    "ok": 8,
    "total": 8,
-   "segundos": 1.2,
+   "segundos": 1.1,
    "fallas": []
   },
   {
    "prueba": "Licencia: funciones activables y planes",
    "ok": 20,
    "total": 20,
-   "segundos": 1.0,
+   "segundos": 0.9,
    "fallas": []
   },
   {
@@ -179,6 +179,13 @@
    "ok": 20,
    "total": 20,
    "segundos": 1.4,
+   "fallas": []
+  },
+  {
+   "prueba": "WhatsApp por OpenWA (no oficial)",
+   "ok": 24,
+   "total": 24,
+   "segundos": 3.6,
    "fallas": []
   }
  ]

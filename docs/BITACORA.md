@@ -31,6 +31,46 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.9 · 21 de noviembre de 2026 (Claude) — WhatsApp por OpenWA como alternativa a la API de Meta
+
+**Pedido del dueño:** integrar de forma alterna OpenWA (https://www.open-wa.org/ y https://github.com/rmyndharis/OpenWA: es el mismo proyecto; MIT; servidor NestJS en Docker, puerto 2785).
+
+**Fuente:** el `openapi.json` y el código del repositorio (no la memoria):
+- rutas de sesión, QR (`qrCode` como data URL), `send-text` (`{chatId, text}` → `messageId`) y webhooks por sesión;
+- firma `X-OpenWA-Signature: sha256=<hex>`, que es HMAC-SHA256 del cuerpo con el secreto del webhook (`sdk/javascript/src/webhook.ts`);
+- datos de `message.received` (`id, from, to, chatId, body, type, timestamp, fromMe, isGroup`);
+- `message.ack` con `status` sent/delivered/read/failed.
+
+**Qué se hizo:**
+- **`lib/openwa.php`:**
+  - `owa_http` (encabezado X-API-Key). Dirección permitida: el mismo servidor (127.0.0.1/localhost) o https con IP pública, fijada con `url_ip_fija` (SSRF). `RCC_OWA_PRUEBAS` solo se usa en pruebas.
+  - `owa_conectar`: busca o crea la sesión y la arranca. Quita el webhook anterior hacia el sistema y registra uno nuevo con un secreto nuevo (`owa_secreto`, cifrado) para message.received, message.ack, message.failed y session.status.
+  - `owa_estado`: estado, número y QR.
+  - `owa_a_meta`: convierte el webhook al formato de Meta para reutilizar `wa_crm_registrar` y `bot_wa_webhook`. Ignora grupos, mensajes propios y estados.
+  - `owa_desde_meta`: el cuerpo de la API de Meta (texto o botones y listas del bot) pasa a texto.
+  - `owa_texto_plantilla`: avisos de inicio, entrega y reenvío como texto.
+- **Mensajería y CRM:**
+  - `wa_cfg` tiene `proveedor`, `owa_url` y `owa_sesion`.
+  - `wa_activo`, `wa_enviar_codigo` y `wa_enviar_plantilla` usan OpenWA cuando está elegido; `wa_graph` lo desvía a OpenWA.
+  - CRM sin ventana de 24 h (`wa_sin_ventana`).
+  - **Corrección:** el bot no respondía con OpenWA porque `bot_wa_enviar` exigía el token de Meta.
+- **API:**
+  - `r=owa_webhook` (público, con firma verificada);
+  - `owa_estado` y `owa_conectar` (solo coordinador);
+  - `mensajeria` guarda `owa_clave`;
+  - secretos nuevos en `RCC_SECRETOS`: `owa_clave` y `owa_secreto`.
+- **Panel** (Integraciones → WhatsApp API):
+  - selector de proveedor;
+  - aviso de que no es oficial (riesgo de bloqueo; número dedicado);
+  - dirección, clave y sesión;
+  - «Conectar», «Ver estado» (se refresca solo cada 5 s mientras espera el QR) y el QR para escanear.
+
+**Prueba nueva:** `v199_openwa.js` (24), con un OpenWA simulado. La de Meta (`v192_wa_crm.js`) sigue en 26/26.
+
+**Sin probar:** con un OpenWA real (Docker) y un número real.
+
+---
+
 ## 1.9.8 · 15 de noviembre de 2026 (Claude) — Notificaciones de Android en 3 idiomas, guía al día y GitHub
 
 **Qué se hizo:**

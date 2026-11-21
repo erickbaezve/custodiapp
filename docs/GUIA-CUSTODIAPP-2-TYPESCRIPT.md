@@ -212,7 +212,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 
 **Iconos**: favicon (.ico + PNG 192) también en la página pública de seguimiento; ícono de iPhone 180 px sin transparencia; ícono «maskable» con 10 % de margen; favicon por defecto en el panel.
 
-### 5.3 Agregado en la versión PHP 1.9.1 a 1.9.8 (paridad obligatoria)
+### 5.3 Agregado en la versión PHP 1.9.1 a 1.9.9 (paridad obligatoria)
 
 **Usuarios y formularios**
 - «Editar» un usuario (operador, coordinador, visitante) abre siempre el formulario de edición del mismo usuario; nunca uno de alta. Si es visitante, su destinatario (mismo correo) se actualiza con los mismos datos. (Error de la 1.9.0: el visitante abría «Agregar destinatario» y al guardar se creaba otro usuario.)
@@ -226,6 +226,8 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 - El mismo webhook firmado (`X-Hub-Signature-256`) guarda cada mensaje entrante (texto, botones, ubicación, contacto, archivos como texto con ícono) sin duplicar por `wamid`, y los estados enviado → entregado → leído (nunca retroceden; fallido aparte).
 - Bandeja con filtros (abiertos, sin leer, mis chats, cerrados, etiquetas) y búsqueda; ficha con nombre, hasta 8 etiquetas, asignado (solo coordinador/operador) y nota interna; cerrar/reabrir (se reabre sola si el contacto escribe); reconoce custodios, choferes, clientes y destinatarios por los últimos 9 dígitos.
 - Texto libre solo dentro de las 24 h desde el último mensaje del contacto; fuera de esa ventana o a un número nuevo, **plantilla aprobada** (nombre `[a-z0-9_]`, idioma, hasta 10 parámetros). Las respuestas del bot también quedan en la conversación. Actualización cada 8 s; en el celular, lista o chat con «←».
+
+**WhatsApp por OpenWA (1.9.9, alternativa no oficial)**: proveedor a elegir junto a la API de Meta. Servidor OpenWA propio (Docker `ghcr.io/rmyndharis/openwa`, puerto 2785, `X-API-Key`). «Conectar» crea/arranca la sesión y registra un webhook por sesión con secreto propio (firma `X-OpenWA-Signature: sha256=` HMAC-SHA256 del cuerpo crudo); el QR (`qrCode` data URL) se muestra en el panel. Envío `POST /api/sessions/{id}/messages/send-text {chatId:"<número>@c.us", text}`. Con OpenWA: avisos y códigos como texto (sin plantillas), CRM sin ventana de 24 h, el bot responde con texto (opciones numeradas). Dirección permitida: mismo servidor o https pública (SSRF). Advertir siempre: no oficial, riesgo de bloqueo del número.
 
 **Correo de entrega**: debajo del mapa, la **firma de quien recibe** (nombre y documento, fecha y hora, ubicación con coordenadas y quién la tomó) y la **foto de la entrega**; se publican con el enlace del servicio (solo ids incluidos en su lista pública).
 
