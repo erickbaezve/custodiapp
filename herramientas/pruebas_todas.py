@@ -140,6 +140,7 @@ P = [
     ("Fotos selladas en el servidor con mini mapa (app, web y Telegram) (1.9.36)", ["php", "pruebas/v1936_fotos_selladas.php", str(srv)]),
     ("La app envía los datos de cada foto para el sello (1.9.36)", ["node", "pruebas/v1936_fotos_ui.js"]),
     ("Telegram: coordinador y operador en el mismo Telegram (1.9.37)", ["php", "pruebas/v1937_telegram_dos_usuarios.php", str(srv)]),
+    ("WhatsApp por OpenWA (no oficial)", ["node", "pruebas/v199_openwa.js"]),
     ("Telegram: webhook con 403 se repara o se explica", ["php", "pruebas/v1918_telegram_webhook.php", str(srv)]),
     ("Barrido de pantallas (roles, tamaños y temas)", ["node", "pruebas/barrido.js"]),
 ]

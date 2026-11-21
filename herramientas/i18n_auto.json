@@ -22218,5 +22218,220 @@
 "Este Telegram tiene varios usuarios de la sala: cambie con «🔄 Cambiar de rol».",
 "This Telegram has several control room users: switch with «🔄 Change role».",
 "Este Telegram tem vários usuários da central: troque com «🔄 Trocar de função»."
+],
+[
+"conecta un número escaneando un QR, como WhatsApp Web. WhatsApp puede bloquear el número: use un número dedicado, no el personal, y no envíe mensajes masivos. Para uso comercial estable, la API oficial de Meta es la recomendada.",
+"connects a number by scanning a QR, like WhatsApp Web. WhatsApp may block the number: use a dedicated number, not your personal one, and do not send bulk messages. For stable commercial use, Meta's official API is recommended.",
+"conecta um número escaneando um QR, como o WhatsApp Web. O WhatsApp pode bloquear o número: use um número dedicado, não o pessoal, e não envie mensagens em massa. Para uso comercial estável, a API oficial da Meta é a recomendada."
+],
+[
+", puerto 2785) y copie su clave de API. Con OpenWA no hay plantillas ni ventana de 24 horas: los avisos salen como texto.",
+", port 2785) and copy its API key. With OpenWA there are no templates or 24-hour window: alerts are sent as text.",
+", porta 2785) e copie sua chave de API. Com o OpenWA não há modelos nem janela de 24 horas: os avisos saem como texto."
+],
+[
+"API oficial de Meta",
+"Meta's official API",
+"API oficial da Meta"
+],
+[
+"Clave de API (X-API-Key)",
+"API key (X-API-Key)",
+"Chave de API (X-API-Key)"
+],
+[
+"Código QR de OpenWA",
+"OpenWA QR code",
+"Código QR do OpenWA"
+],
+[
+"Dirección de OpenWA",
+"OpenWA address",
+"Endereço do OpenWA"
+],
+[
+"El código cambia cada pocos segundos: toque «Ver estado» si vence.",
+"The code changes every few seconds: tap «View status» if it expires.",
+"O código muda a cada poucos segundos: toque em «Ver estado» se vencer."
+],
+[
+"Escanee este código",
+"Scan this code",
+"Escaneie este código"
+],
+[
+"Esperando que escanee el QR",
+"Waiting for the QR to be scanned",
+"Aguardando a leitura do QR"
+],
+[
+"Instale OpenWA en su servidor (Docker:",
+"Install OpenWA on your server (Docker:",
+"Instale o OpenWA no seu servidor (Docker:"
+],
+[
+"La clave de API de OpenWA no es válida.",
+"The OpenWA API key is not valid.",
+"A chave de API do OpenWA não é válida."
+],
+[
+"Nombre de la sesión",
+"Session name",
+"Nome da sessão"
+],
+[
+"OpenWA (no oficial)",
+"OpenWA (unofficial)",
+"OpenWA (não oficial)"
+],
+[
+"OpenWA no es oficial:",
+"OpenWA is not official:",
+"O OpenWA não é oficial:"
+],
+[
+"Primero guarde (botón «Guardar mensajería»), luego toque «Conectar»: el sistema crea la sesión en OpenWA y registra el webhook firmado",
+"First save («Save messaging» button), then tap «Connect»: the system creates the session in OpenWA and registers the signed webhook",
+"Primeiro salve (botão «Salvar mensagens»), depois toque em «Conectar»: o sistema cria a sessão no OpenWA e registra o webhook assinado"
+],
+[
+"Proveedor de WhatsApp",
+"WhatsApp provider",
+"Provedor do WhatsApp"
+],
+[
+"Requiere acción en el teléfono",
+"Requires action on the phone",
+"Requer ação no telefone"
+],
+[
+"Sin conexión con OpenWA:",
+"No connection with OpenWA:",
+"Sem conexão com o OpenWA:"
+],
+[
+"Sin sesión: toque «Conectar»",
+"No session: tap «Connect»",
+"Sem sessão: toque em «Conectar»"
+],
+[
+"Ver estado",
+"View status",
+"Ver estado"
+],
+[
+"WhatsApp por OpenWA no está conectado: en Integraciones → WhatsApp API toque «Conectar» y escanee el QR con el teléfono.",
+"WhatsApp via OpenWA is not connected: in Integrations → WhatsApp API tap «Connect» and scan the QR with the phone.",
+"WhatsApp pelo OpenWA não está conectado: em Integrações → WhatsApp API toque em «Conectar» e escaneie o QR com o telefone."
+],
+[
+"WhatsApp restringió esta cuenta",
+"WhatsApp restricted this account",
+"O WhatsApp restringiu esta conta"
+],
+[
+"con el teléfono del número: WhatsApp → Dispositivos vinculados → Vincular un dispositivo.",
+"with the number's phone: WhatsApp → Linked devices → Link a device.",
+"com o telefone do número: WhatsApp → Aparelhos conectados → Conectar um aparelho."
+],
+[
+"Conectar",
+"Connect",
+"Conectar"
+],
+[
+"Iniciando…",
+"Starting…",
+"Iniciando…"
+],
+[
+"Vinculando…",
+"Linking…",
+"Vinculando…"
+],
+[
+"Conectado",
+"Connected",
+"Conectado"
+],
+[
+"Desconectado",
+"Disconnected",
+"Desconectado"
+],
+[
+"Creada",
+"Created",
+"Criada"
+],
+[
+"Estado:",
+"Status:",
+"Estado:"
+],
+[
+"Configure la dirección y la clave de OpenWA.",
+"Set the OpenWA address and key.",
+"Configure o endereço e a chave do OpenWA."
+],
+[
+"La dirección de OpenWA debe ser https con dominio público, o del mismo servidor (http://127.0.0.1:2785).",
+"The OpenWA address must be https with a public domain, or on the same server (http://127.0.0.1:2785).",
+"O endereço do OpenWA deve ser https com domínio público, ou do mesmo servidor (http://127.0.0.1:2785)."
+],
+[
+"Toque «Conectar» en Integraciones → WhatsApp para crear la sesión de OpenWA.",
+"Tap «Connect» in Integrations → WhatsApp to create the OpenWA session.",
+"Toque em «Conectar» em Integrações → WhatsApp para criar a sessão do OpenWA."
+],
+[
+"Número de WhatsApp no válido.",
+"Invalid WhatsApp number.",
+"Número de WhatsApp inválido."
+],
+[
+"Mensaje vacío.",
+"Empty message.",
+"Mensagem vazia."
+],
+[
+"Nombre de sesión no válido (letras, números y guion).",
+"Invalid session name (letters, numbers and hyphen).",
+"Nome de sessão inválido (letras, números e hífen)."
+],
+[
+"OpenWA no devolvió el identificador de la sesión.",
+"OpenWA did not return the session identifier.",
+"O OpenWA não devolveu o identificador da sessão."
+],
+[
+"No se pudo registrar el webhook en OpenWA:",
+"Could not register the webhook in OpenWA:",
+"Não foi possível registrar o webhook no OpenWA:"
+],
+[
+"Con OpenWA no se usan plantillas de Meta: escriba el mensaje como texto.",
+"OpenWA does not use Meta templates: write the message as text.",
+"Com o OpenWA não se usam modelos da Meta: escreva a mensagem como texto."
+],
+[
+"Elija primero «OpenWA» como proveedor de WhatsApp y guarde.",
+"First choose «OpenWA» as the WhatsApp provider and save.",
+"Escolha primeiro «OpenWA» como provedor do WhatsApp e salve."
+],
+[
+"WhatsApp por OpenWA no está conectado o está apagado: revise «WhatsApp API» (Conectar y escanear el QR).",
+"WhatsApp via OpenWA is not connected or is off: check «WhatsApp API» (Connect and scan the QR).",
+"WhatsApp pelo OpenWA não está conectado ou está desligado: revise «WhatsApp API» (Conectar e escanear o QR)."
+],
+[
+"(clave de API equivocada)",
+"(wrong API key)",
+"(chave de API errada)"
+],
+[
+"OpenWA respondió",
+"OpenWA responded",
+"O OpenWA respondeu"
 ]
 ]
