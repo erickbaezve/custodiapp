@@ -315,8 +315,8 @@ case 'wa_crm_lista': case 'wa_crm_chat': case 'wa_crm_enviar': case 'wa_crm_plan
         $f = (string) ($_GET['f'] ?? 'abiertos'); if (!preg_match('/^(abiertos|todos|no_leidos|mios|cerrados|et:[^,]{1,40})$/u', $f)) $f = 'abiertos';
         $ops = []; foreach (q("SELECT id, nombre FROM usuarios WHERE rol IN ('admin','operador') AND activo=1 ORDER BY nombre")->fetchAll() as $x) $ops[] = ['id' => $x['id'], 'nombre' => $x['nombre']];
         $et = []; foreach (q("SELECT etiquetas FROM wa_contactos WHERE etiquetas IS NOT NULL AND etiquetas<>''")->fetchAll() as $x) foreach (explode(',', $x['etiquetas']) as $e) if ($e !== '') $et[$e] = 1;
-        $w = wa_cfg(); $listo = !empty($w['phoneId']) && cfg('wa_token') && cfg('wa_app_secreto');
-        responder(['chats' => wa_crm_lista($f, mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 80), $u['id']), 'operadores' => $ops, 'etiquetas' => array_keys($et), 'listo' => (bool) $listo, 'webhook' => url_base() . 'api/index.php?r=wa_webhook', 'yo' => $u['id']]);
+        $w = wa_cfg(); $owa = ($w['proveedor'] ?? 'meta') === 'openwa'; $listo = $owa ? wa_activo() : (!empty($w['phoneId']) && cfg('wa_token') && cfg('wa_app_secreto'));
+        responder(['proveedor' => $owa ? 'openwa' : 'meta', 'chats' => wa_crm_lista($f, mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 80), $u['id']), 'operadores' => $ops, 'etiquetas' => array_keys($et), 'listo' => (bool) $listo, 'webhook' => url_base() . 'api/index.php?r=wa_webhook', 'yo' => $u['id']]);
     }
     if ($r === 'wa_crm_chat') {
         $tel = wa_crm_tel($_GET['tel'] ?? ''); $c = $tel ? q1('SELECT * FROM wa_contactos WHERE tel=?', [$tel]) : null; if (!$c) err('Conversación no encontrada.', 404);
@@ -585,12 +585,13 @@ case 'mensajeria': {
         $q = q("SELECT canal, estado, COUNT(*) n FROM mensajes_cola WHERE creado>? GROUP BY canal, estado", [ahora_ms() - 7 * 86400000])->fetchAll();
         $ult = []; foreach (['sms', 'whatsapp', 'telegram'] as $cn) foreach (q('SELECT canal, para, estado, error, creado, enviado FROM mensajes_cola WHERE canal=? ORDER BY id DESC LIMIT 10', [$cn])->fetchAll() as $x0) $ult[] = $x0;
         foreach ($ult as &$x) $x['para'] = substr($x['para'], 0, 4) . '•••' . substr($x['para'], -3); unset($x);
-        responder(['sms_hoy' => sms_hoy(), 'sms_tope' => sms_tope(), 'sms_agotado' => sms_agotado(), 'sms' => sms_cfg(), 'whatsapp' => wa_cfg(), 'sms_clave' => (bool) cfg('sms_clave') || (bool) cfg('sms_token'), 'wa_token' => (bool) cfg('wa_token'), 'resumen' => $q, 'ultimos' => $ult]);
+        responder(['owa_clave' => (bool) cfg('owa_clave'), 'owa_webhook' => url_base() . 'api/index.php?r=owa_webhook', 'sms_hoy' => sms_hoy(), 'sms_tope' => sms_tope(), 'sms_agotado' => sms_agotado(), 'sms' => sms_cfg(), 'whatsapp' => wa_cfg(), 'sms_clave' => (bool) cfg('sms_clave') || (bool) cfg('sms_token'), 'wa_token' => (bool) cfg('wa_token'), 'resumen' => $q, 'ultimos' => $ult]);
     }
     $in = entrada(); $sec = [];
     if (($in['sms_clave'] ?? '') !== '') $sec['sms_clave'] = (string) $in['sms_clave'];
     if (($in['sms_token'] ?? '') !== '') $sec['sms_token'] = (string) $in['sms_token'];
     if (($in['wa_token'] ?? '') !== '') $sec['wa_token'] = (string) $in['wa_token'];
+    if (($in['owa_clave'] ?? '') !== '') { if (!preg_match('/^[\x21-\x7e]{8,300}$/', (string) $in['owa_clave'])) err('La clave de API de OpenWA no es válida.'); $sec['owa_clave'] = (string) $in['owa_clave']; }
     if ($sec && !cfg_guardar($sec)) err('No se pudo guardar config.local.php (permiso de escritura).');
     if (!empty($in['prueba'])) {
         try { if (($in['canal'] ?? 'sms') === 'whatsapp') { $w = wa_cfg(); $p = $w['plantillas']['inicio'] ?? []; wa_enviar_plantilla($in['prueba'], $p['nombre'] ?? 'hello_world', $p['idioma'] ?? 'es', ['Prueba', '0000', 'Origen → Destino', date('h:i a')]); }
@@ -600,6 +601,16 @@ case 'mensajeria': {
     }
     auditar('mensajeria_config', implode(',', array_keys($sec)), $a['id']);
     responder(['ok' => true]);
+}
+
+/* ----- 1.9.9: WhatsApp por OpenWA (no oficial): conectar (sesión + webhook) y estado con el QR ----- */
+case 'owa_estado': case 'owa_conectar': {
+    $a = solo_admin(); require_once __DIR__ . '/../lib/mensajeria.php'; require_once __DIR__ . '/../lib/openwa.php';
+    if (!owa_es()) err('Elija primero «OpenWA» como proveedor de WhatsApp y guarde.');
+    try {
+        if ($r === 'owa_conectar') { solo_post(); $o = owa_conectar(url_base() . 'api/index.php?r=owa_webhook'); auditar('owa_conectar', $o['estado'] ?? '', $a['id']); responder($o); }
+        responder(owa_estado());
+    } catch (RuntimeException $e) { err($e->getMessage()); }
 }
 
 /* ----- Reenviar el último reporte por la API de WhatsApp (plantilla «reenvío») ----- */

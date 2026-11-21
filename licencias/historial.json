@@ -1,5 +1,9 @@
 [
 {
+"v": "v356 · 1.9.38",
+"t": "**WhatsApp por OpenWA (alternativa no oficial):** en Integraciones → WhatsApp API se elige el proveedor: «API oficial de Meta» u «OpenWA (no oficial)». OpenWA es un servidor propio (Docker `ghcr.io/rmyndharis/openwa`, puerto 2785) que vincula un número escaneando un QR, como WhatsApp Web. Se configura la dirección, la clave de API (guardada cifrada) y el nombre de la sesión; «Conectar» crea la sesión, registra el webhook firmado y muestra el QR para escanear; «Ver estado» indica si está conectado. Con OpenWA funcionan los avisos de inicio, entrega y reenvío (como texto, sin plantillas), los códigos de ingreso, el bot de consultas y el CRM (sin la ventana de 24 h). **Aviso:** no es oficial y WhatsApp puede bloquear el número: use un número dedicado y no envíe mensajes masivos."
+},
+{
 "v": "v355 · 1.9.37",
 "t": "**Coordinador y operador en el mismo Telegram.** Una persona con usuario coordinador y usuario operador puede vincular los dos al mismo Telegram (antes, el segundo reemplazaba al primero). Si ya vinculó uno, el bot le ofrece **«🔗 Vincular como operador (código a mi correo)»** (también en el selector de roles). En **«¿Cómo quiere usar el bot?»** aparecen 🛰 Coordinador y 🎧 Operador con su nombre, y cada uno actúa con su propio usuario: las aprobaciones, los reportes y la bitácora quedan a nombre de quien corresponde. /desvincular quita solo el usuario del rol actual. Los avisos de la sala llegan una sola vez."
 },

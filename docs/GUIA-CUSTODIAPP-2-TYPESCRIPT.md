@@ -214,6 +214,8 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 
 ### 5.3 Agregado en la versión PHP 1.9.1 a 1.9.11 (paridad obligatoria)
 
+**WhatsApp por OpenWA (1.9.38, alternativa no oficial)**: proveedor a elegir junto a la API de Meta. Servidor OpenWA propio (Docker `ghcr.io/rmyndharis/openwa`, puerto 2785, `X-API-Key`). «Conectar» crea/arranca la sesión y registra un webhook por sesión con secreto propio (firma `X-OpenWA-Signature: sha256=` HMAC-SHA256 del cuerpo crudo); el QR (`qrCode` data URL) se muestra en el panel. Envío `POST /api/sessions/{id}/messages/send-text {chatId:"<número>@c.us", text}`. Con OpenWA: avisos y códigos como texto (sin plantillas), CRM sin ventana de 24 h, el bot responde con texto (opciones numeradas). Dirección permitida: mismo servidor o https pública (SSRF). Advertir siempre: no oficial, riesgo de bloqueo del número.
+
 **Usuarios y formularios**
 - «Editar» un usuario (operador, coordinador, visitante) abre siempre el formulario de edición del mismo usuario; nunca uno de alta. Si es visitante, su destinatario (mismo correo) se actualiza con los mismos datos. (Error de la 1.9.0: el visitante abría «Agregar destinatario» y al guardar se creaba otro usuario.)
 - **Orden único de campos** en todo formulario de personas (operador, coordinador, visitante, destinatario, custodio, chofer, edición): Nombre · Usuario · Documento · Correo · Teléfono · Telegram · (cargo, empresa, horario). Es memoria muscular del operador: no lo cambie.

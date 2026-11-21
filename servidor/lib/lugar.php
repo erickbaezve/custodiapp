@@ -70,9 +70,9 @@ function foto_mapa($lat, $lon, $z = 16) {
     $n = 2 ** $z; $xf = ($lon + 180) / 360 * $n; $r = deg2rad($lat); $yf = (1 - log(tan($r) + 1 / cos($r)) / M_PI) / 2 * $n;
     $px = $xf * 256; $py = $yf * 256; $x0 = (int) floor(($px - 128) / 256); $y0 = (int) floor(($py - 128) / 256);
     $c = imagecreatetruecolor(512, 512); imagefill($c, 0, 0, imagecolorallocate($c, 230, 230, 225)); $ok = 0;
-    for ($i = 0; $i < 2; $i++) for ($j = 0; $j < 2; $j++) { $b = foto_tile($z, ($x0 + $i) % $n, $y0 + $j); if ($b && ($t = @imagecreatefromstring($b))) { imagecopy($c, $t, $i * 256, $j * 256, 0, 0, 256, 256); imagedestroy($t); $ok++; } }
-    if (!$ok) { imagedestroy($c); return null; }
-    $m = imagecreatetruecolor(256, 256); imagecopy($m, $c, 0, 0, (int) round($px - 128 - $x0 * 256), (int) round($py - 128 - $y0 * 256), 256, 256); imagedestroy($c);
+    for ($i = 0; $i < 2; $i++) for ($j = 0; $j < 2; $j++) { $b = foto_tile($z, ($x0 + $i) % $n, $y0 + $j); if ($b && ($t = @imagecreatefromstring($b))) { imagecopy($c, $t, $i * 256, $j * 256, 0, 0, 256, 256); img_libera($t); $ok++; } }
+    if (!$ok) { img_libera($c); return null; }
+    $m = imagecreatetruecolor(256, 256); imagecopy($m, $c, 0, 0, (int) round($px - 128 - $x0 * 256), (int) round($py - 128 - $y0 * 256), 256, 256); img_libera($c);
     return $m;
 }
 function foto_sello($bytes, array $d) {
@@ -80,8 +80,8 @@ function foto_sello($bytes, array $d) {
     $fR = __DIR__ . '/fuentes/DejaVuSans.ttf'; $fB = __DIR__ . '/fuentes/DejaVuSans-Bold.ttf'; if (!is_file($fR) || !is_file($fB)) return $bytes;
     $im = @imagecreatefromstring($bytes); if (!$im) return $bytes;
     $W = imagesx($im); $H = imagesy($im); $k = min(1, 1600 / max($W, $H));
-    if ($k < 1) { $nn = imagecreatetruecolor((int) round($W * $k), (int) round($H * $k)); imagecopyresampled($nn, $im, 0, 0, 0, 0, imagesx($nn), imagesy($nn), $W, $H); imagedestroy($im); $im = $nn; $W = imagesx($im); $H = imagesy($im); }
-    if (!imageistruecolor($im)) { $t = imagecreatetruecolor($W, $H); imagecopy($t, $im, 0, 0, 0, 0, $W, $H); imagedestroy($im); $im = $t; }
+    if ($k < 1) { $nn = imagecreatetruecolor((int) round($W * $k), (int) round($H * $k)); imagecopyresampled($nn, $im, 0, 0, 0, 0, imagesx($nn), imagesy($nn), $W, $H); img_libera($im); $im = $nn; $W = imagesx($im); $H = imagesy($im); }
+    if (!imageistruecolor($im)) { $t = imagecreatetruecolor($W, $H); imagecopy($t, $im, 0, 0, 0, 0, $W, $H); img_libera($im); $im = $t; }
     $u = min($W, $H); $fs = max(10, (int) round($u * 0.02)); $fs2 = max(9, (int) round($fs * 0.82)); $pad = (int) round($u * 0.025); $lh = (int) round($fs * 1.45); $lh2 = (int) round($fs2 * 1.45);
     $L = [];   // [texto, tamaño, negrita, color]
     $quien = trim(($d['quien'] ?? '') . (!empty($d['rol']) ? ' · ' . $d['rol'] : '')); if ($quien !== '') $L[] = [$quien, $fs, true, 'am', (string) ($d['usuario'] ?? '')];
@@ -112,7 +112,7 @@ function foto_sello($bytes, array $d) {
         if ($ex !== '' && $bb) imagettftext($im, $fs2, 0, $bb[2] + (int) round($fs * 0.5), $yb, $C['gr'], $fR, $ex); }
     if ($mapa) {
         $mx = $W - $pad - $ms; $my = $H - $pad - $ms; $bw = max(2, (int) round($ms * 0.015)); $rad = (int) round($ms * 0.09);
-        $sc = imagecreatetruecolor($ms, $ms); imagecopyresampled($sc, $mapa, 0, 0, 0, 0, $ms, $ms, 256, 256); imagedestroy($mapa);
+        $sc = imagecreatetruecolor($ms, $ms); imagecopyresampled($sc, $mapa, 0, 0, 0, 0, $ms, $ms, 256, 256); img_libera($mapa);
         // pin en el centro y crédito del mapa
         $cx = (int) ($ms / 2); $cy = (int) ($ms / 2); $pr = max(5, (int) round($ms * 0.05));
         imagefilledellipse($sc, $cx, $cy, $pr * 3, $pr * 3, imagecolorallocatealpha($sc, 224, 138, 0, 80)); imagefilledellipse($sc, $cx, $cy, $pr * 2, $pr * 2, imagecolorallocate($sc, 255, 255, 255)); imagefilledellipse($sc, $cx, $cy, (int) round($pr * 1.3), (int) round($pr * 1.3), imagecolorallocate($sc, 224, 90, 0));
@@ -127,9 +127,9 @@ function foto_sello($bytes, array $d) {
             if ($dx && $dy && $dx * $dx + $dy * $dy > $rad * $rad) continue;
             imagesetpixel($im, $mx + $xx, $my + $yy, imagecolorat($sc, $xx, $yy));
         }
-        imagedestroy($sc);
+        img_libera($sc);
     }
-    ob_start(); imagejpeg($im, null, 85); $o = ob_get_clean(); imagedestroy($im);
+    ob_start(); imagejpeg($im, null, 85); $o = ob_get_clean(); img_libera($im);
     return $o ?: $bytes;
 }
 /* datos del sello de una foto subida por la app o la web: quién (de su sesión), servicio, lugar y hora (de los datos que envía) */

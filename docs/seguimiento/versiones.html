@@ -96,8 +96,8 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.37",
-  fechaActual: "17 nov 2026",
+  actual: "1.9.38",
+  fechaActual: "21 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
   pliego: [
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.38", fecha: "21 nov 2026", titulo: "WhatsApp por OpenWA (alternativa no oficial)",
+      chips: [["ok","24/24 con OpenWA simulado"],["warn","sin probar con un OpenWA real"]],
+      hecho: ["Proveedor de WhatsApp a elegir: Meta (oficial) u OpenWA (no oficial, con QR).","Conectar, QR y estado desde el panel; clave cifrada; webhook firmado.","Avisos, códigos, bot y CRM funcionan con OpenWA."],
+      problemas: ["El bot no respondía con OpenWA porque exigía el token de Meta (corregido).","Se hizo primero sobre main sin el trabajo del celular (1.9.10 a 1.9.37); se pasó encima como 1.9.38."],
+      archivos: ["servidor/lib/openwa.php","servidor/lib/mensajeria.php","servidor/lib/wa_crm.php","servidor/lib/bot.php","servidor/api/index.php","servidor/api/extra.php","app/rastreo.html","pruebas/v199_openwa.js"]
+    },
     {
       v: "1.9.37", fecha: "18 nov 2026", titulo: "Coordinador y operador en el mismo Telegram",
       chips: [["ok","11/11 prueba nueva"]],
