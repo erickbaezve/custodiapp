@@ -146,6 +146,8 @@ case 'gps_dispositivos': {
     if (!licencia_funcion('gps')) responder(['dispositivos' => [], 'plan' => false]);
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
         esquema_gps_asig();
+        // 1.9.38: teléfonos (app o Telegram) de un chofer que quedaron como custodio se corrigen por su ficha
+        try { foreach (q("SELECT imei, asig_id FROM gps_dispositivos WHERE asig_tipo='custodio' AND (imei LIKE 'app-%' OR imei LIKE 'tg-%')")->fetchAll() as $gC) if (gps_es_chofer((string) $gC['asig_id'], false)) q("UPDATE gps_dispositivos SET asig_tipo='chofer' WHERE imei=?", [$gC['imei']]); } catch (Throwable $e) {}
         $L = q('SELECT id, imei, nombre, protocolo, placa, servicio_id, activo, ultimo, lat, lon, vel, asig_tipo, asig_id, asig_nombre, plataforma, url_externa, intervalo, sms_min FROM gps_dispositivos ORDER BY nombre')->fetchAll();
         [$di, $ds] = gps_app_def();
         responder(['dispositivos' => $L, 'url' => url_base() . 'api/index.php?r=gps', 'app_def' => ['gps' => $di, 'sms' => $ds]]);

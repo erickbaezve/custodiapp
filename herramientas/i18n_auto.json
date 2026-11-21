@@ -22433,5 +22433,85 @@
 "OpenWA respondió",
 "OpenWA responded",
 "O OpenWA respondeu"
+],
+[
+"Código de barras de la guía",
+"Waybill barcode",
+"Código de barras da guia"
+],
+[
+"Escriba el número de los precintos nuevos (si son varios, sepárelos con coma).",
+"Type the new seal numbers (separate several with commas).",
+"Escreva o número dos novos lacres (se forem vários, separe com vírgula)."
+],
+[
+"No encontré otro usuario de la sala con su Telegram en el perfil.",
+"I found no other control room user with your Telegram in the profile.",
+"Não encontrei outro usuário da central com seu Telegram no perfil."
+],
+[
+"También puede entrar a la app con ese usuario: Mi cuenta → Sala por Telegram → Generar código, y abrir el enlace al bot.",
+"You can also sign in to the app with that user: My account → Control room on Telegram → Generate code, and open the bot link.",
+"Também pode entrar no app com esse usuário: Minha conta → Central pelo Telegram → Gerar código, e abrir o link do bot."
+],
+[
+"Toque el usuario para recibir el código en su correo.",
+"Tap the user to get the code by email.",
+"Toque o usuário para receber o código no e-mail."
+],
+[
+"Ya existe un chofer con ese nombre:",
+"A driver with that name already exists:",
+"Já existe um motorista com esse nome:"
+],
+[
+"Ya existe un chofer con la cédula",
+"A driver already exists with ID",
+"Já existe um motorista com o documento"
+],
+[
+"Ya existe un custodio con ese nombre:",
+"An escort with that name already exists:",
+"Já existe um escolta com esse nome:"
+],
+[
+"Ya existe un custodio con la cédula",
+"An escort already exists with ID",
+"Já existe um escolta com o documento"
+],
+[
+"ubicación del reporte",
+"report location",
+"localização do relatório"
+],
+[
+"último reporte",
+"last report",
+"último relatório"
+],
+[
+"🔒 Escriba al menos un número de precinto.",
+"🔒 Type at least one seal number.",
+"🔒 Escreva pelo menos um número de lacre."
+],
+[
+"Cambio de precinto",
+"Seal change",
+"Troca de lacre"
+],
+[
+"Precintos nuevos",
+"New seals",
+"Novos lacres"
+],
+[
+"Vincular otro usuario",
+"Link another user",
+"Vincular outro usuário"
+],
+[
+"Ubicación de:",
+"Location of:",
+"Localização de:"
 ]
 ]

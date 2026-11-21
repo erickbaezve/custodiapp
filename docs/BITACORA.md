@@ -31,6 +31,21 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.38 · 21 de noviembre de 2026 (Claude) — OpenWA en la rama, código de barras, precinto por Telegram y ajustes
+
+**Pedidos del dueño:** «implementa OpenWA (github.com/rmyndharis/OpenWA, open-wa.org), revísalo bien»; «Aviso de vía no se ve bien en móvil cuando el servicio está programado y debe ir naranja»; «la guía puede ir acompañada de un código de barras, también en el PDF»; «no veo el cambio de precinto al hacer reportes en Telegram»; «no aparece la opción de operador en Telegram»; «las imágenes que envíe la sala también deben tener pie, con la ubicación más reciente, de quién es, y el mapa»; «las cédulas de custodios no se deben repetir, igual las de choferes»; «si un chofer lleva GPS ¿por qué aparece como custodio en el mapa?»; «agregué datos de ejemplo y en Telegram no aparecen».
+
+**Qué se hizo:**
+- **OpenWA**: la rama principal (main) traía un commit de otra sesión «Custodiapp 1.9.9: WhatsApp por OpenWA» que dejó el PR #1 con conflicto. Se unió main a esta rama: el código (openwa.php, Integraciones, webhook firmado `X-OpenWA-Signature`, bot, CRM, códigos) entró sin conflicto; en documentos y archivos generados se conservó lo de esta rama y se sumaron las 43 traducciones y la prueba `v199_openwa.js`. Se revisó contra la documentación de OpenWA (README, docker-compose, docs/06-api-specification): `X-API-Key`, `POST /api/sessions`, `/start`, `/qr`, `/messages/send-text`, webhooks con secreto y firma HMAC-SHA256 del cuerpo. open-wa.org no se pudo abrir desde esta sesión. Nuevo: `owa_enviar_ubicacion` (send-location) y `owa_enviar_imagen` (send-image en base64); los avisos de salida/entrega por OpenWA llevan el pin y las fotos del comprobante (`msg_extra_wa`). `v199_openwa.js` 26/26.
+- App: `barrasSvg()` (Code 128 B con dígito de control, SVG) en el detalle (`.dbarras`) y bajo la guía del informe y del cumplido (`.ibarras`). «Aviso de vía» naranja (#d9730d) y a lo ancho cuando queda solo en su fila. Duplicados de custodio/chofer por dígitos de la cédula (`cedN`) con mensaje «Ya existe un custodio con la cédula …».
+- Servidor: `sync` rechaza una cédula repetida en `escoltas` o en `conductores` (solo si cambia; la misma persona puede estar en las dos). `gps_es_chofer()`: el equipo del teléfono es de chofer si su ficha está en Choferes (antes dependía de la marca del perfil); al listar el Mapa de GPS se corrigen los que quedaron como custodio.
+- Telegram: evento «Cambio de precinto» (paso de precintos nuevos, resumen, item y, al aprobar, `precintos`/`precintosN` del servicio igual que `norm()` de la app); servicios y reportes de ejemplo visibles (las alertas automáticas los siguen ignorando); botón «🔗 Vincular otro usuario» en el menú de la sala.
+- Sello de fotos: `ubiDe` («Ubicación de: …»). En fotos de la sala sin ubicación propia, el servidor usa el GPS más reciente del servicio (o el último reporte) y dice de quién es; con la ubicación del reporte, de quién salió.
+- **«No aparece la opción de operador»**: las capturas del dueño muestran la v1.9.36; el vínculo de coordinador y operador en el mismo Telegram llegó en la 1.9.37.
+- Pruebas: `v1938_ui.js` (10/10, incluye leer el código de barras), `v1938_servidor.php` (14/14).
+
+---
+
 ## 1.9.37 · 18 de noviembre de 2026 (Claude) — Coordinador y operador en el mismo Telegram
 
 **Pedido del dueño:** «tengo el mismo usuario de Telegram para coordinador y para operador pero no encuentro la manera de entrar como operador; pude entrar como coordinador».

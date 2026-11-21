@@ -69,7 +69,7 @@ function tgs_chats() {
 function tgs_servicios_activos() {
     $o = [];
     foreach (q("SELECT path, data FROM docs WHERE coll='servicios' AND eliminado=0")->fetchAll() as $r) {
-        $s = json_decode((string) $r['data'], true); if (!is_array($s) || ($s['estado'] ?? '') === 'entregado' || !empty($s['ejemplo'])) continue;
+        $s = json_decode((string) $r['data'], true); if (!is_array($s) || ($s['estado'] ?? '') === 'entregado') continue; // 1.9.38: también los de ejemplo, para probar
         $o[substr($r['path'], 10)] = $s;
     }
     uasort($o, fn($a, $b) => strcmp((string) ($b['actualizado'] ?? ''), (string) ($a['actualizado'] ?? '')));
@@ -78,7 +78,7 @@ function tgs_servicios_activos() {
 function tgs_pendientes() {
     $o = [];
     foreach (q("SELECT path, data FROM docs WHERE coll LIKE 'propuestas/%/items' AND eliminado=0 AND data LIKE ?", ['%"rev":"pendiente"%'])->fetchAll() as $r) {
-        $d = json_decode((string) $r['data'], true); if (!is_array($d) || ($d['rev'] ?? '') !== 'pendiente' || !empty($d['ejemplo'])) continue;
+        $d = json_decode((string) $r['data'], true); if (!is_array($d) || ($d['rev'] ?? '') !== 'pendiente') continue;
         $o[$r['path']] = $d;
     }
     uasort($o, fn($a, $b) => strcmp((string) ($a['t'] ?? ''), (string) ($b['t'] ?? '')));
@@ -118,7 +118,7 @@ function tgs_menu($chat, $u, $editar = null, $extra = null) {
         [['text' => '🗓 Programados', 'callback_data' => 'g:prog'], ['text' => '✅ Entregados hoy', 'callback_data' => 'g:ent']],
         [['text' => '⚠️ Vencimientos', 'callback_data' => 'g:ven'], ['text' => '📡 GPS', 'callback_data' => 'g:gps']],
         [['text' => '📊 Resumen del día', 'callback_data' => 'g:res'], ['text' => '🔎 Buscar', 'callback_data' => 'g:bus']],
-        [['text' => '🔄 Actualizar', 'callback_data' => 'g:m']],
+        [['text' => '🔗 Vincular otro usuario', 'callback_data' => 'g:vinc'], ['text' => '🔄 Actualizar', 'callback_data' => 'g:m']],
     ]];
     $kb['inline_keyboard'] = array_merge($kb['inline_keyboard'], $extra);
     tgr_enviar($chat, $txt, $kb); return true;
@@ -132,7 +132,7 @@ function tgs_item_txt($d, $titulo = '📋 Reporte por aprobar') {
         ['📍', 'Ubicación', ($d['ubicacion'] ?? '—') . (!empty($d['coords']) ? ' (' . $d['coords'] . ')' : '')],
         ['📡', 'GPS de', !empty($d['gpsQuien']) ? $d['gpsQuien'] . (!empty($d['precision']) ? ' (±' . $d['precision'] . ' m)' : '') : ''],
         ['🚦', 'Estado', TGS_ESTADOS[$d['estado'] ?? ''] ?? (string) ($d['estado'] ?? '')], ['📌', 'Evento', (string) ($d['novedadTipo'] ?? '')], ['✍️', 'Detalle', (string) ($d['novedad'] ?? '')],
-        ['🧑', 'Recibe', $rec], ['📷', 'Fotos', !empty($d['fotos']) ? (string) count($d['fotos']) : '']]);
+        ['🔒', 'Precintos nuevos', implode(', ', (array) ($d['precintosNuevos'] ?? []))], ['🧑', 'Recibe', $rec], ['📷', 'Fotos', !empty($d['fotos']) ? (string) count($d['fotos']) : '']]);
 }
 function tgs_item_kb($path, $d) { // ✅ / ✖ / ubicación / fotos
     $h = tgs_h($path); $F = [[['text' => '✅ Aprobar y enviar', 'callback_data' => 'g:a:' . $h], ['text' => '✖ No enviar', 'callback_data' => 'g:x:' . $h]]];
@@ -207,6 +207,7 @@ function tgs_publicar($sid, $s, $rep, $actor) {
     $x = []; $det = ($rep['estado'] ?? '') === 'detenido'; $era = ($s['estado'] ?? '') === 'detenido'; $desde = ($s['detenidoDesde'] ?? null) ?: ($era ? ($s['actualizado'] ?? null) : null);
     if ($det && !$era) { $x['detenidoDesde'] = $rep['t']; $x['detenidoEn'] = $rep['ubicacion']; }
     if ($era && $desde) { $min = max(0, (int) round((strtotime((string) $rep['t']) - strtotime((string) $desde)) / 60)); $rep['permanencia'] = ['min' => $min, 'lugar' => ($s['detenidoEn'] ?? '') ?: ($s['ubicacion'] ?? ''), 'desde' => $desde, 'enCurso' => $det]; if ($min > $umbral) $rep['demora'] = true; if (!$det) { $x['detenidoDesde'] = null; $x['detenidoEn'] = null; } }
+    if (!empty($rep['precintosNuevos'])) { $x['precintos'] = array_values((array) $rep['precintosNuevos']); $x['precintosN'] = array_map(fn($p) => preg_replace('/\s+/u', '', mb_strtoupper(trim((string) $p))), $x['precintos']); $x['sinPrecinto'] = false; } // 1.9.38 (precintosN igual que norm() de la app)
     if (!empty($rep['recibe'])) $x['recibe'] = $rep['recibe']; if (!empty($rep['entregaTipo'])) { $x['entregaTipo'] = $rep['entregaTipo']; $x['entregaDet'] = (string) ($rep['entregaDet'] ?? ''); }
     $ahora = gmdate('Y-m-d\TH:i:s.v\Z'); $rid = 'tg' . bin2hex(random_bytes(8));
     $s2 = array_merge($s, ['ubicacion' => $rep['ubicacion'], 'coords' => $rep['coords'], 'estado' => $rep['estado'], 'ultimaNovedad' => tgs_nov_txt($rep), 'ultimoNivel' => tgs_nivel($rep), 'actualizado' => $ahora, 'ultimoRep' => $rep['t'],
@@ -359,6 +360,13 @@ function tgs_boton($chat, $data, $msgId = null) {
     if ($data === 'g:rep') return tgr_inicio($chat, $u);
     require_once __DIR__ . '/tg_mas.php'; // 1.9.35
     if ($data === 'g:prog') return tgm_lista($chat, 'prog');
+    if ($data === 'g:vinc') { // 1.9.38: vincular otro usuario de la sala (p. ej. su usuario operador) a este mismo Telegram
+        [$usrV, $telV] = (function_exists('tgx_ident') ? tgx_ident($chat) : ['', '']); $C = tgm_staff_candidatos($usrV, $telV, $chat);
+        $vinc = array_map(fn($x) => $x['nombre'] . ' (' . ($x['rol'] === 'admin' ? 'coordinador' : 'operador') . ')', tgs_usuarios($chat));
+        tgr_enviar($chat, tgr_tarjeta('🔗 Vincular otro usuario de la sala', [['✅', 'Vinculados', implode(' · ', $vinc)]],
+            ($C ? 'Toque el usuario para recibir el código en su correo. ' : 'No encontré otro usuario de la sala con su Telegram en el perfil. ') . 'También puede entrar a la app con ese usuario: Mi cuenta → Sala por Telegram → Generar código, y abrir el enlace al bot.'),
+            ['inline_keyboard' => array_merge(tgm_kb_vincular($C), [[['text' => '☰ Menú', 'callback_data' => 'g:m']]])]); return true;
+    }
     if ($data === 'g:ent') return tgm_lista($chat, 'ent');
     if ($data === 'g:ven') return tgm_vencimientos_ver($chat);
     if ($data === 'g:gps') return tgm_gps($chat);

@@ -137,8 +137,14 @@ function esquema_gps_asig() { static $h = false; if ($h) return; $h = true; fore
 function gps_sms_clave($eid) { $k = 'smsk:' . $eid; $v = (string) ajuste($k, ''); if (!preg_match('/^[0-9a-f]{32}$/', $v)) { $v = bin2hex(random_bytes(16)); ajuste_guardar($k, $v); } return $v; }
 function gps_sms_token() { $v = (string) ajuste('gps_sms_token', ''); if (strlen($v) < 20) { $v = bin2hex(random_bytes(16)); ajuste_guardar('gps_sms_token', $v); } return $v; }
 // Asegura el equipo «app-<id>» de la persona sin cambiar su clave (si ya existe)
+/* 1.9.38: chofer o custodio según su ficha (no solo la marca del perfil): un chofer con GPS sigue siendo chofer en el mapa */
+function gps_es_chofer($eid, $marca) {
+    if (doc_get('conductores/' . $eid) && !doc_get('escoltas/' . $eid)) return true;
+    if (doc_get('escoltas/' . $eid) && !doc_get('conductores/' . $eid)) return false;
+    return (bool) $marca;
+}
 function gps_app_equipo($eid, $chofer, $nom, $clave_hash = null) {
-    esquema_gps_asig(); $imei = 'app-' . $eid;
+    esquema_gps_asig(); $imei = 'app-' . $eid; $chofer = gps_es_chofer($eid, $chofer);
     if (q1('SELECT id FROM gps_dispositivos WHERE imei=?', [$imei])) { if ($clave_hash) q('UPDATE gps_dispositivos SET clave_hash=?, activo=1, protocolo=?, nombre=? WHERE imei=?', [$clave_hash, 'app', 'Teléfono · ' . $nom, $imei]); }
     else {
         // 1.7.7: el teléfono puede registrarse dos veces a la vez (GPS y clave de SMS): si el otro registro ganó, se actualiza en vez de fallar

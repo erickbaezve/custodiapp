@@ -71,9 +71,16 @@ function wa_enviar_codigo($tel, $codigo) {
     return true;
 }
 function wa_codigo_activo() { $w = wa_cfg(); return wa_activo() && !empty($w['plantillas']['codigo']['activo']); }
-function wa_enviar_plantilla($tel, $plantilla, $idioma, array $params) {
+function wa_enviar_plantilla($tel, $plantilla, $idioma, array $params, array $extra = []) {
     $w = wa_cfg(); $to = ltrim(num_intl($tel), '+');
-    if (($w['proveedor'] ?? 'meta') === 'openwa') { require_once __DIR__ . '/openwa.php'; owa_enviar_texto($to, owa_texto_plantilla($plantilla, $params)); return true; } // 1.9.9: OpenWA no usa plantillas
+    if (($w['proveedor'] ?? 'meta') === 'openwa') { require_once __DIR__ . '/openwa.php'; owa_enviar_texto($to, owa_texto_plantilla($plantilla, $params)); // 1.9.9: OpenWA no usa plantillas
+        // 1.9.38: con OpenWA el aviso va además con el pin de la ubicación y, en la entrega, las fotos del comprobante (selladas)
+        try { $ll = preg_match('/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/', (string) ($extra['coords'] ?? ''), $mm) ? [$mm[1], $mm[2]] : null;
+            if ($ll) owa_enviar_ubicacion($to, $ll[0], $ll[1], (string) ($extra['lugar'] ?? ''));
+            require_once __DIR__ . '/almacen.php';
+            foreach (array_slice((array) ($extra['fotos'] ?? []), 0, 3) as $i => $fid) { $f = q1('SELECT * FROM fotos WHERE id=?', [preg_replace('/[^a-f0-9]/', '', (string) $fid)]); $b = $f ? almacen_leer($f['almacen'], $f['clave']) : null; if ($b) owa_enviar_imagen($to, $b, (string) $f['tipo'], $i === 0 ? (string) ($extra['pie'] ?? '') : ''); }
+        } catch (Throwable $e) { error_log('[rcc] openwa extras: ' . $e->getMessage()); }
+        return true; }
     $body = ['messaging_product' => 'whatsapp', 'to' => $to, 'type' => 'template', 'template' => ['name' => $plantilla, 'language' => ['code' => $idioma ?: 'es'],
         'components' => [['type' => 'body', 'parameters' => array_map(fn($v) => ['type' => 'text', 'text' => mb_substr((string) $v, 0, 200)], $params)]]]];
     $r = http_post('https://graph.facebook.com/v20.0/' . rawurlencode($w['phoneId']) . '/messages', json_encode($body, JSON_UNESCAPED_UNICODE), ['Content-Type: application/json', 'Authorization: Bearer ' . cfg('wa_token')]);
@@ -117,7 +124,7 @@ function msg_procesar($max = 1) {
         } elseif ($m['canal'] === 'whatsapp' && !wa_activo()) continue;
         try {
             if ($m['canal'] === 'sms') { sms_enviar_ahora($m['para'], $m['texto']); ajuste_guardar('sms_espera', (string) (time() + random_int(max(5, (int) $s['minSeg']), max((int) $s['minSeg'] + 1, (int) $s['maxSeg'])))); }
-            else { $c = json_decode($m['carga'], true) ?: []; wa_enviar_plantilla($m['para'], $c['plantilla'] ?? '', $c['idioma'] ?? 'es', $c['params'] ?? []); }
+            else { $c = json_decode($m['carga'], true) ?: []; wa_enviar_plantilla($m['para'], $c['plantilla'] ?? '', $c['idioma'] ?? 'es', $c['params'] ?? [], (array) ($c['extra'] ?? [])); }
             q("UPDATE mensajes_cola SET estado='enviado', enviado=?, intentos=intentos+1 WHERE id=?", [ahora_ms(), $m['id']]); $n++;
         } catch (Throwable $e) {
             $i = (int) $m['intentos'] + 1;
@@ -130,6 +137,13 @@ function msg_procesar($max = 1) {
     return $n;
 }
 
+/* 1.9.38: lo que se agrega al aviso cuando WhatsApp va por OpenWA: ubicación del último reporte y, en la entrega, sus fotos */
+function msg_extra_wa($srvId, $s, $tipo) {
+    $o = ['coords' => str_replace(' ', '', (string) ($s['coords'] ?? '')), 'lugar' => (string) ($s['ubicacion'] ?? '')];
+    if ($tipo === 'entrega') { $u = null; foreach (q("SELECT data FROM docs WHERE coll=? AND eliminado=0", ['servicios/' . $srvId . '/reportes'])->fetchAll() as $r) { $h = json_decode((string) $r['data'], true); if (is_array($h) && ($h['estado'] ?? '') === 'entregado' && (!$u || strcmp((string) ($h['t'] ?? ''), (string) ($u['t'] ?? '')) > 0)) $u = $h; }
+        if ($u) { $o['fotos'] = array_values(array_slice((array) ($u['fotos'] ?? []), 0, 3)); $o['pie'] = 'Comprobante de entrega · Guía ' . ($s['numero'] ?? ''); } }
+    return $o;
+}
 /* ----- Eventos de servicio: salida y entrega ----- */
 function msg_evento_servicio($srvId, $tipo) {
     if (!in_array($tipo, ['inicio', 'entrega'], true)) return;
@@ -148,7 +162,7 @@ function msg_evento_servicio($srvId, $tipo) {
         }
         $pl = $wc['plantillas'][$tipo] ?? null;
         if (!empty($wc['activo']) && $pl && !empty($pl['activo']) && ($c['wa'] ?? true) !== false)
-            msg_encolar('whatsapp', $c['tel'], '', ['clave' => $srvId . ':' . $tipo, 'plantilla' => $pl['nombre'], 'idioma' => $pl['idioma'] ?? 'es', 'params' => [$c['nombre'] ?: 'cliente', $s['numero'] ?? '', "$A → $B", $hora]]);
+            msg_encolar('whatsapp', $c['tel'], '', ['clave' => $srvId . ':' . $tipo, 'plantilla' => $pl['nombre'], 'idioma' => $pl['idioma'] ?? 'es', 'params' => [$c['nombre'] ?: 'cliente', $s['numero'] ?? '', "$A → $B", $hora], 'extra' => msg_extra_wa($srvId, $s, $tipo)]);
     }
 }
 

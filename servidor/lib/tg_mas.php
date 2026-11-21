@@ -36,7 +36,7 @@ function tgm_es_hoy($iso) { if (!$iso) return false; $t = strtotime((string) $is
 function tgm_lista($chat, $modo) {
     $o = [];
     foreach (q("SELECT path, data FROM docs WHERE coll='servicios' AND eliminado=0")->fetchAll() as $r) {
-        $s = json_decode((string) $r['data'], true); if (!is_array($s) || !empty($s['ejemplo'])) continue; $e = $s['estado'] ?? '';
+        $s = json_decode((string) $r['data'], true); if (!is_array($s)) continue; $e = $s['estado'] ?? '';
         if ($modo === 'prog' && $e === 'programado') $o[substr($r['path'], 10)] = $s;
         if ($modo === 'ent' && $e === 'entregado' && tgm_es_hoy($s['entregadoEn'] ?? '')) $o[substr($r['path'], 10)] = $s;
     }
@@ -97,7 +97,7 @@ function tgm_gps($chat) {
 }
 function tgm_resumen($chat) {
     $S = q("SELECT path, data FROM docs WHERE coll='servicios' AND eliminado=0")->fetchAll(); $c = ['curso' => 0, 'prog' => 0, 'progHoy' => 0, 'ent' => 0, 'nov' => 0, 'pan' => 0]; $reps = 0; $crit = 0;
-    foreach ($S as $r) { $s = json_decode((string) $r['data'], true); if (!is_array($s) || !empty($s['ejemplo'])) continue; $e = $s['estado'] ?? '';
+    foreach ($S as $r) { $s = json_decode((string) $r['data'], true); if (!is_array($s)) continue; $e = $s['estado'] ?? '';
         if (in_array($e, ['ruta', 'detenido', 'novedad', 'cargue'], true)) $c['curso']++; if ($e === 'programado') { $c['prog']++; if (tgm_es_hoy($s['salidaProg'] ?? '')) $c['progHoy']++; }
         if ($e === 'entregado' && tgm_es_hoy($s['entregadoEn'] ?? '')) $c['ent']++; if ($e !== 'entregado' && ($e === 'novedad' || ($s['ultimoNivel'] ?? '') === 'crit')) $c['nov']++; if ($e !== 'entregado' && !empty($s['panico'])) $c['pan']++; }
     foreach (q("SELECT data FROM docs WHERE coll LIKE 'servicios/%/reportes' AND eliminado=0 AND data LIKE ?", ['%"t":"' . gmdate('Y-m-') . '%'])->fetchAll() as $r) { $h = json_decode((string) $r['data'], true); if (is_array($h) && tgm_es_hoy($h['t'] ?? '')) { $reps++; if (($h['estado'] ?? '') === 'novedad') $crit++; } }

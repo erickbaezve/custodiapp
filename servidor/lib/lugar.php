@@ -86,6 +86,7 @@ function foto_sello($bytes, array $d) {
     $L = [];   // [texto, tamaño, negrita, color]
     $quien = trim(($d['quien'] ?? '') . (!empty($d['rol']) ? ' · ' . $d['rol'] : '')); if ($quien !== '') $L[] = [$quien, $fs, true, 'am', (string) ($d['usuario'] ?? '')];
     $srv = implode(' · ', array_filter([!empty($d['guia']) ? 'Guía ' . $d['guia'] : '', (string) ($d['placa'] ?? ''), (string) ($d['cliente'] ?? '')])); if ($srv !== '') $L[] = [$srv, $fs, false, 'bl'];
+    if (!empty($d['ubiDe'])) $L[] = ['Ubicación de: ' . $d['ubiDe'], $fs2, false, 'gr']; // 1.9.38: de quién es la ubicación (fotos de la sala)
     if (!empty($d['lugar'])) $L[] = [$d['lugar'], $fs, false, 'bl'];
     if (!empty($d['evento'])) $L[] = [$d['evento'], $fs2, false, 'bl'];
     $pie = implode(' · ', array_filter([(string) ($d['fecha'] ?? ''), isset($d['lat'], $d['lon']) && ($d['lat'] || $d['lon']) ? number_format((float) $d['lat'], 5, '.', '') . ', ' . number_format((float) $d['lon'], 5, '.', '') . (!empty($d['prec']) ? ' ±' . (int) $d['prec'] . ' m' : '') : '']));
@@ -144,6 +145,13 @@ function foto_datos_subida($u, $json) {
     $t = (int) ($m['t'] ?? 0); if ($t < ahora_ms() - 7 * 86400000 || $t > ahora_ms() + 600000) $t = ahora_ms(); // hora de la toma (la foto puede subirse después, sin señal)
     $d['fecha'] = function_exists('hora_local') ? hora_local($t, 'd/m/Y h:i a') : date('d/m/Y h:i a', (int) ($t / 1000));
     $la = isset($m['lat']) ? (float) $m['lat'] : 0; $lo = isset($m['lon']) ? (float) $m['lon'] : 0;
+    $d['ubiDe'] = mb_substr(trim((string) ($m['ubiDe'] ?? '')), 0, 80);
+    // 1.9.38: foto de la sala sin ubicación propia: la más reciente del servicio (GPS de custodio, chofer o camión; si no, la del último reporte), diciendo de quién es
+    if (!($la || $lo) && $s && in_array($u['rol'] ?? '', ['admin', 'operador'], true)) {
+        try { require_once __DIR__ . '/tg_sala.php'; $G = tgs_gps_servicio($s); } catch (Throwable $e) { $G = []; }
+        if ($G) { $la = (float) $G[0]['lat']; $lo = (float) $G[0]['lon']; $d['ubiDe'] = tgs_gps_nom($G[0]) . ' · ' . tgs_hace($G[0]['ultimo']); }
+        elseif (!empty($s['coords']) && ($ll = lugar_ll($s['coords']))) { [$la, $lo] = $ll; $d['ubiDe'] = 'último reporte' . (!empty($s['actualizado']) ? ' · ' . hora_local(strtotime($s['actualizado']) * 1000, 'd/m h:i a') : ''); }
+    }
     if (($la || $lo) && abs($la) <= 90 && abs($lo) <= 180) { $d['lat'] = $la; $d['lon'] = $lo; $d['prec'] = (int) ($m['acc'] ?? 0); $d['lugar'] = lugar_nombre($la, $lo); }
     $d['evento'] = mb_substr(trim((string) ($m['evento'] ?? '')), 0, 140);
     return $d;

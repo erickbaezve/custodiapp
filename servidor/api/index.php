@@ -623,6 +623,14 @@ case 'sync': {
             if (!puede_escribir($ctx, $path, a_arr($old), a_arr($new))) throw new DomainException('sin permiso');
             if ($k === 'delete' && strpos($path, 'invitaciones/') === 0 && ((a_arr($old)['rol'] ?? '') === 'admin') && $u['id'] !== primer_admin_id()) throw new DomainException('solo el primer coordinador puede quitar coordinadores');
             if (strpos($path, 'perfiles/') === 0) $new = proteger_perfil($ctx, $path, $old, $new);
+            // 1.9.38: la cédula de un custodio no se repite entre custodios, ni la de un chofer entre choferes (sí puede ser custodio y chofer)
+            if ($new !== null && preg_match('#^(escoltas|conductores)/([A-Za-z0-9_-]+)$#', $path, $mC)) {
+                $cedC = preg_replace('/\D/', '', (string) (a_arr($new)['cedula'] ?? '')); $cedV = preg_replace('/\D/', '', (string) (a_arr($old)['cedula'] ?? ''));
+                if (strlen($cedC) >= 5 && $cedC !== $cedV) foreach (q("SELECT path, data FROM docs WHERE coll=? AND eliminado=0 AND path<>?", [$mC[1], $path])->fetchAll() as $rC) {
+                    $dC = json_decode((string) $rC['data'], true); if (is_array($dC) && preg_replace('/\D/', '', (string) ($dC['cedula'] ?? '')) === $cedC)
+                        throw new DomainException(($mC[1] === 'escoltas' ? 'Ya existe un custodio con la cédula ' : 'Ya existe un chofer con la cédula ') . ($dC['cedula'] ?? $cedC) . ': ' . ($dC['nombre'] ?? '') . '.');
+                }
+            }
             // 1.9.18: con documentos vencidos (del custodio, del chofer o del camión) el servicio no puede iniciar la ruta
             if ($old === null && $new !== null && preg_match('#^servicios/([A-Za-z0-9_-]+)/reportes/[A-Za-z0-9_-]+$#', $path, $mi) && ((a_arr($new)['novedadTipo'] ?? '') === 'Inicio de ruta')) {
                 $sv = doc_get('servicios/' . $mi[1]); $idi = strtolower(substr((string) ($ctx['perfil']['idioma'] ?? ($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? 'es')), 0, 2)); $idi = in_array($idi, ['en', 'pt'], true) ? $idi : 'es';

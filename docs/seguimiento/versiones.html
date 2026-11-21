@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.37",
+  actual: "1.9.38",
   fechaActual: "17 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.38", fecha: "21 nov 2026", titulo: "WhatsApp por OpenWA, código de barras y ajustes",
+      chips: [["ok","24/24 pruebas nuevas"],["ok","OpenWA 26/26"]],
+      hecho: ["WhatsApp por OpenWA (servidor propio): avisos con pin de ubicación y fotos del comprobante.","Código de barras de la guía en pantalla y PDF.","Cambio de precinto por Telegram; ejemplos visibles en Telegram; vincular otro usuario.","Fotos de la sala con la ubicación más reciente y de quién es.","Cédulas únicas; chofer con GPS aparece como chofer; «Aviso de vía» naranja y a lo ancho."],
+      problemas: ["Otra sesión publicó OpenWA en la rama principal y el PR quedó con conflicto: se unió."],
+      archivos: ["servidor/lib/openwa.php","servidor/lib/mensajeria.php","app/rastreo.html","servidor/lib/tg_reporte.php","servidor/lib/tg_sala.php","servidor/lib/lugar.php","servidor/lib/gps.php","servidor/api/index.php"]
+    },
     {
       v: "1.9.37", fecha: "18 nov 2026", titulo: "Coordinador y operador en el mismo Telegram",
       chips: [["ok","11/11 prueba nueva"]],

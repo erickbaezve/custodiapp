@@ -141,6 +141,8 @@ P = [
     ("La app envía los datos de cada foto para el sello (1.9.36)", ["node", "pruebas/v1936_fotos_ui.js"]),
     ("Telegram: coordinador y operador en el mismo Telegram (1.9.37)", ["php", "pruebas/v1937_telegram_dos_usuarios.php", str(srv)]),
     ("WhatsApp por OpenWA (no oficial)", ["node", "pruebas/v199_openwa.js"]),
+    ("Código de barras de la guía, «Aviso de vía» y cédulas únicas (1.9.38)", ["node", "pruebas/v1938_ui.js"]),
+    ("Precinto por Telegram, ejemplos, vincular otro usuario, fotos de la sala y chofer con GPS (1.9.38)", ["php", "pruebas/v1938_servidor.php", str(srv)]),
     ("Telegram: webhook con 403 se repara o se explica", ["php", "pruebas/v1918_telegram_webhook.php", str(srv)]),
     ("Barrido de pantallas (roles, tamaños y temas)", ["node", "pruebas/barrido.js"]),
 ]
