@@ -1,5 +1,9 @@
 [
 {
+"v": "v359 · 1.9.41",
+"t": "**Guía y código de barras juntos; precinto rotulado.** En el detalle del servicio el número de guía y su código de barras forman un solo rótulo, como el de una guía impresa: el código de barras arriba sobre blanco y, debajo, una franja negra con «GUÍA» y el número. Cada precinto muestra «Precinto» encima del número; con varios, «Precinto 1», «Precinto 2»… y en el celular van en una cuadrícula debajo del rótulo, con el mismo ancho. El rótulo de la guía y los recuadros de los precintos tienen el mismo alto (se distinguen: la guía en blanco y negro con borde sólido, el precinto con borde punteado). El botón de copiar la guía va dentro del rótulo. Revisado en celular, tablet, laptop y computador. En los **documentos PDF** (informe, cumplido y guía de salida) la guía lleva el mismo rótulo: el código de barras arriba y el número debajo. El **logo con fondo transparente** ya no sale negro en el iPhone."
+},
+{
 "v": "v358 · 1.9.40",
 "t": "**PDF desde el iPhone.** El informe, el cumplido y la guía de salida descargados desde un iPhone mostraban el logo recortado y no traían el código de barras de la guía. Ahora, antes de armar el PDF, el logo toma su ancho y alto exactos (sin recorte, en su proporción) y el código de barras se convierte en imagen, que Safari sí dibuja."
 },
