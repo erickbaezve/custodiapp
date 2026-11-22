@@ -148,6 +148,7 @@ P = [
     ("PDF desde el iPhone: logo sin recorte y código de barras (1.9.40)", ["node", "pruebas/v1940_pdf_ios.js"]),
     ("Guía y código de barras en un mismo bloque; «Precinto» rotulado; precintos más bajos (1.9.42)", ["node", "pruebas/v1941_guia_bloque.js"]),
     ("PDF: código de barras arriba de la guía y logo transparente sin fondo negro (1.9.41)", ["node", "pruebas/v1941_pdf_rotulo.js"]),
+    ("El aviso de suscripción no tapa el final de la pantalla ni la barra de navegación (1.9.43)", ["node", "pruebas/v1943_aviso_lic.js"]),
     ("Telegram: webhook con 403 se repara o se explica", ["php", "pruebas/v1918_telegram_webhook.php", str(srv)]),
     ("Barrido de pantallas (roles, tamaños y temas)", ["node", "pruebas/barrido.js"]),
 ]

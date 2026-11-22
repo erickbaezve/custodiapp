@@ -31,6 +31,18 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.43 · 22 de noviembre de 2026 (Claude) — El aviso de suscripción no tapa la pantalla
+
+**Pedido del dueño** (captura en el iPhone): «el aviso de suscripción abajo no deja ver el resto».
+
+**Causa:** la barra del aviso (`#rcc-lic`, creada en `rcc-offline.js`) es fija abajo y en el celular ocupa 2 líneas (~63 px más la zona segura), pero la página dejaba un espacio fijo pensado para una línea, y en el celular la barra de navegación (`.top .tabs`, fija en `bottom:0`) quedaba debajo del aviso.
+
+**Qué se hizo:** la barra fija `--lich` en el `body` con su alto real (también al girar el teléfono) y suma la zona segura del iPhone; `body.lic-on` deja ese espacio; en pantallas de menos de 700 px la barra de navegación sube `--lich`; en el modo «dock» y «lateral» se usa el mismo valor. Problema encontrado: la primera regla quedó dentro de un bloque `@media (min-width:700px)` que empieza varias líneas antes; se movió al final de la hoja. Prueba `v1943_aviso_lic.js` (11/11: 390, 768 y 1366 px, con el código real que arma la barra).
+
+**Pendiente:** la cuenta normal de Telegram (TelegramApiServer) va en la 1.9.44.
+
+---
+
 ## 1.9.42 · 22 de noviembre de 2026 (Claude) — Precintos más bajos
 
 **Pedido del dueño** (captura en el iPhone con la 1.9.41): «los cuadros de los precintos menos altos; en móvil pueden ser más pequeños que la guía; en PC y otras pantallas un precinto arriba y otro abajo, un poco menos altos, que los 2 juntos no pasen el alto de la guía».

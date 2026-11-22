@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.42",
+  actual: "1.9.43",
   fechaActual: "22 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.43", fecha: "22 nov 2026", titulo: "El aviso de suscripción no tapa la pantalla",
+      chips: [["ok","11/11 prueba nueva"]],
+      hecho: ["La barra del aviso mide su alto real y la página deja ese espacio al final.","En el celular la barra de navegación sube encima del aviso."],
+      problemas: ["El espacio era fijo para una línea y el aviso ocupa dos en el celular."],
+      archivos: ["servidor/rcc-offline.js","app/rastreo.html","pruebas/v1943_aviso_lic.js"]
+    },
     {
       v: "1.9.42", fecha: "22 nov 2026", titulo: "Precintos más bajos",
       chips: [["ok","38/38 prueba de pantallas"]],
