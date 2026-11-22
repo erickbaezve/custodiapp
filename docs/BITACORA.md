@@ -31,6 +31,14 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.45 · 22 de noviembre de 2026 (Claude) — Guía más baja en los documentos
+
+**Pedido del dueño:** «la guía en los documentos descargables se ve muy alta, ¿no la puedes ajustar?».
+
+**Qué se hizo:** `.irot` en el encabezado del informe, cumplido y guía de salida: código de barras de 22 px (antes 34), número de 14 px (antes 17) con menos relleno; el rótulo pasa de ~81 a ~53 px de alto y sigue leyéndose. `v1941_pdf_rotulo.js` comprueba ahora que el rótulo mida 60 px o menos (7/7).
+
+---
+
 ## 1.9.44 · 22 de noviembre de 2026 (Claude) — Telegram con una cuenta normal: todos los chats, grupos y canales
 
 **Pedido del dueño:** «integrar la API de Telegram, no solamente el bot, para tener todos los chats de Telegram, grupos y demás; poder enviar mensajes a personas aunque no hayan escrito». Luego: «sí, arranca, integra todo»; y «recuerda no dañar las correcciones de las auditorías».

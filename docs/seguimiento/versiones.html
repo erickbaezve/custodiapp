@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.44",
+  actual: "1.9.45",
   fechaActual: "22 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.45", fecha: "22 nov 2026", titulo: "Guía más baja en los documentos",
+      chips: [["ok","PDF 7/7"]],
+      hecho: ["El rótulo de la guía en los PDF es más bajo y compacto (de ~81 a ~53 px)."],
+      problemas: [],
+      archivos: ["app/rastreo.html","pruebas/v1941_pdf_rotulo.js"]
+    },
     {
       v: "1.9.44", fecha: "22 nov 2026", titulo: "Telegram con una cuenta normal: todos los chats, grupos y canales",
       chips: [["ok","42/42 pruebas nuevas"],["warn","probar con TelegramApiServer real"]],

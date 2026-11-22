@@ -23,9 +23,10 @@ const srv=http.createServer((q,s)=>{const u=q.url.split('?')[0];if(u==='/'){s.wr
     const rb=bar&&bar.getBoundingClientRect(),rg=g&&g.getBoundingClientRect();
     const pdf=await ev('pdfDesdeHtml')(inf);
     return {orden:/<div class="irot"><div class="ibarras"><svg[^]*?<\/svg><\/div><b><small>GUÍA<\/small> ADV-261118-001<\/b>/.test(inf)&&/<div class="irot"><div class="ibarras">/.test(cum),
-      arriba:!!(rb&&rg&&rb.bottom<=rg.top+1),franja:g?getComputedStyle(g).backgroundColor:'',logo:lg?lg.getAttribute('src').slice(0,22):'',pdf:pdf&&pdf.length>1000}});
+      arriba:!!(rb&&rg&&rb.bottom<=rg.top+1),alto:rot?Math.round(rot.getBoundingClientRect().height):0,franja:g?getComputedStyle(g).backgroundColor:'',logo:lg?lg.getAttribute('src').slice(0,22):'',pdf:pdf&&pdf.length>1000}});
   T('informe y cumplido: el código de barras va arriba y la guía debajo, en un mismo rótulo',r.orden);
   T('en el documento, el código queda encima del número de guía',r.arriba);
+  T('1.9.45: el rótulo de la guía es bajo en el documento ('+r.alto+' px)',r.alto>30&&r.alto<=60);
   T('la guía va en franja negra',r.franja==='rgb(17, 17, 17)');
   T('el logo con fondo transparente se conserva en PNG (no sale negro)',r.logo==='data:image/png;base64,');
   T('el PDF se genera',r.pdf);
