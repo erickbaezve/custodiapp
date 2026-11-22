@@ -11,14 +11,16 @@ const srv=http.createServer((q,s)=>{const u=q.url.split('?')[0];if(u==='/'){s.wr
    const r=await p.evaluate(()=>{const st=__ev('st');st.fase='ok';st.perfilOk=true;st.logged=true;st.uid='u1';st.perfil={rol:'admin'};st.isOwner=true;st.canEdit=true;
      st.servicios=[{id:'s1',numero:'ADV-261118-001',estado:'ruta',cliente:'Aceites del Valle',origen:'Villa Del Rosario',destino:'San Antonio del Tachira',placa:'P1',precintos:['204748949','204748950'],inicioRuta:new Date().toISOString(),conductor:{nombre:'X'},escolta:{nombre:'Y'}}];st.selId='s1';st.view='detalle';st.selRep=[];__ev('render')(true);
      const g=document.querySelector('.dh2 .gbloque'),gu=g&&g.querySelector('.guia'),br=g&&g.querySelector('.dbarras'),sv=br&&br.querySelector('svg'),d=document.querySelector('.dh2'),pr=[...document.querySelectorAll('.dh2 .seal.big')];
-     const fondo=gu?getComputedStyle(gu).backgroundColor:'';const rg=g&&g.getBoundingClientRect(),rb=br&&br.getBoundingClientRect(),ru=gu&&gu.getBoundingClientRect();
+     const gb=g&&g.querySelector('.gband'),fondo=gb?getComputedStyle(gb).backgroundColor:'';const rg=g&&g.getBoundingClientRect(),rb=br&&br.getBoundingClientRect(),ru=gu&&gu.getBoundingClientRect();
      return {hay:!!(g&&gu&&sv),dentro:!!(rg&&rb&&rb.left>=rg.left&&rb.right<=rg.right&&rb.top>=rg.top&&rb.bottom<=ru.top+1&&ru.bottom<=rg.bottom+1),blanco:br?getComputedStyle(br).backgroundColor:'',
-       prec:pr.map(e=>e.textContent),fondo,cp:(()=>{const c=document.querySelector('.dh2 .cp'),r=c&&c.getBoundingClientRect();return !!(r&&rg&&r.top<rg.bottom&&r.bottom>rg.top)})(),desb:d.scrollWidth>d.clientWidth+1||document.documentElement.scrollWidth>innerWidth+1}});
+       alto:[g?Math.round(g.getBoundingClientRect().height):0].concat(pr.map(e=>Math.round(e.getBoundingClientRect().height))),movil:innerWidth<=600,borde:(()=>{const d=document.querySelector('.dh2 .dprec').getBoundingClientRect(),q=g.getBoundingClientRect();return Math.abs(d.left-q.left)<2&&Math.abs(d.right-q.right)<2})(),prec:pr.map(e=>e.textContent),fondo,cp:(()=>{const c=document.querySelector('.dh2 .cp'),r=c&&c.getBoundingClientRect();return !!(r&&rg&&r.top<rg.bottom&&r.bottom>rg.top)})(),desb:d.scrollWidth>d.clientWidth+1||document.documentElement.scrollWidth>innerWidth+1}});
    T(w+'px '+tema+': guía y código de barras en un mismo rótulo: código arriba, franja negra con la guía abajo',r.hay&&r.dentro);
    T(w+'px '+tema+': la franja del código de barras es blanca',r.blanco==='rgb(255, 255, 255)');
    T(w+'px '+tema+': la franja de la guía es negra',r.fondo==='rgb(17, 17, 17)');
    T(w+'px '+tema+': con 2 precintos cada uno dice «Precinto 1» / «Precinto 2» y su número',r.prec.length===2&&/^Precinto 1\s*204748949$/i.test(r.prec[0].trim())&&/^Precinto 2\s*204748950$/i.test(r.prec[1].trim()));
-   T(w+'px '+tema+': el botón de copiar queda en la misma fila del rótulo',r.cp);
+   T(w+'px '+tema+': el botón de copiar queda en el rótulo de la guía',r.cp);
+   T(w+'px '+tema+': guía y precintos tienen el mismo alto ('+r.alto.join(', ')+' px)',r.alto.every(a=>Math.abs(a-r.alto[0])<=1)&&r.alto[0]>=70);
+   if(r.movil)T(w+'px '+tema+': en el celular los precintos ocupan el mismo ancho que la guía',r.borde);
    T(w+'px '+tema+': nada se sale de la pantalla',!r.desb);await p.close()}
   T('sin errores de JavaScript',errs.length===0||(console.log(errs),false));
  }catch(e){console.log('ERROR '+(e.stack||e));n++}finally{await b.close();srv.close()}

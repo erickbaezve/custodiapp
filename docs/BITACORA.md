@@ -37,7 +37,7 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 Después mandó de referencia una guía impresa (código de barras arriba, franja negra «GUIA No:» abajo) y preguntó cómo se verían 2 precintos en el celular.
 
-**Qué se hizo:** `.gbloque` es un rótulo blanco con borde: `.dbarras` arriba y la `.guia` en franja negra abajo. `.seal.big` lleva `<small>Precinto</small>` (o «Precinto 1», «Precinto 2») encima del número; en pantallas de 600 px o menos los precintos van en cuadrícula a lo ancho y el botón de copiar queda junto al rótulo. Prueba `v1941_guia_bloque.js` (31/31: 360, 390, 768, 1024 y 1440 px, claro y oscuro, sin desborde).
+**Qué se hizo:** `.gbloque` es un rótulo blanco con borde: `.dbarras` arriba y la `.guia` en franja negra abajo. `.seal.big` lleva `<small>Precinto</small>` (o «Precinto 1», «Precinto 2») encima del número; en pantallas de 600 px o menos los precintos van en cuadrícula a lo ancho y el botón de copiar queda junto al rótulo. Luego pidió que guía y precintos se vean del mismo tamaño: alto común `--dh` (84 px), copiar dentro de la franja negra (`.gband`), y en el celular los precintos con el mismo ancho que el rótulo. Prueba `v1941_guia_bloque.js` (38/38: 360, 390, 768, 1024 y 1440 px, claro y oscuro, sin desborde).
 
 ---
 
