@@ -404,7 +404,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 13. **Reglas generales de estilo pisan las específicas** (el Pánico salía blanco en una plantilla). Con tokens por componente no pasa.
 14. **Permisos del servidor del dueño**: la carpeta del panel pertenece a otro usuario y PHP (`www`) no puede crear archivos nuevos. Las funciones nuevas del panel van en archivos existentes o el actualizador debe saltar los nuevos y avisar.
 
-## 11. Estado al 22-nov-2026 (versión PHP 1.9.41)
+## 11. Estado al 22-nov-2026 (versión PHP 1.9.42)
 
 - Hecho y probado: todo lo de las secciones 5, 5.1 y 5.2. Detalle versión por versión en `docs/BITACORA.md` y `docs/seguimiento/versiones.html`.
 - Pendiente del dueño (no es código): revocar el token del bot de Telegram que se compartió en un chat; endurecer el VPS (llave SSH, firewall, fail2ban, MySQL cerrado); reglas de Nginx si se usa; SPF/DKIM/DMARC; almacenamiento S3 para respaldos; correr las pruebas en el VPS con MySQL.

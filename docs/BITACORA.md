@@ -31,6 +31,14 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.42 · 22 de noviembre de 2026 (Claude) — Precintos más bajos
+
+**Pedido del dueño** (captura en el iPhone con la 1.9.41): «los cuadros de los precintos menos altos; en móvil pueden ser más pequeños que la guía; en PC y otras pantallas un precinto arriba y otro abajo, un poco menos altos, que los 2 juntos no pasen el alto de la guía».
+
+**Qué se hizo:** `.dprec` en pantallas de más de 600 px es una cuadrícula de 2 filas de `(--dh − 6 px)/2` con flujo por columnas (precinto 1 arriba, precinto 2 abajo; el 3.º y 4.º en otra columna); cada precinto en una línea («PRECINTO 1  204748949»). Con un solo precinto, una fila centrada. En el celular, 58 px de alto, lado a lado. Prueba `v1941_guia_bloque.js` actualizada (38/38).
+
+---
+
 ## 1.9.41 · 22 de noviembre de 2026 (Claude) — Guía y código de barras en un mismo bloque; precinto rotulado
 
 **Pedido del dueño** (captura del detalle en el iPhone, v1.9.39): «el código de barras debe verse junto a la guía, en el mismo módulo o franja, quizá blanca; el precinto debe identificarse, solo aparece un número; ajusta móvil, PC, tablet, laptop».
