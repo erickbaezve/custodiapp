@@ -43,7 +43,7 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 - App: Integraciones → «Telegram: cuenta normal» (pasos, campos, estado, inicio de sesión por pasos, registrar webhook); Más → «Telegram (cuenta)» con filtros (Todos, Personas, Grupos, Canales, Sin leer), ⟳ sincronizar, «+ Nuevo», historial y respuesta; ✈️ en el detalle del servicio.
 - Pruebas: `v1944_tg_cuenta.js` (30/30, TelegramApiServer simulado con usuario y clave) y `v1944_tg_ui.js` (12/12).
 
-**Problemas:** la documentación de MadelineProto (docs.madelineproto.xyz) no abrió desde esta sesión: la forma de las actualizaciones (updateNewMessage → message con peer_id, from_id, message, media) se tomó del esquema de Telegram (MTProto) y el lector acepta variantes. En la prueba, el webhook necesitaba más tiempo de espera (el sistema pide el nombre del chat nuevo a TelegramApiServer).
+**Problemas:** la documentación de MadelineProto (docs.madelineproto.xyz) no abrió desde esta sesión: la forma de las actualizaciones (updateNewMessage → message con peer_id, from_id, message, media) se tomó del esquema de Telegram (MTProto) y el lector acepta variantes. En una instalación nueva, el primer aviso del webhook consultaba la tabla de chats antes de crearla y se perdía (en la batería completa, con servidor limpio, fallaba; al repetir la prueba ya existía la tabla): ahora `tgu_procesar_webhook` crea las tablas primero.
 
 **Pendiente:** probarlo con un TelegramApiServer real en el VPS del dueño (sobre todo el formato del webhook); descargar fotos y archivos de los chats (por ahora se guarda el aviso «📷 Foto»).
 

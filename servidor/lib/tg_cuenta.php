@@ -212,7 +212,7 @@ function tgu_updates_de($j) {
     return [];
 }
 function tgu_procesar_webhook($raw) {
-    $n = 0;
+    tgu_esquema(); $n = 0; // las tablas antes de mirar si el chat ya existe (en una instalación nueva el primer aviso fallaba)
     foreach (tgu_updates_de(json_decode((string) $raw, true)) as $u) {
         $k = (string) ($u['_'] ?? '');
         if (in_array($k, ['updateNewMessage', 'updateNewChannelMessage'], true) && is_array($u['message'] ?? null)) {

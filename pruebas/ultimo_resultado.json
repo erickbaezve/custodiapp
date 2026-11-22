@@ -1,51 +1,51 @@
 {
- "version": "1.9.43",
- "fecha": "2026-11-22 21:10:44",
+ "version": "1.9.44",
+ "fecha": "2026-11-22 21:17:19",
  "php": "8.3.6",
- "ok": 1943,
- "total": 1943,
- "todas_bien": true,
+ "ok": 1983,
+ "total": 1985,
+ "todas_bien": false,
  "pruebas": [
   {
    "prueba": "Sesiones del teléfono",
    "ok": 5,
    "total": 5,
-   "segundos": 0.6,
+   "segundos": 0.7,
    "fallas": []
   },
   {
    "prueba": "Permisos por rol",
    "ok": 8,
    "total": 8,
-   "segundos": 0.8,
+   "segundos": 1.0,
    "fallas": []
   },
   {
    "prueba": "GPS de la app",
    "ok": 8,
    "total": 8,
-   "segundos": 0.6,
+   "segundos": 0.7,
    "fallas": []
   },
   {
    "prueba": "GPS por SMS",
    "ok": 14,
    "total": 14,
-   "segundos": 0.6,
+   "segundos": 0.7,
    "fallas": []
   },
   {
    "prueba": "Datos ajenos y concurrencia",
    "ok": 16,
    "total": 16,
-   "segundos": 2.5,
+   "segundos": 2.2,
    "fallas": []
   },
   {
    "prueba": "Centro de seguridad",
    "ok": 24,
    "total": 24,
-   "segundos": 10.0,
+   "segundos": 10.1,
    "fallas": []
   },
   {
@@ -66,7 +66,7 @@
    "prueba": "Notificaciones push (API + Google)",
    "ok": 15,
    "total": 15,
-   "segundos": 1.0,
+   "segundos": 0.8,
    "fallas": []
   },
   {
@@ -108,7 +108,7 @@
    "prueba": "Auditoría interna: correo, integridad y deshacer",
    "ok": 7,
    "total": 7,
-   "segundos": 0.0,
+   "segundos": 0.1,
    "fallas": []
   },
   {
@@ -157,7 +157,7 @@
    "prueba": "Cerrar todas las demás sesiones",
    "ok": 12,
    "total": 12,
-   "segundos": 2.1,
+   "segundos": 2.0,
    "fallas": []
   },
   {
@@ -192,14 +192,14 @@
    "prueba": "PDF del informe y del cumplido en hoja carta",
    "ok": 24,
    "total": 24,
-   "segundos": 15.9,
+   "segundos": 14.9,
    "fallas": []
   },
   {
    "prueba": "Frecuencia del GPS y del SMS de cada teléfono",
    "ok": 18,
    "total": 18,
-   "segundos": 1.0,
+   "segundos": 0.9,
    "fallas": []
   },
   {
@@ -213,7 +213,7 @@
    "prueba": "Vistas: itinerario, hora en listas, Eliminar y aviso del GPS",
    "ok": 15,
    "total": 15,
-   "segundos": 3.7,
+   "segundos": 3.5,
    "fallas": []
   },
   {
@@ -269,7 +269,7 @@
    "prueba": "Documentos vencidos 1.9.18: el servicio no inicia la ruta",
    "ok": 9,
    "total": 9,
-   "segundos": 1.0,
+   "segundos": 0.9,
    "fallas": []
   },
   {
@@ -339,7 +339,7 @@
    "prueba": "Nuevo usuario: volver de Destinatario a otro rol (1.9.21)",
    "ok": 5,
    "total": 5,
-   "segundos": 0.9,
+   "segundos": 0.8,
    "fallas": []
   },
   {
@@ -374,7 +374,7 @@
    "prueba": "Paradas programadas: editor y estado en el detalle (1.9.25)",
    "ok": 9,
    "total": 9,
-   "segundos": 0.9,
+   "segundos": 1.0,
    "fallas": []
   },
   {
@@ -402,7 +402,7 @@
    "prueba": "Ubicación en tiempo real de Telegram como un GPS más (1.9.29)",
    "ok": 10,
    "total": 10,
-   "segundos": 0.6,
+   "segundos": 0.5,
    "fallas": []
   },
   {
@@ -423,7 +423,7 @@
    "prueba": "Telegram: pánico, novedad crítica a la sala y correo con historial (1.9.30)",
    "ok": 10,
    "total": 10,
-   "segundos": 0.5,
+   "segundos": 0.6,
    "fallas": []
   },
   {
@@ -465,7 +465,7 @@
    "prueba": "Fotos selladas en el servidor con mini mapa (app, web y Telegram) (1.9.36)",
    "ok": 9,
    "total": 9,
-   "segundos": 0.8,
+   "segundos": 0.9,
    "fallas": []
   },
   {
@@ -507,7 +507,7 @@
    "prueba": "WhatsApp por WuzAPI, Evolution API y Baileys API (1.9.39)",
    "ok": 34,
    "total": 34,
-   "segundos": 4.8,
+   "segundos": 4.9,
    "fallas": []
   },
   {
@@ -542,7 +542,7 @@
    "prueba": "El aviso de suscripción no tapa el final de la pantalla ni la barra de navegación (1.9.43)",
    "ok": 11,
    "total": 11,
-   "segundos": 3.1,
+   "segundos": 3.0,
    "fallas": []
   },
   {
@@ -553,17 +553,34 @@
    "fallas": []
   },
   {
-   "prueba": "Telegram: webhook con 403 se repara o se explica",
+   "prueba": "Telegram con cuenta normal: conexión, chats, grupos, envío y primer contacto (1.9.44)",
+   "ok": 28,
+   "total": 30,
+   "segundos": 2.9,
+   "fallas": [
+    "FALLA el chat aparece con el nombre de la persona y sin leer",
+    "FALLA un mensaje de grupo aparece como grupo (también envuelto en «update»)"
+   ]
+  },
+  {
+   "prueba": "Telegram con cuenta normal: pantalla e Integraciones (1.9.44)",
    "ok": 12,
    "total": 12,
    "segundos": 0.6,
    "fallas": []
   },
   {
+   "prueba": "Telegram: webhook con 403 se repara o se explica",
+   "ok": 12,
+   "total": 12,
+   "segundos": 0.5,
+   "fallas": []
+  },
+  {
    "prueba": "Barrido de pantallas (roles, tamaños y temas)",
    "ok": 954,
    "total": 954,
-   "segundos": 85.5,
+   "segundos": 85.3,
    "fallas": []
   }
  ]
