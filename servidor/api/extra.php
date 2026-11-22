@@ -310,7 +310,7 @@ case 'sesiones_info': {
 /* ----- 1.9.0: el bot de Telegram de la empresa toma su nombre y datos ----- */
 case 'telegram_personalizar': { solo_post(); $a = solo_admin(); require_once __DIR__ . '/../lib/telegram.php'; $r0 = tg_personalizar(true); auditar('telegram_personalizado', $r0['ok'] ? 'ok' : 'con errores', $a['id']); responder($r0); }
 
-/* ----- 1.9.43: Telegram con una cuenta normal (TelegramApiServer): conexión, chats, grupos y envío ----- */
+/* ----- 1.9.44: Telegram con una cuenta normal (TelegramApiServer): conexión, chats, grupos y envío ----- */
 case 'tgu_estado': case 'tgu_config': case 'tgu_login': case 'tgu_webhook_set': case 'tgu_sinc': case 'tgu_lista': case 'tgu_chat': case 'tgu_enviar': case 'tgu_nuevo': {
     $u = usuario_actual(); if (!in_array($u['rol'], ['admin', 'operador'], true)) err('Sin permiso.', 403);
     require_once __DIR__ . '/../lib/mensajeria.php'; require_once __DIR__ . '/../lib/tg_cuenta.php';

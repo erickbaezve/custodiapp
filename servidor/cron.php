@@ -32,7 +32,7 @@ require_once __DIR__ . '/lib/centro.php'; try { $ig = centro_integridad_auto(); 
 // 1.6.77 (auditoría §6): monitoreo y limpieza diaria del historial GPS
 require_once __DIR__ . '/lib/monitor.php'; try { $mp = monitor_revisar(); echo 'Monitoreo: ' . ($mp ? implode(', ', array_keys($mp)) : 'todo en orden') . "\n"; echo 'GPS purgado: ' . gps_purgar_auto() . " posiciones\n"; } catch (Throwable $e) { echo 'Monitoreo: ' . $e->getMessage() . "\n"; }
 
-// 1.9.43: cuenta normal de Telegram (TelegramApiServer): si el webhook falla, cada 5 min se traen los chats y mensajes recientes
+// 1.9.44: cuenta normal de Telegram (TelegramApiServer): si el webhook falla, cada 5 min se traen los chats y mensajes recientes
 require_once __DIR__ . '/lib/mensajeria.php'; require_once __DIR__ . '/lib/tg_cuenta.php'; try { if (tgu_listo() && (int) ajuste('tgu_sinc', '0') < ahora_ms() - 290000) { $ts = tgu_sincronizar(60); echo 'Telegram (cuenta): ' . $ts['chats'] . ' chats, ' . $ts['mensajes'] . " mensajes nuevos\n"; } } catch (Throwable $e) { echo 'Telegram (cuenta): ' . $e->getMessage() . "\n"; }
 // 1.9.43: si quedaron archivos del panel de licencias en la carpeta del sistema (actualización equivocada), se quitan
 require_once __DIR__ . '/lib/licencia.php'; try { $lp = act_limpiar_panel(); if ($lp) echo 'Archivos del panel quitados: ' . implode(', ', $lp) . "\n"; } catch (Throwable $e) {}

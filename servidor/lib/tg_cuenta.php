@@ -1,5 +1,5 @@
 <?php
-/* 1.9.43: Telegram con una CUENTA NORMAL (API completa MTProto, no un bot), pedido del dueño: «integrar la API de Telegram,
+/* 1.9.44: Telegram con una CUENTA NORMAL (API completa MTProto, no un bot), pedido del dueño: «integrar la API de Telegram,
    no solamente el bot, para tener todos los chats, grupos y demás, y poder escribir a personas aunque no hayan escrito».
    Se conecta a un TelegramApiServer propio (github.com/xtrime-ru/TelegramApiServer, MIT, sobre MadelineProto; Docker,
    puerto 9503, solo accesible desde el mismo servidor o con usuario y clave). Rutas: /api/<método> (o /api/users/<sesión>/

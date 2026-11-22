@@ -31,6 +31,24 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.44 · 22 de noviembre de 2026 (Claude) — Telegram con una cuenta normal: todos los chats, grupos y canales
+
+**Pedido del dueño:** «integrar la API de Telegram, no solamente el bot, para tener todos los chats de Telegram, grupos y demás; poder enviar mensajes a personas aunque no hayan escrito». Luego: «sí, arranca, integra todo»; y «recuerda no dañar las correcciones de las auditorías».
+
+**Qué se hizo** (trabajado en una rama aparte, `claude/tg-cuenta`, y unido después de entregar la 1.9.43):
+- `servidor/lib/tg_cuenta.php` (nuevo): cliente de **TelegramApiServer** (github.com/xtrime-ru/TelegramApiServer, MIT, sobre MadelineProto; revisado su README, docker-compose y .env.docker.example): `/api[/users/<sesión>]/<método>` por POST JSON, respuesta `{success, response}`, usuario y clave opcionales (Basic, `PASSWORDS`). Inicio de sesión `phoneLogin` → `completePhoneLogin` → `complete2falogin` (con pista); `getSelf` para el estado; `setWebhook` hacia `?r=tgu_webhook&k=<secreto>`. Lectura con `messages.getDialogs` y `messages.getHistory` (nombres de usuarios y títulos de grupos/canales); envío con `messages.sendMessage`; primer contacto por @usuario (`getInfo`) o por número (`contacts.importContacts`), con tope diario y espera mínima. Identificador de chat estilo Bot API (persona = id, grupo = -id, canal o supergrupo = -100…id). Ubicaciones, fotos, audios, documentos y contactos se guardan como texto (la ubicación con enlace al mapa). Errores de Telegram traducidos (código equivocado, dos pasos, PEER_FLOOD, FLOOD_WAIT, privacidad, sin permiso para escribir).
+- Tablas `tgu_chats` y `tgu_mensajes` (sin duplicados por chat y número de mensaje). Webhook tolerante (actualización suelta, en lista o dentro de `update`/`result`/`params`) y cron cada 5 min por si el webhook falla.
+- API (coordinador y operador; configurar y conectar solo el coordinador): `tgu_estado`, `tgu_config`, `tgu_login`, `tgu_webhook_set`, `tgu_sinc`, `tgu_lista`, `tgu_chat`, `tgu_enviar`, `tgu_nuevo`.
+- **Seguridad (sin tocar lo de las auditorías):** dirección solo del mismo servidor o https pública con la IP ya revisada (misma regla anti-SSRF de OpenWA); clave y secreto del webhook cifrados (`tgu_clave`, `tgu_secreto`) y nunca devueltos; webhook con clave comparada en tiempo constante; límites por usuario (inicio de sesión, sincronizar, enviar); bitácora de conexión, configuración y contactos nuevos; el texto de los chats se muestra escapado (prueba con `<img onerror>` y `<script>`).
+- App: Integraciones → «Telegram: cuenta normal» (pasos, campos, estado, inicio de sesión por pasos, registrar webhook); Más → «Telegram (cuenta)» con filtros (Todos, Personas, Grupos, Canales, Sin leer), ⟳ sincronizar, «+ Nuevo», historial y respuesta; ✈️ en el detalle del servicio.
+- Pruebas: `v1944_tg_cuenta.js` (30/30, TelegramApiServer simulado con usuario y clave) y `v1944_tg_ui.js` (12/12).
+
+**Problemas:** la documentación de MadelineProto (docs.madelineproto.xyz) no abrió desde esta sesión: la forma de las actualizaciones (updateNewMessage → message con peer_id, from_id, message, media) se tomó del esquema de Telegram (MTProto) y el lector acepta variantes. En la prueba, el webhook necesitaba más tiempo de espera (el sistema pide el nombre del chat nuevo a TelegramApiServer).
+
+**Pendiente:** probarlo con un TelegramApiServer real en el VPS del dueño (sobre todo el formato del webhook); descargar fotos y archivos de los chats (por ahora se guarda el aviso «📷 Foto»).
+
+---
+
 ## 1.9.43 · 22 de noviembre de 2026 (Claude) — El aviso de suscripción no tapa la pantalla
 
 **Pedido del dueño** (captura en el iPhone): «el aviso de suscripción abajo no deja ver el resto».

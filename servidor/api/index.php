@@ -178,7 +178,7 @@ if ($r === 'wa_webhook') {
     exit;
 }
 if ($r === 'tgu_webhook') {
-    // 1.9.43: avisos de TelegramApiServer (cuenta normal de Telegram). Clave secreta en la dirección, comparada en tiempo constante.
+    // 1.9.44: avisos de TelegramApiServer (cuenta normal de Telegram). Clave secreta en la dirección, comparada en tiempo constante.
     require_once __DIR__ . '/../lib/mensajeria.php'; require_once __DIR__ . '/../lib/tg_cuenta.php';
     $raw = (string) file_get_contents('php://input');
     if (!tgu_secreto_ok((string) ($_GET['k'] ?? ''))) { http_response_code(403); exit('Clave no válida'); }
