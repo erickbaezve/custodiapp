@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.39",
+  actual: "1.9.40",
   fechaActual: "22 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.40", fecha: "22 nov 2026", titulo: "PDF desde el iPhone: logo completo y código de barras",
+      chips: [["ok","5/5 prueba nueva"],["warn","confirmar en un iPhone real"]],
+      hecho: ["El logo del informe, cumplido y guía en PDF ya no se recorta en el iPhone.","El código de barras de la guía sale también en el PDF descargado desde el iPhone."],
+      problemas: ["Safari no pinta el código de barras (SVG) dentro del PDF y tomaba mal el tamaño del logo."],
+      archivos: ["app/rastreo.html","pruebas/v1940_pdf_ios.js"]
+    },
     {
       v: "1.9.39", fecha: "22 nov 2026", titulo: "WhatsApp por WuzAPI, Evolution API y Baileys API",
       chips: [["ok","42/42 pruebas nuevas"],["ok","OpenWA 26/26"]],

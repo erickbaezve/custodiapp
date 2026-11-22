@@ -292,6 +292,9 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 - El chat de la sala lista a todos los custodios y choferes con acceso a la app, con buscador por nombre, documento, placa y guía.
 - Apps nativas: el servidor se pide una vez, se valida (versión e instalado) y no se puede cambiar.
 
+**PDF desde el iPhone (1.9.40)**
+- Antes de rasterizar el documento: esperar `decode()` de cada imagen, fijar tamaños en píxeles del logo y convertir los SVG en línea (código de barras) a PNG: Safari no pinta `<svg>` dentro de foreignObject.
+
 **WuzAPI, Evolution API y Baileys API (1.9.39)**
 - Capa de pasarelas de WhatsApp: una interfaz (texto, ubicación, imagen, conectar, estado, webhook → formato de Meta) y un adaptador por servidor (OpenWA, WuzAPI, Evolution v2, Baileys API). El CRM y el bot solo conocen el formato de Meta. Webhook común con secreto en la dirección.
 
@@ -398,7 +401,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 13. **Reglas generales de estilo pisan las específicas** (el Pánico salía blanco en una plantilla). Con tokens por componente no pasa.
 14. **Permisos del servidor del dueño**: la carpeta del panel pertenece a otro usuario y PHP (`www`) no puede crear archivos nuevos. Las funciones nuevas del panel van en archivos existentes o el actualizador debe saltar los nuevos y avisar.
 
-## 11. Estado al 22-nov-2026 (versión PHP 1.9.39)
+## 11. Estado al 22-nov-2026 (versión PHP 1.9.40)
 
 - Hecho y probado: todo lo de las secciones 5, 5.1 y 5.2. Detalle versión por versión en `docs/BITACORA.md` y `docs/seguimiento/versiones.html`.
 - Pendiente del dueño (no es código): revocar el token del bot de Telegram que se compartió en un chat; endurecer el VPS (llave SSH, firewall, fail2ban, MySQL cerrado); reglas de Nginx si se usa; SPF/DKIM/DMARC; almacenamiento S3 para respaldos; correr las pruebas en el VPS con MySQL.
@@ -440,3 +443,4 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 47. **Una persona puede tener varias cuentas**: el vínculo canal ↔ usuario debe ser muchos-a-uno del lado del canal (un Telegram, varios usuarios), no uno-a-uno.
 48. **Dos sesiones sobre el mismo repositorio**: si otra sesión publica en la rama principal, se une enseguida a la rama de trabajo (código automático; documentos y generados se conservan y se regeneran) para no perder ni duplicar trabajo.
 49. **Un proveedor externo, un adaptador**: cuando hay varias pasarelas para lo mismo (WhatsApp), defina una interfaz interna y un formato canónico de entrada (aquí el de Meta) y convierta en el borde; así sumar una pasarela no toca el CRM ni el bot.
+50. **Probar el PDF en el navegador del cliente**: lo que sale bien en Chrome puede fallar en Safari del iPhone; el PDF debe dibujarse solo con imágenes ya decodificadas y tamaños explícitos.

@@ -145,6 +145,7 @@ P = [
     ("Precinto por Telegram, ejemplos, vincular otro usuario, fotos de la sala y chofer con GPS (1.9.38)", ["php", "pruebas/v1938_servidor.php", str(srv)]),
     ("WhatsApp por WuzAPI, Evolution API y Baileys API (1.9.39)", ["node", "pruebas/v1939_pasarelas.js"]),
     ("Integraciones: campos de WuzAPI, Evolution API y Baileys API (1.9.39)", ["node", "pruebas/v1939_ui.js"]),
+    ("PDF desde el iPhone: logo sin recorte y código de barras (1.9.40)", ["node", "pruebas/v1940_pdf_ios.js"]),
     ("Telegram: webhook con 403 se repara o se explica", ["php", "pruebas/v1918_telegram_webhook.php", str(srv)]),
     ("Barrido de pantallas (roles, tamaños y temas)", ["node", "pruebas/barrido.js"]),
 ]

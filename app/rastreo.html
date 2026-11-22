@@ -4653,6 +4653,17 @@ function pdfImgUna(i){var u=i.currentSrc||i.src;if(!u||/^data:/.test(u))return P
   return new Promise(function(ok,ko){var im=new Image();im.onload=function(){try{var M=1400,w=im.naturalWidth,h=im.naturalHeight;if(!w||!h)throw 0;var k=Math.min(1,M/Math.max(w,h)),cv=document.createElement("canvas");cv.width=Math.round(w*k);cv.height=Math.round(h*k);var cx=cv.getContext("2d");cx.drawImage(im,0,0,cv.width,cv.height);i.setAttribute("src",cv.toDataURL(/\.png|image\/png|logo/i.test(u)?"image/png":"image/jpeg",.88));ok()}catch(e){ko(e)}};im.onerror=ko;im.src=u})
   .catch(function(){return fetch(u,{credentials:"same-origin"}).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){return new Promise(function(ok,ko){var fr=new FileReader();fr.onload=function(){i.setAttribute("src",fr.result);ok()};fr.onerror=ko;fr.readAsDataURL(b)})})})
   .catch(function(){i.setAttribute("src","data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7")})}
+/* 1.9.40: en el iPhone (Safari) el PDF recortaba el logo y no dibujaba el código de barras: se espera a que cada imagen esté
+   decodificada, el logo lleva su ancho y alto exactos en píxeles (proporción original, sin recorte) y el código de barras
+   pasa a imagen PNG dibujada aquí (Safari no pinta un <svg> dentro del documento del PDF). */
+function pdfFijar(root){var im=[].slice.call(root.querySelectorAll("img"));
+  return Promise.all(im.map(function(i){return i.decode?i.decode().catch(function(){}):0})).then(function(){
+    [].slice.call(root.querySelectorAll(".ibrand img")).forEach(function(i){var w=i.naturalWidth,h=i.naturalHeight;if(!w||!h)return;var cs=getComputedStyle(i),mh=parseFloat(i.style.maxHeight)||parseFloat(cs.maxHeight)||46,mw=parseFloat(i.style.maxWidth)||parseFloat(cs.maxWidth)||150,k=Math.min(mh/h,mw/w);
+      i.setAttribute("width",Math.round(w*k));i.setAttribute("height",Math.round(h*k));i.style.width=Math.round(w*k)+"px";i.style.height=Math.round(h*k)+"px";i.style.maxWidth="none";i.style.maxHeight="none";i.style.objectFit="contain";i.style.boxSizing="content-box"});
+    [].slice.call(root.querySelectorAll("svg.barras")).forEach(function(sv){var vb=(sv.getAttribute("viewBox")||"").split(/\s+/).map(Number),W=vb[2],H=vb[3];if(!W||!H)return;var k=4,c=document.createElement("canvas");c.width=W*k;c.height=H*k;var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.fillStyle="#000";
+      [].forEach.call(sv.querySelectorAll("g rect"),function(r){x.fillRect(+r.getAttribute("x")*k,0,+r.getAttribute("width")*k,c.height)});
+      var bx=sv.getBoundingClientRect(),g=document.createElement("img");g.className="barras";g.alt=sv.getAttribute("aria-label")||"";g.src=c.toDataURL("image/png");g.style.cssText="display:block;width:"+(Math.round(bx.width)||190)+"px;height:"+(Math.round(bx.height)||34)+"px;border-radius:3px;background:#fff";sv.parentNode.replaceChild(g,sv)});
+    return Promise.all([].slice.call(root.querySelectorAll("img.barras")).map(function(i){return i.decode?i.decode().catch(function(){}):0}))})}
 function pdfImgsData(root){var im=[].slice.call(root.querySelectorAll("img"));return Promise.all(im.map(pdfImgUna)).then(function(){return Promise.all(im.map(function(i){return i.complete?0:new Promise(function(r){i.onload=i.onerror=r})}))})}
 function pdfClonarEstilos(src,dst){var cs=(src.ownerDocument.defaultView||window).getComputedStyle(src),t="";for(var k=0;k<cs.length;k++){var p=cs[k];t+=p+":"+cs.getPropertyValue(p)+";"}dst.setAttribute("style",t);var a=src.children,b=dst.children;for(var j=0;j<a.length&&j<b.length;j++)pdfClonarEstilos(a[j],b[j])}
 function pdfBytes(u){var b=atob(u.split(",")[1]),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
@@ -4690,7 +4701,7 @@ function pdfDibujar(svg,WPX,H){return new Promise(function(ok,ko){var im=new Ima
 function pdfDesdeHtml(html){var WPX=816,PH=Math.round(WPX*792/612),MG=34,fr=null;
   var fin=function(){try{fr&&fr.remove()}catch(e){}};
   return pdfMarco(WPX).then(function(f){fr=f;var d=f.contentDocument,box=d.createElement("div");box.id="printArea";box.className="pdfoff pdfdoc";box.style.cssText="display:block;width:"+WPX+"px;background:#fff;color:#16202b;padding:"+MG+"px 40px;box-sizing:border-box;margin:0;overflow:hidden";box.innerHTML=html;d.body.appendChild(box);pdfTraducir(box);
-    return pdfSvgImgs(box).then(function(){return pdfImgsData(box)}).then(function(){return new Promise(function(r){setTimeout(r,150)})}).then(function(){
+    return pdfSvgImgs(box).then(function(){return pdfImgsData(box)}).then(function(){return pdfFijar(box)}).then(function(){return new Promise(function(r){setTimeout(r,150)})}).then(function(){
       var H=Math.max(box.scrollHeight,200),Y=pdfCortes(box),cl=box.cloneNode(true);pdfClonarEstilos(box,cl);cl.setAttribute("xmlns","http://www.w3.org/1999/xhtml");cl.style.position="static";cl.style.left="0";cl.style.top="0";
       var xml=new XMLSerializer().serializeToString(cl),svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+WPX+'" height="'+H+'"><foreignObject x="0" y="0" width="100%" height="100%">'+xml+'</foreignObject></svg>';
       return pdfDibujar(svg,WPX,H).then(function(o){var cv=o.cv,sc=o.sc,pags=[],y=0,pri=true;

@@ -31,6 +31,18 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.40 · 22 de noviembre de 2026 (Claude) — PDF desde el iPhone: logo sin recorte y código de barras
+
+**Pedido del dueño** (con captura del informe descargado en un iPhone): «descargué este reporte y no tiene código de barras, y mira cómo se ve el logo» (logo cortado a la derecha dentro de su recuadro blanco).
+
+**Causa:** el PDF se arma dibujando el documento como SVG (foreignObject) en un lienzo. En Chrome sale bien (comprobado); en Safari del iPhone el logo tomaba un tamaño equivocado (la imagen recién cambiada a data URL aún no estaba decodificada cuando se copiaban los estilos) y el `<svg>` del código de barras dentro del documento no se pinta.
+
+**Qué se hizo:** `pdfFijar(box)` antes de dibujar: espera `img.decode()`, fija ancho y alto en píxeles del logo según su proporción y sus máximos, `object-fit:contain`; cambia cada `svg.barras` por un PNG dibujado en un lienzo (4×) con el mismo tamaño. Prueba `v1940_pdf_ios.js` (5/5).
+
+**Pendiente:** confirmar en un iPhone real (en esta sesión no hay Safari/WebKit). Si la captura del dueño era de una versión anterior a la 1.9.38, el código de barras no existía aún.
+
+---
+
 ## 1.9.39 · 22 de noviembre de 2026 (Claude) — WhatsApp por WuzAPI, Evolution API y Baileys API
 
 **Pedido del dueño:** «Integra también estas API: WuzAPI, Baileys API, Evolution API».
