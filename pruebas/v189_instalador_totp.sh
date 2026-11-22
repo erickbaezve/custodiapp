@@ -11,7 +11,7 @@ H=(-H "Origin: http://127.0.0.1:8096")
 esperar(){ for i in {1..50}; do curl -s -o /dev/null --max-time 1 http://127.0.0.1:$1/ && return 0; sleep 0.2; done; }
 # 1.9.42: el instalador limita las pruebas por IP (60 cada 10 min) en la carpeta temporal del sistema; al correr la prueba muchas veces seguidas
 # ese contador se llena y todo sale «Demasiadas pruebas seguidas». Se limpia al empezar (solo en la prueba).
-rm -f "$(php -r 'echo sys_get_temp_dir();')"/rcc_inst_*
+find "$(php -r 'echo sys_get_temp_dir();')" -maxdepth 1 -name 'rcc_inst_*' -delete 2>/dev/null # (con find: en zsh un comodín sin archivos corta la prueba)
 pkill -f "127.0.0.1:8099" 2>/dev/null; rm -rf $W/lic; mkdir -p $W/lic; cp -R $LS/. $W/lic/; find $W/lic/datos -type f ! -name .htaccess ! -name .gitignore -delete
 php -r "require '$W/lic/lib.php'; \$d=lic_leer(); \$d['clientes']['t1']=['nombre'=>'Transportes Prueba','clave'=>'AAAAA-BBBBB-CCCCC-DDDDD','estado'=>'activa','vence'=>date('Y-m-d',time()+365*86400),'plan'=>'total','funciones'=>[],'pagos'=>[],'creado'=>date('c')]; lic_guardar(\$d);"
 (php -S 127.0.0.1:8099 -t $W/lic >/dev/null 2>&1 &); sleep 0.8; esperar 8099
