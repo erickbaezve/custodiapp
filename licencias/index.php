@@ -296,6 +296,7 @@ if ($post) {
     else {
       $bytes = file_get_contents($_FILES['zip']['tmp_name']);
       if (substr($bytes, 0, 2) !== 'PK') $err = 'El archivo no es un ZIP.';
+      elseif (($tz = lic_zip_tipo_sistema($_FILES['zip']['tmp_name'], $ver)) !== '') $err = $tz; // 1.9.43: candado contra publicar el ZIP del panel
       else { $bytes = lic_zip_fijar_pub($bytes); /* 1.9.19 */ file_put_contents(__DIR__ . '/datos/actualizacion.zip', $bytes); @chmod(__DIR__ . '/datos/actualizacion.zip', 0600);
         $d['actualizacion'] = ['version' => $ver, 'sha256' => hash('sha256', $bytes), 'notas' => trim((string) ($_POST['notas'] ?? '')), 'fecha' => date('c'), 'bytes' => strlen($bytes), 'piloto' => !empty($_POST['piloto'])]; /* 1.6.97: piloto = solo el grupo piloto la ve */ lic_guardar($d); $msg = 'Versión ' . $ver . ' publicada. Los clientes verán el aviso en Configuración → Actualizaciones.'; }
     }

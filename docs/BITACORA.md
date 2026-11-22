@@ -31,11 +31,25 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.43 · 22 de noviembre de 2026 (Claude) — El aviso de suscripción no tapa la pantalla
+
+**Pedido del dueño** (captura en el iPhone): «el aviso de suscripción abajo no deja ver el resto».
+
+**Causa:** la barra del aviso (`#rcc-lic`, creada en `rcc-offline.js`) es fija abajo y en el celular ocupa 2 líneas (~63 px más la zona segura), pero la página dejaba un espacio fijo pensado para una línea, y en el celular la barra de navegación (`.top .tabs`, fija en `bottom:0`) quedaba debajo del aviso.
+
+**Qué se hizo:** la barra fija `--lich` en el `body` con su alto real (también al girar el teléfono) y suma la zona segura del iPhone; `body.lic-on` deja ese espacio; en pantallas de menos de 700 px la barra de navegación sube `--lich`; en el modo «dock» y «lateral» se usa el mismo valor. Problema encontrado: la primera regla quedó dentro de un bloque `@media (min-width:700px)` que empieza varias líneas antes; se movió al final de la hoja. Prueba `v1943_aviso_lic.js` (11/11: 390, 768 y 1366 px, con el código real que arma la barra).
+
+**Candado contra el paquete equivocado** (pedido del dueño: «actualicé el sistema y ahora me sale el inicio de sesión del panel de licencias; quizá seleccioné la actualización de licencias en vez de la del sistema; pongamos algo que impida que se instale donde no debe»): «Publicar actualización» del panel aceptaba cualquier ZIP; el de `rastreo-licencias.zip` trae su `.htaccess` (`DirectoryIndex index.php`) e `index.php`, y el actualizador del sistema los copiaba en la carpeta del sistema. Ahora: `lic_zip_tipo_sistema()` en el panel (exige index.html, api/index.php y lib/version.php, rechaza el del panel y una versión distinta a la escrita); `act_zip_tipo()` en el sistema (no instala nada que no sea del sistema); `act_limpiar_panel()` quita del sistema los archivos del panel (solo si de verdad son del panel) al actualizar y en el cron. «Actualizar este panel» ya rechazaba el paquete del sistema. Prueba `v1943_paquete.php` (11/11).
+
+**Pendiente:** la cuenta normal de Telegram (TelegramApiServer) va en la 1.9.44.
+
+---
+
 ## 1.9.42 · 22 de noviembre de 2026 (Claude) — Precintos más bajos
 
 **Pedido del dueño** (captura en el iPhone con la 1.9.41): «los cuadros de los precintos menos altos; en móvil pueden ser más pequeños que la guía; en PC y otras pantallas un precinto arriba y otro abajo, un poco menos altos, que los 2 juntos no pasen el alto de la guía».
 
-**Qué se hizo:** `.dprec` en pantallas de más de 600 px es una cuadrícula de 2 filas de `(--dh − 6 px)/2` con flujo por columnas (precinto 1 arriba, precinto 2 abajo; el 3.º y 4.º en otra columna); cada precinto en una línea («PRECINTO 1  204748949»). Con un solo precinto, una fila centrada. En el celular, 44 px de alto, lado a lado (el dueño los pidió aún más bajos), y se quitó el punto de color (`srvDot`) del detalle para ganar espacio. Luego pidió la letra de la guía más pequeña para ganar altura: `--dh` 74 px (64 px en el celular), número de 15 px (13,5 px en el celular) y botón de copiar más chico. También (captura del dueño): en Integraciones → WhatsApp los 5 botones de proveedor se salían a la derecha en el celular; ahora `.seg.waprov` es una cuadrícula con nombres cortos («Meta (oficial)», «OpenWA», «WuzAPI»…). Pruebas: la de respaldos dejaba vivo su S3 simulado en el puerto 8097 y la del instalador hablaba con él: ahora se libera el puerto y se espera al Telegram simulado. Prueba `v1941_guia_bloque.js` actualizada (38/38).
+**Qué se hizo:** `.dprec` en pantallas de más de 600 px es una cuadrícula de 2 filas de `(--dh − 6 px)/2` con flujo por columnas (precinto 1 arriba, precinto 2 abajo; el 3.º y 4.º en otra columna); cada precinto en una línea («PRECINTO 1  204748949»). Con un solo precinto, una fila centrada. En el celular, 44 px de alto, lado a lado (el dueño los pidió aún más bajos), y se quitó el punto de color (`srvDot`) del detalle para ganar espacio. Luego pidió la letra de la guía más pequeña para ganar altura: `--dh` 74 px (64 px en el celular), número de 15 px (13,5 px en el celular) y botón de copiar más chico. También (captura del dueño): en Integraciones → WhatsApp los 5 botones de proveedor se salían a la derecha en el celular; ahora `.seg.waprov` es una cuadrícula con nombres cortos («Meta (oficial)», «OpenWA», «WuzAPI»…). Pruebas: la de respaldos dejaba vivo su S3 simulado en el puerto 8097 y la del instalador hablaba con él (ahora se libera el puerto); el instalador limita a 60 pruebas cada 10 min por IP en la carpeta temporal del sistema y, de tanto correr la prueba, el contador se llenaba (ahora la prueba lo limpia); y los servidores de prueba se esperan hasta que respondan en vez de un «sleep» fijo. Prueba `v1941_guia_bloque.js` actualizada (38/38).
 
 ---
 

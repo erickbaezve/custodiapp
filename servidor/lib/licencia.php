@@ -135,6 +135,25 @@ function act_deshacer($f = null, $borrarPunto = true) {
     ajuste_guardar('licencia_cache', '');
     return ['version' => (string) ($m['anterior'] ?? ''), 'desde' => (string) ($m['nueva'] ?? ''), 'archivos' => $n];
 }
+/* 1.9.43: candado. Un paquete del PANEL DE LICENCIAS (rastreo-licencias.zip) publicado por error como actualización del sistema
+   reemplazaba .htaccess y dejaba index.php del panel: el sistema mostraba el ingreso del panel. Ahora solo se instala un paquete
+   que es del sistema, y si quedaron archivos del panel en la carpeta del sistema, se quitan. */
+const ACT_ARCHIVOS_PANEL = ['index.php', 'api.php', 'lib.php', 'mp.php', 'pago.php', 'contacto.php', 'descargar.php', 'logo.php', 'seguridad.php', 'geo.json', 'historial.json', 'desarrollador.json', 'i18n_correo.php'];
+function act_zip_tipo(ZipArchive $z) {
+    $h = fn($n) => $z->locateName($n) !== false;
+    if ($h('lib.php') && $h('api.php') && ($h('mp.php') || $h('descargar.php') || $h('pago.php'))) return 'licencias';
+    if ($h('api/index.php') && $h('lib/version.php') && $h('index.html')) return 'sistema';
+    return 'otro';
+}
+// Archivos del panel que quedaron en la carpeta del sistema (instalados por error): solo si de verdad son del panel
+function act_limpiar_panel($base = null) {
+    $base = $base ?: realpath(__DIR__ . '/..'); $q = [];
+    foreach (ACT_ARCHIVOS_PANEL as $n) { $f = $base . '/' . $n; if (!is_file($f)) continue; $c = (string) @file_get_contents($f, false, null, 0, 200000);
+        $esPanel = str_ends_with($n, '.json') ? (str_contains($c, '"versiones"') || str_contains($c, '"nombre"') || str_contains($c, '"paises"') || $n === 'geo.json' || $n === 'historial.json' || $n === 'desarrollador.json') : (bool) preg_match('/LIC_VERSION|lic_[a-z_]+\(|LIC_ARCHIVOS|Panel de licencias|panel de licencias/', $c);
+        if ($esPanel && @unlink($f)) $q[] = $n; }
+    if ($q) { try { auditar('panel_en_sistema_quitado', implode(', ', $q), null, 'aviso'); } catch (Throwable $e) {} }
+    return $q;
+}
 function actualizar_sistema_0() {
     act_estado_guardar('revisar', 'Verificando la versión publicada…');
     if (!class_exists('ZipArchive')) throw new RuntimeException('Su hosting no tiene la extensión ZIP de PHP. Actívela en cPanel → Seleccionar versión de PHP → Extensiones → zip.');
@@ -160,6 +179,8 @@ function actualizar_sistema_0() {
     $base = realpath(__DIR__ . '/..'); $tmp = $base . '/datos/act-' . bin2hex(random_bytes(4)) . '.zip';
     file_put_contents($tmp, $zipBytes); $z = new ZipArchive();
     if ($z->open($tmp) !== true) { @unlink($tmp); throw new RuntimeException('El archivo de actualización está dañado.'); }
+    $tipo = act_zip_tipo($z);
+    if ($tipo !== 'sistema') { $z->close(); @unlink($tmp); throw new RuntimeException($tipo === 'licencias' ? 'La actualización publicada es la del PANEL DE LICENCIAS (rastreo-licencias.zip), no la del sistema. No se instaló nada: avise a su proveedor para que publique rastreo-instalador.zip.' : 'La actualización publicada no es un paquete del sistema Custodiapp. No se instaló nada: avise a su proveedor.'); }
     $n = 0;
     // 1.8.6: punto de regreso: copia de cada archivo que se va a reemplazar (y lista de los nuevos) para «Deshacer actualización»
     $punto = act_punto_crear($z, $base, RCC_VERSION, (string) $a['version']);
@@ -180,6 +201,7 @@ function actualizar_sistema_0() {
         $n++;
     }
     $z->close(); @unlink($tmp);
+    act_limpiar_panel($base); // 1.9.43: archivos del panel instalados por error en versiones anteriores
     // La versión instalada es la publicada: así el sistema no vuelve a ofrecer la misma actualización aunque el paquete traiga otro número
     if (preg_match('/^\d+(\.\d+){1,3}$/', (string) $a['version'])) @file_put_contents($base . '/lib/version.php', "<?php\nconst RCC_VERSION = '" . $a['version'] . "';\n");
     if (function_exists('opcache_reset')) @opcache_reset();
