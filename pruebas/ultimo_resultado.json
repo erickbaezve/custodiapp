@@ -1,16 +1,16 @@
 {
- "version": "1.9.44",
- "fecha": "2026-11-22 21:21:25",
+ "version": "1.9.45",
+ "fecha": "2026-11-22 21:35:07",
  "php": "8.3.6",
- "ok": 1985,
- "total": 1985,
+ "ok": 1986,
+ "total": 1986,
  "todas_bien": true,
  "pruebas": [
   {
    "prueba": "Sesiones del teléfono",
    "ok": 5,
    "total": 5,
-   "segundos": 0.6,
+   "segundos": 0.5,
    "fallas": []
   },
   {
@@ -38,14 +38,14 @@
    "prueba": "Datos ajenos y concurrencia",
    "ok": 16,
    "total": 16,
-   "segundos": 2.0,
+   "segundos": 1.9,
    "fallas": []
   },
   {
    "prueba": "Centro de seguridad",
    "ok": 24,
    "total": 24,
-   "segundos": 10.0,
+   "segundos": 9.9,
    "fallas": []
   },
   {
@@ -59,14 +59,14 @@
    "prueba": "Listas automáticas",
    "ok": 15,
    "total": 15,
-   "segundos": 0.6,
+   "segundos": 0.5,
    "fallas": []
   },
   {
    "prueba": "Notificaciones push (API + Google)",
    "ok": 15,
    "total": 15,
-   "segundos": 0.8,
+   "segundos": 0.7,
    "fallas": []
   },
   {
@@ -87,7 +87,7 @@
    "prueba": "Respaldos: prueba de restauración",
    "ok": 9,
    "total": 9,
-   "segundos": 0.6,
+   "segundos": 0.5,
    "fallas": []
   },
   {
@@ -157,14 +157,14 @@
    "prueba": "Cerrar todas las demás sesiones",
    "ok": 12,
    "total": 12,
-   "segundos": 2.0,
+   "segundos": 2.1,
    "fallas": []
   },
   {
    "prueba": "CRM de WhatsApp",
    "ok": 26,
    "total": 26,
-   "segundos": 2.4,
+   "segundos": 2.5,
    "fallas": []
   },
   {
@@ -192,14 +192,14 @@
    "prueba": "PDF del informe y del cumplido en hoja carta",
    "ok": 24,
    "total": 24,
-   "segundos": 15.7,
+   "segundos": 16.2,
    "fallas": []
   },
   {
    "prueba": "Frecuencia del GPS y del SMS de cada teléfono",
    "ok": 18,
    "total": 18,
-   "segundos": 1.0,
+   "segundos": 0.9,
    "fallas": []
   },
   {
@@ -227,21 +227,21 @@
    "prueba": "Duplicados simultáneos, reintentos y GPS con memoria del servicio",
    "ok": 16,
    "total": 16,
-   "segundos": 2.3,
+   "segundos": 1.9,
    "fallas": []
   },
   {
    "prueba": "Excel con logo y confidencialidad, inactividad y direcciones",
    "ok": 18,
    "total": 18,
-   "segundos": 3.1,
+   "segundos": 3.0,
    "fallas": []
   },
   {
    "prueba": "Íconos de las apps desde un solo archivo",
    "ok": 10,
    "total": 10,
-   "segundos": 0.5,
+   "segundos": 0.4,
    "fallas": []
   },
   {
@@ -297,7 +297,7 @@
    "prueba": "Licencias: clave pública del panel incluida en el paquete (1.9.19)",
    "ok": 9,
    "total": 9,
-   "segundos": 0.0,
+   "segundos": 0.1,
    "fallas": []
   },
   {
@@ -311,7 +311,7 @@
    "prueba": "Reportes a 20 o más destinatarios: copia oculta, grupos y reintento sin repetir (1.9.19)",
    "ok": 8,
    "total": 8,
-   "segundos": 0.5,
+   "segundos": 0.6,
    "fallas": []
   },
   {
@@ -325,7 +325,7 @@
    "prueba": "Formularios de reporte, entrega y servicio ordenados (1.9.20)",
    "ok": 11,
    "total": 11,
-   "segundos": 0.6,
+   "segundos": 0.7,
    "fallas": []
   },
   {
@@ -374,7 +374,7 @@
    "prueba": "Paradas programadas: editor y estado en el detalle (1.9.25)",
    "ok": 9,
    "total": 9,
-   "segundos": 1.1,
+   "segundos": 1.0,
    "fallas": []
   },
   {
@@ -395,7 +395,7 @@
    "prueba": "Habilitar o editar un custodio en Usuarios actualiza su ficha y sus servicios (1.9.28)",
    "ok": 8,
    "total": 8,
-   "segundos": 0.6,
+   "segundos": 0.5,
    "fallas": []
   },
   {
@@ -528,21 +528,21 @@
    "prueba": "Guía y código de barras en un mismo bloque; «Precinto» rotulado; precintos más bajos (1.9.42)",
    "ok": 38,
    "total": 38,
-   "segundos": 1.7,
+   "segundos": 1.6,
    "fallas": []
   },
   {
    "prueba": "PDF: código de barras arriba de la guía y logo transparente sin fondo negro (1.9.41)",
-   "ok": 6,
-   "total": 6,
-   "segundos": 1.6,
+   "ok": 7,
+   "total": 7,
+   "segundos": 1.5,
    "fallas": []
   },
   {
    "prueba": "El aviso de suscripción no tapa el final de la pantalla ni la barra de navegación (1.9.43)",
    "ok": 11,
    "total": 11,
-   "segundos": 3.2,
+   "segundos": 3.1,
    "fallas": []
   },
   {
@@ -556,7 +556,7 @@
    "prueba": "Telegram con cuenta normal: conexión, chats, grupos, envío y primer contacto (1.9.44)",
    "ok": 30,
    "total": 30,
-   "segundos": 3.2,
+   "segundos": 3.0,
    "fallas": []
   },
   {

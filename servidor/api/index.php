@@ -58,6 +58,8 @@ if ($r === 'estado') {
     header('Access-Control-Allow-Origin: *');
     $ok = true; $inst = false; $nombre = '';
     try { db(); $inst = instalado(); $m = $inst ? doc_get('config/general') : null; $nombre = $m['marca']['nombre'] ?? ''; } catch (Throwable $e) { $ok = false; }
+    // 1.9.45: si quedaron archivos del panel de licencias en la carpeta del sistema (actualización equivocada), se quitan apenas alguien abre el sistema (como máximo una vez por hora)
+    if ($inst) { try { if ((int) ajuste('panel_limpio_t', '0') < time() - 3600) { ajuste_guardar('panel_limpio_t', (string) time()); require_once __DIR__ . '/../lib/licencia.php'; act_limpiar_panel(); } } catch (Throwable $e) {} }
     // 1.7.4 (auditoría externa): «estado» es público y ya no modifica datos; la migración «sin claves» corre en el cron y al ingresar un coordinador
     responder(['ok' => $ok, 'instalado' => $inst, 'sinconf' => !$ok && !is_file(__DIR__ . '/../config.local.php') && getenv('RCC_DB_DSN') === false && getenv('RCC_DB_HOST') === false, 'nombre' => $nombre, 'hora' => ahora_ms(), 'version' => RCC_VERSION, 'recaptcha' => recaptcha_activo() ? cfg('recaptcha_sitio') : '', 'recaptcha_v' => recaptcha_version(), 'captcha_propio' => captcha_propio_activo(), 'tg' => (bool) cfg('telegram_token'), 'correo' => (bool) (cfg('smtp_host') || cfg('api_clave') || cfg('correo_modo') === 'mail'), 'licencia' => $inst ? licencia_resumen() : null, 'marca' => $inst ? marca_sistema() : null, 'colores' => $inst ? colores_publicos($m) : null, 'plantilla' => $inst && ((($m['marca'] ?? [])['plantilla'] ?? '') === 'moderna') ? 'moderna' : '', 'sin_invitacion' => $inst && !empty(($m['marca'] ?? [])['sinInvitacion'])]); // 1.6.95: plantilla de la empresa para la pantalla de ingreso
 }

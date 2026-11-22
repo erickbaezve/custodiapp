@@ -37,6 +37,8 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 **Qué se hizo:** `.irot` en el encabezado del informe, cumplido y guía de salida: código de barras de 22 px (antes 34), número de 14 px (antes 17) con menos relleno; el rótulo pasa de ~81 a ~53 px de alto y sigue leyéndose. `v1941_pdf_rotulo.js` comprueba ahora que el rótulo mida 60 px o menos (7/7).
 
+Además, el dueño instaló la 1.9.44 y seguía viendo el ingreso del panel: la actualización la ejecuta la versión anterior (que no sabía limpiar) y la limpieza de la 1.9.44 solo corría en el cron. Ahora la consulta `estado` (la primera que hace la app al abrirse) llama a `act_limpiar_panel()` como máximo una vez por hora. Prueba `v1943_paquete.php` (12/12). Para su caso se le indicó borrar `index.php` por cPanel.
+
 ---
 
 ## 1.9.44 · 22 de noviembre de 2026 (Claude) — Telegram con una cuenta normal: todos los chats, grupos y canales

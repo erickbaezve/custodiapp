@@ -33,5 +33,9 @@ $T('se quitan los archivos del panel que quedaron en la carpeta del sistema (' .
 $T('los del sistema quedan intactos', is_file("$d/index.html") && is_file("$d/manifest.webmanifest"));
 file_put_contents("$d/index.php", "<?php header('Location: index.html');");
 $T('un index.php propio (que no es del panel) no se borra', act_limpiar_panel($d) === [] && is_file("$d/index.php"));
-array_map('unlink', glob("$d/*")); rmdir($d); array_map('unlink', glob("$tmp/*")); rmdir($tmp);
+array_map('unlink', glob("$d/*")); rmdir($d);
+// 1.9.45: al abrir el sistema (consulta «estado») se quitan solos, sin esperar al cron
+copy("$P/licencias/index.php", "$SRV/index.php"); copy("$P/licencias/mp.php", "$SRV/mp.php"); ajuste_guardar('panel_limpio_t', '0');
+$ctx = stream_context_create(['http' => ['timeout' => 15]]); @file_get_contents('http://localhost:8095/api/index.php?r=estado', false, $ctx);
+$T('1.9.45: al abrir el sistema se quita el index.php del panel (y los demás archivos del panel)', !is_file("$SRV/index.php") && !is_file("$SRV/mp.php")); array_map('unlink', glob("$tmp/*")); rmdir($tmp);
 echo "\n$ok/$n\n"; exit($ok === $n ? 0 : 1);
