@@ -310,6 +310,44 @@ case 'sesiones_info': {
 /* ----- 1.9.0: el bot de Telegram de la empresa toma su nombre y datos ----- */
 case 'telegram_personalizar': { solo_post(); $a = solo_admin(); require_once __DIR__ . '/../lib/telegram.php'; $r0 = tg_personalizar(true); auditar('telegram_personalizado', $r0['ok'] ? 'ok' : 'con errores', $a['id']); responder($r0); }
 
+/* ----- 1.9.43: Telegram con una cuenta normal (TelegramApiServer): conexión, chats, grupos y envío ----- */
+case 'tgu_estado': case 'tgu_config': case 'tgu_login': case 'tgu_webhook_set': case 'tgu_sinc': case 'tgu_lista': case 'tgu_chat': case 'tgu_enviar': case 'tgu_nuevo': {
+    $u = usuario_actual(); if (!in_array($u['rol'], ['admin', 'operador'], true)) err('Sin permiso.', 403);
+    require_once __DIR__ . '/../lib/mensajeria.php'; require_once __DIR__ . '/../lib/tg_cuenta.php';
+    if (!licencia_ok_funcion('telegram')) err('Telegram no está incluido en el plan contratado.', 403);
+    try {
+        if ($r === 'tgu_estado') { $c = tgu_cfg(); $o = ['cfg' => ['activo' => (bool) $c['activo'], 'url' => $c['url'], 'usuario' => $c['usuario'], 'sesion' => $c['sesion'], 'tope_nuevos' => (int) $c['tope_nuevos'], 'espera_nuevos' => (int) $c['espera_nuevos']], 'clave' => (bool) cfg('tgu_clave'), 'webhook' => $c['url'] !== '' && cfg('tgu_secreto') ? tgu_webhook_url() : ''];
+            $o += $c['url'] !== '' ? tgu_estado() : ['estado' => 'sin_configurar']; $o['hoy_nuevos'] = (int) ajuste('tgu_nuevos:' . date('Y-m-d'), '0'); responder($o); }
+        if ($r === 'tgu_lista') { $f = (string) ($_GET['f'] ?? 'todos'); if (!in_array($f, ['todos', 'personas', 'grupos', 'canales', 'no_leidos'], true)) $f = 'todos';
+            responder(['listo' => tgu_listo(), 'chats' => tgu_lista($f, mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 80)), 'sinc' => (int) ajuste('tgu_sinc', '0')]); }
+        if ($r === 'tgu_chat') { $p = (string) ($_GET['peer'] ?? ''); if (!tgu_peer_ok($p)) err('Chat no válido.'); tgu_esquema(); $c = q1('SELECT * FROM tgu_chats WHERE peer=?', [$p]); if (!$c) err('Chat no encontrado.', 404);
+            if (!empty($_GET['cargar']) && tgu_listo()) { try { tgu_historial($p, 50); } catch (RuntimeException $e) {} $c = q1('SELECT * FROM tgu_chats WHERE peer=?', [$p]); }
+            $M = array_reverse(q('SELECT msg_id, dir, tipo, texto, t, de, autor FROM tgu_mensajes WHERE peer=? ORDER BY t DESC, msg_id DESC LIMIT 100', [$p])->fetchAll());
+            $nom = []; foreach (q('SELECT id, nombre FROM usuarios')->fetchAll() as $x) $nom[$x['id']] = $x['nombre'];
+            foreach ($M as &$m) { $m['msg_id'] = (int) $m['msg_id']; $m['t'] = (int) $m['t']; $m['autor_nombre'] = $nom[$m['autor']] ?? ''; unset($m['autor']); } unset($m);
+            if ((int) $c['no_leidos']) q('UPDATE tgu_chats SET no_leidos=0 WHERE peer=?', [$p]);
+            responder(['chat' => ['peer' => $c['peer'], 'tipo' => $c['tipo'], 'titulo' => (string) ($c['titulo'] ?: ($c['usuario'] ? '@' . $c['usuario'] : $c['peer'])), 'usuario' => (string) $c['usuario']], 'mensajes' => $M]); }
+        solo_post(); $in = entrada();
+        if ($r === 'tgu_config') { if ($u['rol'] !== 'admin') err('Solo el coordinador configura la cuenta de Telegram.', 403);
+            $url = rtrim(trim((string) ($in['url'] ?? '')), '/'); if ($url !== '' && !owa_url_ok($url)) err('La dirección debe ser del mismo servidor (http://127.0.0.1:9503) o https con dominio público.');
+            $ses = trim((string) ($in['sesion'] ?? '')); if (!tgu_sesion_ok($ses)) err('Nombre de sesión no válido (letras, números, guion y guion bajo).');
+            $us = trim((string) ($in['usuario'] ?? '')); if ($us !== '' && !preg_match('/^[A-Za-z0-9._-]{1,60}$/', $us)) err('Usuario no válido.');
+            if (($in['clave'] ?? '') !== '') { if (!preg_match('/^[\x21-\x7e]{6,200}$/', (string) $in['clave'])) err('La clave no es válida.'); if (!cfg_guardar(['tgu_clave' => (string) $in['clave']])) err('No se pudo guardar config.local.php (permiso de escritura).'); }
+            $g = doc_get('config/general') ?: []; $g['mensajeria']['tgu'] = ['activo' => !empty($in['activo']), 'url' => $url, 'usuario' => $us, 'sesion' => $ses, 'tope_nuevos' => max(1, min(200, (int) ($in['tope_nuevos'] ?? 30))), 'espera_nuevos' => max(5, min(600, (int) ($in['espera_nuevos'] ?? 20)))];
+            doc_put('config/general', $g, $u['id']); auditar('tgu_config', $url, $u['id']); responder(['ok' => true]); }
+        if ($r === 'tgu_login') { if ($u['rol'] !== 'admin') err('Solo el coordinador conecta la cuenta de Telegram.', 403); limite('tgu_login:' . $u['id'], 10, 600);
+            $o = tgu_login((string) ($in['paso'] ?? ''), (string) ($in['valor'] ?? '')); if (($o['estado'] ?? '') === 'conectado') { try { tgu_registrar_webhook(); $o['webhook'] = true; } catch (RuntimeException $e) { $o['aviso'] = $e->getMessage(); } auditar('tgu_conectado', $o['cuenta']['usuario'] ?? '', $u['id']); }
+            responder($o); }
+        if ($r === 'tgu_webhook_set') { if ($u['rol'] !== 'admin') err('Sin permiso.', 403); tgu_registrar_webhook(); responder(['ok' => true]); }
+        if (!tgu_listo()) err('Active y configure la cuenta de Telegram en Integraciones.');
+        if ($r === 'tgu_sinc') { limite('tgu_sinc:' . $u['id'], 6, 60); responder(tgu_sincronizar(80)); }
+        limite('tgu_env:' . $u['id'], 30, 60);
+        if ($r === 'tgu_enviar') { $o = tgu_enviar((string) ($in['peer'] ?? ''), (string) ($in['texto'] ?? ''), $u['id']); responder(['ok' => true] + $o); }
+        if ($r === 'tgu_nuevo') { $o = tgu_nuevo_contacto((string) ($in['destino'] ?? ''), (string) ($in['texto'] ?? ''), $u['id'], mb_substr(trim((string) ($in['nombre'] ?? '')), 0, 60)); auditar('tgu_nuevo_contacto', mb_substr((string) ($in['destino'] ?? ''), 0, 40), $u['id']); responder(['ok' => true] + $o); }
+    } catch (RuntimeException $e) { err($e->getMessage()); }
+    err('Acción no válida.');
+}
+
 /* ----- 1.9.2: CRM de WhatsApp (coordinador y operador) ----- */
 case 'wa_crm_lista': case 'wa_crm_chat': case 'wa_crm_enviar': case 'wa_crm_plantilla': case 'wa_crm_contacto': {
     $u = usuario_actual(); if (!in_array($u['rol'], ['admin', 'operador'], true)) err('Sin permiso.', 403); require_once __DIR__ . '/../lib/wa_crm.php'; wa_crm_esquema();
