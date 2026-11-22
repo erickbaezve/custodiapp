@@ -1,5 +1,9 @@
 [
 {
+"v": "v361 · 1.9.43",
+"t": "**El aviso de suscripción ya no tapa la pantalla.** La barra del aviso (abajo, «Su suscripción vence…») mide su alto real (en el celular ocupa 2 líneas) y la página deja ese espacio al final; en el celular la barra de navegación sube encima del aviso en vez de quedar tapada. Se puede seguir cerrando con «Cerrar». **Candado contra el paquete equivocado:** el panel de licencias ya no deja publicar para los clientes un archivo que no sea `rastreo-instalador.zip` (si sube `rastreo-licencias.zip` lo rechaza y dice cuál usar; también si la versión escrita no coincide con la del archivo), y el sistema se niega a instalar un paquete del panel. Si un sistema quedó mostrando el ingreso del panel (archivos del panel instalados por error), al instalar la actualización correcta o en el cron diario se quitan esos archivos sin tocar los del sistema. Recuperación manual: abra `https://SU-DOMINIO/index.html`, entre como coordinador y use *Actualizaciones → Deshacer actualización*."
+},
+{
 "v": "v360 · 1.9.42",
 "t": "**Precintos más bajos.** En el celular los recuadros de los precintos son bajos (44 px, uno al lado del otro) y se quitó el punto de color junto a la guía para ganar espacio. La letra del número de guía es más pequeña y el rótulo más bajo (64 px en el celular, 74 px en pantallas grandes). En *Integraciones → WhatsApp*, los 5 proveedores van en una cuadrícula que cabe en el celular (antes se salían de la pantalla) (el estado se sigue viendo arriba, «EN RUTA»). En tablet, laptop y computador van uno arriba y otro abajo, con el rótulo y el número en una línea, y los dos juntos no pasan del alto de la guía (con más de dos, siguen en otra columna)."
 },
