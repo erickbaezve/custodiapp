@@ -37,7 +37,7 @@
 "lib/respaldo.php": "bf09403530f4f3a607d868096bbc0c4b8165eba075b2e8e58d1b25c7e6f6ff93",
 "lib/seguridad.php": "ac9306b7457c774a6ab265ceeeac25d002a27b4aabfcbba9b53c16653fb131a3",
 "lib/telegram.php": "6c3e2dd1597e436240daa3954a7a09aaf5233d3f490e048efc92d1f369186331",
-"lib/tg_cuenta.php": "eef2f2114e6c6c611eaad95c8705674fd72dcff426fba2ec83b6ba5dd7be3ca7",
+"lib/tg_cuenta.php": "47ec7545f0845d0f64fd0b4db7834084788a2dcd948b3f02e23926c489f22eb5",
 "lib/tg_mas.php": "8c17dd43aae93864cb0062f30db61452f4f2cdf9165c447dc1acd7e5e3c2fa11",
 "lib/tg_reporte.php": "47ba3ce5e28a154c5bf680751b66e85f6c71646b675ad09457477f3e061e450c",
 "lib/tg_roles.php": "be345792f6b55a3812645e38564faaa580c6dc690b21b92d942b82c9ea2f86e0",
