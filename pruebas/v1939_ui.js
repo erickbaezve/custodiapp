@@ -16,7 +16,7 @@ const srv=http.createServer((q,s)=>{const u=q.url.split('?')[0];if(u==='/'){s.wr
     let enviado=null,guardado=null;window.claude={standalone:true};st.config={};st.db={doc:()=>({set:x=>{guardado=x;return Promise.resolve()}})};ev('llamarAPI=function(r,b){enviado=[r,b];return Promise.resolve({ok:true})}');
     ev('msjGuardar')();return new Promise(res=>setTimeout(()=>res({o,guardado,enviado:ev('enviado')}),300))});
   const {o,guardado,enviado}=r;
-  T('el selector ofrece Meta, OpenWA, WuzAPI, Evolution API y Baileys API',['meta','openwa','wuzapi','evolution','baileys'].every(k=>o.meta.includes('data-waprov="'+k+'"')));
+  T('el selector ofrece Meta, OpenWA, WuzAPI, Evolution API y Baileys API en cuadrícula (cabe en el celular)',/class="seg waprov"/.test(o.meta)&&['meta','openwa','wuzapi','evolution','baileys'].every(k=>o.meta.includes('data-waprov="'+k+'"')));
   T('WuzAPI: dirección, token del usuario (guardado) y webhook secreto; sin instancia',/Token del usuario de WuzAPI/.test(o.wuz)&&/Guardada \(cifrada\)/.test(o.wuz)&&o.wuz.includes('p=wuzapi&amp;k=abc')&&!/id="gw_ins"/.test(o.wuz)&&/asternic\/wuzapi/.test(o.wuz));
   T('WuzAPI no muestra los campos de Meta (Phone Number ID, nombres de plantillas)',!/wa_pid/.test(o.wuz)&&!/Nombre de la plantilla/.test(o.wuz));
   T('Evolution: clave apikey, nombre de instancia, QR y código para vincular con el número',/apikey/.test(o.evo)&&/id="gw_ins"/.test(o.evo)&&/data:image\/png;base64,AAAA/.test(o.evo)&&/WZYEH1YY/.test(o.evo));
