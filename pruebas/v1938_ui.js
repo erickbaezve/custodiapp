@@ -14,7 +14,7 @@ function leer128(svg,tabla){const R=[...svg.matchAll(/<rect x="(\d+)" y="0" widt
   const r=await p.evaluate(()=>{const ev=__ev,s={id:'s1',numero:'GV-10452',estado:'ruta',cliente:'C',origen:'A',destino:'B',placa:'P1',inicioRuta:new Date().toISOString()};
     return {svg:ev('barrasSvg')('GV-10452',40),tabla:ev('C128'),inf:ev('informeHtml')(s,[]),cum:ev('cumplidoHtml')(Object.assign({},s,{estado:'entregado',entregadoEn:new Date().toISOString()}),[])}});
   T('el código de barras de la guía se lee como «GV-10452» (Code 128 con su dígito de control)',leer128(r.svg,r.tabla)==='GV-10452');
-  T('va en el informe y en el cumplido en PDF, bajo el número de guía',/Guía GV-10452<\/b><div class="ibarras"><svg class="barras"/.test(r.inf)&&/Guía GV-10452<\/b><div class="ibarras"><svg class="barras"/.test(r.cum));
+  T('va en el informe y en el cumplido en PDF, arriba del número de guía',/<div class="irot"><div class="ibarras"><svg class="barras"[^]*?<b><small>GUÍA<\/small> GV-10452<\/b>/.test(r.inf)&&/<div class="irot"><div class="ibarras"><svg class="barras"/.test(r.cum));
   // detalle: servicio programado (sin «Ver en el mapa») → «Aviso de vía» ocupa todo el ancho y es naranja
   const d=await p.evaluate(()=>{const st=__ev('st');st.fase='ok';st.perfilOk=true;st.logged=true;st.uid='u1';st.perfil={rol:'admin'};st.isOwner=true;st.canEdit=true;
     st.servicios=[{id:'s1',numero:'GV-10452',estado:'programado',cliente:'C',origen:'Villa Del Rosario',destino:'San Antonio',placa:'P1',conductor:{nombre:'X'},escolta:{nombre:'Y'}}];st.selId='s1';st.view='detalle';st.selRep=[];__ev('render')(true);
