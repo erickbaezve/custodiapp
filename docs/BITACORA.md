@@ -31,6 +31,14 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.41 · 22 de noviembre de 2026 (Claude) — Guía y código de barras en un mismo bloque; precinto rotulado
+
+**Pedido del dueño** (captura del detalle en el iPhone, v1.9.39): «el código de barras debe verse junto a la guía, en el mismo módulo o franja, quizá blanca; el precinto debe identificarse, solo aparece un número; ajusta móvil, PC, tablet, laptop».
+
+**Qué se hizo:** `.gbloque` envuelve la guía y `.dbarras` (franja blanca dentro del bloque oscuro de la guía, a lo ancho del bloque). `.seal.big` lleva `<small>Precinto</small>` encima del número. Prueba `v1941_guia_bloque.js` (21/21: 360, 390, 768, 1024 y 1440 px, claro y oscuro, sin desborde).
+
+---
+
 ## 1.9.40 · 22 de noviembre de 2026 (Claude) — PDF desde el iPhone: logo sin recorte y código de barras
 
 **Pedido del dueño** (con captura del informe descargado en un iPhone): «descargué este reporte y no tiene código de barras, y mira cómo se ve el logo» (logo cortado a la derecha dentro de su recuadro blanco).

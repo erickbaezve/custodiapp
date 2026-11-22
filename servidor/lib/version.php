@@ -1,2 +1,2 @@
 <?php
-const RCC_VERSION = '1.9.40';
+const RCC_VERSION = '1.9.41';

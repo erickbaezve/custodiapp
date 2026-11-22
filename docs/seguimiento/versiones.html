@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.40",
+  actual: "1.9.41",
   fechaActual: "22 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.41", fecha: "22 nov 2026", titulo: "Guía y código de barras en un mismo bloque; precinto rotulado",
+      chips: [["ok","21/21 prueba nueva"]],
+      hecho: ["El código de barras va dentro del bloque de la guía, sobre una franja blanca.","Cada precinto dice «Precinto» encima del número.","Revisado en celular, tablet, laptop y computador, claro y oscuro."],
+      problemas: [],
+      archivos: ["app/rastreo.html","pruebas/v1941_guia_bloque.js"]
+    },
     {
       v: "1.9.40", fecha: "22 nov 2026", titulo: "PDF desde el iPhone: logo completo y código de barras",
       chips: [["ok","5/5 prueba nueva"],["warn","confirmar en un iPhone real"]],
