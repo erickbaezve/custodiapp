@@ -1,65 +1,65 @@
 {
  "version": "1.9.44",
- "fecha": "2026-11-22 21:17:19",
+ "fecha": "2026-11-22 21:21:25",
  "php": "8.3.6",
- "ok": 1983,
+ "ok": 1985,
  "total": 1985,
- "todas_bien": false,
+ "todas_bien": true,
  "pruebas": [
   {
    "prueba": "Sesiones del teléfono",
    "ok": 5,
    "total": 5,
-   "segundos": 0.7,
+   "segundos": 0.6,
    "fallas": []
   },
   {
    "prueba": "Permisos por rol",
    "ok": 8,
    "total": 8,
-   "segundos": 1.0,
+   "segundos": 0.9,
    "fallas": []
   },
   {
    "prueba": "GPS de la app",
    "ok": 8,
    "total": 8,
-   "segundos": 0.7,
+   "segundos": 0.6,
    "fallas": []
   },
   {
    "prueba": "GPS por SMS",
    "ok": 14,
    "total": 14,
-   "segundos": 0.7,
+   "segundos": 0.6,
    "fallas": []
   },
   {
    "prueba": "Datos ajenos y concurrencia",
    "ok": 16,
    "total": 16,
-   "segundos": 2.2,
+   "segundos": 2.0,
    "fallas": []
   },
   {
    "prueba": "Centro de seguridad",
    "ok": 24,
    "total": 24,
-   "segundos": 10.1,
+   "segundos": 10.0,
    "fallas": []
   },
   {
    "prueba": "Difusión",
    "ok": 21,
    "total": 21,
-   "segundos": 0.5,
+   "segundos": 0.6,
    "fallas": []
   },
   {
    "prueba": "Listas automáticas",
    "ok": 15,
    "total": 15,
-   "segundos": 0.5,
+   "segundos": 0.6,
    "fallas": []
   },
   {
@@ -87,7 +87,7 @@
    "prueba": "Respaldos: prueba de restauración",
    "ok": 9,
    "total": 9,
-   "segundos": 0.5,
+   "segundos": 0.6,
    "fallas": []
   },
   {
@@ -192,28 +192,28 @@
    "prueba": "PDF del informe y del cumplido en hoja carta",
    "ok": 24,
    "total": 24,
-   "segundos": 14.9,
+   "segundos": 15.7,
    "fallas": []
   },
   {
    "prueba": "Frecuencia del GPS y del SMS de cada teléfono",
    "ok": 18,
    "total": 18,
-   "segundos": 0.9,
+   "segundos": 1.0,
    "fallas": []
   },
   {
    "prueba": "Nombre de la ubicación: punto a 200 m o dirección exacta",
    "ok": 10,
    "total": 10,
-   "segundos": 2.8,
+   "segundos": 2.9,
    "fallas": []
   },
   {
    "prueba": "Vistas: itinerario, hora en listas, Eliminar y aviso del GPS",
    "ok": 15,
    "total": 15,
-   "segundos": 3.5,
+   "segundos": 3.7,
    "fallas": []
   },
   {
@@ -227,21 +227,21 @@
    "prueba": "Duplicados simultáneos, reintentos y GPS con memoria del servicio",
    "ok": 16,
    "total": 16,
-   "segundos": 2.0,
+   "segundos": 2.3,
    "fallas": []
   },
   {
    "prueba": "Excel con logo y confidencialidad, inactividad y direcciones",
    "ok": 18,
    "total": 18,
-   "segundos": 3.0,
+   "segundos": 3.1,
    "fallas": []
   },
   {
    "prueba": "Íconos de las apps desde un solo archivo",
    "ok": 10,
    "total": 10,
-   "segundos": 0.4,
+   "segundos": 0.5,
    "fallas": []
   },
   {
@@ -276,7 +276,7 @@
    "prueba": "Pantallas 1.9.18: Guardar todo, buscador al habilitar, GPS de todos, editar rutas y ciudades",
    "ok": 22,
    "total": 22,
-   "segundos": 1.2,
+   "segundos": 1.1,
    "fallas": []
   },
   {
@@ -304,14 +304,14 @@
    "prueba": "Política de seguridad sin scripts en línea: instalador y panel (1.9.19)",
    "ok": 6,
    "total": 6,
-   "segundos": 1.7,
+   "segundos": 1.6,
    "fallas": []
   },
   {
    "prueba": "Reportes a 20 o más destinatarios: copia oculta, grupos y reintento sin repetir (1.9.19)",
    "ok": 8,
    "total": 8,
-   "segundos": 0.6,
+   "segundos": 0.5,
    "fallas": []
   },
   {
@@ -325,7 +325,7 @@
    "prueba": "Formularios de reporte, entrega y servicio ordenados (1.9.20)",
    "ok": 11,
    "total": 11,
-   "segundos": 0.7,
+   "segundos": 0.6,
    "fallas": []
   },
   {
@@ -339,7 +339,7 @@
    "prueba": "Nuevo usuario: volver de Destinatario a otro rol (1.9.21)",
    "ok": 5,
    "total": 5,
-   "segundos": 0.8,
+   "segundos": 0.9,
    "fallas": []
   },
   {
@@ -353,7 +353,7 @@
    "prueba": "Teclado que no se cierra, ingreso que no se reinicia, aviso de vencidos (1.9.23)",
    "ok": 6,
    "total": 6,
-   "segundos": 5.7,
+   "segundos": 5.6,
    "fallas": []
   },
   {
@@ -374,7 +374,7 @@
    "prueba": "Paradas programadas: editor y estado en el detalle (1.9.25)",
    "ok": 9,
    "total": 9,
-   "segundos": 1.0,
+   "segundos": 1.1,
    "fallas": []
   },
   {
@@ -395,7 +395,7 @@
    "prueba": "Habilitar o editar un custodio en Usuarios actualiza su ficha y sus servicios (1.9.28)",
    "ok": 8,
    "total": 8,
-   "segundos": 0.5,
+   "segundos": 0.6,
    "fallas": []
   },
   {
@@ -409,7 +409,7 @@
    "prueba": "Sala de control por Telegram: vincular, aprobar, rechazar, buscar y reportar (1.9.29)",
    "ok": 19,
    "total": 19,
-   "segundos": 3.2,
+   "segundos": 3.3,
    "fallas": []
   },
   {
@@ -444,7 +444,7 @@
    "prueba": "Dos custodios en todo: compartir, Telegram, correo, PDF, enlace público, Excel y buscadores (1.9.33)",
    "ok": 12,
    "total": 12,
-   "segundos": 0.8,
+   "segundos": 0.9,
    "fallas": []
   },
   {
@@ -465,7 +465,7 @@
    "prueba": "Fotos selladas en el servidor con mini mapa (app, web y Telegram) (1.9.36)",
    "ok": 9,
    "total": 9,
-   "segundos": 0.9,
+   "segundos": 0.8,
    "fallas": []
   },
   {
@@ -486,7 +486,7 @@
    "prueba": "WhatsApp por OpenWA (no oficial)",
    "ok": 26,
    "total": 26,
-   "segundos": 2.7,
+   "segundos": 2.8,
    "fallas": []
   },
   {
@@ -521,28 +521,28 @@
    "prueba": "PDF desde el iPhone: logo sin recorte y código de barras (1.9.40)",
    "ok": 5,
    "total": 5,
-   "segundos": 1.4,
+   "segundos": 1.5,
    "fallas": []
   },
   {
    "prueba": "Guía y código de barras en un mismo bloque; «Precinto» rotulado; precintos más bajos (1.9.42)",
    "ok": 38,
    "total": 38,
-   "segundos": 1.5,
+   "segundos": 1.7,
    "fallas": []
   },
   {
    "prueba": "PDF: código de barras arriba de la guía y logo transparente sin fondo negro (1.9.41)",
    "ok": 6,
    "total": 6,
-   "segundos": 1.5,
+   "segundos": 1.6,
    "fallas": []
   },
   {
    "prueba": "El aviso de suscripción no tapa el final de la pantalla ni la barra de navegación (1.9.43)",
    "ok": 11,
    "total": 11,
-   "segundos": 3.0,
+   "segundos": 3.2,
    "fallas": []
   },
   {
@@ -554,19 +554,16 @@
   },
   {
    "prueba": "Telegram con cuenta normal: conexión, chats, grupos, envío y primer contacto (1.9.44)",
-   "ok": 28,
+   "ok": 30,
    "total": 30,
-   "segundos": 2.9,
-   "fallas": [
-    "FALLA el chat aparece con el nombre de la persona y sin leer",
-    "FALLA un mensaje de grupo aparece como grupo (también envuelto en «update»)"
-   ]
+   "segundos": 3.2,
+   "fallas": []
   },
   {
    "prueba": "Telegram con cuenta normal: pantalla e Integraciones (1.9.44)",
    "ok": 12,
    "total": 12,
-   "segundos": 0.6,
+   "segundos": 0.7,
    "fallas": []
   },
   {
@@ -580,7 +577,7 @@
    "prueba": "Barrido de pantallas (roles, tamaños y temas)",
    "ok": 954,
    "total": 954,
-   "segundos": 85.3,
+   "segundos": 85.5,
    "fallas": []
   }
  ]
