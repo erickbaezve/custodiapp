@@ -150,7 +150,7 @@ function bot_wa_cuerpo($to, $texto, $conBotones = true) {
 }
 function bot_wa_enviar($to, $texto, $conBotones = true) {
     require_once __DIR__ . '/mensajeria.php';
-    $w = wa_cfg(); if (($w['proveedor'] ?? 'meta') !== 'openwa' && (empty($w['phoneId']) || !cfg('wa_token'))) return false; // 1.9.9: con OpenWA no hay ID de número ni token de Meta
+    $w = wa_cfg(); if (($w['proveedor'] ?? 'meta') === 'meta' && (empty($w['phoneId']) || !cfg('wa_token'))) return false; // 1.9.9: con OpenWA no hay ID de número ni token de Meta
     $body = bot_wa_cuerpo($to, $texto, $conBotones);
     // 1.9.2: por wa_graph (mismo envío) y la respuesta queda en la conversación del CRM de WhatsApp
     require_once __DIR__ . '/wa_crm.php';

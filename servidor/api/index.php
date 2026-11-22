@@ -177,6 +177,18 @@ if ($r === 'wa_webhook') {
     try { bot_wa_webhook($raw); } catch (Throwable $e) { error_log('[rcc] bot wa: ' . $e->getMessage()); }
     exit;
 }
+if ($r === 'gw_webhook') {
+    // 1.9.39: webhook de WuzAPI, Evolution API o Baileys API. Se autentica con el secreto de la dirección (k=…), comparado en tiempo constante.
+    require_once __DIR__ . '/../lib/mensajeria.php'; require_once __DIR__ . '/../lib/pasarelas.php';
+    $raw = (string) file_get_contents('php://input'); $p = (string) ($_GET['p'] ?? '');
+    if (!in_array($p, ['wuzapi', 'evolution', 'baileys'], true) || !gw_secreto_ok((string) ($_GET['k'] ?? ''))) { http_response_code(403); exit('Clave no válida'); }
+    if (gw_prov() !== $p || !licencia_ok_funcion('whatsapp')) { http_response_code(200); exit('ok'); }
+    $form = $_POST; http_response_code(200); header('Content-Type: text/plain'); echo 'ok'; @session_write_close(); if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+    foreach (gw_a_meta($p, $raw, $form) as $meta) { $mraw = json_encode($meta, JSON_UNESCAPED_UNICODE);
+        try { require_once __DIR__ . '/../lib/wa_crm.php'; wa_crm_registrar($mraw); } catch (Throwable $e) { error_log('[rcc] gw crm: ' . $e->getMessage()); }
+        try { require_once __DIR__ . '/../lib/bot.php'; bot_wa_webhook($mraw); } catch (Throwable $e) { error_log('[rcc] gw bot: ' . $e->getMessage()); } }
+    exit;
+}
 if ($r === 'owa_webhook') {
     // 1.9.9: webhook de OpenWA (WhatsApp no oficial). Firma HMAC-SHA256 del cuerpo con el secreto registrado al «Conectar».
     require_once __DIR__ . '/../lib/mensajeria.php'; require_once __DIR__ . '/../lib/openwa.php';
@@ -1286,7 +1298,7 @@ case 'bot_config': {
     }
     $wh = cfg('telegram_token') ? tg_api('getWebhookInfo') : [];
     $W = wa_cfg(); $waMot = '';
-    if (($W['proveedor'] ?? 'meta') === 'openwa') { if (!wa_activo()) $waMot = 'WhatsApp por OpenWA no está conectado o está apagado: revise «WhatsApp API» (Conectar y escanear el QR).'; }
+    if (($W['proveedor'] ?? 'meta') !== 'meta') { if (!wa_activo()) { require_once __DIR__ . '/../lib/pasarelas.php'; $waMot = 'WhatsApp por ' . (GW_NOMBRE[$W['proveedor']] ?? 'OpenWA') . ' no está conectado o está apagado: revise «WhatsApp API» (Conectar y escanear el QR).'; } }
     elseif (($W['phoneId'] ?? '') === '' || !cfg('wa_token')) $waMot = 'Falta el ID del número o el token de Meta en «WhatsApp API».';
     elseif (empty($W['activo'])) $waMot = 'WhatsApp API está configurada pero apagada: actívela en «WhatsApp API».';
     elseif (!licencia_ok_funcion('whatsapp')) $waMot = 'Su plan no incluye WhatsApp. Pida a su proveedor que lo active.';

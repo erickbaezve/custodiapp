@@ -31,6 +31,26 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.39 · 22 de noviembre de 2026 (Claude) — WhatsApp por WuzAPI, Evolution API y Baileys API
+
+**Pedido del dueño:** «Integra también estas API: WuzAPI, Baileys API, Evolution API».
+
+**Qué se hizo:**
+- `servidor/lib/pasarelas.php` (nuevo): una capa común para los servidores no oficiales (OpenWA, WuzAPI, Evolution, Baileys): `gw_texto`, `gw_ubicacion`, `gw_imagen`, `gw_conectar`, `gw_estado` (mismos estados que OpenWA: sin_sesion, initializing, qr_ready, ready, disconnected), `gw_a_meta` (webhook → formato de Meta, para que el CRM y el bot no cambien) y `gw_desde_meta` (lo que arman el bot y el CRM → texto). OpenWA sigue en `openwa.php` y la capa lo llama.
+- WuzAPI: encabezado `Token`, `/chat/send/text|image|location`, `/session/status|qr|connect`, `POST /webhook`; webhook en JSON o en formulario (`jsonData`), eventos `Message` (Info.Sender, IsFromMe, IsGroup, ID, PushName) y `ReadReceipt` (MessageIDs).
+- Evolution API v2: encabezado `apikey`, `/instance/create|connect|connectionState`, `/message/sendText|sendMedia|sendLocation`, `/webhook/set`; eventos `messages.upsert` (key.remoteJid, fromMe, id; message.conversation / extendedTextMessage / locationMessage / imageMessage) y `messages.update` (DELIVERY_ACK, READ).
+- Baileys API (nizarfadlan, continuación de ookamiiixd): `x-api-key`, `/sessions/add` (QR), `/sessions/{id}/status`, `/{id}/messages/send {jid,type:"number",message}`; el webhook va en su `.env` (`URL_WEBHOOK`).
+- Webhook común `?r=gw_webhook&p=<proveedor>&k=<secreto>` (secreto `gw_secreto` cifrado, comparación en tiempo constante; un webhook de un proveedor que no es el elegido se ignora). Claves nuevas cifradas: `wuz_clave`, `evo_clave`, `bly_clave`, `gw_secreto`.
+- Mensajería, bot, CRM, diagnóstico y «Conectar / Ver estado» pasan de «si es OpenWA» a «si no es Meta».
+- App: selector con 5 proveedores; `gwFS()` con dirección, clave, instancia, ayuda de instalación, dirección del webhook y QR (Evolution también muestra el código para vincular con el número). Estado y QR comunes en `owaEstHtml()`.
+- Pruebas: `v1939_pasarelas.js` (34/34, tres servidores simulados), `v1939_ui.js` (8/8). `v199_openwa.js` sigue 26/26. Se quitó la línea repetida de OpenWA en `pruebas_todas.py`.
+
+**Problemas:** la documentación en línea de Evolution (doc.evolution-api.com) y la de Baileys API (Postman) no abrieron desde esta sesión: las rutas de Evolution v2 y de Baileys API se tomaron de sus repositorios y de su uso conocido, y el lector de webhooks acepta las variantes (lista, `messages`, `remoteJidAlt`). WuzAPI se revisó con su API.md. Un comentario `//` en medio de una línea PHP volvió a comentar el resto (ya estaba en las lecciones). El servidor de pruebas es una copia: hay que reiniciarlo tras cambiar el código.
+
+**Pendiente:** probar con servidores reales de WuzAPI, Evolution y Baileys API en el VPS del dueño. Baileys API está archivado: se recomienda Evolution o WuzAPI.
+
+---
+
 ## 1.9.38 · 21 de noviembre de 2026 (Claude) — OpenWA en la rama, código de barras, precinto por Telegram y ajustes
 
 **Pedidos del dueño:** «implementa OpenWA (github.com/rmyndharis/OpenWA, open-wa.org), revísalo bien»; «Aviso de vía no se ve bien en móvil cuando el servicio está programado y debe ir naranja»; «la guía puede ir acompañada de un código de barras, también en el PDF»; «no veo el cambio de precinto al hacer reportes en Telegram»; «no aparece la opción de operador en Telegram»; «las imágenes que envíe la sala también deben tener pie, con la ubicación más reciente, de quién es, y el mapa»; «las cédulas de custodios no se deben repetir, igual las de choferes»; «si un chofer lleva GPS ¿por qué aparece como custodio en el mapa?»; «agregué datos de ejemplo y en Telegram no aparecen».

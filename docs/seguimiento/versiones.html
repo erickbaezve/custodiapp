@@ -96,8 +96,8 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.38",
-  fechaActual: "21 nov 2026",
+  actual: "1.9.39",
+  fechaActual: "22 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
   pliego: [
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.39", fecha: "22 nov 2026", titulo: "WhatsApp por WuzAPI, Evolution API y Baileys API",
+      chips: [["ok","42/42 pruebas nuevas"],["ok","OpenWA 26/26"]],
+      hecho: ["Nuevos proveedores de WhatsApp (no oficiales, con QR): WuzAPI, Evolution API y Baileys API.","Avisos con texto, pin de ubicación y fotos; bot, CRM y código de ingreso por cualquiera de ellos.","Webhook común con clave secreta; claves cifradas."],
+      problemas: ["Las páginas de documentación de Evolution y de Baileys API no abrieron: se usó el repositorio y un lector tolerante."],
+      archivos: ["servidor/lib/pasarelas.php","servidor/lib/mensajeria.php","servidor/lib/wa_crm.php","servidor/api/index.php","servidor/api/extra.php","app/rastreo.html"]
+    },
     {
       v: "1.9.38", fecha: "21 nov 2026", titulo: "WhatsApp por OpenWA, código de barras y ajustes",
       chips: [["ok","1856/1856 pruebas"],["ok","OpenWA 26/26 (simulado)"],["warn","OpenWA sin probar con un servidor real"]],

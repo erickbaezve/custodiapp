@@ -22513,5 +22513,170 @@
 "Ubicación de:",
 "Location of:",
 "Localização de:"
+],
+[
+", Docker, puerto 8080) y cree un usuario con su token de administrador:",
+", Docker, port 8080) and create a user with your admin token:",
+", Docker, porta 8080) e crie um usuário com seu token de administrador:"
+],
+[
+", puerto 8080, con su docker-compose de Postgres y Redis). La clave es la de",
+", port 8080, with its Postgres and Redis docker-compose). The key is the one in",
+", porta 8080, com seu docker-compose de Postgres e Redis). A chave é a de"
+],
+[
+": si puede, prefiera Evolution API o WuzAPI. En su archivo .env ponga",
+": if you can, prefer Evolution API or WuzAPI. In its .env file set",
+": se puder, prefira Evolution API ou WuzAPI. No arquivo .env coloque"
+],
+[
+"Baileys API (no oficial)",
+"Baileys API (unofficial)",
+"Baileys API (não oficial)"
+],
+[
+"Clave de API (API_KEY)",
+"API key (API_KEY)",
+"Chave de API (API_KEY)"
+],
+[
+"Clave de API (apikey)",
+"API key (apikey)",
+"Chave de API (apikey)"
+],
+[
+"Código QR de WhatsApp",
+"WhatsApp QR code",
+"Código QR do WhatsApp"
+],
+[
+"Dirección del webhook (secreta: no la comparta)",
+"Webhook address (secret: do not share it)",
+"Endereço do webhook (secreto: não compartilhe)"
+],
+[
+"Ese proyecto está archivado y ya no recibe arreglos",
+"That project is archived and no longer gets fixes",
+"Esse projeto está arquivado e não recebe mais correções"
+],
+[
+"Evolution API (no oficial)",
+"Evolution API (unofficial)",
+"Evolution API (não oficial)"
+],
+[
+"Instale Evolution API v2 en su servidor (",
+"Install Evolution API v2 on your server (",
+"Instale a Evolution API v2 no seu servidor ("
+],
+[
+"Instale WuzAPI en su servidor (",
+"Install WuzAPI on your server (",
+"Instale o WuzAPI no seu servidor ("
+],
+[
+"No hay plantillas ni ventana de 24 horas: los avisos salen como texto, con el pin de la ubicación y las fotos del comprobante.",
+"There are no templates or 24-hour window: notices go out as text, with the location pin and the proof photos.",
+"Não há modelos nem janela de 24 horas: os avisos saem como texto, com o pino da localização e as fotos do comprovante."
+],
+[
+"Nombre de la instancia",
+"Instance name",
+"Nome da instância"
+],
+[
+"O vincule con el número de teléfono usando este código:",
+"Or link with the phone number using this code:",
+"Ou vincule com o número de telefone usando este código:"
+],
+[
+"Primero guarde (botón «Guardar mensajería»), luego toque «Conectar»: el sistema",
+"First save (button «Save messaging»), then tap «Connect»: the system",
+"Primeiro salve (botão «Salvar mensagens»), depois toque em «Conectar»: o sistema"
+],
+[
+"Proveedor de WhatsApp no válido.",
+"Invalid WhatsApp provider.",
+"Provedor de WhatsApp inválido."
+],
+[
+"Token del usuario de WuzAPI",
+"WuzAPI user token",
+"Token do usuário do WuzAPI"
+],
+[
+"WhatsApp por",
+"WhatsApp via",
+"WhatsApp por"
+],
+[
+"WuzAPI (no oficial)",
+"WuzAPI (unofficial)",
+"WuzAPI (não oficial)"
+],
+[
+"crea la sesión",
+"creates the session",
+"cria a sessão"
+],
+[
+"de su archivo .env. «Conectar» crea la instancia si no existe.",
+"in your .env file. «Connect» creates the instance if it does not exist.",
+"do seu arquivo .env. «Conectar» cria a instância se não existir."
+],
+[
+"la dirección que aparece abajo al tocar «Conectar».",
+"the address shown below when you tap «Connect».",
+"o endereço que aparece abaixo ao tocar em «Conectar»."
+],
+[
+"no está conectado o está apagado: revise «WhatsApp API» (Conectar y escanear el QR).",
+"is not connected or is turned off: check «WhatsApp API» (Connect and scan the QR).",
+"não está conectado ou está desligado: revise «WhatsApp API» (Conectar e escanear o QR)."
+],
+[
+"no está conectado: en Integraciones → WhatsApp API toque «Conectar» y escanee el QR con el teléfono.",
+"is not connected: in Integrations → WhatsApp API tap «Connect» and scan the QR with the phone.",
+"não está conectado: em Integrações → WhatsApp API toque em «Conectar» e escaneie o QR com o telefone."
+],
+[
+"y muestra el QR para escanear.",
+"and shows the QR to scan.",
+"e mostra o QR para escanear."
+],
+[
+"registra el webhook con su clave secreta",
+"registers the webhook with its secret key",
+"registra o webhook com sua chave secreta"
+],
+[
+"no es oficial:",
+"is not official:",
+"não é oficial:"
+],
+[
+"Elija primero un proveedor no oficial (OpenWA, WuzAPI, Evolution API o Baileys API) y guarde.",
+"First choose an unofficial provider (OpenWA, WuzAPI, Evolution API or Baileys API) and save.",
+"Escolha primeiro um provedor não oficial (OpenWA, WuzAPI, Evolution API ou Baileys API) e salve."
+],
+[
+"Nombre de la instancia no válido (letras, números y guion).",
+"Invalid instance name (letters, numbers and hyphen).",
+"Nome da instância inválido (letras, números e hífen)."
+],
+[
+"(clave o token equivocado)",
+"(wrong key or token)",
+"(chave ou token errado)"
+],
+[
+"no se usan plantillas de Meta: escriba el mensaje como texto.",
+"Meta templates are not used: write the message as text.",
+"não se usam modelos da Meta: escreva a mensagem como texto."
+],
+[
+"Elija primero un proveedor de WhatsApp no oficial y guarde.",
+"First choose an unofficial WhatsApp provider and save.",
+"Escolha primeiro um provedor de WhatsApp não oficial e salve."
 ]
 ]
