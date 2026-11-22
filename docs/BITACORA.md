@@ -35,7 +35,9 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 **Pedido del dueño** (captura del detalle en el iPhone, v1.9.39): «el código de barras debe verse junto a la guía, en el mismo módulo o franja, quizá blanca; el precinto debe identificarse, solo aparece un número; ajusta móvil, PC, tablet, laptop».
 
-**Qué se hizo:** `.gbloque` envuelve la guía y `.dbarras` (franja blanca dentro del bloque oscuro de la guía, a lo ancho del bloque). `.seal.big` lleva `<small>Precinto</small>` encima del número. Prueba `v1941_guia_bloque.js` (21/21: 360, 390, 768, 1024 y 1440 px, claro y oscuro, sin desborde).
+Después mandó de referencia una guía impresa (código de barras arriba, franja negra «GUIA No:» abajo) y preguntó cómo se verían 2 precintos en el celular.
+
+**Qué se hizo:** `.gbloque` es un rótulo blanco con borde: `.dbarras` arriba y la `.guia` en franja negra abajo. `.seal.big` lleva `<small>Precinto</small>` (o «Precinto 1», «Precinto 2») encima del número; en pantallas de 600 px o menos los precintos van en cuadrícula a lo ancho y el botón de copiar queda junto al rótulo. Prueba `v1941_guia_bloque.js` (31/31: 360, 390, 768, 1024 y 1440 px, claro y oscuro, sin desborde).
 
 ---
 
