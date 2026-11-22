@@ -40,7 +40,10 @@ if ($f === 'getUpdates') { if ($k === '111111') { http_response_code(409); exit(
 if ($f === 'getWebhookInfo') exit(json_encode(['ok' => true, 'result' => ['url' => $k === '111111' ? 'https://app.custodiapp.tech/api/index.php?r=telegram' : '']]));
 if ($f === 'sendMessage') { $c = $_POST['chat_id'] ?? ''; file_put_contents(__DIR__ . '/tg_enviados.txt', $c . "\n", FILE_APPEND); exit(json_encode(in_array($c, ['555', '7770001234'], true) ? ['ok' => true] : ['ok' => false, 'description' => 'Bad Request: chat not found'])); }
 PHPX
+# 1.9.42: el puerto 8097 lo usa antes la prueba de respaldos (S3 simulado): se libera y se espera a que el Telegram simulado responda
+pkill -f "127.0.0.1:8097"; sleep 0.5
 : > $W/tg_enviados.txt; (php -S 127.0.0.1:8097 $W/tg.php >/dev/null 2>&1 &)
+for i in {1..30}; do [[ $(curl -s http://127.0.0.1:8097/bot1:x/getMe) == *notirastreo_bot* ]] && break; sleep 0.2; done
 pkill -f "127.0.0.1:8096"; sleep 0.3; (RCC_TG_BASE=http://127.0.0.1:8097 php -S 127.0.0.1:8096 -t $W/srv >/dev/null 2>&1 &); sleep 0.8
 prep2(){ pkill -f "127.0.0.1:8096"; sleep 0.3; rm -rf $W/srv; mkdir -p $W/srv; cp -R $SRC/. $W/srv/; rm -rf $W/srv/datos $W/srv/config.local.php; mkdir -p $W/srv/datos; (RCC_TG_BASE=http://127.0.0.1:8097 php -S 127.0.0.1:8096 -t $W/srv >/dev/null 2>&1 &); sleep 0.8; }
 prep2; J=$W/j3; rm -f $J; form $J; curl -s -c $J -b $J $H -d "csrf=$CS&db_tipo=sqlite" $B >/dev/null; form $J

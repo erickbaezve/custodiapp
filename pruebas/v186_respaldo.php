@@ -20,5 +20,6 @@ $T('la copia externa es idéntica y sigue cifrada', is_file($obj) && file_get_co
 putenv('RCC_S3_CLAVE_ACCESO=OTRACLAVE'); $f = respaldo_externo($b); $T('si el almacenamiento rechaza, queda registrado el error', $f && !$f['ok'] && strpos($f['error'] ?? '', '403') !== false);
 putenv('RCC_S3_CLAVE_ACCESO=CLAVEPRUEBA'); ajuste_guardar('respaldo_ultimo', '0'); $na = respaldo_auto(false);
 $T('el respaldo automático diario también se copia afuera (' . $na . ')', $na && is_file($dir . '/obj_respaldos-prueba_respaldos_' . $na)); if ($na) @unlink(respaldo_dir() . '/' . $na);
-proc_terminate($pr); array_map('unlink', glob($dir . '/*')); @rmdir($dir); @unlink(respaldo_dir() . '/' . $b);
+proc_terminate($pr); @exec("pkill -f \"127.0.0.1:8097\""); // 1.9.42: también los procesos hijos del servidor simulado
+ array_map('unlink', glob($dir . '/*')); @rmdir($dir); @unlink(respaldo_dir() . '/' . $b);
 echo "$ok/$n\n"; exit($ok === $n ? 0 : 1);
