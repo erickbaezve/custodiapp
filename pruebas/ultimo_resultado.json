@@ -1,8 +1,8 @@
 {
  "version": "1.9.42",
- "fecha": "2026-11-22 20:43:39",
+ "fecha": "2026-11-22 20:48:43",
  "php": "8.3.6",
- "ok": 1916,
+ "ok": 1913,
  "total": 1921,
  "todas_bien": false,
  "pruebas": [
@@ -10,28 +10,28 @@
    "prueba": "Sesiones del teléfono",
    "ok": 5,
    "total": 5,
-   "segundos": 0.7,
+   "segundos": 0.6,
    "fallas": []
   },
   {
    "prueba": "Permisos por rol",
    "ok": 8,
    "total": 8,
-   "segundos": 0.9,
+   "segundos": 1.0,
    "fallas": []
   },
   {
    "prueba": "GPS de la app",
    "ok": 8,
    "total": 8,
-   "segundos": 0.6,
+   "segundos": 0.7,
    "fallas": []
   },
   {
    "prueba": "GPS por SMS",
    "ok": 14,
    "total": 14,
-   "segundos": 0.6,
+   "segundos": 0.7,
    "fallas": []
   },
   {
@@ -45,28 +45,28 @@
    "prueba": "Centro de seguridad",
    "ok": 24,
    "total": 24,
-   "segundos": 10.0,
+   "segundos": 10.1,
    "fallas": []
   },
   {
    "prueba": "Difusión",
    "ok": 21,
    "total": 21,
-   "segundos": 0.6,
+   "segundos": 0.8,
    "fallas": []
   },
   {
    "prueba": "Listas automáticas",
    "ok": 15,
    "total": 15,
-   "segundos": 0.6,
+   "segundos": 0.7,
    "fallas": []
   },
   {
    "prueba": "Notificaciones push (API + Google)",
    "ok": 15,
    "total": 15,
-   "segundos": 0.9,
+   "segundos": 1.1,
    "fallas": []
   },
   {
@@ -94,7 +94,7 @@
    "prueba": "Panel de licencias: Difusión",
    "ok": 16,
    "total": 16,
-   "segundos": 0.6,
+   "segundos": 0.5,
    "fallas": []
   },
   {
@@ -115,7 +115,7 @@
    "prueba": "Auditoría interna: panel de licencias",
    "ok": 7,
    "total": 7,
-   "segundos": 0.2,
+   "segundos": 0.3,
    "fallas": []
   },
   {
@@ -127,10 +127,13 @@
   },
   {
    "prueba": "Instalador: app de códigos y Telegram",
-   "ok": 5,
+   "ok": 2,
    "total": 10,
-   "segundos": 5.9,
+   "segundos": 6.5,
    "fallas": [
+    "FALLA Probar código: correcto y guardado",
+    "FALLA al instalar con el código vencido no sale «no coincide»",
+    "FALLA el coordinador quedó creado con la app de códigos vinculada ()",
     "FALLA bot con webhook a otra instalación: token válido y lo explica (no «no inició»)",
     "FALLA reconoce al usuario (también por un toque de botón, sin importar mayúsculas) y envía la prueba",
     "FALLA sin mensajes recientes: pide escribir /start y explica las 24 h",
@@ -198,28 +201,28 @@
    "prueba": "PDF del informe y del cumplido en hoja carta",
    "ok": 24,
    "total": 24,
-   "segundos": 16.2,
+   "segundos": 16.9,
    "fallas": []
   },
   {
    "prueba": "Frecuencia del GPS y del SMS de cada teléfono",
    "ok": 18,
    "total": 18,
-   "segundos": 1.0,
+   "segundos": 1.1,
    "fallas": []
   },
   {
    "prueba": "Nombre de la ubicación: punto a 200 m o dirección exacta",
    "ok": 10,
    "total": 10,
-   "segundos": 2.9,
+   "segundos": 3.2,
    "fallas": []
   },
   {
    "prueba": "Vistas: itinerario, hora en listas, Eliminar y aviso del GPS",
    "ok": 15,
    "total": 15,
-   "segundos": 3.6,
+   "segundos": 3.5,
    "fallas": []
   },
   {
@@ -233,14 +236,14 @@
    "prueba": "Duplicados simultáneos, reintentos y GPS con memoria del servicio",
    "ok": 16,
    "total": 16,
-   "segundos": 2.0,
+   "segundos": 2.2,
    "fallas": []
   },
   {
    "prueba": "Excel con logo y confidencialidad, inactividad y direcciones",
    "ok": 18,
    "total": 18,
-   "segundos": 3.0,
+   "segundos": 3.1,
    "fallas": []
   },
   {
@@ -261,7 +264,7 @@
    "prueba": "Vistas 1.9.18: lista en celular con hora de 12 h e ingreso de la app",
    "ok": 21,
    "total": 21,
-   "segundos": 3.1,
+   "segundos": 3.0,
    "fallas": []
   },
   {
@@ -317,7 +320,7 @@
    "prueba": "Reportes a 20 o más destinatarios: copia oculta, grupos y reintento sin repetir (1.9.19)",
    "ok": 8,
    "total": 8,
-   "segundos": 0.5,
+   "segundos": 0.6,
    "fallas": []
   },
   {
@@ -443,21 +446,21 @@
    "prueba": "Telegram con botones: pantallas en el mismo mensaje, Atrás, respuestas rápidas y cola de aprobación (1.9.32)",
    "ok": 19,
    "total": 19,
-   "segundos": 3.0,
+   "segundos": 3.2,
    "fallas": []
   },
   {
    "prueba": "Dos custodios en todo: compartir, Telegram, correo, PDF, enlace público, Excel y buscadores (1.9.33)",
    "ok": 12,
    "total": 12,
-   "segundos": 0.9,
+   "segundos": 0.8,
    "fallas": []
   },
   {
    "prueba": "Telegram: nombre del lugar y fotos selladas con los datos del reporte (1.9.34)",
    "ok": 11,
    "total": 11,
-   "segundos": 1.7,
+   "segundos": 1.6,
    "fallas": []
   },
   {
@@ -471,14 +474,14 @@
    "prueba": "Fotos selladas en el servidor con mini mapa (app, web y Telegram) (1.9.36)",
    "ok": 9,
    "total": 9,
-   "segundos": 0.8,
+   "segundos": 0.9,
    "fallas": []
   },
   {
    "prueba": "La app envía los datos de cada foto para el sello (1.9.36)",
    "ok": 6,
    "total": 6,
-   "segundos": 0.7,
+   "segundos": 0.6,
    "fallas": []
   },
   {
@@ -492,14 +495,14 @@
    "prueba": "WhatsApp por OpenWA (no oficial)",
    "ok": 26,
    "total": 26,
-   "segundos": 2.9,
+   "segundos": 2.7,
    "fallas": []
   },
   {
    "prueba": "Código de barras de la guía, «Aviso de vía» y cédulas únicas (1.9.38)",
    "ok": 10,
    "total": 10,
-   "segundos": 0.9,
+   "segundos": 0.7,
    "fallas": []
   },
   {
@@ -513,28 +516,28 @@
    "prueba": "WhatsApp por WuzAPI, Evolution API y Baileys API (1.9.39)",
    "ok": 34,
    "total": 34,
-   "segundos": 4.9,
+   "segundos": 5.0,
    "fallas": []
   },
   {
    "prueba": "Integraciones: campos de WuzAPI, Evolution API y Baileys API (1.9.39)",
    "ok": 8,
    "total": 8,
-   "segundos": 0.9,
+   "segundos": 1.1,
    "fallas": []
   },
   {
    "prueba": "PDF desde el iPhone: logo sin recorte y código de barras (1.9.40)",
    "ok": 5,
    "total": 5,
-   "segundos": 1.5,
+   "segundos": 1.6,
    "fallas": []
   },
   {
    "prueba": "Guía y código de barras en un mismo bloque; «Precinto» rotulado; precintos más bajos (1.9.42)",
    "ok": 38,
    "total": 38,
-   "segundos": 1.6,
+   "segundos": 1.9,
    "fallas": []
   },
   {
@@ -555,7 +558,7 @@
    "prueba": "Barrido de pantallas (roles, tamaños y temas)",
    "ok": 954,
    "total": 954,
-   "segundos": 86.1,
+   "segundos": 85.8,
    "fallas": []
   }
  ]
