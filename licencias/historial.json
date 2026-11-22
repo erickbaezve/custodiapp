@@ -1,5 +1,9 @@
 [
 {
+"v": "v358 · 1.9.40",
+"t": "**PDF desde el iPhone.** El informe, el cumplido y la guía de salida descargados desde un iPhone mostraban el logo recortado y no traían el código de barras de la guía. Ahora, antes de armar el PDF, el logo toma su ancho y alto exactos (sin recorte, en su proporción) y el código de barras se convierte en imagen, que Safari sí dibuja."
+},
+{
 "v": "v357 · 1.9.39",
 "t": "**WhatsApp por WuzAPI, Evolution API o Baileys API.** Además de la API oficial de Meta y de OpenWA, en *Integraciones → WhatsApp → Proveedor* se puede elegir **WuzAPI**, **Evolution API** o **Baileys API** (servidores propios, no oficiales, que conectan un número dedicado escaneando un QR). Se pone la dirección del servidor (por ejemplo `http://127.0.0.1:8080` en el mismo VPS), su clave (WuzAPI: token del usuario; Evolution: `AUTHENTICATION_API_KEY`; Baileys API: `API_KEY`) y, en Evolution y Baileys, el nombre de la instancia. «Conectar» crea la instancia o sesión si falta, registra el webhook (WuzAPI y Evolution) y muestra el QR (Evolution además da un código para vincular con el número). En Baileys API el webhook se pone en el `.env` de ese servidor (`URL_WEBHOOK`) con la dirección que muestra Integraciones. El webhook lleva una clave secreta en la dirección (no la comparta). Funcionan igual que OpenWA: avisos de salida y entrega como texto con el pin de la ubicación y las fotos del comprobante, el bot, el CRM (sin ventana de 24 h) y el código de ingreso. Instalación: WuzAPI `git clone https://github.com/asternic/wuzapi && cd wuzapi && docker compose up -d` y crear el usuario con `POST /admin/users`; Evolution API con su docker-compose (imagen `evoapicloud/evolution-api`, Postgres y Redis). Baileys API (nizarfadlan/baileys-api) está **archivado**: prefiera Evolution o WuzAPI."
 },
