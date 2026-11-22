@@ -39,6 +39,8 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 **Qué se hizo:** la barra fija `--lich` en el `body` con su alto real (también al girar el teléfono) y suma la zona segura del iPhone; `body.lic-on` deja ese espacio; en pantallas de menos de 700 px la barra de navegación sube `--lich`; en el modo «dock» y «lateral» se usa el mismo valor. Problema encontrado: la primera regla quedó dentro de un bloque `@media (min-width:700px)` que empieza varias líneas antes; se movió al final de la hoja. Prueba `v1943_aviso_lic.js` (11/11: 390, 768 y 1366 px, con el código real que arma la barra).
 
+**Candado contra el paquete equivocado** (pedido del dueño: «actualicé el sistema y ahora me sale el inicio de sesión del panel de licencias; quizá seleccioné la actualización de licencias en vez de la del sistema; pongamos algo que impida que se instale donde no debe»): «Publicar actualización» del panel aceptaba cualquier ZIP; el de `rastreo-licencias.zip` trae su `.htaccess` (`DirectoryIndex index.php`) e `index.php`, y el actualizador del sistema los copiaba en la carpeta del sistema. Ahora: `lic_zip_tipo_sistema()` en el panel (exige index.html, api/index.php y lib/version.php, rechaza el del panel y una versión distinta a la escrita); `act_zip_tipo()` en el sistema (no instala nada que no sea del sistema); `act_limpiar_panel()` quita del sistema los archivos del panel (solo si de verdad son del panel) al actualizar y en el cron. «Actualizar este panel» ya rechazaba el paquete del sistema. Prueba `v1943_paquete.php` (11/11).
+
 **Pendiente:** la cuenta normal de Telegram (TelegramApiServer) va en la 1.9.44.
 
 ---

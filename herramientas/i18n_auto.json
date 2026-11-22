@@ -22683,5 +22683,25 @@
 "Meta (oficial)",
 "Meta (official)",
 "Meta (oficial)"
+],
+[
+"La actualización publicada es la del PANEL DE LICENCIAS (rastreo-licencias.zip), no la del sistema. No se instaló nada: avise a su proveedor para que publique rastreo-instalador.zip.",
+"The published update is the LICENSE PANEL package (rastreo-licencias.zip), not the system one. Nothing was installed: ask your provider to publish rastreo-instalador.zip.",
+"A atualização publicada é a do PAINEL DE LICENÇAS (rastreo-licencias.zip), não a do sistema. Nada foi instalado: avise seu provedor para publicar rastreo-instalador.zip."
+],
+[
+"La actualización publicada no es un paquete del sistema Custodiapp. No se instaló nada: avise a su proveedor.",
+"The published update is not a Custodiapp system package. Nothing was installed: tell your provider.",
+"A atualização publicada não é um pacote do sistema Custodiapp. Nada foi instalado: avise seu provedor."
+],
+[
+"Ese archivo es la actualización del PANEL DE LICENCIAS (rastreo-licencias.zip). Para los clientes se publica rastreo-instalador.zip. No se publicó nada. (El panel se actualiza en «Actualizar este panel».)",
+"That file is the LICENSE PANEL update (rastreo-licencias.zip). For clients, publish rastreo-instalador.zip. Nothing was published. (The panel is updated in «Update this panel».)",
+"Esse arquivo é a atualização do PAINEL DE LICENÇAS (rastreo-licencias.zip). Para os clientes publique rastreo-instalador.zip. Nada foi publicado. (O painel é atualizado em «Atualizar este painel».)"
+],
+[
+"Ese ZIP no es la actualización del sistema Custodiapp (le falta index.html, api/index.php o lib/version.php). Use rastreo-instalador.zip. No se publicó nada.",
+"That ZIP is not the Custodiapp system update (index.html, api/index.php or lib/version.php is missing). Use rastreo-instalador.zip. Nothing was published.",
+"Esse ZIP não é a atualização do sistema Custodiapp (falta index.html, api/index.php ou lib/version.php). Use rastreo-instalador.zip. Nada foi publicado."
 ]
 ]

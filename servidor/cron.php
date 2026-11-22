@@ -31,3 +31,6 @@ require_once __DIR__ . '/lib/centro.php'; try { $ig = centro_integridad_auto(); 
 
 // 1.6.77 (auditoría §6): monitoreo y limpieza diaria del historial GPS
 require_once __DIR__ . '/lib/monitor.php'; try { $mp = monitor_revisar(); echo 'Monitoreo: ' . ($mp ? implode(', ', array_keys($mp)) : 'todo en orden') . "\n"; echo 'GPS purgado: ' . gps_purgar_auto() . " posiciones\n"; } catch (Throwable $e) { echo 'Monitoreo: ' . $e->getMessage() . "\n"; }
+
+// 1.9.43: si quedaron archivos del panel de licencias en la carpeta del sistema (actualización equivocada), se quitan
+require_once __DIR__ . '/lib/licencia.php'; try { $lp = act_limpiar_panel(); if ($lp) echo 'Archivos del panel quitados: ' . implode(', ', $lp) . "\n"; } catch (Throwable $e) {}
