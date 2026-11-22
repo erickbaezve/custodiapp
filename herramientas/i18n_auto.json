@@ -22703,5 +22703,275 @@
 "Ese ZIP no es la actualización del sistema Custodiapp (le falta index.html, api/index.php o lib/version.php). Use rastreo-instalador.zip. No se publicó nada.",
 "That ZIP is not the Custodiapp system update (index.html, api/index.php or lib/version.php is missing). Use rastreo-instalador.zip. Nothing was published.",
 "Esse ZIP não é a atualização do sistema Custodiapp (falta index.html, api/index.php ou lib/version.php). Use rastreo-instalador.zip. Nada foi publicado."
+],
+[
+"(queda en",
+"(it runs at",
+"(fica em"
+],
+[
+", solo accesible desde el mismo servidor).",
+", reachable only from the same server).",
+", acessível apenas do mesmo servidor)."
+],
+[
+"; además, cada 5 minutos el sistema trae los chats recientes.",
+"; in addition, every 5 minutes the system fetches recent chats.",
+"; além disso, a cada 5 minutos o sistema traz os chats recentes."
+],
+[
+"Abrir la bandeja",
+"Open the inbox",
+"Abrir a caixa de entrada"
+],
+[
+"Activar la cuenta de Telegram",
+"Enable the Telegram account",
+"Ativar a conta do Telegram"
+],
+[
+"Aquí: escriba la dirección, guarde e inicie sesión con el número, el código que llega por Telegram y, si tiene, la contraseña de dos pasos.",
+"Here: type the address, save and sign in with the number, the code that arrives on Telegram and, if any, the two-step password.",
+"Aqui: escreva o endereço, salve e entre com o número, o código que chega pelo Telegram e, se tiver, a senha de duas etapas."
+],
+[
+"Bandeja en Más → «Telegram (cuenta)»",
+"Inbox in More → «Telegram (account)»",
+"Caixa em Mais → «Telegram (conta)»"
+],
+[
+"Buscar chat",
+"Search chat",
+"Buscar chat"
+],
+[
+"Buscar chat, grupo o mensaje",
+"Search chat, group or message",
+"Buscar chat, grupo ou mensagem"
+],
+[
+"Chat no válido.",
+"Invalid chat.",
+"Chat inválido."
+],
+[
+"Con el número dedicado, saque el",
+"With the dedicated number, get the",
+"Com o número dedicado, obtenha o"
+],
+[
+"Conecte la cuenta en Integraciones → «Telegram: cuenta normal».",
+"Connect the account in Integrations → «Telegram: regular account».",
+"Conecte a conta em Integrações → «Telegram: conta normal»."
+],
+[
+"Contraseña de dos pasos",
+"Two-step password",
+"Senha de duas etapas"
+],
+[
+"Cuenta de Telegram conectada.",
+"Telegram account connected.",
+"Conta do Telegram conectada."
+],
+[
+"Cuenta normal de Telegram (no un bot):",
+"Regular Telegram account (not a bot):",
+"Conta normal do Telegram (não um bot):"
+],
+[
+"Código que llegó a Telegram",
+"Code received on Telegram",
+"Código que chegou ao Telegram"
+],
+[
+"Dirección de TelegramApiServer",
+"TelegramApiServer address",
+"Endereço do TelegramApiServer"
+],
+[
+"El código no es correcto.",
+"The code is not correct.",
+"O código não está correto."
+],
+[
+"El código venció: pida otro.",
+"The code expired: request another one.",
+"O código expirou: peça outro."
+],
+[
+"Elija el chat o grupo al que quiere enviar el resumen del servicio.",
+"Choose the chat or group to send the service summary to.",
+"Escolha o chat ou grupo para enviar o resumo do serviço."
+],
+[
+"Elija un chat o un grupo.",
+"Choose a chat or a group.",
+"Escolha um chat ou um grupo."
+],
+[
+"En su servidor instale TelegramApiServer:",
+"On your server install TelegramApiServer:",
+"No seu servidor instale o TelegramApiServer:"
+],
+[
+"Enviar a un chat o grupo de Telegram",
+"Send to a Telegram chat or group",
+"Enviar para um chat ou grupo do Telegram"
+],
+[
+"Escriba el dato.",
+"Type the value.",
+"Escreva o dado."
+],
+[
+"Escriba el destino y el mensaje.",
+"Type the recipient and the message.",
+"Escreva o destino e a mensagem."
+],
+[
+"Escriba su mensaje…",
+"Type your message…",
+"Escreva sua mensagem…"
+],
+[
+"Escribir a alguien nuevo",
+"Write to someone new",
+"Escrever para alguém novo"
+],
+[
+"Ese número no tiene Telegram o su privacidad no permite encontrarlo por número. Pídale su @usuario.",
+"That number has no Telegram or its privacy doesn't allow finding it by number. Ask for their @username.",
+"Esse número não tem Telegram ou a privacidade não permite encontrá-lo pelo número. Peça o @usuário."
+],
+[
+"Esperando el código que llegó a Telegram",
+"Waiting for the code received on Telegram",
+"Aguardando o código que chegou ao Telegram"
+],
+[
+"Esperando la contraseña de dos pasos",
+"Waiting for the two-step password",
+"Aguardando a senha de duas etapas"
+],
+[
+"La clave no es válida.",
+"The password is not valid.",
+"A senha não é válida."
+],
+[
+"La contraseña de dos pasos no es correcta.",
+"The two-step password is not correct.",
+"A senha de duas etapas não está correta."
+],
+[
+"La cuenta de Telegram no está activa: configúrela en Integraciones → «Telegram: cuenta normal».",
+"The Telegram account is not active: set it up in Integrations → «Telegram: regular account».",
+"A conta do Telegram não está ativa: configure-a em Integrações → «Telegram: conta normal»."
+],
+[
+"Los mensajes llegan al instante por el webhook",
+"Messages arrive instantly through the webhook",
+"As mensagens chegam na hora pelo webhook"
+],
+[
+"No se encontró @",
+"Not found: @",
+"Não encontrado: @"
+],
+[
+"No se pudo abrir el chat.",
+"Could not open the chat.",
+"Não foi possível abrir o chat."
+],
+[
+"Número de la cuenta (con código de país)",
+"Account number (with country code)",
+"Número da conta (com código do país)"
+],
+[
+"Paso no válido.",
+"Invalid step.",
+"Etapa inválida."
+],
+[
+"Pedir código",
+"Request code",
+"Pedir código"
+],
+[
+"Personas nuevas por día (tope)",
+"New people per day (limit)",
+"Pessoas novas por dia (limite)"
+],
+[
+"Por @usuario o por número de teléfono (solo si esa persona tiene Telegram y su privacidad lo permite). Hay un tope de personas nuevas por día para proteger la cuenta.",
+"By @username or by phone number (only if that person has Telegram and their privacy allows it). There is a daily limit of new people to protect the account.",
+"Por @usuário ou por número de telefone (só se essa pessoa tiver Telegram e a privacidade permitir). Há um limite diário de pessoas novas para proteger a conta."
+],
+[
+"Registrar los avisos (webhook)",
+"Register notifications (webhook)",
+"Registrar os avisos (webhook)"
+],
+[
+"Sin chats todavía: toque ⟳ para traerlos de Telegram.",
+"No chats yet: tap ⟳ to fetch them from Telegram.",
+"Sem chats ainda: toque ⟳ para trazê-los do Telegram."
+],
+[
+"Sin conexión con TelegramApiServer:",
+"No connection with TelegramApiServer:",
+"Sem conexão com o TelegramApiServer:"
+],
+[
+"Sin iniciar sesión",
+"Not signed in",
+"Sem sessão iniciada"
+],
+[
+"Sin mensajes guardados: toque «Traer historial».",
+"No saved messages: tap «Fetch history».",
+"Sem mensagens salvas: toque «Trazer histórico»."
+],
+[
+"TelegramApiServer rechazó el acceso (",
+"TelegramApiServer denied access (",
+"O TelegramApiServer recusou o acesso ("
+],
+[
+"TelegramApiServer respondió",
+"TelegramApiServer replied",
+"O TelegramApiServer respondeu"
+],
+[
+"Todos los chats, grupos y canales de una cuenta; escribir primero a quien no le ha escrito",
+"All chats, groups and channels of an account; write first to people who haven't written to you",
+"Todos os chats, grupos e canais de uma conta; escrever primeiro a quem não escreveu"
+],
+[
+"Traer los chats recientes de Telegram",
+"Fetch recent chats from Telegram",
+"Trazer os chats recentes do Telegram"
+],
+[
+"Trayendo chats de Telegram…",
+"Fetching chats from Telegram…",
+"Trazendo chats do Telegram…"
+],
+[
+"el sistema ve todos los chats, grupos y canales de esa cuenta y puede escribir primero a personas que no le han escrito. Use un número dedicado y con antigüedad, no el personal. Escribir en masa a desconocidos hace que Telegram limite la cuenta.",
+"the system sees all chats, groups and channels of that account and can write first to people who haven't written to it. Use a dedicated, long-standing number, not your personal one. Mass messaging strangers makes Telegram restrict the account.",
+"o sistema vê todos os chats, grupos e canais dessa conta e pode escrever primeiro a pessoas que não escreveram. Use um número dedicado e antigo, não o pessoal. Escrever em massa a desconhecidos faz o Telegram limitar a conta."
+],
+[
+"ponga TELEGRAM_API_ID y TELEGRAM_API_HASH y luego",
+"set TELEGRAM_API_ID and TELEGRAM_API_HASH and then",
+"coloque TELEGRAM_API_ID e TELEGRAM_API_HASH e depois"
+],
+[
+"vacío = la sesión del contenedor",
+"empty = the container's session",
+"vazio = a sessão do contêiner"
 ]
 ]

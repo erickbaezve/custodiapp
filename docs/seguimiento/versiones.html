@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.43",
+  actual: "1.9.44",
   fechaActual: "22 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.44", fecha: "22 nov 2026", titulo: "Telegram con una cuenta normal: todos los chats, grupos y canales",
+      chips: [["ok","42/42 pruebas nuevas"],["warn","probar con TelegramApiServer real"]],
+      hecho: ["Conectar una cuenta de Telegram (número, código y dos pasos) por TelegramApiServer en el mismo servidor.","Bandeja con todos los chats de personas, grupos y canales; responder.","Escribir primero a alguien por @usuario o número, con tope diario y espera.","✈️ en el servicio: enviar su resumen a un grupo."],
+      problemas: ["La documentación de MadelineProto no abrió: el lector del webhook acepta variantes."],
+      archivos: ["servidor/lib/tg_cuenta.php","servidor/api/extra.php","servidor/api/index.php","servidor/cron.php","app/rastreo.html"]
+    },
     {
       v: "1.9.43", fecha: "22 nov 2026", titulo: "El aviso de suscripción no tapa la pantalla y candado contra el paquete equivocado",
       chips: [["ok","22/22 pruebas nuevas"]],

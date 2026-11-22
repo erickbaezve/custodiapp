@@ -177,6 +177,16 @@ if ($r === 'wa_webhook') {
     try { bot_wa_webhook($raw); } catch (Throwable $e) { error_log('[rcc] bot wa: ' . $e->getMessage()); }
     exit;
 }
+if ($r === 'tgu_webhook') {
+    // 1.9.44: avisos de TelegramApiServer (cuenta normal de Telegram). Clave secreta en la dirección, comparada en tiempo constante.
+    require_once __DIR__ . '/../lib/mensajeria.php'; require_once __DIR__ . '/../lib/tg_cuenta.php';
+    $raw = (string) file_get_contents('php://input');
+    if (!tgu_secreto_ok((string) ($_GET['k'] ?? ''))) { http_response_code(403); exit('Clave no válida'); }
+    if (!tgu_listo() || !licencia_ok_funcion('telegram')) { http_response_code(200); exit('ok'); }
+    http_response_code(200); header('Content-Type: text/plain'); echo 'ok'; @session_write_close(); if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+    try { tgu_procesar_webhook($raw); } catch (Throwable $e) { error_log('[rcc] tgu webhook: ' . $e->getMessage()); }
+    exit;
+}
 if ($r === 'gw_webhook') {
     // 1.9.39: webhook de WuzAPI, Evolution API o Baileys API. Se autentica con el secreto de la dirección (k=…), comparado en tiempo constante.
     require_once __DIR__ . '/../lib/mensajeria.php'; require_once __DIR__ . '/../lib/pasarelas.php';
