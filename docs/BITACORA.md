@@ -31,6 +31,24 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.51 · 23 de noviembre de 2026 (Claude) — Navegación al destino para custodios y choferes
+
+**Pedido del dueño:** «en el panel de custodios y choferes, en cada servicio activo, un botón para ampliar un mapa donde se vea el recorrido que tiene que hacer y por dónde va, como si estuviera navegando en Google Maps o Waze, con indicaciones; marcar la ruta más corta hacia el destino». Además pidió hacer todo lo que falte de la lista de 21 funciones, adaptado al sistema (se hará en las versiones siguientes, una por vez).
+
+**Qué se hizo:**
+- Servidor: `servidor/lib/navegar.php` (`nav_ruta`: OSRM `route/v1/driving` con `steps=true`, `geometries=geojson`, `overview=full`; devuelve distancia, duración, puntos [lat, lon] y pasos con tipo, giro, salida de rotonda, calle, referencia, distancia y lugar). API `nav_ruta` (solo el custodio o chofer asignado y la sala; mismo control que el pánico; 40 por 10 min por usuario; coordenadas validadas), `nav_cfg` y `nav_estado` (OSRM propio, solo coordinador).
+- La dirección pública de OSRM es fija y solo lleva coordenadas numéricas validadas: no se fija la IP (en un servidor con DNS raro fallaba). Un OSRM propio puede estar en el mismo VPS (127.0.0.1): lo escribe solo el coordinador.
+- App: botón azul «Navegar al destino» en cada servicio activo del custodio o chofer. Pantalla completa (fuera del render de la app, para que el mapa no se reconstruya): próximo giro con flecha, distancia y calle; hora de llegada, falta y tiempo; Pasos; Voz (speechSynthesis, en el idioma elegido, se recuerda); Google Maps y Waze con el destino; Salir. Sigue el GPS (`watchPosition`); si se aleja más de 70 m (o el doble de la precisión) dos veces, recalcula (como mucho cada 20 s). La flecha apunta hacia donde sigue la ruta si el GPS no da rumbo. Al llegar (80 m) avisa. Mantiene la pantalla encendida. En computador, el panel va a la derecha.
+- Sin ubicación del destino: no abre y explica qué falta. Sin GPS: usa la última posición conocida y lo dice. Sin ruta (sin conexión o sin camino): lo explica, muestra la distancia en línea recta y deja Google Maps y Waze.
+- Integraciones → Servicio de mapas: campo «Servidor de rutas… (opcional)».
+- Traducciones: 49 textos y 5 reglas (rotonda con número de salida, mensajes del servidor con código).
+- Problemas: (1) la lista de pasos tapaba la barra de abajo en el celular y no se podía cerrar: ahora va sobre el mapa y tiene «Volver al mapa»; (2) el botón «Salir» tenía id `navX` y la pantalla `navx`: en la página de prueba sin doctype (modo quirks) el selector no distingue mayúsculas; se renombró a `navSalir`; (3) este entorno no tiene DNS ni acceso a OSRM, cdnjs ni teselas: la prueba sirve Leaflet desde `node_modules` (si no está, prueba sin mapa) y simula OSRM con su formato documentado.
+- Pruebas: `v1951_navegar.js` (20/20, API contra el servidor de pruebas y OSRM simulado) y `v1951_navegar_ui.js` (35/35 con mapa; 33/33 sin Leaflet).
+
+**Pendiente:** probarla en la calle con un teléfono real (GPS, voz, apps de Google Maps y Waze) y con el OSRM público desde el servidor real.
+
+---
+
 ## 1.9.50 · 23 de noviembre de 2026 (Claude) — Copia en Google Drive con MySQL, modo TV con 3 vistas, menú «Más» completo
 
 **Pedido del dueño** (capturas en Android con la 1.9.49): «la copia de Drive no funciona» (aviso `SQLSTATE[HY000]: General error: 1267 Illegal mix of collations (utf8mb4_0900_ai_ci,IMPLICIT) and (utf8mb4_unicode_ci,IMPLICIT) for operation '='`); «el precinto en Entregados está muy pegado al estado»; «los 2 primeros botones de vista del modo TV son prácticamente iguales, no sé si 4 vistas sean mucho para móvil y PC; reestructura esas vistas, dame una mejor propuesta».

@@ -294,6 +294,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 
 **Guía con código de barras en bloque (1.9.41)**
 - En el detalle, número de guía y código de barras forman un solo bloque; los precintos llevan su rótulo.
+- Navegación del custodio/chofer: ruta más corta por OSRM (servidor público o propio) pedida por el servidor (permiso del asignado), pantalla completa fuera del ciclo de render, próximo giro, llegada, pasos, voz, recálculo al desviarse (>70 m dos veces, cada 20 s como mucho), atajos a Google Maps/Waze.
 - Menú «Más» del celular = todo lo del menú de usuario que no está en la barra, con icono y agrupado (Operación, Comunicación, Registros, Administración, Ayuda) y las mismas reglas de rol y plan. Genere ambos menús desde una sola lista para que no se separen.
 - Modo TV: 3 vistas (Tarjetas con columnas automáticas, Grande para ver de lejos solo en pantallas anchas, Lista). Tarjeta: estado + guía / empresa / ruta abreviada y completa / salida o ubicación / personal o reporte; color por estado.
 - Listas (En Ruta, Entregados, Monitoreo): ruta en grande siempre abreviada (código de la ciudad o uno automático de 3 letras sin «de/del/la»; que no choquen ciudades parecidas) y nombres completos una sola vez. Mediana: guía · fecha · estado / empresa + ruta corta / precintos a la izquierda / ubicación. Lista angosta: guía · estado / empresa completa · precinto / fecha · ruta corta; ancha en 2 líneas con columna de guía fija.
@@ -412,8 +413,10 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 15. **No repita el mismo dato en una tarjeta** (la ruta salía dos veces en grande y en pequeño) y no deje que un dato largo (precintos) defina el ancho de una columna compartida: la empresa quedaba en «Acei…». Pruebe con datos largos reales en 390 px.
 16. **Fije la intercalación (collation) en cada tabla nueva**: una tabla creada sin `COLLATE` tomó la del servidor (MySQL 8: `utf8mb4_0900_ai_ci`) y todo cruce con las demás (`utf8mb4_unicode_ci`) dio el error 1267. En TypeScript use migraciones con la intercalación explícita y pruebe contra MySQL real, no solo SQLite.
 17. **No ofrezca vistas que se ven iguales**: el modo TV tenía «Compacta» y «Normal» casi idénticas. Cada vista debe tener un uso distinto y desaparecer donde no aporte (Grande en el celular).
+18. **Ids que solo difieren en mayúsculas** (`navx` y `navX`) chocan en páginas sin doctype (modo quirks). Use nombres distintos y siempre `<!doctype html>`.
+19. **Pantallas con mapa que se actualizan solas** (navegación): créelas fuera del render general para que el mapa no se destruya en cada actualización de datos.
 
-## 11. Estado al 22-nov-2026 (versión PHP 1.9.50)
+## 11. Estado al 22-nov-2026 (versión PHP 1.9.51)
 
 - Hecho y probado: todo lo de las secciones 5, 5.1 y 5.2. Detalle versión por versión en `docs/BITACORA.md` y `docs/seguimiento/versiones.html`.
 - Pendiente del dueño (no es código): revocar el token del bot de Telegram que se compartió en un chat; endurecer el VPS (llave SSH, firewall, fail2ban, MySQL cerrado); reglas de Nginx si se usa; SPF/DKIM/DMARC; almacenamiento S3 para respaldos; correr las pruebas en el VPS con MySQL.

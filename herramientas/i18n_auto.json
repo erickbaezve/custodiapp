@@ -23228,5 +23228,260 @@
 "No hay servicios en curso.",
 "There are no services in progress.",
 "Não há serviços em andamento."
+],
+[
+"Calculando la ruta más corta…",
+"Calculating the shortest route…",
+"Calculando a rota mais curta…"
+],
+[
+"Continúe derecho",
+"Continue straight",
+"Continue em frente"
+],
+[
+"Dirección del servidor de rutas no válida.",
+"Invalid routing server address.",
+"Endereço do servidor de rotas inválido."
+],
+[
+"Dé la vuelta en U",
+"Make a U-turn",
+"Faça o retorno"
+],
+[
+"El destino de este servicio no tiene ubicación en el mapa. Pida a la sala de control que agregue la ciudad o el punto con sus coordenadas.",
+"This service's destination has no location on the map. Ask the control room to add the city or the point with its coordinates.",
+"O destino deste serviço não tem localização no mapa. Peça à sala de controle que adicione a cidade ou o ponto com suas coordenadas."
+],
+[
+"El destino está a la derecha",
+"The destination is on the right",
+"O destino está à direita"
+],
+[
+"El destino está a la izquierda",
+"The destination is on the left",
+"O destino está à esquerda"
+],
+[
+"El punto de partida o el destino está lejos de una carretera.",
+"The starting point or the destination is far from a road.",
+"O ponto de partida ou o destino está longe de uma estrada."
+],
+[
+"El servidor de rutas respondió",
+"The routing server responded",
+"O servidor de rotas respondeu"
+],
+[
+"En la rotonda, tome la salida",
+"At the roundabout, take exit",
+"Na rotatória, pegue a saída"
+],
+[
+"Entre a la rotonda",
+"Enter the roundabout",
+"Entre na rotatória"
+],
+[
+"Esperando la señal del GPS… La ruta sale desde la última posición conocida.",
+"Waiting for GPS signal… The route starts from the last known position.",
+"Aguardando o sinal do GPS… A rota sai da última posição conhecida."
+],
+[
+"Este equipo no da la ubicación. La ruta sale desde la última posición conocida.",
+"This device does not provide its location. The route starts from the last known position.",
+"Este aparelho não fornece a localização. A rota sai da última posição conhecida."
+],
+[
+"Faltan la ubicación actual o el destino.",
+"The current location or the destination is missing.",
+"Faltam a localização atual ou o destino."
+],
+[
+"Gire a la derecha",
+"Turn right",
+"Vire à direita"
+],
+[
+"Gire a la izquierda",
+"Turn left",
+"Vire à esquerda"
+],
+[
+"Gire bruscamente a la derecha",
+"Turn sharp right",
+"Vire acentuadamente à direita"
+],
+[
+"Gire bruscamente a la izquierda",
+"Turn sharp left",
+"Vire acentuadamente à esquerda"
+],
+[
+"Gire ligeramente a la derecha",
+"Turn slightly right",
+"Vire levemente à direita"
+],
+[
+"Gire ligeramente a la izquierda",
+"Turn slightly left",
+"Vire levemente à esquerda"
+],
+[
+"Ha llegado al destino",
+"You have arrived at the destination",
+"Você chegou ao destino"
+],
+[
+"Ha llegado al destino. Recuerde registrar la entrega.",
+"You have arrived at the destination. Remember to register the delivery.",
+"Você chegou ao destino. Lembre-se de registrar a entrega."
+],
+[
+"Incorpórese a la vía",
+"Merge onto the road",
+"Entre na via"
+],
+[
+"Inicie el recorrido",
+"Start the trip",
+"Inicie o percurso"
+],
+[
+"Manténgase a la derecha",
+"Keep right",
+"Mantenha-se à direita"
+],
+[
+"Manténgase a la izquierda",
+"Keep left",
+"Mantenha-se à esquerda"
+],
+[
+"Navegación al destino",
+"Navigation to the destination",
+"Navegação até o destino"
+],
+[
+"Navegar al destino",
+"Navigate to destination",
+"Navegar até o destino"
+],
+[
+"No se encontró un camino por carretera hasta el destino.",
+"No road route to the destination was found.",
+"Não foi encontrado um caminho por estrada até o destino."
+],
+[
+"No se pudo calcular la ruta. Revise la conexión o use Google Maps o Waze.",
+"The route could not be calculated. Check the connection or use Google Maps or Waze.",
+"Não foi possível calcular a rota. Verifique a conexão ou use o Google Maps ou o Waze."
+],
+[
+"No se pudo cargar el mapa. Revise la conexión o use Google Maps o Waze.",
+"The map could not be loaded. Check the connection or use Google Maps or Waze.",
+"Não foi possível carregar o mapa. Verifique a conexão ou use o Google Maps ou o Waze."
+],
+[
+"Permita la ubicación para navegar (Ajustes del teléfono → Ubicación). Mientras tanto, la ruta sale desde la última posición conocida.",
+"Allow location access to navigate (Phone settings → Location). Meanwhile, the route starts from the last known position.",
+"Permita a localização para navegar (Ajustes do telefone → Localização). Enquanto isso, a rota sai da última posição conhecida."
+],
+[
+"Recalculando la ruta…",
+"Recalculating the route…",
+"Recalculando a rota…"
+],
+[
+"Salga de la rotonda",
+"Exit the roundabout",
+"Saia da rotatória"
+],
+[
+"Sin conexión con el servidor de rutas:",
+"No connection to the routing server:",
+"Sem conexão com o servidor de rotas:"
+],
+[
+"Sin ruta calculada",
+"No route calculated",
+"Sem rota calculada"
+],
+[
+"Sin señal de GPS por ahora. La ruta sale desde la última posición conocida.",
+"No GPS signal for now. The route starts from the last known position.",
+"Sem sinal de GPS por enquanto. A rota sai da última posição conhecida."
+],
+[
+"Tome la rampa de acceso",
+"Take the on-ramp",
+"Pegue a rampa de acesso"
+],
+[
+"Tome la salida a la derecha",
+"Take the exit on the right",
+"Pegue a saída à direita"
+],
+[
+"Tome la salida a la izquierda",
+"Take the exit on the left",
+"Pegue a saída à esquerda"
+],
+[
+"Vacío = servidor público de OSRM (gratis, con datos de OpenStreetMap; para uso moderado). Con muchos camiones a la vez, instale su propio OSRM y escriba aquí su dirección.",
+"Empty = public OSRM server (free, with OpenStreetMap data; for moderate use). With many trucks at once, install your own OSRM and enter its address here.",
+"Vazio = servidor público do OSRM (gratuito, com dados do OpenStreetMap; para uso moderado). Com muitos caminhões ao mesmo tempo, instale seu próprio OSRM e escreva aqui o endereço."
+],
+[
+"Voz: no",
+"Voice: off",
+"Voz: não"
+],
+[
+"Voz: sí",
+"Voice: on",
+"Voz: sim"
+],
+[
+"en línea recta",
+"in a straight line",
+"em linha reta"
+],
+[
+"Servidor de rutas para la navegación de custodios y choferes (opcional)",
+"Routing server for guards' and drivers' navigation (optional)",
+"Servidor de rotas para a navegação de custódios e motoristas (opcional)"
+],
+[
+"Escriba la dirección completa, por ejemplo https://rutas.su-dominio.com",
+"Enter the full address, for example https://rutas.su-dominio.com",
+"Escreva o endereço completo, por exemplo https://rutas.su-dominio.com"
+],
+[
+"Llegada",
+"Arrival",
+"Chegada"
+],
+[
+"Falta",
+"Remaining",
+"Falta"
+],
+[
+"Pasos",
+"Steps",
+"Passos"
+],
+[
+"Centrar",
+"Center",
+"Centralizar"
+],
+[
+"Volver al mapa",
+"Back to map",
+"Voltar ao mapa"
 ]
 ]

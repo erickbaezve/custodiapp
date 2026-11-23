@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.50",
+  actual: "1.9.51",
   fechaActual: "22 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.51", fecha: "23 nov 2026", titulo: "Navegación al destino para custodios y choferes",
+      chips: [["ok","PRUEBAS_TOTAL"],["ok","55/55 pruebas nuevas"],["warn","probar en la calle con un teléfono real"]],
+      hecho: ["Botón «Navegar al destino» en cada servicio activo del custodio o chofer.","Ruta más corta por carretera (OSRM), próximo giro con flecha, distancia y calle, hora de llegada y lo que falta.","Lista de pasos, voz opcional, recálculo si se desvía, aviso al llegar y atajos a Google Maps y Waze.","Servidor de rutas propio opcional (Integraciones → Servicio de mapas)."],
+      problemas: ["La lista de pasos tapaba la barra de abajo en el celular: ahora va sobre el mapa con «Volver al mapa»."],
+      archivos: ["servidor/lib/navegar.php","servidor/api/extra.php","app/rastreo.html","pruebas/v1951_navegar.js","pruebas/v1951_navegar_ui.js"]
+    },
     {
       v: "1.9.50", fecha: "23 nov 2026", titulo: "Copia en Google Drive con MySQL y modo TV con 3 vistas",
       chips: [["ok","2149/2149 pruebas"],["ok","61/61 pruebas nuevas"],["warn","confirmar la copia en Drive en el servidor real"]],

@@ -349,6 +349,27 @@ case 'tgu_estado': case 'tgu_config': case 'tgu_login': case 'tgu_webhook_set': 
 }
 
 /* ----- 1.9.48: copia nocturna en Google Drive (solo coordinador) ----- */
+case 'nav_ruta': {
+    /* 1.9.51: ruta más corta hasta el destino para la navegación del custodio o chofer (o de la sala de control) */
+    solo_post(); $u = usuario_actual(); $in = entrada(); limite('nav:' . $u['id'], 40, 10); require_once __DIR__ . '/../lib/navegar.php';
+    $sv = doc_get('servicios/' . preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($in['servicioId'] ?? ''))) ?: [];
+    if (!$sv) err('Servicio no encontrado.', 404);
+    if (!in_array($u['rol'], ['admin', 'operador'], true)) {
+        $pf = (ctx_usuario($u)['perfil'] ?? []); $eid = (string) ($pf['escoltaId'] ?? '');
+        $asig = $u['rol'] === 'escolta' && $eid !== '' && in_array($eid, [(string) ($sv['escolta']['escId'] ?? ''), (string) ($sv['escolta2']['escId'] ?? ''), (string) ($sv['conductor']['conId'] ?? '')], true);
+        if (!$asig) err('Sin permiso', 403);
+    }
+    $a = nav_coord($in['desde'] ?? null); $b = nav_coord($in['hasta'] ?? null);
+    if (!$a || !$b) err('Faltan la ubicación actual o el destino.', 400);
+    try { responder(nav_ruta($a, $b)); } catch (RuntimeException $e) { err($e->getMessage(), 502); }
+}
+case 'nav_cfg': {
+    /* 1.9.51: servidor de rutas propio (OSRM). Vacío = el público de OSRM */
+    solo_post(); solo_admin(); $in = entrada(); $url = trim((string) ($in['osrm'] ?? ''));
+    if ($url !== '' && !preg_match('#^https?://[^\s]+$#i', $url)) err('Escriba la dirección completa, por ejemplo https://rutas.su-dominio.com', 400);
+    ajuste_guardar('nav_osrm', $url); responder(['ok' => true, 'osrm' => $url]);
+}
+case 'nav_estado': { solo_admin(); responder(['osrm' => (string) ajuste('nav_osrm', '')]); }
 case 'gdrive_estado': case 'gdrive_cfg': case 'gdrive_url': case 'gdrive_copiar': case 'gdrive_quitar': {
     $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403); require_once __DIR__ . '/../lib/gdrive.php';
     try {

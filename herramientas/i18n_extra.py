@@ -114,6 +114,11 @@ FILAS2 = [
 ]
 # Plantillas: «%» = texto/número variable. «{n}» en la traducción = grupo n traducido; «$n» = grupo n tal cual.
 REGLAS = [
+("En la rotonda, tome la salida #","At the roundabout, take exit $1","Na rotatória, pegue a saída $1"),
+("El servidor de rutas respondió #.","The routing server responded $1.","O servidor de rotas respondeu $1."),
+("Sin conexión con el servidor de rutas: %","No connection to the routing server: $1","Sem conexão com o servidor de rotas: $1"),
+("El servidor de rutas no pudo calcular la ruta (%).","The routing server could not calculate the route ($1).","O servidor de rotas não conseguiu calcular a rota ($1)."),
+("% en línea recta","$1 in a straight line","$1 em linha reta"),
 ("Generado el % por %.","Generated on % by %.","Gerado em % por %."),
 ("CONFIDENCIAL · Uso interno de %. No lo comparta ni lo reenvíe sin autorización.","CONFIDENTIAL · Internal use of %. Do not share or forward it without authorization.","CONFIDENCIAL · Uso interno de %. Não o compartilhe nem o reenvie sem autorização."),
 ("Para que la sala de control de % reciba su ubicación aunque la app esté en segundo plano o con la pantalla apagada, complete estos pasos:","So that the control room of % receives your location even when the app is in the background or the screen is off, complete these steps:","Para que a sala de controle de % receba sua localização mesmo com o app em segundo plano ou a tela apagada, conclua estes passos:"),
