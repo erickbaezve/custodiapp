@@ -185,10 +185,10 @@ var DATOS = {
   versiones: [
     {
       v: "1.9.49", fecha: "23 nov 2026", titulo: "Precintos rotulados en las listas; manual de integraciones y requisitos",
-      chips: [["ok","21/21 prueba nueva"]],
-      hecho: ["Precintos con su rótulo en la vista grande; debajo de la fecha en la mediana; debajo del estado en la lista (En Ruta, Entregados, Monitoreo).","Monitoreo en vivo sin la placa.","Manual: qué necesita cada integración y requisitos de cada registro."],
-      problemas: ["En Monitoreo (computador) la lista no fijaba la columna de cada dato."],
-      archivos: ["app/rastreo.html","docs/MANUAL.md","pruebas/v1949_precintos_listas.js"]
+      chips: [["ok","37/37 pruebas nuevas"]],
+      hecho: ["Precintos con su rótulo en la vista grande; debajo de la fecha en la mediana; debajo del estado en la lista (En Ruta, Entregados, Monitoreo).","Monitoreo en vivo sin la placa; el estado junto a la empresa.","Ruta en grande abreviada (VRO → SAT) y nombres completos una sola vez.","Mediana: empresa con ruta corta y precintos debajo, sin hueco. Lista del celular en 3 líneas con la empresa completa.","Manual: qué necesita cada integración y requisitos de cada registro."],
+      problemas: ["En Monitoreo (computador) la lista no fijaba la columna de cada dato.","La prueba de respaldos fallaba si el puerto del S3 de prueba seguía ocupado."],
+      archivos: ["app/rastreo.html","docs/MANUAL.md","pruebas/v1949_precintos_listas.js","pruebas/v1949_listas_orden.js","pruebas/v186_respaldo.php"]
     },
     {
       v: "1.9.48", fecha: "23 nov 2026", titulo: "Copia nocturna en Google Drive",

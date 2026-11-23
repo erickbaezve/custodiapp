@@ -157,6 +157,7 @@ P = [
     ("Copia nocturna en Google Drive: fotos y correos por guía, liberar el VPS (1.9.48)", ["php", "pruebas/v1948_gdrive.php", str(srv)]),
     ("Copia en Google Drive: pantalla (1.9.48)", ["node", "pruebas/v1948_gdrive_ui.js"]),
     ("Precintos rotulados en las listas de En Ruta, Entregados y Monitoreo (1.9.49)", ["node", "pruebas/v1949_precintos_listas.js"]),
+    ("Listas ordenadas: ruta abreviada, empresa completa, precintos (1.9.49)", ["node", "pruebas/v1949_listas_orden.js"]),
     ("Telegram: webhook con 403 se repara o se explica", ["php", "pruebas/v1918_telegram_webhook.php", str(srv)]),
     ("Barrido de pantallas (roles, tamaños y temas)", ["node", "pruebas/barrido.js"]),
 ]

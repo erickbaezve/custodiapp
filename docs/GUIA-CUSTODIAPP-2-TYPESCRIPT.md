@@ -294,6 +294,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 
 **Guía con código de barras en bloque (1.9.41)**
 - En el detalle, número de guía y código de barras forman un solo bloque; los precintos llevan su rótulo.
+- Listas (En Ruta, Entregados, Monitoreo): ruta en grande siempre abreviada (código de la ciudad o uno automático de 3 letras sin «de/del/la»; que no choquen ciudades parecidas) y nombres completos una sola vez. Mediana: guía · fecha · estado / empresa + ruta corta / precintos a la izquierda / ubicación. Lista angosta: guía · estado / empresa completa · precinto / fecha · ruta corta; ancha en 2 líneas con columna de guía fija.
 
 **Telegram con cuenta normal (1.9.44)**
 - Cliente de TelegramApiServer (MTProto): inicio de sesión por pasos, webhook con secreto + sincronización periódica, bandeja de personas, grupos y canales, envío y primer contacto con tope diario y espera. Id de chat estilo Bot API.
@@ -406,6 +407,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 12. **Alarmas que no lo son**: un archivo que se borra a propósito (instalador) no puede disparar un aviso crítico diario. Defina qué es opcional.
 13. **Reglas generales de estilo pisan las específicas** (el Pánico salía blanco en una plantilla). Con tokens por componente no pasa.
 14. **Permisos del servidor del dueño**: la carpeta del panel pertenece a otro usuario y PHP (`www`) no puede crear archivos nuevos. Las funciones nuevas del panel van en archivos existentes o el actualizador debe saltar los nuevos y avisar.
+15. **No repita el mismo dato en una tarjeta** (la ruta salía dos veces en grande y en pequeño) y no deje que un dato largo (precintos) defina el ancho de una columna compartida: la empresa quedaba en «Acei…». Pruebe con datos largos reales en 390 px.
 
 ## 11. Estado al 22-nov-2026 (versión PHP 1.9.49)
 

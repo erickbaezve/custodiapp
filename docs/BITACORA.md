@@ -42,6 +42,15 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 - Después pidió «sin saltos de línea, los precintos en una sola línea, aunque se vea más pequeña la letra»: `.sprec` sin salto (letra de 10,5 px; si no caben, se recortan con «…»).
 - Prueba `v1949_precintos_listas.js` (21/21: 3 vistas × En Ruta, Entregados y Monitoreo × celular y computador).
 
+**Segunda parte (mismo día, antes de entregar)** — pedido del dueño con capturas: «la ruta se repite 2 veces y la del texto grande debe ser abreviada; hay un salto de línea entre la guía, los precintos y la empresa; en la lista no se alcanza a ver el nombre del cliente; dame una mejor propuesta, más organizado».
+- `abrAuto()` / `abrC()`: si la ciudad no tiene código (IATA o del catálogo), se arma uno de 3 letras (Villa Del Rosario → VRO, San Antonio del Tachira → SAT, Barcelona → BRC, Barinas → BRN; sin «de/del/la/los…», en una sola palabra usa consonantes para que no choquen). `rutaCortaHtml()` muestra «VRO → SAT» con los nombres completos al pasar el ratón.
+- Vista grande: arriba siempre la ruta abreviada; los nombres completos una sola vez debajo. Monitoreo en vivo (grande): el estado va en la línea de la empresa (antes quedaba solo en una línea).
+- Mediana: línea 1 guía · fecha · estado; línea 2 empresa completa y la ruta corta a la derecha; línea 3 precintos alineados a la izquierda (se quitó el hueco); línea 4 ubicación.
+- Lista: rejilla por áreas (`.lst3`). En pantalla angosta 3 líneas: guía · estado / empresa completa · precinto / fecha · ruta corta. En pantalla ancha 2 líneas con la columna de la guía fija (150 px) para que la empresa quede alineada entre filas.
+- Problema: el verificador de traducciones tomó «DEL», «LAS», «LOS» de la lista de palabras de enlace como textos visibles; se cambió por una expresión regular.
+- Prueba de respaldos (`v186_respaldo.php`) falló en la batería completa (5/9) porque el puerto 8097 seguía ocupado: ahora libera el puerto antes de levantar el S3 de prueba y espera a que responda (antes 0,5 s fijos).
+- Prueba nueva `v1949_listas_orden.js` (16/16: abreviaturas, 3 vistas × En Ruta y Monitoreo × celular y computador).
+
 ---
 
 ## 1.9.48 · 23 de noviembre de 2026 (Claude) — Copia nocturna en Google Drive
