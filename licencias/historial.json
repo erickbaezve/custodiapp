@@ -1,5 +1,9 @@
 [
 {
+"v": "v370 · 1.9.52",
+"t": "**Mapa del correo con la ruta de la sala y datos de ejemplo al día.** El mapa del recorrido de los correos de inicio, reportes y entrega va del punto exacto de salida al punto exacto de entrega que marcó la sala (con sus direcciones); si no se marcaron, de ciudad a ciudad. Los datos de ejemplo traen puntos exactos (uno de cada cuatro sin punto)."
+},
+{
 "v": "v369 · 1.9.51",
 "t": "**Navegación al destino para custodios y choferes.** Botón «Navegar al destino» en cada servicio activo de su app: mapa a pantalla completa con la ruta más corta por carretera (OSRM), próximo giro con flecha y distancia, calle, hora de llegada, kilómetros y tiempo que faltan, lista de pasos, voz opcional, recálculo automático si se desvía, aviso al llegar y botones a Google Maps y Waze (§9.5.1). Servidor OSRM propio opcional en Integraciones → Servicio de mapas. **Punto exacto de salida y de entrega** en el servicio (buscar la dirección, elegir en el mapa o «Mi ubicación»): la navegación lleva ahí y, antes de salir, también hay «Navegar a la salida»."
 },
