@@ -1,5 +1,9 @@
 [
 {
+"v": "v365 · 1.9.47",
+"t": "**«Capacidad para su volumen» en el celular.** En *Integraciones → Servidor y recursos*, la tabla de capacidad (lectura de servicios, memoria de PHP, memoria y núcleos del servidor, primera sincronización) se ve en tarjetas en el celular en vez de 4 columnas aplastadas. La recomendación de servidor quedó alineada con `SERVIDOR-3000.md`: hasta 3.000 servicios al mes, 4 vCPU · 8 GB · 80 GB y fotos en S3 (o disco de 300 GB), y el aviso del volumen de correo (≈600.000 entregas al mes con 20 destinatarios) con un proveedor de envío."
+},
+{
 "v": "v364 · 1.9.46",
 "t": "**Capacidad para 3.000 servicios al mes y guías de puesta en marcha.** (1) El tiempo real (avisos al instante) consulta el último cambio en caché (APCu o un archivo en `datos/`): una consulta por segundo para todo el servidor, no una por pantalla. (2) En **Integraciones → Servidor y recursos → «Capacidad: tiempo real»** se puede dejar el tiempo real solo para la sala: custodios, choferes y visitantes ven los cambios cada 20 s y no ocupan procesos del servidor (recomendado con 30 o más conectados). Con el tiempo real apagado, el servidor responde al instante (antes dormía 8 s ocupando un proceso). (3) Documentos nuevos: **`SERVIDOR-3000.md`** (3.000 servicios al mes con 100 conectados: servidor, correo de ~600.000 entregas al mes y fotos) y **`PUESTA-EN-MARCHA.md`** (pasos para trabajar con clientes reales). (4) En «Entregados», más espacio entre el precinto y «Ubicación actual»."
 },
