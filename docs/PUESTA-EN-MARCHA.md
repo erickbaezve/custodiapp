@@ -5,11 +5,11 @@ Lista de pasos para pasar de las pruebas a trabajar con clientes reales. Marque 
 ## A. Infraestructura (una vez)
 
 1. **Servidor del panel de licencias** aparte del de los clientes, por ejemplo `licencias.su-dominio.com`, con HTTPS. Instale el panel con `rastreo-licencias.zip` y su `.htaccess` (`licencias-htaccess.txt`).
-2. **Servidor de cada cliente** (o uno compartido por cliente, cada uno en su dominio) según la carga: hasta ~300 conectados, VPS 2 vCPU · 8 GB (MANUAL §3.1); hasta 3.000, ver `SERVIDOR-3000.md`.
+2. **Servidor de cada cliente** (cada uno en su dominio) según la carga: hasta ~30 servicios al día, VPS 2 vCPU · 8 GB (MANUAL §3.1); ~3.000 servicios al mes con 100 conectados, VPS 4 vCPU · 8 GB (`SERVIDOR-3000.md`).
 3. **Dominio y HTTPS** (Let's Encrypt o el de su hosting) y **Cloudflare** delante.
 4. **Cron cada minuto** (`cron.php`): sin cron no salen correos ni avisos, no se limpia el GPS y no se hacen respaldos.
 5. **Respaldos fuera del servidor** (S3) y una **restauración de prueba** (Más → Respaldos → probar restauración).
-6. **Correo de salida** con API (Brevo, SendGrid…) y registros **SPF, DKIM y DMARC** en el dominio; envíe un reporte de prueba y revise que no llegue a spam.
+6. **Correo de salida** con un proveedor de envío para el volumen real (con 20 destinatarios por servicio, ~600.000 entregas al mes para 3.000 servicios: Amazon SES, Brevo o Resend; no el SMTP del hosting) y registros **SPF, DKIM y DMARC**; envíe un reporte de prueba con 20 destinatarios y revise que no llegue a spam.
 7. Con **Nginx**: reglas de `HARDENING.md` y **Revisión de seguridad** en verde.
 
 ## B. Panel de licencias

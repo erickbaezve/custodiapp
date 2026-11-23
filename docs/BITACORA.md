@@ -31,7 +31,7 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
-## 1.9.46 · 23 de noviembre de 2026 (Claude) — Capacidad para 3.000 conectados y puesta en marcha
+## 1.9.46 · 23 de noviembre de 2026 (Claude) — Capacidad para 3.000 servicios al mes y puesta en marcha
 
 **Pedido del dueño:** «en los entregados el precinto queda muy pegado a la última ubicación; si te queda algo pendiente hazlo; actualiza manuales y recomendaciones de servidor para que el sistema trabaje al 100 % con 3.000 dispositivos, servicios y usuarios a la vez; ¿cuál es el paso a seguir para terminar y ponerlo a funcionar con clientes reales?».
 
@@ -45,7 +45,9 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 - Documentos: `docs/SERVIDOR-3000.md` (carga por componente, VPS 8 vCPU · 16 GB, PHP-FPM/MySQL/Nginx, vigilancia, prueba de carga) y `docs/PUESTA-EN-MARCHA.md` (infraestructura, panel, instalación, apps, piloto, pendientes reales, legal y soporte); MANUAL §3.2; se incluyen en el paquete.
 - Prueba `v1946_capacidad.js` (9/9).
 
-**Pendiente:** prueba de carga con 3.000 sesiones en el servidor real (no se puede simular esa escala aquí); lo demás pendiente está en `PUESTA-EN-MARCHA.md` §F.
+**Corrección del dueño:** «son ~30 servicios diarios; 3.000 servicios al mes; los usuarios son destinatarios que reciben correos, cada servicio 20 personas o más; como mucho 100 conexiones a la vez». Se rehízo `SERVIDOR-3000.md` con esa carga: lo que más pesa es el **correo** (~10 reportes × 20 destinatarios × 3.000 = ~600.000 entregas al mes; el sistema envía cada reporte una vez con los destinatarios en copia oculta, pero los proveedores cuentan cada destinatario) y las **fotos** (~18 GB al mes); servidor recomendado 4 vCPU · 8 GB; tiempo real solo para la sala con 30 o más conectados (texto de la app ajustado).
+
+**Pendiente:** prueba de carga con 100 sesiones y prueba de entrega de correo (20 destinatarios) en el servidor real; lo demás pendiente está en `PUESTA-EN-MARCHA.md` §F.
 
 ---
 

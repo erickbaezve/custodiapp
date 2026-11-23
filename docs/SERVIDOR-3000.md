@@ -1,87 +1,85 @@
-# Custodiapp con 3.000 conectados a la vez: servidor recomendado
+# Custodiapp con 3.000 servicios al mes: servidor, correo y almacenamiento
 
-Guía para dimensionar el servidor cuando hay **hasta 3.000 equipos, servicios y usuarios activos al mismo tiempo**: teléfonos de custodios y choferes enviando GPS, pantallas de la sala abiertas, visitantes siguiendo sus servicios, equipos GPS, bots y la API. Versión 1.9.46.
+Guía para la carga real de una empresa grande: **3.000 servicios al mes** (unos 100 al día, con picos), **hasta 100 personas conectadas a la vez** (sala, custodios, choferes y visitantes) y **20 o más destinatarios por servicio** que reciben los reportes por correo. Versión 1.9.46.
 
-> **Importante:** estas cifras son un cálculo a partir de cómo trabaja el sistema y de las pruebas de carga anteriores (1.6.70 y 1.6.82, con 3.000 servicios y 30.000 reportes). **No se ha probado todavía con 3.000 personas conectadas de verdad.** Antes de ponerlo a trabajar con esa carga, haga la prueba de carga del punto 7 en el servidor real.
+> Estas cifras salen de cómo trabaja el sistema y de las pruebas de carga anteriores (1.6.70 y 1.6.82: 3.000 servicios y 30.000 reportes). Antes de salir, haga la prueba del punto 7 en el servidor real.
 
-## 1. Qué carga genera cada cosa
+## 1. Dónde está la carga
 
-| Qué | Cada cuánto llama al servidor | Con 3.000 activos |
-| --- | --- | --- |
-| Pantalla abierta (cualquier rol): sincronización | cada 20 s (y al instante tras un cambio) | ~150 peticiones/s, livianas si no hay cambios |
-| Pantalla abierta con **tiempo real** («espera») | mantiene una petición abierta hasta 15 s | **1 proceso de PHP ocupado por pantalla** mientras espera |
-| Teléfono de custodio/chofer: GPS | según la frecuencia del panel (1 a 60 min; recomendado 5) | 3.000 / 300 s = **10 peticiones/s** (con 1 min: 50/s) |
-| Equipos GPS (Traccar, OwnTracks, webhook) | según el equipo (30 s a 2 min) | 25 a 100 peticiones/s |
-| Fotos de reportes | al enviar un reporte | ráfagas; cada foto 200–800 KB |
-| Cron | cada 5 min (recomendado cada minuto con mucha carga) | correos, avisos, limpieza, Telegram |
+| Qué | Cálculo | Al mes | Por día (pico) |
+| --- | --- | --- | --- |
+| Servicios | 3.000 | 3.000 | ~100 (150) |
+| Reportes | ~10 por servicio (salida, en ruta, novedades, entrega) | ~30.000 | ~1.000 |
+| **Correos entregados** | cada reporte aprobado va a ~20 destinatarios (copia oculta: 1 envío, 20 entregas) | **~600.000 entregas** (30.000 envíos) | **~20.000 entregas** (~1.000 envíos) |
+| Fotos | ~2 fotos por reporte × ~300 KB (ya comprimidas) | **~18 GB** | ~600 MB |
+| GPS de teléfonos | ~60 teléfonos en ruta a la vez × 1 posición cada 5 min | ~0,2 peticiones/s | — |
+| Pantallas conectadas | hasta 100 a la vez, sincronizan cada 20 s | ~5 peticiones/s | — |
 
-**La clave es el tiempo real.** Con 3.000 pantallas en «espera», harían falta 3.000 procesos de PHP a la vez, que ningún servidor único soporta. Desde la 1.9.46:
+**Lo que más pesa es el correo y luego el almacenamiento de fotos**, no las conexiones.
 
-- La «espera» consulta el último cambio en **caché**: una consulta por segundo para todo el servidor, no una por pantalla. Use la extensión **APCu** para que la caché quede en memoria.
-- En **Integraciones → Servidor y recursos → «Capacidad: tiempo real»** puede dejar el tiempo real **solo para la sala** (coordinadores y operadores). Custodios, choferes y visitantes reciben los cambios cada 20 s y no ocupan procesos. **Con más de 300 personas conectadas a la vez, déjelo solo para la sala.**
+## 2. Correo: lo más importante
 
-## 2. Servidor recomendado para 3.000
+- **No use el SMTP del hosting** (cPanel, Hostinger, etc.): suelen limitar a 100–500 correos por hora y por día, y con 20.000 entregas diarias los bloquean o los marcan como spam.
+- Use un **proveedor de envío** con un plan para ~600.000 entregas al mes (los proveedores cuentan cada destinatario):
+  - **Amazon SES**: el más económico a este volumen. Se conecta por SMTP (`email-smtp.<región>.amazonaws.com`, puerto 587) en *Integraciones → Correo de salida*.
+  - **Brevo** o **Resend**: ya integrados por API (puerto 443, funciona aunque el hosting bloquee SMTP); elija un plan de ese volumen.
+- **SPF, DKIM y DMARC** en el dominio del remitente. Sin ellos, Gmail y Outlook mandan los reportes a spam. Pida al proveedor su guía y verifique con mail-tester.com.
+- **Remitente propio** (por ejemplo `reportes@su-empresa.com`), no una cuenta de Gmail.
+- **Cron cada minuto**: la cola envía hasta 20 correos por pasada (cada uno con sus 20 destinatarios en copia oculta) y también al sincronizar las pantallas de la sala. Cada 5 minutos alcanza, pero cada minuto evita esperas en las horas pico.
+- Destinatarios que rebotan (dirección inexistente): revise los rechazos en el panel del proveedor y quítelos del destinatario; muchos rebotes bajan la reputación del dominio.
 
-| Componente | Recomendado | Notas |
-| --- | --- | --- |
-| Servidor de la aplicación | **VPS 8 vCPU · 16 GB RAM · NVMe 160 GB** | Ejemplos: Hetzner CCX33, DigitalOcean 16 GB CPU-Optimized, AWS c6i.2xlarge, Google c2-standard-8 |
-| Base de datos | **MySQL 8 / MariaDB 10.11** en el mismo VPS, o mejor en uno aparte (4 vCPU · 8 GB) | Nunca SQLite en producción con esta carga |
-| Fotos | **Almacenamiento S3 compatible** (Cloudflare R2, Backblaze B2, AWS S3, Wasabi) | El sistema ya lo soporta (Integraciones → Almacenamiento) |
-| Red | 1 Gbps; tráfico estimado 1–3 TB/mes | Cloudflare delante (gratis): oculta la IP, protege de ataques y guarda en caché los archivos de la app |
-| Servidor web | **Nginx + PHP-FPM 8.3** (o LiteSpeed) | Con Nginx, copie las reglas de `HARDENING.md` (no lee `.htaccess`) |
-| Copias | Respaldo diario a S3 + copia semanal fuera del proveedor | Ver `RESPALDOS.md` |
-| GPS por TCP (Teltonika, Concox) | Traccar en su propio VPS pequeño (2 vCPU · 4 GB) | Reenvía al sistema por webhook |
+## 3. Almacenamiento de fotos
 
-Para **1.000 conectados**: 4 vCPU · 8 GB con la base en el mismo VPS. Para **más de 5.000**: separe la base de datos, use 2 servidores de aplicación detrás de un balanceador (las sesiones están en la base, no en archivos) y Redis o APCu.
+- ~18 GB al mes ≈ **220 GB al año**.
+- Recomendado: **almacenamiento S3 compatible** (Cloudflare R2, Backblaze B2, Wasabi, AWS S3) en *Integraciones → Almacenamiento*. El costo a este volumen es bajo y el disco del VPS no se llena.
+- Sin S3: VPS con **disco de 300 GB o más** y la limpieza de *Más → Limpieza, optimización y uso* (comprimir fotos viejas). Vigile el disco en *Servidor y recursos*.
 
-## 3. Ajustes para el VPS de 8 vCPU · 16 GB
+## 4. Servidor recomendado
+
+| Componente | Recomendado para 3.000 servicios/mes y 100 conectados |
+| --- | --- |
+| VPS | **4 vCPU · 8 GB RAM · SSD/NVMe 80 GB** (300 GB si las fotos quedan en el servidor) |
+| Software | PHP 8.3 con OPcache y **APCu**, **MySQL 8 / MariaDB 10.11** en el mismo VPS (nunca SQLite en producción) |
+| Red | HTTPS + **Cloudflare** delante; tráfico ~300–600 GB/mes |
+| Copias | Respaldo diario a S3 + restauración de prueba cada mes (`RESPALDOS.md`) |
+| GPS por TCP (Teltonika, Concox) | Traccar en un VPS pequeño aparte (2 vCPU · 2–4 GB) |
+
+Con **2 vCPU · 8 GB** (MANUAL §3.1) también funciona si deja el **tiempo real solo para la sala** (punto 5).
+
+## 5. Tiempo real y procesos del servidor
+
+Cada pantalla con «tiempo real» deja una petición esperando hasta 15 s y **ocupa un proceso de PHP mientras espera**. Con 100 conectados y tiempo real para todos, harían falta ~100 procesos.
+
+- En **Integraciones → Servidor y recursos → «Capacidad: tiempo real»**, deje el tiempo real **solo para la sala** (coordinadores y operadores): custodios, choferes y visitantes ven los cambios cada 20 s y no ocupan procesos. Recomendado con 30 o más personas conectadas a la vez.
+- Desde la 1.9.46 el servidor pregunta por el último cambio una sola vez por segundo para todas las pantallas (caché en APCu o en un archivo), no una por pantalla.
+
+## 6. Ajustes del VPS de 4 vCPU · 8 GB
 
 | Dónde | Ajuste | Valor |
 | --- | --- | --- |
-| PHP-FPM (`www.conf`) | `pm` | `static` |
-| PHP-FPM | `pm.max_children` | `160` (≈60 MB cada uno ≈ 9,6 GB). Si la base está en el mismo VPS, `110` |
-| PHP-FPM | `pm.max_requests` | `1000` |
-| PHP-FPM | `request_terminate_timeout` | `120s` |
-| PHP (`php.ini`) | `memory_limit` | `256M` |
-| PHP | `max_execution_time` | `120` |
+| PHP-FPM (`www.conf`) | `pm` / `pm.max_children` | `dynamic` / `40` (≈50 MB c/u ≈ 2 GB). Si deja tiempo real para todos: `120` y 16 GB de RAM |
+| PHP-FPM | `pm.start_servers` / `pm.min_spare_servers` / `pm.max_spare_servers` | `8` / `4` / `12` |
+| PHP-FPM | `request_terminate_timeout` / `pm.max_requests` | `120s` / `1000` |
+| PHP (`php.ini`) | `memory_limit` · `max_execution_time` | `256M` · `120` |
 | PHP | `upload_max_filesize` / `post_max_size` | `16M` / `20M` |
-| PHP | `opcache.enable=1`, `opcache.memory_consumption=256`, `opcache.max_accelerated_files=20000`, `opcache.validate_timestamps=1`, `opcache.revalidate_freq=60` | |
-| PHP | extensión **`apcu`** con `apc.enabled=1`, `apc.shm_size=64M` | Caché del tiempo real |
-| MySQL (`my.cnf`) | `innodb_buffer_pool_size` | `8G` (base aparte: 70 % de su RAM) |
-| MySQL | `max_connections` | `300` |
-| MySQL | `innodb_log_file_size` / `innodb_redo_log_capacity` | `1G` |
-| MySQL | `innodb_flush_log_at_trx_commit` | `2` (más rápido; puede perder hasta 1 s de datos si se corta la luz) |
-| MySQL | `table_open_cache` / `thread_cache_size` | `4000` / `100` |
-| Nginx | `worker_processes auto`, `worker_connections 4096`, `keepalive_timeout 30`, HTTP/2, gzip o brotli | |
-| Nginx | `client_max_body_size 20m`; `fastcgi_read_timeout 120s` | |
-| Sistema | `ulimit -n 65535`; zona horaria del servidor = la de la empresa | |
-| Cron | `* * * * * php /ruta/cron.php` (cada minuto) | Con mucha carga, cada minuto en vez de cada 5 |
+| PHP | `opcache.enable=1`, `opcache.memory_consumption=192`, `opcache.max_accelerated_files=20000` | |
+| PHP | extensión `apcu` con `apc.enabled=1`, `apc.shm_size=32M` | |
+| MySQL (`my.cnf`) | `innodb_buffer_pool_size` | `3G` |
+| MySQL | `max_connections` | `100` |
+| MySQL | `innodb_redo_log_capacity` (o `innodb_log_file_size`) | `512M` |
+| Nginx | HTTP/2, gzip o brotli, `client_max_body_size 20m`, `fastcgi_read_timeout 120s` | |
+| Cron | `* * * * * php /ruta/cron.php` | cada minuto |
 
-En **Integraciones → Servidor y recursos** el sistema muestra el uso real de CPU, memoria y disco y compara con los requisitos.
+Con Nginx, copie las reglas de `HARDENING.md` (Nginx no lee `.htaccess`) y compruébelas en **Más herramientas → Revisión de seguridad**.
 
-## 4. Ajustes dentro del sistema
+## 7. Vigilancia y prueba antes de salir
 
-1. **Tiempo real solo para la sala** (Servidor y recursos → Capacidad) con más de 300 conectados.
-2. **Frecuencia del GPS de los teléfonos: 5 minutos** (Mapa de GPS → frecuencia para todos). 1 minuto solo para servicios de alto riesgo.
-3. **Fotos en S3** y compresión activada (ya comprime al subir).
-4. **Purga del historial GPS** (automática en el cron) y **compactar la base** una vez al mes (Más → Limpieza, optimización y uso).
-5. Correos por **API** (Brevo, SendGrid, Mailgun) en vez de SMTP del hosting, con SPF, DKIM y DMARC.
+- **Centro de seguridad**: avisa si el servidor se cae, el cron se detiene, el disco se llena o un GPS deja de reportar.
+- Externo y gratis: UptimeRobot contra `https://SU-DOMINIO/api/index.php?r=estado` cada minuto.
+- En los registros de PHP-FPM, `server reached pm.max_children` significa que faltan procesos: suba `pm.max_children` o deje el tiempo real solo para la sala.
+- **Prueba de carga** en un servidor de pruebas igual al real (nunca en producción): `php pruebas/carga_generar.php <carpeta srv> 3000 10` y `node pruebas/carga_medir.js`; luego 100 sesiones simultáneas con k6 o Locust (sincronización cada 20 s, 15 en tiempo real). Meta: el 95 % de las peticiones por debajo de 800 ms y ningún error 502/504.
+- **Prueba de correo**: aprobar un reporte con 20 destinatarios y revisar que llegue a la bandeja de entrada (no a spam) en Gmail y Outlook.
 
-## 5. Vigilancia
+## 8. Para una empresa más grande (más de 300 conectados o 10.000 servicios/mes)
 
-- Monitoreo del sistema (Centro de seguridad): servidor sin conexión, cron detenido, disco casi lleno, GPS sin señal.
-- Externo y gratis: UptimeRobot o Better Stack contra `https://SU-DOMINIO/api/index.php?r=estado` cada minuto.
-- Registros de Nginx y PHP-FPM: avise si aparece `server reached pm.max_children`; significa que faltan procesos (suba `pm.max_children` o apague el tiempo real para custodios y visitantes).
-
-## 6. Seguridad (no cambia con la escala)
-
-Todo lo de las auditorías sigue activo: HTTPS, cabeceras, límites de intentos, doble factor de coordinadores, claves cifradas, bitácora encadenada, IDOR y concurrencia probados. Con Nginx, copie las reglas de `HARDENING.md` y compruébelas en **Más herramientas → Revisión de seguridad**.
-
-## 7. Prueba de carga antes de salir
-
-En un servidor **de pruebas** igual al de producción (nunca en producción con datos reales):
-
-1. `php pruebas/carga_generar.php <carpeta srv> 3000 10` → 3.000 servicios con 10 reportes cada uno.
-2. `node pruebas/carga_medir.js` → tiempos de sincronización, API, bot y memoria.
-3. Con una herramienta de carga (k6, Locust o JMeter), simule 3.000 sesiones: sincronización cada 20 s, GPS cada 5 min y 300 pantallas de sala con tiempo real. Meta: el 95 % de las peticiones por debajo de 800 ms y ningún error 502/504.
-4. Si falla: suba `pm.max_children` (si hay RAM), mueva la base a otro servidor o apague el tiempo real para custodios y visitantes.
+8 vCPU · 16 GB, base de datos en otro servidor, tiempo real solo para la sala, fotos en S3 y correo con un plan de mayor volumen.

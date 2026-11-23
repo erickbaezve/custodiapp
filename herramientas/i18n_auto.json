@@ -23013,5 +23013,15 @@
 "activa",
 "active",
 "ativa"
+],
+[
+"Recomendado apagado con 30 o más personas conectadas a la vez.",
+"Recommended off with 30 or more people connected at once.",
+"Recomendado desligado com 30 ou mais pessoas conectadas ao mesmo tempo."
+],
+[
+"Con tiempo real, cada pantalla abierta recibe los cambios al instante, pero ocupa un proceso del servidor mientras espera. Con muchas personas conectadas a la vez (custodios, choferes y visitantes), apáguelo para ellos: seguirán viendo los cambios cada 20 segundos y la sala los sigue recibiendo al instante.",
+"With real time, every open screen gets changes instantly, but it holds a server process while waiting. With many people connected at once (escorts, drivers and visitors), turn it off for them: they will still see changes every 20 seconds and the control room keeps getting them instantly.",
+"Com tempo real, cada tela aberta recebe as mudanças na hora, mas ocupa um processo do servidor enquanto espera. Com muitas pessoas conectadas ao mesmo tempo (escoltas, motoristas e visitantes), desligue para elas: continuarão vendo as mudanças a cada 20 segundos e a central continua recebendo na hora."
 ]
 ]
