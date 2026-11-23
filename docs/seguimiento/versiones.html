@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.52",
+  actual: "1.9.53",
   fechaActual: "22 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.53", fecha: "23 nov 2026", titulo: "Geocercas, escáner de guía y precinto, reproducción del recorrido",
+      chips: [["ok","PRUEBAS_TOTAL"],["ok","19/19 pruebas nuevas"],["warn","probar el escáner en un Android real"]],
+      hecho: ["Geocercas: zonas de riesgo y prohibidas con radio, dibujadas en el mapa y con alerta a la sala.","Escáner de guía y precinto con la cámara (o a mano); precinto distinto avisa a la sala.","Reproducir el recorrido del servicio en el mapa."],
+      problemas: [],
+      archivos: ["app/rastreo.html","pruebas/v1953_funciones.js"]
+    },
     {
       v: "1.9.52", fecha: "23 nov 2026", titulo: "Mapa del correo con la ruta de la sala y datos de ejemplo al día",
       chips: [["ok","2233/2233 pruebas"],["ok","8/8 pruebas nuevas"]],

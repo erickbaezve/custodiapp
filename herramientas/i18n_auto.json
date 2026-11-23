@@ -23668,5 +23668,120 @@
 ", calle",
 ", street",
 ", rua"
+],
+[
+"Apunte la cámara al código de barras o QR.",
+"Point the camera at the barcode or QR code.",
+"Aponte a câmera para o código de barras ou QR."
+],
+[
+"Dentro de zona de riesgo",
+"Inside a risk zone",
+"Dentro de zona de risco"
+],
+[
+"Detenido en zona prohibida",
+"Stopped in a forbidden zone",
+"Parado em zona proibida"
+],
+[
+"Escanear guía o precinto",
+"Scan waybill or seal",
+"Escanear guia ou lacre"
+],
+[
+"Este equipo no lee códigos con la cámara. Escriba el código.",
+"This device cannot read codes with the camera. Type the code.",
+"Este aparelho não lê códigos com a câmera. Digite o código."
+],
+[
+"Este servicio aún no tiene ubicaciones suficientes para reproducir el recorrido.",
+"This service does not yet have enough locations to replay the trip.",
+"Este serviço ainda não tem localizações suficientes para reproduzir o percurso."
+],
+[
+"La sala recibe una alerta si un servicio en curso entra en la zona de riesgo, o si se detiene dentro de la zona prohibida.",
+"The control room gets an alert if an active service enters the risk zone, or stops inside the forbidden zone.",
+"A sala recebe um alerta se um serviço em andamento entrar na zona de risco, ou parar dentro da zona proibida."
+],
+[
+"NO coincide con el registrado (",
+"does NOT match the registered one (",
+"NÃO coincide com o registrado ("
+],
+[
+"No se pudo abrir la cámara (permiso denegado). Escriba el código.",
+"The camera could not be opened (permission denied). Type the code.",
+"Não foi possível abrir a câmera (permissão negada). Digite o código."
+],
+[
+"O escríbalo aquí",
+"Or type it here",
+"Ou digite aqui"
+],
+[
+"Posición GPS",
+"GPS position",
+"Posição GPS"
+],
+[
+"Radio de la geocerca (metros)",
+"Geofence radius (meters)",
+"Raio da cerca virtual (metros)"
+],
+[
+"Reproducción del recorrido",
+"Trip replay",
+"Reprodução do percurso"
+],
+[
+"Zona de riesgo (geocerca)",
+"Risk zone (geofence)",
+"Zona de risco (cerca virtual)"
+],
+[
+"Zona prohibida para detenerse (geocerca)",
+"No-stopping zone (geofence)",
+"Zona proibida para parar (cerca virtual)"
+],
+[
+"Verificar precinto (cámara)",
+"Check seal (camera)",
+"Verificar lacre (câmera)"
+],
+[
+"Verificar precinto",
+"Check seal",
+"Verificar lacre"
+],
+[
+"Escanear",
+"Scan",
+"Escanear"
+],
+[
+"Usar",
+"Use",
+"Usar"
+],
+[
+"▶ Reproducir",
+"▶ Play",
+"▶ Reproduzir"
+],
+[
+"⏸ Pausa",
+"⏸ Pause",
+"⏸ Pausa"
+],
+[
+"Precinto no coincide",
+"Seal does not match",
+"Lacre não coincide"
+],
+[
+"Velocidad",
+"Speed",
+"Velocidade"
 ]
 ]

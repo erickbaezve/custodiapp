@@ -115,6 +115,10 @@ FILAS2 = [
 # Plantillas: «%» = texto/número variable. «{n}» en la traducción = grupo n traducido; «$n» = grupo n tal cual.
 REGLAS = [
 ("En la rotonda, tome la salida #","At the roundabout, take exit $1","Na rotatória, pegue a saída $1"),
+("✔ El precinto % coincide con el registrado.","✔ Seal $1 matches the registered one.","✔ O lacre $1 coincide com o registrado."),
+("⚠ El precinto % NO coincide con el registrado (%). Se avisará a la sala de control.","⚠ Seal $1 does NOT match the registered one ($2). The control room will be notified.","⚠ O lacre $1 NÃO coincide com o registrado ($2). A sala de controle será avisada."),
+("Recorrido · %","Trip · $1","Percurso · $1"),
+("Geocercas · #","Geofences · $1","Cercas virtuais · $1"),
 ("Zona Industrial de %, Galpón #","Industrial Zone of $1, Warehouse $2","Zona Industrial de $1, Galpão $2"),
 ("Centro de distribución, Av. principal de %","Distribution center, main avenue of $1","Centro de distribuição, Av. principal de $1"),
 ("Patio de carga, sector industrial de %, calle #","Loading yard, industrial sector of $1, street $2","Pátio de carga, setor industrial de $1, rua $2"),

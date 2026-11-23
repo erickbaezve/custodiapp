@@ -31,6 +31,19 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.53 · 23 de noviembre de 2026 (Claude) — Geocercas, escáner de guía y precinto, reproducción del recorrido
+
+**Pedido del dueño:** «implementa lo que falta y empaqueta antes de que se terminen los tokens».
+
+**Qué se hizo:** **Geocercas, escáner y reproducción del recorrido.** (1) **Geocercas**: en Rutas y puntos, un punto puede ser «Zona de riesgo» o «Zona prohibida para detenerse», con su radio en metros; se dibujan en los mapas y la sala recibe alerta (aviso en Monitoreo en vivo y mensaje) si un servicio en curso entra en una zona de riesgo o se detiene en una prohibida. (2) **Escáner**: «Escanear» en el buscador (guía o precinto con la cámara, o escrito a mano si el equipo no lee códigos) y «Verificar precinto (cámara)» en cada servicio del custodio: si no coincide con el registrado avisa y manda una novedad a la sala. (3) **Reproducir recorrido** en el detalle del servicio: los reportes y la posición GPS en orden de hora, animados en el mapa, con velocidad 1×/3×/8× y barra de avance.
+- Escáner: `BarcodeDetector` con la cámara trasera (Chrome en Android); en iPhone/equipos sin lector, entrada manual. Precinto comparado sin espacios ni guiones.
+- Geocercas en el cliente (posición actual de cada servicio contra las zonas), revisión cada 30 s con mensaje una sola vez por servicio y zona.
+- Prueba `v1953_funciones.js` (19/19).
+
+**Pendiente (de la lista de 21):** portal del cliente para pedir servicios, manifiesto de carga, mantenimiento y gastos, permisos finos por usuario, autocompletar direcciones al escribir, telemetría (requiere rastreadores físicos). Alertas de geocerca también por Telegram/correo (hoy en pantalla).
+
+---
+
 ## 1.9.52 · 23 de noviembre de 2026 (Claude) — Mapa del correo con la ruta de la sala y datos de ejemplo al día
 
 **Pedido del dueño:** «actualiza todos los datos de ejemplo y muestra para que estén al 100% con esta versión; en el reporte de inicio y en el de entrega aparece un mapa del recorrido en el correo: ¿puede ser el que seleccione la sala de control? Si la sala no lo coloca, que sea el de la ruta normal». También preguntó qué falta.
