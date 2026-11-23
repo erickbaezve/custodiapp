@@ -37,7 +37,9 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 - **Cada uno ve a sus compañeros, no a sí mismo.** El **chofer** ve al otro chofer (si van 2) y a los custodios; el **custodio** ve a los choferes y al otro custodio (si van 2): el custodio 1 ve al custodio 2 y viceversa, para poder comunicarse. El título dice exactamente a quién se ve («Chofer y otro custodio», «Otro chofer y custodios», «Choferes»…). Con varios camiones (convoy) cada camión es su propio servicio y su tarjeta muestra a su chofer. **El estado del servicio** (En ruta, Entregado…) va en la línea de las ciudades, a la derecha, en la tarjeta del custodio/chofer y en el detalle de «En ruta» y «Entregados» en el celular (antes quedaba solo, en una fila arriba).
 - Archivos: `app/rastreo.html` (`equipoDe(x)` arma la lista una sola vez y la usan `filaContacto` y `filaContactoLbl`; el estado se dibuja en `.ecn` y en `.dh-st`).
 - Problema encontrado: el título se calculaba aparte de la lista y decía «Chofer y custodios» aunque el custodio solo veía a su compañero.
-- Pruebas: `v1957_equipo.js` (9).
+- Pedido después (captura de Telegram): «mira que no hay formato en Telegram, revisa eso en el bot».
+  - **Telegram, «No enviar» con formato:** tarjeta con guía, evento, ubicación y quién lo envió, la pregunta en negrita y cada motivo con su ícono (📍 ubicación, 📷 fotos, 📝 información, 🔁 evento, ♻️ duplicado); antes los motivos llevaban «▫️», que en el iPhone se ve como un cuadro gris vacío. La lista de comandos del bot usa 🔹 por la misma razón. Archivos: `servidor/lib/tg_sala.php` (`TGS_MOTIVOS_ICO`, «No enviar» con `tgr_tarjeta`), `servidor/lib/tg_roles.php`.
+- Pruebas: `v1957_equipo.js` (9) y `v1932_telegram_botones.php` (20: tarjeta de «No enviar» y motivos con ícono).
 - Pendiente (propuesta): agrupar en un «convoy» los servicios que salen juntos (mismo custodio y misma hora), para ver los camiones en una sola tarjeta.
 
 ## 1.9.56 · 23 de noviembre de 2026 (Claude) — El monitoreo se asume al iniciar el turno

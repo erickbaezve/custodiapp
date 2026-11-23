@@ -141,6 +141,8 @@ function tgs_item_kb($path, $d) { // ✅ / ✖ / ubicación / fotos
     return ['inline_keyboard' => $F];
 }
 const TGS_MOTIVOS = ['La ubicación no coincide', 'Fotos poco claras o faltantes', 'Falta información en el detalle', 'Evento equivocado', 'Reporte duplicado'];
+/* 1.9.57: cada motivo con su ícono (el «▫️» se veía como un cuadro gris vacío en el iPhone) */
+const TGS_MOTIVOS_ICO = ['📍', '📷', '📝', '🔁', '♻️'];
 /* 1.9.32: los reportes por aprobar se revisan uno por uno en la misma tarjeta («1 de 5», anterior / siguiente) */
 function tgs_pend_lista($chat, $i = 0, $pre = '') {
     $P = tgs_pendientes(); $n = count($P);
@@ -396,9 +398,10 @@ function tgs_boton($chat, $data, $msgId = null) {
         if ($mm[1] === 'l') { tgs_ubicacion($chat, (string) ($d['coords'] ?? ''), ''); return true; }
         if ($mm[1] === 'f') { tgs_fotos($chat, (array) ($d['fotos'] ?? [])); return true; }
         if ($mm[1] === 'x') { ajuste_guardar('tgsx:' . $chat, json_encode(['h' => $mm[2], 't' => time()]));
-            $kb = []; foreach (TGS_MOTIVOS as $k => $mo) $kb[] = [['text' => '▫️ ' . $mo, 'callback_data' => 'g:xm:' . $mm[2] . ':' . $k]];
+            $kb = []; foreach (TGS_MOTIVOS as $k => $mo) $kb[] = [['text' => (TGS_MOTIVOS_ICO[$k] ?? '•') . ' ' . $mo, 'callback_data' => 'g:xm:' . $mm[2] . ':' . $k]];
             $kb[] = [['text' => '⬅️ Volver al reporte', 'callback_data' => 'g:v:' . $mm[2]]];
-            tgr_enviar($chat, '✖ <b>No enviar</b> · Guía ' . tgh($d['numero'] ?? '') . "\n" . TGR_LINEA . "\n" . '¿Por qué no se envía? Toque un motivo o <b>escríbalo</b>. Se le avisará a <b>' . tgh($d['porNombre'] ?? 'quien lo hizo') . '</b>.', ['inline_keyboard' => $kb]); return true; }
+            tgr_enviar($chat, tgr_tarjeta('✖️ No enviar al cliente', [['📄', 'Guía', (string) ($d['numero'] ?? '')], ['📌', 'Evento', (string) (($d['novedadTipo'] ?? '') ?: 'Reporte de ubicación')], ['📍', 'Ubicación', (string) ($d['ubicacion'] ?? '')], ['👤', 'Enviado por', (string) ($d['porNombre'] ?? '')]])
+                . "\n\n" . '❓ <b>¿Por qué no se envía?</b>' . "\n" . 'Toque un motivo o <b>escríbalo</b> en el chat.' . "\n" . TGR_LINEA . "\n" . '<i>Se le avisará a ' . tgh($d['porNombre'] ?? 'quien lo hizo') . '.</i>', ['inline_keyboard' => $kb]); return true; }
         [$ok, $msg] = tgs_aprobar($path, $d, $u);
         if (!$ok) { tgr_enviar($chat, tgr_aviso('⛔', 'No se aprobó', tgh($msg)), ['inline_keyboard' => [[['text' => '📋 Por aprobar', 'callback_data' => 'g:p'], ['text' => '☰ Menú', 'callback_data' => 'g:m']]]]); return true; }
         $res = '✅ <b>Aprobado y enviado</b> · Guía ' . tgh($d['numero'] ?? '') . "\n" . '📨 <i>' . tgh($msg) . '</i>';

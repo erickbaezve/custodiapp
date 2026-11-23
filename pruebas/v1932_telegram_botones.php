@@ -62,6 +62,7 @@ try {
   // 5) no enviar con motivos en botones
   $P = $pend(); $h2 = tgs_h(array_keys(array_filter($P, fn($d) => $d['rev'] === 'pendiente'))[0]);
   $S($btn($cs, 'jefe', 'g:x:' . $h2)); $L = $ll();
+  $T('«No enviar» con formato de tarjeta (guía, evento, quién lo envió) y cada motivo con su ícono, sin cuadros vacíos (1.9.57)', strpos($txt($L, $cs), 'Guía: ') !== false && strpos($txt($L, $cs), 'Enviado por: ') !== false && (strpos($kbs($L, $cs), '📍 La ubicación no coincide') !== false || strpos($kbs($L, $cs), trim(json_encode('📍 La ubicación no coincide'), '"')) !== false) && strpos($kbs($L, $cs), '▫️') === false && strpos($kbs($L, $cs), trim(json_encode('▫️'), '"')) === false);
   $T('«No enviar» ofrece los motivos en botones y «Volver al reporte»', strpos($kbs($L, $cs), 'g:xm:' . $h2 . ':0') !== false && strpos($kbs($L, $cs), 'g:v:' . $h2) !== false);
   $S($btn($cs, 'jefe', 'g:v:' . $h2)); $L = $ll();
   $T('«Volver al reporte» regresa a la tarjeta', strpos($txt($L, $cs), 'Por aprobar · 1 de 1') !== false);

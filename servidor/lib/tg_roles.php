@@ -94,7 +94,7 @@ function tgx_inicio($chat, $usr, $tel, $forzar_elegir = false) {
     return tgx_menu($chat, $k, $R);
 }
 function tgx_ayuda($chat, $k, $varios) {
-    $L = array_map(fn($c) => ['▫️', '/' . $c['command'], $c['description']], tgx_comandos_de($k, $varios));
+    $L = array_map(fn($c) => ['🔹', '/' . $c['command'], $c['description']], tgx_comandos_de($k, $varios));
     $pie = in_array($k, ['coordinador', 'operador'], true) ? 'También puede escribir una guía o una placa para buscarla.' : (in_array($k, ['custodio', 'chofer'], true) ? 'Para que la sala lo siga, comparta su ubicación en tiempo real con este bot (📎 → Ubicación → En tiempo real).' : 'También puede escribir el número de guía o la placa.');
     tgr_enviar($chat, tgr_tarjeta('ℹ️ Comandos · ' . TGX_ROLES[$k], $L, $pie), ['inline_keyboard' => [[['text' => '☰ Menú', 'callback_data' => in_array($k, ['coordinador', 'operador'], true) ? 'g:m' : 't:act']]]]); return true;
 }
