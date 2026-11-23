@@ -74,6 +74,15 @@ const A=[10.4806,-66.9036],D=[10.1621,-68.0077];
   await p.evaluate(()=>{window.__lg=[];['pointerdown','mousedown','mouseup','click'].forEach(ev=>document.addEventListener(ev,e=>window.__lg.push(ev+':'+(e.target.id||e.target.className)+':'+!!__ev('NAV')),true));const o=__ev('navAbrir');window.__ab=0;});
   await p.click('#navSalir');await p.waitForTimeout(150);const r5=await p.evaluate(()=>{const N=__ev('NAV');return{ov:!!document.getElementById('navx'),on:document.body.classList.contains('navon'),nav:N?{sid:N.sid}:null}});
 T(w+'px: «Salir» cierra la navegación y deja la app como estaba',!r5.ov&&!r5.on&&r5.nav===null);
+  // 1.9.56: «‹ Volver» arriba, el botón atrás del teléfono y Google Maps/Waze fuera de la app
+  await p.evaluate(()=>document.querySelector('[data-enav="s1"]').click());await p.waitForSelector('#navAtras');await p.click('#navAtras');
+  T(w+'px: «‹ Volver» arriba cierra la navegación y vuelve al servicio',await p.evaluate(()=>!document.getElementById('navx')&&!!document.querySelector('[data-enav="s1"]')));
+  await p.evaluate(()=>document.querySelector('[data-enav="s1"]').click());await p.waitForSelector('#navx');await p.goBack();await p.waitForTimeout(300);
+  T(w+'px: el botón «atrás» del teléfono vuelve al servicio sin salir de la app',await p.evaluate(()=>!document.getElementById('navx')&&location.port==='8061'&&!!document.querySelector('[data-enav="s1"]')));
+  await p.evaluate(()=>{window.__abre=[];window.open=function(u,t){window.__abre.push([u,t])};document.querySelector('[data-enav="s1"]').click()});await p.waitForSelector('#navG');await p.click('#navG');await p.waitForTimeout(200);
+  const ab=await p.evaluate(()=>({a:window.__abre,ov:!!document.getElementById('navx')}));
+  T(w+'px: en computador «Google Maps» abre en otra pestaña y la navegación sigue abierta',ab.a.length===1&&/google\.com\/maps\/dir/.test(ab.a[0][0])&&ab.a[0][1]==='_blank'&&ab.ov);
+  await p.evaluate(()=>__ev('navCerrar')());
   // la ruta no se puede calcular: lo explica y deja la línea recta y los atajos
   await p.evaluate(()=>{window.__falla='No se encontró un camino por carretera hasta el destino.';document.querySelector('[data-enav="s1"]').click()});
   await p.waitForFunction(()=>/No se encontró/.test((document.getElementById('navMsg')||{}).textContent||''),null,{timeout:10000}).catch(()=>{});

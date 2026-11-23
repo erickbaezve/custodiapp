@@ -1624,6 +1624,8 @@ html body .ecard .eact{display:grid;grid-template-columns:1fr;gap:8px;margin-top
 /* 1.9.55: la tarjeta de la sala no se monta sobre el título de abajo; las listas desplegables del formulario no se cortan */
 html body .card.sala.stk{position:relative!important;top:auto!important;z-index:auto!important;margin-bottom:18px!important}
 html body .fsa,html body .fsa .fsa-b{overflow:visible!important}
+/* 1.9.55: navegación: «Volver» arriba */
+.navback{flex:none;align-self:center;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:8px 12px;font:700 15px var(--f-body,system-ui);cursor:pointer}
 </style>
 <div id="app"><header class="top"><div class="top-in"><div class="brand"><i></i>Custodiapp</div></div></header><main><div class="empty ldrp"><span class="ldr" aria-hidden="true"></span>Cargando…</div></main></div>
 <script>
@@ -4699,13 +4701,22 @@ function navIco(p,tam){var t=p.tipo,m=p.mod||"straight",z=tam||40,g={"uturn":180
   if(m==="uturn")return sv('<path d="M8 21V9a4 4 0 0 1 8 0v4"/><path d="M12.5 10 16 13.5 19.5 10"/>');
   return '<span class="navrot" style="transform:rotate('+g+'deg)">'+sv('<path d="M12 21V4M5.5 10.5 12 4l6.5 6.5"/>')+'</span>'}
 function navVoz(txt){try{if(!NAV||!NAV.voz||!window.speechSynthesis)return;var u=new SpeechSynthesisUtterance(window.rccTr?window.rccTr(txt):txt);u.lang=LOC();window.speechSynthesis.cancel();window.speechSynthesis.speak(u)}catch(e){}}
+/* 1.9.55: abre Google Maps o Waze en su propia app (si está instalada); si no, la versión web en una pestaña nueva, sin salir de Custodiapp */
+window.addEventListener("popstate",function(){if(NAV)navCerrar(true)});
+function navAbrirApp(cual,d){var ua=navigator.userAgent||"",ios=/iPhone|iPad|iPod/i.test(ua),and=/Android/i.test(ua),web=navExt(d,cual),app="";
+  if(cual==="waze")app=ios||and?"waze://?ll="+d[0]+","+d[1]+"&navigate=yes":"";
+  else app=ios?"comgooglemaps://?daddr="+d[0]+","+d[1]+"&directionsmode=driving":and?"google.navigation:q="+d[0]+","+d[1]+"&mode=d":"";
+  if(!app){window.open(web,"_blank","noopener");return}
+  var t0=Date.now(),fue=false,ver=function(){if(document.hidden)fue=true};document.addEventListener("visibilitychange",ver);
+  try{location.href=app}catch(e){}
+  setTimeout(function(){document.removeEventListener("visibilitychange",ver);if(!fue&&!document.hidden&&Date.now()-t0<4000)window.open(web,"_blank","noopener")},1600)}
 function navExt(d,cual){return cual==="waze"?"https://waze.com/ul?ll="+d[0]+"%2C"+d[1]+"&navigate=yes":"https://www.google.com/maps/dir/?api=1&destination="+d[0]+","+d[1]+"&travelmode=driving"}
 function navAbrir(sid,a){var s=srvById(sid);if(!s)return;var d=navDest(s,a);
   if(!d){toast("El destino de este servicio no tiene ubicación en el mapa. Pida a la sala de control que agregue la ciudad o el punto con sus coordenadas.");return}
   navCerrar();var voz=false;try{voz=localStorage.getItem("rcc_navvoz")==="1"}catch(e){}
   NAV={sid:sid,s:s,a:a||"",dest:d,pos:null,ruta:null,i:0,paso:-1,seguir:true,voz:voz,fuera:0,ultCalc:0,cargando:false,dicho:{},llegado:false};
   var o=document.createElement("div");o.id="navx";o.className="navx";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label",a==="salida"?"Navegación a la salida":"Navegación al destino");
-  o.innerHTML='<div class="navtop" id="navTop"><div class="navic" id="navIc"></div><div class="navtx"><b class="navd" id="navD">…</b><span class="navi" id="navI">Calculando la ruta más corta…</span><span class="navc" id="navC"></span></div></div>'+
+  o.innerHTML='<div class="navtop" id="navTop"><button type="button" class="navback" id="navAtras" aria-label="Volver al servicio">‹ Volver</button><div class="navic" id="navIc"></div><div class="navtx"><b class="navd" id="navD">…</b><span class="navi" id="navI">Calculando la ruta más corta…</span><span class="navc" id="navC"></span></div></div>'+
    '<div class="navmap" id="navMap"></div><div class="navmsg" id="navMsg" hidden></div>'+
    '<button type="button" class="btn navctr" id="navCtr" hidden>Centrar</button>'+
    '<div class="navbot"><div class="navres"><span><span class="lbl">Llegada</span><b id="navEta">—</b></span><span><span class="lbl">Falta</span><b id="navFal">—</b></span><span><span class="lbl">Tiempo</span><b id="navTie">—</b></span></div>'+
@@ -4713,8 +4724,10 @@ function navAbrir(sid,a){var s=srvById(sid);if(!s)return;var d=navDest(s,a);
    '<div class="navdst muted small">'+(a==="salida"?'<b>Hacia la salida</b> · '+esc(s.origenDir||String(s.origen||"").split(" (")[0]):esc(String(s.cliente||""))+' · '+esc(s.destDir||String(s.destino||"").split(" (")[0]))+'</div></div>'+
    '<div class="navpasos" id="navPasos" hidden></div>';
   document.body.appendChild(o);document.body.classList.add("navon");
-  o.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
-    if(b.id==="navSalir")navCerrar();
+  /* 1.9.55: el botón «atrás» del teléfono o del navegador vuelve al servicio (no sale de la app) */
+  try{history.pushState({rccNav:1},"")}catch(e){}
+  o.addEventListener("click",function(e){var ax=e.target.closest("a#navG,a#navW");if(ax){e.preventDefault();navAbrirApp(ax.id==="navW"?"waze":"g",NAV.dest);return}var b=e.target.closest("button");if(!b)return;
+    if(b.id==="navSalir"||b.id==="navAtras")navCerrar();
     else if(b.id==="navCtr"){NAV.seguir=true;b.hidden=true;if(NAV.pos&&NAV.map)NAV.map.setView(NAV.pos,17)}
     else if(b.id==="navVz"){NAV.voz=!NAV.voz;try{localStorage.setItem("rcc_navvoz",NAV.voz?"1":"0")}catch(x){}b.textContent=NAV.voz?"Voz: sí":"Voz: no";b.setAttribute("aria-pressed",NAV.voz);if(NAV.voz&&NAV.ruta)navVoz(navTexto(NAV.ruta.pasos[Math.max(0,NAV.paso)]||{tipo:"depart"}))}
     else if(b.id==="navPas"||b.id==="navPasC"){var P=document.getElementById("navPasos"),bp=document.getElementById("navPas");P.hidden=b.id==="navPasC"?true:!P.hidden;bp.setAttribute("aria-pressed",!P.hidden);if(!P.hidden)navPasosHtml()}});
@@ -4776,8 +4789,8 @@ function navAvance(acc){var N=NAV;if(!N||!N.ruta||!N.pos)return;var r=N.ruta,P=r
   if(dDest<=80&&!N.llegado){N.llegado=true;if(N.a==="salida"){navMsg("Llegó al punto de salida.");navVoz("Llegó al punto de salida")}else{navMsg("Ha llegado al destino. Recuerde registrar la entrega.");navVoz("Ha llegado al destino")}}}
 function navPasosHtml(){var P=document.getElementById("navPasos");if(!P||!NAV||!NAV.ruta){if(P)P.innerHTML='<p class="muted small">Calculando la ruta más corta…</p>';return}
   var r=NAV.ruta;P.innerHTML='<div class="navph"><span><b>Pasos</b> <span class="muted small">'+navDistTxt(r.dist)+' · '+navDurTxt(r.dur)+'</span></span><button type="button" class="btn sm" id="navPasC">Volver al mapa</button></div><ol>'+r.pasos.map(function(p,i){return '<li class="'+(i<NAV.paso?"hecho":i===NAV.paso?"ahora":"")+'"><span class="navpi">'+navIco(p,24)+'</span><span class="navpt"><b>'+esc(navTexto(p))+'</b>'+(p.calle||p.ref?'<span class="small">'+esc(p.calle||p.ref)+'</span>':"")+'</span><span class="small muted">'+(p.dist?navDistTxt(p.dist):"")+'</span></li>'}).join("")+'</ol>'}
-function navCerrar(){if(!NAV){var o0=document.getElementById("navx");if(o0)o0.remove();return}var N=NAV;NAV=null;try{if(N.watch!=null)navigator.geolocation.clearWatch(N.watch)}catch(e){}clearTimeout(N.t0);try{if(N.wl)N.wl.release()}catch(e){}try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}try{if(N.map)N.map.remove()}catch(e){}
-  var o=document.getElementById("navx");if(o)o.remove();document.body.classList.remove("navon")}
+function navCerrar(desdeAtras){if(!desdeAtras){try{if(history.state&&history.state.rccNav)history.back()}catch(e){}}if(!NAV){var o0=document.getElementById("navx");if(o0)o0.remove();return}var N=NAV;NAV=null;try{if(N.watch!=null)navigator.geolocation.clearWatch(N.watch)}catch(e){}clearTimeout(N.t0);try{if(N.wl)N.wl.release()}catch(e){}try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}/* el mapa se quita un momento después (si se cierra mientras anima, Leaflet fallaba); la pantalla se oculta al instante */
+  var o=document.getElementById("navx");if(o){o.id="navx-cerrado";o.style.display="none";[].forEach.call(o.querySelectorAll("[id]"),function(x){x.id=x.id+"-c"})}document.body.classList.remove("navon");setTimeout(function(){try{if(N.map){N.map.stop();N.map.off();N.map.remove()}}catch(e){}if(o)o.remove()},700)}
 /* ===== Mapa en vivo ===== */
 function loadLeaflet(){return new Promise(function(ok,ko){if(window.L&&window.L.map)return ok(window.L);var c=document.createElement("link");c.rel="stylesheet";c.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";document.head.appendChild(c);var j=document.createElement("script");j.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";j.onload=function(){ok(window.L)};j.onerror=ko;document.head.appendChild(j)})}
 var ICO_PT={riesgo:"⚠️",prohibida:"⛔",control:"🛂",peaje:"💲",estacion:"⛽",descanso:"🅿",base:"🏢",cliente:"🏭",referencia:"📍"};
