@@ -47,6 +47,8 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 **Corrección del dueño:** «son ~30 servicios diarios; 3.000 servicios al mes; los usuarios son destinatarios que reciben correos, cada servicio 20 personas o más; como mucho 100 conexiones a la vez». Se rehízo `SERVIDOR-3000.md` con esa carga: lo que más pesa es el **correo** (~10 reportes × 20 destinatarios × 3.000 = ~600.000 entregas al mes; el sistema envía cada reporte una vez con los destinatarios en copia oculta, pero los proveedores cuentan cada destinatario) y las **fotos** (~18 GB al mes); servidor recomendado 4 vCPU · 8 GB; tiempo real solo para la sala con 30 o más conectados (texto de la app ajustado).
 
+Además se corrigió la prueba `v1935_telegram_mas.php`, que calculaba las fechas en UTC y el sistema en la hora de la empresa: entre la medianoche UTC y la local, «vence en 5 días» salía como 6.
+
 **Pendiente:** prueba de carga con 100 sesiones y prueba de entrega de correo (20 destinatarios) en el servidor real; lo demás pendiente está en `PUESTA-EN-MARCHA.md` §F.
 
 ---

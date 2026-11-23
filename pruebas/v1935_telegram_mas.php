@@ -24,7 +24,7 @@ $kbs = fn($L, $chat) => implode(' ', array_map(fn($x) => $x['p']['reply_markup']
 $X = 'm' . getmypid(); $cs = '71' . substr((string) getmypid(), -5); $cc = '61' . substr((string) getmypid(), -5); $ca = '51' . substr((string) getmypid(), -5);
 tg_esquema();
 $adm = q1("SELECT id FROM usuarios WHERE rol='admin' AND activo=1 ORDER BY creado LIMIT 1")['id'];
-$cfg0 = doc_get('config/general') ?: []; $hoy = gmdate('Y-m-d'); $en5 = gmdate('Y-m-d', time() + 5 * 86400); $ayer = gmdate('Y-m-d', time() - 2 * 86400);
+$cfg0 = doc_get('config/general') ?: []; $hoy = gmdate('Y-m-d'); $b0 = strtotime(tgm_hoy() . ' 12:00:00'); $en5 = date('Y-m-d', $b0 + 5 * 86400); $ayer = date('Y-m-d', $b0 - 2 * 86400); // fechas en el día de la empresa (no en UTC): antes fallaba entre la medianoche UTC y la local
 db()->beginTransaction();
 doc_put('config/general', array_merge($cfg0, ['marca' => array_merge((array) ($cfg0['marca'] ?? []), ['nombre' => 'Sala ' . $X, 'tel' => '0212-5550000', 'wa' => '04145550000', 'cc' => '58'])]), 'test');
 doc_put('escoltas/e' . $X, ['nombre' => 'Mara Más', 'telegram' => '@mas_' . $X, 'activo' => true, 'licVence' => $ayer], 'test');
