@@ -153,6 +153,7 @@ P = [
     ("Telegram con cuenta normal: conexión, chats, grupos, envío y primer contacto (1.9.44)", ["node", "pruebas/v1944_tg_cuenta.js"]),
     ("Telegram con cuenta normal: pantalla e Integraciones (1.9.44)", ["node", "pruebas/v1944_tg_ui.js"]),
     ("Capacidad: tiempo real en caché y solo para la sala (1.9.46)", ["node", "pruebas/v1946_capacidad.js"]),
+    ("«Capacidad para su volumen» en tarjetas en el celular y recomendación alineada (1.9.47)", ["node", "pruebas/v1947_capacidad_ui.js"]),
     ("Telegram: webhook con 403 se repara o se explica", ["php", "pruebas/v1918_telegram_webhook.php", str(srv)]),
     ("Barrido de pantallas (roles, tamaños y temas)", ["node", "pruebas/barrido.js"]),
 ]

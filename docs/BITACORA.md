@@ -31,6 +31,14 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.47 · 23 de noviembre de 2026 (Claude) — «Capacidad para su volumen» en el celular
+
+**Pedido del dueño** (captura en el iPhone): «mira cómo se ve esto en móvil» (la tabla de 4 columnas de *Servidor y recursos → Capacidad para su volumen* salía aplastada: «VA LO R», «1 2 8 M»).
+
+**Qué se hizo:** la tabla usa `tbl stk` (tarjetas por debajo de 1.000 px, con «Valor» y «Estado» rotulados y el detalle a lo ancho). La recomendación por volumen (`REC`) no coincidía con `SERVIDOR-3000.md` (para 3.000 servicios/mes decía 2 vCPU · 4 GB · 40 GB, y las fotos solas suman ~18 GB al mes): ahora 4 vCPU · 8 GB · 80 GB y fotos en S3 (o 300 GB), y una línea sobre el volumen de correo y el proveedor de envío. Prueba `v1947_capacidad_ui.js` (6/6).
+
+---
+
 ## 1.9.46 · 23 de noviembre de 2026 (Claude) — Capacidad para 3.000 servicios al mes y puesta en marcha
 
 **Pedido del dueño:** «en los entregados el precinto queda muy pegado a la última ubicación; si te queda algo pendiente hazlo; actualiza manuales y recomendaciones de servidor para que el sistema trabaje al 100 % con 3.000 dispositivos, servicios y usuarios a la vez; ¿cuál es el paso a seguir para terminar y ponerlo a funcionar con clientes reales?».

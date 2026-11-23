@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.46",
+  actual: "1.9.47",
   fechaActual: "22 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.47", fecha: "23 nov 2026", titulo: "«Capacidad para su volumen» en el celular",
+      chips: [["ok","6/6 prueba nueva"]],
+      hecho: ["La tabla de capacidad se ve en tarjetas en el celular.","Recomendación de servidor alineada con SERVIDOR-3000.md (fotos en S3, proveedor de correo)."],
+      problemas: ["La recomendación para 3.000 servicios/mes no contaba las fotos ni el correo."],
+      archivos: ["app/rastreo.html","pruebas/v1947_capacidad_ui.js"]
+    },
     {
       v: "1.9.46", fecha: "23 nov 2026", titulo: "Capacidad para 3.000 servicios al mes y puesta en marcha",
       chips: [["ok","9/9 prueba nueva"],["warn","falta prueba de carga y de correo en el servidor real"]],
