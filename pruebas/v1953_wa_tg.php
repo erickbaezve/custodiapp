@@ -23,6 +23,7 @@ try {
   // WhatsApp · custodio
   $T('un número desconocido sigue con el bot de consultas', war_responder('584160000001', 'hola') === null);
   $m = war_responder($telE, 'menu'); $T('custodio: menú con sus 6 opciones', str_contains($m, 'Custodio WhatsApp') && str_contains($m, 'Navegar al destino') && str_contains($m, 'Verificar precinto') && str_contains($m, 'Pánico'));
+  $T('texto libre del custodio (conversación con la sala): el asistente no contesta', war_responder($telE, 'Ya salí de Valencia') === '' && war_responder($telS, 'buenas tardes') === '');
   $T('custodio: «1» muestra su servicio', str_contains(war_responder($telE, '1'), 'WA-' . $X));
   $nv = war_responder($telE, '3'); $T('custodio: «3» da el destino exacto con Google Maps y Waze', str_contains($nv, 'Almacén Polar Castillito') && str_contains($nv, 'destination=10.1985,-67.9712') && str_contains($nv, 'waze.com/ul?ll=10.1985%2C-67.9712'));
   $T('custodio: «4» pide el precinto', str_contains(war_responder($telE, '4'), 'número del precinto'));

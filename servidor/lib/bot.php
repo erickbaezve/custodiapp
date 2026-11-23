@@ -167,7 +167,7 @@ function bot_wa_webhook($raw) {
         $txt = $m['type'] === 'text' ? (string) ($m['text']['body'] ?? '') : ($m['type'] === 'interactive' ? (string) ($m['interactive']['button_reply']['id'] ?? $m['interactive']['list_reply']['id'] ?? $m['interactive']['button_reply']['title'] ?? '') : ''); $GLOBALS['bot_guias'] = [];
         $loc = ($m['type'] ?? '') === 'location' && isset($m['location']['latitude']) ? round((float) $m['location']['latitude'], 6) . ',' . round((float) $m['location']['longitude'], 6) : null;
         if (!bot_permitido('wa:' . $from)) continue;
-        if ($roles) { require_once __DIR__ . '/wa_roles.php'; $rr = war_responder($from, $txt, $loc); if ($rr !== null) { bot_wa_enviar($from, $rr, false); $n++; continue; } }
+        if ($roles) { require_once __DIR__ . '/wa_roles.php'; $rr = war_responder($from, $txt, $loc); if ($rr !== null) { if ($rr !== '') { bot_wa_enviar($from, $rr, false); $n++; } continue; } }
         if (empty($cfg['wa']) || !bot_licencia()) continue;
         $rp = $txt === '' ? 'Por ahora solo entiendo mensajes de texto. Escriba «menu» para ver las opciones.' : bot_responder('whatsapp', $txt, $from);
         bot_wa_enviar($from, $rp, $txt !== '' && bot_persona('whatsapp', $from) !== null); $n++;

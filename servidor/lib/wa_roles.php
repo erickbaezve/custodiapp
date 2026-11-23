@@ -41,7 +41,7 @@ function war_accion_campo($tel, $p, $accion, $sid, $S) {
 }
 function war_campo($tel, $p, $txt, $loc) {
     $q = mb_strtolower(trim($txt)); $e = war_estado($tel); $S = tgr_servicios($p);
-    if (in_array($q, ['menu', 'menú', 'hola', 'inicio', '0', 'cancelar'], true)) { war_guardar($tel, []); return war_menu_campo($p); }
+    if (in_array($q, ['menu', 'menú', 'opciones', 'inicio', '0', 'cancelar'], true)) { war_guardar($tel, []); return war_menu_campo($p); }
     $paso = $e['paso'] ?? '';
     if ($paso === 'elegir' && preg_match('/^\d+$/', $q)) { $sid = $e['ids'][(int) $q - 1] ?? ''; if ($sid === '') return 'Número no válido. Envíe uno de la lista o «menu».'; return war_accion_campo($tel, $p, $e['accion'], $sid, $S); }
     if ($paso === 'prec' && $q !== '') { $s = doc_get('servicios/' . $e['sid']) ?: []; war_guardar($tel, []); [$ok, $m] = campo_verificar_precinto($e['sid'], $s, $p, $txt, 'whatsapp'); return ($ok ? '✅ ' : '⚠️ ') . $m; }
@@ -60,11 +60,11 @@ function war_campo($tel, $p, $txt, $loc) {
     if (isset($A[$q])) { $m = war_elegir($tel, $e, $S, $A[$q]); if ($m !== null) return $m; return war_accion_campo($tel, $p, $A[$q], array_key_first($S), $S); }
     if ($q === '1') { if (!$S) return 'No tiene servicios en curso.'; $o = '🚚 *Mis servicios*'; $i = 0; foreach ($S as $s) $o .= "\n" . war_srv_linea(++$i, $s) . ' · ' . ($s['estado'] ?? ''); return $o; }
     if ($q === '6') { $m = (doc_get('config/general') ?: [])['marca'] ?? []; return '☎ *Sala de control*' . (!empty($m['wa']) ? "\nWhatsApp: +" . preg_replace('/\D/', '', (string) $m['wa']) : '') . (!empty($m['tel']) ? "\nTeléfono: " . $m['tel'] : ''); }
-    return war_menu_campo($p);
+    return ''; /* texto libre: no responde el asistente (la sala lo atiende en el CRM de WhatsApp) */
 }
 function war_sala($tel, $u, $txt) {
     require_once __DIR__ . '/tg_sala.php'; $q = mb_strtolower(trim($txt)); $e = war_estado($tel);
-    if (in_array($q, ['menu', 'menú', 'hola', 'inicio', '0'], true)) { war_guardar($tel, []); return war_menu_sala($u); }
+    if (in_array($q, ['menu', 'menú', 'opciones', 'inicio', '0'], true)) { war_guardar($tel, []); return war_menu_sala($u); }
     if ($q === '1') { $P = tgs_pendientes(); if (!$P) return '✅ No hay reportes por aprobar.'; $paths = array_slice(array_keys($P), 0, 8); war_guardar($tel, ['paso' => 'apr', 'paths' => $paths]);
         $o = '📋 *Reportes por aprobar* (' . count($P) . ')'; foreach ($paths as $i => $pa) { $d = $P[$pa]; $o .= "\n\n" . ($i + 1) . ') ' . ($d['numero'] ?? '') . ' · ' . ($d['porNombre'] ?? '') . "\n   📍 " . ($d['ubicacion'] ?? '') . "\n   " . (($d['novedadTipo'] ?? '') ?: 'Sin novedad') . (!empty($d['novedad']) ? ': ' . $d['novedad'] : ''); }
         return $o . "\n\nAprobar: *A 1*  ·  Rechazar: *X 1 motivo*"; }
@@ -81,9 +81,9 @@ function war_sala($tel, $u, $txt) {
             $hay = campo_norm_prec($s['numero'] ?? '') === $k || campo_norm_prec($s['placa'] ?? '') === $k; foreach ((array) ($s['precintos'] ?? []) as $pr) if (campo_norm_prec($pr) === $k) $hay = true;
             if ($hay) $o[] = ($s['numero'] ?? '') . ' · ' . ($s['cliente'] ?? '') . ' · ' . campo_ciudad($s['origen'] ?? '') . ' → ' . campo_ciudad($s['destino'] ?? '') . ' · ' . ($s['estado'] ?? '') . (!empty($s['ubicacion']) ? ' · 📍 ' . $s['ubicacion'] : ''); }
         return $o ? "🔎 *Encontrado*\n" . implode("\n", array_slice($o, 0, 5)) : 'No encontré ese dato.'; }
-    return war_menu_sala($u);
+    return ''; /* texto libre: sin respuesta automática */
 }
-/* Devuelve la respuesta, o null si el número no es de la sala ni de un custodio/chofer (sigue el bot de consultas) */
+/* Devuelve la respuesta ('' = no responder: texto libre para la sala), o null si el número no es de la sala ni de un custodio/chofer (sigue el bot de consultas) */
 function war_responder($from, $txt, $loc = null) {
     $tel = preg_replace('/\D/', '', (string) $from); $w = war_quien($tel); if (!$w) return null;
     return $w['tipo'] === 'campo' ? war_campo($tel, $w['p'], (string) $txt, $loc) : war_sala($tel, $w['u'], (string) $txt);
