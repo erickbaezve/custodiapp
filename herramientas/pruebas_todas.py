@@ -172,6 +172,8 @@ P = [
     ("Diseño unificado, mapa con puntos exactos, esperando la carga y asumir monitoreo (1.9.54)", ["node", "pruebas/v1954_diseno.js"]),
     ("Panel del custodio y chofer ordenado y segundo chofer (1.9.55)", ["node", "pruebas/v1955_custodio.js"]),
     ("Cada uno ve a sus compañeros y el estado en la línea de las ciudades (1.9.57)", ["node", "pruebas/v1957_equipo.js"]),
+    ("Un solo modelo de correo del reporte: lo arma el servidor para la app y Telegram (1.9.58)", ["php", "pruebas/v1958_correo_unico.php", str(srv)]),
+    ("La app manda el reporte y el servidor arma el correo (1.9.58)", ["node", "pruebas/v1958_correo_app.js"]),
     ("Segundo chofer: acceso al servicio en el servidor (1.9.55)", ["php", "pruebas/v1955_chofer2.php", str(srv)]),
     ("Telegram: webhook con 403 se repara o se explica", ["php", "pruebas/v1918_telegram_webhook.php", str(srv)]),
     ("Barrido de pantallas (roles, tamaños y temas)", ["node", "pruebas/barrido.js"]),

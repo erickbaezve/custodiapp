@@ -6332,6 +6332,15 @@ function saveUbi(){
 }
 function logoPub(){return SA()&&M().logo?new URL("api/index.php?r=logo&v="+encodeURIComponent(M().logo),location.href).href:""}
 function horaExacta(t){try{return new Date(t).toLocaleString(LOC(),{timeZone:TZ(),day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:H12()})+" (hora de "+paisTxt()+")"}catch(e){return t}}
+/* 1.9.58: un solo modelo de correo. En la versión instalada el correo lo arma el servidor (lib/correo_reporte.php), el mismo que usa
+   la sala por Telegram; la app solo manda el reporte, las fotos y las imágenes ya publicadas (mapa, QR, firma y foto de la entrega). */
+function enviarCorreoSrv(s,r,to,reenvio,blobs,hist){
+  var tipoE=r.estado==="entregado"||esFin(r)?"fin":(esIni(r)||hist.length<=1)&&!reenvio?"ini":"",ids=r.fotos||[];
+  var getB=blobs&&blobs.length?Promise.resolve(blobs):Promise.all(ids.map(function(id){return fetch(BLOB()+id).then(function(x){return x.ok?x.blob():null}).catch(function(){return null})}));
+  return getB.then(function(bl){return Promise.all(bl.filter(Boolean).map(function(b,k){return b64(b).then(function(c){return{content:c,filename:s.placa+"_"+fechaX(r.t).replace(/[^0-9]/g,"")+"_foto"+(k+1)+".jpg",mimeType:"image/jpeg"}})}))})
+  .then(function(att){return imgsCorreo(s,r,tipoE).then(function(IM){
+    return st.mcp.callTool("Gmail","send_message",{plantilla:{sid:s.id,rep:r,reenvio:reenvio?miNombre():"",IM:IM||null},attachments:att,to:to,telegram:tgFor(s,to),telegramHtml:tgHtml(s,r,hist.length<=1||esIni(r)),coords:r.coords||"",
+      subject:"[Guía "+(s.numero||"")+"] "+(ESTADOS[r.estado]||r.estado)+" · "+(r.ubicacion||""),body:(s.numero||"")+" · "+(r.ubicacion||"")})})})}
 function enviarCorreo(s,r,toOv,reenvio,blobs){if(!lic("correo")){toast("El envío de correos no está incluido en su plan.");return Promise.resolve()}
   var to=toOv||srvTo(s);
   if(!to.length)return Promise.resolve("sin destinatarios");
@@ -6339,6 +6348,7 @@ function enviarCorreo(s,r,toOv,reenvio,blobs){if(!lic("correo")){toast("El enví
   return st.db.collection("servicios/"+s.id+"/reportes").orderBy("t","desc").limit(500).get().then(function(snap){
     var hist=snap.docs.map(function(d){return d.data()});
     if(!hist.some(function(h){return h.t===r.t&&h.porId===r.porId}))hist.unshift(r);
+    if(SA())return enviarCorreoSrv(s,r,to,reenvio,blobs,hist);
     var BM=MN(),c=JSON.parse(JSON.stringify(s.conductor||{})),e=JSON.parse(JSON.stringify(s.escolta||{})),m=r.coords?mapUrl(r.ubicacion,r.coords):"";
     if(BM.ocultar!==false){c.tel="";c.cedula="";e.tel="";e.cedula=""}
     var lines=[["Hora exacta",horaExacta(r.t)],["Estado",ESTADOS[r.estado]||r.estado],["Ubicación",r.ubicacion+(r.coords?" ("+r.coords+")":"")],["Novedad",novTxt(r)||"Sin novedad"]].concat(extrasChips(r).length?[["Datos reportados",extrasChips(r).join(" · ")]]:[]).concat([["Reportado por",quienTxt(r).replace(/^Reportó: /,"")],
@@ -6641,7 +6651,7 @@ function imgsCorreo(s,r,tipoE){if(!SA()||!tipoE||!st.assets)return Promise.resol
   /* 1.9.2: en la entrega también van la firma de quien recibe y la foto de la entrega (ya subidas: solo se publican con el enlace del servicio) */
   var fin=tipoE==="fin",fId=fin&&/^[a-f0-9]{32}$/.test(String(r.firma||""))?r.firma:"",pId=fin?((r.fotos||[]).filter(function(x){return/^[a-f0-9]{32}$/.test(String(x||""))})[0]||""):"";
   return Promise.all([rutaPng(s,r),fin&&lic("enlace_publico")?qrPng(segUrl(tk)):Promise.resolve(null)]).then(function(b){return Promise.all(b.map(function(x){return x?st.assets.upload(x,"servicios").then(function(a){return a.id}):null}))}).then(function(ids){var pub=(s.pubImgs||[]).filter(function(x){return x!==fId&&x!==pId}).concat(ids.filter(Boolean)).concat([fId,pId].filter(Boolean)).slice(-14);
-    return st.db.doc("servicios/"+s.id).update({tokenPublico:tk,pubImgs:pub}).then(function(){return{tk:tk,mapa:ids[0]?urlPub(tk,ids[0]):"",qr:ids[1]?urlPub(tk,ids[1]):"",firma:fId?urlPub(tk,fId):"",foto:pId?urlPub(tk,pId):""}})}).catch(function(){return null})}
+    return st.db.doc("servicios/"+s.id).update(Object.assign({tokenPublico:tk,pubImgs:pub},ids[0]?{mapaCorreo:ids[0]}:{})).then(function(){return{tk:tk,mapa:ids[0]?urlPub(tk,ids[0]):"",qr:ids[1]?urlPub(tk,ids[1]):"",firma:fId?urlPub(tk,fId):"",foto:pId?urlPub(tk,pId):""}})}).catch(function(){return null})}
 /* 1.9.2: bloque del correo de entrega bajo el mapa: firma de quien recibe con fecha, hora, ubicación y quién la tomó; foto de la entrega */
 function firmaMailHtml(r,IM){if(!IM||(!IM.firma&&!IM.foto))return"";var cap='style="font-size:11px;letter-spacing:1px;color:#5b6876;font-weight:bold;text-transform:uppercase"',nom=r.recibeNombre||r.recibe||"",doc=((r.recibeDocTipo||"")+" "+(r.recibeDoc||"")).trim(),fila=function(l,v){return v?'<div style="font-size:13px;color:#16202b;margin-top:3px"><span style="color:#5b6876">'+l+':</span> '+v+'</div>':""};
   return '<tr><td class="rw" style="padding:6px 20px 12px"><table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #d5dce3;border-collapse:separate;border-radius:8px">'+

@@ -31,6 +31,15 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.58 · 23 de noviembre de 2026 (Claude) — Un solo modelo de correo del reporte
+
+- Pedido: «¿por qué el reporte que se envía por Telegram es tan distinto al del sistema? El del sistema está bien; ¿podemos unificarlo para no sobrecargar el sistema y que se envíe un solo modelo?».
+- **Un solo modelo de correo del reporte.** Antes la app armaba su correo (cabecera con la guía y código de barras, bloque principal, pasos, resumen, datos del servicio, reportes anteriores) y la sala por Telegram enviaba otro más sencillo. Ahora el correo lo arma **el servidor** (`lib/correo_reporte.php`) con el diseño de la app, y lo usan los dos: la app solo manda el reporte, las fotos y las imágenes ya publicadas (mapa, QR, firma y foto de la entrega), y al aprobar o reportar desde Telegram sale **exactamente el mismo correo**, incluidos los especiales «Inicio de servicio» y «Carga entregada». El mapa de la ruta que sube la app queda guardado en el servicio y el servidor lo reutiliza en los correos que salen desde Telegram. Las imágenes que llegan de la app se aceptan solo si son del propio servidor.
+- Archivos: `servidor/lib/correo_reporte.php` (nuevo: `crep_armar`, `crep_destinatarios`, código de barras, cabecera, pie, colores con contraste como en la app), `servidor/api/index.php` (operación `correo` con `plantilla`), `servidor/lib/tg_sala.php` (`tgs_correo_args` usa el modelo único), `app/rastreo.html` (`enviarCorreoSrv`; `mapaCorreo` en el servicio).
+- Problemas encontrados: al reemplazar la función de Telegram se perdió la carga de `correo.php` y el correo no entraba a la cola (lo detectó `v1929_telegram_sala.php`); las novedades críticas del servidor no coincidían con las de la app: ahora el servidor usa la misma lista (`CREP_NOVEDADES`).
+- Pruebas: `v1958_correo_unico.php` (12), `v1958_correo_app.js` (3), `v1915_duplicados_gps.js` (+2: la plantilla por la cola y descarte de imágenes ajenas), `v1930_telegram_alertas.php` ajustada al modelo nuevo.
+- Pendiente: en la vista previa sin servidor la app sigue armando el correo ella misma (no hay servidor que lo arme).
+
 ## 1.9.57 · 23 de noviembre de 2026 (Claude) — Cada uno ve a sus compañeros; estado en la línea de las ciudades
 
 - Pedido (capturas del iPhone): «el aviso de estado del servicio en En ruta y Entregados en el móvil se ve mal; en el panel del chofer, si lleva 2 custodios deben aparecer los 2; en el del custodio, si hay 2 choferes, los 2; nadie necesita ver sus propios datos; el custodio 1 debe ver al 2 y viceversa; si van 3 camiones juega con eso».

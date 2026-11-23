@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.57",
+  actual: "1.9.58",
   fechaActual: "22 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.58", fecha: "23 nov 2026", titulo: "Un solo modelo de correo del reporte",
+      chips: [["ok","PRUEBAS_TOTAL"],["ok","17/17 pruebas nuevas"]],
+      hecho: ["El correo lo arma el servidor con el diseño de la app; la app y Telegram envían exactamente el mismo correo.","Los correos especiales «Inicio de servicio» y «Carga entregada» también salen igual desde Telegram.","El mapa de la ruta se reutiliza en los correos que salen desde Telegram."],
+      problemas: ["Al cambiar la función de Telegram el correo dejó de entrar a la cola; lo detectó la prueba y se corrigió."],
+      archivos: ["servidor/lib/correo_reporte.php","servidor/api/index.php","servidor/lib/tg_sala.php","app/rastreo.html"]
+    },
     {
       v: "1.9.57", fecha: "23 nov 2026", titulo: "Cada uno ve a sus compañeros; estado en la línea de las ciudades",
       chips: [["ok","2367/2367 pruebas"],["ok","9/9 pruebas nuevas"]],

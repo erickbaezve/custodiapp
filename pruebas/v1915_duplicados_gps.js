@@ -36,6 +36,11 @@ let ok=0,n=0;const T=(m,c)=>{n++;if(c)ok++;console.log((c?'OK   ':'FALLA')+' '+m
   const RC=await Promise.all(Array.from({length:8},()=>api('sync',{ops:[opC],cursor:0},A)));
   const nc=+php(`echo q1("SELECT COUNT(*) n FROM correos WHERE op_id=?", ['${opC.id}'])['n'];`);
   T('8 envíos simultáneos del mismo correo: un solo correo en la cola ('+nc+') y respuestas 200',nc===1&&RC.every(r=>r._s===200));
+  /* 1.9.58: la app manda la «plantilla» (el reporte) y el servidor arma el correo con el modelo único (lib/correo_reporte.php) */
+  const opP={id:'plt'+Date.now(),k:'correo',data:{to:'cliente@x.com',subject:'x',body:'x',attachments:[],plantilla:{sid:'sDup',rep:{t:new Date().toISOString(),estado:'ruta',ubicacion:'Punto plantilla',porNombre:'Op',porId:'u'},reenvio:'',IM:{tk:'zz<x',mapa:'javascript:alert(1)'}}},t:Date.now()};
+  const RP=await api('sync',{ops:[opP],cursor:0},A);const cg=php(`echo q1("SELECT carga FROM correos WHERE op_id=?", ['${opP.id}'])['carga'] ?? '';`);
+  T('correo con «plantilla»: el servidor lo arma con el modelo único (cabecera con la guía, datos del servicio) y no guarda la plantilla',RP.resultados&&RP.resultados[0].ok&&cg.includes('Preparado para')&&cg.includes('Datos del servicio')&&cg.includes('D-1')&&!cg.includes('"plantilla"'));
+  T('correo con «plantilla»: imágenes que no son del propio servidor se descartan',!cg.includes('javascript:alert')&&!cg.includes('zz<x'));
   // 2) GPS con memoria del servicio
   fs.writeFileSync(S+'/cap.txt','');rs();const p=await api('login_paso',{usuario:'50500'});const r0=await api('login_escolta',{cedula:'50500',tipo:'V',paso:p.paso});rs();
   const E=(await api('login_escolta',{cedula:'50500',tipo:'V',paso:p.paso,codigo:cap(),metodo:r0.metodo})).token;const g=await api('gps_app',{},E);

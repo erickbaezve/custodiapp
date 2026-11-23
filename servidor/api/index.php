@@ -607,7 +607,19 @@ case 'sync': {
             // registraba: con 8 envíos simultáneos del mismo correo a veces quedaban 2 en la cola.
             try { q('INSERT INTO ops (op_id, usuario_id, t, resultado) VALUES (?,?,?,?)', [$id, $u['id'], ahora_ms(), 'ok']); }
             catch (PDOException $e2) { $resultados[] = ['id' => $id, 'ok' => true, 'dup' => true]; continue; }
-            try { $e = correo_encolar($id, (array)a_arr($op->data ?? []), $u['id']); }
+            /* 1.9.58: un solo modelo de correo. La app manda los datos del reporte («plantilla») y el servidor arma el correo
+               con correo_reporte.php, el mismo que usa la sala por Telegram. */
+            $cdata = (array)a_arr($op->data ?? []);
+            if (is_array($cdata['plantilla'] ?? null)) {
+                require_once __DIR__ . '/../lib/correo_reporte.php';
+                $pl = $cdata['plantilla']; $psid = preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($pl['sid'] ?? '')); $psv = $psid !== '' ? doc_get('servicios/' . $psid) : null;
+                if (!$psv || !is_array($pl['rep'] ?? null)) { $resultados[] = ['id' => $id, 'ok' => false, 'error' => 'servicio no encontrado']; continue; }
+                $pim = null; if (is_array($pl['IM'] ?? null)) { $pim = ['tk' => preg_match('/^[a-f0-9]{8,64}$/', (string) ($pl['IM']['tk'] ?? '')) ? $pl['IM']['tk'] : ''];
+                    foreach (['mapa', 'qr', 'firma', 'foto'] as $kk) { $vv = (string) ($pl['IM'][$kk] ?? ''); $pim[$kk] = preg_match('#^https?://[^\s"<>]+/api/index\.php\?r=pub_img&t=[a-f0-9]{8,64}&id=[a-f0-9]{32}$#', $vv) ? $vv : ''; } }
+                $arm = crep_armar($psid, $psv, (array) $pl['rep'], ['reenvio' => mb_substr(trim((string) ($pl['reenvio'] ?? '')), 0, 80), 'IM' => $pim, 'att' => array_values(array_filter((array) ($cdata['attachments'] ?? []), 'is_array'))]);
+                unset($cdata['plantilla']); $cdata = array_merge($cdata, ['subject' => $arm['subject'], 'body' => $arm['body'], 'htmlBody' => $arm['htmlBody'], 'attachments' => $arm['attachments']]);
+            }
+            try { $e = correo_encolar($id, $cdata, $u['id']); }
             catch (Throwable $e3) { try { q('DELETE FROM ops WHERE op_id=?', [$id]); } catch (Throwable $e4) {} error_log('[rcc] correo ' . $id . ': ' . $e3->getMessage()); $resultados[] = ['id' => $id, 'ok' => false, 'retry' => true, 'error' => 'servidor ocupado; se reintentará']; continue; } // se libera para que el reintento lo encole
             if ($e) q('UPDATE ops SET resultado=? WHERE op_id=?', ['error', $id]);
             $resultados[] = ['id' => $id, 'ok' => !$e, 'error' => $e]; continue;

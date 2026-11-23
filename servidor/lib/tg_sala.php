@@ -227,36 +227,14 @@ function tgs_publicar($sid, $s, $rep, $actor) {
     return [$rid, $co];
 }
 /* correo del reporte hecho por el servidor (con la plantilla de la empresa) y aviso por Telegram a los destinatarios */
+/* 1.9.58: el correo es el mismo modelo que envía la app (correo_reporte.php); aquí solo se agregan los destinatarios y el aviso por Telegram */
 function tgs_correo_args($sid, $s, $rep) {
     if (function_exists('licencia_funcion') && !licencia_funcion('correo')) return 'correo no incluido en el plan';
-    $to = []; $tg = [];
-    if (is_array($s['correos'] ?? null)) { foreach ($s['correos'] as $c) { if (empty($c['activo'])) continue; if (($c['mail'] ?? true) !== false && !empty($c['correo'])) $to[] = $c['correo']; if (!empty($c['tg']) && !empty($c['telegram'])) $tg[] = $c['telegram']; } }
-    else { $cfg = doc_get('config/general') ?: []; foreach ((array) ($cfg['destinatarios'] ?? []) as $d) if (!empty($d['auto']) && !empty($d['correo'])) $to[] = $d['correo']; if (!$to) $to = array_values((array) ($cfg['correos'] ?? [])); }
+    require_once __DIR__ . '/correo_reporte.php'; require_once __DIR__ . '/correo.php';
+    [$to, $tg] = crep_destinatarios($s);
     if (!$to && !$tg) return 'sin destinatarios';
-    $est = TGS_ESTADOS[$rep['estado']] ?? $rep['estado']; $crit = $rep['estado'] === 'novedad'; $m = !empty($rep['coords']) ? 'https://www.google.com/maps?q=' . rawurlencode(str_replace(' ', '', $rep['coords'])) : '';
-    $filas = [['Hora exacta', tgs_hora($rep['t'])], ['Estado', $est], ['Ubicación', $rep['ubicacion'] . (!empty($rep['coords']) ? ' (' . $rep['coords'] . ')' : '')], ['Novedad', tgs_nov_txt($rep) ?: 'Sin novedad'],
-        ['Reportado por', (string) ($rep['escoltaNombre'] ?? '') ?: (string) ($rep['porNombre'] ?? '')], ['Empresa', (string) ($s['cliente'] ?? '—')], ['Servicio', (string) ($s['numero'] ?? '')], ['Ruta', tgs_ciudad($s['origen'] ?? '') . ' → ' . tgs_ciudad($s['destino'] ?? '')], ['Placa', (string) ($s['placa'] ?? '')], ['Chofer', (string) ($s['conductor']['nombre'] ?? '')]];
-    $cu = empty($s['sinEscolta']) ? array_values(array_filter([(string) ($s['escolta']['nombre'] ?? ''), (string) ($s['escolta2']['nombre'] ?? '')])) : []; // 1.9.33: los dos custodios
-    $filas[] = [count($cu) > 1 ? 'Custodios' : 'Custodio', $cu ? implode(' · ', $cu) : 'Sin custodio'];
-    if (!empty($rep['gpsQuien'])) $filas[] = ['GPS de', $rep['gpsQuien'] . (!empty($rep['precision']) ? ' (±' . $rep['precision'] . ' m)' : '')]; // 1.9.34
-    if (!empty($rep['recibeNombre'])) $filas[] = ['Recibe', $rep['recibeNombre'] . (!empty($rep['recibeDoc']) ? ' · Doc. ' . $rep['recibeDoc'] : '')];
-    $text = ($crit ? "⚠ ALERTA: NOVEDAD CRÍTICA\n\n" : '') . 'REPORTE DE UBICACIÓN · ' . (!empty($s['cliente']) ? $s['cliente'] . ' · ' : '') . ($s['placa'] ?? '') . "\n\n" . implode("\n", array_map(fn($f) => $f[0] . ': ' . $f[1], $filas)) . ($m ? "\nMapa: " . $m : '');
-    require_once __DIR__ . '/correo.php';
-    // 1.9.30: historial completo del servicio (como el correo de la app), del más reciente al más antiguo
-    $H = []; foreach (q("SELECT data FROM docs WHERE coll=? AND eliminado=0", ['servicios/' . $sid . '/reportes'])->fetchAll() as $rw) { $h = json_decode((string) $rw['data'], true); if (is_array($h)) $H[] = $h; }
-    usort($H, fn($a, $b) => strcmp((string) ($b['t'] ?? ''), (string) ($a['t'] ?? ''))); $H = array_slice($H, 0, 500); $nH = count($H);
-    if ($nH) {
-        $text .= "\n\nHISTORIAL COMPLETO DEL SERVICIO (" . $nH . " reportes, del más reciente al más antiguo)\n";
-        foreach ($H as $k => $h) $text .= "\n" . ($nH - $k) . '. ' . tgs_hora($h['t'] ?? '') . "\n   Ubicación: " . (($h['ubicacion'] ?? '') ?: '—') . (!empty($h['coords']) ? ' (' . $h['coords'] . ')' : '') . "\n   Estado: " . (TGS_ESTADOS[$h['estado'] ?? ''] ?? (($h['estado'] ?? '') ?: '—')) . "\n   Novedad: " . (tgs_nov_txt($h) ?: 'Sin novedad') . "\n   Reportó: " . ((($h['escoltaNombre'] ?? '') ?: ($h['porNombre'] ?? '')) ?: '—');
-    }
-    $e = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'); $td = 'style="padding:6px 8px;border-bottom:1px solid #d5dce3;vertical-align:top;font-size:13px"'; $th = 'style="padding:6px 8px;border-bottom:2px solid #16202b;text-align:left;font-size:12px;color:#5b6876"';
-    $hist = $nH ? '<p style="margin:18px 0 6px;font-weight:bold">Historial completo del servicio (' . $nH . ' reportes)</p><table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse"><tr><th ' . $th . '>#</th><th ' . $th . '>Hora</th><th ' . $th . '>Ubicación</th><th ' . $th . '>Estado</th><th ' . $th . '>Novedad</th></tr>'
-        . implode('', array_map(fn($h, $k) => '<tr><td ' . $td . '>' . ($nH - $k) . '</td><td ' . $td . '>' . $e(tgs_hora($h['t'] ?? '')) . '</td><td ' . $td . '>' . $e(($h['ubicacion'] ?? '') ?: '—') . '</td><td ' . $td . '>' . $e(TGS_ESTADOS[$h['estado'] ?? ''] ?? ($h['estado'] ?? '')) . '</td><td ' . $td . '>' . $e(tgs_nov_txt($h) ?: 'Sin novedad') . '</td></tr>', $H, array_keys($H))) . '</table>' : '';
-    $html = correo_plantilla('Reporte de ubicación · Guía ' . ($s['numero'] ?? ''), $crit ? 'Novedad crítica en el servicio.' : 'Actualización del servicio.', $crit ? 'alerta' : ($rep['estado'] === 'entregado' ? 'ok' : 'info'), $filas, $m ? ['Ver en el mapa', $m] : null, $hist);
-    $att = []; foreach (array_slice((array) ($rep['fotos'] ?? []), 0, 6) as $i => $f) { $b = tgs_foto_bytes($f); if ($b) $att[] = ['filename' => 'foto' . ($i + 1) . '.jpg', 'mimeType' => 'image/jpeg', 'content' => base64_encode($b)]; }
-    $args = ['to' => $to, 'subject' => '[Guía ' . ($s['numero'] ?? '') . '] ' . ($crit ? '⚠ ALERTA · ' : '') . '[' . $est . '] ' . (!empty($s['cliente']) ? $s['cliente'] . ' · ' : '') . ($s['placa'] ?? '') . ' · ' . (!empty($rep['novedadTipo']) ? $rep['novedadTipo'] . ' · ' : '') . $rep['ubicacion'],
-        'body' => $text, 'htmlBody' => $html, 'attachments' => $att, 'telegram' => $tg, 'coords' => (string) ($rep['coords'] ?? ''), 'telegramHtml' => tgs_tg_html($s, $rep, $filas, $m)];
-    return $args;
+    $a = crep_armar($sid, $s, $rep);
+    return ['to' => $to, 'subject' => $a['subject'], 'body' => $a['body'], 'htmlBody' => $a['htmlBody'], 'attachments' => $a['attachments'], 'telegram' => $tg, 'coords' => $a['coords'], 'telegramHtml' => tgs_tg_html($s, $rep, $a['filas'], $a['mapa'])];
 }
 function tgs_correo($sid, $s, $rep, $actor) {
     $args = tgs_correo_args($sid, $s, $rep); if (is_string($args)) return $args;
@@ -266,9 +244,9 @@ function tgs_correo($sid, $s, $rep, $actor) {
 /* aviso a los destinatarios por Telegram: la misma información en una tarjeta */
 function tgs_tg_html($s, $rep, $filas, $mapa) {
     $crit = ($rep['estado'] ?? '') === 'novedad'; $fin = ($rep['estado'] ?? '') === 'entregado';
-    $ico = ['Chofer' => '🧑‍✈️', 'Custodio' => '🛡', 'Custodios' => '🛡', 'Hora exacta' => '🕒', 'Estado' => '🚦', 'Ubicación' => '📍', 'Novedad' => '📌', 'Reportado por' => '👤', 'Empresa' => '🏢', 'Servicio' => '🧾', 'Ruta' => '🛣', 'Placa' => '🚛', 'Recibe' => '🧑'];
+    $ico = ['Chofer' => '🧑‍✈️', 'Custodio' => '🛡', 'Custodios' => '🛡', 'Hora exacta' => '🕒', 'Estado' => '🚦', 'Ubicación' => '📍', 'Novedad' => '📌', 'Reportado por' => '👤', 'Empresa' => '🏢', 'Servicio' => '🧾', 'Ruta' => '🛣', 'Placa' => '🚛', 'Recibe' => '🧑', 'Choferes' => '🧑‍✈️', 'Datos reportados' => '📋', 'Precintos' => '🔒'];
     $marca = trim((string) (((doc_get('config/general') ?: [])['marca']['nombre'] ?? '')));
-    $t = tgr_tarjeta(($crit ? '⚠️ ALERTA · Novedad crítica' : ($fin ? '✅ Carga entregada' : '📍 Reporte de ubicación')) . ' · Guía ' . tgh($s['numero'] ?? ''), array_map(fn($f) => [$ico[$f[0]] ?? '▫️', $f[0], $f[1]], $filas), $marca !== '' ? tgh($marca) : '');
+    $t = tgr_tarjeta(($crit ? '⚠️ ALERTA · Novedad crítica' : ($fin ? '✅ Carga entregada' : '📍 Reporte de ubicación')) . ' · Guía ' . tgh($s['numero'] ?? ''), array_map(fn($f) => [$ico[$f[0]] ?? '🔹', $f[0], $f[1]], $filas), $marca !== '' ? tgh($marca) : '');
     return $t . ($mapa ? "\n" . '🗺 <a href="' . htmlspecialchars($mapa, ENT_QUOTES, 'UTF-8') . '">Ver en el mapa</a>' : '');
 }
 function tgs_aprobar($path, $d, $u) {

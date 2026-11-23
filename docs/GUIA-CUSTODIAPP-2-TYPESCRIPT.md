@@ -423,7 +423,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 18. **Ids que solo difieren en mayúsculas** (`navx` y `navX`) chocan en páginas sin doctype (modo quirks). Use nombres distintos y siempre `<!doctype html>`.
 19. **Pantallas con mapa que se actualizan solas** (navegación): créelas fuera del render general para que el mapa no se destruya en cada actualización de datos.
 
-## 11. Estado al 22-nov-2026 (versión PHP 1.9.57)
+## 11. Estado al 22-nov-2026 (versión PHP 1.9.58)
 
 - Hecho y probado: todo lo de las secciones 5, 5.1 y 5.2. Detalle versión por versión en `docs/BITACORA.md` y `docs/seguimiento/versiones.html`.
 - Pendiente del dueño (no es código): revocar el token del bot de Telegram que se compartió en un chat; endurecer el VPS (llave SSH, firewall, fail2ban, MySQL cerrado); reglas de Nginx si se usa; SPF/DKIM/DMARC; almacenamiento S3 para respaldos; correr las pruebas en el VPS con MySQL.
@@ -473,3 +473,4 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 55. **Almacén frío barato**: guarde lo reciente en el servidor y archive lo viejo en un almacenamiento del cliente (Drive con permiso «drive.file»), comprobando la huella antes de borrar el original y leyendo bajo demanda.
 56. **Sobre fondo blanco, no enmarque en negro** (1.9.55): un bloque blanco con borde y franja negra se lee como dos piezas; el código de barras necesita fondo blanco, pero el número va en negro sobre ese mismo blanco. En modo oscuro el bloque blanco ya resalta solo. Lo que identifica el servicio (siglas de la ruta y cliente) va en una sola fila para ahorrar alto en el celular.
 57. **El título y la lista, de la misma función** (1.9.57): el rótulo «Chofer y custodios» se calculaba aparte de quién se mostraba y mentía cuando se excluía a la persona que mira. Calcule la lista (sin el propio usuario) una vez y derive el título de ella.
+58. **Una plantilla, en el servidor** (1.9.58): el correo del reporte vivía en la app y el servidor tenía otro para los canales sin app (Telegram); el cliente recibía dos diseños. En Custodiapp 2 la plantilla debe ser una función del servidor y la app solo envía datos (y referencias a imágenes ya subidas, validadas por el servidor).
