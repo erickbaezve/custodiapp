@@ -1,5 +1,9 @@
 [
 {
+"v": "v366 · 1.9.48",
+"t": "**Copia nocturna en Google Drive.** En *Integraciones → «Copia en Google Drive»*: cada noche (por omisión de 1 a 5 a. m.) el sistema copia a su Google Drive las **fotos** y los **correos enviados**, ordenados por guía (`Custodiapp/AAAA-MM/<Guía>/` y `…/<Guía>/Correos/`; lo que no es de un servicio va a `Custodiapp/Otros/`), por tandas para no cargar el servidor. Opción **«Liberar del servidor las fotos con más de N días»** (recomendado 90): las fotos ya copiadas y comprobadas (misma huella MD5) se borran del disco del VPS y el sistema las trae de Drive cuando alguien abre un reporte viejo: el VPS necesita mucho menos disco. Conexión: en console.cloud.google.com cree un proyecto, active Google Drive API, configure la pantalla de consentimiento (publicada) y un «ID de cliente de OAuth» de tipo «Aplicación web» con el URI de redirección que muestra la pantalla; pegue el ID y el secreto, guarde y toque **«Conectar con Google»**. El sistema pide solo el permiso **drive.file** (ve únicamente lo que él mismo sube, no el resto de su Drive); el secreto y el permiso quedan cifrados. Botones «Copiar ahora» y «Desconectar»; contadores de fotos copiadas, pendientes y liberadas, y correos copiados. Con 3.000 servicios al mes, ~18 GB de fotos al mes: use una cuenta con espacio (Google One 2 TB o Workspace)."
+},
+{
 "v": "v365 · 1.9.47",
 "t": "**«Capacidad para su volumen» en el celular.** En *Integraciones → Servidor y recursos*, la tabla de capacidad (lectura de servicios, memoria de PHP, memoria y núcleos del servidor, primera sincronización) se ve en tarjetas en el celular en vez de 4 columnas aplastadas. La recomendación de servidor quedó alineada con `SERVIDOR-3000.md`: hasta 3.000 servicios al mes, 4 vCPU · 8 GB · 80 GB y fotos en S3 (o disco de 300 GB), y el aviso del volumen de correo (≈600.000 entregas al mes con 20 destinatarios) con un proveedor de envío."
 },
