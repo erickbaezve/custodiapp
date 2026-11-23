@@ -16,12 +16,12 @@ function war_quien($tel) {
     require_once __DIR__ . '/tg_mas.php'; $S = tgm_staff_todos('', $tel); if ($S) return ['tipo' => 'sala', 'u' => $S[0]];
     return null;
 }
-function war_srv_linea($i, $s) { return $i . ') ' . ($s['numero'] ?? '—') . ' · ' . campo_ciudad($s['origen'] ?? '') . ' → ' . campo_ciudad($s['destino'] ?? '') . (!empty($s['placa']) ? ' · ' . $s['placa'] : ''); }
+function war_srv_linea($i, $s) { return '*' . $i . '* · *' . ($s['numero'] ?? '—') . '*' . ' · ' . campo_ciudad($s['origen'] ?? '') . ' → ' . campo_ciudad($s['destino'] ?? '') . (!empty($s['placa']) ? ' · ' . $s['placa'] : ''); }
 function war_menu_campo($p) {
-    return '👷 *' . ($p['nombre'] ?? '') . "*\n━━━━━━━━━━━━━━\n1) Mis servicios\n2) Enviar reporte\n3) Navegar al destino\n4) Verificar precinto\n5) Pánico 🚨\n6) Sala de control\n\nEnvíe el número de la opción. «menu» vuelve aquí.";
+    return "👷 *" . ($p['nombre'] ?? '') . "*\n_" . (($p['tipo'] ?? '') === 'chofer' ? 'Chofer' : 'Custodio') . "_\n━━━━━━━━━━━━━━━\n*1* · 🚚 Mis servicios\n*2* · 📝 Enviar reporte\n*3* · 🧭 Navegar al destino\n*4* · 🔍 Verificar precinto\n*5* · 🚨 Pánico\n*6* · ☎️ Sala de control\n━━━━━━━━━━━━━━━\n_Envíe el número de la opción. Escriba *menu* para volver aquí._";
 }
 function war_menu_sala($u) {
-    return '🛡 *Sala de control · ' . ($u['nombre'] ?? '') . "*\n━━━━━━━━━━━━━━\n1) Reportes por aprobar\n2) Servicios en ruta\n3) Alertas (pánico, novedades y geocercas)\n4) Buscar guía, placa o precinto: escriba «B» y el dato\n\nEnvíe el número de la opción. «menu» vuelve aquí.";
+    return "🛡 *Sala de control*\n_" . ($u['nombre'] ?? '') . ' · ' . (($u['rol'] ?? '') === 'admin' ? 'Coordinador' : 'Operador') . "_\n━━━━━━━━━━━━━━━\n*1* · 📋 Reportes por aprobar\n*2* · 🚚 Servicios en ruta\n*3* · ⚠️ Alertas (pánico, novedades y geocercas)\n*B dato* · 🔎 Buscar guía, placa o precinto\n━━━━━━━━━━━━━━━\n_Envíe el número de la opción. Escriba *menu* para volver aquí._";
 }
 /* Elige el servicio: si hay uno, ese; si hay varios, pide el número */
 function war_elegir($tel, $e, $S, $accion) {

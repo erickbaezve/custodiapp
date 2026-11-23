@@ -17,3 +17,27 @@ header{border-bottom:4px solid var(--a);padding:12px 14px}.rt{display:flex;align
 .prec{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.prec span{font:700 14px ui-monospace,Menlo,monospace;background:#eef1f5;border:1px solid #d5dce3;border-radius:5px;padding:3px 9px}.card .lbl{color:#5b6876}.kv b{font-size:15px}.card{border:1px solid #e3e7ec}
 
 footer{color:#5b6876}
+
+/* 1.9.54: diseño unificado con la app y los PDF: cabecera blanca y sobria, guía como rótulo con código de barras, ruta clara y pasos limpios */
+#h{background:#fff!important;color:#16202b!important;border-bottom:3px solid var(--a);box-shadow:0 1px 0 #e3e7ec}
+#h *{color:inherit}
+.top2{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.tl2{display:flex;flex-direction:column;gap:6px;min-width:0}.tl2 .st{align-self:flex-start}.cli2{font-size:18px;color:#16202b;overflow-wrap:anywhere}
+.gbl{display:inline-flex;flex-direction:column;align-items:stretch;border:2px solid #16202b;border-radius:8px;overflow:hidden;background:#fff;min-width:200px;max-width:100%}
+.gbar{display:block;padding:6px 10px 2px;line-height:0}.gbar svg{width:100%;height:34px;display:block}
+.gnum{display:flex;align-items:baseline;gap:8px;justify-content:center;background:#16202b;color:#fff;padding:4px 10px;font:800 17px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;word-break:break-all}.gnum small{font:700 10px/1 system-ui,sans-serif;letter-spacing:.12em;opacity:.8}
+@media(max-width:620px){.gbl{width:100%}}
+.rt2{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:14px 0 6px;padding:12px 4px;border-top:1px solid #e3e7ec;border-bottom:1px solid #e3e7ec}
+.rt2 div{display:flex;flex-direction:column;min-width:0}.rt2 .de{text-align:right;align-items:flex-end}
+.rt2 b{font:800 32px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;color:#16202b}.rt2 span{font-size:13px;color:#4a5666;margin-top:4px;overflow-wrap:anywhere}
+.rt2 i{font-style:normal;color:var(--a);font-size:26px;font-weight:800}
+.trk2{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0 8px;padding:0;text-align:center}
+.trk2 li{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;color:#9aa5b1;font-weight:600}
+.trk2 li:before{content:"";position:absolute;top:13px;left:-50%;width:100%;height:4px;background:#d5dce3;z-index:0}.trk2 li:first-child:before{display:none}
+.trk2 li.on:before{background:#1f7a4d}
+.trk2 u{position:relative;z-index:1;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:2px solid #d5dce3;background:#fff;text-decoration:none;font-weight:800;color:#9aa5b1;box-sizing:border-box}
+.trk2 li.on u{background:#1f7a4d;border-color:#1f7a4d;color:#fff}.trk2 li.on{color:#16202b}
+.trk2 li.cur u{background:#fff;color:#1f7a4d;border:3px solid #1f7a4d}.trk2 li.cur span{font-weight:800}
+.trk2 li{border-left:0!important;padding:0!important;margin:0!important}
+.trk2 li::before{border:0!important;border-radius:0!important;height:4px!important;top:12px!important;left:-50%!important;width:100%!important;background:#d5dce3!important}
+.trk2 li.on::before{background:#1f7a4d!important}.trk2 li:first-child::before{display:none!important}

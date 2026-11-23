@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.53",
+  actual: "1.9.54",
   fechaActual: "22 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.54", fecha: "23 nov 2026", titulo: "Diseño unificado, mapa con puntos exactos, esperando la carga y cambio de operador",
+      chips: [["ok","PRUEBAS_TOTAL"],["ok","29/29 pruebas nuevas"]],
+      hecho: ["Enlace público, correo, informe, cumplido y guía con cabecera blanca y la guía como rótulo con código de barras.","«Ver en el mapa» con la línea entre los puntos exactos.","«En el punto de salida, esperando la carga» (custodio, chofer y sala).","Cambio de operador con aviso al cliente, custodios y choferes.","Menús de WhatsApp con mejor formato."],
+      problemas: ["Los estilos del historial del enlace público se metían en los pasos."],
+      archivos: ["servidor/seguimiento.js","servidor/seguimiento.css","app/rastreo.html","servidor/api/extra.php","servidor/lib/wa_roles.php"]
+    },
     {
       v: "1.9.53", fecha: "23 nov 2026", titulo: "Geocercas, escáner de guía y precinto, reproducción del recorrido y teclado del teléfono",
       chips: [["ok","2284/2284 pruebas"],["ok","50/50 pruebas nuevas"],["warn","probar el escáner en un Android real"]],

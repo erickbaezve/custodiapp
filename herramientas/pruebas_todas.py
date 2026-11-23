@@ -168,6 +168,8 @@ P = [
     ("Geocercas, escáner de guía y precinto, reproducción del recorrido (1.9.53)", ["node", "pruebas/v1953_funciones.js"]),
     ("El teclado del teléfono no se cierra al escribir (1.9.53)", ["node", "pruebas/v1953_teclado.js"]),
     ("Asistente de WhatsApp por rol, Telegram (navegar, precinto, geocercas) y geocercas en el servidor (1.9.53)", ["php", "pruebas/v1953_wa_tg.php", str(srv)]),
+    ("Cambio de operador: asumir el monitoreo y avisos (1.9.54)", ["node", "pruebas/v1954_operador.js"]),
+    ("Diseño unificado, mapa con puntos exactos, esperando la carga y asumir monitoreo (1.9.54)", ["node", "pruebas/v1954_diseno.js"]),
     ("Telegram: webhook con 403 se repara o se explica", ["php", "pruebas/v1918_telegram_webhook.php", str(srv)]),
     ("Barrido de pantallas (roles, tamaños y temas)", ["node", "pruebas/barrido.js"]),
 ]

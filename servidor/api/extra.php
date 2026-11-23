@@ -349,6 +349,33 @@ case 'tgu_estado': case 'tgu_config': case 'tgu_login': case 'tgu_webhook_set': 
 }
 
 /* ----- 1.9.48: copia nocturna en Google Drive (solo coordinador) ----- */
+case 'cambio_operador': {
+    /* 1.9.54: un operador asume el monitoreo de uno o varios servicios: queda como reporte de la sala (llega al cliente como
+       cualquier reporte) y se avisa a los custodios y choferes del servicio por Telegram y WhatsApp */
+    solo_post(); $u = usuario_actual(); if (!in_array($u['rol'], ['admin', 'operador'], true)) err('Solo la sala de control.', 403);
+    $in = entrada(); $ids = array_slice(array_values(array_unique(array_filter(array_map(fn($x) => preg_replace('/[^A-Za-z0-9_-]/', '', (string) $x), (array) ($in['sids'] ?? []))))), 0, 60);
+    if (!$ids) err('Elija al menos un servicio.', 400); limite('opcambio:' . $u['id'], 20, 10);
+    require_once __DIR__ . '/../lib/tg_sala.php'; require_once __DIR__ . '/../lib/tg_reporte.php'; require_once __DIR__ . '/../lib/mensajeria.php';
+    $pf = ctx_usuario($u)['perfil'] ?? []; $nom = trim((string) ($pf['nombre'] ?? $u['nombre'] ?? '')) ?: 'Operador de la sala'; $tel = trim((string) ($pf['tel'] ?? ''));
+    $ok = 0; $avisos = 0; $txt = 'Desde ahora este servicio lo monitorea ' . $nom . ($tel !== '' ? ' (' . $tel . ')' : '') . ', de la sala de control.';
+    foreach ($ids as $sid) {
+        $sv = doc_get('servicios/' . $sid); if (!$sv || ($sv['estado'] ?? '') === 'entregado') continue;
+        if ((string) ($sv['operador']['uid'] ?? '') === (string) $u['id']) continue;
+        $rep = ['t' => gmdate('Y-m-d\TH:i:s.v\Z'), 'ubicacion' => (string) (($sv['ubicacion'] ?? '') ?: 'Sala de control'), 'coords' => (string) ($sv['coords'] ?? ''), 'estado' => (string) (($sv['estado'] ?? '') ?: 'programado'),
+            'novedadTipo' => 'Cambio de operador de monitoreo', 'novedad' => $txt, 'porId' => $u['id'], 'porNombre' => $nom, 'fuente' => 'sala'];
+        try { tgs_publicar($sid, $sv, $rep, $u['id']); } catch (Throwable $e) { error_log('[rcc] cambio operador: ' . $e->getMessage()); continue; }
+        $s2 = doc_get('servicios/' . $sid) ?: $sv; $s2['operador'] = ['uid' => $u['id'], 'nombre' => $nom, 'tel' => $tel, 't' => $rep['t']]; doc_put('servicios/' . $sid, $s2, $u['id']); $ok++;
+        $msg = 'Servicio ' . ($sv['numero'] ?? '') . ': ' . $txt;
+        foreach ([['escoltas', $sv['escolta']['escId'] ?? ''], ['escoltas', $sv['escolta2']['escId'] ?? ''], ['conductores', $sv['conductor']['conId'] ?? '']] as [$col, $pid]) {
+            if ($pid === '' || !($fi = doc_get($col . '/' . $pid))) continue;
+            $tg = ltrim(strtolower(trim((string) ($fi['telegram'] ?? ''))), '@');
+            if ($tg !== '') { $ch = q1('SELECT chat_id FROM telegram_chats WHERE LOWER(usuario)=?', [$tg]); if ($ch) { try { tgr_enviar($ch['chat_id'], '👤 <b>Cambio de operador</b>' . "\n" . htmlspecialchars($msg, ENT_QUOTES, 'UTF-8')); $avisos++; } catch (Throwable $e) {} } }
+            if (!empty($fi['tel'])) { try { if (msg_encolar('whatsapp', $fi['tel'], '👤 ' . $msg, ['clave' => 'opc:' . $sid . ':' . $u['id'] . ':' . $pid])) $avisos++; } catch (Throwable $e) {} }
+        }
+    }
+    try { auditar('cambio_operador', $nom . ' · ' . $ok . ' servicios', $u['id']); } catch (Throwable $e) {}
+    responder(['ok' => true, 'servicios' => $ok, 'avisos' => $avisos, 'nombre' => $nom]);
+}
 case 'nav_ruta': {
     /* 1.9.51: ruta más corta hasta el destino para la navegación del custodio o chofer (o de la sala de control) */
     solo_post(); $u = usuario_actual(); $in = entrada(); limite('nav:' . $u['id'], 40, 10); require_once __DIR__ . '/../lib/navegar.php';

@@ -31,6 +31,18 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.54 · 23 de noviembre de 2026 (Claude) — Diseño unificado, mapa con puntos exactos, esperando la carga y cambio de operador
+
+**Pedido del dueño** (con capturas del correo, del enlace público y del informe): unificar el diseño (cabecera blanca y corporativa, logo sin recuadro, guía con código de barras a la derecha en computador, pasos sin el círculo cortado, ruta del enlace público), «Ver en el mapa» con la línea de los puntos exactos, que custodio/chofer/sala informen que están en el punto de salida esperando la carga, avisar al cliente, custodios y choferes del cambio de operador, formato de los menús de Telegram y WhatsApp, y cómo se ejecutan las paradas.
+
+**Qué se hizo:** (1) **Diseño unificado y corporativo**: el enlace público, el correo, el informe, el cumplido y la guía tienen cabecera blanca y sobria (el color de la empresa solo en la línea inferior, el logo sin recuadro blanco) y la guía como rótulo con código de barras; en el correo (computador) la guía va a la derecha y en el celular debajo del logo; en el enlace público, ruta con las mismas siglas de la app y pasos sin montarse (el paso actual del informe ya no sale con el círculo cortado). (2) **«Ver en el mapa»** traza la línea entre el punto exacto de salida y el de entrega (o entre ciudades si no se marcaron); el avance y el aviso de desvío también los usan. (3) **«En el punto de salida, esperando la carga»**: el custodio o el chofer lo informan con un botón antes de salir (va a la sala con su GPS y, al aprobarlo, le llega al cliente) y la sala lo puede enviar desde el detalle del servicio por salir; el servicio queda «En cargue». (4) **Cambio de operador**: «Asumir el monitoreo» en el detalle del servicio y «Asumir el monitoreo de los servicios en curso» en Monitoreo en vivo (por ejemplo al empezar el turno): el cliente recibe un reporte de la sala «Desde ahora este servicio lo monitorea …», y el custodio y el chofer reciben el aviso por Telegram y WhatsApp y ven en su app quién los monitorea. (5) Menús de WhatsApp con mejor formato (iconos, negritas y separadores).
+- Archivos: `servidor/seguimiento.js` y `.css` (abreviatura como la app, código de barras Code 128, `trk2`), `app/rastreo.html` (`barrasMail` en tablas para el correo, `cabEmailHtml`, estilos de `.ihead` e `.itrack`, `srvO`/`srvD`, botones `data-eespera`/`data-respera`/`data-asumir`, `asumirMonitoreo`), `servidor/api/extra.php` (`cambio_operador`: reporte con `tgs_publicar`, operador en el servicio, avisos por Telegram y cola de WhatsApp), `servidor/lib/wa_roles.php` (formato).
+- Paradas programadas: se cargan en el servicio (sección Paradas: punto del catálogo, hora estimada y minutos permitidos); la llegada y la salida las marca el GPS solo al entrar y salir del radio del punto, el detalle muestra su estado y se marca en rojo si se pasa del tiempo permitido; el custodio puede además reportar «Parada para descanso», etc.
+- Problema: los estilos de la lista del historial del enlace público se metían en los pasos (líneas grises y ovaladas); se aislaron.
+- Pruebas: `v1954_operador.js` (9/9) y `v1954_diseno.js` (20/20).
+
+---
+
 ## 1.9.53 · 23 de noviembre de 2026 (Claude) — Geocercas, escáner de guía y precinto, reproducción del recorrido
 
 **Pedido del dueño:** «implementa lo que falta y empaqueta antes de que se terminen los tokens».

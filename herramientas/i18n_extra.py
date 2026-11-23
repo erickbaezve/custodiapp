@@ -115,6 +115,9 @@ FILAS2 = [
 # Plantillas: «%» = texto/número variable. «{n}» en la traducción = grupo n traducido; «$n» = grupo n tal cual.
 REGLAS = [
 ("En la rotonda, tome la salida #","At the roundabout, take exit $1","Na rotatória, pegue a saída $1"),
+("Desde ahora este servicio lo monitorea %, de la sala de control.","From now on this service is monitored by $1, from the control room.","A partir de agora este serviço é monitorado por $1, da sala de controle."),
+("Monitoreo asumido: # servicio(s). Avisos enviados: #.","Monitoring taken over: $1 service(s). Notices sent: $2.","Monitoramento assumido: $1 serviço(s). Avisos enviados: $2."),
+("Asumir el monitoreo de los servicios en curso (#)","Take over monitoring of the services in progress ($1)","Assumir o monitoramento dos serviços em andamento ($1)"),
 ("✔ El precinto % coincide con el registrado.","✔ Seal $1 matches the registered one.","✔ O lacre $1 coincide com o registrado."),
 ("⚠ El precinto % NO coincide con el registrado (%). Se avisará a la sala de control.","⚠ Seal $1 does NOT match the registered one ($2). The control room will be notified.","⚠ O lacre $1 NÃO coincide com o registrado ($2). A sala de controle será avisada."),
 ("Recorrido · %","Trip · $1","Percurso · $1"),

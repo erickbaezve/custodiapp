@@ -294,6 +294,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 
 **Guía con código de barras en bloque (1.9.41)**
 - En el detalle, número de guía y código de barras forman un solo bloque; los precintos llevan su rótulo.
+- Un solo diseño para enlace público, correo y PDF: cabecera blanca, guía como rótulo con código de barras (en el correo, hecho con tabla). «Ver en el mapa» con los puntos exactos. Estado «En cargue» (en el punto de salida esperando la carga). Cambio de operador con aviso al cliente (reporte), custodio y chofer.
 - Asistente de WhatsApp por rol con cualquier proveedor (menús de texto numerados; custodio/chofer y sala) y en Telegram navegar, verificar precinto y geocercas; geocercas también en el servidor con aviso a la sala.
 - Geocercas (zonas de riesgo y prohibidas con radio, alertas), escáner de guía/precinto (BarcodeDetector o a mano; precinto distinto = novedad a la sala) y reproducción animada del recorrido.
 - Mapa del recorrido en los correos: ruta entre los puntos exactos del servicio; si no hay, entre ciudades.
@@ -421,7 +422,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 18. **Ids que solo difieren en mayúsculas** (`navx` y `navX`) chocan en páginas sin doctype (modo quirks). Use nombres distintos y siempre `<!doctype html>`.
 19. **Pantallas con mapa que se actualizan solas** (navegación): créelas fuera del render general para que el mapa no se destruya en cada actualización de datos.
 
-## 11. Estado al 22-nov-2026 (versión PHP 1.9.53)
+## 11. Estado al 22-nov-2026 (versión PHP 1.9.54)
 
 - Hecho y probado: todo lo de las secciones 5, 5.1 y 5.2. Detalle versión por versión en `docs/BITACORA.md` y `docs/seguimiento/versiones.html`.
 - Pendiente del dueño (no es código): revocar el token del bot de Telegram que se compartió en un chat; endurecer el VPS (llave SSH, firewall, fail2ban, MySQL cerrado); reglas de Nginx si se usa; SPF/DKIM/DMARC; almacenamiento S3 para respaldos; correr las pruebas en el VPS con MySQL.

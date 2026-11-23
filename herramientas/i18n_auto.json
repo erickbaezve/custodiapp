@@ -23823,5 +23823,80 @@
 "🚨 *Pánico activado.* La sala de control fue avisada. Si puede, envíe su ubicación.",
 "🚨 *Panic activated.* The control room was notified. If you can, send your location.",
 "🚨 *Pânico ativado.* A sala de controle foi avisada. Se puder, envie sua localização."
+],
+[
+"Asumir el monitoreo de los servicios en curso (",
+"Take over monitoring of the services in progress (",
+"Assumir o monitoramento dos serviços em andamento ("
+],
+[
+"En el punto de salida, esperando la carga",
+"At the pickup point, waiting for the cargo",
+"No ponto de saída, aguardando a carga"
+],
+[
+"No se pudo asumir el monitoreo.",
+"Monitoring could not be taken over.",
+"Não foi possível assumir o monitoramento."
+],
+[
+"Ya monitorea todos los servicios en curso.",
+"You already monitor all services in progress.",
+"Você já monitora todos os serviços em andamento."
+],
+[
+"servicio(s). Avisos enviados:",
+"service(s). Notices sent:",
+"serviço(s). Avisos enviados:"
+],
+[
+"servicios en curso? Se avisará a los clientes, custodios y choferes.",
+"services in progress? Customers, guards and drivers will be notified.",
+"serviços em andamento? Clientes, custódios e motoristas serão avisados."
+],
+[
+"¿Asumir el monitoreo de",
+"Take over monitoring of",
+"Assumir o monitoramento de"
+],
+[
+"¿Asumir el monitoreo de este servicio? Se avisará al cliente, al custodio y al chofer.",
+"Take over monitoring of this service? The customer, guard and driver will be notified.",
+"Assumir o monitoramento deste serviço? O cliente, o custódio e o motorista serão avisados."
+],
+[
+"Asumir el monitoreo",
+"Take over monitoring",
+"Assumir o monitoramento"
+],
+[
+"Monitorea:",
+"Monitored by:",
+"Monitora:"
+],
+[
+"Le monitorea:",
+"Monitored by:",
+"Monitora você:"
+],
+[
+"Ya estoy en el punto de salida (esperando la carga)",
+"I'm at the pickup point (waiting for the cargo)",
+"Já estou no ponto de saída (aguardando a carga)"
+],
+[
+"En el punto de salida (esperando la carga)",
+"At the pickup point (waiting for the cargo)",
+"No ponto de saída (aguardando a carga)"
+],
+[
+"Cambio de operador de monitoreo",
+"Monitoring operator change",
+"Troca de operador de monitoramento"
+],
+[
+"Cambio de operador",
+"Operator change",
+"Troca de operador"
 ]
 ]
