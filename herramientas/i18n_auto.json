@@ -23483,5 +23483,150 @@
 "Volver al mapa",
 "Back to map",
 "Voltar ao mapa"
+],
+[
+"Buscando su ubicación…",
+"Finding your location…",
+"Buscando sua localização…"
+],
+[
+"Dirección de carga: empresa, galpón, calle…",
+"Loading address: company, warehouse, street…",
+"Endereço de carga: empresa, galpão, rua…"
+],
+[
+"Dirección de entrega: cliente, almacén, calle…",
+"Delivery address: customer, warehouse, street…",
+"Endereço de entrega: cliente, armazém, rua…"
+],
+[
+"Elija el lugar correcto:",
+"Choose the right place:",
+"Escolha o lugar correto:"
+],
+[
+"Escriba la dirección (por ejemplo: Zona Industrial La Yaguara, Galpón 4).",
+"Enter the address (for example: Zona Industrial La Yaguara, Galpón 4).",
+"Escreva o endereço (por exemplo: Zona Industrial La Yaguara, Galpón 4)."
+],
+[
+"Este equipo no da la ubicación.",
+"This device does not provide its location.",
+"Este aparelho não fornece a localização."
+],
+[
+"Hacia la salida",
+"To the pickup point",
+"Para o ponto de saída"
+],
+[
+"La navegación del custodio y del chofer lleva a estos puntos. Sin punto exacto, lleva al centro de la ciudad.",
+"The guard's and driver's navigation leads to these points. Without an exact point, it leads to the city center.",
+"A navegação do custódio e do motorista leva a estes pontos. Sem ponto exato, leva ao centro da cidade."
+],
+[
+"Llegó al punto de salida",
+"You have arrived at the pickup point",
+"Você chegou ao ponto de saída"
+],
+[
+"Llegó al punto de salida.",
+"You have arrived at the pickup point.",
+"Você chegou ao ponto de saída."
+],
+[
+"Navegación a la salida",
+"Navigation to the pickup point",
+"Navegação até o ponto de saída"
+],
+[
+"Navegar a la salida",
+"Navigate to pickup point",
+"Navegar até a saída"
+],
+[
+"No se encontró esa dirección. Pruebe con menos detalles o márquela en el mapa.",
+"That address was not found. Try with fewer details or mark it on the map.",
+"Esse endereço não foi encontrado. Tente com menos detalhes ou marque-o no mapa."
+],
+[
+"No se pudo buscar la dirección (sin conexión). Márquela en el mapa.",
+"The address could not be searched (no connection). Mark it on the map.",
+"Não foi possível buscar o endereço (sem conexão). Marque-o no mapa."
+],
+[
+"No se pudo cargar el mapa. Escriba la dirección y use «Buscar».",
+"The map could not be loaded. Enter the address and use «Search».",
+"Não foi possível carregar o mapa. Escreva o endereço e use «Buscar»."
+],
+[
+"No se pudo obtener su ubicación. Revise el permiso de ubicación.",
+"Your location could not be obtained. Check the location permission.",
+"Não foi possível obter sua localização. Verifique a permissão de localização."
+],
+[
+"Punto exacto de entrega",
+"Exact delivery point",
+"Ponto exato de entrega"
+],
+[
+"Punto exacto de salida",
+"Exact pickup point",
+"Ponto exato de saída"
+],
+[
+"Punto exacto de salida y de entrega",
+"Exact pickup and delivery points",
+"Pontos exatos de saída e de entrega"
+],
+[
+"Sin marcar",
+"Not marked",
+"Sem marcar"
+],
+[
+"Sin punto exacto.",
+"No exact point.",
+"Sem ponto exato."
+],
+[
+"Toque el mapa o arrastre el marcador hasta el lugar exacto.",
+"Tap the map or drag the marker to the exact place.",
+"Toque no mapa ou arraste o marcador até o lugar exato."
+],
+[
+"Usar este punto",
+"Use this point",
+"Usar este ponto"
+],
+[
+"Elegir en el mapa",
+"Choose on the map",
+"Escolher no mapa"
+],
+[
+"Quitar punto",
+"Remove point",
+"Remover ponto"
+],
+[
+"✔ Punto marcado ·",
+"✔ Point marked ·",
+"✔ Ponto marcado ·"
+],
+[
+"Punto marcado",
+"Point marked",
+"Ponto marcado"
+],
+[
+"Buscando…",
+"Searching…",
+"Buscando…"
+],
+[
+"Salida",
+"Departure",
+"Saída"
 ]
 ]

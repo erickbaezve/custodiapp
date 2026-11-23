@@ -163,6 +163,7 @@ P = [
     ("Menú «Más» con todo lo del menú ☰ y sus iconos (1.9.50)", ["node", "pruebas/v1950_menu_mas.js"]),
     ("Navegación del custodio y chofer: API, permisos y OSRM propio (1.9.51)", ["node", "pruebas/v1951_navegar.js"]),
     ("Navegación del custodio y chofer: pantalla (1.9.51)", ["node", "pruebas/v1951_navegar_ui.js"]),
+    ("Punto exacto de salida y de entrega del servicio (1.9.51)", ["node", "pruebas/v1951_puntos_ui.js"]),
     ("Telegram: webhook con 403 se repara o se explica", ["php", "pruebas/v1918_telegram_webhook.php", str(srv)]),
     ("Barrido de pantallas (roles, tamaños y temas)", ["node", "pruebas/barrido.js"]),
 ]

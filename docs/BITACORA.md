@@ -31,7 +31,7 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
-## 1.9.51 · 23 de noviembre de 2026 (Claude) — Navegación al destino para custodios y choferes
+## 1.9.51 · 23 de noviembre de 2026 (Claude) — Navegación al destino para custodios y choferes y punto exacto de salida y de entrega
 
 **Pedido del dueño:** «en el panel de custodios y choferes, en cada servicio activo, un botón para ampliar un mapa donde se vea el recorrido que tiene que hacer y por dónde va, como si estuviera navegando en Google Maps o Waze, con indicaciones; marcar la ruta más corta hacia el destino». Además pidió hacer todo lo que falte de la lista de 21 funciones, adaptado al sistema (se hará en las versiones siguientes, una por vez).
 
@@ -44,6 +44,10 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 - Traducciones: 49 textos y 5 reglas (rotonda con número de salida, mensajes del servidor con código).
 - Problemas: (1) la lista de pasos tapaba la barra de abajo en el celular y no se podía cerrar: ahora va sobre el mapa y tiene «Volver al mapa»; (2) el botón «Salir» tenía id `navX` y la pantalla `navx`: en la página de prueba sin doctype (modo quirks) el selector no distingue mayúsculas; se renombró a `navSalir`; (3) este entorno no tiene DNS ni acceso a OSRM, cdnjs ni teselas: la prueba sirve Leaflet desde `node_modules` (si no está, prueba sin mapa) y simula OSRM con su formato documentado.
 - Pruebas: `v1951_navegar.js` (20/20, API contra el servidor de pruebas y OSRM simulado) y `v1951_navegar_ui.js` (35/35 con mapa; 33/33 sin Leaflet).
+
+- **Punto exacto de salida y de entrega** (pedido del dueño: «el servicio dice CCS → BLA, pero ¿en qué punto exacto de Caracas sale y en qué punto exacto está el destino?»): sección nueva en el formulario del servicio (nuevo y editar) con dirección + **Buscar** (Nominatim o LocationIQ si está configurado; hasta 5 resultados para elegir; la búsqueda agrega la ciudad y el país), **Elegir en el mapa** (pantalla propia con Leaflet: tocar o arrastrar; la dirección se completa con la geocodificación inversa), **Mi ubicación** y **Quitar punto**. Se guardan `origenDir`, `origenCoords`, `destDir`, `destCoords` (el punto exacto o, si no hay, el centro de la ciudad como antes) y `destExacto`. Enter en la dirección busca (no guarda el servicio). La sección cerrada resume «Salida: … · Entrega: …». El detalle del servicio y la tarjeta del custodio muestran los puntos con enlace al mapa. La navegación va al punto exacto, y antes de salir hay **«Navegar a la salida»** (verde).
+- Problema: el acordeón del formulario (`fsaWrap`) reconstruye cada `<fieldset>` y perdía la clase; los estilos van en un bloque interno.
+- Prueba `v1951_puntos_ui.js` (21/21; 18/18 sin Leaflet).
 
 **Pendiente:** probarla en la calle con un teléfono real (GPS, voz, apps de Google Maps y Waze) y con el OSRM público desde el servidor real.
 

@@ -294,6 +294,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 
 **Guía con código de barras en bloque (1.9.41)**
 - En el detalle, número de guía y código de barras forman un solo bloque; los precintos llevan su rótulo.
+- Servicio con **punto exacto de salida y de entrega** (dirección + lat/lon; buscar con geocodificación y elegir entre resultados, marcar en el mapa con dirección inversa, o la ubicación del equipo). Sin punto exacto se usa el centro de la ciudad.
 - Navegación del custodio/chofer: ruta más corta por OSRM (servidor público o propio) pedida por el servidor (permiso del asignado), pantalla completa fuera del ciclo de render, próximo giro, llegada, pasos, voz, recálculo al desviarse (>70 m dos veces, cada 20 s como mucho), atajos a Google Maps/Waze.
 - Menú «Más» del celular = todo lo del menú de usuario que no está en la barra, con icono y agrupado (Operación, Comunicación, Registros, Administración, Ayuda) y las mismas reglas de rol y plan. Genere ambos menús desde una sola lista para que no se separen.
 - Modo TV: 3 vistas (Tarjetas con columnas automáticas, Grande para ver de lejos solo en pantallas anchas, Lista). Tarjeta: estado + guía / empresa / ruta abreviada y completa / salida o ubicación / personal o reporte; color por estado.
