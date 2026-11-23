@@ -1,5 +1,9 @@
 [
 {
+"v": "v375 · 1.9.57",
+"t": "**Cada uno ve a sus compañeros, no a sí mismo.** El **chofer** ve al otro chofer (si van 2) y a los custodios; el **custodio** ve a los choferes y al otro custodio (si van 2): el custodio 1 ve al custodio 2 y viceversa, para poder comunicarse. El título dice exactamente a quién se ve («Chofer y otro custodio», «Otro chofer y custodios», «Choferes»…). Con varios camiones (convoy) cada camión es su propio servicio y su tarjeta muestra a su chofer. **El estado del servicio** (En ruta, Entregado…) va en la línea de las ciudades, a la derecha, en la tarjeta del custodio/chofer y en el detalle de «En ruta» y «Entregados» en el celular (antes quedaba solo, en una fila arriba). **Telegram, «No enviar» con formato:** tarjeta con guía, evento, ubicación y quién lo envió, la pregunta en negrita y cada motivo con su ícono (📍 ubicación, 📷 fotos, 📝 información, 🔁 evento, ♻️ duplicado); antes los motivos llevaban «▫️», que en el iPhone se ve como un cuadro gris vacío. La lista de comandos del bot usa 🔹 por la misma razón."
+},
+{
 "v": "v374 · 1.9.56",
 "t": "**El monitoreo se asume solo al iniciar el turno.** Se quitaron los botones «Asumir el monitoreo» (detalle del servicio) y «Asumir el monitoreo de los servicios en curso» (Monitoreo en vivo): cuando el operador marca la **entrada del turno**, pasa a monitorear todos los servicios en curso (no los que aún no salen) y se avisa al cliente, al custodio y al chofer como antes. Mientras está en turno, los servicios que arrancan **sin operador** también los asume solo; el que ya tiene operador no se le quita. Los coordinadores no marcan turno, así que no asumen. Además, los botones de la sala en el detalle («En el punto de salida», «Reproducir recorrido») quedan **separados** (ya no pegados)."
 },
