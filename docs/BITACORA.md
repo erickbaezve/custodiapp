@@ -39,6 +39,7 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 - `precChips()` / `precLinea()`: vista grande (`srowHtml`) con línea `.sr3p` «PRECINTOS …»; mediana (`srowComp`) `.cprec` bajo la primera línea (alineado a la derecha, debajo de la fecha); lista (`srowLista`) `.l-pr` en la fila 2, columna del estado (primer precinto y «+N»). Monitoreo en vivo usa las mismas vistas; en su tarjeta grande se quitó la placa y se agregó `precLinea`.
 - La lista no fijaba la columna de cada dato en algunas pantallas (en Monitoreo en computador el estado caía en una tercera fila): ahora cada dato tiene su lugar fijo en las 3 columnas. En la mediana del celular (390 px) el estado se cortaba (ya pasaba antes): la fecha se achica con «…».
 - Manual §16 reescrito (tabla de todas las integraciones: para qué sirve y qué se necesita) y §12.1 nueva (requisitos de cada registro, sacados de las validaciones del sistema).
+- Después pidió «sin saltos de línea, los precintos en una sola línea, aunque se vea más pequeña la letra»: `.sprec` sin salto (letra de 10,5 px; si no caben, se recortan con «…»).
 - Prueba `v1949_precintos_listas.js` (21/21: 3 vistas × En Ruta, Entregados y Monitoreo × celular y computador).
 
 ---

@@ -1507,7 +1507,7 @@ body.lic-on:not(.nav-dock){padding-bottom:var(--lich,60px)}
 @media(max-width:699px){body.lic-on:not(.nav-dock) .top .tabs{bottom:var(--lich,60px)}}
 
 /* 1.9.49: precintos rotulados en las listas: grande (línea propia), mediana (debajo de la fecha), lista (debajo del estado) */
-.sprec{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-width:0}.sprec .lbl{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+.sprec{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap}.sprec .lbl{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:1px;flex:none}.sprec .seal{font-size:10.5px!important;padding:0 4px!important;line-height:1.5;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}.sprec .muted{flex:none}/* 1.9.49: precintos siempre en una sola línea (letra pequeña; si no caben, se recortan con «…») */
 .srow .sr3p{display:block;margin-top:4px}.mapa-i .sprec{margin:2px 0}
 html body .srow.comp .cprec{display:flex;justify-content:flex-end}html body .srow.comp .c1 .cfh{min-width:0;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}html body .srow.comp .c1>b.mono{flex:none}@media(max-width:420px){html body .srow.comp .c1{gap:6px}html body .srow.comp .c1 .cfh{font-size:10.5px}}html body .srow.comp .cprec .sprec{justify-content:flex-end}
 html body .srow.lst .l-pr{grid-row:2!important;grid-column:-2/-1!important;justify-self:end;display:flex;flex-wrap:nowrap;align-items:center;gap:4px;justify-content:flex-end;white-space:nowrap}html body .srow.lst .l-pr .seal{white-space:nowrap;overflow-wrap:normal}

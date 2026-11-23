@@ -15,10 +15,12 @@ const srv=http.createServer((q,s)=>{const u=q.url.split('?')[0];if(u==='/'){s.wr
      if(v==='tarj'){const sp=q('.sprec');o.ok=!!sp&&/PRECINTOS|Precintos/i.test(sp.textContent)&&sp.querySelectorAll('.seal').length===2}
      if(v==='comp'){const f=R(q('.c1 .cfh')),cp=R(q('.cprec .seal')),pl=R(q('.c1 .pill'));o.ok=!!f&&!!cp&&cp.top>=f.bottom-1&&pl.right<=R(row).right+1}
      if(v==='lista'){const pl=R(q('.pill')),lp=R(q('.l-pr .seal'));o.ok=!!pl&&!!lp&&lp.top>=pl.bottom-1&&/\+1/.test(q('.l-pr').textContent)}
+     const ss=[...row.querySelectorAll('.sprec .seal')].map(e=>Math.round(e.getBoundingClientRect().top));o.una=ss.length<2||ss.every(t=>Math.abs(t-ss[0])<=1);
      return o},[v,vista]);
    const nom={tarj:'grande',comp:'mediana',lista:'lista'}[v];
    if(r.no){T(w+'px '+vista+' '+nom+': hay lista',false);continue}
    T(w+'px '+vista+' vista '+nom+': precintos '+({tarj:'rotulados en su línea',comp:'debajo de la fecha',lista:'debajo del estado (+1 si hay más)'}[v]),r.ok);
+   if(v!=='lista')T(w+'px '+vista+' '+nom+': todos los precintos en una sola línea',r.una);
    if(vista==='mapa'&&v==='tarj')T(w+'px Monitoreo en vivo (grande): sin la placa',!r.placa&&!/ERICK20/.test(r.txt));
    if(r.desb)T(w+'px '+vista+' '+nom+': sin desborde',false)}
   await p.close()}
