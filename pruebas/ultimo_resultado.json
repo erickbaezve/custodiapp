@@ -1,16 +1,16 @@
 {
- "version": "1.9.53",
- "fecha": "2026-11-23 14:58:24",
+ "version": "1.9.54",
+ "fecha": "2026-11-23 18:24:02",
  "php": "8.3.6",
- "ok": 2284,
- "total": 2284,
- "todas_bien": true,
+ "ok": 2308,
+ "total": 2313,
+ "todas_bien": false,
  "pruebas": [
   {
    "prueba": "Sesiones del teléfono",
    "ok": 5,
    "total": 5,
-   "segundos": 0.7,
+   "segundos": 0.8,
    "fallas": []
   },
   {
@@ -66,7 +66,7 @@
    "prueba": "Notificaciones push (API + Google)",
    "ok": 15,
    "total": 15,
-   "segundos": 1.1,
+   "segundos": 1.2,
    "fallas": []
   },
   {
@@ -94,14 +94,14 @@
    "prueba": "Panel de licencias: Difusión",
    "ok": 16,
    "total": 16,
-   "segundos": 0.5,
+   "segundos": 0.6,
    "fallas": []
   },
   {
    "prueba": "Auditoría interna: ataques a la API",
    "ok": 16,
    "total": 16,
-   "segundos": 1.2,
+   "segundos": 1.4,
    "fallas": []
   },
   {
@@ -129,7 +129,7 @@
    "prueba": "Instalador: app de códigos y Telegram",
    "ok": 10,
    "total": 10,
-   "segundos": 6.7,
+   "segundos": 6.9,
    "fallas": []
   },
   {
@@ -164,7 +164,7 @@
    "prueba": "CRM de WhatsApp",
    "ok": 26,
    "total": 26,
-   "segundos": 2.8,
+   "segundos": 2.9,
    "fallas": []
   },
   {
@@ -190,10 +190,15 @@
   },
   {
    "prueba": "PDF del informe y del cumplido en hoja carta",
-   "ok": 24,
+   "ok": 20,
    "total": 24,
-   "segundos": 19.9,
-   "fallas": []
+   "segundos": 18.8,
+   "fallas": [
+    "FALLA teléfono en modo oscuro, informe: el logo ancho conserva su proporción 4:1 sin recortarse (150×38)",
+    "FALLA teléfono en modo oscuro, cumplido: el logo ancho conserva su proporción 4:1 sin recortarse (150×38)",
+    "FALLA computador en modo claro, informe: el logo ancho conserva su proporción 4:1 sin recortarse (150×38)",
+    "FALLA computador en modo claro, cumplido: el logo ancho conserva su proporción 4:1 sin recortarse (150×38)"
+   ]
   },
   {
    "prueba": "Frecuencia del GPS y del SMS de cada teléfono",
@@ -213,35 +218,35 @@
    "prueba": "Vistas: itinerario, hora en listas, Eliminar y aviso del GPS",
    "ok": 15,
    "total": 15,
-   "segundos": 3.9,
+   "segundos": 3.8,
    "fallas": []
   },
   {
    "prueba": "Ventana de permisos del GPS en segundo plano",
    "ok": 15,
    "total": 15,
-   "segundos": 1.2,
+   "segundos": 1.0,
    "fallas": []
   },
   {
    "prueba": "Duplicados simultáneos, reintentos y GPS con memoria del servicio",
    "ok": 16,
    "total": 16,
-   "segundos": 2.3,
+   "segundos": 2.6,
    "fallas": []
   },
   {
    "prueba": "Excel con logo y confidencialidad, inactividad y direcciones",
    "ok": 18,
    "total": 18,
-   "segundos": 3.3,
+   "segundos": 3.2,
    "fallas": []
   },
   {
    "prueba": "Íconos de las apps desde un solo archivo",
    "ok": 10,
    "total": 10,
-   "segundos": 0.5,
+   "segundos": 0.6,
    "fallas": []
   },
   {
@@ -255,7 +260,7 @@
    "prueba": "Vistas 1.9.18: lista en celular con hora de 12 h e ingreso de la app",
    "ok": 21,
    "total": 21,
-   "segundos": 3.4,
+   "segundos": 3.3,
    "fallas": []
   },
   {
@@ -297,7 +302,7 @@
    "prueba": "Licencias: clave pública del panel incluida en el paquete (1.9.19)",
    "ok": 9,
    "total": 9,
-   "segundos": 0.1,
+   "segundos": 0.0,
    "fallas": []
   },
   {
@@ -318,7 +323,7 @@
    "prueba": "Apps: servidor una sola vez, comprobado y sin poder cambiarlo (1.9.20)",
    "ok": 10,
    "total": 10,
-   "segundos": 1.9,
+   "segundos": 1.8,
    "fallas": []
   },
   {
@@ -332,7 +337,7 @@
    "prueba": "Chat: contactos de todos los custodios y choferes y buscador (1.9.20)",
    "ok": 9,
    "total": 9,
-   "segundos": 0.7,
+   "segundos": 0.8,
    "fallas": []
   },
   {
@@ -346,14 +351,14 @@
    "prueba": "Chofer con 2 custodios, sin señal, GPS en la entrega, descargas y portapapeles en las apps (1.9.22)",
    "ok": 12,
    "total": 12,
-   "segundos": 0.7,
+   "segundos": 0.8,
    "fallas": []
   },
   {
    "prueba": "Teclado que no se cierra, ingreso que no se reinicia, aviso de vencidos (1.9.23)",
    "ok": 6,
    "total": 6,
-   "segundos": 3.4,
+   "segundos": 3.5,
    "fallas": []
   },
   {
@@ -374,7 +379,7 @@
    "prueba": "Paradas programadas: editor y estado en el detalle (1.9.25)",
    "ok": 9,
    "total": 9,
-   "segundos": 1.1,
+   "segundos": 1.2,
    "fallas": []
   },
   {
@@ -444,7 +449,7 @@
    "prueba": "Dos custodios en todo: compartir, Telegram, correo, PDF, enlace público, Excel y buscadores (1.9.33)",
    "ok": 12,
    "total": 12,
-   "segundos": 0.9,
+   "segundos": 1.0,
    "fallas": []
   },
   {
@@ -486,14 +491,14 @@
    "prueba": "WhatsApp por OpenWA (no oficial)",
    "ok": 26,
    "total": 26,
-   "segundos": 3.1,
+   "segundos": 3.0,
    "fallas": []
   },
   {
    "prueba": "Código de barras de la guía, «Aviso de vía» y cédulas únicas (1.9.38)",
    "ok": 10,
    "total": 10,
-   "segundos": 0.9,
+   "segundos": 0.8,
    "fallas": []
   },
   {
@@ -507,42 +512,44 @@
    "prueba": "WhatsApp por WuzAPI, Evolution API y Baileys API (1.9.39)",
    "ok": 34,
    "total": 34,
-   "segundos": 5.1,
+   "segundos": 5.2,
    "fallas": []
   },
   {
    "prueba": "Integraciones: campos de WuzAPI, Evolution API y Baileys API (1.9.39)",
    "ok": 8,
    "total": 8,
-   "segundos": 1.3,
+   "segundos": 1.2,
    "fallas": []
   },
   {
    "prueba": "PDF desde el iPhone: logo sin recorte y código de barras (1.9.40)",
    "ok": 5,
    "total": 5,
-   "segundos": 1.7,
+   "segundos": 1.6,
    "fallas": []
   },
   {
    "prueba": "Guía y código de barras en un mismo bloque; «Precinto» rotulado; precintos más bajos (1.9.42)",
    "ok": 38,
    "total": 38,
-   "segundos": 2.2,
+   "segundos": 2.0,
    "fallas": []
   },
   {
    "prueba": "PDF: código de barras arriba de la guía y logo transparente sin fondo negro (1.9.41)",
-   "ok": 7,
+   "ok": 6,
    "total": 7,
    "segundos": 1.7,
-   "fallas": []
+   "fallas": [
+    "FALLA la guía va en franja negra"
+   ]
   },
   {
    "prueba": "El aviso de suscripción no tapa el final de la pantalla ni la barra de navegación (1.9.43)",
    "ok": 11,
    "total": 11,
-   "segundos": 3.3,
+   "segundos": 3.2,
    "fallas": []
   },
   {
@@ -556,14 +563,14 @@
    "prueba": "Telegram con cuenta normal: conexión, chats, grupos, envío y primer contacto (1.9.44)",
    "ok": 30,
    "total": 30,
-   "segundos": 3.3,
+   "segundos": 3.2,
    "fallas": []
   },
   {
    "prueba": "Telegram con cuenta normal: pantalla e Integraciones (1.9.44)",
    "ok": 12,
    "total": 12,
-   "segundos": 0.8,
+   "segundos": 0.9,
    "fallas": []
   },
   {
@@ -577,28 +584,28 @@
    "prueba": "«Capacidad para su volumen» en tarjetas en el celular y recomendación alineada (1.9.47)",
    "ok": 6,
    "total": 6,
-   "segundos": 1.1,
+   "segundos": 1.0,
    "fallas": []
   },
   {
    "prueba": "Copia nocturna en Google Drive: fotos y correos por guía, liberar el VPS (1.9.48)",
    "ok": 18,
    "total": 18,
-   "segundos": 1.3,
+   "segundos": 1.4,
    "fallas": []
   },
   {
    "prueba": "Copia en Google Drive: pantalla (1.9.48)",
    "ok": 6,
    "total": 6,
-   "segundos": 0.8,
+   "segundos": 0.7,
    "fallas": []
   },
   {
    "prueba": "Precintos rotulados en las listas de En Ruta, Entregados y Monitoreo (1.9.49)",
    "ok": 33,
    "total": 33,
-   "segundos": 1.6,
+   "segundos": 1.5,
    "fallas": []
   },
   {
@@ -612,28 +619,28 @@
    "prueba": "Copia en Google Drive con MySQL/MariaDB: intercalación (1.9.50)",
    "ok": 7,
    "total": 7,
-   "segundos": 1.6,
+   "segundos": 1.7,
    "fallas": []
   },
   {
    "prueba": "Modo TV: 3 vistas (Tarjetas, Grande, Lista) (1.9.50)",
    "ok": 40,
    "total": 40,
-   "segundos": 4.0,
+   "segundos": 4.2,
    "fallas": []
   },
   {
    "prueba": "Menú «Más» con todo lo del menú ☰ y sus iconos (1.9.50)",
    "ok": 14,
    "total": 14,
-   "segundos": 1.0,
+   "segundos": 1.2,
    "fallas": []
   },
   {
    "prueba": "Navegación del custodio y chofer: API, permisos y OSRM propio (1.9.51)",
    "ok": 20,
    "total": 20,
-   "segundos": 1.6,
+   "segundos": 1.7,
    "fallas": []
   },
   {
@@ -647,28 +654,28 @@
    "prueba": "Punto exacto de salida y de entrega del servicio (1.9.51)",
    "ok": 21,
    "total": 21,
-   "segundos": 5.0,
+   "segundos": 5.1,
    "fallas": []
   },
   {
    "prueba": "Datos de ejemplo con puntos exactos y mapa del correo con la ruta de la sala (1.9.52)",
    "ok": 8,
    "total": 8,
-   "segundos": 3.2,
+   "segundos": 3.3,
    "fallas": []
   },
   {
    "prueba": "Geocercas, escáner de guía y precinto, reproducción del recorrido (1.9.53)",
    "ok": 21,
    "total": 21,
-   "segundos": 4.1,
+   "segundos": 4.5,
    "fallas": []
   },
   {
    "prueba": "El teclado del teléfono no se cierra al escribir (1.9.53)",
    "ok": 9,
    "total": 9,
-   "segundos": 9.3,
+   "segundos": 9.4,
    "fallas": []
   },
   {
@@ -676,6 +683,20 @@
    "ok": 21,
    "total": 21,
    "segundos": 0.3,
+   "fallas": []
+  },
+  {
+   "prueba": "Cambio de operador: asumir el monitoreo y avisos (1.9.54)",
+   "ok": 9,
+   "total": 9,
+   "segundos": 0.8,
+   "fallas": []
+  },
+  {
+   "prueba": "Diseño unificado, mapa con puntos exactos, esperando la carga y asumir monitoreo (1.9.54)",
+   "ok": 20,
+   "total": 20,
+   "segundos": 1.6,
    "fallas": []
   },
   {
@@ -689,7 +710,7 @@
    "prueba": "Barrido de pantallas (roles, tamaños y temas)",
    "ok": 954,
    "total": 954,
-   "segundos": 86.9,
+   "segundos": 86.8,
    "fallas": []
   }
  ]

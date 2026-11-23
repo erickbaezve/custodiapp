@@ -27,7 +27,7 @@ const srv=http.createServer((q,s)=>{const u=q.url.split('?')[0];if(u==='/'){s.wr
   T('informe y cumplido: el código de barras va arriba y la guía debajo, en un mismo rótulo',r.orden);
   T('en el documento, el código queda encima del número de guía',r.arriba);
   T('1.9.45: el rótulo de la guía es bajo en el documento ('+r.alto+' px)',r.alto>30&&r.alto<=60);
-  T('la guía va en franja negra',r.franja==='rgb(17, 17, 17)');
+  T('la guía va sin franja negra (1.9.54: fondo blanco, número en oscuro)',r.franja==='rgba(0, 0, 0, 0)'||r.franja==='transparent');
   T('el logo con fondo transparente se conserva en PNG (no sale negro)',r.logo==='data:image/png;base64,');
   T('el PDF se genera',r.pdf);
   T('sin errores de JavaScript',errs.length===0||(console.log(errs),false));

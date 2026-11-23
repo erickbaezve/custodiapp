@@ -41,6 +41,7 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 - Problema: los estilos de la lista del historial del enlace público se metían en los pasos (líneas grises y ovaladas); se aislaron.
 - Después pidió quitar el borde y la franja negra de la guía (el fondo ya es blanco): en el enlace público, el correo y los documentos la guía queda como código de barras con el número en oscuro debajo, sin recuadro.
 - Pruebas: `v1954_operador.js` (9/9) y `v1954_diseno.js` (20/20).
+- Pruebas viejas ajustadas al diseño nuevo: `v1941_pdf_rotulo.js` (la guía ya no va en franja negra) y `v199_pdf_carta.js` (la proporción 4:1 del logo se mide sin el margen del recuadro blanco que ya no existe; el logo no se recorta).
 
 ---
 
