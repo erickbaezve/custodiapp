@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.55",
+  actual: "1.9.56",
   fechaActual: "22 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.56", fecha: "23 nov 2026", titulo: "El monitoreo se asume al iniciar el turno",
+      chips: [["ok","PRUEBAS_TOTAL"],["ok","23/23 pruebas de la sala"]],
+      hecho: ["Sin botones «Asumir el monitoreo»: al marcar la entrada del turno el operador asume todos los servicios en curso y se avisa al cliente, custodio y chofer.","En turno, los servicios que arrancan sin operador los asume solo; el que ya tiene operador no se le quita.","Botones de la sala en el detalle separados."],
+      problemas: [],
+      archivos: ["app/rastreo.html","pruebas/v1954_diseno.js"]
+    },
     {
       v: "1.9.55", fecha: "23 nov 2026", titulo: "Panel del custodio y chofer ordenado y segundo chofer",
       chips: [["ok","2354/2354 pruebas"],["ok","35/35 pruebas nuevas"]],

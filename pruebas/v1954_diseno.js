@@ -40,9 +40,17 @@ const SV=P+'/servidor',srv=http.createServer((q,s)=>{const u=q.url.split('?')[0]
   // sala: botones en el detalle
   const s=await p.evaluate(()=>{const st=__ev('st');st.perfil={rol:'admin',nombre:'Coord'};st.isOwner=true;st.myInv=null;st.uid='u1';st.showUbi=false;st.selRep=[];st.selId='p1';st.view='detalle';__ev('render')(true);
     const o={esp:!!document.querySelector('[data-respera="p1"]'),asu:!!document.querySelector('[data-asumir="p1"]'),mon:(document.querySelector('.dopm')||{}).textContent||''};st.selId='r1';__ev('render')(true);o.esp2=!!document.querySelector('[data-respera="r1"]');
-    st.view='mapa';__ev('render')(true);o.todos=(document.getElementById('asumirTodos')||{}).textContent||'';return o});
-  T('sala: en el detalle «En el punto de salida» (solo antes de salir) y «Asumir el monitoreo»',s.esp&&!s.esp2&&s.asu&&/Oper Dos/.test(s.mon));
-  T('sala: Monitoreo en vivo ofrece asumir los servicios en curso ('+s.todos+')',/\(1\)/.test(s.todos));
+    st.view='mapa';__ev('render')(true);o.todos=!!document.getElementById('asumirTodos');
+    /* 1.9.55: el operador asume el monitoreo al marcar la entrada del turno (sin botón) */
+    st.perfil={rol:'operador',nombre:'Oper Uno'};st.isOwner=false;st.uid='u7';st.aprob=st.aprob||{};st.aprob.u7=true;window.__api=[];__ev('llamarAPI=function(a,d){window.__api.push([a,d]);return Promise.resolve({servicios:(d.sids||[]).length,avisos:0})}');
+    o.oper=__ev('isOper()')&&!__ev('isAdmin()');try{localStorage.removeItem(__ev('turnoKey()'))}catch(e){}__ev('autoMonitoreo')(true);o.sinTurno=window.__api.length;
+    localStorage.setItem(__ev('turnoKey()'),new Date().toISOString());st._autoMon={};__ev('autoMonitoreo')(true);o.alEntrar=JSON.stringify(window.__api);window.__api=[];
+    st.servicios.forEach(function(x){if(x.id==='r1')x.operador={uid:'u8',nombre:'Otro'}});st._autoMon={};__ev('autoMonitoreo')(false);o.sinOp=JSON.stringify(window.__api);st.servicios.push({id:'r9',numero:'N9',estado:'ruta',inicioRuta:new Date().toISOString(),origen:'A',destino:'B'});__ev('autoMonitoreo')(false);o.nuevo=JSON.stringify(window.__api);localStorage.removeItem(__ev('turnoKey()'));return o});
+  T('sala: en el detalle «En el punto de salida» (solo antes de salir) y se ve quién monitorea; ya no hay botón «Asumir el monitoreo»',s.esp&&!s.esp2&&!s.asu&&/Oper Dos/.test(s.mon));
+  T('sala: Monitoreo en vivo sin botón de asumir',!s.todos);
+  T('operador fuera de turno: no asume nada ('+s.sinTurno+')',s.oper&&s.sinTurno===0);
+  T('operador marca la entrada del turno: asume los servicios en curso, no los que no han salido ('+s.alEntrar+')',/cambio_operador/.test(s.alEntrar)&&/r1/.test(s.alEntrar)&&!/p1/.test(s.alEntrar));
+  T('en turno: el que ya tiene operador no se le quita; el que arranca sin operador lo asume solo ('+s.sinOp+' / '+s.nuevo+')',s.sinOp==='[]'&&/r9/.test(s.nuevo)&&!/r1/.test(s.nuevo));
   T('el evento «En el punto de salida, esperando la carga» (en cargue) está en la lista de eventos',fuente.includes('["En el punto de salida, esperando la carga","cargue"]'));
   T('sin errores de JavaScript',errs.length===0||(console.log(errs),false));
  }catch(e){console.log('ERROR '+(e.stack||e));n++}finally{await b.close();srv.close()}

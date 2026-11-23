@@ -31,6 +31,14 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.56 · 23 de noviembre de 2026 (Claude) — El monitoreo se asume al iniciar el turno
+
+- Pedido: «¿el botón de asumir el monitoreo es necesario? Con iniciar el turno ya lo asume, ¿no? Además esos botones están muy pegados».
+- **El monitoreo se asume solo al iniciar el turno.** Se quitaron los botones «Asumir el monitoreo» (detalle del servicio) y «Asumir el monitoreo de los servicios en curso» (Monitoreo en vivo): cuando el operador marca la **entrada del turno**, pasa a monitorear todos los servicios en curso (no los que aún no salen) y se avisa al cliente, al custodio y al chofer como antes. Mientras está en turno, los servicios que arrancan **sin operador** también los asume solo; el que ya tiene operador no se le quita. Los coordinadores no marcan turno, así que no asumen. Además, los botones de la sala en el detalle («En el punto de salida», «Reproducir recorrido») quedan **separados** (ya no pegados).
+- Archivos: `app/rastreo.html` (`autoMonitoreo(todos)`: al guardar la entrada del turno con `todos`, y tras cada cambio de servicios sin `todos`; usa la misma acción `cambio_operador` del servidor, que ya avisa por Telegram/WhatsApp/correo; `asumirTodosHtml` devuelve vacío).
+- Pruebas: `v1954_diseno.js` (23: sin botones de asumir, fuera de turno no asume, al entrar asume los en curso y no los que no han salido, en turno asume solo los que arrancan sin operador).
+- Pendiente: probar con dos operadores en turno a la vez (el último que entra asume los servicios en curso).
+
 ## 1.9.55 · 23 de noviembre de 2026 (Claude) — Panel del custodio y chofer ordenado y segundo chofer
 
 **Pedido del dueño** (capturas en iPhone): el panel de custodios se ve mal en el móvil (cosas encima de otras), las listas desplegables se esconden, poder poner 2 choferes como con 2 custodios, la división entre chofer y custodios llega solo a la mitad, ordenar el servicio (ruta y cliente al mismo nivel, precinto con código de barras), botones por orden de importancia (una columna en móvil, dos en web y tableta), «Navegar a la salida» solo hasta llegar al origen y «Navegar al destino» solo cuando inicie el servicio.
