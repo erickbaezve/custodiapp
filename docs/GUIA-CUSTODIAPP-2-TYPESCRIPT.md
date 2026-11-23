@@ -416,6 +416,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 15. **No repita el mismo dato en una tarjeta** (la ruta salía dos veces en grande y en pequeño) y no deje que un dato largo (precintos) defina el ancho de una columna compartida: la empresa quedaba en «Acei…». Pruebe con datos largos reales en 390 px.
 16. **Fije la intercalación (collation) en cada tabla nueva**: una tabla creada sin `COLLATE` tomó la del servidor (MySQL 8: `utf8mb4_0900_ai_ci`) y todo cruce con las demás (`utf8mb4_unicode_ci`) dio el error 1267. En TypeScript use migraciones con la intercalación explícita y pruebe contra MySQL real, no solo SQLite.
 17. **No ofrezca vistas que se ven iguales**: el modo TV tenía «Compacta» y «Normal» casi idénticas. Cada vista debe tener un uso distinto y desaparecer donde no aporte (Grande en el celular).
+20. **Nunca redibuje el campo donde la persona escribe** (cierra el teclado del teléfono). No dependa de medir el teclado (en la app de Android la pantalla se achica con él). Use un framework que actualice el DOM sin reemplazar el campo con foco, y pruebe en un teléfono táctil real.
 18. **Ids que solo difieren en mayúsculas** (`navx` y `navX`) chocan en páginas sin doctype (modo quirks). Use nombres distintos y siempre `<!doctype html>`.
 19. **Pantallas con mapa que se actualizan solas** (navegación): créelas fuera del render general para que el mapa no se destruya en cada actualización de datos.
 

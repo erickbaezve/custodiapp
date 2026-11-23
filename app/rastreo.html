@@ -4600,7 +4600,7 @@ function ptBuscar(k){var r=st.d.srv||{},dir=String(r[k+"Dir"]||"").trim(),ciu=pt
   if(dir.length<3){st.ptRes[k]={error:"Escriba la dirección (por ejemplo: Zona Industrial La Yaguara, Galpón 4)."};render();return}
   st.ptRes[k]={cargando:true};render();var q=dir+(ciu&&norm(dir).indexOf(norm(ciu))<0?", "+ciu:"")+", "+paisTxt();
   fetch(ptBuscarUrl(q)).then(function(x){return x.json()}).then(function(j){var L=(Array.isArray(j)?j:[]).slice(0,5).map(function(x){return{n:x.display_name||"",ll:[+x.lat,+x.lon]}}).filter(function(x){return!isNaN(x.ll[0])});
-    st.ptRes[k]=L.length?{L:L}:{error:"No se encontró esa dirección. Pruebe con menos detalles o márquela en el mapa."};render()}).catch(function(){st.ptRes[k]={error:"No se pudo buscar la dirección (sin conexión). Márquela en el mapa."};render()})}
+    st.ptRes[k]=L.length?{L:L}:{error:"No se encontró esa dirección. Pruebe con menos detalles o márquela en el mapa."};render(true)}).catch(function(){st.ptRes[k]={error:"No se pudo buscar la dirección (sin conexión). Márquela en el mapa."};render(true)})}
 function ptReversa(ll,cb){var m=M(),u=m.geoProv==="locationiq"&&m.geoKey?"https://us1.locationiq.com/v1/reverse?key="+encodeURIComponent(m.geoKey)+"&format=json&accept-language="+lang()+"&lat="+ll[0]+"&lon="+ll[1]:"https://nominatim.openstreetmap.org/reverse?format=json&zoom=18&accept-language="+lang()+"&lat="+ll[0]+"&lon="+ll[1];
   fetch(u).then(function(x){return x.json()}).then(function(j){cb((j&&j.display_name)||"")}).catch(function(){cb("")})}
 function ptYo(k){if(!navigator.geolocation){toast("Este equipo no da la ubicación.");return}toast("Buscando su ubicación…");
@@ -5479,10 +5479,19 @@ function inactRevisar(){var m=inactMin();if(!m)return;var falta=INACT.t+m*60000-
   if(falta<=60000&&!INACT.av){INACT.av=1;toast("Su sesión se cerrará en 1 minuto por inactividad. Toque la pantalla para seguir.");setTimeout(function(){INACT.av=0},65000)}}
 /* 1.9.23: en el teléfono, redibujar la pantalla mientras se escribe cierra el teclado. Si la persona tecleó hace menos de 3 s en un
    campo de texto, el redibujo (de una sincronización, del GPS o del reloj) espera a que deje de escribir o salga del campo. */
-var TECLEO={t:0,pend:false};
-try{document.addEventListener("input",function(e){var x=e.target;if(x&&(x.tagName==="INPUT"&&!/^(checkbox|radio|file|range|color|date|time|datetime-local)$/.test(x.type)||x.tagName==="TEXTAREA"))TECLEO.t=Date.now()},true);
-  document.addEventListener("focusout",function(){if(TECLEO.pend)setTimeout(function(){var a=document.activeElement;if(TECLEO.pend&&!(a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA")&&Date.now()-TECLEO.t<3000)){TECLEO.pend=false;render()}},60)},true)}catch(e){}
-function escribiendo(){var a=document.activeElement;/* solo en pantallas táctiles y dentro de un formulario: los buscadores siguen filtrando al instante */if(!a||!a.closest||!a.closest("form")||!(window.matchMedia&&matchMedia("(pointer:coarse)").matches))return false;return !!(a&&(a.tagName==="INPUT"&&!/^(checkbox|radio|file|range|color|date|time|datetime-local|search)$/.test(a.type)||a.tagName==="TEXTAREA")&&Date.now()-TECLEO.t<3000)}
+var TECLEO={t:0,pend:false,propio:false,acc:0};
+/* 1.9.53: el teclado se cerraba igual: la espera era de solo 3 s desde la última tecla, no contaba el toque en el campo y solo cubría
+   campos dentro de un <form> (buscadores, filtros, chats y ventanas quedaban sin protección). Ahora: cualquier campo de texto en
+   pantalla táctil, 20 s desde el toque o la última tecla; los redibujos que causa la propia persona (filtrar al escribir, tocar un
+   botón, Enter) pasan al instante. */
+function campoTexto(x){return !!x&&(x.tagName==="INPUT"&&!/^(checkbox|radio|file|range|color|date|time|datetime-local|month|week|button|submit|reset|image|hidden)$/.test(x.type)||x.tagName==="TEXTAREA"||x.isContentEditable)}
+try{var tecPropio=function(){TECLEO.propio=true;setTimeout(function(){TECLEO.propio=false},0)};
+  document.addEventListener("input",function(e){if(campoTexto(e.target))TECLEO.t=Date.now();tecPropio()},true);
+  document.addEventListener("focusin",function(e){if(campoTexto(e.target))TECLEO.t=Date.now()},true);
+  var tecAcc=function(e){if(e&&(e.type==="click"||e.type==="change")&&campoTexto(e.target))return;tecPropio();TECLEO.acc=Date.now()};["click","change","submit"].forEach(function(ev){document.addEventListener(ev,tecAcc,true)});
+  document.addEventListener("keydown",function(e){if(e.key==="Enter")tecAcc()},true);
+  document.addEventListener("focusout",function(){if(TECLEO.pend)setTimeout(function(){var a=document.activeElement;if(TECLEO.pend&&!(campoTexto(a)&&Date.now()-TECLEO.t<20000)){TECLEO.pend=false;render()}},60)},true)}catch(e){}
+function escribiendo(){var a=document.activeElement;/* respuesta inmediata a una acción de la persona (tocar un botón, Enter) en los últimos 2,5 s: se muestra */if(TECLEO.propio||Date.now()-TECLEO.acc<2500||!campoTexto(a)||!(window.matchMedia&&matchMedia("(pointer:coarse)").matches))return false;return Date.now()-TECLEO.t<20000}
 try{document.addEventListener("input",function(e){var x=e.target,r=st.d&&st.d.srv;if(!r||!x||!x.dataset)return;var k=x.dataset.parn!=null?"n":x.dataset.parh!=null?"hora":x.dataset.parm!=null?"min":"";if(!k)return;var i=+(x.dataset.parn||x.dataset.parh||x.dataset.parm),L=parLista(r);if(!L[i])return;L[i][k]=x.value;if(k==="n")parSync(r)},true)}catch(e){} /* 1.9.25: editor de paradas */
 function render(forzar){if(forzar!==true&&escribiendo()){if(!TECLEO.pend){TECLEO.pend=true;setTimeout(function rt(){if(!TECLEO.pend)return;if(escribiendo()){setTimeout(rt,1200);return}TECLEO.pend=false;render()},1500)}return}TECLEO.pend=false;setTimeout(stkLabels,0);try{if(st.logged&&!INACT.on)inactIniciar()}catch(e){}try{if(st.fase==="ok"&&!isEsc()&&isOper())xlsLogoPrep()}catch(e){}setTimeout(function(){try{gtSync()}catch(e){}},0);try{vigilarChats()}catch(e){}marcaHead();try{aplicarColores();["telegram","whatsapp","correo","estadisticas","excel","chat","fotos","archivo","escoltas_app","gps","sms","monitoreo","mapa_gps","tv","enlace_publico","informes_pdf","minutas","dashboard","carga_detalle","entrega_pactada","alertas_gps","cumplido","push","difusion","centro_seguridad","wa_crm"].forEach(function(f){document.body.classList.toggle("nof-"+f,!lic(f))})}catch(e){}setTimeout(function(){try{firmaInit()}catch(e){}},0);
   var a=document.activeElement,fid=a&&a.id,s1=null,s2=null;try{s1=a.selectionStart;s2=a.selectionEnd}catch(e){}
@@ -5510,7 +5519,7 @@ function render(forzar){if(forzar!==true&&escribiendo()){if(!TECLEO.pend){TECLEO
   if(mh&&mbgS&&modalAntes===st.modal){var mbg2=app.querySelector(".mbg");if(mbg2)mbg2.scrollTop=mbgS}
   /* 1.6.42: en el celular solo se devuelve el cursor al campo si el teclado sigue abierto; si la persona lo cerró, no se vuelve a abrir */
   var tecladoAbierto=true;try{var tc0=matchMedia("(pointer:coarse)").matches;if(tc0&&window.visualViewport)tecladoAbierto=(window.innerHeight-window.visualViewport.height)>120}catch(er){}
-  var restored=false;if(fid&&tecladoAbierto){var n=document.getElementById(fid);if(n&&(!mh||n.closest(".modal"))){n.focus({preventScroll:true});restored=true;try{if(s1!=null)n.setSelectionRange(s1,s2)}catch(e){}}}
+  var restored=false;/* 1.9.53: en la app de Android la pantalla se achica con el teclado y la resta de alturas da 0: también se devuelve el foco si la persona tocó o escribió en ese campo en los últimos 20 s */if(fid&&(tecladoAbierto||Date.now()-TECLEO.t<20000)){var n=document.getElementById(fid);if(n&&(!mh||n.closest(".modal"))){n.focus({preventScroll:true});restored=true;try{if(s1!=null)n.setSelectionRange(s1,s2)}catch(e){}}}
   // Cursor en el primer campo solo al ABRIR la ventana y solo en computador: en el celular abría el teclado en cada actualización
   var abrioModal=mh&&st._modalPrev!==st.modal;st._modalPrev=mh?st.modal:null;
   var tactil=false;try{tactil=matchMedia("(pointer:coarse)").matches}catch(e){}

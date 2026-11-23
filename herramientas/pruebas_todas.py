@@ -166,6 +166,7 @@ P = [
     ("Punto exacto de salida y de entrega del servicio (1.9.51)", ["node", "pruebas/v1951_puntos_ui.js"]),
     ("Datos de ejemplo con puntos exactos y mapa del correo con la ruta de la sala (1.9.52)", ["node", "pruebas/v1952_ejemplos_mapa.js"]),
     ("Geocercas, escáner de guía y precinto, reproducción del recorrido (1.9.53)", ["node", "pruebas/v1953_funciones.js"]),
+    ("El teclado del teléfono no se cierra al escribir (1.9.53)", ["node", "pruebas/v1953_teclado.js"]),
     ("Telegram: webhook con 403 se repara o se explica", ["php", "pruebas/v1918_telegram_webhook.php", str(srv)]),
     ("Barrido de pantallas (roles, tamaños y temas)", ["node", "pruebas/barrido.js"]),
 ]
