@@ -22,7 +22,7 @@ const srv=http.createServer((q,s)=>{const u=q.url.split('?')[0];if(u==='/'){s.wr
   const L=await p.evaluate(()=>{const st=__ev('st');st.showUbi=false;st.d.srv={correos:[{correo:'a@x.com',activo:true},{correo:'b@x.com',telegram:'@b',activo:true}],precList:[]};st.modal='srv';__ev('render')();
    return [...document.querySelectorAll('fieldset.fsa')].map(f=>({t:f.querySelector('.fsa-t').textContent,s:f.querySelector('.fsa-s').textContent,abierto:f.classList.contains('open')}))});
   const orden=L.map(x=>x.t.split(' (')[0]);
-  T('nuevo servicio: orden de la salida real ('+orden.join(' › ')+')',JSON.stringify(orden.slice(0,7))===JSON.stringify(['Servicio','Carga y programación','Camión','Chofer','Custodio','Precintos','Paradas']));
+  T('nuevo servicio: orden de la salida real ('+orden.join(' › ')+')',JSON.stringify(orden.slice(0,7))===JSON.stringify(['Servicio','Punto exacto de salida y de entrega','Carga y programación','Camión','Chofer','Custodio','Precintos']));
   const d=L[L.length-1];T('destinatarios al final, cerrados y con resumen («'+d.s+'»)',/^Destinatarios/.test(d.t)&&!d.abierto&&/2 destinatarios/.test(d.s));
   T('precintos marcados como pendiente si faltan',L.find(x=>x.t==='Precintos').s==='Pendiente');
   T('sin errores de JavaScript'+(errs[0]?' ('+errs[0]+')':''),errs.length===0);
