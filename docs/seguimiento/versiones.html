@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.56",
+  actual: "1.9.57",
   fechaActual: "22 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.57", fecha: "23 nov 2026", titulo: "Cada uno ve a sus compañeros; estado en la línea de las ciudades",
+      chips: [["ok","PRUEBAS_TOTAL"],["ok","9/9 pruebas nuevas"]],
+      hecho: ["El chofer ve al otro chofer y a los custodios; el custodio ve a los choferes y al otro custodio. Nadie se ve a sí mismo.","El título dice a quién se ve («Chofer y otro custodio», «Otro chofer y custodios»…).","El estado del servicio va en la línea de las ciudades, a la derecha (tarjeta del custodio/chofer y detalle en el celular)."],
+      problemas: ["El título decía «Chofer y custodios» aunque el custodio solo veía a su compañero."],
+      archivos: ["app/rastreo.html","pruebas/v1957_equipo.js"]
+    },
     {
       v: "1.9.56", fecha: "23 nov 2026", titulo: "El monitoreo se asume al iniciar el turno",
       chips: [["ok","2357/2357 pruebas"],["ok","23/23 pruebas de la sala"]],

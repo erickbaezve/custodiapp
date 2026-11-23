@@ -31,6 +31,15 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.57 · 23 de noviembre de 2026 (Claude) — Cada uno ve a sus compañeros; estado en la línea de las ciudades
+
+- Pedido (capturas del iPhone): «el aviso de estado del servicio en En ruta y Entregados en el móvil se ve mal; en el panel del chofer, si lleva 2 custodios deben aparecer los 2; en el del custodio, si hay 2 choferes, los 2; nadie necesita ver sus propios datos; el custodio 1 debe ver al 2 y viceversa; si van 3 camiones juega con eso».
+- **Cada uno ve a sus compañeros, no a sí mismo.** El **chofer** ve al otro chofer (si van 2) y a los custodios; el **custodio** ve a los choferes y al otro custodio (si van 2): el custodio 1 ve al custodio 2 y viceversa, para poder comunicarse. El título dice exactamente a quién se ve («Chofer y otro custodio», «Otro chofer y custodios», «Choferes»…). Con varios camiones (convoy) cada camión es su propio servicio y su tarjeta muestra a su chofer. **El estado del servicio** (En ruta, Entregado…) va en la línea de las ciudades, a la derecha, en la tarjeta del custodio/chofer y en el detalle de «En ruta» y «Entregados» en el celular (antes quedaba solo, en una fila arriba).
+- Archivos: `app/rastreo.html` (`equipoDe(x)` arma la lista una sola vez y la usan `filaContacto` y `filaContactoLbl`; el estado se dibuja en `.ecn` y en `.dh-st`).
+- Problema encontrado: el título se calculaba aparte de la lista y decía «Chofer y custodios» aunque el custodio solo veía a su compañero.
+- Pruebas: `v1957_equipo.js` (9).
+- Pendiente (propuesta): agrupar en un «convoy» los servicios que salen juntos (mismo custodio y misma hora), para ver los camiones en una sola tarjeta.
+
 ## 1.9.56 · 23 de noviembre de 2026 (Claude) — El monitoreo se asume al iniciar el turno
 
 - Pedido: «¿el botón de asumir el monitoreo es necesario? Con iniciar el turno ya lo asume, ¿no? Además esos botones están muy pegados».
