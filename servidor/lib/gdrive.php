@@ -93,10 +93,12 @@ function gd_bajar($id) {
 
 /* ---- registro de lo copiado ---- */
 function gd_esquema() {
-    static $h = false; if ($h) return; $h = true; if (ajuste('gd_esq', '') === '1') return;
-    $t = es_sqlite() ? '' : ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4';
+    static $h = false; if ($h) return; $h = true; if (ajuste('gd_esq', '') === '2') return;
+    // 1.9.50: con la misma intercalación que las demás tablas (MySQL 8 usa utf8mb4_0900_ai_ci por defecto y el cruce con «fotos» daba el error 1267)
+    $t = es_sqlite() ? '' : ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
     db()->exec("CREATE TABLE IF NOT EXISTS gd_copias (tipo VARCHAR(10) NOT NULL, ref VARCHAR(64) NOT NULL, drive_id VARCHAR(200) NOT NULL, md5 VARCHAR(40) NULL, t BIGINT NOT NULL, PRIMARY KEY (tipo, ref))$t");
-    ajuste_guardar('gd_esq', '1');
+    if (!es_sqlite()) db()->exec('ALTER TABLE gd_copias CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci'); // repara la tabla creada por la 1.9.48 / 1.9.49
+    ajuste_guardar('gd_esq', '2');
 }
 // Foto → servicio (guía y mes) según los reportes que la mencionan
 function gd_mapa_fotos(array $ids) {

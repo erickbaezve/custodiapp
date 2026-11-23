@@ -31,6 +31,22 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.50 · 23 de noviembre de 2026 (Claude) — Copia en Google Drive con MySQL, modo TV con 3 vistas
+
+**Pedido del dueño** (capturas en Android con la 1.9.49): «la copia de Drive no funciona» (aviso `SQLSTATE[HY000]: General error: 1267 Illegal mix of collations (utf8mb4_0900_ai_ci,IMPLICIT) and (utf8mb4_unicode_ci,IMPLICIT) for operation '='`); «el precinto en Entregados está muy pegado al estado»; «los 2 primeros botones de vista del modo TV son prácticamente iguales, no sé si 4 vistas sean mucho para móvil y PC; reestructura esas vistas, dame una mejor propuesta».
+
+**Qué se hizo:**
+- `gd_esquema()` (servidor/lib/gdrive.php): `gd_copias` se creaba con `DEFAULT CHARSET=utf8mb4` sin `COLLATE`, así que en MySQL 8 tomaba `utf8mb4_0900_ai_ci` y el cruce con `fotos` (`utf8mb4_unicode_ci`) fallaba. Ahora se crea con `utf8mb4_unicode_ci` y, en MySQL, `ALTER TABLE gd_copias CONVERT TO …` repara la tabla ya creada (marca `gd_esq`=2, una sola vez). Revisadas las demás tablas que se crean fuera de `db.php`: todas llevan la intercalación (telegram_chats no la lleva pero no se cruza con otras).
+- Prueba nueva `v1950_gdrive_mysql.php` (7/7): levanta un MariaDB temporal con otra intercalación por defecto, **reproduce el error 1267** con la tabla vieja, comprueba que se repara sola, que el cruce y el estado de la copia funcionan y que una instalación nueva nace bien. Si el equipo no tiene MariaDB/MySQL, se omite (lo dice).
+- Lista de En Ruta / Entregados / Monitoreo: 6 px entre el estado y el precinto (antes casi pegados). La prueba `v1949_listas_orden.js` ahora mide esa separación y cubre también Entregados (29/29); antes no revisaba la vista grande de Entregados por un error de la propia prueba.
+- **Modo TV reestructurado**: de 4 vistas (Compacta y Normal casi iguales, Grande, Lista) a 3: **Tarjetas** (columnas automáticas: 1 en celular, 2 tableta, 3–4 PC/TV), **Grande** (para ver de lejos: ruta de 52 px, empresa de 26 px; solo en pantallas anchas) y **Lista** (tabla en PC; 3 líneas en el celular con hora corta). Tarjeta nueva: estado + guía compacta / empresa (2 líneas) / ruta abreviada (`abrC`) y completa / salida o ubicación / personal o reporte; el borde y el rótulo del estado con el color del estado. Las vistas guardadas «compacta» y «normal» pasan solas a Tarjetas; «Grande» en el celular pasa a Tarjetas. Se quitaron `tvItin`, `tvItinLista` y `tvLista` (reemplazadas por `tvCard`, `tvFila`, `tvCuerpo`).
+- Problemas: usé la misma clase (`t2g`) para la rejilla y para la guía (la guía salía estirada); y el color del borde en la lista no cambiaba por especificidad. Ambos corregidos antes de probar.
+- Prueba nueva `v1950_tv_vistas.js` (40/40: 390, 1366 y 1920 px; Itinerario y En ruta; botones visibles; vistas viejas; empresa sin cortar; Grande más grande y con menos columnas; colores por estado).
+
+**Pendiente:** confirmar en el servidor real que la copia en Google Drive abre y copia (la tabla se repara al abrir la sección).
+
+---
+
 ## 1.9.49 · 23 de noviembre de 2026 (Claude) — Precintos rotulados en las listas; manual de integraciones y requisitos
 
 **Pedido del dueño** (capturas en Android): «en la vista grande los precintos están desordenados y nada dice que son precintos; en la segunda pueden ir debajo de la fecha y en la tercera debajo del estado; lo mismo en Entregados; en Monitoreo en vivo quitar la placa y agregar los precintos (grande), debajo de la fecha (mediana) y debajo del estado (lista); actualizar en el manual las integraciones necesarias para activar cada servicio y los requisitos para agregar cada usuario, chofer, custodio o camión».

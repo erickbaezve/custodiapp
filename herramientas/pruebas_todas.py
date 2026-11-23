@@ -158,6 +158,8 @@ P = [
     ("Copia en Google Drive: pantalla (1.9.48)", ["node", "pruebas/v1948_gdrive_ui.js"]),
     ("Precintos rotulados en las listas de En Ruta, Entregados y Monitoreo (1.9.49)", ["node", "pruebas/v1949_precintos_listas.js"]),
     ("Listas ordenadas: ruta abreviada, empresa completa, precintos (1.9.49)", ["node", "pruebas/v1949_listas_orden.js"]),
+    ("Copia en Google Drive con MySQL/MariaDB: intercalación (1.9.50)", ["php", "pruebas/v1950_gdrive_mysql.php"]),
+    ("Modo TV: 3 vistas (Tarjetas, Grande, Lista) (1.9.50)", ["node", "pruebas/v1950_tv_vistas.js"]),
     ("Telegram: webhook con 403 se repara o se explica", ["php", "pruebas/v1918_telegram_webhook.php", str(srv)]),
     ("Barrido de pantallas (roles, tamaños y temas)", ["node", "pruebas/barrido.js"]),
 ]
