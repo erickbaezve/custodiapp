@@ -1,5 +1,9 @@
 [
 {
+"v": "v364 · 1.9.46",
+"t": "**Capacidad para 3.000 servicios al mes y guías de puesta en marcha.** (1) El tiempo real (avisos al instante) consulta el último cambio en caché (APCu o un archivo en `datos/`): una consulta por segundo para todo el servidor, no una por pantalla. (2) En **Integraciones → Servidor y recursos → «Capacidad: tiempo real»** se puede dejar el tiempo real solo para la sala: custodios, choferes y visitantes ven los cambios cada 20 s y no ocupan procesos del servidor (recomendado con 30 o más conectados). Con el tiempo real apagado, el servidor responde al instante (antes dormía 8 s ocupando un proceso). (3) Documentos nuevos: **`SERVIDOR-3000.md`** (3.000 servicios al mes con 100 conectados: servidor, correo de ~600.000 entregas al mes y fotos) y **`PUESTA-EN-MARCHA.md`** (pasos para trabajar con clientes reales). (4) En «Entregados», más espacio entre el precinto y «Ubicación actual»."
+},
+{
 "v": "v363 · 1.9.45",
 "t": "**Guía más baja en los documentos.** En el informe, el cumplido y la guía de salida en PDF, el rótulo de la guía (código de barras arriba y número abajo) es más bajo y compacto: código de 22 px y número de 14 px; el encabezado ocupa menos alto. **Limpieza inmediata:** si quedaron archivos del panel de licencias en la carpeta del sistema (por haber publicado el paquete equivocado), el sistema los quita apenas alguien lo abre (como máximo una vez por hora), sin esperar al cron."
 },
