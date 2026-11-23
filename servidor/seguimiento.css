@@ -41,3 +41,7 @@ footer{color:#5b6876}
 .trk2 li{border-left:0!important;padding:0!important;margin:0!important}
 .trk2 li::before{border:0!important;border-radius:0!important;height:4px!important;top:12px!important;left:-50%!important;width:100%!important;background:#d5dce3!important}
 .trk2 li.on::before{background:#1f7a4d!important}.trk2 li:first-child::before{display:none!important}
+/* 1.9.54: la guía sin borde ni franja negra (el fondo ya es blanco): código de barras y número en oscuro */
+.gbl{border:0!important;border-radius:0!important;background:none!important;min-width:180px}
+.gbar{padding:0 0 2px!important}
+.gnum{background:none!important;color:#16202b!important;padding:2px 0 0!important}

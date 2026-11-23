@@ -39,6 +39,7 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 - Archivos: `servidor/seguimiento.js` y `.css` (abreviatura como la app, código de barras Code 128, `trk2`), `app/rastreo.html` (`barrasMail` en tablas para el correo, `cabEmailHtml`, estilos de `.ihead` e `.itrack`, `srvO`/`srvD`, botones `data-eespera`/`data-respera`/`data-asumir`, `asumirMonitoreo`), `servidor/api/extra.php` (`cambio_operador`: reporte con `tgs_publicar`, operador en el servicio, avisos por Telegram y cola de WhatsApp), `servidor/lib/wa_roles.php` (formato).
 - Paradas programadas: se cargan en el servicio (sección Paradas: punto del catálogo, hora estimada y minutos permitidos); la llegada y la salida las marca el GPS solo al entrar y salir del radio del punto, el detalle muestra su estado y se marca en rojo si se pasa del tiempo permitido; el custodio puede además reportar «Parada para descanso», etc.
 - Problema: los estilos de la lista del historial del enlace público se metían en los pasos (líneas grises y ovaladas); se aislaron.
+- Después pidió quitar el borde y la franja negra de la guía (el fondo ya es blanco): en el enlace público, el correo y los documentos la guía queda como código de barras con el número en oscuro debajo, sin recuadro.
 - Pruebas: `v1954_operador.js` (9/9) y `v1954_diseno.js` (20/20).
 
 ---
