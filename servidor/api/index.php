@@ -564,11 +564,13 @@ case 'restablecer': {
 
 case 'espera': { // tiempo real: aguarda (hasta ~15 s) a que haya cambios nuevos y avisa al instante
     solo_post(); $u = usuario_actual(); $in = entrada(); $cur = (int)($in['cursor'] ?? 0);
-    if (ajuste('tiempo_real', '1') === '0') { sleep(8); responder(['cambio' => false, 'off' => true]); }
+    // 1.9.46: el tiempo real se puede apagar para todos o solo para custodios, choferes y visitantes (sincronizan cada 20 s):
+    // cada pantalla en «espera» ocupa un proceso de PHP hasta 15 s. Apagado, se responde al instante (antes dormía 8 s ocupando el proceso).
+    if (ajuste('tiempo_real', '1') === '0' || (in_array($u['rol'], ['escolta', 'visitante'], true) && ajuste('tiempo_real_campo', '1') === '0')) responder(['cambio' => false, 'off' => true]);
     if (function_exists('session_write_close')) @session_write_close();
     @set_time_limit(30); $fin = microtime(true) + 15; $cambio = false;
     while (microtime(true) < $fin) {
-        $m = (int) (q1('SELECT MAX(rev) m FROM docs')['m'] ?? 0);
+        $m = rev_max_cache(); // 1.9.46: una consulta por segundo para todo el servidor, no una por pantalla
         if ($m > $cur) { $cambio = true; break; }
         if (connection_aborted()) break;
         usleep(700000);
@@ -1134,6 +1136,12 @@ case 'optimizar': {
         responder(['ok' => true, 'limpiado' => $lib]);
     }
     err('Tipo no válido.');
+}
+case 'tiempo_real_cfg': {
+    // 1.9.46: tiempo real para todos / solo para la sala (coordinador)
+    $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') { $in = entrada(); ajuste_guardar('tiempo_real', !empty($in['todos']) ? '1' : '0'); ajuste_guardar('tiempo_real_campo', !empty($in['campo']) ? '1' : '0'); auditar('tiempo_real_cfg', (!empty($in['todos']) ? 'todos' : 'apagado') . '/' . (!empty($in['campo']) ? 'campo' : 'sin campo'), $u['id']); }
+    responder(['todos' => ajuste('tiempo_real', '1') !== '0', 'campo' => ajuste('tiempo_real_campo', '1') !== '0', 'apcu' => function_exists('apcu_fetch') && filter_var(ini_get('apc.enabled'), FILTER_VALIDATE_BOOLEAN)]);
 }
 case 'uso_servidor': {
     // Uso de almacenamiento del sistema (solo coordinador)

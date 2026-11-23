@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.45",
+  actual: "1.9.46",
   fechaActual: "22 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.46", fecha: "23 nov 2026", titulo: "Capacidad para 3.000 conectados y puesta en marcha",
+      chips: [["ok","9/9 prueba nueva"],["warn","falta prueba de carga en el servidor real"]],
+      hecho: ["Tiempo real con caché: una consulta por segundo para todo el servidor.","Tiempo real solo para la sala (custodios, choferes y visitantes cada 20 s).","Guías SERVIDOR-3000.md y PUESTA-EN-MARCHA.md.","Más espacio entre el precinto y la ubicación en el detalle."],
+      problemas: ["Cada pantalla abierta ocupaba un proceso y consultaba la base cada 0,7 s."],
+      archivos: ["servidor/lib/db.php","servidor/api/index.php","app/rastreo.html","docs/SERVIDOR-3000.md","docs/PUESTA-EN-MARCHA.md"]
+    },
     {
       v: "1.9.45", fecha: "22 nov 2026", titulo: "Guía más baja en los documentos",
       chips: [["ok","PDF 7/7"]],

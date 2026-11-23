@@ -31,6 +31,24 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.46 · 23 de noviembre de 2026 (Claude) — Capacidad para 3.000 conectados y puesta en marcha
+
+**Pedido del dueño:** «en los entregados el precinto queda muy pegado a la última ubicación; si te queda algo pendiente hazlo; actualiza manuales y recomendaciones de servidor para que el sistema trabaje al 100 % con 3.000 dispositivos, servicios y usuarios a la vez; ¿cuál es el paso a seguir para terminar y ponerlo a funcionar con clientes reales?».
+
+**Hallazgo:** cada pantalla abierta mantiene una petición «espera» (tiempo real) hasta 15 s y consultaba `MAX(rev)` a la base cada 0,7 s: con 3.000 pantallas serían ~3.000 procesos de PHP ocupados y ~4.300 consultas/s solo para eso. Con el tiempo real apagado, además, dormía 8 s ocupando el proceso.
+
+**Qué se hizo:**
+- `rev_max_cache()` (db.php): APCu si existe; si no, un archivo `datos/rev.cache` que se renueva como máximo una vez por segundo. La «espera» lo usa.
+- Ajuste `tiempo_real_campo` (API `tiempo_real_cfg`, solo coordinador): tiempo real solo para la sala; `escolta` y `visitante` reciben «off» al instante y sincronizan cada 20 s. Con tiempo real apagado ya no se duerme 8 s.
+- Integraciones → Servidor y recursos: tarjeta «Capacidad: tiempo real» (interruptores y estado de APCu).
+- Detalle del servicio: `.dh2` con margen inferior (precinto separado de «Ubicación actual»).
+- Documentos: `docs/SERVIDOR-3000.md` (carga por componente, VPS 8 vCPU · 16 GB, PHP-FPM/MySQL/Nginx, vigilancia, prueba de carga) y `docs/PUESTA-EN-MARCHA.md` (infraestructura, panel, instalación, apps, piloto, pendientes reales, legal y soporte); MANUAL §3.2; se incluyen en el paquete.
+- Prueba `v1946_capacidad.js` (9/9).
+
+**Pendiente:** prueba de carga con 3.000 sesiones en el servidor real (no se puede simular esa escala aquí); lo demás pendiente está en `PUESTA-EN-MARCHA.md` §F.
+
+---
+
 ## 1.9.45 · 22 de noviembre de 2026 (Claude) — Guía más baja en los documentos
 
 **Pedido del dueño:** «la guía en los documentos descargables se ve muy alta, ¿no la puedes ajustar?».
