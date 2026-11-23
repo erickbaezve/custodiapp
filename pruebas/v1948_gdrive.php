@@ -1,5 +1,5 @@
 <?php
-/* 1.9.48: copia nocturna en Google Drive. Google simulado (OAuth y Drive v3) en 127.0.0.1:8098: conectar (state y canje del
+/* 1.9.48: copia nocturna en Google Drive. Google simulado (OAuth y Drive v3) en 127.0.0.1:8072: conectar (state y canje del
    código), carpetas por guía (Custodiapp/AAAA-MM/<Guía>/ y Correos), subida con huella MD5 comprobada, correos .html, no repetir,
    liberar el disco del VPS (la foto se abre desde Drive), permiso de Google retirado y solo el coordinador.
    Uso: php pruebas/v1948_gdrive.php <carpeta srv del servidor de pruebas> */
@@ -21,8 +21,8 @@ if ($p === '/upload/files') { $raw = file_get_contents('php://input'); preg_matc
 if (preg_match('#^/api/files/(fil\d+)$#', $p, $mm) && ($q['alt'] ?? '') === 'media' && is_file("$W/{$mm[1]}")) { header('Content-Type: application/octet-stream'); readfile("$W/{$mm[1]}"); exit; }
 http_response_code(404); echo '{}';
 PHP);
-$pr = proc_open(['php', '-S', '127.0.0.1:8098', "$W/r.php"], [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']], $pp); usleep(600000);
-putenv('RCC_GD_BASE=http://127.0.0.1:8098');
+$pr = proc_open(['php', '-S', '127.0.0.1:8072', "$W/r.php"], [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']], $pp); usleep(600000);
+putenv('RCC_GD_BASE=http://127.0.0.1:8072');
 chdir($SRV); require $SRV . '/lib/auth.php'; require_once $SRV . '/lib/gdrive.php'; require_once $SRV . '/lib/almacen.php';
 $cfgF = $SRV . '/config.local.php'; $cfgOrig = file_get_contents($cfgF);
 try {
@@ -75,6 +75,6 @@ try {
   $cb = @file_get_contents('http://localhost:8095/api/index.php?r=gdrive_cb&code=x&state=falso'); $T('la vuelta de Google con un state falso no conecta nada', str_contains((string) $cb, 'no es válida'));
 } finally {
   file_put_contents($cfgF, $cfgOrig); $g = doc_get('config/general') ?: []; unset($g['gdrive']); doc_put('config/general', $g, 'test'); q("DELETE FROM ajustes WHERE clave LIKE 'gd_%'");
-  proc_terminate($pr); @exec('pkill -f "127.0.0.1:8098"'); array_map('unlink', glob("$W/*")); @rmdir($W);
+  proc_terminate($pr); @exec('pkill -f "127.0.0.1:8072"'); array_map('unlink', glob("$W/*")); @rmdir($W);
 }
 echo "\n$ok/$n\n"; exit($ok === $n ? 0 : 1);

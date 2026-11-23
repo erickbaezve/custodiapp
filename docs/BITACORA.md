@@ -45,6 +45,8 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 - App: Integraciones → «Copia en Google Drive» (pasos de Google Cloud con el URI de redirección, campos, horario, liberar días, estado de la cuenta y del espacio, contadores, Copiar ahora, Desconectar).
 - Pruebas: `v1948_gdrive.php` (18/18, Google simulado) y `v1948_gdrive_ui.js` (6/6).
 
+Problema en la batería: el Google simulado usaba el puerto 8098, que es el del panel de licencias de la batería (no arrancaba y al terminar apagaba el panel); pasó al 8072.
+
 **Pendiente:** probar con una cuenta real de Google (la pantalla de consentimiento debe estar publicada para que el permiso no venza a los 7 días).
 
 ---
