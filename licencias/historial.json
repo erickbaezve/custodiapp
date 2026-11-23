@@ -1,5 +1,9 @@
 [
 {
+"v": "v369 · 1.9.51",
+"t": "**Navegación al destino para custodios y choferes.** Botón «Navegar al destino» en cada servicio activo de su app: mapa a pantalla completa con la ruta más corta por carretera (OSRM), próximo giro con flecha y distancia, calle, hora de llegada, kilómetros y tiempo que faltan, lista de pasos, voz opcional, recálculo automático si se desvía, aviso al llegar y botones a Google Maps y Waze (§9.5.1). Servidor OSRM propio opcional en Integraciones → Servicio de mapas. **Punto exacto de salida y de entrega** en el servicio (buscar la dirección, elegir en el mapa o «Mi ubicación»): la navegación lleva ahí y, antes de salir, también hay «Navegar a la salida»."
+},
+{
 "v": "v368 · 1.9.50",
 "t": "**Copia en Google Drive arreglada y modo TV con 3 vistas.** La copia en Google Drive daba «1267 Illegal mix of collations» con MySQL 8: su tabla se creaba con la intercalación del servidor; ahora se crea igual que las demás y la existente se repara sola al abrir. **Modo TV**: Tarjetas (columnas según el ancho), Grande (para ver de lejos, solo en pantallas anchas) y Lista; cada tarjeta con estado y guía, empresa, ruta abreviada y completa, salida o ubicación y personal o reporte (§10.2). En la lista de En Ruta, Entregados y Monitoreo, más espacio entre el estado y el precinto. **Menú «Más»** (celular): ahora tiene, con su icono, todo lo del menú ☰ que no está en la barra (Analítica, Bitácora, Archivo, chats, WhatsApp, Telegram, Configuración, Personalización, Almacenamiento, Limpieza, Mi membresía, Reportar un error, Ayuda y Acerca de), agrupado en Operación, Comunicación, Registros, Administración y Ayuda."
 },
