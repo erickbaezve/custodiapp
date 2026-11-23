@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.48",
+  actual: "1.9.49",
   fechaActual: "22 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.49", fecha: "23 nov 2026", titulo: "Precintos rotulados en las listas; manual de integraciones y requisitos",
+      chips: [["ok","21/21 prueba nueva"]],
+      hecho: ["Precintos con su rótulo en la vista grande; debajo de la fecha en la mediana; debajo del estado en la lista (En Ruta, Entregados, Monitoreo).","Monitoreo en vivo sin la placa.","Manual: qué necesita cada integración y requisitos de cada registro."],
+      problemas: ["En Monitoreo (computador) la lista no fijaba la columna de cada dato."],
+      archivos: ["app/rastreo.html","docs/MANUAL.md","pruebas/v1949_precintos_listas.js"]
+    },
     {
       v: "1.9.48", fecha: "23 nov 2026", titulo: "Copia nocturna en Google Drive",
       chips: [["ok","24/24 pruebas nuevas"],["warn","probar con una cuenta real de Google"]],

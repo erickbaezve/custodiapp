@@ -31,6 +31,18 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.49 · 23 de noviembre de 2026 (Claude) — Precintos rotulados en las listas; manual de integraciones y requisitos
+
+**Pedido del dueño** (capturas en Android): «en la vista grande los precintos están desordenados y nada dice que son precintos; en la segunda pueden ir debajo de la fecha y en la tercera debajo del estado; lo mismo en Entregados; en Monitoreo en vivo quitar la placa y agregar los precintos (grande), debajo de la fecha (mediana) y debajo del estado (lista); actualizar en el manual las integraciones necesarias para activar cada servicio y los requisitos para agregar cada usuario, chofer, custodio o camión».
+
+**Qué se hizo:**
+- `precChips()` / `precLinea()`: vista grande (`srowHtml`) con línea `.sr3p` «PRECINTOS …»; mediana (`srowComp`) `.cprec` bajo la primera línea (alineado a la derecha, debajo de la fecha); lista (`srowLista`) `.l-pr` en la fila 2, columna del estado (primer precinto y «+N»). Monitoreo en vivo usa las mismas vistas; en su tarjeta grande se quitó la placa y se agregó `precLinea`.
+- La lista no fijaba la columna de cada dato en algunas pantallas (en Monitoreo en computador el estado caía en una tercera fila): ahora cada dato tiene su lugar fijo en las 3 columnas. En la mediana del celular (390 px) el estado se cortaba (ya pasaba antes): la fecha se achica con «…».
+- Manual §16 reescrito (tabla de todas las integraciones: para qué sirve y qué se necesita) y §12.1 nueva (requisitos de cada registro, sacados de las validaciones del sistema).
+- Prueba `v1949_precintos_listas.js` (21/21: 3 vistas × En Ruta, Entregados y Monitoreo × celular y computador).
+
+---
+
 ## 1.9.48 · 23 de noviembre de 2026 (Claude) — Copia nocturna en Google Drive
 
 **Pedido del dueño:** «¿hay manera de alojar las fotos en Google Drive sin depender del sistema?»; luego: «que sea un almacenamiento secundario y que cada noche se guarden esas fotos y esos correos en Google Drive automáticamente; haz lo que creas conveniente, la mejor opción para no saturar el VPS; que el VPS no salga tan caro».
