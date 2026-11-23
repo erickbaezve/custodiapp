@@ -115,6 +115,12 @@ FILAS2 = [
 # Plantillas: «%» = texto/número variable. «{n}» en la traducción = grupo n traducido; «$n» = grupo n tal cual.
 REGLAS = [
 ("En la rotonda, tome la salida #","At the roundabout, take exit $1","Na rotatória, pegue a saída $1"),
+("Zona Industrial de %, Galpón #","Industrial Zone of $1, Warehouse $2","Zona Industrial de $1, Galpão $2"),
+("Centro de distribución, Av. principal de %","Distribution center, main avenue of $1","Centro de distribuição, Av. principal de $1"),
+("Patio de carga, sector industrial de %, calle #","Loading yard, industrial sector of $1, street $2","Pátio de carga, setor industrial de $1, rua $2"),
+("Almacén del cliente, zona industrial de %","Customer warehouse, industrial zone of $1","Armazém do cliente, zona industrial de $1"),
+("Centro logístico del cliente, Av. Intercomunal de %","Customer logistics center, Intercomunal Ave. of $1","Centro logístico do cliente, Av. Intercomunal de $1"),
+("Depósito del cliente, sector Los Galpones, %","Customer depot, Los Galpones sector, $1","Depósito do cliente, setor Los Galpones, $1"),
 ("El servidor de rutas respondió #.","The routing server responded $1.","O servidor de rotas respondeu $1."),
 ("Sin conexión con el servidor de rutas: %","No connection to the routing server: $1","Sem conexão com o servidor de rotas: $1"),
 ("El servidor de rutas no pudo calcular la ruta (%).","The routing server could not calculate the route ($1).","O servidor de rotas não conseguiu calcular a rota ($1)."),

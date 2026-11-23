@@ -164,6 +164,7 @@ P = [
     ("Navegación del custodio y chofer: API, permisos y OSRM propio (1.9.51)", ["node", "pruebas/v1951_navegar.js"]),
     ("Navegación del custodio y chofer: pantalla (1.9.51)", ["node", "pruebas/v1951_navegar_ui.js"]),
     ("Punto exacto de salida y de entrega del servicio (1.9.51)", ["node", "pruebas/v1951_puntos_ui.js"]),
+    ("Datos de ejemplo con puntos exactos y mapa del correo con la ruta de la sala (1.9.52)", ["node", "pruebas/v1952_ejemplos_mapa.js"]),
     ("Telegram: webhook con 403 se repara o se explica", ["php", "pruebas/v1918_telegram_webhook.php", str(srv)]),
     ("Barrido de pantallas (roles, tamaños y temas)", ["node", "pruebas/barrido.js"]),
 ]

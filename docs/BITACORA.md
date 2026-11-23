@@ -31,6 +31,17 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.52 · 23 de noviembre de 2026 (Claude) — Mapa del correo con la ruta de la sala y datos de ejemplo al día
+
+**Pedido del dueño:** «actualiza todos los datos de ejemplo y muestra para que estén al 100% con esta versión; en el reporte de inicio y en el de entrega aparece un mapa del recorrido en el correo: ¿puede ser el que seleccione la sala de control? Si la sala no lo coloca, que sea el de la ruta normal». También preguntó qué falta.
+
+**Qué se hizo:**
+- `rutaPng()` (imagen del recorrido del correo): si el servicio tiene `origenCoords` o `destCoords` con `destExacto`, la ruta (OSRM) y los puntos van ahí y debajo de cada punto se escribe la dirección (máx. 34 caracteres); si no, de ciudad a ciudad como antes.
+- Datos de ejemplo: `ejDoc()`/`ejPt()` agregan a cada servicio de ejemplo dirección y coordenadas de salida y de entrega a menos de 5 km del centro de su ciudad; los 4 principales siempre, y en los 30 masivos uno de cada cuatro queda sin punto (para ver la ruta normal). Direcciones traducibles con 6 reglas.
+- Prueba `v1952_ejemplos_mapa.js` (8/8: 34 servicios, 26 con punto y 8 sin; mapa del correo pide a OSRM la ruta entre los puntos exactos o entre ciudades).
+
+---
+
 ## 1.9.51 · 23 de noviembre de 2026 (Claude) — Navegación al destino para custodios y choferes y punto exacto de salida y de entrega
 
 **Pedido del dueño:** «en el panel de custodios y choferes, en cada servicio activo, un botón para ampliar un mapa donde se vea el recorrido que tiene que hacer y por dónde va, como si estuviera navegando en Google Maps o Waze, con indicaciones; marcar la ruta más corta hacia el destino». Además pidió hacer todo lo que falte de la lista de 21 funciones, adaptado al sistema (se hará en las versiones siguientes, una por vez).

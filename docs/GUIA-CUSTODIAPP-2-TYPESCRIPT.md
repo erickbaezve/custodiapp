@@ -294,6 +294,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 
 **Guía con código de barras en bloque (1.9.41)**
 - En el detalle, número de guía y código de barras forman un solo bloque; los precintos llevan su rótulo.
+- Mapa del recorrido en los correos: ruta entre los puntos exactos del servicio; si no hay, entre ciudades.
 - Servicio con **punto exacto de salida y de entrega** (dirección + lat/lon; buscar con geocodificación y elegir entre resultados, marcar en el mapa con dirección inversa, o la ubicación del equipo). Sin punto exacto se usa el centro de la ciudad.
 - Navegación del custodio/chofer: ruta más corta por OSRM (servidor público o propio) pedida por el servidor (permiso del asignado), pantalla completa fuera del ciclo de render, próximo giro, llegada, pasos, voz, recálculo al desviarse (>70 m dos veces, cada 20 s como mucho), atajos a Google Maps/Waze.
 - Menú «Más» del celular = todo lo del menú de usuario que no está en la barra, con icono y agrupado (Operación, Comunicación, Registros, Administración, Ayuda) y las mismas reglas de rol y plan. Genere ambos menús desde una sola lista para que no se separen.
@@ -417,7 +418,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 18. **Ids que solo difieren en mayúsculas** (`navx` y `navX`) chocan en páginas sin doctype (modo quirks). Use nombres distintos y siempre `<!doctype html>`.
 19. **Pantallas con mapa que se actualizan solas** (navegación): créelas fuera del render general para que el mapa no se destruya en cada actualización de datos.
 
-## 11. Estado al 22-nov-2026 (versión PHP 1.9.51)
+## 11. Estado al 22-nov-2026 (versión PHP 1.9.52)
 
 - Hecho y probado: todo lo de las secciones 5, 5.1 y 5.2. Detalle versión por versión en `docs/BITACORA.md` y `docs/seguimiento/versiones.html`.
 - Pendiente del dueño (no es código): revocar el token del bot de Telegram que se compartió en un chat; endurecer el VPS (llave SSH, firewall, fail2ban, MySQL cerrado); reglas de Nginx si se usa; SPF/DKIM/DMARC; almacenamiento S3 para respaldos; correr las pruebas en el VPS con MySQL.

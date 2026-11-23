@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.51",
+  actual: "1.9.52",
   fechaActual: "22 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.52", fecha: "23 nov 2026", titulo: "Mapa del correo con la ruta de la sala y datos de ejemplo al día",
+      chips: [["ok","PRUEBAS_TOTAL"],["ok","8/8 pruebas nuevas"]],
+      hecho: ["El mapa del recorrido de los correos va del punto exacto de salida al de entrega que marcó la sala, con sus direcciones; si no hay, de ciudad a ciudad.","Datos de ejemplo con puntos exactos de salida y de entrega (uno de cada cuatro sin punto)."],
+      problemas: [],
+      archivos: ["app/rastreo.html","herramientas/i18n_extra.py","pruebas/v1952_ejemplos_mapa.js"]
+    },
     {
       v: "1.9.51", fecha: "23 nov 2026", titulo: "Navegación al destino para custodios y choferes y punto exacto de salida y de entrega",
       chips: [["ok","2225/2225 pruebas"],["ok","76/76 pruebas nuevas"],["warn","probar en la calle con un teléfono real"]],
