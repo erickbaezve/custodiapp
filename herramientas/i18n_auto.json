@@ -23783,5 +23783,45 @@
 "Velocidad",
 "Speed",
 "Velocidade"
+],
+[
+"Escriba el número del precinto que ve en el camión.",
+"Type the number of the seal you see on the truck.",
+"Digite o número do lacre que você vê no caminhão."
+],
+[
+"Ese reporte ya fue revisado o no existe. Envíe 1 para ver la lista.",
+"That report was already reviewed or does not exist. Send 1 to see the list.",
+"Esse relatório já foi revisado ou não existe. Envie 1 para ver a lista."
+],
+[
+"Ningún servicio en zonas de riesgo ni detenido en zonas prohibidas.",
+"No service in risk zones or stopped in forbidden zones.",
+"Nenhum serviço em zonas de risco nem parado em zonas proibidas."
+],
+[
+"No encontré ese dato.",
+"I did not find that.",
+"Não encontrei esse dado."
+],
+[
+"Ubicación compartida por WhatsApp",
+"Location shared via WhatsApp",
+"Localização compartilhada pelo WhatsApp"
+],
+[
+"Ubicación no informada",
+"Location not reported",
+"Localização não informada"
+],
+[
+"✅ *Reporte enviado.* La sala de control lo revisará.",
+"✅ *Report sent.* The control room will review it.",
+"✅ *Relatório enviado.* A sala de controle vai revisá-lo."
+],
+[
+"🚨 *Pánico activado.* La sala de control fue avisada. Si puede, envíe su ubicación.",
+"🚨 *Panic activated.* The control room was notified. If you can, send your location.",
+"🚨 *Pânico ativado.* A sala de controle foi avisada. Se puder, envie sua localização."
 ]
 ]

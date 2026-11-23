@@ -63,13 +63,14 @@ function tgx_elegir($chat, $R) {
 function tgx_kb_rol($varios) { return $varios ? [[['text' => '🔄 Cambiar de rol', 'callback_data' => 't:rol']]] : []; }
 function tgx_menu($chat, $k, $R, $editar = null) {
     $varios = count($R) > 1; $x = $R[$k];
-    if ($k === 'coordinador' || $k === 'operador') return tgs_menu($chat, $x, $editar, tgx_kb_rol($varios));
+    if ($k === 'coordinador' || $k === 'operador') return tgs_menu($chat, $x, $editar, array_merge([[['text' => '⚠️ Geocercas', 'callback_data' => 't:geo']]], tgx_kb_rol($varios))); // 1.9.53
     if ($k === 'custodio' || $k === 'chofer') {
         $S = tgr_servicios($x); $F = [];
         foreach (array_slice($S, 0, 6, true) as $s) $F[] = [tgr_ico($s), $s['numero'] ?? '', tgr_ciudad($s['origen'] ?? '') . ' → ' . tgr_ciudad($s['destino'] ?? '') . (!empty($s['placa']) ? ' · ' . $s['placa'] : '')];
         $txt = tgr_tarjeta(TGX_ROLES[$k] . ' · ' . tgh($x['nombre']), $F ?: [['ℹ️', 'Servicios', 'No tiene servicios en curso']], $S ? 'Toque «Enviar reporte» para reportar en uno de sus servicios.' : 'Cuando la sala le asigne un servicio aparecerá aquí.');
         $kb = [[['text' => '📝 Enviar reporte', 'callback_data' => 'r:new'], ['text' => '🚨 Pánico', 'callback_data' => 'r:pan']],
             [['text' => '🚚 Mi servicio', 'callback_data' => 't:srv'], ['text' => '📜 Mis reportes', 'callback_data' => 't:mis']],
+            [['text' => '🧭 Navegar', 'callback_data' => 't:nav'], ['text' => '🔍 Verificar precinto', 'callback_data' => 't:prec']], // 1.9.53
             [['text' => '📡 Ubicación en tiempo real', 'callback_data' => 't:viv'], ['text' => '☎ Sala de control', 'callback_data' => 't:sala']],
             [['text' => '🔄 Actualizar', 'callback_data' => 't:act']]];
         tgr_enviar($chat, $txt, ['inline_keyboard' => array_merge($kb, tgx_kb_rol($varios))]); return true;
@@ -102,6 +103,9 @@ function tgx_ayuda($chat, $k, $varios) {
 function tgx_mensaje($chat, $m, $usr, $tel) {
     $txt = trim((string) ($m['text'] ?? ''));
     if ($txt === '' || preg_match('#^/(start\s+v\d|vincular)#i', $txt)) return false; // el vínculo de la sala lo atiende tg_sala
+    $pp = (string) ajuste('tgprec:' . $chat, ''); /* 1.9.53: respuesta a «Verificar precinto» */
+    if ($pp !== '' && $txt[0] !== '/') { ajuste_guardar('tgprec:' . $chat, ''); require_once __DIR__ . '/campo.php'; $p = tgx_actor($chat, $usr, $tel); $s = doc_get('servicios/' . $pp) ?: [];
+        if ($p && $s) { [$ok, $msg] = campo_verificar_precinto($pp, $s, $p, $txt, 'telegram'); tgr_enviar($chat, ($ok ? '✅ ' : '⚠️ ') . tgh($msg)); return true; } }
     if (preg_match('#^/rol\b#i', $txt)) { $R = tgx_roles($chat, $usr, $tel); if (!$R) return false; return count($R) > 1 ? tgx_elegir($chat, $R) : tgx_inicio($chat, $usr, $tel); }
     if (preg_match('#^/(start|menu|inicio|sala)\b#i', $txt)) { tgr_fin($chat); return tgx_inicio($chat, $usr, $tel); }
     if (preg_match('#^/(servicio|misreportes|sala)\b#i', $txt, $mc)) { // 1.9.35: comandos del custodio y del chofer
@@ -120,6 +124,26 @@ function tgx_boton($chat, $data, $usr, $tel, $msgId = null) {
         tgr_fin($chat); ajuste_guardar('tgmodo:' . $chat, $mm[1]); tgx_comandos($chat, $mm[1], count($R) > 1);
         return tgx_menu($chat, $mm[1], $R);
     }
+    // 1.9.53: navegar al destino (o a la salida), verificar el precinto y geocercas
+    if (preg_match('/^t:(nav|prec)(?::([A-Za-z0-9_-]+))?$/', $data, $mn)) {
+        require_once __DIR__ . '/campo.php'; $p = tgx_actor($chat, $usr, $tel); if (!$p) { tgr_enviar($chat, tgr_sin_ficha()); return true; }
+        $S = tgr_servicios($p); if (!$S) { tgr_enviar($chat, tgr_aviso('ℹ️', 'Sin servicios', 'No tiene servicios en curso.')); return true; }
+        $sid = $mn[2] ?? ''; if ($sid === '' && count($S) === 1) $sid = (string) array_key_first($S);
+        if ($sid === '' || !isset($S[$sid])) { $kb = []; foreach (array_slice($S, 0, 8, true) as $id => $s) $kb[] = [['text' => ($s['numero'] ?? '') . ' · ' . tgr_ciudad($s['origen'] ?? '') . ' → ' . tgr_ciudad($s['destino'] ?? ''), 'callback_data' => 't:' . $mn[1] . ':' . $id]];
+            tgr_enviar($chat, '<b>¿En cuál servicio?</b>', ['inline_keyboard' => $kb]); return true; }
+        $s = $S[$sid];
+        if ($mn[1] === 'nav') { $sal = empty($s['inicioRuta']); [$ll, $dir, $g, $w] = campo_nav($s, $sal);
+            if ($ll) tg_api('sendLocation', ['chat_id' => $chat, 'latitude' => $ll[0], 'longitude' => $ll[1]]);
+            tgr_enviar($chat, '🧭 <b>' . ($sal ? 'Navegar a la salida' : 'Navegar al destino') . '</b> · ' . tgh($s['numero'] ?? '') . "
+📍 " . tgh($dir), ['inline_keyboard' => [[['text' => 'Google Maps', 'url' => $g], ['text' => 'Waze', 'url' => $w]]]]); return true; }
+        ajuste_guardar('tgprec:' . $chat, $sid); tgr_enviar($chat, '🔍 <b>Verificar precinto</b> · ' . tgh($s['numero'] ?? '') . "
+" . 'Escriba el número del precinto que ve en el camión.'); return true;
+    }
+    if ($data === 't:geo') { require_once __DIR__ . '/campo.php'; $A = campo_geo_alertas();
+        tgr_enviar($chat, $A ? '<b>Geocercas · ' . count($A) . '</b>' . "
+" . implode("
+", array_map(fn($a) => tgh(campo_geo_txt($a)), $A)) : '✅ <b>Geocercas</b>' . "
+" . 'Ningún servicio en zonas de riesgo ni detenido en zonas prohibidas.'); return true; }
     if ($data === 't:act') { $R = tgx_roles($chat, $usr, $tel); return $R ? tgx_menu($chat, tgx_modo($chat, $usr, $tel, $R), $R) : true; }
     if (preg_match('/^t:vinc:([A-Za-z0-9_-]+)$/', $data, $mv)) { require_once __DIR__ . '/tg_mas.php'; return tgm_enviar_codigo($chat, $usr, $tel, $mv[1]); } // 1.9.37: vincular otro usuario de la sala
     if (in_array($data, ['t:mis', 't:srv', 't:sala', 't:vinc'], true)) { // 1.9.35

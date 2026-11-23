@@ -61,6 +61,11 @@ const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
    await p.click('#repX');T('«Cerrar» quita la reproducción',await p.evaluate(()=>!document.getElementById('repx')&&!window.__repro));
    await p.evaluate(()=>{__ev('st').selRep=[];__ev('st').servicios[0].gpsVivo=null;document.querySelector('[data-repro="a"]').click()});
    T('sin ubicaciones suficientes lo explica',await p.evaluate(()=>!document.getElementById('repx')))}
+  // escanear en la búsqueda del visitante (solo ve sus servicios)
+  await p.evaluate(()=>{const st=__ev('st');st.perfil={rol:'visitante',nombre:'V'};st.isOwner=false;st.roMode=true;st.view='buscar';st.q='';st.modal=null;__ev('render')(true)});
+  const vq=await p.evaluate(()=>!!document.getElementById('qScan'));T('visitante: la búsqueda tiene «Escanear»',vq);
+  if(vq){await p.evaluate(()=>document.getElementById('qScan').click());await p.waitForSelector('#escx');await p.fill('#escIn','GZ-2');await p.click('#escOk');await p.waitForTimeout(200);
+   T('visitante: lo escaneado queda en su búsqueda',await p.evaluate(()=>__ev('st').q==='GZ-2'&&document.getElementById('q').value==='GZ-2'))}
   T('sin desborde',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   T('sin errores de JavaScript',errs.length===0||(console.log(errs),false));
  }catch(e){console.log('ERROR '+(e.stack||e));n++}finally{await b.close();srv.close()}
