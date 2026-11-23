@@ -294,6 +294,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 
 **Guía con código de barras en bloque (1.9.41)**
 - En el detalle, número de guía y código de barras forman un solo bloque; los precintos llevan su rótulo.
+- Asistente de WhatsApp por rol con cualquier proveedor (menús de texto numerados; custodio/chofer y sala) y en Telegram navegar, verificar precinto y geocercas; geocercas también en el servidor con aviso a la sala.
 - Geocercas (zonas de riesgo y prohibidas con radio, alertas), escáner de guía/precinto (BarcodeDetector o a mano; precinto distinto = novedad a la sala) y reproducción animada del recorrido.
 - Mapa del recorrido en los correos: ruta entre los puntos exactos del servicio; si no hay, entre ciudades.
 - Servicio con **punto exacto de salida y de entrega** (dirección + lat/lon; buscar con geocodificación y elegir entre resultados, marcar en el mapa con dirección inversa, o la ubicación del equipo). Sin punto exacto se usa el centro de la ciudad.
