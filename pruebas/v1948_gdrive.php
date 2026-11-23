@@ -49,13 +49,14 @@ try {
   $nombre = fn($id) => $F[$id]['name'] ?? ''; $padre = fn($id) => $F[$id]['parents'][0] ?? '';
   $c1 = q1("SELECT drive_id FROM gd_copias WHERE tipo='foto' AND ref=?", [$f1])['drive_id'] ?? ''; $c3 = q1("SELECT drive_id FROM gd_copias WHERE tipo='foto' AND ref=?", [$f3])['drive_id'] ?? '';
   $ruta = function ($id) use ($nombre, $padre) { $o = []; $x = $padre($id); while ($x && $x !== 'root') { array_unshift($o, $nombre($x)); $x = $padre($x); } return implode('/', $o); };
-  $T('copia las 3 fotos y el correo', $r['fotos'] === 3 && $r['correos'] >= 1 && $r['errores'] === 0);
+  $hechas = (int) q1("SELECT COUNT(*) n FROM gd_copias WHERE tipo='foto' AND drive_id<>'-' AND ref IN (?,?,?)", [$f1, $f2, $f3])['n'];
+  $T('copia las 3 fotos y el correo (otras fotos de la base sin archivo se anotan como faltantes, sin error)', $hechas === 3 && $r['correos'] >= 1 && $r['errores'] === 0);
   $T('las fotos del reporte quedan en Custodiapp/2026-05/GD-777 (' . $ruta($c1) . ')', $ruta($c1) === 'Custodiapp/2026-05/GD-777');
   $T('la foto de perfil va a Custodiapp/Otros/perfiles', $ruta($c3) === 'Custodiapp/Otros/perfiles');
   $cc = ''; foreach ($F as $id => $x) if (str_ends_with($x['name'], '.html') && str_contains($x['name'], 'GD-777')) $cc = $id;
   $T('el correo queda como .html en la carpeta «Correos» de su guía', $cc !== '' && str_ends_with($ruta($cc), '/GD-777/Correos') && str_contains(file_get_contents("$W/$cc"), 'Reporte GD-777') && str_contains(file_get_contents("$W/$cc"), 'a@x.com'));
   $T('la copia en Drive es idéntica (huella MD5)', is_file("$W/$c1") && md5_file("$W/$c1") === md5($b1));
-  $r2 = gd_copiar(40); $T('la noche siguiente no se repite nada', $r2['fotos'] === 0 && $r2['correos'] === 0);
+  $r2 = gd_copiar(40); $T('la noche siguiente no se repite nada (ni las faltantes)', $r2['fotos'] === 0 && $r2['correos'] === 0 && empty($r2['faltantes']));
   // liberar el disco del VPS
   $g['gdrive']['liberar_dias'] = 90; doc_put('config/general', $g, 'test'); $loc = dir_datos() . "/fotos/reportes/$f1";
   $r3 = gd_copiar(40); $fr = q1('SELECT almacen, clave FROM fotos WHERE id=?', [$f1]);

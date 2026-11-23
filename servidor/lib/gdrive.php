@@ -117,7 +117,8 @@ function gd_copiar($presupuesto = 45) {
     $mapa = gd_mapa_fotos(array_column($L, 'id'));
     foreach ($L as $f) {
         if (microtime(true) - $t0 > $presupuesto) break;
-        $b = almacen_leer($f['almacen'], $f['clave']); if ($b === null) { $o['errores']++; continue; }
+        $b = almacen_leer($f['almacen'], $f['clave']);
+        if ($b === null) { q('INSERT INTO gd_copias (tipo, ref, drive_id, md5, t) VALUES (?,?,?,?,?)', ['foto', $f['id'], '-', null, ahora_ms()]); $o['faltantes'] = ($o['faltantes'] ?? 0) + 1; continue; } // el archivo ya no está en el disco: se anota una vez y no se reintenta cada noche
         $fecha = (int) $f['creado']; $mp = $mapa[$f['id']] ?? null; $ext = str_contains((string) $f['tipo'], 'png') ? 'png' : (str_contains((string) $f['tipo'], 'webp') ? 'webp' : 'jpg');
         $ruta = $mp ? [$raiz, ($mp['mes'] ?: date('Y-m', intdiv($fecha, 1000))), $mp['guia']] : [$raiz, 'Otros', $f['carpeta'] ?: 'varias'];
         $nombre = date('Ymd-His', intdiv($fecha, 1000)) . '_' . substr($f['id'], 0, 8) . '.' . $ext;
@@ -155,7 +156,7 @@ function gd_estado() {
     $n = fn($sql) => (int) (q1($sql)['n'] ?? 0);
     return ['cfg' => ['activo' => (bool) $c['activo'], 'cliente_id' => $c['cliente_id'], 'carpeta' => $c['carpeta'], 'liberar_dias' => (int) $c['liberar_dias'], 'desde' => (int) $c['desde'], 'hasta' => (int) $c['hasta']],
         'secreto' => (bool) cfg('gd_secreto'), 'conectado' => gd_conectado(), 'redirect' => gd_redirect(),
-        'fotos_copiadas' => $n("SELECT COUNT(*) n FROM gd_copias WHERE tipo='foto'"), 'fotos_pendientes' => $n("SELECT COUNT(*) n FROM fotos f LEFT JOIN gd_copias g ON g.tipo='foto' AND g.ref=f.id WHERE g.ref IS NULL AND f.almacen<>'gdrive'"),
+        'fotos_copiadas' => $n("SELECT COUNT(*) n FROM gd_copias WHERE tipo='foto' AND drive_id<>'-'"), 'fotos_faltantes' => $n("SELECT COUNT(*) n FROM gd_copias WHERE tipo='foto' AND drive_id='-'"), 'fotos_pendientes' => $n("SELECT COUNT(*) n FROM fotos f LEFT JOIN gd_copias g ON g.tipo='foto' AND g.ref=f.id WHERE g.ref IS NULL AND f.almacen<>'gdrive'"),
         'fotos_liberadas' => $n("SELECT COUNT(*) n FROM fotos WHERE almacen='gdrive'"), 'correos_copiados' => $n("SELECT COUNT(*) n FROM gd_copias WHERE tipo='correo'"),
         'ultimo' => json_decode((string) ajuste('gd_ultimo', ''), true), 'error' => (string) ajuste('gd_ult_error', '')];
 }
