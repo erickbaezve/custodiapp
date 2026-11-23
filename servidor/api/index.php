@@ -179,6 +179,15 @@ if ($r === 'wa_webhook') {
     try { bot_wa_webhook($raw); } catch (Throwable $e) { error_log('[rcc] bot wa: ' . $e->getMessage()); }
     exit;
 }
+if ($r === 'gdrive_cb') {
+    // 1.9.48: vuelta de Google después de autorizar la copia en Drive (el «state» aleatorio de 15 min reemplaza a la sesión)
+    require_once __DIR__ . '/../lib/gdrive.php'; header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: no-store');
+    $msg = ''; $ok = false;
+    try { if (!empty($_GET['error'])) throw new RuntimeException('Google no dio el permiso (' . mb_substr(preg_replace('/[^a-z_]/', '', (string) $_GET['error']), 0, 40) . ').');
+        $uid = gd_canjear((string) ($_GET['code'] ?? ''), (string) ($_GET['state'] ?? '')); $ok = true; $msg = 'Google Drive quedó conectado. Ya puede cerrar esta ventana y volver al sistema.'; try { auditar('gdrive_conectado', '', $uid ?: null); } catch (Throwable $e) {} }
+    catch (Throwable $e) { $msg = $e->getMessage(); }
+    exit('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Google Drive</title><body style="font:16px system-ui;padding:32px;max-width:520px;margin:auto"><h2>' . ($ok ? '✅' : '⚠️') . ' Google Drive</h2><p>' . htmlspecialchars($msg, ENT_QUOTES, 'UTF-8') . '</p><p><a href="' . htmlspecialchars(url_base(), ENT_QUOTES, 'UTF-8') . '">Volver al sistema</a></p></body>');
+}
 if ($r === 'tgu_webhook') {
     // 1.9.44: avisos de TelegramApiServer (cuenta normal de Telegram). Clave secreta en la dirección, comparada en tiempo constante.
     require_once __DIR__ . '/../lib/mensajeria.php'; require_once __DIR__ . '/../lib/tg_cuenta.php';

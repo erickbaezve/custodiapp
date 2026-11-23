@@ -2,7 +2,7 @@
 // Configuración: variables de entorno (Docker, Google Cloud, AWS) o config.local.php (cPanel).
 // Las variables de entorno tienen prioridad. Los secretos se guardan cifrados (AES-256-GCM).
 
-const RCC_SECRETOS = ['db_clave', 'smtp_clave', 'api_clave', 'telegram_token', 'wa_token', 'sms_clave', 'sms_token', 'recaptcha_secreto', 'licencia_clave', 'ia_clave', 'gps_clave', 'wa_app_secreto', 'telegram_secreto', 'fcm_cuenta', 'owa_clave', 'owa_secreto', 'wuz_clave', 'evo_clave', 'bly_clave', 'gw_secreto', 'tgu_clave', 'tgu_secreto'];
+const RCC_SECRETOS = ['db_clave', 'smtp_clave', 'api_clave', 'telegram_token', 'wa_token', 'sms_clave', 'sms_token', 'recaptcha_secreto', 'licencia_clave', 'ia_clave', 'gps_clave', 'wa_app_secreto', 'telegram_secreto', 'fcm_cuenta', 'owa_clave', 'owa_secreto', 'wuz_clave', 'evo_clave', 'bly_clave', 'gw_secreto', 'tgu_clave', 'tgu_secreto', 'gd_secreto', 'gd_refresh'];
 
 function cfg($k, $def = null) {
     $C = cfg_archivo();

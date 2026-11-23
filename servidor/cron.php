@@ -36,3 +36,6 @@ require_once __DIR__ . '/lib/monitor.php'; try { $mp = monitor_revisar(); echo '
 require_once __DIR__ . '/lib/mensajeria.php'; require_once __DIR__ . '/lib/tg_cuenta.php'; try { if (tgu_listo() && (int) ajuste('tgu_sinc', '0') < ahora_ms() - 290000) { $ts = tgu_sincronizar(60); echo 'Telegram (cuenta): ' . $ts['chats'] . ' chats, ' . $ts['mensajes'] . " mensajes nuevos\n"; } } catch (Throwable $e) { echo 'Telegram (cuenta): ' . $e->getMessage() . "\n"; }
 // 1.9.43: si quedaron archivos del panel de licencias en la carpeta del sistema (actualización equivocada), se quitan
 require_once __DIR__ . '/lib/licencia.php'; try { $lp = act_limpiar_panel(); if ($lp) echo 'Archivos del panel quitados: ' . implode(', ', $lp) . "\n"; } catch (Throwable $e) {}
+
+// 1.9.48: copia nocturna en Google Drive (fotos y correos por guía; libera el disco del VPS si está activado)
+require_once __DIR__ . '/lib/gdrive.php'; try { if (gd_cfg()['activo'] && gd_conectado() && gd_hora_ok()) { $gd = gd_copiar(45); echo 'Google Drive: ' . $gd['fotos'] . ' fotos, ' . $gd['correos'] . ' correos, ' . $gd['liberadas'] . " liberadas\n"; } } catch (Throwable $e) { echo 'Google Drive: ' . $e->getMessage() . "\n"; }

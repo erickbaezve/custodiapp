@@ -348,6 +348,25 @@ case 'tgu_estado': case 'tgu_config': case 'tgu_login': case 'tgu_webhook_set': 
     err('Acción no válida.');
 }
 
+/* ----- 1.9.48: copia nocturna en Google Drive (solo coordinador) ----- */
+case 'gdrive_estado': case 'gdrive_cfg': case 'gdrive_url': case 'gdrive_copiar': case 'gdrive_quitar': {
+    $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403); require_once __DIR__ . '/../lib/gdrive.php';
+    try {
+        if ($r === 'gdrive_estado') { $o = gd_estado(); if ($o['conectado'] && !empty($_GET['cuenta'])) { try { $o['cuenta'] = gd_quien(); } catch (RuntimeException $e) { $o['error'] = $e->getMessage(); } } responder($o); }
+        solo_post(); $in = entrada();
+        if ($r === 'gdrive_cfg') {
+            $cid = trim((string) ($in['cliente_id'] ?? '')); if ($cid !== '' && !preg_match('/^[0-9A-Za-z._-]{10,200}\.apps\.googleusercontent\.com$/', $cid)) err('El ID de cliente no parece de Google (termina en .apps.googleusercontent.com).');
+            if (($in['secreto'] ?? '') !== '') { if (!preg_match('/^[\x21-\x7e]{10,200}$/', (string) $in['secreto'])) err('El secreto del cliente no es válido.'); if (!cfg_guardar(['gd_secreto' => (string) $in['secreto']])) err('No se pudo guardar config.local.php (permiso de escritura).'); }
+            $g = doc_get('config/general') ?: []; $car = trim(preg_replace('/[\\\/:*?"<>|]+/', '-', (string) ($in['carpeta'] ?? 'Custodiapp'))) ?: 'Custodiapp';
+            $g['gdrive'] = ['activo' => !empty($in['activo']), 'cliente_id' => $cid, 'carpeta' => mb_substr($car, 0, 60), 'liberar_dias' => max(0, min(3650, (int) ($in['liberar_dias'] ?? 0))), 'desde' => max(0, min(23, (int) ($in['desde'] ?? 1))), 'hasta' => max(0, min(24, (int) ($in['hasta'] ?? 5)))];
+            doc_put('config/general', $g, $u['id']); auditar('gdrive_config', ($g['gdrive']['activo'] ? 'activa' : 'apagada') . ' · liberar ' . $g['gdrive']['liberar_dias'] . ' d', $u['id']); responder(['ok' => true] + gd_estado());
+        }
+        if ($r === 'gdrive_url') responder(['url' => gd_url_autorizar($u['id'])]);
+        if ($r === 'gdrive_copiar') { limite('gdrive_copiar:' . $u['id'], 6, 600); $o = gd_copiar(40); responder($o + ['estado' => gd_estado()]); }
+        if ($r === 'gdrive_quitar') { cfg_guardar(['gd_refresh' => '']); ajuste_guardar('gd_tok', ''); auditar('gdrive_desconectado', '', $u['id']); responder(['ok' => true] + gd_estado()); }
+    } catch (RuntimeException $e) { err($e->getMessage()); }
+}
+
 /* ----- 1.9.2: CRM de WhatsApp (coordinador y operador) ----- */
 case 'wa_crm_lista': case 'wa_crm_chat': case 'wa_crm_enviar': case 'wa_crm_plantilla': case 'wa_crm_contacto': {
     $u = usuario_actual(); if (!in_array($u['rol'], ['admin', 'operador'], true)) err('Sin permiso.', 403); require_once __DIR__ . '/../lib/wa_crm.php'; wa_crm_esquema();

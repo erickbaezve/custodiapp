@@ -23048,5 +23048,180 @@
 "Con 20 destinatarios por servicio, 3.000 servicios al mes son unos 600.000 correos entregados: use un proveedor de envío (Amazon SES, Brevo o Resend) con SPF, DKIM y DMARC, no el correo del hosting. Detalle en SERVIDOR-3000.md.",
 "With 20 recipients per service, 3,000 services a month are about 600,000 delivered emails: use a sending provider (Amazon SES, Brevo or Resend) with SPF, DKIM and DMARC, not the hosting email. Details in SERVIDOR-3000.md.",
 "Com 20 destinatários por serviço, 3.000 serviços por mês são cerca de 600.000 e-mails entregues: use um provedor de envio (Amazon SES, Brevo ou Resend) com SPF, DKIM e DMARC, não o e-mail da hospedagem. Detalhes em SERVIDOR-3000.md."
+],
+[
+"/AAAA-MM/Guía/",
+"/YYYY-MM/Waybill/",
+"/AAAA-MM/Guia/"
+],
+[
+"0 = no borrar del servidor. Recomendado 90: el sistema las trae de Drive cuando alguien abre un reporte viejo.",
+"0 = do not delete from the server. Recommended 90: the system fetches them from Drive when someone opens an old report.",
+"0 = não apagar do servidor. Recomendado 90: o sistema as traz do Drive quando alguém abre um relatório antigo."
+],
+[
+"Activar la copia nocturna",
+"Enable the nightly copy",
+"Ativar a cópia noturna"
+],
+[
+"Autorice en la ventana de Google y vuelva aquí.",
+"Authorize in the Google window and come back here.",
+"Autorize na janela do Google e volte aqui."
+],
+[
+"Cada noche el sistema copia a su Google Drive las fotos y los correos enviados, ordenados por guía:",
+"Every night the system copies photos and sent emails to your Google Drive, sorted by waybill:",
+"Toda noite o sistema copia para o seu Google Drive as fotos e os e-mails enviados, organizados por guia:"
+],
+[
+"Cada noche, fotos y correos por guía; libera el disco del VPS",
+"Every night, photos and emails by waybill; frees the VPS disk",
+"Toda noite, fotos e e-mails por guia; libera o disco do VPS"
+],
+[
+"Carpeta en Drive",
+"Drive folder",
+"Pasta no Drive"
+],
+[
+"Conectar con Google",
+"Connect with Google",
+"Conectar com o Google"
+],
+[
+"Copia en Google Drive",
+"Google Drive copy",
+"Cópia no Google Drive"
+],
+[
+"El secreto del cliente no es válido.",
+"The client secret is not valid.",
+"O segredo do cliente não é válido."
+],
+[
+"En Credenciales → Crear credenciales →",
+"In Credentials → Create credentials →",
+"Em Credenciais → Criar credenciais →"
+],
+[
+"Google Drive pidió esperar (límite de uso). Se sigue la próxima noche.",
+"Google Drive asked to wait (usage limit). It continues next night.",
+"O Google Drive pediu para esperar (limite de uso). Continua na próxima noite."
+],
+[
+"Google Drive respondió",
+"Google Drive replied",
+"O Google Drive respondeu"
+],
+[
+"Google no entregó el permiso (",
+"Google did not grant the permission (",
+"O Google não entregou a permissão ("
+],
+[
+"Google no renovó el permiso (",
+"Google did not renew the permission (",
+"O Google não renovou a permissão ("
+],
+[
+"Google retiró el permiso: vuelva a tocar «Conectar con Google».",
+"Google revoked the permission: tap «Connect with Google» again.",
+"O Google retirou a permissão: toque de novo em «Conectar com o Google»."
+],
+[
+"ID de cliente de Google",
+"Google client ID",
+"ID do cliente do Google"
+],
+[
+"ID de cliente de OAuth",
+"OAuth client ID",
+"ID do cliente OAuth"
+],
+[
+"La copia de una foto no coincide con el original: se reintentará.",
+"A photo copy does not match the original: it will be retried.",
+"A cópia de uma foto não coincide com o original: será tentada de novo."
+],
+[
+"Liberar del servidor las fotos con más de (días)",
+"Free from the server photos older than (days)",
+"Liberar do servidor as fotos com mais de (dias)"
+],
+[
+"Pegue aquí el ID de cliente y el secreto, guarde y toque «Conectar con Google» con la cuenta de Drive donde quiere las copias.",
+"Paste the client ID and secret here, save and tap «Connect with Google» with the Drive account where you want the copies.",
+"Cole aqui o ID do cliente e o segredo, salve e toque em «Conectar com o Google» com a conta do Drive onde quer as cópias."
+],
+[
+"Se hace por tandas en el horario indicado, sin cargar el servidor de día.",
+"It runs in batches during the set hours, without loading the server during the day.",
+"É feita por lotes no horário indicado, sem carregar o servidor de dia."
+],
+[
+"Secreto del cliente",
+"Client secret",
+"Segredo do cliente"
+],
+[
+"Sin conectar",
+"Not connected",
+"Não conectado"
+],
+[
+"Sin conexión con Google:",
+"No connection with Google:",
+"Sem conexão com o Google:"
+],
+[
+"Volver a conectar con Google",
+"Reconnect with Google",
+"Reconectar com o Google"
+],
+[
+"y configure la pantalla de consentimiento (tipo «Externo», publíquela para que el permiso no venza a los 7 días).",
+"and set up the consent screen (type «External», publish it so the permission doesn't expire after 7 days).",
+"e configure a tela de consentimento (tipo «Externo», publique-a para que a permissão não vença em 7 dias)."
+],
+[
+"· liberadas del servidor:",
+"· freed from the server:",
+"· liberadas do servidor:"
+],
+[
+"¿Desconectar Google Drive? Las fotos ya liberadas del servidor seguirán en Drive, pero el sistema no podrá abrirlas hasta que vuelva a conectar.",
+"Disconnect Google Drive? Photos already freed from the server stay in Drive, but the system can't open them until you reconnect.",
+"Desconectar o Google Drive? As fotos já liberadas do servidor continuam no Drive, mas o sistema não poderá abri-las até reconectar."
+],
+[
+"Última copia:",
+"Last copy:",
+"Última cópia:"
+],
+[
+"→ «Aplicación web», con este URI de redirección autorizado:",
+"→ «Web application», with this authorized redirect URI:",
+"→ «Aplicativo da Web», com este URI de redirecionamento autorizado:"
+],
+[
+"Copiar desde (hora)",
+"Copy from (hour)",
+"Copiar a partir de (hora)"
+],
+[
+"Hasta (hora)",
+"Until (hour)",
+"Até (hora)"
+],
+[
+"Copiar ahora",
+"Copy now",
+"Copiar agora"
+],
+[
+"Desconectar",
+"Disconnect",
+"Desconectar"
 ]
 ]

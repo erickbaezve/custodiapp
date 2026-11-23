@@ -1970,6 +1970,7 @@ var INTEG=[
   ["fcm","Notificaciones push en la app Android","Firebase Cloud Messaging: avisos con la app cerrada",function(){return fcmHtml()}],
   ["servidor","Servidor y recursos","Uso del VPS, requisitos y recomendaciones",function(){return servidorHtml()}],
   ["respaldo","Copias de seguridad","Crear, descargar y restaurar",function(){return respHtml()}],
+  ["gdrive","Copia en Google Drive","Cada noche, fotos y correos por guía; libera el disco del VPS",function(){return gdHtml()}],
   ["actualizar","Actualizaciones","Buscar e instalar versiones nuevas",function(){return actHtml2()}],
   ["apps","Conectar las apps","Windows, Mac, Android e iPhone",function(){return appsFS()}],
   ["reset","Restablecer sistema","Zona de riesgo: borra datos",null]
@@ -1985,6 +1986,7 @@ function integEstado(k){var M_=M()||{},S=(st.config||{}).seguridad||{};
     var okc=c.modo==="api"?!!c.api_clave:c.modo==="mail"?true:!!(c.host&&c.usuario&&c.clave);return okc?["Habilitado","ok"]:["Sin configurar","warn"]}
   if(k==="sms"){var sm=MS.sms||{};return sm.activo?(sm.pausado?["Pausado","warn"]:["Habilitado","ok"]):["Desactivado",""]}
   if(k==="whatsapp"){var wm=MS.whatsapp||{};return wm.activo?["Habilitado","ok"]:["Desactivado",""]}
+  if(k==="gdrive"){var gc=(st.config||{}).gdrive||{};return gc.activo?["Activa","ok"]:["Apagada",""]}
   if(k==="tgcuenta"){var tu=MS.tgu||{};return tu.activo?["Habilitada","ok"]:["Desactivada",""]}
   if(k==="fcm"){var Fc=st.fcm;if(!Fc&&SA()&&!st.fcmL){cargarFcm();return null}return Fc&&Fc.listo?["Habilitado","ok"]:["Sin configurar",""]}
   if(k==="mapas"){var mf=M_.mapaFondo||"osm";return[({osm:"OpenStreetMap",google:"Google",googlesat:"Google satélite"})[mf]||mf,"ok"]}
@@ -2185,6 +2187,25 @@ function tguClick(t){
   return false}
 /* desde el detalle de un servicio: enviar su resumen a un chat o grupo de Telegram */
 function tguDesdeServicio(id){var s=srvById(id);if(!s)return;var u=(st.selId===id&&st.selRep||[])[0];st.d.tgu={pre:(u?shareTxt(s,u):"Guía "+(s.numero||"")+" · "+String(s.origen||"").split(" (")[0]+" → "+String(s.destino||"").split(" (")[0]+" · "+(ESTADOS[s.estado]||s.estado||"")).replace(/\*/g,"")};st.tguSel=null;st.tguF="grupos";st.view="tgcuenta";st.tguD=null;render();cargarTgu()}
+/* 1.9.48: copia nocturna en Google Drive (fotos y correos por guía) y liberar el disco del VPS */
+function gdCargar(cuenta){if(!SA())return;st.gdL=1;llamarAPI("gdrive_estado",null,cuenta?"&cuenta=1":"").then(function(r){st.gd=r;st.gdL=0;if(!st.d.gdc){var c=r.cfg||{};st.d.gdc={cliente_id:c.cliente_id||"",carpeta:c.carpeta||"Custodiapp",liberar:c.liberar_dias||0,desde:c.desde!=null?c.desde:1,hasta:c.hasta!=null?c.hasta:5,activo:!!c.activo}}render()},function(e){st.gd={error:(e&&e.message)||"No se pudo cargar."};st.gdL=0;render()})}
+function gdHtml(){var G=st.gd;if(!G&&!st.gdL)gdCargar(true);if(!G)return '<div class="empty">Cargando…</div>';if(G.error&&!G.cfg)return '<div class="note bad">'+esc(G.error)+'</div>';var c=st.d.gdc||{},U=G.ultimo||{};
+  return '<div class="form"><p class="muted small">Cada noche el sistema copia a su Google Drive las fotos y los correos enviados, ordenados por guía: <span class="mono">'+esc(c.carpeta||"Custodiapp")+'/AAAA-MM/Guía/</span>. Así tiene todo en Drive aunque el sistema no esté disponible, y puede liberar el disco del VPS (más barato).</p>'+
+  '<ol class="pasos-g small"><li>En <a href="https://console.cloud.google.com" target="_blank" rel="noopener">console.cloud.google.com</a> cree un proyecto, active <b>Google Drive API</b> y configure la pantalla de consentimiento (tipo «Externo», publíquela para que el permiso no venza a los 7 días).</li><li>En Credenciales → Crear credenciales → <b>ID de cliente de OAuth</b> → «Aplicación web», con este URI de redirección autorizado:<br><span class="mono">'+esc(G.redirect||"")+'</span></li><li>Pegue aquí el ID de cliente y el secreto, guarde y toque «Conectar con Google» con la cuenta de Drive donde quiere las copias.</li></ol>'+
+  '<div class="grid2"><div class="f"><label for="gd_cid">ID de cliente de Google</label><input id="gd_cid" data-d="gdc.cliente_id" autocapitalize="none" spellcheck="false" value="'+esc(c.cliente_id||"")+'" placeholder="…apps.googleusercontent.com"></div>'+
+  '<div class="f"><label for="gd_sec">Secreto del cliente</label><input id="gd_sec" data-d="gdc.secreto" type="password" autocomplete="new-password" placeholder="'+(G.secreto?"Guardado (cifrado) · deje vacío para conservar":"")+'"></div>'+
+  '<div class="f"><label for="gd_car">Carpeta en Drive</label><input id="gd_car" data-d="gdc.carpeta" maxlength="60" value="'+esc(c.carpeta||"Custodiapp")+'"></div>'+
+  '<div class="f"><label for="gd_lib">Liberar del servidor las fotos con más de (días)</label><input id="gd_lib" data-d="gdc.liberar" inputmode="numeric" value="'+esc(String(c.liberar||0))+'"><span class="muted small">0 = no borrar del servidor. Recomendado 90: el sistema las trae de Drive cuando alguien abre un reporte viejo.</span></div>'+
+  '<div class="f"><label for="gd_de">Copiar desde (hora)</label><input id="gd_de" data-d="gdc.desde" inputmode="numeric" value="'+esc(String(c.desde))+'"></div><div class="f"><label for="gd_ha">Hasta (hora)</label><input id="gd_ha" data-d="gdc.hasta" inputmode="numeric" value="'+esc(String(c.hasta))+'"></div></div>'+
+  '<label class="cvis"><span class="cvt"><b>Activar la copia nocturna</b><span class="muted small">Se hace por tandas en el horario indicado, sin cargar el servidor de día.</span></span><input type="checkbox" class="swi" role="switch" id="gd_on"'+(c.activo?" checked":"")+'></label>'+
+  '<div class="actions" style="justify-content:flex-start"><button type="button" class="btn primary" id="gdGuardar"'+(st.busy?" disabled":"")+'>Guardar</button>'+(G.secreto&&c.cliente_id?'<button type="button" class="btn" id="gdConectar">'+(G.conectado?"Volver a conectar con Google":"Conectar con Google")+'</button>':"")+(G.conectado?'<button type="button" class="btn" id="gdAhora"'+(st.busy?" disabled":"")+'>Copiar ahora</button><button type="button" class="btn danger" id="gdQuitar">Desconectar</button>':"")+'</div>'+
+  '<div class="note '+(G.conectado?"ok":"info")+' small"><span><b>'+(G.conectado?"Conectado":"Sin conectar")+'</b>'+(G.cuenta&&G.cuenta.correo?' · '+esc(G.cuenta.correo)+(G.cuenta.limite?' · espacio usado '+bytesTxt(G.cuenta.uso)+' de '+bytesTxt(G.cuenta.limite):""):"")+'<br>Fotos copiadas: <b>'+(G.fotos_copiadas||0)+'</b> · pendientes: <b>'+(G.fotos_pendientes||0)+'</b> · liberadas del servidor: <b>'+(G.fotos_liberadas||0)+'</b> · correos copiados: <b>'+(G.correos_copiados||0)+'</b>'+(U.t?'<br>Última copia: '+esc(fecha(new Date(U.t).toISOString()))+' ('+(U.fotos||0)+' fotos, '+(U.correos||0)+' correos)':"")+(G.error?'<br><span class="st-cancelado">'+esc(G.error)+'</span>':"")+'</span></div></div>'}
+function gdClick(t){var c=st.d.gdc||{};
+  if(t.id==="gdGuardar"){var on=document.getElementById("gd_on");st.busy=true;render();llamarAPI("gdrive_cfg",{cliente_id:String(c.cliente_id||"").trim(),secreto:c.secreto||"",carpeta:c.carpeta||"Custodiapp",liberar_dias:+c.liberar||0,desde:+c.desde||0,hasta:+c.hasta||0,activo:on?on.checked:false}).then(function(r){st.busy=false;st.gd=r;st.d.gdc=null;toast("Guardado.");gdCargar(true)},function(e){st.busy=false;render();toast(e.message)});return true}
+  if(t.id==="gdConectar"){llamarAPI("gdrive_url",{}).then(function(r){window.open(r.url,"_blank","noopener");toast("Autorice en la ventana de Google y vuelva aquí.")},function(e){toast(e.message)});return true}
+  if(t.id==="gdAhora"){st.busy=true;render();toast("Copiando a Google Drive…");llamarAPI("gdrive_copiar",{}).then(function(r){st.busy=false;st.gd=r.estado;toast(r.fotos+" fotos y "+r.correos+" correos copiados"+(r.liberadas?" · "+r.liberadas+" liberadas":""));render()},function(e){st.busy=false;render();toast(e.message)});return true}
+  if(t.id==="gdQuitar"){if(!confirm("¿Desconectar Google Drive? Las fotos ya liberadas del servidor seguirán en Drive, pero el sistema no podrá abrirlas hasta que vuelva a conectar."))return true;llamarAPI("gdrive_quitar",{}).then(function(r){st.gd=r;toast("Desconectado.");render()},function(e){toast(e.message)});return true}
+  return false}
 /* 1.9.7: Integraciones → Notificaciones push en la app de Android (Firebase Cloud Messaging) */
 function cargarFcm(){if(!SA())return;st.fcmL=1;llamarAPI("push_fcm_cfg").then(function(r){st.fcm=r;st.fcmL=0;render()},function(e){st.fcm={error:(e&&e.message)||"No se pudo cargar."};st.fcmL=0;render()})}
 function fcmHtml(){var F=st.fcm,d=st.d.fcm=st.d.fcm||{};if(!F&&!st.fcmL)cargarFcm();if(!F)return '<div class="empty">Cargando…</div>';if(F.error)return '<div class="note bad">'+esc(F.error)+'</div>';
@@ -5455,6 +5476,7 @@ app.addEventListener("click",function(e){
   if(st.view==="whatsapp"&&waClick(t))return;
   if(st.view==="tgcuenta"&&tguClick(t))return;
   if(tguIntegClick(t))return;
+  if(gdClick(t))return;
   if(t.dataset.tgusrv){tguDesdeServicio(t.dataset.tgusrv);return}
   if(fcmClick(t))return;
   if(owaClick(t))return;

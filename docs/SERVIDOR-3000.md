@@ -32,7 +32,8 @@ Guía para la carga real de una empresa grande: **3.000 servicios al mes** (unos
 
 - ~18 GB al mes ≈ **220 GB al año**.
 - Recomendado: **almacenamiento S3 compatible** (Cloudflare R2, Backblaze B2, Wasabi, AWS S3) en *Integraciones → Almacenamiento*. El costo a este volumen es bajo y el disco del VPS no se llena.
-- Sin S3: VPS con **disco de 300 GB o más** y la limpieza de *Más → Limpieza, optimización y uso* (comprimir fotos viejas). Vigile el disco en *Servidor y recursos*.
+- **Más barato: copia nocturna en Google Drive** (1.9.48, *Integraciones → Copia en Google Drive*): cada noche las fotos y los correos se copian a su Drive por guía y, con «liberar del servidor las fotos con más de 90 días», el VPS solo guarda los últimos 3 meses (~55 GB) y las viejas se abren desde Drive. Necesita una cuenta con espacio (Google One 2 TB o Workspace).
+- Sin S3 ni Drive: VPS con **disco de 300 GB o más** y la limpieza de *Más → Limpieza, optimización y uso* (comprimir fotos viejas). Vigile el disco en *Servidor y recursos*.
 
 ## 4. Servidor recomendado
 

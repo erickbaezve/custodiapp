@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.47",
+  actual: "1.9.48",
   fechaActual: "22 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.48", fecha: "23 nov 2026", titulo: "Copia nocturna en Google Drive",
+      chips: [["ok","24/24 pruebas nuevas"],["warn","probar con una cuenta real de Google"]],
+      hecho: ["Cada noche, fotos y correos enviados a su Google Drive, por guía.","Opción de liberar del VPS las fotos copiadas con más de N días (se abren desde Drive).","Permiso mínimo drive.file; secreto y permiso cifrados."],
+      problemas: [],
+      archivos: ["servidor/lib/gdrive.php","servidor/lib/almacen.php","servidor/api/extra.php","servidor/api/index.php","servidor/cron.php","app/rastreo.html"]
+    },
     {
       v: "1.9.47", fecha: "23 nov 2026", titulo: "«Capacidad para su volumen» en el celular",
       chips: [["ok","6/6 prueba nueva"]],

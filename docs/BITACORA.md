@@ -31,6 +31,24 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.48 · 23 de noviembre de 2026 (Claude) — Copia nocturna en Google Drive
+
+**Pedido del dueño:** «¿hay manera de alojar las fotos en Google Drive sin depender del sistema?»; luego: «que sea un almacenamiento secundario y que cada noche se guarden esas fotos y esos correos en Google Drive automáticamente; haz lo que creas conveniente, la mejor opción para no saturar el VPS; que el VPS no salga tan caro».
+
+**Decisión:** Drive no sirve como almacén principal (límites de uso, fotos privadas, espacio), pero sí como **copia nocturna** y como **archivo** de lo viejo: así el VPS necesita poco disco.
+
+**Qué se hizo:**
+- `servidor/lib/gdrive.php` (nuevo): OAuth de Google con el permiso mínimo `drive.file` (state aleatorio de 15 min, canje en `?r=gdrive_cb`, token de renovación y secreto cifrados `gd_refresh`/`gd_secreto`); Drive API v3: carpetas (ids en caché), subida multiparte con huella MD5 devuelta por Drive, descarga `alt=media`. Tabla `gd_copias` (qué se copió y con qué huella).
+- `gd_copiar()` por tandas de ~45 s: fotos → `Custodiapp/AAAA-MM/<Guía>/` (la guía sale de los reportes que mencionan la foto) o `Custodiapp/Otros/<carpeta>/`; correos enviados → `.html` (con destinatarios, asunto y fecha) en `…/<Guía>/Correos/` (la guía sale del asunto). Si Drive pide esperar (403/429), se sigue la noche siguiente.
+- **Liberar el VPS:** fotos copiadas con más de N días cuya huella local coincide con la de Drive se borran del disco; `fotos.almacen='gdrive'` y `almacen_leer('gdrive', id)` las trae de Drive (informes, PDF, enlace público).
+- Cron: entre «desde» y «hasta» (hora de la empresa; por omisión 1–5). API (solo coordinador): `gdrive_estado`, `gdrive_cfg`, `gdrive_url`, `gdrive_copiar`, `gdrive_quitar`.
+- App: Integraciones → «Copia en Google Drive» (pasos de Google Cloud con el URI de redirección, campos, horario, liberar días, estado de la cuenta y del espacio, contadores, Copiar ahora, Desconectar).
+- Pruebas: `v1948_gdrive.php` (18/18, Google simulado) y `v1948_gdrive_ui.js` (6/6).
+
+**Pendiente:** probar con una cuenta real de Google (la pantalla de consentimiento debe estar publicada para que el permiso no venza a los 7 días).
+
+---
+
 ## 1.9.47 · 23 de noviembre de 2026 (Claude) — «Capacidad para su volumen» en el celular
 
 **Pedido del dueño** (captura en el iPhone): «mira cómo se ve esto en móvil» (la tabla de 4 columnas de *Servidor y recursos → Capacidad para su volumen* salía aplastada: «VA LO R», «1 2 8 M»).
