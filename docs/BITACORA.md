@@ -31,6 +31,17 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.55 · 23 de noviembre de 2026 (Claude) — Panel del custodio y chofer ordenado y segundo chofer
+
+**Pedido del dueño** (capturas en iPhone): el panel de custodios se ve mal en el móvil (cosas encima de otras), las listas desplegables se esconden, poder poner 2 choferes como con 2 custodios, la división entre chofer y custodios llega solo a la mitad, ordenar el servicio (ruta y cliente al mismo nivel, precinto con código de barras), botones por orden de importancia (una columna en móvil, dos en web y tableta), «Navegar a la salida» solo hasta llegar al origen y «Navegar al destino» solo cuando inicie el servicio.
+
+**Qué se hizo:** **Panel del custodio y chofer ordenado y segundo chofer.** (1) Cada servicio: arriba la ruta abreviada y el cliente al mismo nivel (en el celular, el cliente debajo); la guía con código de barras y los precintos; camión, chofer(es) y custodio(s) con líneas divisorias a todo el ancho; botones por orden de importancia en una columna en el celular y dos en tableta y computador. (2) Botones según el momento: antes de llegar al punto de salida «Navegar a la salida» y «Ya estoy en el punto de salida»; ya en el origen (o avisado), el reporte de inicio de ruta; en ruta «Navegar al destino», reporte y entrega; siempre «Verificar precinto», «Pánico» y «Ver historial». (3) **Segundo chofer** (relevo) en el servicio: «+ Agregar segundo chofer» en el formulario; se ve en el detalle, en la app del custodio y del otro chofer, y el segundo chofer ve el servicio en su app, Telegram y WhatsApp, reporta, navega y su GPS cuenta. (4) La tarjeta de la sala ya no se monta sobre «Servicios en ruta» y las listas desplegables del formulario (camión, chofer) ya no se cortan en el celular.
+- Servidor: el segundo chofer (`conductor2`) cuenta en `servicios_de_escolta` y `puede_leer` (docs.php), `tgr_servicios`, pánico, navegación, cambio de operador y GPS (`gps.php`).
+- La tarjeta de la sala era fija (`stk`, sticky) y tapaba el título siguiente: ahora va en su lugar. Las secciones del formulario (`.fsa`) recortaban las listas: ahora `overflow:visible`.
+- Pruebas viejas ajustadas a la regla nueva (`v1951_navegar_ui.js`, `v1951_puntos_ui.js`). Pruebas nuevas: `v1955_custodio.js` (26/26) y `v1955_chofer2.php` (4/4).
+
+---
+
 ## 1.9.54 · 23 de noviembre de 2026 (Claude) — Diseño unificado, mapa con puntos exactos, esperando la carga y cambio de operador
 
 **Pedido del dueño** (con capturas del correo, del enlace público y del informe): unificar el diseño (cabecera blanca y corporativa, logo sin recuadro, guía con código de barras a la derecha en computador, pasos sin el círculo cortado, ruta del enlace público), «Ver en el mapa» con la línea de los puntos exactos, que custodio/chofer/sala informen que están en el punto de salida esperando la carga, avisar al cliente, custodios y choferes del cambio de operador, formato de los menús de Telegram y WhatsApp, y cómo se ejecutan las paradas.

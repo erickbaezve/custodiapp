@@ -366,7 +366,7 @@ case 'cambio_operador': {
         try { tgs_publicar($sid, $sv, $rep, $u['id']); } catch (Throwable $e) { error_log('[rcc] cambio operador: ' . $e->getMessage()); continue; }
         $s2 = doc_get('servicios/' . $sid) ?: $sv; $s2['operador'] = ['uid' => $u['id'], 'nombre' => $nom, 'tel' => $tel, 't' => $rep['t']]; doc_put('servicios/' . $sid, $s2, $u['id']); $ok++;
         $msg = 'Servicio ' . ($sv['numero'] ?? '') . ': ' . $txt;
-        foreach ([['escoltas', $sv['escolta']['escId'] ?? ''], ['escoltas', $sv['escolta2']['escId'] ?? ''], ['conductores', $sv['conductor']['conId'] ?? '']] as [$col, $pid]) {
+        foreach ([['escoltas', $sv['escolta']['escId'] ?? ''], ['escoltas', $sv['escolta2']['escId'] ?? ''], ['conductores', $sv['conductor']['conId'] ?? ''], ['conductores', $sv['conductor2']['conId'] ?? '']] as [$col, $pid]) {
             if ($pid === '' || !($fi = doc_get($col . '/' . $pid))) continue;
             $tg = ltrim(strtolower(trim((string) ($fi['telegram'] ?? ''))), '@');
             if ($tg !== '') { $ch = q1('SELECT chat_id FROM telegram_chats WHERE LOWER(usuario)=?', [$tg]); if ($ch) { try { tgr_enviar($ch['chat_id'], '👤 <b>Cambio de operador</b>' . "\n" . htmlspecialchars($msg, ENT_QUOTES, 'UTF-8')); $avisos++; } catch (Throwable $e) {} } }
@@ -383,7 +383,7 @@ case 'nav_ruta': {
     if (!$sv) err('Servicio no encontrado.', 404);
     if (!in_array($u['rol'], ['admin', 'operador'], true)) {
         $pf = (ctx_usuario($u)['perfil'] ?? []); $eid = (string) ($pf['escoltaId'] ?? '');
-        $asig = $u['rol'] === 'escolta' && $eid !== '' && in_array($eid, [(string) ($sv['escolta']['escId'] ?? ''), (string) ($sv['escolta2']['escId'] ?? ''), (string) ($sv['conductor']['conId'] ?? '')], true);
+        $asig = $u['rol'] === 'escolta' && $eid !== '' && in_array($eid, [(string) ($sv['escolta']['escId'] ?? ''), (string) ($sv['escolta2']['escId'] ?? ''), (string) ($sv['conductor']['conId'] ?? ''), (string) ($sv['conductor2']['conId'] ?? '')], true);
         if (!$asig) err('Sin permiso', 403);
     }
     $a = nav_coord($in['desde'] ?? null); $b = nav_coord($in['hasta'] ?? null);

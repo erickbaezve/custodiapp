@@ -116,7 +116,7 @@ function servicios_de_escolta(&$ctx) {
     $esc = $ctx['perfil']['escoltaId'] ?? ''; $ids = [];
     if ($esc) foreach (q("SELECT path, data FROM docs WHERE coll='servicios' AND eliminado=0") as $r) {
         $d = json_decode($r['data'], true);
-        if (($d['escolta']['escId'] ?? '') === $esc || ($d['escolta2']['escId'] ?? '') === $esc || (!empty($ctx['perfil']['chofer']) && ($d['conductor']['conId'] ?? '') === $esc)) $ids[substr($r['path'], 10)] = 1; // 1.6.64: también el segundo custodio
+        if (($d['escolta']['escId'] ?? '') === $esc || ($d['escolta2']['escId'] ?? '') === $esc || (!empty($ctx['perfil']['chofer']) && (($d['conductor']['conId'] ?? '') === $esc || ($d['conductor2']['conId'] ?? '') === $esc))) $ids[substr($r['path'], 10)] = 1; // 1.6.64: también el segundo custodio
     }
     return $ctx['esc_srv'] = $ids;
 }
@@ -151,7 +151,7 @@ function puede_leer(&$ctx, $path, $data = null) {
         if ($c === 'propuestas' || $c === 'bitacora') return ($p[1] ?? '') === $uid;
         if ($c === 'servicios') {
             $ids = servicios_de_escolta($ctx);
-            if (count($p) === 2 && $data && ((($data['escolta']['escId'] ?? '') === ($ctx['perfil']['escoltaId'] ?? '-')) || (($data['escolta2']['escId'] ?? '') === ($ctx['perfil']['escoltaId'] ?? '-')) || (!empty($ctx['perfil']['chofer']) && ($data['conductor']['conId'] ?? '') === ($ctx['perfil']['escoltaId'] ?? '-')))) return true;
+            if (count($p) === 2 && $data && ((($data['escolta']['escId'] ?? '') === ($ctx['perfil']['escoltaId'] ?? '-')) || (($data['escolta2']['escId'] ?? '') === ($ctx['perfil']['escoltaId'] ?? '-')) || (!empty($ctx['perfil']['chofer']) && (($data['conductor']['conId'] ?? '') === ($ctx['perfil']['escoltaId'] ?? '-') || ($data['conductor2']['conId'] ?? '') === ($ctx['perfil']['escoltaId'] ?? '-'))))) return true; /* 1.9.55: segundo chofer */
             return isset($ids[$p[1] ?? '']);
         }
     }

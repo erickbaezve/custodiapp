@@ -56,7 +56,7 @@ function tgr_servicios($p) {
     $o = [];
     foreach (q("SELECT path, data FROM docs WHERE coll='servicios' AND eliminado=0")->fetchAll() as $r) {
         $s = json_decode((string) $r['data'], true); if (!is_array($s) || ($s['estado'] ?? '') === 'entregado') continue;
-        $mio = ($s['escolta']['escId'] ?? '') === $p['id'] || ($s['escolta2']['escId'] ?? '') === $p['id'] || ($s['conductor']['conId'] ?? '') === $p['id'];
+        $mio = ($s['escolta']['escId'] ?? '') === $p['id'] || ($s['escolta2']['escId'] ?? '') === $p['id'] || ($s['conductor']['conId'] ?? '') === $p['id'] || ($s['conductor2']['conId'] ?? '') === $p['id'];
         if ($mio) $o[substr($r['path'], 10)] = $s;
     }
     return $o;

@@ -1289,7 +1289,7 @@ case 'panico': {
     if (!$sv) err('Servicio no encontrado.', 404);
     if (!in_array($u['rol'], ['admin', 'operador'], true)) {
         $pfP = (ctx_usuario($u)['perfil'] ?? []); $eidP = (string) ($pfP['escoltaId'] ?? '');
-        $asig = $u['rol'] === 'escolta' && $eidP !== '' && in_array($eidP, [(string) ($sv['escolta']['escId'] ?? ''), (string) ($sv['escolta2']['escId'] ?? ''), (string) ($sv['conductor']['conId'] ?? '')], true);
+        $asig = $u['rol'] === 'escolta' && $eidP !== '' && in_array($eidP, [(string) ($sv['escolta']['escId'] ?? ''), (string) ($sv['escolta2']['escId'] ?? ''), (string) ($sv['conductor']['conId'] ?? ''), (string) ($sv['conductor2']['conId'] ?? '')], true);
         if (!$asig) err('Sin permiso', 403);
         $in['nombre'] = (string) ($pfP['nombre'] ?? $u['nombre'] ?? '');
     }

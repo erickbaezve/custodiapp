@@ -23,7 +23,7 @@ const A=[10.4806,-66.9036],D=[10.1621,-68.0077];
     try{speechSynthesis.speak=u=>window.__voz.push(u.text)}catch(e){}
     const st=__ev('st');st.fase='ok';st.perfilOk=true;st.logged=true;st.uid='u9';st.perfil={rol:'escolta',invitado:'h',escoltaId:'e1',documento:'111',nombre:'Custodio Uno'};st.myInv={rol:'escolta'};st.srvOk=true;st.modal=null;st.permOk=true;
     st.servicios=[{id:'s1',numero:'NAV-1',estado:'ruta',cliente:'Aceites del Valle',origen:'Caracas',destino:'Valencia',destCoords:D.join(','),placa:'AB1',escolta:{escId:'e1',nombre:'Custodio Uno'},inicioRuta:new Date().toISOString(),actualizado:new Date().toISOString()},
-      {id:'s2',numero:'NAV-2',estado:'ruta',cliente:'Otra',origen:'Caracas',destino:'Pueblo Inexistente Zeta',placa:'AB2',escolta:{escId:'e1',nombre:'Custodio Uno'}}];
+      {id:'s2',numero:'NAV-2',estado:'ruta',inicioRuta:new Date().toISOString(),cliente:'Otra',origen:'Caracas',destino:'Pueblo Inexistente Zeta',placa:'AB2',escolta:{escId:'e1',nombre:'Custodio Uno'}}];
     st.view='esc';__ev('render')(true)},[A,D]);
   const bt=await p.evaluate(()=>[...document.querySelectorAll('[data-enav]')].map(e=>e.dataset.enav+':'+e.textContent.trim()));
   T(w+'px: cada servicio activo del custodio tiene «Navegar al destino» ('+bt.length+')',bt.length===2&&bt.every(x=>/Navegar al destino/.test(x)));

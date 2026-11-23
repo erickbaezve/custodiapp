@@ -76,11 +76,11 @@ const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   T('el detalle muestra la salida y la entrega exactas',/Salida/.test(d)&&/Yaguara/.test(d)&&/Entrega/.test(d)&&/Almacén Polar/.test(d));
   await p.evaluate(()=>{const st=__ev('st');st.perfil={rol:'escolta',invitado:'h',escoltaId:'e1',documento:'2'};st.myInv={rol:'escolta'};st.isOwner=false;st.view='esc';st.modal=null;__ev('render')(true)});
   const c=await p.evaluate(()=>[...document.querySelectorAll('[data-enav]')].map(e=>(e.dataset.enavp||'destino')+':'+e.textContent.trim()));
-  T('custodio: antes de salir tiene «Navegar a la salida» y «Navegar al destino» ('+c.join(' | ')+')',c.length===2&&/^salida:Navegar a la salida/.test(c[0])&&/^destino:Navegar al destino/.test(c[1]));
+  T('custodio: antes de salir tiene «Navegar a la salida» y todavía no «Navegar al destino» (1.9.55) ('+c.join(' | ')+')',c.length===1&&/^salida:Navegar a la salida/.test(c[0]));
   await p.evaluate(()=>document.querySelector('[data-enavp="salida"]').click());await p.waitForTimeout(600);
   let L=await p.evaluate(()=>window.__llam.filter(x=>x[0]==='nav_ruta').pop());
   T('«Navegar a la salida» lleva al punto exacto de salida',!!L&&L[1].hasta[0]===10.4701&&L[1].hasta[1]===-66.9102);
-  await p.evaluate(()=>__ev('navCerrar')());await p.evaluate(()=>document.querySelector('[data-enav]:not([data-enavp])').click());await p.waitForTimeout(600);
+  await p.evaluate(()=>{__ev('navCerrar')();const st=__ev('st');st.servicios[0].inicioRuta=new Date().toISOString();st.servicios[0].estado='ruta';__ev('render')(true)});await p.evaluate(()=>document.querySelector('[data-enav]:not([data-enavp])').click());await p.waitForTimeout(600);
   L=await p.evaluate(()=>window.__llam.filter(x=>x[0]==='nav_ruta').pop());
   T('«Navegar al destino» lleva al punto exacto de entrega, no al centro de la ciudad',!!L&&L[1].hasta[0]===10.1985&&L[1].hasta[1]===-67.9712);
   await p.evaluate(()=>__ev('navCerrar')());
