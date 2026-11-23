@@ -294,6 +294,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 
 **Guía con código de barras en bloque (1.9.41)**
 - En el detalle, número de guía y código de barras forman un solo bloque; los precintos llevan su rótulo.
+- Menú «Más» del celular = todo lo del menú de usuario que no está en la barra, con icono y agrupado (Operación, Comunicación, Registros, Administración, Ayuda) y las mismas reglas de rol y plan. Genere ambos menús desde una sola lista para que no se separen.
 - Modo TV: 3 vistas (Tarjetas con columnas automáticas, Grande para ver de lejos solo en pantallas anchas, Lista). Tarjeta: estado + guía / empresa / ruta abreviada y completa / salida o ubicación / personal o reporte; color por estado.
 - Listas (En Ruta, Entregados, Monitoreo): ruta en grande siempre abreviada (código de la ciudad o uno automático de 3 letras sin «de/del/la»; que no choquen ciudades parecidas) y nombres completos una sola vez. Mediana: guía · fecha · estado / empresa + ruta corta / precintos a la izquierda / ubicación. Lista angosta: guía · estado / empresa completa · precinto / fecha · ruta corta; ancha en 2 líneas con columna de guía fija.
 

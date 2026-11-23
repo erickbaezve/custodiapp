@@ -160,6 +160,7 @@ P = [
     ("Listas ordenadas: ruta abreviada, empresa completa, precintos (1.9.49)", ["node", "pruebas/v1949_listas_orden.js"]),
     ("Copia en Google Drive con MySQL/MariaDB: intercalación (1.9.50)", ["php", "pruebas/v1950_gdrive_mysql.php"]),
     ("Modo TV: 3 vistas (Tarjetas, Grande, Lista) (1.9.50)", ["node", "pruebas/v1950_tv_vistas.js"]),
+    ("Menú «Más» con todo lo del menú ☰ y sus iconos (1.9.50)", ["node", "pruebas/v1950_menu_mas.js"]),
     ("Telegram: webhook con 403 se repara o se explica", ["php", "pruebas/v1918_telegram_webhook.php", str(srv)]),
     ("Barrido de pantallas (roles, tamaños y temas)", ["node", "pruebas/barrido.js"]),
 ]

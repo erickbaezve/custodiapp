@@ -31,7 +31,7 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
-## 1.9.50 · 23 de noviembre de 2026 (Claude) — Copia en Google Drive con MySQL, modo TV con 3 vistas
+## 1.9.50 · 23 de noviembre de 2026 (Claude) — Copia en Google Drive con MySQL, modo TV con 3 vistas, menú «Más» completo
 
 **Pedido del dueño** (capturas en Android con la 1.9.49): «la copia de Drive no funciona» (aviso `SQLSTATE[HY000]: General error: 1267 Illegal mix of collations (utf8mb4_0900_ai_ci,IMPLICIT) and (utf8mb4_unicode_ci,IMPLICIT) for operation '='`); «el precinto en Entregados está muy pegado al estado»; «los 2 primeros botones de vista del modo TV son prácticamente iguales, no sé si 4 vistas sean mucho para móvil y PC; reestructura esas vistas, dame una mejor propuesta».
 
@@ -42,6 +42,10 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 - **Modo TV reestructurado**: de 4 vistas (Compacta y Normal casi iguales, Grande, Lista) a 3: **Tarjetas** (columnas automáticas: 1 en celular, 2 tableta, 3–4 PC/TV), **Grande** (para ver de lejos: ruta de 52 px, empresa de 26 px; solo en pantallas anchas) y **Lista** (tabla en PC; 3 líneas en el celular con hora corta). Tarjeta nueva: estado + guía compacta / empresa (2 líneas) / ruta abreviada (`abrC`) y completa / salida o ubicación / personal o reporte; el borde y el rótulo del estado con el color del estado. Las vistas guardadas «compacta» y «normal» pasan solas a Tarjetas; «Grande» en el celular pasa a Tarjetas. Se quitaron `tvItin`, `tvItinLista` y `tvLista` (reemplazadas por `tvCard`, `tvFila`, `tvCuerpo`).
 - Problemas: usé la misma clase (`t2g`) para la rejilla y para la guía (la guía salía estirada); y el color del borde en la lista no cambiaba por especificidad. Ambos corregidos antes de probar.
 - Prueba nueva `v1950_tv_vistas.js` (40/40: 390, 1366 y 1920 px; Itinerario y En ruta; botones visibles; vistas viejas; empresa sin cortar; Grande más grande y con menos columnas; colores por estado).
+
+- **Menú «Más» completo** (pedido: «hay cosas en el menú hamburguesa que no están en el menú Más; intégralas con su icono»): «Más» ahora incluye todo lo del menú ☰ que no está en la barra, con las mismas condiciones de rol y plan: Analítica, Bitácora y asistencia, Archivo mensual; Chats con custodios / con operadores / con la administración, WhatsApp, Telegram (cuenta); Configuración de la empresa, Personalización, Almacenamiento, Limpieza y uso, Mi membresía; Reportar un error, Ayuda y Acerca de. 15 iconos nuevos (`IC.*`). Grupos: Operación, Comunicación, Registros, Administración, Ayuda. «Camiones» caía en Operación (faltaba en los grupos): ahora en Registros. «Chat con la administración» cierra la hoja al abrirse.
+- Problema: otra vez un comentario `//` a mitad de línea (en la prueba) dejó el código sin efecto; se cambió por `/* */`.
+- Prueba nueva `v1950_menu_mas.js` (14/14: coordinador y operador; nada del ☰ falta, todos con icono, sin repetidos, agrupados, el operador no ve opciones de coordinador, tocar abre la vista y cierra la hoja).
 
 **Pendiente:** confirmar en el servidor real que la copia en Google Drive abre y copia (la tabla se repara al abrir la sección).
 
