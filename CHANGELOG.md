@@ -2,6 +2,16 @@
 
 El detalle de cada versión, con los problemas encontrados y los pendientes, está en `docs/BITACORA.md`. Los informes de auditoría están en `docs/auditoria/`.
 
+## 1.9.73 (24-nov-2026)
+
+- **Diseños nuevos de los documentos para el cliente**, a elegir en Personalización:
+  - Correos de novedad y de cumplido: Clásico, A (Compacto), B (Línea de tiempo) o C (Ejecutivo).
+  - PDF del reporte y del cumplido: Clásico o Nuevo, con QR de verificación.
+  - Link público: Clásico o Nuevo, para celular, tablet y computador.
+- **Qué mostrar:** mapa de rutas, equipo, botones de contacto y paradas.
+- **Mapa** del inicio y de la entrega con la ruta planificada y el recorrido real del servicio (GPS de todos sus equipos o reportes con ubicación).
+- Todos con logo, guía con código de barras, colores por gravedad y datos de la empresa al pie.
+
 ## 1.9.72 (24-nov-2026)
 
 - **BAK-05:** restaurar repone ajustes, chats de Telegram y la app de códigos de cada usuario, sin tocar el estado propio del servidor.

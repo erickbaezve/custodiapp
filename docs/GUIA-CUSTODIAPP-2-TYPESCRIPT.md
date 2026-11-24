@@ -218,6 +218,8 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 
 **Reportes (1.9.72)**: el enlace de mapa de un reporte sale solo con coordenadas adjuntas (nunca buscando el texto de la ubicación). En el reporte del coordinador u operador la ubicación del GPS no se adjunta sola: se toca «Ubicación del GPS». Las tarjetas del chofer y los custodios en el correo llevan solo iconos (llamar, WhatsApp, Telegram), solo los canales que la persona tiene, en una columna. Cuide que cada botón tenga un atributo `data-*` propio: dos funciones con el mismo atributo dejaron «Editar reporte» sin funcionar desde 1.9.18.
 
+**Diseño de documentos (1.9.73)**: el coordinador elige el diseño de cada documento (correo de novedad, correo de cumplido, PDF, link público): clásico o plantillas A (compacto), B (línea de tiempo) y C (ejecutivo), y qué mostrar (mapa de rutas, equipo, botones de contacto, paradas). Un solo modelo de datos alimenta todas las plantillas. Los correos, en tablas con estilos en línea, apilados en el celular. Todos llevan logo, guía con código de barras, colores por gravedad (normal, precaución, crítica, inicio, entregado) y datos de la empresa al pie. El mapa muestra la ruta planificada punteada y el recorrido real (GPS de todos los equipos del servicio, o los reportes con ubicación). El PDF del cumplido trae QR de verificación. El link público se adapta a 1, 2 o 3 columnas.
+
 **Iconos**: favicon (.ico + PNG 192) también en la página pública de seguimiento; ícono de iPhone 180 px sin transparencia; ícono «maskable» con 10 % de margen; favicon por defecto en el panel.
 
 ### 5.3 Agregado en la versión PHP 1.9.1 a 1.9.11 (paridad obligatoria)
@@ -448,7 +450,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 18. **Ids que solo difieren en mayúsculas** (`navx` y `navX`) chocan en páginas sin doctype (modo quirks). Use nombres distintos y siempre `<!doctype html>`.
 19. **Pantallas con mapa que se actualizan solas** (navegación): créelas fuera del render general para que el mapa no se destruya en cada actualización de datos.
 
-## 11. Estado al 24-nov-2026 (versión PHP 1.9.72)
+## 11. Estado al 24-nov-2026 (versión PHP 1.9.73)
 
 - Hecho y probado: todo lo de las secciones 5, 5.1 y 5.2. Detalle versión por versión en `docs/BITACORA.md` y `docs/seguimiento/versiones.html`.
 - Pendiente del dueño (no es código): revocar el token del bot de Telegram que se compartió en un chat; endurecer el VPS (llave SSH, firewall, fail2ban, MySQL cerrado); reglas de Nginx si se usa; SPF/DKIM/DMARC; almacenamiento S3 para respaldos; correr las pruebas en el VPS con MySQL.
@@ -510,3 +512,4 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 67. **«Leer y después escribir» siempre es una carrera** (1.9.69): la rotación de sesiones, la aprobación de odómetros y la telemetría leían, decidían y escribían en pasos separados. Con 10 pedidos a la vez se crearon hasta 4 sesiones sucesoras. La decisión debe estar dentro de la escritura (UPDATE condicional y rowCount) o de una transacción con bloqueo. En SQLite, PDO no ve un BEGIN hecho con exec(): use helpers propios.
 68. **Pruebe contra el motor de producción** (1.9.71): con SQLite, la revocación durante una rotación, el «leer y después insertar» de los ajustes y el límite de intentos fallaban de forma distinta que con MariaDB. Use MariaDB o MySQL reales en las pruebas de concurrencia, un S3 real con firma verificada (no un simulador que acepte cualquier firma) y revise los logs del servidor web buscando secretos.
 69. **Un atributo por acción y pruebas que hagan clic** (1.9.72): «Editar reporte» y «Editar ruta» usaban el mismo `data-redit`, y «quitar foto» el mismo `data-fdel` que «eliminar servicio». El primer manejador cortaba y el botón no hacía nada. Las pruebas de interfaz deben hacer clic de verdad, no solo revisar que el botón existe. Y toda operación de varios pasos sobre archivos y base (rotar claves, restaurar) necesita un punto de confirmación único y una recuperación probada cortando el proceso.
+70. **Diseñe primero y deje elegir** (1.9.73): las propuestas se aprobaron en un lienzo antes de programarlas, y el diseño anterior quedó como opción «Clásico». Las pruebas que verificaban el diseño viejo ahora lo eligen de forma explícita. Revise los correos con capturas en el ancho de un celular: lo que se ve bien en el escritorio se puede aplastar. Y no traduzca dos veces: un texto ya traducido no debe volver a buscarse en la tabla.

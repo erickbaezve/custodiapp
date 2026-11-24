@@ -491,6 +491,36 @@ Detalle técnico: `docs/HARDENING.md` y `docs/SEGURIDAD.md`.
 - **Título de la pestaña**: «Nombre – Slogan · Empresa».
 - **Ingreso**: muestra logo, nombre, lema, versión y pie del desarrollador; con reCAPTCHA activo la tarjeta se ajusta a los 304 px de la casilla y la deja centrada. Tres pestañas: Usuario | Custodio | Chofer.
 
+### 19.1 Diseño de reportes, cumplidos y link público (1.9.73)
+
+Menú → Más herramientas → **Personalización** → «Diseño de reportes, cumplidos y link público». Lo elige el coordinador para toda la empresa.
+
+| Documento | Diseños |
+| --- | --- |
+| Correo de novedad (inicio, en ruta, novedades) | Clásico · A Compacto · B Línea de tiempo · C Ejecutivo |
+| Correo de cumplido (al entregar) | Clásico · A · B · C |
+| PDF del reporte y del cumplido | Clásico · Nuevo |
+| Link público | Clásico · Nuevo |
+
+**Qué llevan todos los diseños nuevos:**
+- Logo y nombre de la empresa.
+- Guía con código de barras.
+- Colores por gravedad: Normal en verde, Precaución en ámbar, Crítica en rojo, Inicio en azul, Entregado en verde.
+- Datos de la empresa al pie: razón social, ID fiscal, dirección, sala 24 h, WhatsApp, Telegram, correo y web.
+
+**Qué mostrar** (casillas):
+- Mapa con la ruta planificada y el recorrido real.
+- Chofer y custodios.
+- Botones de contacto del equipo: solo los canales que cada persona tiene.
+- Paradas programadas.
+
+**El mapa** del inicio y de la entrega dibuja la ruta planificada punteada en azul y el recorrido real en verde. El recorrido sale del GPS de todos los equipos del servicio (camión, chofer y custodios); si no hay GPS, de los reportes que trajeron ubicación.
+
+**Otros detalles:**
+- Un reporte sin ubicación adjunta dice «Escrita por la sala» y no lleva enlace al mapa.
+- El PDF del cumplido trae un **QR de verificación** cuando el servicio tiene link público.
+- El link público nuevo se adapta a celular, tablet y computador. Muestra la ubicación actual, el mapa, las etapas con las paradas, los reportes por día, los datos de la carga con su código de barras, el contacto con la sala y, al entregar, quién recibió y la calificación con estrellas.
+
 ## 20. Trabajo sin conexión, sincronización y apps
 
 - La interfaz guarda todo en el equipo (IndexedDB) con una cola de cambios y sincroniza con `api/index.php?r=sync` al volver la señal. El indicador inferior muestra «Sincronizado» o «N cambios por enviar · Sincronizar ahora» (Menú → 🔄).
@@ -807,6 +837,7 @@ Detalle técnico: `docs/HARDENING.md` y `docs/SEGURIDAD.md`.
 | **v364 · 1.9.46** | **Capacidad para 3.000 servicios al mes y guías de puesta en marcha.** (1) El tiempo real (avisos al instante) consulta el último cambio en caché (APCu o un archivo en `datos/`): una consulta por segundo para todo el servidor, no una por pantalla. (2) En **Integraciones → Servidor y recursos → «Capacidad: tiempo real»** se puede dejar el tiempo real solo para la sala: custodios, choferes y visitantes ven los cambios cada 20 s y no ocupan procesos del servidor (recomendado con 30 o más conectados). Con el tiempo real apagado, el servidor responde al instante (antes dormía 8 s ocupando un proceso). (3) Documentos nuevos: **`SERVIDOR-3000.md`** (3.000 servicios al mes con 100 conectados: servidor, correo de ~600.000 entregas al mes y fotos) y **`PUESTA-EN-MARCHA.md`** (pasos para trabajar con clientes reales). (4) En «Entregados», más espacio entre el precinto y «Ubicación actual». |
 | **v365 · 1.9.47** | **«Capacidad para su volumen» en el celular.** En *Integraciones → Servidor y recursos*, la tabla de capacidad (lectura de servicios, memoria de PHP, memoria y núcleos del servidor, primera sincronización) se ve en tarjetas en el celular en vez de 4 columnas aplastadas. La recomendación de servidor quedó alineada con `SERVIDOR-3000.md`: hasta 3.000 servicios al mes, 4 vCPU · 8 GB · 80 GB y fotos en S3 (o disco de 300 GB), y el aviso del volumen de correo (≈600.000 entregas al mes con 20 destinatarios) con un proveedor de envío. |
 | **v366 · 1.9.48** | **Copia nocturna en Google Drive.** En *Integraciones → «Copia en Google Drive»*: cada noche (por omisión de 1 a 5 a. m.) el sistema copia a su Google Drive las **fotos** y los **correos enviados**, ordenados por guía (`Custodiapp/AAAA-MM/<Guía>/` y `…/<Guía>/Correos/`; lo que no es de un servicio va a `Custodiapp/Otros/`), por tandas para no cargar el servidor. Opción **«Liberar del servidor las fotos con más de N días»** (recomendado 90): las fotos ya copiadas y comprobadas (misma huella MD5) se borran del disco del VPS y el sistema las trae de Drive cuando alguien abre un reporte viejo: el VPS necesita mucho menos disco. Conexión: en console.cloud.google.com cree un proyecto, active Google Drive API, configure la pantalla de consentimiento (publicada) y un «ID de cliente de OAuth» de tipo «Aplicación web» con el URI de redirección que muestra la pantalla; pegue el ID y el secreto, guarde y toque **«Conectar con Google»**. El sistema pide solo el permiso **drive.file** (ve únicamente lo que él mismo sube, no el resto de su Drive); el secreto y el permiso quedan cifrados. Botones «Copiar ahora» y «Desconectar»; contadores de fotos copiadas, pendientes y liberadas, y correos copiados. Con 3.000 servicios al mes, ~18 GB de fotos al mes: use una cuenta con espacio (Google One 2 TB o Workspace). |
+| **v391 · 1.9.73** | Nuevos diseños de los documentos que recibe el cliente, a elegir en Personalización: correos de novedad y de cumplido (A, B o C), PDF del reporte y del cumplido, y link público para celular, tablet y computador. Todos con logo, guía con código de barras, colores por gravedad y datos de la empresa. El mapa del inicio y de la entrega muestra la ruta planificada y el recorrido real. El diseño de siempre queda como «Clásico». |
 | **v390 · 1.9.72** | Restaurar un respaldo devuelve también los ajustes, los chats de Telegram y la app de códigos de cada usuario. Si el cambio de la clave maestra se corta a la mitad, el sistema queda en mantenimiento y `php cli/clave_maestra.php recuperar` lo deja todo con una sola clave. Las paradas ya no se marcan con posiciones viejas. En el reporte por correo, el chofer y los custodios aparecen en una columna, con iconos solo de los canales que tienen. El enlace de mapa de un reporte sale solo si se adjuntó una ubicación. «Editar» un reporte vuelve a funcionar. |
 | **v389 · 1.9.71** | **Versión final candidata a producción.** Cerrar sesión cierra todos los tokens de ese equipo aunque coincida con una renovación. Una lectura de odómetro vieja o rechazada ya no cambia el kilometraje. Los pedidos simultáneos ya no dan errores ni pasan el límite de intentos. Las fotos en S3 compatibles (MinIO, R2) funcionan con puerto propio. Los registros del servidor no guardan claves ni enlaces privados. Nuevo `php cli/migrar.php` para aplicar la base de datos después de actualizar. Configuración de Nginx con HTTPS lista (`docker/nginx/`). |
 | **v388 · 1.9.70** | **Respaldos de bases grandes.** El respaldo diario de datos se arma y se restaura por partes: una base con 40.000 documentos se respalda con poca memoria, y si una restauración falla a la mitad no queda nada cambiado. Los respaldos anteriores se siguen abriendo. Nuevo **mapa de flujos** (`docs/flujos/flujos.html`): cómo funciona cada función, quién la usa, en qué plan está y dónde se encuentra. El menú dice «Itinerario» (antes tenía una falta). |

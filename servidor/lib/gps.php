@@ -277,6 +277,32 @@ function gps_servicio_tx($sid, callable $f) {
    leídos antes (p. ej. al volver la señal), la API conserva el valor del GPS en vez de pisarlo (ver $RES en api/index.php). */
 function gps_marcar_c(array &$s, $campo) { $c = is_array($s['_c'] ?? null) ? $s['_c'] : []; $c[$campo] = [ahora_ms(), 'gps']; $s['_c'] = $c; }
 
+/* 1.9.73: recorrido real de un servicio para el mapa del correo, el PDF y el link público. Posiciones de TODOS sus equipos GPS (asignado al
+   servicio, el del camión por placa y los teléfonos del chofer y los custodios) entre la salida y la entrega; si no hay GPS, los
+   reportes que traen coordenadas. Se reduce a $max puntos repartidos en el tiempo. Devuelve [[lat, lon], …] en orden. */
+function gps_recorrido_servicio($sid, $max = 400) {
+    $s = doc_get('servicios/' . $sid); if (!is_array($s)) return [];
+    $ms = fn($iso) => ($t = strtotime((string) $iso)) ? $t * 1000 : 0;
+    $ini = $ms($s['inicioRuta'] ?? '') ?: ($ms($s['creado'] ?? '') ?: ahora_ms() - 3 * 86400000); $fin = $ms($s['entregadoEn'] ?? '') ?: ahora_ms();
+    $pl = strtoupper(preg_replace('/\s+/', '', (string) ($s['placa'] ?? '')));
+    $per = array_filter([['chofer', (string) (($s['conductor'] ?? [])['conId'] ?? '')], ['chofer', (string) (($s['conductor2'] ?? [])['conId'] ?? '')], ['escolta', (string) (($s['escolta'] ?? [])['escId'] ?? '')], ['escolta', (string) (($s['escolta2'] ?? [])['escId'] ?? '')]], fn($x) => $x[1] !== '');
+    $pts = [];
+    try {
+        esquema_gps_asig(); // columnas de asignación a una persona (si la base es anterior)
+        foreach (q('SELECT imei, servicio_id, placa, asig_tipo, asig_id FROM gps_dispositivos')->fetchAll() as $d) {
+            $mio = (string) ($d['servicio_id'] ?? '') === (string) $sid || ($pl !== '' && strtoupper(preg_replace('/\s+/', '', (string) ($d['placa'] ?? ''))) === $pl);
+            foreach ($per as [$tp, $id]) if (!$mio && (string) ($d['asig_id'] ?? '') === $id && in_array((string) ($d['asig_tipo'] ?? ''), $tp === 'chofer' ? ['chofer'] : ['escolta', 'custodio'], true)) $mio = true;
+            if (!$mio) continue;
+            foreach (q('SELECT t, lat, lon FROM gps_posiciones WHERE imei=? AND t>=? AND t<=? ORDER BY t LIMIT 20000', [$d['imei'], $ini, $fin])->fetchAll() as $p) $pts[] = [(int) $p['t'], (float) $p['lat'], (float) $p['lon']];
+        }
+    } catch (Throwable $e) {}
+    if (!$pts) foreach (q("SELECT data FROM docs WHERE coll=? AND eliminado=0", ['servicios/' . $sid . '/reportes'])->fetchAll() as $r) {
+        $x = json_decode((string) $r['data'], true); $c = array_map('floatval', explode(',', str_replace(' ', '', (string) ($x['coords'] ?? ''))));
+        if (count($c) === 2 && ($c[0] || $c[1])) $pts[] = [$ms($x['t'] ?? ''), $c[0], $c[1]]; }
+    usort($pts, fn($a, $b) => $a[0] <=> $b[0]);
+    $n = count($pts); if ($n > $max) { $o = []; for ($i = 0; $i < $max; $i++) $o[] = $pts[(int) round($i * ($n - 1) / ($max - 1))]; $pts = $o; }
+    return array_map(fn($p) => [round($p[1], 5), round($p[2], 5)], $pts);
+}
 /* 1.9.25: paradas programadas. Si el GPS pasa a menos de 300 m de una parada con coordenadas, se anota la hora de llegada; al
    alejarse más de 500 m, la de salida. La app muestra «✓ 13:42», el tiempo que estuvo y si pasó del permitido. */
 function gps_dist_m($a1, $o1, $a2, $o2) { $r = 6371000; $p = M_PI / 180; $x = sin(($a2 - $a1) * $p / 2) ** 2 + cos($a1 * $p) * cos($a2 * $p) * sin(($o2 - $o1) * $p / 2) ** 2; return 2 * $r * asin(min(1, sqrt($x))); }

@@ -104,3 +104,26 @@ No ejecutables aquí (pendientes, no aprobadas): apps Android/iOS/escritorio, `d
 - iOS.
 - El VPS de staging.
 - El bucket de producción.
+
+## 1.9.73 (24-nov-2026)
+
+**Suite completa: 2955/2955 comprobaciones**, versión 1.9.73, con las pasadas de MariaDB y S3 reales.
+
+**Primera corrida: 2954/2955.** El link público nuevo no mostraba los nombres del chofer y de los custodios, que la página clásica sí mostraba. Se corrigió.
+
+**Pruebas nuevas:**
+
+| Prueba | Resultado |
+|---|---|
+| `v1973_correo_plantillas` | 22/22 en SQLite y en MariaDB |
+| `v1973_recorrido` | 5/5 en SQLite y en MariaDB |
+| `v1973_seguimiento` (navegador real en móvil y PC) | 11/11 |
+| `v1973_documentos_ui` | 13/13 |
+
+**Revisión visual:** capturas de los correos A, B y C en móvil y PC, del link público en móvil, tablet y PC (en ruta y entregado) y del PDF del cumplido. Se corrigieron:
+- el chip que aplastaba la ubicación en el celular;
+- el degradado CSS de la línea de tiempo;
+- el tamaño del código de barras en el PDF;
+- el ancho de la página pública en el computador.
+
+**No probado aquí:** la vista en clientes de correo reales (Gmail, Outlook, Apple Mail). Los correos usan tablas con estilos en línea, pero conviene enviar un correo de prueba a cada uno.

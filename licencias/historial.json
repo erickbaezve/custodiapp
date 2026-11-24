@@ -1,5 +1,9 @@
 [
 {
+"v": "v391 · 1.9.73",
+"t": "Nuevos diseños de los documentos que recibe el cliente, a elegir en Personalización: correos de novedad y de cumplido (A, B o C), PDF del reporte y del cumplido, y link público para celular, tablet y computador. Todos con logo, guía con código de barras, colores por gravedad y datos de la empresa. El mapa del inicio y de la entrega muestra la ruta planificada y el recorrido real. El diseño de siempre queda como «Clásico»."
+},
+{
 "v": "v390 · 1.9.72",
 "t": "Restaurar un respaldo devuelve también los ajustes, los chats de Telegram y la app de códigos de cada usuario. Si el cambio de la clave maestra se corta a la mitad, el sistema queda en mantenimiento y `php cli/clave_maestra.php recuperar` lo deja todo con una sola clave. Las paradas ya no se marcan con posiciones viejas. En el reporte por correo, el chofer y los custodios aparecen en una columna, con iconos solo de los canales que tienen. El enlace de mapa de un reporte sale solo si se adjuntó una ubicación. «Editar» un reporte vuelve a funcionar."
 },

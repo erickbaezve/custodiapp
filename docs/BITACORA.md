@@ -31,6 +31,51 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.73 · 24 de noviembre de 2026 (Claude) — Diseños nuevos de correos, PDF y link público, con selector en el panel
+
+- **Pedido del dueño:** aprobó las propuestas del lienzo («Propuestas reporte y seguimiento») y pidió programarlas con un selector en la configuración.
+- **Configuración:**
+  - `config/general · marca.docs` = {nov, cum, pdf, pub}, con valores 'clasico', 'A', 'B' o 'C'.
+  - `marca.docsOpc` = {rutas, equipo, tel, paradas}.
+  - Tarjeta en Personalización (`docsDisenoHtml`). Por defecto, A.
+- **Correos** (`lib/correo_plantillas.php`, nuevo):
+  - Plantillas A (Compacto), B (Línea de tiempo) y C (Ejecutivo), para la novedad y para el cumplido.
+  - Hechas con tablas y estilos en línea; se apilan en el celular.
+  - `crep_armar()` arma un modelo único y elige la plantilla. La clásica sigue igual.
+  - `crep_equipo()` acepta ocultar los botones de contacto.
+- **Mapa del correo** (`rutaPng` en la app):
+  - Ruta planificada punteada en azul, recorrido real en verde y leyenda.
+  - Nueva API `servicio_recorrido` con `gps_recorrido_servicio()` en `lib/gps.php`: posiciones de todos los equipos del servicio (asignado, placa, chofer y custodios) entre la salida y la entrega; si no hay GPS, los reportes con coordenadas; hasta 400 puntos.
+- **PDF** (`pdfNuevoHtml` en la app):
+  - Cumplido y reporte del servicio con logo, datos de la empresa, código de barras, estado por gravedad, cuadrícula de datos, mapa, quién recibió, firma y foto, novedades con color, paradas y equipo.
+  - QR de verificación si hay link público.
+  - Con PDF en «Clásico» se usa el de siempre.
+- **Link público** (`seguimiento.js` y `seguimiento.css`, `nuevoHtml` y `mapaRutas`):
+  - Diseño nuevo en una columna en el celular, dos en tablet y tres en el computador.
+  - Mapa Leaflet con la ruta planificada (aproximada: salida, paradas y destino) y el recorrido real.
+  - Etapas con las paradas, reportes por día con color, datos de la carga con código de barras, contacto con la sala y pie de la empresa.
+  - Al entregar, quién recibió y la encuesta de estrellas, que ya existía.
+  - La API `seguimiento` suma: tpl, opc, nivel y fuente de cada reporte, plan, recorrido, paradasEst y emp. Sigue sin teléfonos ni cédulas del equipo.
+- **Pruebas nuevas:**
+  - `v1973_correo_plantillas` (22/22 en SQLite y MariaDB).
+  - `v1973_recorrido` (5/5 en SQLite y MariaDB).
+  - `v1973_seguimiento` (11/11, con navegador real).
+  - `v1973_documentos_ui` (13/13).
+  - `v1930_telegram_alertas` y `v1958_correo_unico` ahora eligen «Clásico» de forma explícita, porque prueban ese diseño.
+- **Problemas encontrados y corregidos al probar:**
+  - En la plantilla A, el chip de la novedad en su propia columna aplastaba la ubicación en el celular; ahora va debajo.
+  - La línea de tiempo de B usaba un degradado CSS que muchos correos no muestran; se quitó.
+  - El SVG del código de barras no tenía tamaño en el PDF.
+  - Las barras de color de la tabla del PDF eran muy anchas.
+  - En la página pública, el contenedor de 720 px limitaba la vista de computador, y la tercera columna no se estiraba.
+  - **Error de traducción que ya existía:** el traductor de la página pública traduce dos veces («Mercancía» → «Cargo» → «Position», porque «Cargo» también es una palabra en español). Se evitó con «Contenido de la carga». Queda pendiente corregir el traductor para que no vuelva a traducir un texto ya traducido.
+- **Suite:** 2955/2955 con MariaDB y S3 reales.
+  - La primera corrida dio 2954/2955: el link público nuevo mostraba «1 custodio» en vez de los **nombres** del chofer y de los custodios, que la página clásica sí mostraba.
+  - Se recuperaron los nombres con su vehículo. Lo detectó `v1933_dos_custodios`.
+- **Pendientes:**
+  - Los correos (todas las plantillas, igual que el clásico) salen solo en español.
+  - La ruta planificada del link público es aproximada (tramos rectos); la del correo y el PDF sigue las calles (OSRM).
+
 ## 1.9.72 · 24 de noviembre de 2026 (Claude) — BAK-05, INF-05, GPS-09 y pedidos del dueño sobre reportes
 
 - **BAK-05 (restauración incompleta):**

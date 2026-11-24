@@ -25178,5 +25178,265 @@
 "ya estaba confirmada en la base: se terminó. Clave nueva: huella",
 "was already confirmed in the database: it was completed. New key: fingerprint",
 "já estava confirmada no banco: foi concluída. Chave nova: impressão"
+],
+[
+"Al entregar: quién recibió, firma, foto, rutas y resumen del viaje",
+"On delivery: who received, signature, photo, routes and trip summary",
+"Na entrega: quem recebeu, assinatura, foto, rotas e resumo da viagem"
+],
+[
+"Botones de contacto del equipo (solo los canales que cada persona tiene)",
+"Team contact buttons (only the channels each person has)",
+"Botões de contato da equipe (apenas os canais que cada pessoa tem)"
+],
+[
+"CAMIÓN",
+"TRUCK",
+"CAMINHÃO"
+],
+[
+"Contenido de la carga",
+"Load contents",
+"Conteúdo da carga"
+],
+[
+"Correo de cumplido",
+"Proof of delivery email",
+"E-mail de comprovante de entrega"
+],
+[
+"Correo de novedad",
+"Incident email",
+"E-mail de ocorrência"
+],
+[
+"Código QR de verificación",
+"Verification QR code",
+"Código QR de verificação"
+],
+[
+"DURACIÓN",
+"DURATION",
+"DURAÇÃO"
+],
+[
+"Diseño de reportes, cumplidos y link público",
+"Design of reports, proofs of delivery and public link",
+"Design de relatórios, comprovantes e link público"
+],
+[
+"Diseño guardado para toda la empresa.",
+"Design saved for the whole company.",
+"Design salvo para toda a empresa."
+],
+[
+"EQUIPO DEL SERVICIO",
+"SERVICE TEAM",
+"EQUIPE DO SERVIÇO"
+],
+[
+"ETAPAS DEL VIAJE",
+"TRIP STAGES",
+"ETAPAS DA VIAGEM"
+],
+[
+"Elija el diseño de cada documento. Todos llevan el logo, la guía con código de barras, los colores por gravedad y los datos de la empresa al pie.",
+"Choose the design of each document. All carry the logo, the waybill with its barcode, the severity colors and the company details in the footer.",
+"Escolha o design de cada documento. Todos levam o logotipo, a guia com código de barras, as cores por gravidade e os dados da empresa no rodapé."
+],
+[
+"En camino",
+"On the way",
+"A caminho"
+],
+[
+"En la parada ·",
+"At the stop ·",
+"Na parada ·"
+],
+[
+"En vivo ·",
+"Live ·",
+"Ao vivo ·"
+],
+[
+"Entrega en",
+"Delivery in",
+"Entrega em"
+],
+[
+"Escrita por el custodio",
+"Written by the escort",
+"Escrita pela escolta"
+],
+[
+"Escrita por la sala",
+"Written by the control room",
+"Escrita pela central"
+],
+[
+"Estado actual:",
+"Current status:",
+"Status atual:"
+],
+[
+"Inicio de ruta, en ruta y novedades (normal, precaución y crítica)",
+"Route start, on route and incidents (normal, caution and critical)",
+"Início de rota, em rota e ocorrências (normal, atenção e crítica)"
+],
+[
+"LUGAR DE ENTREGA",
+"DELIVERY PLACE",
+"LOCAL DE ENTREGA"
+],
+[
+"La página que abre el cliente desde el correo o el mensaje",
+"The page the customer opens from the email or message",
+"A página que o cliente abre pelo e-mail ou mensagem"
+],
+[
+"Link público",
+"Public link",
+"Link público"
+],
+[
+"Lo que se descarga o se imprime",
+"What is downloaded or printed",
+"O que é baixado ou impresso"
+],
+[
+"Línea punteada: ruta planificada · línea verde: recorrido real",
+"Dashed line: planned route · green line: actual route",
+"Linha tracejada: rota planejada · linha verde: percurso real"
+],
+[
+"Mapa con la ruta planificada y el recorrido real",
+"Map with the planned route and the actual route",
+"Mapa com a rota planejada e o percurso real"
+],
+[
+"NOVEDADES DEL VIAJE ·",
+"TRIP INCIDENTS ·",
+"OCORRÊNCIAS DA VIAGEM ·"
+],
+[
+"PDF del reporte y del cumplido",
+"Report and proof of delivery PDF",
+"PDF do relatório e do comprovante"
+],
+[
+"Paradas programadas y su tiempo",
+"Scheduled stops and their time",
+"Paradas programadas e seu tempo"
+],
+[
+"Qué mostrar",
+"What to show",
+"O que mostrar"
+],
+[
+"RECIBIÓ",
+"RECEIVED BY",
+"RECEBEU"
+],
+[
+"REPORTE DEL SERVICIO",
+"SERVICE REPORT",
+"RELATÓRIO DO SERVIÇO"
+],
+[
+"RUTA",
+"ROUTE",
+"ROTA"
+],
+[
+"Ruta planificada",
+"Planned route",
+"Rota planejada"
+],
+[
+"Ruta planificada y recorrido real",
+"Planned route and actual route",
+"Rota planejada e percurso real"
+],
+[
+"SU CARGA",
+"YOUR CARGO",
+"SUA CARGA"
+],
+[
+"Salida de",
+"Departure from",
+"Saída de"
+],
+[
+"Se actualiza solo · hora de",
+"Updates automatically · time in",
+"Atualiza sozinho · hora de"
+],
+[
+"Su carga inició el recorrido",
+"Your cargo started the trip",
+"Sua carga iniciou o percurso"
+],
+[
+"UBICACIÓN ACTUAL",
+"CURRENT LOCATION",
+"LOCALIZAÇÃO ATUAL"
+],
+[
+"Ubicación adjunta",
+"Attached location",
+"Localização anexada"
+],
+[
+"Verifique este documento escaneando el código.",
+"Verify this document by scanning the code.",
+"Verifique este documento escaneando o código."
+],
+[
+"críticas",
+"critical",
+"críticas"
+],
+[
+"· enlace privado de esta guía",
+"· private link for this waybill",
+"· link privado desta guia"
+],
+[
+"¿DUDAS SOBRE SU CARGA?",
+"QUESTIONS ABOUT YOUR CARGO?",
+"DÚVIDAS SOBRE SUA CARGA?"
+],
+[
+"ÚLTIMO REPORTE",
+"LAST REPORT",
+"ÚLTIMO RELATÓRIO"
+],
+[
+"Recorrido real",
+"Actual route",
+"Percurso real"
+],
+[
+"Carga entregada",
+"Cargo delivered",
+"Carga entregue"
+],
+[
+"Reportes",
+"Reports",
+"Relatórios"
+],
+[
+"Salió",
+"Left",
+"Saiu"
+],
+[
+"Cumplida ·",
+"Completed ·",
+"Cumprida ·"
 ]
 ]

@@ -192,6 +192,11 @@ case 'gps_odo_resolver': {
 case 'gps_k_url': {
     solo_post(); $u = solo_admin(); $si = !empty(entrada()['permitir']); ajuste_guardar('gps_k_url', $si ? 'si' : 'no'); auditar('gps_k_url', $si ? 'permitida' : 'desactivada', $u['id']); responder(['ok' => true, 'k_url' => $si]);
 }
+case 'servicio_recorrido': { // 1.9.73: recorrido real del servicio (mapa del correo y del PDF)
+    $u = usuario_actual(); if (!in_array($u['rol'], ['admin', 'operador'], true)) err('Sin permiso', 403);
+    $sid = (string) ($_GET['sid'] ?? ''); if (!preg_match('/^[A-Za-z0-9_-]{1,80}$/', $sid)) err('Servicio no válido');
+    require_once __DIR__ . '/../lib/gps.php'; responder(['puntos' => gps_recorrido_servicio($sid)]);
+}
 case 'gps_ruta': {
     $u = usuario_actual(); if (!in_array($u['rol'], ['admin', 'operador'], true)) err('Sin permiso', 403); // 1.7.5: antes un destinatario podía ver el recorrido de cualquier equipo
     if (!licencia_funcion('gps')) err('El rastreo GPS no está incluido en el plan contratado.', 402);
