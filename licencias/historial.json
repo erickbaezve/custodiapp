@@ -1,5 +1,9 @@
 [
 {
+"v": "v385 · 1.9.67",
+"t": "**Planes con las funciones nuevas.** El panel de licencias suma 10 funciones (manifiesto, escáner, navegación, convoy, portal del cliente, geocercas, recorrido, flota, permisos por operador y telemetría) y las reparte: **Básico 11** (+manifiesto y escáner) · **Profesional 24** (+navegación, convoy y portal del cliente) · **Empresarial 34** (+geocercas, recorrido, flota y permisos) · **Total 41** (+telemetría). Cada tarjeta de «Planes y precios» explica para quién es el plan y por qué vale su precio. Los clientes con licencia anterior conservan las funciones nuevas hasta que se edite su ficha; sin la función, la app la oculta y el servidor la rechaza."
+},
+{
 "v": "v384 · 1.9.66",
 "t": "**Correcciones de la auditoría de seguridad (primera tanda).** BAK-01: restaurar un respaldo cierra **todas** las sesiones (todos vuelven a ingresar). GPS-02: un punto GPS atrasado se guarda en el recorrido pero **no hace retroceder** la posición actual del equipo ni del servicio. GPS-03: telemetría imposible (combustible o batería fuera de 0–100 %, temperatura fuera de −60…150 °C, odómetro negativo) se descarta; el odómetro **no puede retroceder ni saltar** más de lo posible (150 km/h × tiempo + 5 km) y un equipo nuevo que marca más de 2000 km distinto al kilometraje cargado no lo cambia: queda en la auditoría para revisar. AUTH-04: cambiar el correo, el teléfono o el Telegram propios cierra las sesiones de los otros equipos. AUTH-03: el ingreso responde igual para una cédula registrada y una que no existe. INF-01: `docker-compose.yml` sin claves de ejemplo (se generan con `docker/generar_env.sh`), puerto solo en 127.0.0.1 y base de datos en red interna. Informe completo en `docs/auditoria/`."
 },
