@@ -31,6 +31,18 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.67 · 24 de noviembre de 2026 (Claude) — Planes del panel de licencias con las funciones nuevas
+
+- Pedido: «las funciones del panel de licencias deben actualizarse… seleccionarlas para cada plan… que se justifique el precio de cada plan».
+- `licencias/lib.php`: 10 funciones nuevas en `FUNCIONES` y en sus grupos (manifiesto, escaner, navegacion, convoy, portal_cliente, geocercas, recorrido, flota, permisos, telemetria). Planes: Básico 11 · Profesional 24 · Empresarial 34 · Total 41. Nueva `PLANES_INFO` (para quién es y por qué vale) que se ve en cada tarjeta de «Planes y precios» (`licencias/index.php`, clase `.pinf`).
+- Criterio: Básico = operar sin papel (manifiesto, escáner); Profesional = sala de control en vivo (navegación, convoy, portal del cliente); Empresarial = flota propia con GPS (geocercas, recorrido, flota, permisos); Total = integración y datos de equipos (telemetría).
+- App (`app/rastreo.html`): cada función nueva se apaga con `lic()` (navegación abre Google Maps; escáner, recorrido y flota avisan; geocercas sin alertas; convoy, manifiesto, permisos y telemetría desaparecen; portal y solicitudes fuera del menú).
+- Servidor: `extra.php` responde 402 a `aprobar_convoy` y `nav_ruta` sin la función; `docs.php` (`rcc_lic_fn`) no deja al visitante crear solicitudes sin «portal_cliente» y sin «permisos» el operador tiene todos; `gps.php` sin «telemetria» no genera alertas; `tg_sala.php` sin «convoy» no ofrece aprobar convoy.
+- Problema encontrado: `VISTA_LIC.solicitudes` tenía un ícono SVG en vez del nombre de la función (se pegó por error en 1.9.61); corregido a `portal_cliente`.
+- Compatibilidad: una función que la licencia no nombra sigue activa, así que los clientes actuales no pierden nada hasta que se guarde su ficha con un plan.
+- Prueba nueva: `pruebas/v1967_planes.php` (27 comprobaciones).
+- Pendiente: el dueño debe poner el precio de cada plan en «Planes y precios» y revisar las fichas de sus clientes (al guardar una ficha con plan se aplican las funciones del plan).
+
 ## 1.9.66 · 24 de noviembre de 2026 (Claude) — Auditoría de seguridad: primera tanda de correcciones
 
 - Pedido: plan integral de remediación de la auditoría externa (sobre 1.9.63) y auditoría independiente de cada hallazgo.

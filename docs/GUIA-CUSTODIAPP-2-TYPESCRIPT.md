@@ -222,6 +222,8 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 
 **Planes y licencia (31 funciones)**: Básico 9 · Profesional 19 · Empresarial 25 · Total 31 (cada uno incluye el anterior). Toda función se cumple **en el servidor** (402 si el plan no la incluye), no solo ocultando el botón; la baja de push y de difusión siempre se permite. Funciones nuevas: `push`, `difusion`, `centro_seguridad`, `wa_crm`. Una licencia guardada antes de existir una función la conserva activa hasta editar la ficha. La plantilla «Moderna» se muestra como **beta**.
 
+**Planes y licencia (1.9.67: 41 funciones)**: Básico 11 (+manifiesto, escáner) · Profesional 24 (+navegación, convoy, portal del cliente) · Empresarial 34 (+geocercas, recorrido, flota, permisos por operador) · Total 41 (+telemetría). Cada plan lleva en el panel «para quién es» y «por qué vale su precio». Una función que la licencia **no nombra** queda activa (clientes de antes); sin la función, la app la oculta y el servidor la rechaza (navegación y convoy con 402; el visitante no crea solicitudes; sin «permisos» el operador tiene todos; sin «telemetría» no hay alertas de telemetría).
+
 **CRM de WhatsApp** (coordinador y operador; API oficial de Meta, nunca WhatsApp Web)
 - El mismo webhook firmado (`X-Hub-Signature-256`) guarda cada mensaje entrante (texto, botones, ubicación, contacto, archivos como texto con ícono) sin duplicar por `wamid`, y los estados enviado → entregado → leído (nunca retroceden; fallido aparte).
 - Bandeja con filtros (abiertos, sin leer, mis chats, cerrados, etiquetas) y búsqueda; ficha con nombre, hasta 8 etiquetas, asignado (solo coordinador/operador) y nota interna; cerrar/reabrir (se reabre sola si el contacto escribe); reconoce custodios, choferes, clientes y destinatarios por los últimos 9 dígitos.
@@ -423,7 +425,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 18. **Ids que solo difieren en mayúsculas** (`navx` y `navX`) chocan en páginas sin doctype (modo quirks). Use nombres distintos y siempre `<!doctype html>`.
 19. **Pantallas con mapa que se actualizan solas** (navegación): créelas fuera del render general para que el mapa no se destruya en cada actualización de datos.
 
-## 11. Estado al 22-nov-2026 (versión PHP 1.9.66)
+## 11. Estado al 24-nov-2026 (versión PHP 1.9.67)
 
 - Hecho y probado: todo lo de las secciones 5, 5.1 y 5.2. Detalle versión por versión en `docs/BITACORA.md` y `docs/seguimiento/versiones.html`.
 - Pendiente del dueño (no es código): revocar el token del bot de Telegram que se compartió en un chat; endurecer el VPS (llave SSH, firewall, fail2ban, MySQL cerrado); reglas de Nginx si se usa; SPF/DKIM/DMARC; almacenamiento S3 para respaldos; correr las pruebas en el VPS con MySQL.
@@ -479,3 +481,4 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 61. **El cliente escribe solo lo suyo, y solo una vez** (1.9.61): una solicitud del portal la crea el cliente (dueño = su uid, de sus empresas, en estado pendiente) y después solo la cambia la sala. Valide estas tres cosas en el servidor, no en la pantalla.
 62. **Permisos: la pantalla avisa, el servidor decide** (1.9.62): cada permiso se revisa en el servidor en todos los caminos (sincronización, API, Telegram); la app solo evita que la persona intente algo que será rechazado. Lo que no está marcado se permite, para no romper cuentas existentes.
 63. **Telemetría: un traductor por proveedor** (1.9.63): cada plataforma nombra distinto los mismos datos (ignition/ign, fuel/fuelLevel, totalDistance en metros, battery en voltios). Normalice a un formato propio en un solo lugar y pruebe con ejemplos de cada proveedor.
+64. **Cada función nueva entra al plan el mismo día** (1.9.67): diez funciones (1.9.51–1.9.66) quedaron fuera del panel de licencias y todos los clientes las tenían gratis. Al crear una función, agréguela a la lista de funciones, a un grupo y a un plan, y apáguela en la app y en el servidor. Revise también que los mapas de «vista → función» no tengan valores equivocados (la vista de solicitudes tenía un ícono SVG en lugar del nombre de la función).

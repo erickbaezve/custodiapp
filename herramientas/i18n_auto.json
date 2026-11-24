@@ -24678,5 +24678,120 @@
 "Ruta elegida",
 "Chosen route",
 "Rota escolhida"
+],
+[
+"Manifiesto de carga (artículos, cantidades y pesos)",
+"Cargo manifest (items, quantities and weights)",
+"Manifesto de carga (itens, quantidades e pesos)"
+],
+[
+"Escáner de guía y precinto con la cámara",
+"Waybill and seal scanner with the camera",
+"Leitor de guia e lacre com a câmera"
+],
+[
+"Navegación GPS para custodios y choferes (rutas alternas y mapa que gira)",
+"GPS navigation for escorts and drivers (alternative routes and rotating map)",
+"Navegação GPS para escoltas e motoristas (rotas alternativas e mapa que gira)"
+],
+[
+"Convoy (un reporte para todos los camiones y aprobación de una vez)",
+"Convoy (one report for all trucks and approval in one go)",
+"Comboio (um relatório para todos os caminhões e aprovação de uma vez)"
+],
+[
+"Portal del cliente (pedir servicios y descargar cumplidos)",
+"Client portal (request services and download delivery receipts)",
+"Portal do cliente (solicitar serviços e baixar comprovantes)"
+],
+[
+"Geocercas (zonas de riesgo y prohibidas con alertas)",
+"Geofences (risk and no-stop zones with alerts)",
+"Geocercas (zonas de risco e proibidas com alertas)"
+],
+[
+"Reproducción del recorrido del servicio",
+"Service route playback",
+"Reprodução do percurso do serviço"
+],
+[
+"Flota: mantenimiento y gastos de los camiones",
+"Fleet: truck maintenance and expenses",
+"Frota: manutenção e despesas dos caminhões"
+],
+[
+"Permisos por operador (qué puede hacer cada uno)",
+"Per-operator permissions (what each one can do)",
+"Permissões por operador (o que cada um pode fazer)"
+],
+[
+"Telemetría de rastreadores (combustible, temperatura, puertas y odómetro)",
+"Tracker telemetry (fuel, temperature, doors and odometer)",
+"Telemetria dos rastreadores (combustível, temperatura, portas e hodômetro)"
+],
+[
+"Para empresas pequeñas que empiezan a dejar el papel y el WhatsApp suelto.",
+"For small companies starting to leave paper and scattered WhatsApp behind.",
+"Para empresas pequenas que estão começando a deixar o papel e o WhatsApp solto."
+],
+[
+"Custodios reportan con fotos, guía y precinto escaneados y manifiesto de carga; el cliente recibe el correo y el enlace de seguimiento, y el cumplido sale en PDF firmado. Reemplaza planillas y llamadas.",
+"Escorts report with photos, scanned waybill and seal and a cargo manifest; the client gets the email and the tracking link, and the delivery receipt comes out as a signed PDF. It replaces spreadsheets and phone calls.",
+"Os escoltas reportam com fotos, guia e lacre escaneados e manifesto de carga; o cliente recebe o e-mail e o link de acompanhamento, e o comprovante sai em PDF assinado. Substitui planilhas e ligações."
+],
+[
+"Para empresas con sala de control que atiende varios servicios a la vez.",
+"For companies with a control room handling several services at once.",
+"Para empresas com sala de controle que atende vários serviços ao mesmo tempo."
+],
+[
+"Suma el monitoreo en vivo, el chat con custodios, Telegram y WhatsApp, avisos push, informes PDF y analítica, la navegación GPS con rutas alternas, el convoy y el portal donde el cliente pide servicios. Ahorra horas de operador por turno y le da al cliente una vista propia.",
+"Adds live monitoring, chat with escorts, Telegram and WhatsApp, push notifications, PDF reports and analytics, GPS navigation with alternative routes, convoys and the portal where the client requests services. It saves operator hours every shift and gives the client their own view.",
+"Acrescenta o monitoramento ao vivo, o chat com escoltas, Telegram e WhatsApp, avisos push, relatórios PDF e análises, a navegação GPS com rotas alternativas, o comboio e o portal onde o cliente solicita serviços. Economiza horas de operador por turno e dá ao cliente uma visão própria."
+],
+[
+"Para empresas con flota propia y rastreadores GPS.",
+"For companies with their own fleet and GPS trackers.",
+"Para empresas com frota própria e rastreadores GPS."
+],
+[
+"Suma los equipos GPS y su mapa, geocercas, reproducción del recorrido, entrega pactada y OTIF, SMS, difusión, CRM de WhatsApp, mantenimiento y gastos de la flota y permisos por operador. Controla el riesgo y el costo de cada camión.",
+"Adds GPS devices and their map, geofences, route playback, agreed delivery and OTIF, SMS, broadcasts, WhatsApp CRM, fleet maintenance and expenses and per-operator permissions. It controls the risk and cost of every truck.",
+"Acrescenta os equipamentos GPS e seu mapa, geocercas, reprodução do percurso, entrega combinada e OTIF, SMS, difusão, CRM do WhatsApp, manutenção e despesas da frota e permissões por operador. Controla o risco e o custo de cada caminhão."
+],
+[
+"Para operaciones grandes o que se integran con otros sistemas.",
+"For large operations or those integrating with other systems.",
+"Para operações grandes ou que se integram com outros sistemas."
+],
+[
+"Todo lo anterior más la telemetría de los rastreadores, las alertas de velocidad y desvío, el Modo TV de la sala, el bot de consultas, la API y webhooks para sistemas externos, la auditoría verificable y la plantilla «Moderna».",
+"Everything above plus tracker telemetry, speed and route-deviation alerts, the control-room TV mode, the query bot, the API and webhooks for external systems, verifiable auditing and the “Modern” template.",
+"Tudo o que foi citado mais a telemetria dos rastreadores, os alertas de velocidade e desvio, o Modo TV da sala, o bot de consultas, a API e webhooks para sistemas externos, a auditoria verificável e o modelo «Moderna»."
+],
+[
+"El escáner de guía y precinto no está incluido en su plan.",
+"The waybill and seal scanner is not included in your plan.",
+"O leitor de guia e lacre não está incluído no seu plano."
+],
+[
+"La reproducción del recorrido no está incluida en su plan.",
+"Route playback is not included in your plan.",
+"A reprodução do percurso não está incluída no seu plano."
+],
+[
+"Mantenimiento y gastos de la flota no está incluido en su plan.",
+"Fleet maintenance and expenses is not included in your plan.",
+"Manutenção e despesas da frota não está incluído no seu plano."
+],
+[
+"El reporte para todo el convoy no está incluido en el plan contratado.",
+"The whole-convoy report is not included in the contracted plan.",
+"O relatório para todo o comboio não está incluído no plano contratado."
+],
+[
+"La navegación GPS no está incluida en el plan contratado.",
+"GPS navigation is not included in the contracted plan.",
+"A navegação GPS não está incluída no plano contratado."
 ]
 ]

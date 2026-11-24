@@ -96,8 +96,8 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.66",
-  fechaActual: "22 nov 2026",
+  actual: "1.9.67",
+  fechaActual: "24 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
   pliego: [
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.67", fecha: "24 nov 2026", titulo: "Planes del panel de licencias con las funciones nuevas",
+      chips: [["ok","PRUEBAS_TOTAL"],["ok","27/27 pruebas nuevas"]],
+      hecho: ["10 funciones nuevas en el panel de licencias, repartidas por plan: Básico 11 · Profesional 24 · Empresarial 34 · Total 41.","Cada plan explica para quién es y por qué vale su precio.","Sin la función, la app la oculta y el servidor la rechaza; los clientes de antes las conservan."],
+      problemas: ["La vista de solicitudes tenía un ícono SVG en lugar del nombre de la función en la tabla de licencias: corregido."],
+      archivos: ["licencias/lib.php","licencias/index.php","app/rastreo.html","servidor/api/extra.php","servidor/lib/docs.php","servidor/lib/gps.php","servidor/lib/tg_sala.php"]
+    },
     {
       v: "1.9.66", fecha: "24 nov 2026", titulo: "Auditoría de seguridad: primera tanda de correcciones",
       chips: [["ok","2496/2496 pruebas"],["ok","12/12 pruebas nuevas"]],

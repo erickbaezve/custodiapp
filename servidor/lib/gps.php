@@ -112,7 +112,7 @@ function gps_telem_guardar($d, $id, $tel) {
 /* 1.9.63: avisos a la sala por la telemetría: temperatura fuera del rango en un servicio con cadena de frío y alarmas del equipo
    (pánico, corte de energía, remolque…). Una vez por hora por servicio y tipo. */
 function gps_telem_alertas($sid, $s, $tel) {
-    if (!$tel || !$sid) return []; $m = (doc_get('config/general') ?: [])['marca'] ?? []; $o = [];
+    if (!$tel || !$sid) return []; if (!function_exists('licencia_funcion')) require_once __DIR__ . '/licencia.php'; if (!licencia_funcion('telemetria')) return []; /* 1.9.67: alertas de telemetría según el plan */ $m = (doc_get('config/general') ?: [])['marca'] ?? []; $o = [];
     if (!empty($s['frio']) && isset($tel['temp'])) { $mn = is_numeric($m['tempMin'] ?? null) ? (float) $m['tempMin'] : 2; $mx = is_numeric($m['tempMax'] ?? null) ? (float) $m['tempMax'] : 8;
         if ($tel['temp'] < $mn || $tel['temp'] > $mx) $o['temp'] = '🌡 Temperatura fuera de rango: ' . $tel['temp'] . ' °C (permitido ' . $mn . ' a ' . $mx . ' °C)'; }
     if (!empty($tel['alarma'])) $o['alarma'] = '🚨 Alarma del equipo GPS: ' . $tel['alarma'];

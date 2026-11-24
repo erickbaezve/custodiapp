@@ -76,7 +76,7 @@ function tgs_servicios_activos() {
     return $o;
 }
 /* 1.9.59: aprobar de una vez los reportes pendientes de un mismo convoy (mismo convoyGrupo). Devuelve [aprobados, errores] */
-function tgs_convoy_pend($grupo) { $o = []; if ($grupo === '') return $o; foreach (tgs_pendientes() as $p => $d) if ((string) ($d['convoyGrupo'] ?? '') === $grupo) $o[$p] = $d; return $o; }
+function tgs_convoy_pend($grupo) { $o = []; if ($grupo === '') return $o; if (function_exists('licencia_funcion') && !licencia_funcion('convoy')) return $o; /* 1.9.67 */ foreach (tgs_pendientes() as $p => $d) if ((string) ($d['convoyGrupo'] ?? '') === $grupo) $o[$p] = $d; return $o; }
 function tgs_aprobar_convoy($grupo, $u, $canal = 'Telegram') {
     $n = 0; $err = []; foreach (tgs_convoy_pend((string) $grupo) as $p => $d) { [$ok, $m] = tgs_aprobar($p, $d, $u, $canal); if ($ok) $n++; else $err[] = ($d['numero'] ?? '') . ': ' . $m; }
     return [$n, $err];

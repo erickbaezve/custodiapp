@@ -165,7 +165,8 @@ function puede_leer(&$ctx, $path, $data = null) {
 }
 /* 1.9.62: permisos por operador (perfil.permisos; lo que no está, se permite). El coordinador siempre puede todo. */
 const PERMISOS_OP = ['crearSrv', 'eliminar', 'aprobar', 'registros', 'flota'];
-function permiso_op($ctx, $k) { if (($ctx['rol'] ?? '') !== 'operador') return true; return (($ctx['perfil']['permisos'][$k] ?? true) !== false); }
+function rcc_lic_fn($f) { if (!function_exists('licencia_funcion')) require_once __DIR__ . '/licencia.php'; try { return licencia_funcion($f); } catch (Throwable $e) { return true; } }
+function permiso_op($ctx, $k) { if (($ctx['rol'] ?? '') !== 'operador') return true; if (!rcc_lic_fn('permisos')) return true; /* 1.9.67: sin la función del plan, el operador tiene todos los permisos (como antes de 1.9.62) */ return (($ctx['perfil']['permisos'][$k] ?? true) !== false); }
 function puede_escribir(&$ctx, $path, $old, $new) {
     $p = explode('/', $path); $c = $p[0]; $rol = $ctx['rol']; $uid = $ctx['id'];
     if ($c === 'perfiles') {
@@ -189,6 +190,7 @@ function puede_escribir(&$ctx, $path, $old, $new) {
     if ($rol === 'escolta') return ($c === 'chats' && in_array($p[1] ?? '', [$uid, $ctx['perfil']['escoltaId'] ?? '-'], true)) || (in_array($c, ['propuestas', 'bitacora'], true) && ($p[1] ?? '') === $uid);
     /* 1.9.61: el cliente (visitante) solo crea solicitudes de servicio suyas, pendientes y de sus empresas; no las cambia después */
     if ($rol === 'visitante' && $c === 'solicitudes' && count($p) === 2 && $old === null && $new !== null) {
+        if (!rcc_lic_fn('portal_cliente')) return false; // 1.9.67: el portal del cliente depende del plan
         $n = (array) json_decode(json_encode($new), true);
         return (string) ($n['uid'] ?? '') === (string) $uid && ($n['estado'] ?? '') === 'pendiente' && visitante_empresa($ctx, $n['cliente'] ?? '');
     }

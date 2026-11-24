@@ -11,6 +11,9 @@ if (preg_match('/^(push|difusion|centro|wa_crm)_/', (string) $r) && !in_array($r
     $fl = str_starts_with($r, 'push_') ? 'push' : (str_starts_with($r, 'difusion_') ? 'difusion' : (str_starts_with($r, 'wa_crm_') ? 'wa_crm' : 'centro_seguridad'));
     if (!licencia_funcion($fl)) err(['push' => 'Las notificaciones push no están incluidas en el plan contratado.', 'difusion' => 'La difusión no está incluida en el plan contratado.', 'centro_seguridad' => 'El Centro de seguridad no está incluido en el plan contratado.', 'wa_crm' => 'El CRM de WhatsApp no está incluido en el plan contratado.'][$fl], 402);
 }
+// 1.9.67: funciones nuevas que también dependen del plan (por omisión siguen activas para los clientes que ya las tenían)
+$RCC_FN_RUTA = ['aprobar_convoy' => ['convoy', 'El reporte para todo el convoy no está incluido en el plan contratado.'], 'nav_ruta' => ['navegacion', 'La navegación GPS no está incluida en el plan contratado.']];
+if (isset($RCC_FN_RUTA[$r])) { require_once __DIR__ . '/../lib/licencia.php'; if (!licencia_funcion($RCC_FN_RUTA[$r][0])) err($RCC_FN_RUTA[$r][1], 402); }
 switch ($r) {
 
 case 'seguridad_prueba': {
