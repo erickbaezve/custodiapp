@@ -16,3 +16,12 @@
 
 Pruebas que lo comprueban: `v175_permisos.js`, `contacto.js`, `v1955_chofer2.php`, `v1961_portal.php`, `v1962_permisos.php`, `v1962_permisos_ui.js`, `seguridad.js`.
 Pendiente: una prueba IDOR que recorra todos los recursos con cada rol cambiando identificadores (hoy está repartida en esas pruebas).
+
+## Agregado en 1.9.68
+| Acción | Coordinador | Operador | Custodio/chofer | Visitante |
+|---|---|---|---|---|
+| Ver lecturas de odómetro pendientes (`gps_odo_pendientes`) | sí | sí | no | no |
+| Aprobar o rechazar una lectura (`gps_odo_resolver`) | sí | no | no | no |
+| Permitir o no `k=` en la dirección (`gps_k_url`) | sí | no | no | no |
+| Crear, descargar o restaurar el respaldo de archivos | sí (restaurar pide código de confirmación) | no | no | no |
+| Herramienta de la clave maestra (`cli/clave_maestra.php`) | solo por consola en el servidor (nunca por la web) | — | — | — |

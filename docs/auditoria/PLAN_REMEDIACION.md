@@ -17,3 +17,6 @@
 | P3 | Recuperación completa en otro VPS (RPO/RTO medidos) | Pendiente (entorno) | — |
 
 Reglas seguidas: no se quitó ninguna función (modo sin conexión, sincronización, GPS histórico, apps); cada corrección tiene su prueba en `pruebas/` y está en `herramientas/pruebas_todas.py`; los cambios de Docker conservan las instalaciones existentes.
+
+## Estado al cierre de 1.9.68
+Ver `INFORME_1.9.68.md` §1 (tabla de estado) y §4 (pendientes con motivo). Se siguió la prioridad pedida: primero odómetro y concurrencia GPS; después credenciales móviles y respaldos; después autenticación, infraestructura y dependencias; al final, la regresión completa (`RESULTADOS_PRUEBAS.md`).

@@ -1,5 +1,5 @@
 /* Service worker: la aplicación abre sin internet y las fotos se ven aunque no se hayan subido. */
-var VER = "rcc-app-v385";
+var VER = "rcc-app-v386";
 var FOTOS = "rcc-fotos-v1";
 var EXT = "rcc-ext-v1";
 var SHELL = ["./", "index.html", "rcc-offline.js", "rcc-i18n.js", "rcc-offline.css", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
@@ -31,6 +31,8 @@ self.addEventListener("fetch", function (e) {
   if (mismo && (url.pathname.indexOf(base) !== 0 || /\/licencias(\/|$)|\.php$/i.test(url.pathname))) return;
   if (mismo && /\/blob\/[a-f0-9]{32}$/.test(url.pathname)) { e.respondWith(foto(req)); return; }
   if (mismo && (req.mode === "navigate" || /\/(index\.html|rcc-offline\.js|rcc-offline\.css)?$/.test(url.pathname))) { e.respondWith(redPrimero(req)); return; }
+  // 1.9.68 (DEP-01): librerías propias con versión en la ruta (Leaflet, SheetJS): caché que no se borra al actualizar, para el mapa sin señal
+  if (mismo && /\/vendor\/[a-z0-9.-]+\//.test(url.pathname)) { e.respondWith(cacheYActualiza(req, EXT)); return; }
   if (mismo) { e.respondWith(cacheYActualiza(req, VER)); return; }
   if (/cdnjs\.cloudflare\.com|fonts\.(googleapis|gstatic)\.com/.test(url.host)) e.respondWith(cacheYActualiza(req, EXT));
 });

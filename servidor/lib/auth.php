@@ -8,14 +8,28 @@ function sesion_dias() { static $d = null; if ($d !== null) return $d; $v = (int
 function sesion_app() { return ($_SERVER['HTTP_X_RCC_APP'] ?? '') === '1'; }
 // 1.9.2: custodios y choferes (rol escolta) tampoco caducan en el navegador (web app en Android, iPhone, Windows y Mac):
 // en carretera sin datos no podrían volver a ingresar. Solo se cierra al salir, desde Sesiones, al desactivar el usuario o tras 90 días sin uso.
-function sesion_ms($rol = null) { return (sesion_app() || $rol === 'escolta' ? 3650 : sesion_dias()) * 86400000; }
+/* 1.9.68 (auditoría AUTH-01/AUTH-02): ninguna sesión vive para siempre.
+   · Teléfono (app) y custodios/choferes: sesión larga para trabajar sin señal, pero con TOPE ABSOLUTO de 180 días desde el ingreso
+     (antes 10 años) y se cierra tras 30 días sin usarse (antes 90). Coordinadores, operadores y visitantes en el navegador: los días
+     elegidos en Seguridad (1 a 90, deslizante) y un tope absoluto de 90 días.
+   · Rotación: cada 7 días el servidor entrega un token nuevo (encabezado X-RCC-Token) a la app que lo pide (X-RCC-Rota: 1). El token
+     anterior sigue valiendo 3 días (por las peticiones que ya iban en camino o en la cola sin señal) y 2 minutos después de que se usa
+     el nuevo. Un token robado deja de servir a la semana aunque nadie lo revoque; revocar (Sesiones, desactivar usuario, cambiar el
+     contacto, restaurar un respaldo) borra la sesión y su sucesora. */
+const SES_LARGA_TOPE_DIAS = 180; const SES_LARGA_INACTIVA_DIAS = 30; const SES_WEB_TOPE_DIAS = 90; const SES_ROTA_DIAS = 7; const SES_GRACIA_MS = 3 * 86400000;
+function sesion_larga($rol = null) { return sesion_app() || $rol === 'escolta'; }
+function sesion_ms($rol = null) { return (sesion_larga($rol) ? SES_LARGA_TOPE_DIAS : sesion_dias()) * 86400000; }
+function esquema_sesiones_rot() { static $h = false; if ($h) return; $h = true; if (ajuste('esq_ses_rot', '') === '1') return;
+    foreach (['origen BIGINT NULL', 'rotado BIGINT NULL', 'sucesor VARCHAR(64) NULL', 'larga INT NULL'] as $c) { try { db()->exec('ALTER TABLE sesiones ADD COLUMN ' . $c); } catch (Throwable $e) {} }
+    ajuste_guardar('esq_ses_rot', '1'); }
 function crear_sesion($u) {
     if (($u['rol'] ?? '') === 'admin') migrar_sin_claves(); // 1.7.4
     $tok = bin2hex(random_bytes(32)); $t = ahora_ms();
     // Sesión única: al entrar se cierran las sesiones viejas (las activas se rechazan antes en sesion_unica)
     if (sesion_unica_activa()) q('DELETE FROM sesiones WHERE usuario_id=?', [$u['id']]);
-    q('INSERT INTO sesiones (token_hash, usuario_id, creado, expira, agente, visto, ip) VALUES (?,?,?,?,?,?,?)',
-      [hash('sha256', $tok), $u['id'], $t, $t + sesion_ms($u['rol'] ?? null), mb_substr($_SERVER['HTTP_USER_AGENT'] ?? '', 0, 200), $t, ip_cliente()]);
+    esquema_sesiones_rot();
+    q('INSERT INTO sesiones (token_hash, usuario_id, creado, expira, agente, visto, ip, origen, rotado, larga) VALUES (?,?,?,?,?,?,?,?,?,?)',
+      [hash('sha256', $tok), $u['id'], $t, $t + sesion_ms($u['rol'] ?? null), mb_substr($_SERVER['HTTP_USER_AGENT'] ?? '', 0, 200), $t, ip_cliente(), $t, $t, sesion_larga($u['rol'] ?? null) ? 1 : 0]);
     q('UPDATE usuarios SET intentos=0, bloqueado_hasta=0, ultimo_ingreso=? WHERE id=?', [$t, $u['id']]);
     $secure = function_exists('es_https') ? es_https() : (($_SERVER['HTTPS'] ?? '') && $_SERVER['HTTPS'] !== 'off');
     // Solo sirve para mostrar fotos en <img>; HttpOnly, Secure (con HTTPS) y SameSite=Strict
@@ -33,16 +47,31 @@ function token_actual() {
 function usuario_actual($obligatorio = true) {
     $tok = token_actual();
     if ($tok) {
-        $s = q1('SELECT usuario_id, expira, visto FROM sesiones WHERE token_hash=?', [hash('sha256', $tok)]);
-        // 1.7.6 (auditoría externa): una sesión del teléfono no caduca mientras se use, pero tras 90 días sin uso deja de valer
-        if ($s && $s['expira'] > ahora_ms() && $s['expira'] - ahora_ms() > 400 * 86400000 && (int) ($s['visto'] ?? 0) > 0 && (int) $s['visto'] < ahora_ms() - 90 * 86400000) { q('DELETE FROM sesiones WHERE token_hash=?', [hash('sha256', $tok)]); $s = null; }
+        esquema_sesiones_rot(); $th = hash('sha256', $tok);
+        $s = q1('SELECT * FROM sesiones WHERE token_hash=?', [$th]);
+        if ($s) { $orig = (int) ($s['origen'] ?? 0) ?: (int) $s['creado']; $larga = isset($s['larga']) && $s['larga'] !== null ? (int) $s['larga'] === 1 : ((int) $s['expira'] - ahora_ms() > 400 * 86400000);
+            $tope = ($larga ? SES_LARGA_TOPE_DIAS : SES_WEB_TOPE_DIAS) * 86400000; $vis = (int) ($s['visto'] ?? 0) ?: (int) $s['creado'];
+            $mot = ahora_ms() - $orig > $tope ? 'tope de ' . ($larga ? SES_LARGA_TOPE_DIAS : SES_WEB_TOPE_DIAS) . ' días' : ($larga && $vis < ahora_ms() - SES_LARGA_INACTIVA_DIAS * 86400000 ? SES_LARGA_INACTIVA_DIAS . ' días sin uso' : '');
+            if ($mot !== '') { q('DELETE FROM sesiones WHERE token_hash=? OR (sucesor IS NOT NULL AND sucesor=?)', [$th, $th]); if (!empty($s['sucesor'])) q('DELETE FROM sesiones WHERE token_hash=?', [$s['sucesor']]);
+                try { auditar('sesion_caducada', $mot, (string) $s['usuario_id']); } catch (Throwable $e) {} $s = null; } }
         if ($s && $s['expira'] > ahora_ms()) {
             if ((int) ($s['visto'] ?? 0) < ahora_ms() - 60000) q('UPDATE sesiones SET visto=?, ip=? WHERE token_hash=?', [ahora_ms(), ip_cliente(), hash('sha256', $tok)]);
             $u = q1('SELECT * FROM usuarios WHERE id=? AND activo=1', [$s['usuario_id']]);
             if ($u) {
-                // renovación deslizante
-                if ($s['expira'] - ahora_ms() < sesion_ms($u['rol']) / 2)
-                    q('UPDATE sesiones SET expira=? WHERE token_hash=?', [ahora_ms() + sesion_ms($u['rol']), hash('sha256', $tok)]);
+                // renovación deslizante (nunca más allá del tope absoluto; una sesión ya reemplazada por rotación no se renueva)
+                $orig = (int) ($s['origen'] ?? 0) ?: (int) $s['creado']; $lg = sesion_larga($u['rol']) || (int) ($s['larga'] ?? 0) === 1;
+                $max = $orig + ($lg ? SES_LARGA_TOPE_DIAS : SES_WEB_TOPE_DIAS) * 86400000;
+                if (empty($s['sucesor']) && $s['expira'] - ahora_ms() < sesion_ms($u['rol']) / 2)
+                    q('UPDATE sesiones SET expira=? WHERE token_hash=?', [min($max, ahora_ms() + sesion_ms($u['rol'])), $th]);
+                // el token nuevo ya se está usando: el anterior vale solo 2 minutos más
+                q('UPDATE sesiones SET expira=? WHERE sucesor=? AND expira>?', [ahora_ms() + 120000, $th, ahora_ms() + 120000]);
+                // rotación cada 7 días (solo si la app sabe guardar el token nuevo)
+                if (empty($s['sucesor']) && ($_SERVER['HTTP_X_RCC_ROTA'] ?? '') === '1' && ahora_ms() - ((int) ($s['rotado'] ?? 0) ?: (int) $s['creado']) > SES_ROTA_DIAS * 86400000 && !headers_sent()) {
+                    $nt = bin2hex(random_bytes(32)); $nh = hash('sha256', $nt);
+                    q('INSERT INTO sesiones (token_hash, usuario_id, creado, expira, agente, visto, ip, origen, rotado, larga) VALUES (?,?,?,?,?,?,?,?,?,?)', [$nh, $s['usuario_id'], ahora_ms(), $s['expira'], $s['agente'] ?? '', ahora_ms(), ip_cliente(), $orig, ahora_ms(), $lg ? 1 : 0]);
+                    q('UPDATE sesiones SET sucesor=?, expira=? WHERE token_hash=?', [$nh, min((int) $s['expira'], ahora_ms() + SES_GRACIA_MS), $th]);
+                    header('X-RCC-Token: ' . $nt); $tok = $nt;
+                }
                 // Autorreparación: si el navegador no tiene la cookie de fotos (sesión anterior a la actualización, cookie borrada), se vuelve a poner
                 if (($_COOKIE['rcc_tok'] ?? '') !== $tok && !headers_sent()) {
                     $secure = function_exists('es_https') ? es_https() : (($_SERVER['HTTPS'] ?? '') && $_SERVER['HTTPS'] !== 'off');

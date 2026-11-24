@@ -193,13 +193,17 @@ try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = n
     opts = opts || {};
     var h = {};
     if (S.token) h.Authorization = "Bearer " + S.token;
-    if (esAppMovil()) h["X-RCC-App"] = "1"; // 1.6.91: sesión que no caduca en la app de Android/iPhone
+    if (esAppMovil()) h["X-RCC-App"] = "1"; // 1.6.91: sesión larga en la app de Android/iPhone (1.9.68: tope de 180 días)
+    if (S.token) h["X-RCC-Rota"] = "1"; // 1.9.68 (auditoría AUTH-02): esta app sabe guardar el token nuevo cuando el servidor lo rota
     var init = { method: body === undefined ? "GET" : "POST", headers: h, credentials: "same-origin", cache: "no-store" };
     if (body instanceof FormData) init.body = body;
     else if (body !== undefined) { h["Content-Type"] = "application/json"; init.body = JSON.stringify(body); }
     var ctl = new AbortController(), to = setTimeout(function () { ctl.abort(); }, opts.timeout || 45000); init.signal = ctl.signal;
     return fetch(API + "?r=" + r, init).then(function (res) {
       clearTimeout(to);
+      // 1.9.68: token rotado por el servidor: se guarda el nuevo (el anterior vale unos días más por si hay peticiones en camino)
+      var nt = res.headers && res.headers.get("X-RCC-Token");
+      if (nt && /^[0-9a-f]{64}$/.test(nt) && S.token && nt !== S.token) { S.token = nt; kvSet("token", nt); }
       return res.json().catch(function () { return {}; }).then(function (j) {
         if (res.status === 402 && j.licencia) licencia(j.licencia);
         if (!res.ok && j.error === "confirmar" && !opts.conf) {
@@ -273,7 +277,9 @@ try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = n
     }).then(function () {
       S.online = true; S.err = ""; S.lastOk = Date.now(); kvSet("lastOk", S.lastOk);
     }).catch(function (e) {
-      if (e && e.status === 401) { S.err = "sesion"; pedirIngreso(true); }
+      // 1.9.68 (auditoría AUTH-01): sesión revocada o vencida: el token se borra del equipo (no se reintenta con él). Lo que quedó en
+      // la cola sin enviar se conserva y se envía cuando la MISMA persona vuelva a ingresar; si entra otra, se borra todo lo local.
+      if (e && e.status === 401) { S.err = "sesion"; S.token = null; kvSet("token", null); pedirIngreso(true); }
       else if (e && e.offline) S.online = false;
       else S.err = (e && e.message) || "Error de sincronización";
     }).then(function () {

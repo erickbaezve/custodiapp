@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.67",
+  actual: "1.9.68",
   fechaActual: "24 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.68", fecha: "24 nov 2026", titulo: "Auditoría: plan de correcciones sobre 1.9.66",
+      chips: [["ok","PRUEBAS_TOTAL"],["ok","77/77 pruebas nuevas"],["ok","Docker probado desde cero"]],
+      hecho: ["Odómetro: las lecturas sospechosas quedan pendientes y el coordinador las aprueba o rechaza.","La posición GPS no retrocede con peticiones simultáneas (UPDATE atómico).","Respaldo de fotos, audios y documentos con huella SHA-256, restaurable en un servidor nuevo.","Sesiones con tope, cierre por inactividad y rotación del token.","Mapas y Excel desde el propio servidor con SRI; dependencias de escritorio sin avisos.","Clave maestra fuera del volumen de datos y herramienta de consola."],
+      problemas: ["El docker-compose.yml de 1.9.66 no arrancaba (YAML inválido): corregido y probado.","La instrucción de copiar la clave maestra a la variable daba otra clave: corregido con «b64:»."],
+      archivos: ["servidor/lib/gps.php","servidor/lib/respaldo.php","servidor/lib/auth.php","servidor/rcc-offline.js","servidor/vendor/","docker/docker-compose.yml","movil/plugins/rcc-gps/"]
+    },
     {
       v: "1.9.67", fecha: "24 nov 2026", titulo: "Planes del panel de licencias con las funciones nuevas",
       chips: [["ok","2523/2523 pruebas"],["ok","27/27 pruebas nuevas"]],

@@ -319,7 +319,7 @@ case 'login_paso': {
         // 1.6.79: un número con forma de cédula sigue como custodio aunque no esté registrado (no se revela qué cédulas existen)
         if (preg_match('/^[A-Za-z]{0,2}[-\s.]?\d[\d.\s-]{4,}$/', trim((string) ($in['usuario'] ?? '')))) responder(['paso' => $tok, 'escolta' => true, 'tipo' => '']); }
     if ($u && $u['activo']) { require_once __DIR__ . '/../lib/mensajeria.php'; $perfil = doc_get('perfiles/' . $u['id']) ?: []; $m = dos_activos($u, $perfil); }
-    responder(['paso' => $tok, 'clave' => false, 'metodos' => $m ?: ['correo']]); // 1.6.79: un usuario que no existe recibe la misma respuesta
+    responder(['paso' => $tok, 'clave' => false, 'metodos' => $m ?: metodos_senuelo($un)]); // 1.6.79 / 1.9.68 (AUTH-03): un usuario que no existe recibe una respuesta igual a la de uno real
 }
 
 case 'login': {
@@ -1228,7 +1228,7 @@ case 'fotos_borrar': {
 case 'respaldo_lista': {
     $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);
     require_once __DIR__ . '/../lib/respaldo.php'; respaldo_auto();
-    responder(['respaldos' => respaldo_listar(), 'ultimo' => (int) ajuste('respaldo_ultimo', 0) * 1000, 'envio' => respaldo_envio_modo(), 'para' => trim((string) ajuste('respaldo_para', '')), 'para_efectivo' => respaldo_envio_para(), 'mail_ultimo' => (int) ajuste('respaldo_mail_ultimo', 0) * 1000, 'mail_error' => (string) ajuste('respaldo_mail_error', '')]);
+    responder(['archivos' => array_map(fn($f) => ['nombre' => basename($f), 'bytes' => filesize($f), 't' => gmdate('c', filemtime($f))], array_reverse(respaldo_arc_glob())), 'archivos_ultimo' => json_decode((string) ajuste('respaldo_arc_ultimo', ''), true), 'huella' => respaldo_huella(), 'respaldos' => respaldo_listar(), 'ultimo' => (int) ajuste('respaldo_ultimo', 0) * 1000, 'envio' => respaldo_envio_modo(), 'para' => trim((string) ajuste('respaldo_para', '')), 'para_efectivo' => respaldo_envio_para(), 'mail_ultimo' => (int) ajuste('respaldo_mail_ultimo', 0) * 1000, 'mail_error' => (string) ajuste('respaldo_mail_error', '')]);
 }
 case 'respaldo_envio': {
     solo_post(); $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);
@@ -1253,9 +1253,21 @@ case 'respaldo_crear': {
 case 'respaldo_descargar': {
     $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);
     require_once __DIR__ . '/../lib/respaldo.php'; $n = (string) ($_GET['nombre'] ?? '');
-    if (!respaldo_nombre_ok($n) || !is_file(respaldo_dir() . '/' . $n)) err('Respaldo no encontrado.', 404);
-    header_remove('Content-Type'); header('Content-Type: ' . (substr($n, -7) === '.rccenc' ? 'application/octet-stream' : 'application/gzip')); header('Content-Disposition: attachment; filename="' . $n . '"');
+    if (!(respaldo_nombre_ok($n) || respaldo_arc_nombre_ok($n)) || !is_file(respaldo_dir() . '/' . $n)) err('Respaldo no encontrado.', 404);
+    header_remove('Content-Type'); header('Content-Type: ' . (substr($n, -7) === '.rccenc' || substr($n, -7) === '.rccarc' ? 'application/octet-stream' : 'application/gzip')); header('Content-Disposition: attachment; filename="' . $n . '"');
     readfile(respaldo_dir() . '/' . $n); exit;
+}
+/* 1.9.68 (auditoría BAK-02): respaldo de archivos (fotos, audios y documentos) y su restauración, con huella SHA-256 de cada archivo */
+case 'respaldo_archivos_crear': {
+    solo_post(); $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403); limite('resparc:' . $u['id'], 4, 60);
+    require_once __DIR__ . '/../lib/respaldo.php'; $x = respaldo_archivos_crear(); try { respaldo_externo($x['archivo']); } catch (Throwable $e) {}
+    auditar('respaldo_archivos_creado', $x['archivo'] . ' · ' . $x['n'] . ' archivos', $u['id']);
+    responder(['ok' => true] + array_diff_key($x, ['faltan' => 1]) + ['faltan' => count($x['faltan'])]);
+}
+case 'respaldo_archivos_restaurar': {
+    solo_post(); $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);
+    require_once __DIR__ . '/../lib/respaldo.php'; limite('restaurar:' . $u['id'], 5, 30); confirmar_accion($u, array_merge(entrada(), $_POST));
+    try { responder(['ok' => true] + respaldo_archivos_restaurar((string) (entrada()['nombre'] ?? $_POST['nombre'] ?? ''), $u['id'])); } catch (RuntimeException $e) { err($e->getMessage(), 400); }
 }
 case 'respaldo_restaurar': {
     solo_post(); $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);

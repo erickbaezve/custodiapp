@@ -25,7 +25,7 @@ Corregido y probado: BAK-01, GPS-02, GPS-03, AUTH-03, AUTH-04, INF-01. Pendiente
 6. **Ajustes de PHP:** se recomienda en el hosting (cPanel → Seleccionar versión de PHP → Opciones): `display_errors=Off`, `log_errors=On`, `allow_url_include=Off`. No se incluye `.user.ini` en el paquete porque muchos hostings lo administran ellos y bloquean su escritura.
 
 ## Pendiente / recomendado
-- **Librerías de cdnjs sin SRI** (Leaflet 1.9.4, SheetJS 0.18.5): conviene alojarlas en el propio servidor o añadir `integrity`. SheetJS 0.18.5 tiene avisos conocidos (solo se usa para **exportar**, no para leer archivos de usuarios).
+- **Librerías de cdnjs sin SRI** (Leaflet 1.9.4, SheetJS 0.18.5): **resuelto en 1.9.68.** Ahora se sirven desde `servidor/vendor/`, con versión fija y `integrity` (SHA-384), y cdnjs salió de la política de seguridad (CSP). SheetJS 0.18.5 tiene avisos al *leer* archivos; la app solo lo usa para escribir Excel.
 - **php.ini del hosting:** `expose_php=Off` y `disable_functions=exec,shell_exec,system,passthru,popen,proc_open` (el sistema no usa ninguna).
 - **Baja de correo:** cualquiera puede darse de baja con un correo ajeno (abuso limitado a 20 intentos/10 min por IP). Opción futura: enlace firmado en el correo.
 - **Composer:** el proyecto no usa dependencias de Composer (`composer audit` no aplica). Mantener PHP ≥ 8.2 con soporte.

@@ -61,7 +61,7 @@ function esquema_sql() {
           token_hash CHAR(64) PRIMARY KEY,
           usuario_id VARCHAR(40) NOT NULL,
           creado BIGINT NOT NULL,
-          expira BIGINT NOT NULL,
+          expira BIGINT NOT NULL, origen BIGINT NULL, rotado BIGINT NULL, sucesor VARCHAR(64) NULL, larga INT NULL,
           agente VARCHAR(200) NULL,
           visto BIGINT NULL,
           ip VARCHAR(64) NULL

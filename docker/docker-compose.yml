@@ -13,8 +13,8 @@ services:
       RCC_DB_HOST: db
       RCC_DB_NOMBRE: rastreo
       RCC_DB_USUARIO: rastreo
-      RCC_DB_CLAVE: ${RCC_DB_CLAVE:?Falta docker/.env: ejecute sh docker/generar_env.sh}
-      RCC_CLAVE_INSTALACION: ${RCC_CLAVE_INSTALACION:?Falta docker/.env: ejecute sh docker/generar_env.sh}
+      RCC_DB_CLAVE: "${RCC_DB_CLAVE:?Falta docker/.env - ejecute sh docker/generar_env.sh}"
+      RCC_CLAVE_INSTALACION: "${RCC_CLAVE_INSTALACION:?Falta docker/.env - ejecute sh docker/generar_env.sh}"
       RCC_CLAVE_MAESTRA: ${RCC_CLAVE_MAESTRA:-}
       # Correo de salida (opcional)
       RCC_SMTP_HOST: ${RCC_SMTP_HOST:-}
@@ -31,7 +31,7 @@ services:
     environment:
       MARIADB_DATABASE: rastreo
       MARIADB_USER: rastreo
-      MARIADB_PASSWORD: ${RCC_DB_CLAVE:?Falta docker/.env: ejecute sh docker/generar_env.sh}
+      MARIADB_PASSWORD: "${RCC_DB_CLAVE:?Falta docker/.env - ejecute sh docker/generar_env.sh}"
       MARIADB_RANDOM_ROOT_PASSWORD: "1"
     volumes: ["basedatos:/var/lib/mysql"]
     restart: unless-stopped

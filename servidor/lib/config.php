@@ -37,6 +37,9 @@ function clave_maestra() {
     static $k = null;
     if ($k !== null) return $k;
     $env = getenv('RCC_CLAVE_MAESTRA');
+    /* 1.9.68 (auditoría INF-03): «b64:<contenido de datos/.clave_maestra>» es la MISMA clave que el archivo (sirve para sacarla del
+       volumen de datos sin cambiarla). Cualquier otro texto se deriva con SHA-256 (como antes). */
+    if ($env && str_starts_with($env, 'b64:') && ($rw = base64_decode(substr($env, 4), true)) !== false && strlen($rw) === 32) return $k = $rw;
     if ($env) return $k = hash('sha256', $env, true);
     $d = __DIR__ . '/../datos'; $f = $d . '/.clave_maestra';
     if (!is_file($f)) { @mkdir($d, 0750, true); @file_put_contents($f, base64_encode(random_bytes(32)), LOCK_EX); @chmod($f, 0600); }

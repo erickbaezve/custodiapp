@@ -33,3 +33,14 @@ Estados: CONFIRMADO · PARCIAL · NO REPRODUCIBLE · FALSO POSITIVO · RIESGO PO
 - Pruebas de carga (10 a 500 usuarios) y medición de CPU/RAM: hay `pruebas/carga_medir.js`, pero los números válidos son los del servidor real.
 - Reglas de Nginx/Apache, firewall, aaPanel y TLS con peticiones reales.
 - Restauración completa en otro VPS (con fotos).
+
+## Actualización 1.9.68 (plan de correcciones sobre 1.9.66)
+El detalle, la causa raíz, las pruebas y los pendientes están en `INFORME_1.9.68.md`. En resumen:
+- **Corregidos y probados:** 2.1 (odómetro), 2.2 (concurrencia GPS), BAK-02, AUTH-02, AUTH-03, GPS-03/6.1, GPS-04 (con transición), INF-03, DEP-01, DEP-02. AUTH-01 queda mitigado.
+- **Código listo, falta probar en teléfonos:** GPS-01.
+- **Validado en Docker, falta el VPS real:** INF-01, INF-02 e INF-04.
+- **Hallazgos nuevos encontrados al validar:**
+  - **INF-05.** El `docker-compose.yml` de 1.9.66 era YAML inválido y no arrancaba. Corregido.
+  - **INF-06.** La indicación de copiar `datos/.clave_maestra` a `RCC_CLAVE_MAESTRA` producía otra clave. Corregido con el formato `b64:`.
+  - **INF-07.** `.dockerignore` no excluía `datos/respaldos` ni `datos/.clave_maestra`. Corregido.
+  - **DEP-03.** SheetJS también venía de cdnjs sin SRI. Corregido.

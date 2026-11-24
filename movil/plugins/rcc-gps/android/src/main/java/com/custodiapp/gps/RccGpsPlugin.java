@@ -30,7 +30,7 @@ public class RccGpsPlugin extends Plugin {
 
     /** 1.9.17: íconos blancos en la barra de estado y de navegación. La app pinta su encabezado azul oscuro detrás de ellas
      *  (Android 15+ dibuja de borde a borde) y con el tema claro del teléfono la hora y los íconos salían negros, sin contraste. */
-    @Override public void load() { barrasClaras(); }
+    @Override public void load() { barrasClaras(); try { RccSecreto.migrar(getContext()); } catch (Exception e) { /* 1.9.68: nunca corta el arranque */ } }
     @Override protected void handleOnResume() { super.handleOnResume(); barrasClaras(); }
     private void barrasClaras() {
         try {
@@ -99,7 +99,8 @@ public class RccGpsPlugin extends Plugin {
         String url = call.getString("url", ""), imei = call.getString("imei", ""), clave = call.getString("clave", "");
         if (url.isEmpty() || imei.isEmpty() || clave.isEmpty()) { call.reject("Faltan datos del equipo"); return; }
         Context c = getContext();
-        prefs(c).edit().putString("url", url).putString("imei", imei).putString("clave", clave)
+        RccSecreto.poner(prefs(c), "clave", clave); // 1.9.68 (GPS-01): cifrada con el Android Keystore
+        prefs(c).edit().putString("url", url).putString("imei", imei)
             .putInt("seg", Math.max(30, Math.min(3600, call.getInt("segundos", 300)))).putBoolean("activo", true).putBoolean("clave_mala", false).apply();
         ContextCompat.startForegroundService(c, new Intent(c, RccGpsService.class));
         call.resolve();
@@ -110,7 +111,8 @@ public class RccGpsPlugin extends Plugin {
     public void smsConfig(PluginCall call) {
         String num = call.getString("numero", ""), eid = call.getString("eid", ""), sk = call.getString("sk", "");
         if (num.isEmpty() || eid.isEmpty() || sk.isEmpty()) { prefs(getContext()).edit().putString("sms_num", "").apply(); call.resolve(); return; }
-        prefs(getContext()).edit().putString("sms_num", num).putString("sms_eid", eid).putString("sms_sk", sk).putInt("sms_min", Math.max(5, Math.min(240, call.getInt("minutos", 30)))).apply();
+        RccSecreto.poner(prefs(getContext()), "sms_sk", sk); // 1.9.68 (GPS-01)
+        prefs(getContext()).edit().putString("sms_num", num).putString("sms_eid", eid).putInt("sms_min", Math.max(5, Math.min(240, call.getInt("minutos", 30)))).apply();
         if (getPermissionState("sms") != PermissionState.GRANTED) { requestPermissionForAlias("sms", call, "permisoSms"); return; }
         JSObject r = new JSObject(); r.put("sms", true); call.resolve(r);
     }

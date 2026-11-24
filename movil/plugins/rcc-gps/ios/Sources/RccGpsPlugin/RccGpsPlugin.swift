@@ -2,6 +2,28 @@ import Foundation
 import UIKit
 import Capacitor
 import CoreLocation
+import Security
+
+/// 1.9.68 (auditoría GPS-01): la clave del equipo GPS va en el Keychain (antes en UserDefaults, en texto plano).
+/// Accesible «después del primer desbloqueo y solo en este dispositivo»: el rastreo sigue en segundo plano y tras reiniciar
+/// (una vez desbloqueado el iPhone), y la clave no viaja en copias de iCloud ni a otro teléfono. Nunca se escribe en el registro.
+enum RccKeychain {
+    private static let servicio = "com.custodiapp.gps"
+    private static func base(_ cuenta: String) -> [String: Any] {
+        return [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: servicio, kSecAttrAccount as String: cuenta]
+    }
+    @discardableResult static func poner(_ cuenta: String, _ valor: String) -> Bool {
+        let q = base(cuenta); SecItemDelete(q as CFDictionary)
+        if valor.isEmpty { return true }
+        var a = q; a[kSecValueData as String] = Data(valor.utf8); a[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        return SecItemAdd(a as CFDictionary, nil) == errSecSuccess
+    }
+    static func leer(_ cuenta: String) -> String? {
+        var q = base(cuenta); q[kSecReturnData as String] = true; q[kSecMatchLimit as String] = kSecMatchLimitOne
+        var r: AnyObject?; guard SecItemCopyMatching(q as CFDictionary, &r) == errSecSuccess, let dt = r as? Data else { return nil }
+        return String(data: dt, encoding: .utf8)
+    }
+}
 
 /// 1.6.96: GPS nativo propio para iPhone. Envía la ubicación directo al servidor con la app en segundo plano o la pantalla apagada.
 /// Con «cambios significativos de ubicación», iOS vuelve a abrir la app en segundo plano después de un reinicio y el envío continúa.
@@ -36,6 +58,7 @@ public class RccGpsPlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManagerDelegat
             self.lm.allowsBackgroundLocationUpdates = true
             self.lm.pausesLocationUpdatesAutomatically = false
             self.lm.showsBackgroundLocationIndicator = true
+            self.migrarClave()
             if self.d.bool(forKey: "rcc_gps_activo") { self.iniciar() }
         }
     }
@@ -44,10 +67,21 @@ public class RccGpsPlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManagerDelegat
         guard let url = call.getString("url"), let imei = call.getString("imei"), let clave = call.getString("clave"), !url.isEmpty, !imei.isEmpty, !clave.isEmpty else {
             call.reject("Faltan datos del equipo"); return
         }
-        d.set(url, forKey: "rcc_gps_url"); d.set(imei, forKey: "rcc_gps_imei"); d.set(clave, forKey: "rcc_gps_clave")
+        d.set(url, forKey: "rcc_gps_url"); d.set(imei, forKey: "rcc_gps_imei")
+        if RccKeychain.poner("clave", clave) { d.removeObject(forKey: "rcc_gps_clave") } else { d.set(clave, forKey: "rcc_gps_clave") } // sin Keychain no se corta el rastreo
         d.set(min(3600, max(30, call.getInt("segundos") ?? 300)), forKey: "rcc_gps_seg"); d.set(true, forKey: "rcc_gps_activo"); d.set(false, forKey: "rcc_gps_clave_mala")
         DispatchQueue.main.async { self.lm.requestAlwaysAuthorization(); self.iniciar() }
         call.resolve()
+    }
+
+    /// 1.9.68: migración de instalaciones viejas: copia la clave de UserDefaults al Keychain, comprueba que se lee igual y borra la vieja.
+    private func migrarClave() {
+        guard let vieja = d.string(forKey: "rcc_gps_clave"), !vieja.isEmpty else { return }
+        if RccKeychain.poner("clave", vieja), RccKeychain.leer("clave") == vieja { d.removeObject(forKey: "rcc_gps_clave") }
+    }
+    private func claveEquipo() -> String {
+        if let k = RccKeychain.leer("clave"), !k.isEmpty { return k }
+        return d.string(forKey: "rcc_gps_clave") ?? ""
     }
 
     @objc func stop(_ call: CAPPluginCall) {
@@ -113,7 +147,7 @@ public class RccGpsPlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManagerDelegat
         var q = cola()
         guard let first = q.first, let s = d.string(forKey: "rcc_gps_url"), let url = URL(string: s) else { return }
         enviando = true; intento = Date()
-        var body = first; body["imei"] = d.string(forKey: "rcc_gps_imei") ?? ""; body["clave"] = d.string(forKey: "rcc_gps_clave") ?? ""
+        var body = first; body["imei"] = d.string(forKey: "rcc_gps_imei") ?? ""; body["clave"] = claveEquipo()
         var req = URLRequest(url: url, timeoutInterval: 15); req.httpMethod = "POST"; req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.httpBody = try? JSONSerialization.data(withJSONObject: body)
         var tarea: UIBackgroundTaskIdentifier = .invalid

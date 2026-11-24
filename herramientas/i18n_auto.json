@@ -24793,5 +24793,170 @@
 "La navegación GPS no está incluida en el plan contratado.",
 "GPS navigation is not included in the contracted plan.",
 "A navegação GPS não está incluída no plano contratado."
+],
+[
+"(compárela con la copia que guarda fuera del servidor: si no coincide, esa copia no abre estos respaldos)",
+"(compare it with the copy you keep outside the server: if it does not match, that copy will not open these backups)",
+"(compare-a com a cópia que guarda fora do servidor: se não coincidir, essa cópia não abre estes backups)"
+],
+[
+"Al respaldo de archivos le falta el final: está incompleto.",
+"The file backup is missing its end: it is incomplete.",
+"Falta o final do backup de arquivos: está incompleto."
+],
+[
+"Aún no hay respaldo de archivos.",
+"There is no file backup yet.",
+"Ainda não há backup de arquivos."
+],
+[
+"Crear respaldo de archivos ahora",
+"Create file backup now",
+"Criar backup de arquivos agora"
+],
+[
+"El equipo GPS marcó un kilometraje que no cuadra con el anterior. No se cambió el kilometraje del camión: apruébelo si es correcto (por ejemplo, se cambió el equipo) o rechácelo.",
+"The GPS device reported a mileage that does not match the previous one. The truck's mileage was not changed: approve it if it is correct (for example, the device was replaced) or reject it.",
+"O equipamento GPS marcou uma quilometragem que não bate com a anterior. A quilometragem do caminhão não foi alterada: aprove-a se estiver correta (por exemplo, o equipamento foi trocado) ou rejeite-a."
+],
+[
+"Encabezado dañado.",
+"Damaged header.",
+"Cabeçalho danificado."
+],
+[
+"Esa lectura ya no está pendiente.",
+"That reading is no longer pending.",
+"Essa leitura já não está pendente."
+],
+[
+"Este respaldo se creó con otra clave maestra (huella",
+"This backup was created with another master key (fingerprint",
+"Este backup foi criado com outra chave mestra (impressão"
+],
+[
+"Huella de la clave maestra",
+"Master key fingerprint",
+"Impressão digital da chave mestra"
+],
+[
+"Lectura aprobada: el kilometraje del camión se actualizó.",
+"Reading approved: the truck's mileage was updated.",
+"Leitura aprovada: a quilometragem do caminhão foi atualizada."
+],
+[
+"Lecturas de odómetro por revisar",
+"Odometer readings to review",
+"Leituras de hodômetro para revisar"
+],
+[
+"No se pudo crear.",
+"Could not be created.",
+"Não foi possível criar."
+],
+[
+"Respaldo de archivos (fotos, audios y documentos)",
+"File backup (photos, audio and documents)",
+"Backup de arquivos (fotos, áudios e documentos)"
+],
+[
+"Respaldo de archivos creado:",
+"File backup created:",
+"Backup de arquivos criado:"
+],
+[
+"Se crea solo cada 7 días y se conservan los 3 más nuevos. Cada archivo lleva su huella SHA-256: al restaurar se comprueba que nada cambió. Las fotos guardadas en S3 o Google Drive ya están fuera del servidor y no se copian.",
+"It is created automatically every 7 days and the 3 newest are kept. Each file carries its SHA-256 fingerprint: restoring checks that nothing changed. Photos stored in S3 or Google Drive are already off the server and are not copied.",
+"É criado automaticamente a cada 7 dias e os 3 mais recentes são mantidos. Cada arquivo leva sua impressão SHA-256: ao restaurar verifica-se que nada mudou. As fotos guardadas no S3 ou no Google Drive já estão fora do servidor e não são copiadas."
+],
+[
+"Se crea una copia automática cada día y se conservan 60 días (2 meses); luego se borran solas. Incluye servicios, reportes, usuarios y configuración; las fotos, audios y documentos van en el respaldo de archivos (abajo). Las copias van cifradas (AES-256-GCM) con la clave maestra del servidor: guarde una copia de esa clave fuera del servidor, sin ella no se pueden abrir. Última:",
+"An automatic copy is created every day and kept for 60 days (2 months); then they are deleted automatically. It includes services, reports, users and settings; photos, audio and documents go in the file backup (below). Copies are encrypted (AES-256-GCM) with the server's master key: keep a copy of that key outside the server, without it they cannot be opened. Latest:",
+"Uma cópia automática é criada todos os dias e mantida por 60 dias (2 meses); depois são apagadas sozinhas. Inclui serviços, relatórios, usuários e configuração; fotos, áudios e documentos vão no backup de arquivos (abaixo). As cópias são criptografadas (AES-256-GCM) com a chave mestra do servidor: guarde uma cópia dessa chave fora do servidor, sem ela não podem ser abertas. Última:"
+],
+[
+"primera lectura menor que el kilometraje del camión (",
+"first reading lower than the truck's mileage (",
+"primeira leitura menor que a quilometragem do caminhão ("
+],
+[
+"primera lectura muy distinta al kilometraje del camión (",
+"first reading very different from the truck's mileage (",
+"primeira leitura muito diferente da quilometragem do caminhão ("
+],
+[
+"registros no tenían archivo en el servidor.",
+"records had no file on the server.",
+"registros não tinham arquivo no servidor."
+],
+[
+"¿Rechazar esta lectura? El kilometraje del camión no cambia.",
+"Reject this reading? The truck's mileage does not change.",
+"Rejeitar esta leitura? A quilometragem do caminhão não muda."
+],
+[
+"¿Restaurar las fotos, audios y documentos de esta copia? Se comprueba la huella de cada archivo antes de escribirlo; los que ya están iguales no se tocan.",
+"Restore the photos, audio and documents from this copy? Each file's fingerprint is checked before writing it; those that are already identical are not touched.",
+"Restaurar as fotos, áudios e documentos desta cópia? A impressão de cada arquivo é verificada antes de gravá-lo; os que já são iguais não são tocados."
+],
+[
+"La clave en la dirección (k=) está desactivada: envíela en el encabezado X-RCC-Clave o con usuario y clave",
+"The key in the URL (k=) is disabled: send it in the X-RCC-Clave header or with username and password",
+"A chave no endereço (k=) está desativada: envie-a no cabeçalho X-RCC-Clave ou com usuário e senha"
+],
+[
+"Lectura rechazada.",
+"Reading rejected.",
+"Leitura rejeitada."
+],
+[
+"Restaurando archivos…",
+"Restoring files…",
+"Restaurando arquivos…"
+],
+[
+"Archivos restaurados:",
+"Files restored:",
+"Arquivos restaurados:"
+],
+[
+"registros siguen sin archivo.",
+"records are still missing their file.",
+"registros continuam sem arquivo."
+],
+[
+"sin archivo en el servidor",
+"without a file on the server",
+"sem arquivo no servidor"
+],
+[
+"en la nube",
+"in the cloud",
+"na nuvem"
+],
+[
+"Respaldo de archivos no encontrado.",
+"File backup not found.",
+"Backup de arquivos não encontrado."
+],
+[
+"El respaldo de archivos está cortado.",
+"The file backup is truncated.",
+"O backup de arquivos está cortado."
+],
+[
+"El respaldo de archivos está dañado o fue alterado.",
+"The file backup is damaged or was altered.",
+"O backup de arquivos está danificado ou foi alterado."
+],
+[
+"La lista de archivos no coincide con el final del respaldo.",
+"The file list does not match the end of the backup.",
+"A lista de arquivos não coincide com o final do backup."
+],
+[
+"El archivo no es un respaldo de archivos de Custodiapp.",
+"The file is not a Custodiapp file backup.",
+"O arquivo não é um backup de arquivos do Custodiapp."
 ]
 ]

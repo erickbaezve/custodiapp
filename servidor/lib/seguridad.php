@@ -36,9 +36,15 @@ function envio_limite($clave) {
     $L[] = time(); ajuste_guardar($k, json_encode($L));
 }
 // Respuesta señuelo: misma forma y demora que un usuario real (no se envía nada)
+/* 1.9.68 (auditoría AUTH-03): un usuario que no existe recibe una lista de métodos parecida a la de uno real (correo y, según una huella
+   fija del nombre, app de códigos o Telegram), siempre la misma para ese nombre. Así la lista ya no revela qué usuarios existen. */
+function metodos_senuelo($un) { $b = ord(hash_hmac('sha256', 'senuelo|' . strtolower((string) $un), clave_maestra(), true)[0]); $m = [];
+    if ($b & 1) $m[] = 'app'; $m[] = 'correo'; if (($b & 6) === 6 && cfg('telegram_token')) $m[] = 'telegram'; return $m; }
 function ingreso_senuelo($clave, $in) {
     usleep(random_int(250000, 600000));
-    if (preg_replace('/\D/', '', (string) ($in['codigo'] ?? '')) === '') { envio_limite($clave); responder(['requiere_codigo' => true, 'metodo' => 'correo', 'correo' => dest_generico('correo'), 'alternos' => []]); }
+    if (preg_replace('/\D/', '', (string) ($in['codigo'] ?? '')) === '') { envio_limite($clave); $M = metodos_senuelo(usr_norm($in['usuario'] ?? '')); $q = (string) ($in['metodo'] ?? '');
+        $me = in_array($q, $M, true) ? $q : $M[0]; $alt = array_values(array_diff($M, [$me]));
+        responder(['requiere_codigo' => true, 'metodo' => $me, 'correo' => $me === 'app' ? 'su app de códigos' : dest_generico($me), 'alternos' => $alt]); }
     err('Código incorrecto. Revise el último código recibido.', 401);
 }
 // Límite de intentos: $max por ventana de $minutos para una clave (ej. "login:ip")

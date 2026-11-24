@@ -2,6 +2,17 @@
 
 Estado de la aplicación (v91) y lo que debe hacer usted en el servidor. Marque cada punto.
 
+## 0.1 Auditoría de 1.9.68 (GPS-04, INF-02, INF-04)
+- **Clave de los equipos GPS.** Mándela en el encabezado `X-RCC-Clave` o con usuario y clave (Basic). Así no queda en los registros de acceso.
+- **Equipos que solo admiten `k=` en la dirección** (Traccar Client, OsmAnd). Mientras existan, que el servidor web no registre la consulta de la ruta del GPS:
+  - Nginx (dentro del `server`):
+    `location = /api/index.php { if ($arg_r = gps) { access_log off; } try_files $uri =404; fastcgi_pass …; include fastcgi_params; }`
+    También puede usar un `log_format` sin `$args` (`$uri` en lugar de `$request_uri`).
+  - Apache: `SetEnvIf Request_URI "^/api/index\.php" rcc_api` y `SetEnvIf Query_String "(^|&)r=gps(&|$)" rcc_gps`, más `CustomLog ${APACHE_LOG_DIR}/access.log combined env=!rcc_gps`.
+  - El plan de retiro de `k=` está en `docs/auditoria/ACTUALIZACION_Y_ROLLBACK_1.9.68.md` §4.
+- **Comprobación en el VPS real:** `sh docker/verificar_vps.sh https://SU-DOMINIO`, en el servidor y desde otra red con `solo-http`. Revisa rutas sensibles, HTTPS, HSTS, CSP, redirección de HTTP, permisos de `.env`, reinicio automático, base sin publicar, puertos y firewall.
+- **Ya validado en Docker** (Apache real): `datos/`, la clave maestra, los respaldos, `lib/`, `cli/`, `config.local.php` y `.htaccess` dan 403, y `instalar.php` da 404 después de instalar (`docs/auditoria/evidencias/1.9.68_docker_desde_cero.txt`).
+
 ## 0. Auditoría de 1.9.66
 Hallazgos, estado y pruebas en `docs/auditoria/`. Docker: claves al azar con `docker/generar_env.sh`, puerto solo en 127.0.0.1 y base en red interna. Comprobar en su servidor (pendiente del dueño): `curl -I https://SU-DOMINIO/config.local.php`, `/datos/`, `/lib/db.php` → 403 o 404.
 
@@ -17,7 +28,7 @@ Hallazgos, estado y pruebas en `docs/auditoria/`. Docker: claves al azar con `do
 Si usa **nginx**, el `.htaccess` NO se aplica. Agregue en el bloque `server {}` del sitio:
 
 ```
-location ~ ^/(lib|datos|herramientas|\.git)(/|$) { deny all; return 404; }
+location ~ ^/(lib|datos|herramientas|cli|\.git)(/|$) { deny all; return 404; }   # 1.9.68: cli/ (herramienta de la clave maestra)
 location ~ ^/(config\.local\.php|config\.ejemplo\.php|cron\.php)$ { deny all; return 404; }
 location ~ /\. { deny all; }
 location ~* \.(sqlite|sqlite-wal|sqlite-shm|sql|bak|log|zip|ini|lock|md)$ { deny all; }
@@ -28,7 +39,7 @@ client_max_body_size 16m;
 Cabeceras de seguridad en nginx (el `.htaccess` no las aplica). Desde la v96 la política **ya no usa `unsafe-inline` en scripts**:
 
 ```
-add_header Content-Security-Policy "default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://www.google.com https://www.gstatic.com; style-src 'self' https://fonts.googleapis.com https://cdnjs.cloudflare.com; style-src-attr 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://nominatim.openstreetmap.org https://router.project-osrm.org https://us1.locationiq.com; frame-src https://www.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests" always;
+add_header Content-Security-Policy "default-src 'self'; script-src 'self' https://www.google.com https://www.gstatic.com; style-src 'self' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://nominatim.openstreetmap.org https://router.project-osrm.org https://us1.locationiq.com; frame-src https://www.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests" always;
 add_header X-Content-Type-Options "nosniff" always;
 add_header X-Frame-Options "DENY" always;
 add_header Referrer-Policy "same-origin" always;

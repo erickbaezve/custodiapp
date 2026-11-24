@@ -31,6 +31,36 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.68 · 24 de noviembre de 2026 (Claude) — Auditoría: plan de correcciones sobre 1.9.66
+
+- **Pedido:** el «Plan de correcciones técnicas y seguridad» (versión objetivo 1.9.67). 1.9.67 ya era el reparto de planes, así que sale como **1.9.68**.
+- **Base:** commit `fb508a1` de 1.9.66, con su zip de entrega. Desde aquí no se pueden subir etiquetas.
+- **Informe completo:** `docs/auditoria/INFORME_1.9.68.md`. También: `ACTUALIZACION_Y_ROLLBACK_1.9.68.md`, `REGISTRO_CAMBIOS_1.9.68.md`, evidencias en `docs/auditoria/evidencias/` y huellas en `SHA256_1.9.68.txt`.
+- **Hecho y probado:**
+  - Odómetro: validado y pendiente por separado, tabla `gps_odo_anomalias`, el coordinador aprueba o rechaza en Camiones.
+  - GPS atómico: el UPDATE condiciona la hora y verifica con `rowCount`.
+  - Rangos por sensor y tope por desconexión con la hora de medición.
+  - Clave GPS por encabezado; `k=` anotado y se puede apagar.
+  - Respaldo de archivos `.rccarc` y restauración en una instalación limpia.
+  - Sesiones con tope (180 días teléfono, 90 navegador), 30 días sin uso, rotación cada 7 días y revocación.
+  - Métodos señuelo en el ingreso.
+  - Clave maestra con `b64:`, la herramienta `cli/clave_maestra.php` y `.dockerignore`.
+  - Leaflet y SheetJS locales con SRI.
+  - minimatch 11.0.9: `npm audit` da 0 y la app de escritorio compila.
+- **Probado en Docker real** (php:8.3-apache y mariadb:11): instalación desde cero, rutas sensibles con 403, puertos, persistencia, reinicio automático y restauración entre dos instalaciones.
+- **Problemas encontrados:**
+  1. El `docker-compose.yml` de 1.9.66 era YAML inválido y no arrancaba.
+  2. La instrucción de copiar la clave maestra a la variable producía otra clave.
+  3. `.dockerignore` no excluía la clave ni los respaldos.
+  4. SheetJS también venía de cdnjs.
+  5. En la prueba de concurrencia, la latitud de prueba pasaba de 90° y daba 400 (era culpa de la prueba).
+  6. Tres pruebas viejas comprobaban la política anterior (90 días sin uso, sesiones de 10 años y el texto de `load()`). Se ajustaron.
+- **Pendiente:**
+  - GPS-01: compilar las apps e instalarlas sobre una versión vieja en Android e iPhone (migración y rastreo tras reiniciar).
+  - VPS real: `docker/verificar_vps.sh` con HTTPS, firewall y una red externa.
+  - Rotación de la clave maestra sin reinstalar.
+  - Retiro final de `k=`.
+
 ## 1.9.67 · 24 de noviembre de 2026 (Claude) — Planes del panel de licencias con las funciones nuevas
 
 - Pedido: «las funciones del panel de licencias deben actualizarse… seleccionarlas para cada plan… que se justifique el precio de cada plan».

@@ -153,7 +153,8 @@ case 'gps_dispositivos': {
         try { foreach (q("SELECT imei, asig_id FROM gps_dispositivos WHERE asig_tipo='custodio' AND (imei LIKE 'app-%' OR imei LIKE 'tg-%')")->fetchAll() as $gC) if (gps_es_chofer((string) $gC['asig_id'], false)) q("UPDATE gps_dispositivos SET asig_tipo='chofer' WHERE imei=?", [$gC['imei']]); } catch (Throwable $e) {}
         $L = q('SELECT id, imei, nombre, protocolo, placa, servicio_id, activo, ultimo, lat, lon, vel, asig_tipo, asig_id, asig_nombre, plataforma, url_externa, intervalo, sms_min FROM gps_dispositivos ORDER BY nombre')->fetchAll();
         [$di, $ds] = gps_app_def();
-        responder(['dispositivos' => $L, 'url' => url_base() . 'api/index.php?r=gps', 'app_def' => ['gps' => $di, 'sms' => $ds]]);
+        foreach ($L as &$gx) { $kt = (int) ajuste('gpsk:' . substr((string) $gx['imei'], 0, 60), 0); $gx['k_url'] = $kt ?: null; } unset($gx); // 1.9.68 (GPS-04): último uso de k= en la dirección
+        responder(['dispositivos' => $L, 'url' => url_base() . 'api/index.php?r=gps', 'app_def' => ['gps' => $di, 'sms' => $ds], 'odo_pend' => gps_odo_lista(), 'k_url' => ajuste('gps_k_url', 'si') !== 'no']);
     }
     if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);
     $in = entrada(); $imei = preg_replace('/[^A-Za-z0-9_.:-]/', '', (string) ($in['imei'] ?? ''));
@@ -174,6 +175,22 @@ case 'gps_dispositivos': {
     q('UPDATE gps_dispositivos SET plataforma=?, url_externa=? WHERE imei=?', [mb_substr(trim(strip_tags((string) ($in['plataforma'] ?? ''))), 0, 80), mb_substr($ux, 0, 500), $imei]);
     auditar('gps_equipo', $imei, $u['id']);
     responder(['ok' => true, 'clave' => $clave, 'url' => url_base() . 'api/index.php?r=gps']);
+}
+/* 1.9.68 (auditoría 2.1): lecturas de odómetro que no pasaron la validación. El coordinador las aprueba o las rechaza. */
+case 'gps_odo_pendientes': {
+    require_once __DIR__ . '/../lib/gps.php'; $u = usuario_actual(); if (!in_array($u['rol'], ['admin', 'operador'], true)) err('Sin permiso', 403);
+    if (!licencia_funcion('gps')) err('El rastreo GPS no está incluido en el plan contratado.', 402);
+    responder(['lecturas' => gps_odo_lista(!empty($_GET['todas']))]);
+}
+case 'gps_odo_resolver': {
+    solo_post(); require_once __DIR__ . '/../lib/gps.php'; $u = solo_admin(); if (!licencia_funcion('gps')) err('El rastreo GPS no está incluido en el plan contratado.', 402);
+    $in = entrada(); $ac = (string) ($in['accion'] ?? ''); if (!in_array($ac, ['aprobar', 'rechazar'], true)) err('Acción no válida.', 400);
+    try { gps_odo_resolver((int) ($in['id'] ?? 0), $ac === 'aprobar', $u['id'], (string) ($in['nota'] ?? '')); } catch (RuntimeException $e) { err($e->getMessage(), 409); }
+    responder(['ok' => true, 'lecturas' => gps_odo_lista()]);
+}
+/* 1.9.68 (GPS-04): permitir o no la clave en la dirección (k=) para equipos que no pueden mandar encabezados */
+case 'gps_k_url': {
+    solo_post(); $u = solo_admin(); $si = !empty(entrada()['permitir']); ajuste_guardar('gps_k_url', $si ? 'si' : 'no'); auditar('gps_k_url', $si ? 'permitida' : 'desactivada', $u['id']); responder(['ok' => true, 'k_url' => $si]);
 }
 case 'gps_ruta': {
     $u = usuario_actual(); if (!in_array($u['rol'], ['admin', 'operador'], true)) err('Sin permiso', 403); // 1.7.5: antes un destinatario podía ver el recorrido de cualquier equipo

@@ -1,7 +1,8 @@
 <?php
 /* Copias de seguridad: un archivo .json.gz con todos los datos (servicios, reportes, usuarios, configuración).
    Se crea solo una vez al día (al usar el sistema o con la tarea programada cron.php) y se conservan 60 días (2 meses).
-   Las fotos no se incluyen: están en la carpeta datos/fotos o en su almacenamiento en la nube. */
+   1.9.68 (auditoría BAK-02): las fotos, audios y documentos van en un segundo archivo cifrado («respaldo de archivos», .rccarc), con la
+   huella SHA-256 de cada uno y su registro de la tabla fotos; el respaldo de datos ahora también lleva esa tabla. Ver respaldo_archivos_*(). */
 require_once __DIR__ . '/docs.php';
 
 function respaldo_dir() {
@@ -30,7 +31,7 @@ function respaldo_descifrar($b) {
 }
 
 function respaldo_datos() {
-    $o = ['sistema' => 'rastreo-carga-critica', 'version' => 1, 'creado' => gmdate('c'), 'docs' => [], 'usuarios' => [], 'ajustes' => [], 'telegram' => []];
+    $o = ['sistema' => 'rastreo-carga-critica', 'version' => 1, 'creado' => gmdate('c'), 'docs' => [], 'usuarios' => [], 'ajustes' => [], 'telegram' => [], 'fotos' => q('SELECT id, almacen, clave, tipo, bytes, autor, creado, carpeta FROM fotos')->fetchAll(), 'clave_huella' => respaldo_huella()];
     foreach (q('SELECT path, data FROM docs WHERE eliminado=0')->fetchAll() as $r) $o['docs'][$r['path']] = json_decode($r['data'], true);
     $o['usuarios'] = q('SELECT id, rol, usuario, cedula, clave_hash, nombre, activo, creado FROM usuarios')->fetchAll();
     foreach (q('SELECT clave, valor FROM ajustes')->fetchAll() as $r) if (strpos($r['clave'], 'lim:') !== 0) $o['ajustes'][$r['clave']] = $r['valor'];
@@ -49,7 +50,7 @@ function respaldo_gz_por_partes() {
         while ($r = $st->fetch(PDO::FETCH_ASSOC)) { $d = (string) $r['data']; if ($d === '') $d = 'null'; gzwrite($z, ($n++ ? ',' : '') . json_encode((string) $r['path'], $F) . ':' . $d); }
         $st->closeCursor();
     } finally { if ($my) db()->setAttribute(PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, true); }
-    $o = ['usuarios' => q('SELECT id, rol, usuario, cedula, clave_hash, nombre, activo, creado FROM usuarios')->fetchAll(), 'ajustes' => [], 'telegram' => []];
+    $o = ['usuarios' => q('SELECT id, rol, usuario, cedula, clave_hash, nombre, activo, creado FROM usuarios')->fetchAll(), 'ajustes' => [], 'telegram' => [], 'fotos' => q('SELECT id, almacen, clave, tipo, bytes, autor, creado, carpeta FROM fotos')->fetchAll(), 'clave_huella' => respaldo_huella()];
     foreach (q('SELECT clave, valor FROM ajustes')->fetchAll() as $r) if (strpos($r['clave'], 'lim:') !== 0) $o['ajustes'][$r['clave']] = $r['valor'];
     try { $o['telegram'] = q('SELECT * FROM telegram_chats')->fetchAll(); } catch (Throwable $e) {}
     gzwrite($z, '},' . substr(json_encode($o, $F), 1)); gzclose($z);
@@ -139,6 +140,9 @@ function respaldo_restaurar($j, $autor) {
     /* 1.9.66 (auditoría BAK-01): después de restaurar ninguna sesión anterior sigue valiendo (antes solo se borraban las de usuarios que
        ya no existían; un usuario restaurado con el mismo id conservaba su sesión). Va dentro de la misma transacción. */
     q('DELETE FROM sesiones');
+    // 1.9.68 (BAK-02): los registros de fotos vuelven con el respaldo (los archivos se recuperan con el respaldo de archivos)
+    if (isset($j['fotos']) && is_array($j['fotos'])) { q('DELETE FROM fotos');
+        foreach ($j['fotos'] as $f) if (preg_match('/^[0-9a-f]{32}$/', (string) ($f['id'] ?? ''))) q('INSERT INTO fotos (id, almacen, clave, tipo, bytes, autor, creado, carpeta) VALUES (?,?,?,?,?,?,?,?)', [$f['id'], (string) $f['almacen'], (string) $f['clave'], (string) $f['tipo'], (int) $f['bytes'], $f['autor'] ?? null, (int) $f['creado'], $f['carpeta'] ?? null]); }
     db()->commit();
 
     return $n;
@@ -150,7 +154,7 @@ function respaldo_restaurar($j, $autor) {
    Prueba de restauración: abre el último respaldo, lo descifra y comprueba que trae los datos sin tocar nada de la base. */
 function respaldo_externo_disponible() { return cfg('s3_bucket') && cfg('s3_clave_acceso') && cfg('s3_clave_secreta'); }
 function respaldo_externo($n) {
-    if (!respaldo_externo_disponible() || !respaldo_nombre_ok($n)) return null;
+    if (!respaldo_externo_disponible() || !(respaldo_nombre_ok($n) || respaldo_arc_nombre_ok($n))) return null;
     require_once __DIR__ . '/almacen.php'; $r = ['t' => time(), 'archivo' => $n, 'ok' => false];
     try { $b = @file_get_contents(respaldo_dir() . '/' . $n); if ($b === false) throw new RuntimeException('No se pudo leer el respaldo.'); s3_req('PUT', 'respaldos/' . $n, $b, 'application/octet-stream'); $r['ok'] = true; $r['bytes'] = strlen($b); }
     catch (Throwable $e) { $r['error'] = mb_substr($e->getMessage(), 0, 200); if (function_exists('auditar')) auditar('respaldo_externo_fallido', $r['error'], null, 'aviso'); }
@@ -176,3 +180,96 @@ function respaldo_probar($n = null) {
     if (!$r['ok'] && function_exists('auditar')) auditar('respaldo_prueba_fallida', mb_substr($r['error'] ?? '', 0, 200), null, 'critico');
     return $r;
 }
+
+/* ---------- 1.9.68 (auditoría BAK-02 e INF-03): respaldo de archivos y huella de la clave maestra ----------
+   Huella: los primeros 16 hex de SHA-256 de la clave derivada. Va en cada respaldo y en «Respaldos» para comprobar que la copia de la
+   clave maestra que el dueño guarda fuera del servidor es la que abre los respaldos (sin mostrar la clave). */
+function respaldo_huella() { return substr(hash('sha256', 'huella|' . respaldo_clave()), 0, 16); }
+/* Formato .rccarc: "RCCARC1" + huella(16) + bloques [largo(4, BE) + iv(12) + tag(16) + cifrado AES-256-GCM]. Cada bloque descifrado son
+   ≤ 8 MB del flujo; el flujo son registros [largo del encabezado (4, BE) + encabezado JSON + bytes del archivo]. El último encabezado es
+   {"fin":true,"n":…,"bytes":…,"lista":SHA-256 de la lista "id:sha\n"} para detectar un archivo cortado. Se escribe y se lee por partes
+   (no carga todo en memoria). Incluye los archivos guardados en este servidor; los que están en S3 o Google Drive ya viven fuera y
+   quedan listados como «en la nube» (no se descargan). */
+const RESP_ARC_BLOQUE = 8388608;
+function respaldo_arc_nombre_ok($n) { return (bool) preg_match('/^rcc-\d{8}-\d{6}-archivos\.rccarc$/', (string) $n); }
+function respaldo_arc_glob() { return glob(respaldo_dir() . '/rcc-*-archivos.rccarc') ?: []; }
+function respaldo_arc_clave_ok($c) { return (bool) preg_match('#^(fotos|audios)(/[a-z_]{1,30})?/\d{4}/\d{2}/[0-9a-f]{32}$#', (string) $c); }
+function respaldo_archivos_crear() {
+    @set_time_limit(0); require_once __DIR__ . '/almacen.php';
+    $n = 'rcc-' . gmdate('Ymd-His') . '-archivos.rccarc'; $tmp = respaldo_dir() . '/.tmp-' . bin2hex(random_bytes(6));
+    $out = fopen($tmp, 'wb'); if (!$out) throw new RuntimeException('No se pudo crear el respaldo de archivos.');
+    fwrite($out, 'RCCARC1' . respaldo_huella()); $buf = ''; $k = respaldo_clave();
+    $flush = function ($todo) use (&$buf, $out, $k) { while (strlen($buf) >= RESP_ARC_BLOQUE || ($todo && $buf !== '')) { $pt = substr($buf, 0, RESP_ARC_BLOQUE); $buf = (string) substr($buf, strlen($pt));
+        $iv = random_bytes(12); $tag = ''; $c = openssl_encrypt($pt, 'aes-256-gcm', $k, OPENSSL_RAW_DATA, $iv, $tag, 'RCCARC1'); if ($c === false) throw new RuntimeException('No se pudo cifrar.');
+        fwrite($out, pack('N', strlen($c)) . $iv . $tag . $c); } };
+    $rec = function ($h, $bytes) use (&$buf, $flush) { $j = json_encode($h, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); $buf .= pack('N', strlen($j)) . $j . $bytes; $flush(false); };
+    $res = ['n' => 0, 'bytes' => 0, 'nube' => 0, 'faltan' => []]; $lista = hash_init('sha256');
+    try {
+        foreach (q('SELECT id, almacen, clave, tipo, bytes, autor, creado, carpeta FROM fotos ORDER BY creado')->fetchAll() as $f) {
+            if ($f['almacen'] !== 'local') { $res['nube']++; continue; }
+            if (!respaldo_arc_clave_ok($f['clave'])) { $res['faltan'][] = $f['id']; continue; }
+            $ruta = dir_datos() . '/' . $f['clave']; if (!is_file($ruta)) { $res['faltan'][] = $f['id']; continue; }
+            $b = file_get_contents($ruta); if ($b === false) { $res['faltan'][] = $f['id']; continue; }
+            $sha = hash('sha256', $b); hash_update($lista, $f['id'] . ':' . $sha . "\n");
+            $rec(['id' => $f['id'], 'clave' => $f['clave'], 'tipo' => $f['tipo'], 'bytes' => strlen($b), 'sha256' => $sha, 'fila' => $f], $b);
+            $res['n']++; $res['bytes'] += strlen($b);
+        }
+        $res['lista'] = hash_final($lista);
+        $rec(['fin' => true, 'n' => $res['n'], 'bytes' => $res['bytes'], 'lista' => $res['lista'], 'nube' => $res['nube'], 'faltan' => count($res['faltan']), 'creado' => gmdate('c'), 'version' => defined('RCC_VERSION') ? RCC_VERSION : ''], '');
+        $flush(true); fclose($out); $out = null;
+        if (!rename($tmp, respaldo_dir() . '/' . $n)) throw new RuntimeException('No se pudo guardar el respaldo de archivos.');
+    } finally { if ($out) fclose($out); if (is_file($tmp)) @unlink($tmp); }
+    $res['archivo'] = $n; $res['sha256'] = hash_file('sha256', respaldo_dir() . '/' . $n);
+    ajuste_guardar('respaldo_arc_ultimo', json_encode(['t' => time()] + array_diff_key($res, ['faltan' => 1]) + ['faltan' => count($res['faltan'])]));
+    // se conservan los 3 más nuevos (cada uno trae todos los archivos)
+    $L = respaldo_arc_glob(); rsort($L); foreach (array_slice($L, 3) as $v) @unlink($v);
+    return $res;
+}
+/* Lee el .rccarc por partes y llama $cada($encabezado, $bytes) por archivo. Verifica cada SHA-256 y el registro final. */
+function respaldo_archivos_leer($ruta, callable $cada) {
+    $in = fopen($ruta, 'rb'); if (!$in) throw new RuntimeException('No se pudo abrir el respaldo de archivos.');
+    try {
+        if (fread($in, 7) !== 'RCCARC1') throw new RuntimeException('El archivo no es un respaldo de archivos de Custodiapp.');
+        $hu = fread($in, 16); if ($hu !== respaldo_huella()) throw new RuntimeException('Este respaldo se creó con otra clave maestra (huella ' . $hu . '; la de este servidor es ' . respaldo_huella() . ').');
+        $buf = ''; $fin = null; $lista = hash_init('sha256'); $n = 0; $k = respaldo_clave();
+        $leer = function () use ($in, &$buf, $k) { $l = fread($in, 4); if ($l === '' || $l === false) return false; if (strlen($l) < 4) throw new RuntimeException('El respaldo de archivos está cortado.');
+            $len = unpack('N', $l)[1]; $iv = fread($in, 12); $tag = fread($in, 16); $c = ''; while (strlen($c) < $len && !feof($in)) $c .= fread($in, $len - strlen($c));
+            $p = openssl_decrypt($c, 'aes-256-gcm', $k, OPENSSL_RAW_DATA, $iv, $tag, 'RCCARC1'); if ($p === false) throw new RuntimeException('El respaldo de archivos está dañado o fue alterado.');
+            $buf .= $p; return true; };
+        $nec = function ($cuanto) use (&$buf, $leer) { while (strlen($buf) < $cuanto) if (!$leer()) return false; return true; };
+        while ($nec(4)) {
+            $hl = unpack('N', substr($buf, 0, 4))[1]; if (!$nec(4 + $hl)) throw new RuntimeException('El respaldo de archivos está cortado.');
+            $h = json_decode(substr($buf, 4, $hl), true); $buf = (string) substr($buf, 4 + $hl); if (!is_array($h)) throw new RuntimeException('Encabezado dañado.');
+            if (!empty($h['fin'])) { $fin = $h; break; }
+            $bl = (int) $h['bytes']; if (!$nec($bl)) throw new RuntimeException('El respaldo de archivos está cortado.');
+            $b = substr($buf, 0, $bl); $buf = (string) substr($buf, $bl);
+            if (hash('sha256', $b) !== $h['sha256']) throw new RuntimeException('La huella del archivo ' . $h['id'] . ' no coincide: respaldo alterado.');
+            hash_update($lista, $h['id'] . ':' . $h['sha256'] . "\n"); $n++; $cada($h, $b);
+        }
+        if (!$fin) throw new RuntimeException('Al respaldo de archivos le falta el final: está incompleto.');
+        if ($fin['n'] !== $n || !hash_equals((string) $fin['lista'], hash_final($lista))) throw new RuntimeException('La lista de archivos no coincide con el final del respaldo.');
+        return $fin;
+    } finally { fclose($in); }
+}
+/* Restaura los archivos en esta instalación (nueva o la misma). Verifica cada huella antes de escribir y devuelve qué registros de fotos
+   quedaron sin archivo y qué archivos no tienen registro (para el informe). Solo escribe rutas válidas dentro de la carpeta de datos. */
+function respaldo_archivos_restaurar($nombre, $autor = '') {
+    require_once __DIR__ . '/almacen.php'; @set_time_limit(0);
+    if (!respaldo_arc_nombre_ok($nombre) || !is_file(respaldo_dir() . '/' . $nombre)) throw new RuntimeException('Respaldo de archivos no encontrado.');
+    $ruta = respaldo_dir() . '/' . $nombre;
+    respaldo_archivos_leer($ruta, function () {}); // 1) primero se comprueba completo, sin tocar nada
+    $w = 0; $ids = [];
+    $fin = respaldo_archivos_leer($ruta, function ($h, $b) use (&$w, &$ids) {
+        if (!respaldo_arc_clave_ok($h['clave']) || !preg_match('/^[0-9a-f]{32}$/', (string) $h['id'])) return;
+        $f = dir_datos() . '/' . $h['clave']; @mkdir(dirname($f), 0770, true);
+        if (!is_file($f) || hash_file('sha256', $f) !== $h['sha256']) { if (file_put_contents($f, $b, LOCK_EX) === false) throw new RuntimeException('No se pudo escribir ' . $h['clave']); $w++; }
+        $fl = $h['fila']; $ids[$h['id']] = 1;
+        if (!q1('SELECT id FROM fotos WHERE id=?', [$h['id']])) q('INSERT INTO fotos (id, almacen, clave, tipo, bytes, autor, creado, carpeta) VALUES (?,?,?,?,?,?,?,?)', [$h['id'], 'local', $h['clave'], (string) $h['tipo'], (int) $h['bytes'], $fl['autor'] ?? null, (int) ($fl['creado'] ?? ahora_ms()), $fl['carpeta'] ?? null]);
+        else q("UPDATE fotos SET almacen='local', clave=?, bytes=? WHERE id=?", [$h['clave'], (int) $h['bytes'], $h['id']]);
+    });
+    $sin = []; foreach (q("SELECT id, clave FROM fotos WHERE almacen='local'")->fetchAll() as $f) if (!is_file(dir_datos() . '/' . $f['clave'])) $sin[] = $f['id'];
+    $r = ['archivos' => $fin['n'], 'escritos' => $w, 'bytes' => $fin['bytes'], 'sin_archivo' => count($sin), 'nube' => $fin['nube'] ?? 0];
+    if (function_exists('auditar')) auditar('respaldo_archivos_restaurado', $nombre . ' · ' . json_encode($r), $autor ?: null, 'aviso');
+    return $r;
+}
+

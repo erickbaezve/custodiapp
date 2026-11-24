@@ -3,5 +3,8 @@ escritorio
 movil
 node_modules
 servidor/config.local.php
-servidor/datos/*.sqlite*
-servidor/datos/fotos
+# 1.9.68 (auditoría INF-03): nada de la carpeta de datos entra a la imagen (clave maestra, respaldos, base, fotos)
+servidor/datos/*
+!servidor/datos/.htaccess
+!servidor/datos/.gitkeep
+docker/.env

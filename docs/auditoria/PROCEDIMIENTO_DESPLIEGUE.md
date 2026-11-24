@@ -13,3 +13,8 @@
 
 ## C. Reversión
 «Deshacer actualización» en Integraciones y sistema, o reinstale el zip anterior. Esta versión no cambia el esquema de la base de datos. Si restaura un respaldo, todos vuelven a ingresar (es intencional).
+
+## 1.9.68
+- **Actualización desde 1.9.66 y rollback:** `ACTUALIZACION_Y_ROLLBACK_1.9.68.md`.
+- **Comprobación del VPS real:** `sh docker/verificar_vps.sh https://SU-DOMINIO`, en el servidor y desde otra red con `solo-http`.
+- **Docker nuevo con la clave maestra fuera del volumen:** `RCC_CLAVE_MAESTRA_NUEVA=1 sh docker/generar_env.sh`.
