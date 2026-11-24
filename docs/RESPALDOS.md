@@ -1,86 +1,104 @@
-# Respaldos cifrados (desde 1.6.50)
+# Respaldos, restauración y recuperación ante desastres (Custodiapp 1.9.71)
 
-## Qué se guarda
-`servidor/datos/respaldos/rcc-AAAAMMDD-HHMMSS[-motivo].rccenc`: servicios, reportes, usuarios (con clave en hash), ajustes y chats de Telegram. Las fotos no van.
+Este documento reemplaza las versiones anteriores. Todo lo que dice está probado por las pruebas indicadas en cada sección.
 
-## Cifrado
-- AES-256-GCM, con autenticación (el archivo dañado o alterado no se restaura).
-- Formato: `RCCENC1` (7 bytes) + IV (12) + etiqueta (16) + JSON comprimido con gzip, cifrado.
-- La clave es `HMAC-SHA256("custodiapp-respaldo-v1", clave maestra)`.
-- La clave maestra es `RCC_CLAVE_MAESTRA` (si está definida) o el archivo `servidor/datos/.clave_maestra` (32 bytes en base64, permisos 600).
-- El correo semanal o mensual adjunta el mismo archivo cifrado.
-- Los `.json.gz` antiguos (sin cifrar) se siguen listando y restaurando, y se borran solos a los 60 días.
+## 1. Qué se respalda
 
-## Custodia de la clave (obligatorio)
-Si se pierde el servidor y con él `datos/.clave_maestra`, **ningún respaldo se puede abrir**.
+| Respaldo | Archivo | Qué contiene | Cuándo se crea |
+|---|---|---|---|
+| **Datos** | `datos/respaldos/rcc-AAAAMMDD-HHMMSS[-motivo].rccenc` | Todos los documentos (servicios, reportes, custodios, choferes, camiones, clientes, rutas, configuración…), los usuarios (sin claves; el ingreso es por código), los ajustes, los chats de Telegram vinculados y **el registro de cada foto, audio y documento** | Cada día, solo (al usar el sistema o con el cron). También con «Crear copia ahora», antes de restaurar y antes de rotar la clave |
+| **Archivos** | `datos/respaldos/rcc-AAAAMMDD-HHMMSS-archivos.rccarc` | **Fotografías, audios y documentos** (cumplidos, licencias, PDF) guardados en el servidor, cada uno con su SHA-256 | Cada 7 días (cron) y con «Crear respaldo de archivos ahora» |
 
-- Guarde una copia de `datos/.clave_maestra` en un lugar seguro fuera del servidor, por ejemplo un gestor de contraseñas de la empresa o una bóveda.
-- No la guarde junto a los respaldos ni la envíe por el mismo correo.
-- La misma clave también descifra los secretos de `config.local.php`.
+**Excluido a propósito:** los archivos que ya están en S3 o Google Drive no se copian otra vez, porque ya viven fuera del servidor (Respaldos los cuenta como «en la nube»). Tampoco van los contadores de límites de intentos (`lim:`), que se rehacen solos.
 
-### Clave maestra: custodia, recuperación y rotación (1.9.68, auditoría INF-03)
-- **Huella.** Respaldos muestra la huella de la clave (16 caracteres) y cada respaldo la lleva dentro. Sirve para comprobar que la copia que guarda abre los respaldos, sin mostrar la clave. En la consola: `php cli/clave_maestra.php huella`.
-- **Exportar.** `php cli/clave_maestra.php exportar` muestra la clave como `b64:…` (solo por consola en el servidor; la carpeta `cli/` está bloqueada para la web). Guárdela fuera del servidor.
-- **Sacarla del volumen de datos.** Ponga ese mismo `b64:…` en la variable `RCC_CLAVE_MAESTRA` (en Docker, en `docker/.env`) y compruebe que la huella no cambió. Después puede borrar `datos/.clave_maestra`: una copia de `datos/` ya no lleva la clave. En instalaciones Docker nuevas: `RCC_CLAVE_MAESTRA_NUEVA=1 sh docker/generar_env.sh`.
-  - Antes de 1.9.68, copiar el contenido del archivo a la variable producía **otra** clave (se derivaba con SHA-256). Desde 1.9.68, el prefijo `b64:` usa la clave exacta.
-- **Recuperación ante la pérdida del servidor.**
-  1. Haga una instalación nueva.
-  2. Ponga la clave guardada (archivo `datos/.clave_maestra` o variable `b64:`) y compruebe la huella.
-  3. Copie a `datos/respaldos/` el último respaldo de datos (`.rccenc`) y el último respaldo de archivos (`.rccarc`).
-  4. Restaure primero los datos y después los archivos (Respaldos → Restaurar).
-  - Probado en `pruebas/v1968_respaldo.php` y en Docker con MariaDB (`docs/auditoria/evidencias/1.9.68_docker_desde_cero.txt`).
-- **Rotación (desde 1.9.69, sin reinstalar).** Ejecute `php cli/clave_maestra.php rotar --si` en la consola del servidor.
-  - **Qué hace:**
-    1. Descifra con la clave actual todo lo que ella protege y comprueba que abre: valores cifrados de la base (ajustes, apps de códigos, documentos), secretos de `config.local.php` y todos los respaldos (`.rccenc` y `.rccarc`). Si algo no abre, se cancela sin cambiar nada.
-    2. Crea un respaldo de seguridad con la clave VIEJA (`…antesrotar.rccenc.clave-anterior`, fuera de la lista).
-    3. Vuelve a cifrar todo con la clave nueva, lo verifica y recién entonces reemplaza la base (en una transacción), la configuración, los respaldos y la clave.
-  - **Al terminar:** muestra la clave nueva (`b64:…`) para que la guarde fuera del servidor. La vieja no queda en el disco.
-  - **Clave por variable** (`RCC_CLAVE_MAESTRA`, por ejemplo en Docker):
-    1. Cree la nueva con `head -c 32 /dev/urandom | base64`.
-    2. Apague la app (`docker compose stop app`).
-    3. Ejecute `docker compose run --rm -e RCC_CLAVE_MAESTRA_NUEVA=b64:… app php cli/clave_maestra.php rotar --si`.
-    4. Ponga ese mismo `b64:…` en `RCC_CLAVE_MAESTRA` de `docker/.env` y levante la app.
-  - **Después:** compruebe la huella, ingrese con la app de códigos y abra un respaldo. Recién entonces borre el `.clave-anterior` y las copias de la clave vieja.
-  - Probado en `pruebas/v1969_rotar_clave.php`.
+**Cuánto se guarda:**
+- Los respaldos de datos se conservan 60 días. El de la instalación se guarda siempre.
+- Del respaldo de archivos se conservan los 3 más nuevos.
 
-## Respaldo de datos por bloques (1.9.70, BAK-04)
-- **Formato.** Los respaldos de datos nuevos (`.rccenc`, formato «RCCENC2») van en bloques comprimidos y cifrados, con un registro por documento. Se crean leyendo la base fila por fila y se restauran por partes, así que la memoria no depende del tamaño de la base.
-- **Restaurar.** Primero se comprueba el archivo completo. Después todo se aplica en una sola transacción: si algo falla, la base queda como estaba.
-- **Compatibilidad.** Los respaldos de antes («RCCENC1» y `.json.gz`) se siguen abriendo y restaurando.
+## 2. Cifrado e integridad
 
-## Copia externa: estados y fallos de S3 (1.9.69, auditoría BAK-03)
-- **Subida.** Por streaming (no se carga el archivo en memoria), con Content-MD5. Queda «verificada» si el ETag coincide.
-- **Estados.** Respaldos muestra para cada respaldo: copia externa completada (y verificada), pendiente o fallida con el motivo. También el estado de la última restauración.
-- **Reintentos.** Hasta 3 por envío. El cron reintenta los fallidos durante 48 horas. No se reintenta si las credenciales o el bucket están mal.
-- **Qué hacer si falla:** ver `docs/auditoria/INFORME_1.9.69.md` («Procedimiento ante fallos de S3»).
+- **Cifrado.** AES-256-GCM, que cifra y autentica: un archivo cambiado, aunque sea en un byte, se rechaza. La clave de los respaldos es `HMAC-SHA256("custodiapp-respaldo-v1", clave maestra)`.
+- **Formato de datos `RCCENC2`** (desde 1.9.70):
+  - Encabezado: `RCCENC2` y la huella de la clave (16 caracteres).
+  - Bloques: cada uno `[largo · IV · etiqueta · cifrado]`, con hasta 4 MB comprimidos.
+  - Contenido: una línea JSON por registro.
+  - Registro final: cantidades y SHA-256 de todas las líneas.
+  - Esto detecta bloques alterados (GCM), **reordenados o truncados** (el hash de la lista y el registro final) y datos agregados después del final.
+- **Formato de archivos `RCCARC1`:** el mismo esquema por bloques, con el SHA-256 de cada archivo y la lista completa al final.
+- **Compatibilidad:** los respaldos `RCCENC1` (hasta 1.9.69) y los `.json.gz` antiguos se siguen abriendo y restaurando. Probado en la actualización real 1.9.69 → 1.9.71.
+- **Memoria:** los respaldos se crean y restauran por partes. Una base de 40.000 documentos se respalda con 16 MB, y 120 MB de archivos con 30 MB (`evidencias/1.9.70_respaldo_datos_memoria.txt` y `1.9.69_respaldo_memoria.txt`).
 
-## Respaldo de archivos: fotos, audios y documentos (1.9.68, auditoría BAK-02)
-- **Qué es.** Un archivo `rcc-AAAAMMDD-HHMMSS-archivos.rccarc` en `datos/respaldos/`. Está cifrado con la misma clave maestra y lleva el SHA-256 de cada archivo y su registro de la tabla `fotos`.
-- **Cuándo se crea.** Solo cada 7 días (cron) o con «Crear respaldo de archivos ahora». Se conservan los 3 más nuevos y se copian al almacenamiento S3 si está configurado.
-- **Restaurar.** Primero se comprueba el archivo completo sin tocar nada. Después se escriben solo los archivos cuya huella coincide y se informa cuántos registros quedaron sin archivo. Un respaldo alterado, cortado o de otra clave se rechaza.
-- **Exclusión.** Las fotos que ya están en S3 o Google Drive no se copian: ya están fuera del servidor (aparecen como «en la nube»).
-- **El respaldo de datos (`.rccenc`)** desde 1.9.68 también lleva la tabla `fotos` (antes no), para que las referencias de los servicios se reconecten con sus archivos.
+## 3. Almacenamiento
 
-## Restaurar
-1. **En el mismo servidor:** Configuración → Copias de seguridad → Restaurar. Antes de restaurar se crea una copia de lo actual. Desde 1.9.66, al restaurar **se cierran todas las sesiones**: todos (también quien restauró) vuelven a ingresar. Las fotos **no** van en el respaldo de datos: están en `datos/fotos` o en su almacenamiento S3; cópielas aparte (pendiente: respaldo de fotos, ver `docs/auditoria/PLAN_REMEDIACION.md`).
-2. **En un servidor nuevo:**
-   - Instale el sistema.
-   - Antes de usarlo, copie la clave maestra original a `servidor/datos/.clave_maestra` (permisos 600), o defina `RCC_CLAVE_MAESTRA`.
-   - Restaure el archivo `.rccenc` desde "Restaurar desde archivo…".
-3. **Con otra clave maestra:** el sistema muestra "No se pudo descifrar el respaldo". Ponga la clave original y repita.
+- **Local:** `datos/respaldos/`, bloqueado para la web (403 en Apache, 404 en Nginx; comprobado en `evidencias/1.9.71_staging_nginx_docker.txt`).
+- **Externo** (Integraciones → Almacenamiento; Amazon S3, Cloudflare R2, Wasabi, MinIO, Google Cloud Storage):
+  - Cada respaldo se sube a `respaldos/<archivo>` **por streaming**, con firma AWS4 y Content-MD5.
+  - Queda **verificado** si el ETag coincide con el MD5.
+  - Estado de cada copia: pendiente, completada (y verificada) o fallida, con el motivo.
+  - Reintentos: 3 por envío, y después el cron durante 48 horas. Reintentar no duplica (es la misma clave en el bucket).
+  - Con credenciales o bucket incorrectos no se reintenta en vano.
+  - Probado contra un servidor S3 real con firma verificada (`pruebas/v1971_s3_real.php`).
+- **Correo semanal o mensual:** adjunta el respaldo de datos si pesa menos de 8 MB.
 
-## Prueba de restauración
-`pruebas/v1650_respaldo_cifrado.js` hace lo siguiente:
-- crea una copia;
-- comprueba que el archivo no contiene texto legible;
-- la descarga;
-- borra un dato y restaura;
-- verifica que el dato vuelve.
+## 4. La clave maestra
 
-Haga esta prueba en un servidor de pruebas, nunca con datos reales.
+Sin la clave maestra **ningún respaldo se puede abrir**. Guárdela fuera del servidor (gestor de contraseñas de la empresa o papel en una caja fuerte), nunca junto a los respaldos ni por el mismo correo.
 
-## Copia fuera del servidor y prueba automática (1.8.6)
+Se maneja solo por consola en el servidor (la carpeta `cli/` está bloqueada para la web):
 
-- Si hay almacenamiento compatible con S3 configurado (`s3_bucket`, `s3_clave_acceso`, `s3_clave_secreta`, `s3_endpoint`), cada respaldo automático se sube a `respaldos/<archivo>.rccenc` del bucket, ya cifrado. El resultado queda en el ajuste `respaldo_externo` y en el Centro de seguridad; si falla se registra `respaldo_externo_fallido`.
-- `respaldo_probar()` descifra el último respaldo y cuenta registros, servicios y usuarios sin tocar la base. Corre sola una vez por semana y con el botón **Probar restauración**. Si falla, se registra `respaldo_prueba_fallida` como evento crítico, lo que avisa por Telegram y correo.
-- Restaurar sigue siendo manual: Integraciones → Respaldos → Restaurar. Antes se crea la copia «antesrestaurar».
+| Comando | Qué hace |
+|---|---|
+| `php cli/clave_maestra.php huella` | Muestra la huella, sin mostrar la clave. Compárela con la de su copia y con la que muestra Respaldos |
+| `php cli/clave_maestra.php exportar` | Muestra la clave como `b64:…` para guardarla |
+| `php cli/clave_maestra.php origen` | Dice si se lee de `RCC_CLAVE_MAESTRA` o de `datos/.clave_maestra` |
+| `php cli/clave_maestra.php rotar --si` | Cambia la clave y vuelve a cifrar todo (§6) |
+
+**Fuera del volumen de datos.** Ponga `RCC_CLAVE_MAESTRA=b64:<clave exportada>`: es la **misma** clave. Así, una copia de `datos/` no lleva la clave. En Docker nuevo, `RCC_CLAVE_MAESTRA_NUEVA=1 sh docker/generar_env.sh` la crea directamente en `docker/.env`.
+
+## 5. Restaurar
+
+- **En el mismo servidor.** Use Integraciones → Respaldos:
+  - **Restaurar** (datos): pide un código de confirmación. Antes guarda una copia de lo actual («antesrestaurar»). Primero comprueba el archivo entero; después aplica todo **en una sola transacción**: si falla a la mitad, no queda nada cambiado. Al terminar cierra todas las sesiones y todos vuelven a ingresar.
+  - **Restaurar** en el respaldo de archivos: comprueba el archivo entero, escribe solo los archivos cuya huella coincide (los iguales no se tocan) e informa cuántos registros quedaron sin archivo.
+  - Respaldos muestra el estado de la última restauración (completada o fallida, con el error).
+- **Prueba automática.** Una vez por semana, y con «Probar restauración», el sistema abre el último respaldo y cuenta lo que trae, sin tocar la base. Si falla, avisa como evento crítico.
+
+## 6. Rotar la clave maestra
+
+Hágalo si sospecha que la clave se filtró o por política.
+
+1. Guarde la clave actual (`exportar`).
+2. Ejecute `php cli/clave_maestra.php rotar --si`. El comando:
+   - descifra todo con la clave actual y lo comprueba (si algo no abre, cancela sin cambios);
+   - guarda un respaldo con la clave vieja (`…antesrotar.rccenc.clave-anterior`);
+   - vuelve a cifrar con la clave nueva los secretos de la base, de `config.local.php` y **todos los respaldos** (también los `RCCENC2` y `.rccarc`);
+   - lo verifica y recién entonces reemplaza.
+3. Guarde la clave nueva que muestra. La vieja no queda en el disco.
+4. **Con la clave en la variable (Docker):**
+   1. Cree la nueva: `head -c 32 /dev/urandom | base64`.
+   2. Apague la app: `docker compose stop app`.
+   3. Ejecute `docker compose run --rm -e RCC_CLAVE_MAESTRA_NUEVA=b64:… app php cli/clave_maestra.php rotar --si`.
+   4. Ponga la nueva en `RCC_CLAVE_MAESTRA` y levante la app.
+5. Compruebe la huella, ingrese con la app de códigos y abra un respaldo. Recién entonces borre el `.clave-anterior` y las copias de la clave vieja.
+
+Probado: `pruebas/v1969_rotar_clave.php`.
+
+## 7. Recuperación ante desastres (se perdió el servidor)
+
+1. **Instale desde cero** en un servidor nuevo (`docs/auditoria/PROCEDIMIENTO_DESPLIEGUE.md`, o Docker con `sh docker/generar_env.sh` y `docker compose up -d --build`).
+2. **Ponga la clave maestra guardada:** en `datos/.clave_maestra`, o en `RCC_CLAVE_MAESTRA=b64:…`. Compruebe la huella con `php cli/clave_maestra.php huella`.
+3. **Traiga los respaldos.** Si el servidor se perdió entero, bájelos del bucket (`respaldos/…`). Si no, use los descargados o los del correo. Copie a `datos/respaldos/` el último `.rccenc` y el último `-archivos.rccarc`.
+4. **Restaure primero los datos y después los archivos** (Integraciones → Respaldos).
+5. **Compruebe:** la huella, ingresar, un servicio con sus fotos y el estado de la restauración en Respaldos. Si usa almacenamiento externo, cree un respaldo nuevo y confirme que la copia externa queda «completada y verificada».
+
+**Probado de punta a punta:**
+- En SQLite (`pruebas/v1968_respaldo.php`).
+- En Docker con MariaDB, entre dos instalaciones (`evidencias/1.9.68_docker_desde_cero.txt`).
+- Bajando los archivos desde un S3 real (`pruebas/v1971_s3_real.php`).
+
+## 8. Antes de actualizar de versión
+
+1. Cree un respaldo de datos y uno de archivos **con la versión actual** y descárguelos.
+2. Tenga en cuenta que desde 1.9.70 los respaldos de datos nuevos son `RCCENC2`, y la 1.9.69 o anteriores no los abren. Si vuelve atrás, use el respaldo hecho antes de actualizar.
+
+El procedimiento completo está en `docs/auditoria/ACTUALIZACION_Y_ROLLBACK_1.9.71.md`.

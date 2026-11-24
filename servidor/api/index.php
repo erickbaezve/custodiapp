@@ -19,7 +19,8 @@ $permitidos = array_filter(array_map('trim', explode(',', (string) cfg('origenes
 $permitidos = array_merge($permitidos, ['capacitor://localhost', 'https://localhost', 'http://localhost', 'ionic://localhost', 'app://rastreo']);
 if ($origen && in_array($origen, $permitidos, true)) {
     header("Access-Control-Allow-Origin: $origen"); header('Access-Control-Allow-Credentials: true');
-    header('Access-Control-Allow-Headers: Authorization, Content-Type'); header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
+    // 1.9.71: los encabezados propios de la app (sesión del teléfono, rotación del token, clave del GPS) y el token rotado en la respuesta
+    header('Access-Control-Allow-Headers: Authorization, Content-Type, X-RCC-App, X-RCC-Rota, X-RCC-Clave'); header('Access-Control-Allow-Methods: GET, POST, OPTIONS'); header('Access-Control-Expose-Headers: X-RCC-Token, X-RCC-Cfg, X-RCC-Detener');
 }
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') exit;
 if ((int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 30 * 1024 * 1024) { http_response_code(413); echo '{"error":"tamano","mensaje":"La solicitud es demasiado grande."}'; exit; }

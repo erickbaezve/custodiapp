@@ -1,0 +1,13 @@
+Custodiapp 1.9.71 · pruebas de concurrencia con peticiones HTTP simultáneas reales (servidor PHP de 4 procesos), SQLite y MariaDB 11.8
+
+== Código de 1.9.70 (antes de corregir) — pruebas/v1971_concurrencia.php
+MariaDB: FALLA AUTH-06 (logout durante la rotación): rondas 0, 8 y 10 dejaron 1 token sucesor vivo y funcionando
+MariaDB: FALLA GPS-07 (lectura medida antes de la validada cambió el odómetro; kilometraje actualizado sin telemetría aceptada)
+SQLite:  FALLA AUTH-06 (rondas 1, 2, 3…); FALLA GPS-08: HTTP 500 «UNIQUE constraint failed: ajustes.clave» (causa del fallo intermitente de 1.9.68–1.9.70)
+
+== Límite de intentos: 40 pedidos de ingreso simultáneos con límite 30
+srvb con seguridad.php+ajustes de 1.9.69: ({"200":40})
+my con seguridad.php+ajustes de 1.9.69: ({"200":35,"429":5})
+1.9.71 (SQLite y MariaDB): {"200":30,"429":10}
+
+== Código de 1.9.71: v1971_concurrencia 10/10, v1968_gps 26/26, v1969_odo_concurrencia 9/9, v1969_sesiones_familia 16/16, v1968_sesiones 22/22, v1966_auditoria 10/10 — en SQLite Y en MariaDB

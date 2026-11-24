@@ -19,12 +19,12 @@ function sesion_app() { return ($_SERVER['HTTP_X_RCC_APP'] ?? '') === '1'; }
 const SES_LARGA_TOPE_DIAS = 180; const SES_LARGA_INACTIVA_DIAS = 30; const SES_WEB_TOPE_DIAS = 90; const SES_ROTA_DIAS = 7; const SES_GRACIA_MS = 3 * 86400000;
 function sesion_larga($rol = null) { return sesion_app() || $rol === 'escolta'; }
 function sesion_ms($rol = null) { return (sesion_larga($rol) ? SES_LARGA_TOPE_DIAS : sesion_dias()) * 86400000; }
-function esquema_sesiones_rot() { static $h = false; if ($h) return; $h = true; if (ajuste('esq_ses_rot2', '') === '1') return;
+function esquema_sesiones_rot() { static $h = false; if ($h) return; $h = true; if (ajuste('esq_ses_rot3', '') === '1') return;
     foreach (['origen BIGINT NULL', 'rotado BIGINT NULL', 'sucesor VARCHAR(64) NULL', 'larga INT NULL', 'familia VARCHAR(64) NULL'] as $c) { try { db()->exec('ALTER TABLE sesiones ADD COLUMN ' . $c); } catch (Throwable $e) {} }
     // 1.9.69 (auditoría AUTH-05): marcas de tokens revocados (solo la huella), para rechazar y registrar si alguien vuelve a usarlos
     try { db()->exec('CREATE TABLE IF NOT EXISTS sesiones_revocadas (token_hash CHAR(64) PRIMARY KEY, familia VARCHAR(64) NULL, usuario_id VARCHAR(40) NULL, t BIGINT NOT NULL, motivo VARCHAR(40) NULL)' . (es_sqlite() ? '' : ' DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci')); } catch (Throwable $e) {}
-    foreach (['sesiones_familia ON sesiones (familia)', 'sesiones_sucesor ON sesiones (sucesor)'] as $ix) { try { db()->exec('CREATE INDEX ' . (es_sqlite() ? 'IF NOT EXISTS ' : '') . $ix); } catch (Throwable $e) {} }
-    ajuste_guardar('esq_ses_rot2', '1'); }
+    foreach (['sesiones_familia ON sesiones (familia)', 'sesiones_sucesor ON sesiones (sucesor)', 'sesrev_t ON sesiones_revocadas (t)'] as $ix) { try { db()->exec('CREATE INDEX ' . (es_sqlite() ? 'IF NOT EXISTS ' : '') . $ix); } catch (Throwable $e) {} }
+    ajuste_guardar('esq_ses_rot3', '1'); }
 /* 1.9.69 (auditoría AUTH-05): familia de una sesión = todos los tokens de la misma cadena de rotación (antecesores y sucesores).
    Se reconoce por la columna «familia» y, para sesiones rotadas en 1.9.68 (sin familia), siguiendo los enlaces «sucesor». */
 function sesion_familia($th, $bloquear = false) {

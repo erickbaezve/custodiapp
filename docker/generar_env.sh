@@ -19,4 +19,5 @@ MK=""; [ "$RCC_CLAVE_MAESTRA_NUEVA" = "1" ] && MK="b64:$(head -c 32 /dev/urandom
 { echo "RCC_DB_CLAVE=$DB"; echo "RCC_CLAVE_INSTALACION=$(r 32)"; echo "RCC_CLAVE_MAESTRA=$MK"; echo "RCC_PUERTO_PUBLICO=127.0.0.1:8080"; } > "$F"
 echo "Listo: $F (permisos 600)."
 [ -n "$RCC_DB_CLAVE_ACTUAL" ] && echo "Se conservó la clave actual de la base de datos." || echo "Instalación nueva: clave de base de datos al azar."
-[ -n "$MK" ] && echo "Clave maestra nueva en $F: guarde una copia de esa línea fuera del servidor (gestor de contraseñas o papel en caja fuerte)."
+if [ -n "$MK" ]; then echo "Clave maestra nueva en $F: guarde una copia de esa línea fuera del servidor (gestor de contraseñas o papel en caja fuerte)."; fi
+exit 0 # 1.9.71: antes la última condición devolvía 1 sin clave nueva y rompía las automatizaciones

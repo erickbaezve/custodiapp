@@ -58,6 +58,12 @@ try {
   }
   $T('GPS-08 aprobación con lecturas simultáneas (10 rondas × 6 peticiones): ninguna termina en error ni interbloqueo sin resolver' . ($err ? ' — ' . implode('; ', array_slice($err, 0, 2)) : ''), !$err);
   $T('GPS-08 …y la telemetría, la anomalía y el kilometraje quedan coherentes' . ($inco ? ' — ' . implode('; ', array_slice($inco, 0, 2)) : ''), !$inco);
+  /* ---------- límites de intentos con peticiones simultáneas ---------- */
+  q("DELETE FROM ajustes WHERE clave LIKE 'lim:%'");
+  $L = []; for ($i = 0; $i < 40; $i++) $L[] = $req("$B?r=login_paso", null, ['usuario' => 'nadie' . $i]);
+  $R = $juntas($L); $c = array_count_values(array_map(fn($x) => $x[0], $R)); ksort($c);
+  $T('límite de intentos con 40 peticiones de ingreso simultáneas (límite 30): exactamente 30 pasan y 10 reciben 429 (' . json_encode($c) . ')', ($c[200] ?? 0) === 30 && ($c[429] ?? 0) === 10);
+  q("DELETE FROM ajustes WHERE clave LIKE 'lim:%'");
   /* ---------- GPS-07: lecturas fuera de orden ---------- */
   $im = 'co' . $X; $pl = 'CO' . strtoupper($X); doc_put('camiones/co' . $X, ['placa' => $pl, 'kmActual' => 100000], 't'); $cams[] = 'camiones/co' . $X; $imeis[] = $im;
   q("INSERT INTO gps_dispositivos (id, imei, nombre, protocolo, placa, servicio_id, activo, creado, clave_hash, intervalo) VALUES (?,?,?,?,?,?,1,?,?,1)", [nuevo_id(), $im, 'P', 'webhook', $pl, '', ahora_ms(), 'x']);
