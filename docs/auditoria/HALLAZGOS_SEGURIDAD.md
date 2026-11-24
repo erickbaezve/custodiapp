@@ -25,6 +25,9 @@ Estados: CONFIRMADO · PARCIAL · NO REPRODUCIBLE · FALSO POSITIVO · RIESGO PO
 | INF-03 | Separación de la clave maestra | PARCIAL | `servidor/lib/config.php:36` | Media | Por defecto está en `datos/.clave_maestra` (mismo volumen que los datos); puede ir en `RCC_CLAVE_MAESTRA`. El respaldo externo (S3) no la lleva. Recomendación: guardarla fuera del servidor. | — |
 | INF-04 | Puertos administrativos expuestos | NO REPRODUCIBLE (depende del VPS) | `docs/HARDENING.md:50` (ufw) | — | Hay guía de firewall; la comprobación es en el VPS. | Pendiente en el servidor real |
 
+| DEP-01 (nuevo) | Leaflet se carga desde cdnjs sin `integrity` (SRI) | CONFIRMADO → PENDIENTE | `app/rastreo.html` (`loadLeaflet`) | Baja | La CSP solo permite scripts de cdnjs. Corrección: servir Leaflet desde el propio servidor o agregar el hash SRI calculado sobre el archivo real (aquí no hay acceso a cdnjs para calcularlo). | Pendiente |
+| DEP-02 (nuevo) | `npm audit` del escritorio: 6 moderadas (minimatch dentro de electron-builder) | RIESGO POTENCIAL | `escritorio/package-lock.json` | Baja | Solo se usa al empaquetar, no va en la app; la «solución» de npm es bajar de versión mayor: no se aplica. | `npm audit` ejecutado |
+
 ## Lo que no se pudo probar aquí (y no se da por aprobado)
 - Apps Android e iOS (compilación, Keystore/Keychain, GPS en segundo plano).
 - Pruebas de carga (10 a 500 usuarios) y medición de CPU/RAM: hay `pruebas/carga_medir.js`, pero los números válidos son los del servidor real.

@@ -34,7 +34,7 @@ Hallazgos GPS-01 a GPS-04 (ver `HALLAZGOS_SEGURIDAD.md`). Cada equipo tiene su c
 |---|---|---|
 | `movil` (Capacitor 8.6, background-geolocation 1.3.1) | 0 vulnerabilidades | — |
 | `escritorio` (Electron 45.2.3, electron-builder 26.18.0) | 6 moderadas, todas por `minimatch` (DoS por expresiones) dentro de electron-builder | Solo se usa al **empaquetar** en el equipo del desarrollador; no va dentro de la app. La «solución» de npm es bajar a electron-builder 24 (cambio mayor): no se aplica. Se revisa cuando electron-builder publique un arreglo. |
-| Frontend web | Leaflet 1.9.4 desde cdnjs con SRI | — |
+| Frontend web | Leaflet 1.9.4 desde cdnjs **sin** integridad (SRI) | Hallazgo nuevo DEP-01: la CSP limita los scripts a cdnjs, pero si cdnjs sirviera otro archivo se ejecutaría. Pendiente: agregar `integrity` con el hash del archivo publicado (hay que calcularlo con el archivo real de cdnjs; un hash equivocado deja sin mapa a todos) o servir Leaflet desde el propio servidor. |
 | Backend PHP | Sin dependencias de terceros (solo extensiones de PHP) | — |
 
 ## 7. Clasificación de los hallazgos
