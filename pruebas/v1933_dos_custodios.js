@@ -49,6 +49,6 @@ const SV={id:'s'+X,numero:'DC-'+X,cliente:'Cliente Dos',estado:'ruta',origen:'Ca
   T('enlace público de seguimiento: «Custodios» con los dos',dos(pub)&&/Custodios|Escorts|Escoltas/i.test(pub));
   // correo que envía el servidor (aprobación por Telegram)
   const body=php("require_once 'lib/tg_sala.php';$a=tgs_correo_args('s"+X+"',doc_get('servicios/s"+X+"'),['t'=>gmdate('c'),'estado'=>'ruta','novedadTipo'=>'Sin novedad','ubicacion'=>'Peaje','coords'=>'']);echo is_array($a)?$a['body'].'|||'.$a['telegramHtml']:'';");
-  T('correo y Telegram que envía el servidor: «Custodios» con los dos',dos(body.split('|||')[0])&&body.indexOf('Custodios: Ana Primera · Luis Segundo')>=0&&dos(body.split('|||')[1]||''));
+  T('correo y Telegram que envía el servidor: «Custodios» con los dos',dos(body.split('|||')[0])&&/Custodios: Ana Primera[^\n]*Luis Segundo/.test(body) /* 1.9.58: mismo formato que la app (Nombre · Armado / Nombre · …) */&&dos(body.split('|||')[1]||''));
  }catch(e){console.log('ERROR '+(e.stack||e));n++}finally{try{php("q(\"DELETE FROM docs WHERE path LIKE '%"+X+"%'\");");}catch(e){}await b.close();srv.close()}
  console.log(`\n${ok}/${n}`);process.exit(ok===n?0:1)})();

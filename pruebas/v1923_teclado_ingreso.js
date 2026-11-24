@@ -11,8 +11,8 @@ const srv=http.createServer((q,s)=>{const u=q.url.split('?')[0];if(u==='/'){s.wr
   const el0=await p.$('#u_nov');await p.focus('#u_nov');await p.keyboard.type('Pinchazo en la vía',{delay:20});
   const r=await p.evaluate(()=>{const antes=document.getElementById('u_nov');__ev('render')();const despues=document.getElementById('u_nov');return {mismo:antes===despues,foco:document.activeElement===despues,pend:__ev('TECLEO').pend}});
   T('mientras escribe, una sincronización no redibuja (el teclado no se cierra)',r.mismo&&r.foco&&r.pend);
-  await p.waitForTimeout(4500);
-  T('cuando deja de escribir, la pantalla se pone al día sola',await p.evaluate(()=>__ev('TECLEO').pend===false));
+  await p.evaluate(()=>{__ev('TECLEO').t=Date.now()-21000});await p.waitForTimeout(2000); /* 1.9.53: la espera es de 20 s (pausas al escribir) */
+  T('cuando deja de escribir (20 s), la pantalla se pone al día sola',await p.evaluate(()=>__ev('TECLEO').pend===false));
   T('lo escrito se conserva',(await p.evaluate(()=>document.getElementById('u_nov').value))==='Pinchazo en la vía');
   const off=fs.readFileSync(P+'/servidor/rcc-offline.js','utf8');
   T('el ingreso no se reinicia si ya está en pantalla (esperando el código)',/function pedirIngreso\(vencida\) \{\s*\/\*[\s\S]*?\*\/\s*if \(document\.getElementById\("rcc-login"\)\) return;/.test(off));

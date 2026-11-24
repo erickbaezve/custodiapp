@@ -31,3 +31,13 @@ require_once __DIR__ . '/lib/centro.php'; try { $ig = centro_integridad_auto(); 
 
 // 1.6.77 (auditoría §6): monitoreo y limpieza diaria del historial GPS
 require_once __DIR__ . '/lib/monitor.php'; try { $mp = monitor_revisar(); echo 'Monitoreo: ' . ($mp ? implode(', ', array_keys($mp)) : 'todo en orden') . "\n"; echo 'GPS purgado: ' . gps_purgar_auto() . " posiciones\n"; } catch (Throwable $e) { echo 'Monitoreo: ' . $e->getMessage() . "\n"; }
+/* 1.9.53: geocercas: aviso a la sala por Telegram cuando un servicio entra en zona de riesgo o se detiene en una prohibida */
+require_once __DIR__ . '/lib/campo.php'; try { $gz = campo_geo_avisar(); if ($gz) echo "Geocercas: $gz avisos\n"; } catch (Throwable $e) { echo 'Geocercas: ' . $e->getMessage() . "\n"; }
+
+// 1.9.44: cuenta normal de Telegram (TelegramApiServer): si el webhook falla, cada 5 min se traen los chats y mensajes recientes
+require_once __DIR__ . '/lib/mensajeria.php'; require_once __DIR__ . '/lib/tg_cuenta.php'; try { if (tgu_listo() && (int) ajuste('tgu_sinc', '0') < ahora_ms() - 290000) { $ts = tgu_sincronizar(60); echo 'Telegram (cuenta): ' . $ts['chats'] . ' chats, ' . $ts['mensajes'] . " mensajes nuevos\n"; } } catch (Throwable $e) { echo 'Telegram (cuenta): ' . $e->getMessage() . "\n"; }
+// 1.9.43: si quedaron archivos del panel de licencias en la carpeta del sistema (actualización equivocada), se quitan
+require_once __DIR__ . '/lib/licencia.php'; try { $lp = act_limpiar_panel(); if ($lp) echo 'Archivos del panel quitados: ' . implode(', ', $lp) . "\n"; } catch (Throwable $e) {}
+
+// 1.9.48: copia nocturna en Google Drive (fotos y correos por guía; libera el disco del VPS si está activado)
+require_once __DIR__ . '/lib/gdrive.php'; try { if (gd_cfg()['activo'] && gd_conectado() && gd_hora_ok()) { $gd = gd_copiar(45); echo 'Google Drive: ' . $gd['fotos'] . ' fotos, ' . $gd['correos'] . ' correos, ' . $gd['liberadas'] . " liberadas\n"; } } catch (Throwable $e) { echo 'Google Drive: ' . $e->getMessage() . "\n"; }

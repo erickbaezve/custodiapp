@@ -97,7 +97,7 @@ try:
 
     copias = {
         "MANUAL.md": "docs/MANUAL.md", "API.md": "docs/API.md", "SEGURIDAD.md": "docs/SEGURIDAD.md",
-        "CHECKLIST.md": "docs/CHECKLIST-1.4.md", "BITACORA.md": "docs/BITACORA.md",
+        "CHECKLIST.md": "docs/CHECKLIST-1.4.md", "BITACORA.md": "docs/BITACORA.md", "SERVIDOR-3000.md": "docs/SERVIDOR-3000.md", "PUESTA-EN-MARCHA.md": "docs/PUESTA-EN-MARCHA.md",
         "Manual-Custodiapp.pdf": "docs/Manual-Custodiapp.pdf",
         "Custodiapp-Manual-de-instalacion.pdf": "docs/Custodiapp-Manual-de-instalacion.pdf",
         "licencias-htaccess.txt": "docs/licencias-htaccess.txt",

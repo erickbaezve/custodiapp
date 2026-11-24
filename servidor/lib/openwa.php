@@ -49,6 +49,18 @@ function owa_enviar_texto($tel, $texto) {
     return (string) ($j['messageId'] ?? '');
 }
 
+/* 1.9.38: ubicación (send-location) e imagen con texto (send-image, en base64; OpenWA no acepta archivos sueltos) */
+function owa_enviar_ubicacion($tel, $lat, $lon, $desc = '') {
+    [$code, $j] = owa_http('POST', '/api/sessions/' . owa_sid() . '/messages/send-location', ['chatId' => owa_tel_chat($tel), 'latitude' => (float) $lat, 'longitude' => (float) $lon, 'description' => mb_substr((string) $desc, 0, 1000)]);
+    if ($code < 200 || $code >= 300) throw new RuntimeException(owa_error($code, $j));
+    return (string) ($j['messageId'] ?? '');
+}
+function owa_enviar_imagen($tel, $bytes, $mime, $caption = '') {
+    if (strlen((string) $bytes) > 15 * 1024 * 1024) throw new RuntimeException('La imagen es demasiado grande para WhatsApp.');
+    [$code, $j] = owa_http('POST', '/api/sessions/' . owa_sid() . '/messages/send-image', ['chatId' => owa_tel_chat($tel), 'base64' => base64_encode((string) $bytes), 'mimetype' => $mime ?: 'image/jpeg', 'filename' => 'foto.jpg', 'caption' => mb_substr((string) $caption, 0, 1000)]);
+    if ($code < 200 || $code >= 300) throw new RuntimeException(owa_error($code, $j));
+    return (string) ($j['messageId'] ?? '');
+}
 // Crea (si no existe) y arranca la sesión, y registra el webhook firmado hacia este sistema. Devuelve el estado.
 function owa_conectar($urlWebhook) {
     $c = owa_cfg(); if (!owa_sesion_nombre_ok($c['sesion'])) throw new RuntimeException('Nombre de sesión no válido (letras, números y guion).');

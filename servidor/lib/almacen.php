@@ -19,6 +19,7 @@ function almacen_guardar($clave, $bytes, $tipo) {
 }
 function almacen_leer($almacen, $clave) {
     if ($almacen === 's3') return s3_req('GET', $clave);
+    if ($almacen === 'gdrive') { require_once __DIR__ . '/gdrive.php'; try { return gd_bajar($clave); } catch (Throwable $e) { return null; } } // 1.9.48: foto ya liberada del VPS: se trae de Google Drive
     $f = dir_datos() . '/' . $clave; return is_file($f) ? file_get_contents($f) : null;
 }
 

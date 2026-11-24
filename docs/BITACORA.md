@@ -31,50 +31,360 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
-## 1.9.38 · 21 de noviembre de 2026 (Claude) — WhatsApp por OpenWA como alternativa a la API de Meta
+## 1.9.63 · 24 de noviembre de 2026 (Claude) — Telemetría lista para los rastreadores
 
-**Pedido del dueño:** integrar de forma alterna OpenWA (https://www.open-wa.org/ y https://github.com/rmyndharis/OpenWA: es el mismo proyecto; MIT; servidor NestJS en Docker, puerto 2785).
+- Pedido: «si te falta algo más hazlo». Lo último de la lista era la telemetría; se dejó lista para cuando lleguen los equipos.
+- **Telemetría lista para los rastreadores.** Cuando el equipo GPS del camión la envíe, Custodiapp lee **encendido, combustible, temperatura, puerta, batería, odómetro y alarmas** (nombres habituales de Traccar, OsmAnd/Traccar Client y webhook genérico, también dentro de «telemetria»). Se ve en el detalle del servicio y en el panel del custodio/chofer («Telemetría del equipo GPS»), resaltando lo que está mal (temperatura fuera de rango, puerta abierta, combustible bajo, alarma). Si el servicio lleva **cadena de frío** y la temperatura sale del rango (Configurar empresa → Operación: mínima y máxima, por defecto 2 a 8 °C), o el equipo manda una **alarma** (pánico, corte de energía…), la sala recibe un aviso por Telegram (una vez por hora por servicio y tipo). El **odómetro** del equipo actualiza el kilometraje del camión en Mantenimiento y gastos.
+- Archivos: `servidor/lib/gps.php` (`gps_telem`, `gps_telem_guardar`, `gps_telem_alertas`, columna `telem`), `app/rastreo.html` (`telemChips`, `telemVer`, `tempMin`/`tempMax`).
+- Cuidado: en Traccar «battery» viene en voltios; solo se usa «batteryLevel»/«batt» como porcentaje. «totalDistance» viene en metros.
+- Pruebas: `v1963_telemetria.php` (10), `v1963_telemetria_ui.js` (4).
+- Pendiente: probar con un rastreador real (los nombres de los campos cambian según el modelo; si alguno no se lee, se agrega a `gps_telem`).
 
-**Fuente:** el `openapi.json` y el código del repositorio (no la memoria):
-- rutas de sesión, QR (`qrCode` como data URL), `send-text` (`{chatId, text}` → `messageId`) y webhooks por sesión;
-- firma `X-OpenWA-Signature: sha256=<hex>`, que es HMAC-SHA256 del cuerpo con el secreto del webhook (`sdk/javascript/src/webhook.ts`);
-- datos de `message.received` (`id, from, to, chatId, body, type, timestamp, fromMe, isGroup`);
-- `message.ack` con `status` sent/delivered/read/failed.
+## 1.9.62 · 24 de noviembre de 2026 (Claude) — Permisos por usuario
+
+- Pedido: lo pendiente de la lista («permisos finos por usuario»).
+- **Permisos por usuario.** Al editar un operador (Usuarios → Editar datos) el coordinador marca qué puede hacer: crear y editar servicios, eliminar servicios y registros, aprobar o rechazar reportes, crear y cambiar custodios/choferes/camiones/clientes/rutas, y llevar el mantenimiento y gastos de la flota. Por defecto todo está permitido. Siempre puede ver los servicios, enviar reportes y usar el chat. En la app, si no tiene un permiso, el botón avisa «No tiene permiso para esto… Pídaselo a un coordinador»; y **el servidor lo hace cumplir** aunque se intente por otro camino (sincronización, Telegram o la aprobación del convoy). El operador no puede darse permisos desde su perfil; el coordinador siempre puede todo.
+- Archivos: `servidor/lib/docs.php` (`PERMISOS_OP`, `permiso_op`, reglas del operador en `puede_escribir`, `permisos` protegido en el perfil), `servidor/api/index.php` (`usuario_editar` guarda los permisos), `servidor/lib/tg_sala.php` (aprobar/rechazar por Telegram), `app/rastreo.html` (`PERMISOS`, `perm`, `permClick`, `permChecks`).
+- Decisión: sin «crear y editar servicios» el servidor no deja crear servicios pero sí actualizar los existentes (los reportes cambian su ubicación y estado); la edición se bloquea en la app.
+- Pruebas: `v1962_permisos.php` (10), `v1962_permisos_ui.js` (6).
+- Pendiente de la lista: solo la telemetría (requiere los equipos rastreadores en los camiones).
+
+## 1.9.61 · 24 de noviembre de 2026 (Claude) — Mantenimiento y gastos de la flota y portal del cliente
+
+- Pedido: «haz lo que está pendiente, no necesitas que te apruebe nada».
+- (1) **Mantenimiento y gastos de la flota:** en Camiones, cada camión tiene «🔧 Mantenimiento y gastos»: se registran mantenimientos (cambio de aceite, cauchos, frenos…, con fecha y km del próximo) y gastos (combustible, peaje, viáticos…), con monto, kilometraje y detalle; se ven los totales del mes, del año y por categoría, el kilometraje y el historial. El próximo mantenimiento aparece en la lista de camiones (en rojo si faltan 7 días o 500 km) y en la barra de documentos por vencer. (2) **Portal del cliente:** el cliente (visitante) tiene «Solicitar servicio», «Mis solicitudes» y «Entregados y cumplidos» (sus entregados de los últimos 120 días, con «Descargar cumplido»; se apaga en Configurar empresa). La sala ve «Solicitudes de clientes» en el menú (con contador): «Crear servicio» abre el formulario ya lleno y deja la solicitud aceptada con su número de guía; «Rechazar» guarda el motivo, que el cliente ve. El servidor solo deja al cliente crear solicitudes suyas, pendientes y de sus empresas, y ver las suyas.
+- Archivos: `app/rastreo.html` (`mantAbrir`, `mantHtml`, `mantGuardar`, `mantChip`, `mantNum`; `vPortal`, `portalBar`, `solCard`, `vSolicitudes`, `solEnviar`; opción `portalEntregados`), `servidor/lib/docs.php` (lectura y escritura de `solicitudes` para el visitante; entregados de 120 días).
+- Problemas: los montos con punto decimal («150.50») se leían como 15050; ahora se distinguen «150,50», «150.50» y «1.500». La suite detectó que «Solicitudes de clientes» estaba en el menú ☰ pero no en «Más» (`v1950_menu_mas.js`): se agregó a la barra con su ícono.
+- Pruebas: `v1961_flota.js` (10), `v1961_portal.php` (10), `v1961_portal_ui.js` (8).
+- Pendiente de la lista: permisos por usuario; telemetría (requiere los equipos rastreadores).
+
+## 1.9.60 · 24 de noviembre de 2026 (Claude) — Datos del servicio en el correo, manifiesto de carga y autocompletar direcciones
+
+- Pedidos: «en los reportes dale formato a los datos del servicio, coloca el número del chofer y del escolta, también WhatsApp, Telegram y llamadas» y «haz lo que está pendiente» (manifiesto de carga y autocompletar direcciones de la lista).
+- (1) **Datos del servicio en el correo con formato:** el chofer y el custodio van en tarjetas con su **número** y botones **Llamar, WhatsApp y Telegram** (Telegram si su ficha tiene usuario); en el celular cada dato lleva su título arriba. En Configurar empresa la opción se separó: «Ocultar los documentos (cédula)» (marcada como antes) y «Ocultar los teléfonos» (nueva, desmarcada: los teléfonos salen). (2) **Manifiesto de carga:** en el servicio, después de «Detalle de la mercancía», se cargan los renglones (descripción, cantidad, unidad y peso) con el total al momento; se ve en el detalle de la sala y en el panel del custodio/chofer (desplegable), y sale en el informe, la guía de salida (PDF) y el correo. (3) **Autocompletar la dirección exacta:** mientras se escribe la dirección de salida o de entrega aparecen sugerencias de los puntos del catálogo, de direcciones ya usadas en otros servicios y, si la empresa usa LocationIQ, de ese servicio; al tocar una queda la dirección y el punto exacto. Con el buscador público de OpenStreetMap se sigue usando «Buscar» (su política no permite autocompletar).
+- Archivos: `servidor/lib/correo_reporte.php` (`crep_equipo`, manifiesto, `ocultarTel`, clases `dl`/`dv`), `app/rastreo.html` (`manForm`, `manVer`, `manPdf`, `manLimpio`, `ptLocales`, `ptAuto`, opción `ocultarTel`).
+- Problemas: el manifiesto se escribe sin redibujar el formulario (si no, se cierra el teclado); el total se actualiza en el mismo lugar. Ya existía «Detalle de la mercancía» (totales): el manifiesto va justo después, como el detalle por renglón.
+- Pruebas: `v1960_manifiesto.js` (9) y `v1958_correo_unico.php` (+3).
+- Pendiente de la lista: mantenimiento y gastos de la flota, portal del cliente, permisos por usuario; telemetría (requiere los equipos).
+
+## 1.9.59 · 24 de noviembre de 2026 (Claude) — Convoy
+
+- Pedido: «me gusta lo de convoy» (propuesta de la 1.9.57: agrupar los camiones que salen juntos y un reporte para todos).
+- **Convoy.** En el formulario del servicio hay un campo **«Convoy»** (opcional, con los convoyes activos para elegir) para marcar los camiones que salen juntos. En el panel del custodio y del chofer los camiones del mismo convoy se ven en **un solo bloque** («🚚 Convoy Valencia · 3 camiones · CCS → VLN»), cada uno con su guía, precintos y chofer, y arriba el botón **«Reporte para todo el convoy»** (o «Reporte de inicio para todo el convoy»): se llena una vez y se envía el mismo reporte a cada camión (cada uno queda con su placa y su guía, y la sala los recibe como siempre). La **entrega** se registra en cada camión, con su firma y sus precintos. La sala ve la etiqueta «🚚 convoy» en la lista de En ruta y en el detalle.
+- Archivos: `app/rastreo.html` (`convoyDe`, `convoyServicios`, `convoyLista`, `convoyChip`, `convoyAgrupar`; `data-convrep`; `saveProp` crea una propuesta por camión con el mismo `convoyGrupo`; `gemBadge` muestra la etiqueta).
+- Problemas: el título decía «Convoy Convoy Valencia» cuando el nombre ya empieza por «Convoy» (corregido); la etiqueta no salía en la vista de tarjetas grandes de la lista (se agregó en `sr2`).
+- Pruebas: `v1959_convoy.js` (8).
+- Después (el dueño: «no necesitas de mi autorización»): **Aprobar todo el convoy:** en «Por aprobar» (app) y en el bot de Telegram de la sala, los reportes de un convoy traen el botón «🚚 Aprobar todo el convoy (N)», que aprueba y envía al cliente todos los del mismo envío de una vez. Archivos: `servidor/lib/tg_sala.php` (`tgs_convoy_pend`, `tgs_aprobar_convoy`, botón `g:ac:`; `tgs_aprobar` recibe el canal), `servidor/api/extra.php` (`aprobar_convoy`), `app/rastreo.html` (`data-aprconv`). Prueba: `v1959_convoy_aprobar.php` (6) y `v1959_convoy.js` (9).
+- Pedido: «el botón de guardar en configurar empresa no funciona» (captura del celular).
+  - **«Guardar configuración» (Configurar empresa):** si falta un dato obligatorio (nombre, WhatsApp o Telegram de la empresa) ahora se avisa arriba, se abre su sección y el cursor va al campo; antes el aviso quedaba al final y, con la sección cerrada, parecía que el botón no hacía nada. En un celular simulado, con los datos completos, guarda bien; si aun así no guarda en el teléfono del dueño, hay que ver qué aviso sale (la sincronización muestra «Un cambio no se guardó en el servidor: …» si el servidor lo rechaza). Archivo: `app/rastreo.html` (`saveCfg`). Prueba: `v1959_config_guardar.js` (3).
+
+## 1.9.58 · 23 de noviembre de 2026 (Claude) — Un solo modelo de correo del reporte
+
+- Pedido: «¿por qué el reporte que se envía por Telegram es tan distinto al del sistema? El del sistema está bien; ¿podemos unificarlo para no sobrecargar el sistema y que se envíe un solo modelo?».
+- **Un solo modelo de correo del reporte.** Antes la app armaba su correo (cabecera con la guía y código de barras, bloque principal, pasos, resumen, datos del servicio, reportes anteriores) y la sala por Telegram enviaba otro más sencillo. Ahora el correo lo arma **el servidor** (`lib/correo_reporte.php`) con el diseño de la app, y lo usan los dos: la app solo manda el reporte, las fotos y las imágenes ya publicadas (mapa, QR, firma y foto de la entrega), y al aprobar o reportar desde Telegram sale **exactamente el mismo correo**, incluidos los especiales «Inicio de servicio» y «Carga entregada». El mapa de la ruta que sube la app queda guardado en el servicio y el servidor lo reutiliza en los correos que salen desde Telegram. Las imágenes que llegan de la app se aceptan solo si son del propio servidor.
+- Archivos: `servidor/lib/correo_reporte.php` (nuevo: `crep_armar`, `crep_destinatarios`, código de barras, cabecera, pie, colores con contraste como en la app), `servidor/api/index.php` (operación `correo` con `plantilla`), `servidor/lib/tg_sala.php` (`tgs_correo_args` usa el modelo único), `app/rastreo.html` (`enviarCorreoSrv`; `mapaCorreo` en el servicio).
+- Problemas encontrados: al reemplazar la función de Telegram se perdió la carga de `correo.php` y el correo no entraba a la cola (lo detectó `v1929_telegram_sala.php`); las novedades críticas del servidor no coincidían con las de la app: ahora el servidor usa la misma lista (`CREP_NOVEDADES`).
+- Pruebas: `v1958_correo_unico.php` (12), `v1958_correo_app.js` (3), `v1915_duplicados_gps.js` (+2: la plantilla por la cola y descarte de imágenes ajenas), `v1930_telegram_alertas.php` ajustada al modelo nuevo.
+- Pedido después (capturas): «la novedad aparece en diferente lado, ¿se ve bien así?» y «¿todos los reportes se pueden ajustar al borde en el formato móvil?».
+  - **Correos a todo el ancho en el celular:** en pantallas angostas el correo del reporte y los demás correos del sistema ya no tienen el marco gris ni las esquinas redondeadas; ocupan de borde a borde. **Estado del servicio siempre en el mismo lugar:** a la derecha de la línea de las ciudades (si los nombres son largos se parten en su columna y el estado no salta a otra línea). Archivos: `servidor/lib/correo_reporte.php`, `servidor/lib/correo.php` (`.ew`/`.et` en `@media`), `app/rastreo.html` (`.dh-names` y `.ecn` en grilla).
+- Pruebas viejas ajustadas al modelo único: `v1933_dos_custodios.js` (formato «Nombre · Armado / Nombre»), `v1915_duplicados_gps.js` (si el correo ya salió, la carga queda vacía). Estas dos fallaron en la suite y en las comprobaciones de GitHub del PR.
+- Pendiente: en la vista previa sin servidor la app sigue armando el correo ella misma (no hay servidor que lo arme).
+
+## 1.9.57 · 23 de noviembre de 2026 (Claude) — Cada uno ve a sus compañeros; estado en la línea de las ciudades
+
+- Pedido (capturas del iPhone): «el aviso de estado del servicio en En ruta y Entregados en el móvil se ve mal; en el panel del chofer, si lleva 2 custodios deben aparecer los 2; en el del custodio, si hay 2 choferes, los 2; nadie necesita ver sus propios datos; el custodio 1 debe ver al 2 y viceversa; si van 3 camiones juega con eso».
+- **Cada uno ve a sus compañeros, no a sí mismo.** El **chofer** ve al otro chofer (si van 2) y a los custodios; el **custodio** ve a los choferes y al otro custodio (si van 2): el custodio 1 ve al custodio 2 y viceversa, para poder comunicarse. El título dice exactamente a quién se ve («Chofer y otro custodio», «Otro chofer y custodios», «Choferes»…). Con varios camiones (convoy) cada camión es su propio servicio y su tarjeta muestra a su chofer. **El estado del servicio** (En ruta, Entregado…) va en la línea de las ciudades, a la derecha, en la tarjeta del custodio/chofer y en el detalle de «En ruta» y «Entregados» en el celular (antes quedaba solo, en una fila arriba).
+- Archivos: `app/rastreo.html` (`equipoDe(x)` arma la lista una sola vez y la usan `filaContacto` y `filaContactoLbl`; el estado se dibuja en `.ecn` y en `.dh-st`).
+- Problema encontrado: el título se calculaba aparte de la lista y decía «Chofer y custodios» aunque el custodio solo veía a su compañero.
+- Pedido después (captura de Telegram): «mira que no hay formato en Telegram, revisa eso en el bot».
+  - **Telegram, «No enviar» con formato:** tarjeta con guía, evento, ubicación y quién lo envió, la pregunta en negrita y cada motivo con su ícono (📍 ubicación, 📷 fotos, 📝 información, 🔁 evento, ♻️ duplicado); antes los motivos llevaban «▫️», que en el iPhone se ve como un cuadro gris vacío. La lista de comandos del bot usa 🔹 por la misma razón. Archivos: `servidor/lib/tg_sala.php` (`TGS_MOTIVOS_ICO`, «No enviar» con `tgr_tarjeta`), `servidor/lib/tg_roles.php`.
+- Pruebas: `v1957_equipo.js` (9) y `v1932_telegram_botones.php` (20: tarjeta de «No enviar» y motivos con ícono).
+- Pendiente (propuesta): agrupar en un «convoy» los servicios que salen juntos (mismo custodio y misma hora), para ver los camiones en una sola tarjeta.
+
+## 1.9.56 · 23 de noviembre de 2026 (Claude) — El monitoreo se asume al iniciar el turno
+
+- Pedido: «¿el botón de asumir el monitoreo es necesario? Con iniciar el turno ya lo asume, ¿no? Además esos botones están muy pegados».
+- **El monitoreo se asume solo al iniciar el turno.** Se quitaron los botones «Asumir el monitoreo» (detalle del servicio) y «Asumir el monitoreo de los servicios en curso» (Monitoreo en vivo): cuando el operador marca la **entrada del turno**, pasa a monitorear todos los servicios en curso (no los que aún no salen) y se avisa al cliente, al custodio y al chofer como antes. Mientras está en turno, los servicios que arrancan **sin operador** también los asume solo; el que ya tiene operador no se le quita. Los coordinadores no marcan turno, así que no asumen. Además, los botones de la sala en el detalle («En el punto de salida», «Reproducir recorrido») quedan **separados** (ya no pegados).
+- Archivos: `app/rastreo.html` (`autoMonitoreo(todos)`: al guardar la entrada del turno con `todos`, y tras cada cambio de servicios sin `todos`; usa la misma acción `cambio_operador` del servidor, que ya avisa por Telegram/WhatsApp/correo; `asumirTodosHtml` devuelve vacío).
+- Pruebas: `v1954_diseno.js` (23: sin botones de asumir, fuera de turno no asume, al entrar asume los en curso y no los que no han salido, en turno asume solo los que arrancan sin operador).
+- Pendiente: probar con dos operadores en turno a la vez (el último que entra asume los servicios en curso).
+
+## 1.9.55 · 23 de noviembre de 2026 (Claude) — Panel del custodio y chofer ordenado y segundo chofer
+
+**Pedido del dueño** (capturas en iPhone): el panel de custodios se ve mal en el móvil (cosas encima de otras), las listas desplegables se esconden, poder poner 2 choferes como con 2 custodios, la división entre chofer y custodios llega solo a la mitad, ordenar el servicio (ruta y cliente al mismo nivel, precinto con código de barras), botones por orden de importancia (una columna en móvil, dos en web y tableta), «Navegar a la salida» solo hasta llegar al origen y «Navegar al destino» solo cuando inicie el servicio.
+
+**Qué se hizo:** **Panel del custodio y chofer ordenado y segundo chofer.** (1) Cada servicio: arriba la ruta abreviada y el cliente al mismo nivel (en el celular, el cliente debajo); la guía con código de barras y los precintos; camión, chofer(es) y custodio(s) con líneas divisorias a todo el ancho; botones por orden de importancia en una columna en el celular y dos en tableta y computador. (2) Botones según el momento: antes de llegar al punto de salida «Navegar a la salida» y «Ya estoy en el punto de salida»; ya en el origen (o avisado), el reporte de inicio de ruta; en ruta «Navegar al destino», reporte y entrega; siempre «Verificar precinto», «Pánico» y «Ver historial». (3) **Segundo chofer** (relevo) en el servicio: «+ Agregar segundo chofer» en el formulario; se ve en el detalle, en la app del custodio y del otro chofer, y el segundo chofer ve el servicio en su app, Telegram y WhatsApp, reporta, navega y su GPS cuenta. (4) La tarjeta de la sala ya no se monta sobre «Servicios en ruta» y las listas desplegables del formulario (camión, chofer) ya no se cortan en el celular.
+- Servidor: el segundo chofer (`conductor2`) cuenta en `servicios_de_escolta` y `puede_leer` (docs.php), `tgr_servicios`, pánico, navegación, cambio de operador y GPS (`gps.php`).
+- La tarjeta de la sala era fija (`stk`, sticky) y tapaba el título siguiente: ahora va en su lugar. Las secciones del formulario (`.fsa`) recortaban las listas: ahora `overflow:visible`.
+- Pedido después: «al dar navegar a la salida o al destino debe haber un botón de atrás; si Waze o Google Maps abren en la misma pantalla no hay manera de volver». (5) Navegación: botón **«‹ Volver»** arriba y el botón «atrás» del teléfono vuelve al servicio; **Google Maps y Waze abren en su propia app** (en iPhone `comgooglemaps://` y `waze://`, en Android la navegación de Google Maps) y si no están instalados, en una pestaña nueva, sin perder Custodiapp. Problema encontrado por la prueba: al cerrar la navegación mientras el mapa animaba un zoom, Leaflet daba error; ahora la pantalla se oculta al instante y el mapa se quita 0,7 s después (con los ids renombrados por si se vuelve a abrir enseguida).
+- Pedido después (capturas del iPhone): «en móvil la guía y los precintos deben ajustarse al ancho, ¿el cliente puede ir al lado de la ruta?, ¿por qué la guía tiene 2 colores y ese borde negro si el fondo es blanco? En modo oscuro juega con eso».
+  - (6) **Guía sin borde ni franja negra** en el panel del custodio y chofer, «En ruta» y «Entregados»: el número va en negro sobre el bloque blanco del código de barras (en modo oscuro el bloque blanco resalta solo, con un contorno claro). **El cliente va al lado de la ruta** (siglas → siglas · cliente) y, en el celular, la guía y los precintos ocupan todo el ancho, sin el espacio vacío antes de «Camión». Reportes y PDF ya iban así (1.9.54).
+  - Detalle técnico: en el detalle del servicio la fila de la ruta pasa a grilla en el celular (siglas, flecha, siglas, cliente) porque con flex el nombre del cliente saltaba a otra línea; el estado queda arriba a la derecha.
+  - Pruebas: `v1955_custodio.js` (31: cliente en la misma fila, guía sin borde ni franja, guía y precintos a todo el ancho) y `v1941_guia_bloque.js` ajustada (la franja ya no es negra).
+- Pruebas viejas ajustadas a la regla nueva (`v1951_navegar_ui.js`, ahora 41/41, `v1951_puntos_ui.js`). Pruebas nuevas: `v1955_custodio.js` (26/26) y `v1955_chofer2.php` (4/4).
+
+---
+
+## 1.9.54 · 23 de noviembre de 2026 (Claude) — Diseño unificado, mapa con puntos exactos, esperando la carga y cambio de operador
+
+**Pedido del dueño** (con capturas del correo, del enlace público y del informe): unificar el diseño (cabecera blanca y corporativa, logo sin recuadro, guía con código de barras a la derecha en computador, pasos sin el círculo cortado, ruta del enlace público), «Ver en el mapa» con la línea de los puntos exactos, que custodio/chofer/sala informen que están en el punto de salida esperando la carga, avisar al cliente, custodios y choferes del cambio de operador, formato de los menús de Telegram y WhatsApp, y cómo se ejecutan las paradas.
+
+**Qué se hizo:** (1) **Diseño unificado y corporativo**: el enlace público, el correo, el informe, el cumplido y la guía tienen cabecera blanca y sobria (el color de la empresa solo en la línea inferior, el logo sin recuadro blanco) y la guía como rótulo con código de barras; en el correo (computador) la guía va a la derecha y en el celular debajo del logo; en el enlace público, ruta con las mismas siglas de la app y pasos sin montarse (el paso actual del informe ya no sale con el círculo cortado). (2) **«Ver en el mapa»** traza la línea entre el punto exacto de salida y el de entrega (o entre ciudades si no se marcaron); el avance y el aviso de desvío también los usan. (3) **«En el punto de salida, esperando la carga»**: el custodio o el chofer lo informan con un botón antes de salir (va a la sala con su GPS y, al aprobarlo, le llega al cliente) y la sala lo puede enviar desde el detalle del servicio por salir; el servicio queda «En cargue». (4) **Cambio de operador**: «Asumir el monitoreo» en el detalle del servicio y «Asumir el monitoreo de los servicios en curso» en Monitoreo en vivo (por ejemplo al empezar el turno): el cliente recibe un reporte de la sala «Desde ahora este servicio lo monitorea …», y el custodio y el chofer reciben el aviso por Telegram y WhatsApp y ven en su app quién los monitorea. (5) Menús de WhatsApp con mejor formato (iconos, negritas y separadores).
+- Archivos: `servidor/seguimiento.js` y `.css` (abreviatura como la app, código de barras Code 128, `trk2`), `app/rastreo.html` (`barrasMail` en tablas para el correo, `cabEmailHtml`, estilos de `.ihead` e `.itrack`, `srvO`/`srvD`, botones `data-eespera`/`data-respera`/`data-asumir`, `asumirMonitoreo`), `servidor/api/extra.php` (`cambio_operador`: reporte con `tgs_publicar`, operador en el servicio, avisos por Telegram y cola de WhatsApp), `servidor/lib/wa_roles.php` (formato).
+- Paradas programadas: se cargan en el servicio (sección Paradas: punto del catálogo, hora estimada y minutos permitidos); la llegada y la salida las marca el GPS solo al entrar y salir del radio del punto, el detalle muestra su estado y se marca en rojo si se pasa del tiempo permitido; el custodio puede además reportar «Parada para descanso», etc.
+- Problema: los estilos de la lista del historial del enlace público se metían en los pasos (líneas grises y ovaladas); se aislaron.
+- Después pidió quitar el borde y la franja negra de la guía (el fondo ya es blanco): en el enlace público, el correo y los documentos la guía queda como código de barras con el número en oscuro debajo, sin recuadro.
+- Pruebas: `v1954_operador.js` (9/9) y `v1954_diseno.js` (20/20).
+- Pruebas viejas ajustadas al diseño nuevo: `v1941_pdf_rotulo.js` (la guía ya no va en franja negra) y `v199_pdf_carta.js` (la proporción 4:1 del logo se mide sin el margen del recuadro blanco que ya no existe; el logo no se recorta).
+
+---
+
+## 1.9.53 · 23 de noviembre de 2026 (Claude) — Geocercas, escáner de guía y precinto, reproducción del recorrido
+
+**Pedido del dueño:** «implementa lo que falta y empaqueta antes de que se terminen los tokens».
+
+**Qué se hizo:** **Geocercas, escáner y reproducción del recorrido.** (1) **Geocercas**: en Rutas y puntos, un punto puede ser «Zona de riesgo» o «Zona prohibida para detenerse», con su radio en metros; se dibujan en los mapas y la sala recibe alerta (aviso en Monitoreo en vivo y mensaje) si un servicio en curso entra en una zona de riesgo o se detiene en una prohibida. (2) **Escáner**: «Escanear» en el buscador (guía o precinto con la cámara, o escrito a mano si el equipo no lee códigos) y «Verificar precinto (cámara)» en cada servicio del custodio: si no coincide con el registrado avisa y manda una novedad a la sala. (3) **Reproducir recorrido** en el detalle del servicio: los reportes y la posición GPS en orden de hora, animados en el mapa, con velocidad 1×/3×/8× y barra de avance.
+- Escáner: `BarcodeDetector` con la cámara trasera (Chrome en Android); en iPhone/equipos sin lector, entrada manual. Precinto comparado sin espacios ni guiones.
+- Geocercas en el cliente (posición actual de cada servicio contra las zonas), revisión cada 30 s con mensaje una sola vez por servicio y zona.
+- Prueba `v1953_funciones.js` (19/19).
+- Pedido del dueño: «cuando voy a escribir en la versión móvil se cierra automáticamente el teclado». **El teclado del teléfono ya no se cierra al escribir.** Causas: (a) al redibujar, el foco solo se devolvía si «se veía» el teclado abierto (resta de alturas de pantalla), y en la app de Android la pantalla se achica con el teclado y la resta da 0: en buscadores y filtros el teclado se cerraba después de cada letra; (b) la espera ante sincronizaciones era de solo 3 s desde la última tecla, no contaba el toque en el campo y solo cubría campos dentro de formularios. Ahora el foco vuelve si tocó o escribió en ese campo en los últimos 20 s, y ninguna actualización de fondo redibuja mientras tanto en ningún campo de texto; lo que causa la persona (filtrar, tocar un botón, Enter) se ve al instante. `campoTexto()`, `TECLEO.acc` (acción propia: clic en botón, Enter; no cuenta tocar el campo ni el `change` del campo, que el navegador dispara al redibujar). La búsqueda de dirección exacta muestra su resultado con `render(true)`. Prueba nueva `v1953_teclado.js` (9/9, teléfono táctil) y `v1923_teclado_ingreso.js` ajustada a la espera de 20 s.
+- Pedido del dueño: «actualiza las opciones de Telegram para cada usuario; así como hay chatbot de Telegram debe haber en WhatsApp con el servicio de WhatsApp a elección; en el buscador el botón de escanear para operadores, coordinadores y visitantes, cada uno con sus permisos». (5) **WhatsApp por rol, con cualquier proveedor** (Meta, OpenWA, WuzAPI, Evolution o Baileys): la persona se reconoce por su número. Custodio o chofer (teléfono de su ficha): 1 Mis servicios · 2 Enviar reporte (ubicación compartida o escrita y novedad) · 3 Navegar al destino (o a la salida antes de salir; enlaces de Google Maps y Waze) · 4 Verificar precinto · 5 Pánico (con confirmación) · 6 Sala de control. Coordinador u operador (teléfono de su perfil): 1 Reportes por aprobar («A 1» aprueba, «X 1 motivo» rechaza) · 2 Servicios en ruta · 3 Alertas (pánico, novedades y geocercas) · «B dato» busca guía, placa o precinto. Destinatarios y visitantes siguen con el bot de consultas. (6) **Telegram**: el custodio y el chofer tienen «🧭 Navegar» (manda el punto de entrega y botones de Google Maps y Waze) y «🔍 Verificar precinto»; la sala tiene «⚠️ Geocercas». Las geocercas también se revisan en el servidor (cron) y la sala recibe el aviso por Telegram una sola vez por servicio y zona. (7) **Escanear** también en la búsqueda del visitante (solo sus servicios) y en los entregados del custodio. Archivos nuevos: `servidor/lib/campo.php` (navegar, verificar precinto, geocercas en el servidor) y `servidor/lib/wa_roles.php` (asistente por rol; estado por número en `wars:`). `bot_wa_webhook` atiende primero el asistente por rol (función «whatsapp» del plan) y después el bot de consultas; lee también los mensajes de ubicación. Problemas: la búsqueda «B» de la sala no aceptaba mayúscula (corregido); `tgr_crear` abre su propia transacción, así que la prueba limpia al final en vez de usar una transacción. La batería completa encontró que el asistente contestaba con el menú cualquier texto de un custodio y tapaba la conversación humana del CRM de WhatsApp (`v192_wa_crm.js`): ahora solo responde a sus opciones o dentro de un paso empezado, y el texto libre queda para la sala (se quitó «hola» como atajo del menú). Prueba `v1953_wa_tg.php` (21/21, Telegram simulado) y `v1953_funciones.js` ampliada (21/21).
+
+**Pendiente (de la lista de 21):** portal del cliente para pedir servicios, manifiesto de carga, mantenimiento y gastos, permisos finos por usuario, autocompletar direcciones al escribir, telemetría (requiere rastreadores físicos). Alertas de geocerca también por Telegram/correo (hoy en pantalla).
+
+---
+
+## 1.9.52 · 23 de noviembre de 2026 (Claude) — Mapa del correo con la ruta de la sala y datos de ejemplo al día
+
+**Pedido del dueño:** «actualiza todos los datos de ejemplo y muestra para que estén al 100% con esta versión; en el reporte de inicio y en el de entrega aparece un mapa del recorrido en el correo: ¿puede ser el que seleccione la sala de control? Si la sala no lo coloca, que sea el de la ruta normal». También preguntó qué falta.
 
 **Qué se hizo:**
-- **`lib/openwa.php`:**
-  - `owa_http` (encabezado X-API-Key). Dirección permitida: el mismo servidor (127.0.0.1/localhost) o https con IP pública, fijada con `url_ip_fija` (SSRF). `RCC_OWA_PRUEBAS` solo se usa en pruebas.
-  - `owa_conectar`: busca o crea la sesión y la arranca. Quita el webhook anterior hacia el sistema y registra uno nuevo con un secreto nuevo (`owa_secreto`, cifrado) para message.received, message.ack, message.failed y session.status.
-  - `owa_estado`: estado, número y QR.
-  - `owa_a_meta`: convierte el webhook al formato de Meta para reutilizar `wa_crm_registrar` y `bot_wa_webhook`. Ignora grupos, mensajes propios y estados.
-  - `owa_desde_meta`: el cuerpo de la API de Meta (texto o botones y listas del bot) pasa a texto.
-  - `owa_texto_plantilla`: avisos de inicio, entrega y reenvío como texto.
-- **Mensajería y CRM:**
-  - `wa_cfg` tiene `proveedor`, `owa_url` y `owa_sesion`.
-  - `wa_activo`, `wa_enviar_codigo` y `wa_enviar_plantilla` usan OpenWA cuando está elegido; `wa_graph` lo desvía a OpenWA.
-  - CRM sin ventana de 24 h (`wa_sin_ventana`).
-  - **Corrección:** el bot no respondía con OpenWA porque `bot_wa_enviar` exigía el token de Meta.
-- **API:**
-  - `r=owa_webhook` (público, con firma verificada);
-  - `owa_estado` y `owa_conectar` (solo coordinador);
-  - `mensajeria` guarda `owa_clave`;
-  - secretos nuevos en `RCC_SECRETOS`: `owa_clave` y `owa_secreto`.
-- **Panel** (Integraciones → WhatsApp API):
-  - selector de proveedor;
-  - aviso de que no es oficial (riesgo de bloqueo; número dedicado);
-  - dirección, clave y sesión;
-  - «Conectar», «Ver estado» (se refresca solo cada 5 s mientras espera el QR) y el QR para escanear.
+- `rutaPng()` (imagen del recorrido del correo): si el servicio tiene `origenCoords` o `destCoords` con `destExacto`, la ruta (OSRM) y los puntos van ahí y debajo de cada punto se escribe la dirección (máx. 34 caracteres); si no, de ciudad a ciudad como antes.
+- Datos de ejemplo: `ejDoc()`/`ejPt()` agregan a cada servicio de ejemplo dirección y coordenadas de salida y de entrega a menos de 5 km del centro de su ciudad; los 4 principales siempre, y en los 30 masivos uno de cada cuatro queda sin punto (para ver la ruta normal). Direcciones traducibles con 6 reglas.
+- Prueba `v1952_ejemplos_mapa.js` (8/8: 34 servicios, 26 con punto y 8 sin; mapa del correo pide a OSRM la ruta entre los puntos exactos o entre ciudades).
 
-**Prueba nueva:** `v199_openwa.js` (24), con un OpenWA simulado. La de Meta (`v192_wa_crm.js`) sigue en 26/26.
+---
 
-**Sin probar:** con un OpenWA real (Docker) y un número real.
+## 1.9.51 · 23 de noviembre de 2026 (Claude) — Navegación al destino para custodios y choferes y punto exacto de salida y de entrega
 
+**Pedido del dueño:** «en el panel de custodios y choferes, en cada servicio activo, un botón para ampliar un mapa donde se vea el recorrido que tiene que hacer y por dónde va, como si estuviera navegando en Google Maps o Waze, con indicaciones; marcar la ruta más corta hacia el destino». Además pidió hacer todo lo que falte de la lista de 21 funciones, adaptado al sistema (se hará en las versiones siguientes, una por vez).
 
-**Compatibilidad PHP 8.5:** `imagedestroy()` (fotos selladas de la 1.9.34–1.9.36, `lib/lugar.php` y `api/index.php`) es obsoleta en PHP 8.5 y su aviso rompía la lectura de resultados de 5 pruebas. Se reemplazó por `img_libera()` (`lib/db.php`), que solo la llama en PHP < 8.
+**Qué se hizo:**
+- Servidor: `servidor/lib/navegar.php` (`nav_ruta`: OSRM `route/v1/driving` con `steps=true`, `geometries=geojson`, `overview=full`; devuelve distancia, duración, puntos [lat, lon] y pasos con tipo, giro, salida de rotonda, calle, referencia, distancia y lugar). API `nav_ruta` (solo el custodio o chofer asignado y la sala; mismo control que el pánico; 40 por 10 min por usuario; coordenadas validadas), `nav_cfg` y `nav_estado` (OSRM propio, solo coordinador).
+- La dirección pública de OSRM es fija y solo lleva coordenadas numéricas validadas: no se fija la IP (en un servidor con DNS raro fallaba). Un OSRM propio puede estar en el mismo VPS (127.0.0.1): lo escribe solo el coordinador.
+- App: botón azul «Navegar al destino» en cada servicio activo del custodio o chofer. Pantalla completa (fuera del render de la app, para que el mapa no se reconstruya): próximo giro con flecha, distancia y calle; hora de llegada, falta y tiempo; Pasos; Voz (speechSynthesis, en el idioma elegido, se recuerda); Google Maps y Waze con el destino; Salir. Sigue el GPS (`watchPosition`); si se aleja más de 70 m (o el doble de la precisión) dos veces, recalcula (como mucho cada 20 s). La flecha apunta hacia donde sigue la ruta si el GPS no da rumbo. Al llegar (80 m) avisa. Mantiene la pantalla encendida. En computador, el panel va a la derecha.
+- Sin ubicación del destino: no abre y explica qué falta. Sin GPS: usa la última posición conocida y lo dice. Sin ruta (sin conexión o sin camino): lo explica, muestra la distancia en línea recta y deja Google Maps y Waze.
+- Integraciones → Servicio de mapas: campo «Servidor de rutas… (opcional)».
+- Traducciones: 49 textos y 5 reglas (rotonda con número de salida, mensajes del servidor con código).
+- Problemas: (1) la lista de pasos tapaba la barra de abajo en el celular y no se podía cerrar: ahora va sobre el mapa y tiene «Volver al mapa»; (2) el botón «Salir» tenía id `navX` y la pantalla `navx`: en la página de prueba sin doctype (modo quirks) el selector no distingue mayúsculas; se renombró a `navSalir`; (3) este entorno no tiene DNS ni acceso a OSRM, cdnjs ni teselas: la prueba sirve Leaflet desde `node_modules` (si no está, prueba sin mapa) y simula OSRM con su formato documentado.
+- Pruebas: `v1951_navegar.js` (20/20, API contra el servidor de pruebas y OSRM simulado) y `v1951_navegar_ui.js` (35/35 con mapa; 33/33 sin Leaflet).
 
-**Pruebas:** 1804/1804 en este Mac (PHP 8.5), con `playwright` (Chromium) y `Pillow` instalados para las pruebas de pantallas e íconos.
+- **Punto exacto de salida y de entrega** (pedido del dueño: «el servicio dice CCS → BLA, pero ¿en qué punto exacto de Caracas sale y en qué punto exacto está el destino?»): sección nueva en el formulario del servicio (nuevo y editar) con dirección + **Buscar** (Nominatim o LocationIQ si está configurado; hasta 5 resultados para elegir; la búsqueda agrega la ciudad y el país), **Elegir en el mapa** (pantalla propia con Leaflet: tocar o arrastrar; la dirección se completa con la geocodificación inversa), **Mi ubicación** y **Quitar punto**. Se guardan `origenDir`, `origenCoords`, `destDir`, `destCoords` (el punto exacto o, si no hay, el centro de la ciudad como antes) y `destExacto`. Enter en la dirección busca (no guarda el servicio). La sección cerrada resume «Salida: … · Entrega: …». El detalle del servicio y la tarjeta del custodio muestran los puntos con enlace al mapa. La navegación va al punto exacto, y antes de salir hay **«Navegar a la salida»** (verde).
+- Problema: el acordeón del formulario (`fsaWrap`) reconstruye cada `<fieldset>` y perdía la clase; los estilos van en un bloque interno.
+- Prueba `v1951_puntos_ui.js` (21/21; 18/18 sin Leaflet).
+- La prueba vieja `v1920_formularios.js` comprobaba el orden exacto de las secciones del nuevo servicio: se agregó «Punto exacto de salida y de entrega» después de «Servicio» (es donde se completa la ruta).
 
-**Integración con el trabajo del celular:** se hizo primero como «1.9.9» sobre `main` sin saber que la sesión del celular había seguido hasta la 1.9.37 en la rama `claude/pdf-carta-1.9.9` (PR abierto). Se pasó a esa rama como **1.9.38** (rama `claude/openwa-1.9.38`). El commit «1.9.9 OpenWA» que quedó en `main` está pendiente de decisión del dueño.
+**Pendiente:** probarla en la calle con un teléfono real (GPS, voz, apps de Google Maps y Waze) y con el OSRM público desde el servidor real.
+
+---
+
+## 1.9.50 · 23 de noviembre de 2026 (Claude) — Copia en Google Drive con MySQL, modo TV con 3 vistas, menú «Más» completo
+
+**Pedido del dueño** (capturas en Android con la 1.9.49): «la copia de Drive no funciona» (aviso `SQLSTATE[HY000]: General error: 1267 Illegal mix of collations (utf8mb4_0900_ai_ci,IMPLICIT) and (utf8mb4_unicode_ci,IMPLICIT) for operation '='`); «el precinto en Entregados está muy pegado al estado»; «los 2 primeros botones de vista del modo TV son prácticamente iguales, no sé si 4 vistas sean mucho para móvil y PC; reestructura esas vistas, dame una mejor propuesta».
+
+**Qué se hizo:**
+- `gd_esquema()` (servidor/lib/gdrive.php): `gd_copias` se creaba con `DEFAULT CHARSET=utf8mb4` sin `COLLATE`, así que en MySQL 8 tomaba `utf8mb4_0900_ai_ci` y el cruce con `fotos` (`utf8mb4_unicode_ci`) fallaba. Ahora se crea con `utf8mb4_unicode_ci` y, en MySQL, `ALTER TABLE gd_copias CONVERT TO …` repara la tabla ya creada (marca `gd_esq`=2, una sola vez). Revisadas las demás tablas que se crean fuera de `db.php`: todas llevan la intercalación (telegram_chats no la lleva pero no se cruza con otras).
+- Prueba nueva `v1950_gdrive_mysql.php` (7/7): levanta un MariaDB temporal con otra intercalación por defecto, **reproduce el error 1267** con la tabla vieja, comprueba que se repara sola, que el cruce y el estado de la copia funcionan y que una instalación nueva nace bien. Si el equipo no tiene MariaDB/MySQL, se omite (lo dice).
+- Lista de En Ruta / Entregados / Monitoreo: 6 px entre el estado y el precinto (antes casi pegados). La prueba `v1949_listas_orden.js` ahora mide esa separación y cubre también Entregados (29/29); antes no revisaba la vista grande de Entregados por un error de la propia prueba.
+- **Modo TV reestructurado**: de 4 vistas (Compacta y Normal casi iguales, Grande, Lista) a 3: **Tarjetas** (columnas automáticas: 1 en celular, 2 tableta, 3–4 PC/TV), **Grande** (para ver de lejos: ruta de 52 px, empresa de 26 px; solo en pantallas anchas) y **Lista** (tabla en PC; 3 líneas en el celular con hora corta). Tarjeta nueva: estado + guía compacta / empresa (2 líneas) / ruta abreviada (`abrC`) y completa / salida o ubicación / personal o reporte; el borde y el rótulo del estado con el color del estado. Las vistas guardadas «compacta» y «normal» pasan solas a Tarjetas; «Grande» en el celular pasa a Tarjetas. Se quitaron `tvItin`, `tvItinLista` y `tvLista` (reemplazadas por `tvCard`, `tvFila`, `tvCuerpo`).
+- Problemas: usé la misma clase (`t2g`) para la rejilla y para la guía (la guía salía estirada); y el color del borde en la lista no cambiaba por especificidad. Ambos corregidos antes de probar.
+- Prueba nueva `v1950_tv_vistas.js` (40/40: 390, 1366 y 1920 px; Itinerario y En ruta; botones visibles; vistas viejas; empresa sin cortar; Grande más grande y con menos columnas; colores por estado).
+
+- **Menú «Más» completo** (pedido: «hay cosas en el menú hamburguesa que no están en el menú Más; intégralas con su icono»): «Más» ahora incluye todo lo del menú ☰ que no está en la barra, con las mismas condiciones de rol y plan: Analítica, Bitácora y asistencia, Archivo mensual; Chats con custodios / con operadores / con la administración, WhatsApp, Telegram (cuenta); Configuración de la empresa, Personalización, Almacenamiento, Limpieza y uso, Mi membresía; Reportar un error, Ayuda y Acerca de. 15 iconos nuevos (`IC.*`). Grupos: Operación, Comunicación, Registros, Administración, Ayuda. «Camiones» caía en Operación (faltaba en los grupos): ahora en Registros. «Chat con la administración» cierra la hoja al abrirse.
+- Problema: otra vez un comentario `//` a mitad de línea (en la prueba) dejó el código sin efecto; se cambió por `/* */`.
+- Prueba nueva `v1950_menu_mas.js` (14/14: coordinador y operador; nada del ☰ falta, todos con icono, sin repetidos, agrupados, el operador no ve opciones de coordinador, tocar abre la vista y cierra la hoja).
+
+**Pendiente:** confirmar en el servidor real que la copia en Google Drive abre y copia (la tabla se repara al abrir la sección).
+
+---
+
+## 1.9.49 · 23 de noviembre de 2026 (Claude) — Precintos rotulados en las listas; manual de integraciones y requisitos
+
+**Pedido del dueño** (capturas en Android): «en la vista grande los precintos están desordenados y nada dice que son precintos; en la segunda pueden ir debajo de la fecha y en la tercera debajo del estado; lo mismo en Entregados; en Monitoreo en vivo quitar la placa y agregar los precintos (grande), debajo de la fecha (mediana) y debajo del estado (lista); actualizar en el manual las integraciones necesarias para activar cada servicio y los requisitos para agregar cada usuario, chofer, custodio o camión».
+
+**Qué se hizo:**
+- `precChips()` / `precLinea()`: vista grande (`srowHtml`) con línea `.sr3p` «PRECINTOS …»; mediana (`srowComp`) `.cprec` bajo la primera línea (alineado a la derecha, debajo de la fecha); lista (`srowLista`) `.l-pr` en la fila 2, columna del estado (primer precinto y «+N»). Monitoreo en vivo usa las mismas vistas; en su tarjeta grande se quitó la placa y se agregó `precLinea`.
+- La lista no fijaba la columna de cada dato en algunas pantallas (en Monitoreo en computador el estado caía en una tercera fila): ahora cada dato tiene su lugar fijo en las 3 columnas. En la mediana del celular (390 px) el estado se cortaba (ya pasaba antes): la fecha se achica con «…».
+- Manual §16 reescrito (tabla de todas las integraciones: para qué sirve y qué se necesita) y §12.1 nueva (requisitos de cada registro, sacados de las validaciones del sistema).
+- Después pidió «sin saltos de línea, los precintos en una sola línea, aunque se vea más pequeña la letra»: `.sprec` sin salto (letra de 10,5 px; si no caben, se recortan con «…»).
+- Prueba `v1949_precintos_listas.js` (21/21: 3 vistas × En Ruta, Entregados y Monitoreo × celular y computador).
+
+**Segunda parte (mismo día, antes de entregar)** — pedido del dueño con capturas: «la ruta se repite 2 veces y la del texto grande debe ser abreviada; hay un salto de línea entre la guía, los precintos y la empresa; en la lista no se alcanza a ver el nombre del cliente; dame una mejor propuesta, más organizado».
+- `abrAuto()` / `abrC()`: si la ciudad no tiene código (IATA o del catálogo), se arma uno de 3 letras (Villa Del Rosario → VRO, San Antonio del Tachira → SAT, Barcelona → BRC, Barinas → BRN; sin «de/del/la/los…», en una sola palabra usa consonantes para que no choquen). `rutaCortaHtml()` muestra «VRO → SAT» con los nombres completos al pasar el ratón.
+- Vista grande: arriba siempre la ruta abreviada; los nombres completos una sola vez debajo. Monitoreo en vivo (grande): el estado va en la línea de la empresa (antes quedaba solo en una línea).
+- Mediana: línea 1 guía · fecha · estado; línea 2 empresa completa y la ruta corta a la derecha; línea 3 precintos alineados a la izquierda (se quitó el hueco); línea 4 ubicación.
+- Lista: rejilla por áreas (`.lst3`). En pantalla angosta 3 líneas: guía · estado / empresa completa · precinto / fecha · ruta corta. En pantalla ancha 2 líneas con la columna de la guía fija (150 px) para que la empresa quede alineada entre filas.
+- Problema: el verificador de traducciones tomó «DEL», «LAS», «LOS» de la lista de palabras de enlace como textos visibles; se cambió por una expresión regular.
+- Prueba de respaldos (`v186_respaldo.php`) falló en la batería completa (5/9) porque el puerto 8097 seguía ocupado: ahora libera el puerto antes de levantar el S3 de prueba y espera a que responda (antes 0,5 s fijos).
+- Prueba nueva `v1949_listas_orden.js` (16/16: abreviaturas, 3 vistas × En Ruta y Monitoreo × celular y computador).
+
+---
+
+## 1.9.48 · 23 de noviembre de 2026 (Claude) — Copia nocturna en Google Drive
+
+**Pedido del dueño:** «¿hay manera de alojar las fotos en Google Drive sin depender del sistema?»; luego: «que sea un almacenamiento secundario y que cada noche se guarden esas fotos y esos correos en Google Drive automáticamente; haz lo que creas conveniente, la mejor opción para no saturar el VPS; que el VPS no salga tan caro».
+
+**Decisión:** Drive no sirve como almacén principal (límites de uso, fotos privadas, espacio), pero sí como **copia nocturna** y como **archivo** de lo viejo: así el VPS necesita poco disco.
+
+**Qué se hizo:**
+- `servidor/lib/gdrive.php` (nuevo): OAuth de Google con el permiso mínimo `drive.file` (state aleatorio de 15 min, canje en `?r=gdrive_cb`, token de renovación y secreto cifrados `gd_refresh`/`gd_secreto`); Drive API v3: carpetas (ids en caché), subida multiparte con huella MD5 devuelta por Drive, descarga `alt=media`. Tabla `gd_copias` (qué se copió y con qué huella).
+- `gd_copiar()` por tandas de ~45 s: fotos → `Custodiapp/AAAA-MM/<Guía>/` (la guía sale de los reportes que mencionan la foto) o `Custodiapp/Otros/<carpeta>/`; correos enviados → `.html` (con destinatarios, asunto y fecha) en `…/<Guía>/Correos/` (la guía sale del asunto). Si Drive pide esperar (403/429), se sigue la noche siguiente.
+- **Liberar el VPS:** fotos copiadas con más de N días cuya huella local coincide con la de Drive se borran del disco; `fotos.almacen='gdrive'` y `almacen_leer('gdrive', id)` las trae de Drive (informes, PDF, enlace público).
+- Cron: entre «desde» y «hasta» (hora de la empresa; por omisión 1–5). API (solo coordinador): `gdrive_estado`, `gdrive_cfg`, `gdrive_url`, `gdrive_copiar`, `gdrive_quitar`.
+- App: Integraciones → «Copia en Google Drive» (pasos de Google Cloud con el URI de redirección, campos, horario, liberar días, estado de la cuenta y del espacio, contadores, Copiar ahora, Desconectar).
+- Pruebas: `v1948_gdrive.php` (18/18, Google simulado) y `v1948_gdrive_ui.js` (6/6).
+
+Una foto cuyo archivo ya no está en el disco se anota en `gd_copias` como faltante (`drive_id='-'`) una sola vez, para no reintentarla cada noche (lo mostró la batería completa, cuya base tiene fotos de otras pruebas sin archivo). Problema en la batería: el Google simulado usaba el puerto 8098, que es el del panel de licencias de la batería (no arrancaba y al terminar apagaba el panel); pasó al 8072.
+
+**Pendiente:** probar con una cuenta real de Google (la pantalla de consentimiento debe estar publicada para que el permiso no venza a los 7 días).
+
+---
+
+## 1.9.47 · 23 de noviembre de 2026 (Claude) — «Capacidad para su volumen» en el celular
+
+**Pedido del dueño** (captura en el iPhone): «mira cómo se ve esto en móvil» (la tabla de 4 columnas de *Servidor y recursos → Capacidad para su volumen* salía aplastada: «VA LO R», «1 2 8 M»).
+
+**Qué se hizo:** la tabla usa `tbl stk` (tarjetas por debajo de 1.000 px, con «Valor» y «Estado» rotulados y el detalle a lo ancho). La recomendación por volumen (`REC`) no coincidía con `SERVIDOR-3000.md` (para 3.000 servicios/mes decía 2 vCPU · 4 GB · 40 GB, y las fotos solas suman ~18 GB al mes): ahora 4 vCPU · 8 GB · 80 GB y fotos en S3 (o 300 GB), y una línea sobre el volumen de correo y el proveedor de envío. Prueba `v1947_capacidad_ui.js` (6/6).
+
+---
+
+## 1.9.46 · 23 de noviembre de 2026 (Claude) — Capacidad para 3.000 servicios al mes y puesta en marcha
+
+**Pedido del dueño:** «en los entregados el precinto queda muy pegado a la última ubicación; si te queda algo pendiente hazlo; actualiza manuales y recomendaciones de servidor para que el sistema trabaje al 100 % con 3.000 dispositivos, servicios y usuarios a la vez; ¿cuál es el paso a seguir para terminar y ponerlo a funcionar con clientes reales?».
+
+**Hallazgo:** cada pantalla abierta mantiene una petición «espera» (tiempo real) hasta 15 s y consultaba `MAX(rev)` a la base cada 0,7 s: con 3.000 pantallas serían ~3.000 procesos de PHP ocupados y ~4.300 consultas/s solo para eso. Con el tiempo real apagado, además, dormía 8 s ocupando el proceso.
+
+**Qué se hizo:**
+- `rev_max_cache()` (db.php): APCu si existe; si no, un archivo `datos/rev.cache` que se renueva como máximo una vez por segundo. La «espera» lo usa.
+- Ajuste `tiempo_real_campo` (API `tiempo_real_cfg`, solo coordinador): tiempo real solo para la sala; `escolta` y `visitante` reciben «off» al instante y sincronizan cada 20 s. Con tiempo real apagado ya no se duerme 8 s.
+- Integraciones → Servidor y recursos: tarjeta «Capacidad: tiempo real» (interruptores y estado de APCu).
+- Detalle del servicio: `.dh2` con margen inferior (precinto separado de «Ubicación actual»).
+- Documentos: `docs/SERVIDOR-3000.md` (carga por componente, VPS 8 vCPU · 16 GB, PHP-FPM/MySQL/Nginx, vigilancia, prueba de carga) y `docs/PUESTA-EN-MARCHA.md` (infraestructura, panel, instalación, apps, piloto, pendientes reales, legal y soporte); MANUAL §3.2; se incluyen en el paquete.
+- Prueba `v1946_capacidad.js` (9/9).
+
+**Corrección del dueño:** «son ~30 servicios diarios; 3.000 servicios al mes; los usuarios son destinatarios que reciben correos, cada servicio 20 personas o más; como mucho 100 conexiones a la vez». Se rehízo `SERVIDOR-3000.md` con esa carga: lo que más pesa es el **correo** (~10 reportes × 20 destinatarios × 3.000 = ~600.000 entregas al mes; el sistema envía cada reporte una vez con los destinatarios en copia oculta, pero los proveedores cuentan cada destinatario) y las **fotos** (~18 GB al mes); servidor recomendado 4 vCPU · 8 GB; tiempo real solo para la sala con 30 o más conectados (texto de la app ajustado).
+
+Además se corrigió la prueba `v1935_telegram_mas.php`, que calculaba las fechas en UTC y el sistema en la hora de la empresa: entre la medianoche UTC y la local, «vence en 5 días» salía como 6.
+
+**Pendiente:** prueba de carga con 100 sesiones y prueba de entrega de correo (20 destinatarios) en el servidor real; lo demás pendiente está en `PUESTA-EN-MARCHA.md` §F.
+
+---
+
+## 1.9.45 · 22 de noviembre de 2026 (Claude) — Guía más baja en los documentos
+
+**Pedido del dueño:** «la guía en los documentos descargables se ve muy alta, ¿no la puedes ajustar?».
+
+**Qué se hizo:** `.irot` en el encabezado del informe, cumplido y guía de salida: código de barras de 22 px (antes 34), número de 14 px (antes 17) con menos relleno; el rótulo pasa de ~81 a ~53 px de alto y sigue leyéndose. `v1941_pdf_rotulo.js` comprueba ahora que el rótulo mida 60 px o menos (7/7).
+
+Además, el dueño instaló la 1.9.44 y seguía viendo el ingreso del panel: la actualización la ejecuta la versión anterior (que no sabía limpiar) y la limpieza de la 1.9.44 solo corría en el cron. Ahora la consulta `estado` (la primera que hace la app al abrirse) llama a `act_limpiar_panel()` como máximo una vez por hora. Prueba `v1943_paquete.php` (12/12). Para su caso se le indicó borrar `index.php` por cPanel.
+
+---
+
+## 1.9.44 · 22 de noviembre de 2026 (Claude) — Telegram con una cuenta normal: todos los chats, grupos y canales
+
+**Pedido del dueño:** «integrar la API de Telegram, no solamente el bot, para tener todos los chats de Telegram, grupos y demás; poder enviar mensajes a personas aunque no hayan escrito». Luego: «sí, arranca, integra todo»; y «recuerda no dañar las correcciones de las auditorías».
+
+**Qué se hizo** (trabajado en una rama aparte, `claude/tg-cuenta`, y unido después de entregar la 1.9.43):
+- `servidor/lib/tg_cuenta.php` (nuevo): cliente de **TelegramApiServer** (github.com/xtrime-ru/TelegramApiServer, MIT, sobre MadelineProto; revisado su README, docker-compose y .env.docker.example): `/api[/users/<sesión>]/<método>` por POST JSON, respuesta `{success, response}`, usuario y clave opcionales (Basic, `PASSWORDS`). Inicio de sesión `phoneLogin` → `completePhoneLogin` → `complete2falogin` (con pista); `getSelf` para el estado; `setWebhook` hacia `?r=tgu_webhook&k=<secreto>`. Lectura con `messages.getDialogs` y `messages.getHistory` (nombres de usuarios y títulos de grupos/canales); envío con `messages.sendMessage`; primer contacto por @usuario (`getInfo`) o por número (`contacts.importContacts`), con tope diario y espera mínima. Identificador de chat estilo Bot API (persona = id, grupo = -id, canal o supergrupo = -100…id). Ubicaciones, fotos, audios, documentos y contactos se guardan como texto (la ubicación con enlace al mapa). Errores de Telegram traducidos (código equivocado, dos pasos, PEER_FLOOD, FLOOD_WAIT, privacidad, sin permiso para escribir).
+- Tablas `tgu_chats` y `tgu_mensajes` (sin duplicados por chat y número de mensaje). Webhook tolerante (actualización suelta, en lista o dentro de `update`/`result`/`params`) y cron cada 5 min por si el webhook falla.
+- API (coordinador y operador; configurar y conectar solo el coordinador): `tgu_estado`, `tgu_config`, `tgu_login`, `tgu_webhook_set`, `tgu_sinc`, `tgu_lista`, `tgu_chat`, `tgu_enviar`, `tgu_nuevo`.
+- **Seguridad (sin tocar lo de las auditorías):** dirección solo del mismo servidor o https pública con la IP ya revisada (misma regla anti-SSRF de OpenWA); clave y secreto del webhook cifrados (`tgu_clave`, `tgu_secreto`) y nunca devueltos; webhook con clave comparada en tiempo constante; límites por usuario (inicio de sesión, sincronizar, enviar); bitácora de conexión, configuración y contactos nuevos; el texto de los chats se muestra escapado (prueba con `<img onerror>` y `<script>`).
+- App: Integraciones → «Telegram: cuenta normal» (pasos, campos, estado, inicio de sesión por pasos, registrar webhook); Más → «Telegram (cuenta)» con filtros (Todos, Personas, Grupos, Canales, Sin leer), ⟳ sincronizar, «+ Nuevo», historial y respuesta; ✈️ en el detalle del servicio.
+- Pruebas: `v1944_tg_cuenta.js` (30/30, TelegramApiServer simulado con usuario y clave) y `v1944_tg_ui.js` (12/12).
+
+**Problemas:** la documentación de MadelineProto (docs.madelineproto.xyz) no abrió desde esta sesión: la forma de las actualizaciones (updateNewMessage → message con peer_id, from_id, message, media) se tomó del esquema de Telegram (MTProto) y el lector acepta variantes. En una instalación nueva, el primer aviso del webhook consultaba la tabla de chats antes de crearla y se perdía (en la batería completa, con servidor limpio, fallaba; al repetir la prueba ya existía la tabla): ahora `tgu_procesar_webhook` crea las tablas primero.
+
+**Pendiente:** probarlo con un TelegramApiServer real en el VPS del dueño (sobre todo el formato del webhook); descargar fotos y archivos de los chats (por ahora se guarda el aviso «📷 Foto»).
+
+---
+
+## 1.9.43 · 22 de noviembre de 2026 (Claude) — El aviso de suscripción no tapa la pantalla
+
+**Pedido del dueño** (captura en el iPhone): «el aviso de suscripción abajo no deja ver el resto».
+
+**Causa:** la barra del aviso (`#rcc-lic`, creada en `rcc-offline.js`) es fija abajo y en el celular ocupa 2 líneas (~63 px más la zona segura), pero la página dejaba un espacio fijo pensado para una línea, y en el celular la barra de navegación (`.top .tabs`, fija en `bottom:0`) quedaba debajo del aviso.
+
+**Qué se hizo:** la barra fija `--lich` en el `body` con su alto real (también al girar el teléfono) y suma la zona segura del iPhone; `body.lic-on` deja ese espacio; en pantallas de menos de 700 px la barra de navegación sube `--lich`; en el modo «dock» y «lateral» se usa el mismo valor. Problema encontrado: la primera regla quedó dentro de un bloque `@media (min-width:700px)` que empieza varias líneas antes; se movió al final de la hoja. Prueba `v1943_aviso_lic.js` (11/11: 390, 768 y 1366 px, con el código real que arma la barra).
+
+**Candado contra el paquete equivocado** (pedido del dueño: «actualicé el sistema y ahora me sale el inicio de sesión del panel de licencias; quizá seleccioné la actualización de licencias en vez de la del sistema; pongamos algo que impida que se instale donde no debe»): «Publicar actualización» del panel aceptaba cualquier ZIP; el de `rastreo-licencias.zip` trae su `.htaccess` (`DirectoryIndex index.php`) e `index.php`, y el actualizador del sistema los copiaba en la carpeta del sistema. Ahora: `lic_zip_tipo_sistema()` en el panel (exige index.html, api/index.php y lib/version.php, rechaza el del panel y una versión distinta a la escrita); `act_zip_tipo()` en el sistema (no instala nada que no sea del sistema); `act_limpiar_panel()` quita del sistema los archivos del panel (solo si de verdad son del panel) al actualizar y en el cron. «Actualizar este panel» ya rechazaba el paquete del sistema. Prueba `v1943_paquete.php` (11/11).
+
+**Pendiente:** la cuenta normal de Telegram (TelegramApiServer) va en la 1.9.44.
+
+---
+
+## 1.9.42 · 22 de noviembre de 2026 (Claude) — Precintos más bajos
+
+**Pedido del dueño** (captura en el iPhone con la 1.9.41): «los cuadros de los precintos menos altos; en móvil pueden ser más pequeños que la guía; en PC y otras pantallas un precinto arriba y otro abajo, un poco menos altos, que los 2 juntos no pasen el alto de la guía».
+
+**Qué se hizo:** `.dprec` en pantallas de más de 600 px es una cuadrícula de 2 filas de `(--dh − 6 px)/2` con flujo por columnas (precinto 1 arriba, precinto 2 abajo; el 3.º y 4.º en otra columna); cada precinto en una línea («PRECINTO 1  204748949»). Con un solo precinto, una fila centrada. En el celular, 44 px de alto, lado a lado (el dueño los pidió aún más bajos), y se quitó el punto de color (`srvDot`) del detalle para ganar espacio. Luego pidió la letra de la guía más pequeña para ganar altura: `--dh` 74 px (64 px en el celular), número de 15 px (13,5 px en el celular) y botón de copiar más chico. También (captura del dueño): en Integraciones → WhatsApp los 5 botones de proveedor se salían a la derecha en el celular; ahora `.seg.waprov` es una cuadrícula con nombres cortos («Meta (oficial)», «OpenWA», «WuzAPI»…). Pruebas: la de respaldos dejaba vivo su S3 simulado en el puerto 8097 y la del instalador hablaba con él (ahora se libera el puerto); el instalador limita a 60 pruebas cada 10 min por IP en la carpeta temporal del sistema y, de tanto correr la prueba, el contador se llenaba (ahora la prueba lo limpia); y los servidores de prueba se esperan hasta que respondan en vez de un «sleep» fijo. Prueba `v1941_guia_bloque.js` actualizada (38/38).
+
+---
+
+## 1.9.41 · 22 de noviembre de 2026 (Claude) — Guía y código de barras en un mismo bloque; precinto rotulado
+
+**Pedido del dueño** (captura del detalle en el iPhone, v1.9.39): «el código de barras debe verse junto a la guía, en el mismo módulo o franja, quizá blanca; el precinto debe identificarse, solo aparece un número; ajusta móvil, PC, tablet, laptop».
+
+Después mandó de referencia una guía impresa (código de barras arriba, franja negra «GUIA No:» abajo) y preguntó cómo se verían 2 precintos en el celular.
+
+**Qué se hizo:** `.gbloque` es un rótulo blanco con borde: `.dbarras` arriba y la `.guia` en franja negra abajo. `.seal.big` lleva `<small>Precinto</small>` (o «Precinto 1», «Precinto 2») encima del número; en pantallas de 600 px o menos los precintos van en cuadrícula a lo ancho y el botón de copiar queda junto al rótulo. Luego pidió que guía y precintos se vean del mismo tamaño: alto común `--dh` (84 px), copiar dentro de la franja negra (`.gband`), y en el celular los precintos con el mismo ancho que el rótulo. Después, con captura del informe en el iPhone: «en los documentos el código de barras debe estar arriba de la guía; el logo en iPhone se ve negro». En el encabezado del informe y del cumplido, `.irot` (código arriba sobre blanco, franja negra «GUÍA número» abajo). El logo negro: al preparar el PDF, `pdfImgUna` pasaba a JPEG toda imagen cuya dirección no decía «.png» ni «logo» (la del servidor no lo dice), y el JPEG no tiene transparencia; ahora los logos y firmas quedan en PNG y lo que pasa a JPEG lleva fondo blanco. Prueba `v1941_pdf_rotulo.js` (6/6). Prueba `v1941_guia_bloque.js` (38/38: 360, 390, 768, 1024 y 1440 px, claro y oscuro, sin desborde).
+
+---
+
+## 1.9.40 · 22 de noviembre de 2026 (Claude) — PDF desde el iPhone: logo sin recorte y código de barras
+
+**Pedido del dueño** (con captura del informe descargado en un iPhone): «descargué este reporte y no tiene código de barras, y mira cómo se ve el logo» (logo cortado a la derecha dentro de su recuadro blanco).
+
+**Causa:** el PDF se arma dibujando el documento como SVG (foreignObject) en un lienzo. En Chrome sale bien (comprobado); en Safari del iPhone el logo tomaba un tamaño equivocado (la imagen recién cambiada a data URL aún no estaba decodificada cuando se copiaban los estilos) y el `<svg>` del código de barras dentro del documento no se pinta.
+
+**Qué se hizo:** `pdfFijar(box)` antes de dibujar: espera `img.decode()`, fija ancho y alto en píxeles del logo según su proporción y sus máximos, `object-fit:contain`; cambia cada `svg.barras` por un PNG dibujado en un lienzo (4×) con el mismo tamaño. Prueba `v1940_pdf_ios.js` (5/5).
+
+**Pendiente:** confirmar en un iPhone real (en esta sesión no hay Safari/WebKit). Si la captura del dueño era de una versión anterior a la 1.9.38, el código de barras no existía aún.
+
+---
+
+## 1.9.39 · 22 de noviembre de 2026 (Claude) — WhatsApp por WuzAPI, Evolution API y Baileys API
+
+**Pedido del dueño:** «Integra también estas API: WuzAPI, Baileys API, Evolution API».
+
+**Qué se hizo:**
+- `servidor/lib/pasarelas.php` (nuevo): una capa común para los servidores no oficiales (OpenWA, WuzAPI, Evolution, Baileys): `gw_texto`, `gw_ubicacion`, `gw_imagen`, `gw_conectar`, `gw_estado` (mismos estados que OpenWA: sin_sesion, initializing, qr_ready, ready, disconnected), `gw_a_meta` (webhook → formato de Meta, para que el CRM y el bot no cambien) y `gw_desde_meta` (lo que arman el bot y el CRM → texto). OpenWA sigue en `openwa.php` y la capa lo llama.
+- WuzAPI: encabezado `Token`, `/chat/send/text|image|location`, `/session/status|qr|connect`, `POST /webhook`; webhook en JSON o en formulario (`jsonData`), eventos `Message` (Info.Sender, IsFromMe, IsGroup, ID, PushName) y `ReadReceipt` (MessageIDs).
+- Evolution API v2: encabezado `apikey`, `/instance/create|connect|connectionState`, `/message/sendText|sendMedia|sendLocation`, `/webhook/set`; eventos `messages.upsert` (key.remoteJid, fromMe, id; message.conversation / extendedTextMessage / locationMessage / imageMessage) y `messages.update` (DELIVERY_ACK, READ).
+- Baileys API (nizarfadlan, continuación de ookamiiixd): `x-api-key`, `/sessions/add` (QR), `/sessions/{id}/status`, `/{id}/messages/send {jid,type:"number",message}`; el webhook va en su `.env` (`URL_WEBHOOK`).
+- Webhook común `?r=gw_webhook&p=<proveedor>&k=<secreto>` (secreto `gw_secreto` cifrado, comparación en tiempo constante; un webhook de un proveedor que no es el elegido se ignora). Claves nuevas cifradas: `wuz_clave`, `evo_clave`, `bly_clave`, `gw_secreto`.
+- Mensajería, bot, CRM, diagnóstico y «Conectar / Ver estado» pasan de «si es OpenWA» a «si no es Meta».
+- App: selector con 5 proveedores; `gwFS()` con dirección, clave, instancia, ayuda de instalación, dirección del webhook y QR (Evolution también muestra el código para vincular con el número). Estado y QR comunes en `owaEstHtml()`.
+- Pruebas: `v1939_pasarelas.js` (34/34, tres servidores simulados), `v1939_ui.js` (8/8). `v199_openwa.js` sigue 26/26. Se quitó la línea repetida de OpenWA en `pruebas_todas.py`.
+
+**Problemas:** la documentación en línea de Evolution (doc.evolution-api.com) y la de Baileys API (Postman) no abrieron desde esta sesión: las rutas de Evolution v2 y de Baileys API se tomaron de sus repositorios y de su uso conocido, y el lector de webhooks acepta las variantes (lista, `messages`, `remoteJidAlt`). WuzAPI se revisó con su API.md. Un comentario `//` en medio de una línea PHP volvió a comentar el resto (ya estaba en las lecciones). El servidor de pruebas es una copia: hay que reiniciarlo tras cambiar el código.
+
+**Pendiente:** probar con servidores reales de WuzAPI, Evolution y Baileys API en el VPS del dueño. Baileys API está archivado: se recomienda Evolution o WuzAPI.
+
+---
+
+## 1.9.38 · 21 de noviembre de 2026 (Claude) — OpenWA en la rama, código de barras, precinto por Telegram y ajustes
+
+**Pedidos del dueño:** «implementa OpenWA (github.com/rmyndharis/OpenWA, open-wa.org), revísalo bien»; «Aviso de vía no se ve bien en móvil cuando el servicio está programado y debe ir naranja»; «la guía puede ir acompañada de un código de barras, también en el PDF»; «no veo el cambio de precinto al hacer reportes en Telegram»; «no aparece la opción de operador en Telegram»; «las imágenes que envíe la sala también deben tener pie, con la ubicación más reciente, de quién es, y el mapa»; «las cédulas de custodios no se deben repetir, igual las de choferes»; «si un chofer lleva GPS ¿por qué aparece como custodio en el mapa?»; «agregué datos de ejemplo y en Telegram no aparecen».
+
+**Qué se hizo:**
+- **OpenWA**: la rama principal (main) traía un commit de otra sesión «Custodiapp 1.9.9: WhatsApp por OpenWA» que dejó el PR #1 con conflicto. Se unió main a esta rama: el código (openwa.php, Integraciones, webhook firmado `X-OpenWA-Signature`, bot, CRM, códigos) entró sin conflicto; en documentos y archivos generados se conservó lo de esta rama y se sumaron las 43 traducciones y la prueba `v199_openwa.js`. Se revisó contra la documentación de OpenWA (README, docker-compose, docs/06-api-specification): `X-API-Key`, `POST /api/sessions`, `/start`, `/qr`, `/messages/send-text`, webhooks con secreto y firma HMAC-SHA256 del cuerpo. open-wa.org no se pudo abrir desde esta sesión. Nuevo: `owa_enviar_ubicacion` (send-location) y `owa_enviar_imagen` (send-image en base64); los avisos de salida/entrega por OpenWA llevan el pin y las fotos del comprobante (`msg_extra_wa`). `v199_openwa.js` 26/26.
+- App: `barrasSvg()` (Code 128 B con dígito de control, SVG) en el detalle (`.dbarras`) y bajo la guía del informe y del cumplido (`.ibarras`). «Aviso de vía» naranja (#d9730d) y a lo ancho cuando queda solo en su fila. Duplicados de custodio/chofer por dígitos de la cédula (`cedN`) con mensaje «Ya existe un custodio con la cédula …».
+- Servidor: `sync` rechaza una cédula repetida en `escoltas` o en `conductores` (solo si cambia; la misma persona puede estar en las dos). `gps_es_chofer()`: el equipo del teléfono es de chofer si su ficha está en Choferes (antes dependía de la marca del perfil); al listar el Mapa de GPS se corrigen los que quedaron como custodio.
+- Telegram: evento «Cambio de precinto» (paso de precintos nuevos, resumen, item y, al aprobar, `precintos`/`precintosN` del servicio igual que `norm()` de la app); servicios y reportes de ejemplo visibles (las alertas automáticas los siguen ignorando); botón «🔗 Vincular otro usuario» en el menú de la sala.
+- Sello de fotos: `ubiDe` («Ubicación de: …»). En fotos de la sala sin ubicación propia, el servidor usa el GPS más reciente del servicio (o el último reporte) y dice de quién es; con la ubicación del reporte, de quién salió.
+- **«No aparece la opción de operador»**: las capturas del dueño muestran la v1.9.36; el vínculo de coordinador y operador en el mismo Telegram llegó en la 1.9.37.
+- Pruebas: `v1938_ui.js` (10/10, incluye leer el código de barras), `v1938_servidor.php` (14/14).
+- **Segunda unión con main**: la otra sesión volvió a publicar en main («Custodiapp 1.9.38: WhatsApp por OpenWA» + unión de esta rama hasta la 1.9.37). Se unió otra vez: código automático; de main entra `img_libera()` en `db.php` (imagedestroy es obsoleta en PHP 8.5 y su aviso rompía resultados; `lugar.php` ya la usa) y `LIC_VERSION` del panel pasa a 1.9.38; documentos y generados de esta rama.
 
 ---
 

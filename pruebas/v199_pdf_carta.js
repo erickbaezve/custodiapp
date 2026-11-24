@@ -34,7 +34,7 @@ const srv=http.createServer((q,s)=>{const u=q.url.split('?')[0];
        await new Promise(ok=>{const L=[].slice.call(box.querySelectorAll('img'));let q=L.length;if(!q)return ok();L.forEach(i=>{if(i.complete)--q||ok();else i.onload=i.onerror=()=>{--q||ok()}})});
        const der=Math.max.apply(null,[].slice.call(box.querySelectorAll('#informe *')).map(e=>e.getBoundingClientRect().right)),lg=box.querySelector('.ibrand img'),lr=lg?lg.getBoundingClientRect():null;
        const cs=f.contentWindow.getComputedStyle(box.querySelector('#informe')),fila=box.querySelector('.h5 tbody tr');
-       out[k]={der:der,tema:d.documentElement.getAttribute('data-theme'),fondo:cs.backgroundColor,texto:cs.color,logo:lr?{w:lr.width,h:lr.height}:null,fila:fila?f.contentWindow.getComputedStyle(fila).display:'',ancho:box.scrollWidth};f.remove();
+       out[k]={der:der,tema:d.documentElement.getAttribute('data-theme'),fondo:cs.backgroundColor,texto:cs.color,logo:lr?(function(){var im=f.contentWindow.document.querySelector('.ibrand img'),c=im?f.contentWindow.getComputedStyle(im):null,px=c?parseFloat(c.paddingLeft)+parseFloat(c.paddingRight):0,py=c?parseFloat(c.paddingTop)+parseFloat(c.paddingBottom):0;return{w:lr.width,h:lr.height,px:px,py:py}})():null,fila:fila?f.contentWindow.getComputedStyle(fila).display:'',ancho:box.scrollWidth};f.remove();
        // 2) el PDF completo
        out[k].pdf=Array.from(await pdfDesdeHtml(docs[k]))}
      out.marcos=document.querySelectorAll('iframe').length;return out});
@@ -43,7 +43,7 @@ const srv=http.createServer((q,s)=>{const u=q.url.split('?')[0];
    for(const k of ['informe','cumplido']){const x=r[k],pdf=Buffer.from(x.pdf).toString('latin1'),mb=[...pdf.matchAll(/\/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/g)];
     T(`${nom}, ${k}: nada se sale del margen derecho (borde ${Math.round(x.der)} px de 776)`,x.der<=776.5&&x.ancho<=816);
     T(`${nom}, ${k}: siempre en modo claro (fondo blanco, letra oscura)`,x.tema==='light'&&x.fondo==='rgb(255, 255, 255)'&&/^rgb\((\d+), (\d+), (\d+)\)$/.test(x.texto)&&x.texto.match(/\d+/g).every(v=>+v<90));
-    T(`${nom}, ${k}: el logo ancho conserva su proporción 4:1 sin recortarse (${x.logo&&x.logo.w.toFixed(0)}×${x.logo&&x.logo.h.toFixed(0)})`,!!x.logo&&Math.abs((x.logo.w-6)/(x.logo.h-6)-4)<0.15);
+    T(`${nom}, ${k}: el logo ancho conserva su proporción 4:1 sin recortarse (${x.logo&&x.logo.w.toFixed(0)}×${x.logo&&x.logo.h.toFixed(0)})`,!!x.logo&&Math.abs((x.logo.w-x.logo.px)/(x.logo.h-x.logo.py)-4)<0.15 /* 1.9.54: el logo ya no lleva recuadro con margen */);
     T(`${nom}, ${k}: PDF válido en hoja carta (612 × 792 pt, ${mb.length} página(s))`,pdf.startsWith('%PDF-1.4')&&pdf.trimEnd().endsWith('%%EOF')&&mb.length>0&&mb.every(m=>m[1]==='612'&&m[2]==='792'));
     if(k==='informe'){T(`${nom}: el historial va en rejilla (no tabla que se desborda)`,x.fila==='grid');T(`${nom}: el informe largo ocupa varias páginas (${mb.length})`,mb.length>=2)}}
    await c.close()}

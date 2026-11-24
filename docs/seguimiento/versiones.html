@@ -96,8 +96,8 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.38",
-  fechaActual: "21 nov 2026",
+  actual: "1.9.63",
+  fechaActual: "22 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
   pliego: [
@@ -184,11 +184,186 @@ var DATOS = {
   ],
   versiones: [
     {
-      v: "1.9.38", fecha: "21 nov 2026", titulo: "WhatsApp por OpenWA (alternativa no oficial)",
-      chips: [["ok","24/24 con OpenWA simulado"],["warn","sin probar con un OpenWA real"]],
-      hecho: ["Proveedor de WhatsApp a elegir: Meta (oficial) u OpenWA (no oficial, con QR).","Conectar, QR y estado desde el panel; clave cifrada; webhook firmado.","Avisos, códigos, bot y CRM funcionan con OpenWA."],
-      problemas: ["El bot no respondía con OpenWA porque exigía el token de Meta (corregido).","Se hizo primero sobre main sin el trabajo del celular (1.9.10 a 1.9.37); se pasó encima como 1.9.38."],
-      archivos: ["servidor/lib/openwa.php","servidor/lib/mensajeria.php","servidor/lib/wa_crm.php","servidor/lib/bot.php","servidor/api/index.php","servidor/api/extra.php","app/rastreo.html","pruebas/v199_openwa.js"]
+      v: "1.9.63", fecha: "24 nov 2026", titulo: "Telemetría lista para los rastreadores",
+      chips: [["ok","2472/2472 pruebas"],["ok","14/14 pruebas nuevas"]],
+      hecho: ["Lee encendido, combustible, temperatura, puerta, batería, odómetro y alarmas de Traccar, OsmAnd y webhook.","Se ve en el servicio y en el panel del custodio, con lo que está mal resaltado.","Aviso a la sala por temperatura fuera de rango (cadena de frío) y por alarmas; el odómetro actualiza el kilometraje del camión."],
+      problemas: ["En Traccar «battery» es voltaje: no se usa como porcentaje."],
+      archivos: ["servidor/lib/gps.php","app/rastreo.html"]
+    },
+    {
+      v: "1.9.62", fecha: "24 nov 2026", titulo: "Permisos por usuario",
+      chips: [["ok","2458/2458 pruebas"],["ok","16/16 pruebas nuevas"]],
+      hecho: ["El coordinador marca por operador: crear/editar servicios, eliminar, aprobar reportes, registros y flota.","La app avisa si falta un permiso y el servidor lo hace cumplir (también por Telegram).","El operador no puede darse permisos."],
+      problemas: [],
+      archivos: ["servidor/lib/docs.php","servidor/api/index.php","servidor/lib/tg_sala.php","app/rastreo.html"]
+    },
+    {
+      v: "1.9.61", fecha: "24 nov 2026", titulo: "Mantenimiento y gastos de la flota y portal del cliente",
+      chips: [["ok","2442/2442 pruebas"],["ok","28/28 pruebas nuevas"]],
+      hecho: ["Camiones: mantenimientos (con el próximo por fecha o km) y gastos, totales del mes, del año y por categoría.","Aviso del próximo mantenimiento en la lista y en la barra de vencimientos.","Portal del cliente: solicitar servicios, ver sus solicitudes y descargar cumplidos de los últimos 120 días.","Sala: «Solicitudes de clientes» para crear el servicio con el formulario lleno o rechazar con motivo."],
+      problemas: ["Los montos con punto decimal se leían mal; corregido."],
+      archivos: ["app/rastreo.html","servidor/lib/docs.php"]
+    },
+    {
+      v: "1.9.60", fecha: "24 nov 2026", titulo: "Datos del servicio en el correo, manifiesto de carga y autocompletar direcciones",
+      chips: [["ok","2414/2414 pruebas"],["ok","12/12 pruebas nuevas"]],
+      hecho: ["Correo: chofer y custodio con número y botones Llamar, WhatsApp y Telegram; en el celular, título arriba de cada dato.","Opción separada: ocultar documentos (cédula) u ocultar teléfonos.","Manifiesto de carga por renglones: en la app, el informe, la guía PDF y el correo.","Autocompletar la dirección exacta (catálogo, direcciones usadas y LocationIQ)."],
+      problemas: ["El manifiesto se escribe sin redibujar para que no se cierre el teclado."],
+      archivos: ["servidor/lib/correo_reporte.php","app/rastreo.html"]
+    },
+    {
+      v: "1.9.59", fecha: "24 nov 2026", titulo: "Convoy",
+      chips: [["ok","2402/2402 pruebas"],["ok","18/18 pruebas nuevas"]],
+      hecho: ["Campo «Convoy» en el servicio para los camiones que salen juntos.","Panel del custodio y chofer: los camiones del convoy en un solo bloque y «Reporte para todo el convoy».","La entrega se registra en cada camión; la sala ve la etiqueta del convoy en la lista y el detalle.","«Aprobar todo el convoy» en Por aprobar y en Telegram.","«Guardar configuración»: si falta un dato, se avisa y se abre el campo."],
+      problemas: ["El título repetía «Convoy» cuando el nombre ya lo traía."],
+      archivos: ["app/rastreo.html","pruebas/v1959_convoy.js"]
+    },
+    {
+      v: "1.9.58", fecha: "23 nov 2026", titulo: "Un solo modelo de correo del reporte",
+      chips: [["ok","2384/2384 pruebas"],["ok","17/17 pruebas nuevas"]],
+      hecho: ["El correo lo arma el servidor con el diseño de la app; la app y Telegram envían exactamente el mismo correo.","Los correos especiales «Inicio de servicio» y «Carga entregada» también salen igual desde Telegram.","El mapa de la ruta se reutiliza en los correos que salen desde Telegram.","Correos a todo el ancho en el celular y estado del servicio siempre a la derecha de las ciudades."],
+      problemas: ["Al cambiar la función de Telegram el correo dejó de entrar a la cola; lo detectó la prueba y se corrigió."],
+      archivos: ["servidor/lib/correo_reporte.php","servidor/api/index.php","servidor/lib/tg_sala.php","app/rastreo.html"]
+    },
+    {
+      v: "1.9.57", fecha: "23 nov 2026", titulo: "Cada uno ve a sus compañeros; estado en la línea de las ciudades",
+      chips: [["ok","2367/2367 pruebas"],["ok","9/9 pruebas nuevas"]],
+      hecho: ["El chofer ve al otro chofer y a los custodios; el custodio ve a los choferes y al otro custodio. Nadie se ve a sí mismo.","El título dice a quién se ve («Chofer y otro custodio», «Otro chofer y custodios»…).","El estado del servicio va en la línea de las ciudades, a la derecha (tarjeta del custodio/chofer y detalle en el celular).","Telegram: «No enviar» con formato de tarjeta y cada motivo con su ícono (antes un cuadro gris vacío)."],
+      problemas: ["El título decía «Chofer y custodios» aunque el custodio solo veía a su compañero."],
+      archivos: ["app/rastreo.html","servidor/lib/tg_sala.php","servidor/lib/tg_roles.php","pruebas/v1957_equipo.js","pruebas/v1932_telegram_botones.php"]
+    },
+    {
+      v: "1.9.56", fecha: "23 nov 2026", titulo: "El monitoreo se asume al iniciar el turno",
+      chips: [["ok","2357/2357 pruebas"],["ok","23/23 pruebas de la sala"]],
+      hecho: ["Sin botones «Asumir el monitoreo»: al marcar la entrada del turno el operador asume todos los servicios en curso y se avisa al cliente, custodio y chofer.","En turno, los servicios que arrancan sin operador los asume solo; el que ya tiene operador no se le quita.","Botones de la sala en el detalle separados."],
+      problemas: [],
+      archivos: ["app/rastreo.html","pruebas/v1954_diseno.js"]
+    },
+    {
+      v: "1.9.55", fecha: "23 nov 2026", titulo: "Panel del custodio y chofer ordenado y segundo chofer",
+      chips: [["ok","2354/2354 pruebas"],["ok","35/35 pruebas nuevas"]],
+      hecho: ["Servicio ordenado: ruta y cliente arriba, guía con código de barras y precintos, botones por importancia (1 columna en celular, 2 en tableta y computador).","«Navegar a la salida» solo hasta llegar al origen; «Navegar al destino» solo con el servicio iniciado.","Segundo chofer en el servicio (formulario, detalle, app, Telegram y WhatsApp).","La tarjeta de la sala no tapa el título y las listas desplegables no se cortan.","Navegación con «‹ Volver» arriba; Google Maps y Waze abren en su propia app sin perder Custodiapp.","Guía sin borde ni franja negra (también en modo oscuro), cliente al lado de la ruta y guía y precintos a todo el ancho en el celular."],
+      problemas: ["La tarjeta de la sala era fija y tapaba el título siguiente."],
+      archivos: ["app/rastreo.html","servidor/lib/docs.php","servidor/lib/tg_reporte.php","servidor/lib/gps.php","servidor/api/index.php","servidor/api/extra.php"]
+    },
+    {
+      v: "1.9.54", fecha: "23 nov 2026", titulo: "Diseño unificado, mapa con puntos exactos, esperando la carga y cambio de operador",
+      chips: [["ok","2313/2313 pruebas"],["ok","29/29 pruebas nuevas"]],
+      hecho: ["Enlace público, correo, informe, cumplido y guía con cabecera blanca y la guía como rótulo con código de barras.","«Ver en el mapa» con la línea entre los puntos exactos.","«En el punto de salida, esperando la carga» (custodio, chofer y sala).","Cambio de operador con aviso al cliente, custodios y choferes.","Menús de WhatsApp con mejor formato."],
+      problemas: ["Los estilos del historial del enlace público se metían en los pasos."],
+      archivos: ["servidor/seguimiento.js","servidor/seguimiento.css","app/rastreo.html","servidor/api/extra.php","servidor/lib/wa_roles.php"]
+    },
+    {
+      v: "1.9.53", fecha: "23 nov 2026", titulo: "Geocercas, escáner de guía y precinto, reproducción del recorrido y teclado del teléfono",
+      chips: [["ok","2284/2284 pruebas"],["ok","50/50 pruebas nuevas"],["warn","probar el escáner en un Android real"]],
+      hecho: ["Geocercas: zonas de riesgo y prohibidas con radio, dibujadas en el mapa y con alerta a la sala.","Escáner de guía y precinto con la cámara (o a mano); precinto distinto avisa a la sala.","Reproducir el recorrido del servicio en el mapa.","El teclado del teléfono ya no se cierra al escribir (buscadores, filtros, formularios y la app de Android).","WhatsApp por rol con cualquier proveedor: custodios y choferes (reporte, navegar, precinto, pánico) y sala (aprobar, alertas, buscar).","Telegram: navegar, verificar precinto y geocercas; aviso de geocerca a la sala.","Escanear también para visitantes y custodios."],
+      problemas: ["El asistente de WhatsApp contestaba con el menú el texto libre de un custodio y tapaba la conversación con la sala: ahora solo responde a sus opciones."],
+      archivos: ["app/rastreo.html","servidor/lib/campo.php","servidor/lib/wa_roles.php","servidor/lib/bot.php","servidor/lib/tg_roles.php","servidor/cron.php","pruebas/v1953_funciones.js","pruebas/v1953_teclado.js","pruebas/v1953_wa_tg.php"]
+    },
+    {
+      v: "1.9.52", fecha: "23 nov 2026", titulo: "Mapa del correo con la ruta de la sala y datos de ejemplo al día",
+      chips: [["ok","2233/2233 pruebas"],["ok","8/8 pruebas nuevas"]],
+      hecho: ["El mapa del recorrido de los correos va del punto exacto de salida al de entrega que marcó la sala, con sus direcciones; si no hay, de ciudad a ciudad.","Datos de ejemplo con puntos exactos de salida y de entrega (uno de cada cuatro sin punto)."],
+      problemas: [],
+      archivos: ["app/rastreo.html","herramientas/i18n_extra.py","pruebas/v1952_ejemplos_mapa.js"]
+    },
+    {
+      v: "1.9.51", fecha: "23 nov 2026", titulo: "Navegación al destino para custodios y choferes y punto exacto de salida y de entrega",
+      chips: [["ok","2225/2225 pruebas"],["ok","76/76 pruebas nuevas"],["warn","probar en la calle con un teléfono real"]],
+      hecho: ["Botón «Navegar al destino» en cada servicio activo del custodio o chofer.","Ruta más corta por carretera (OSRM), próximo giro con flecha, distancia y calle, hora de llegada y lo que falta.","Lista de pasos, voz opcional, recálculo si se desvía, aviso al llegar y atajos a Google Maps y Waze.","Servidor de rutas propio opcional (Integraciones → Servicio de mapas).","Punto exacto de salida y de entrega en el servicio (buscar dirección, elegir en el mapa o mi ubicación) y «Navegar a la salida»."],
+      problemas: ["La lista de pasos tapaba la barra de abajo en el celular: ahora va sobre el mapa con «Volver al mapa»."],
+      archivos: ["servidor/lib/navegar.php","servidor/api/extra.php","app/rastreo.html","pruebas/v1951_navegar.js","pruebas/v1951_navegar_ui.js","pruebas/v1951_puntos_ui.js"]
+    },
+    {
+      v: "1.9.50", fecha: "23 nov 2026", titulo: "Copia en Google Drive con MySQL y modo TV con 3 vistas",
+      chips: [["ok","2149/2149 pruebas"],["ok","61/61 pruebas nuevas"],["warn","confirmar la copia en Drive en el servidor real"]],
+      hecho: ["La copia en Google Drive ya no da el error 1267 (intercalación): la tabla se crea como las demás y la existente se repara sola.","Modo TV: Tarjetas (columnas automáticas), Grande (para ver de lejos, solo en pantallas anchas) y Lista; en el celular, Tarjetas y Lista.","Tarjeta TV: estado y guía, empresa, ruta abreviada y completa, salida o ubicación, personal o reporte; color por estado.","Más espacio entre el estado y el precinto en las listas.","Menú «Más» con todo lo del menú ☰ y su icono, agrupado."],
+      problemas: ["La tabla de la copia en Drive se creaba sin intercalación y MySQL 8 le ponía otra.","Compacta y Normal del modo TV eran casi iguales."],
+      archivos: ["servidor/lib/gdrive.php","app/rastreo.html","pruebas/v1950_gdrive_mysql.php","pruebas/v1950_tv_vistas.js","pruebas/v1950_menu_mas.js","pruebas/v1949_listas_orden.js"]
+    },
+    {
+      v: "1.9.49", fecha: "23 nov 2026", titulo: "Precintos rotulados en las listas; manual de integraciones y requisitos",
+      chips: [["ok","37/37 pruebas nuevas"]],
+      hecho: ["Precintos con su rótulo en la vista grande; debajo de la fecha en la mediana; debajo del estado en la lista (En Ruta, Entregados, Monitoreo).","Monitoreo en vivo sin la placa; el estado junto a la empresa.","Ruta en grande abreviada (VRO → SAT) y nombres completos una sola vez.","Mediana: empresa con ruta corta y precintos debajo, sin hueco. Lista del celular en 3 líneas con la empresa completa.","Manual: qué necesita cada integración y requisitos de cada registro."],
+      problemas: ["En Monitoreo (computador) la lista no fijaba la columna de cada dato.","La prueba de respaldos fallaba si el puerto del S3 de prueba seguía ocupado."],
+      archivos: ["app/rastreo.html","docs/MANUAL.md","pruebas/v1949_precintos_listas.js","pruebas/v1949_listas_orden.js","pruebas/v186_respaldo.php"]
+    },
+    {
+      v: "1.9.48", fecha: "23 nov 2026", titulo: "Copia nocturna en Google Drive",
+      chips: [["ok","24/24 pruebas nuevas"],["warn","probar con una cuenta real de Google"]],
+      hecho: ["Cada noche, fotos y correos enviados a su Google Drive, por guía.","Opción de liberar del VPS las fotos copiadas con más de N días (se abren desde Drive).","Permiso mínimo drive.file; secreto y permiso cifrados."],
+      problemas: [],
+      archivos: ["servidor/lib/gdrive.php","servidor/lib/almacen.php","servidor/api/extra.php","servidor/api/index.php","servidor/cron.php","app/rastreo.html"]
+    },
+    {
+      v: "1.9.47", fecha: "23 nov 2026", titulo: "«Capacidad para su volumen» en el celular",
+      chips: [["ok","6/6 prueba nueva"]],
+      hecho: ["La tabla de capacidad se ve en tarjetas en el celular.","Recomendación de servidor alineada con SERVIDOR-3000.md (fotos en S3, proveedor de correo)."],
+      problemas: ["La recomendación para 3.000 servicios/mes no contaba las fotos ni el correo."],
+      archivos: ["app/rastreo.html","pruebas/v1947_capacidad_ui.js"]
+    },
+    {
+      v: "1.9.46", fecha: "23 nov 2026", titulo: "Capacidad para 3.000 servicios al mes y puesta en marcha",
+      chips: [["ok","9/9 prueba nueva"],["warn","falta prueba de carga y de correo en el servidor real"]],
+      hecho: ["Tiempo real con caché: una consulta por segundo para todo el servidor.","Tiempo real solo para la sala (custodios, choferes y visitantes cada 20 s).","Guías SERVIDOR-3000.md (3.000 servicios/mes, 100 conectados, ~600.000 correos/mes, ~18 GB de fotos/mes) y PUESTA-EN-MARCHA.md.","Más espacio entre el precinto y la ubicación en el detalle."],
+      problemas: ["Cada pantalla abierta ocupaba un proceso y consultaba la base cada 0,7 s."],
+      archivos: ["servidor/lib/db.php","servidor/api/index.php","app/rastreo.html","docs/SERVIDOR-3000.md","docs/PUESTA-EN-MARCHA.md"]
+    },
+    {
+      v: "1.9.45", fecha: "22 nov 2026", titulo: "Guía más baja en los documentos",
+      chips: [["ok","PDF 7/7"]],
+      hecho: ["El rótulo de la guía en los PDF es más bajo y compacto (de ~81 a ~53 px).","Los archivos del panel que quedaron en el sistema se quitan apenas alguien lo abre."],
+      problemas: [],
+      archivos: ["app/rastreo.html","pruebas/v1941_pdf_rotulo.js"]
+    },
+    {
+      v: "1.9.44", fecha: "22 nov 2026", titulo: "Telegram con una cuenta normal: todos los chats, grupos y canales",
+      chips: [["ok","42/42 pruebas nuevas"],["warn","probar con TelegramApiServer real"]],
+      hecho: ["Conectar una cuenta de Telegram (número, código y dos pasos) por TelegramApiServer en el mismo servidor.","Bandeja con todos los chats de personas, grupos y canales; responder.","Escribir primero a alguien por @usuario o número, con tope diario y espera.","✈️ en el servicio: enviar su resumen a un grupo."],
+      problemas: ["La documentación de MadelineProto no abrió: el lector del webhook acepta variantes."],
+      archivos: ["servidor/lib/tg_cuenta.php","servidor/api/extra.php","servidor/api/index.php","servidor/cron.php","app/rastreo.html"]
+    },
+    {
+      v: "1.9.43", fecha: "22 nov 2026", titulo: "El aviso de suscripción no tapa la pantalla y candado contra el paquete equivocado",
+      chips: [["ok","22/22 pruebas nuevas"]],
+      hecho: ["La barra del aviso mide su alto real y la página deja ese espacio al final.","En el celular la barra de navegación sube encima del aviso.","Candado: el panel no deja publicar el paquete del panel como actualización del sistema, y el sistema no lo instala; se quitan archivos del panel instalados por error."],
+      problemas: ["El espacio era fijo para una línea y el aviso ocupa dos en el celular."],
+      archivos: ["servidor/rcc-offline.js","app/rastreo.html","pruebas/v1943_aviso_lic.js"]
+    },
+    {
+      v: "1.9.42", fecha: "22 nov 2026", titulo: "Precintos más bajos",
+      chips: [["ok","38/38 prueba de pantallas"]],
+      hecho: ["Celular: precintos bajos (44 px), uno al lado del otro; sin el punto de color junto a la guía.","Letra de la guía más pequeña y rótulo más bajo.","Integraciones → WhatsApp: los proveedores caben en el celular.","PC, tablet y laptop: un precinto arriba y otro abajo; los dos juntos no pasan del alto de la guía."],
+      problemas: [],
+      archivos: ["app/rastreo.html","pruebas/v1941_guia_bloque.js"]
+    },
+    {
+      v: "1.9.41", fecha: "22 nov 2026", titulo: "Guía con código de barras (pantalla y PDF), precintos rotulados y logo sin fondo negro",
+      chips: [["ok","38/38 prueba nueva"]],
+      hecho: ["Guía como rótulo impreso: código de barras arriba y franja negra con el número abajo.","Cada precinto dice «Precinto» (o «Precinto 1», «Precinto 2») encima del número; en el celular van en cuadrícula.","Guía y precintos del mismo tamaño, cada uno con su estilo.","PDF: código de barras arriba del número de guía, en el mismo rótulo.","El logo con fondo transparente ya no sale negro en el iPhone.","Revisado en celular, tablet, laptop y computador, claro y oscuro."],
+      problemas: [],
+      archivos: ["app/rastreo.html","pruebas/v1941_guia_bloque.js"]
+    },
+    {
+      v: "1.9.40", fecha: "22 nov 2026", titulo: "PDF desde el iPhone: logo completo y código de barras",
+      chips: [["ok","5/5 prueba nueva"],["warn","confirmar en un iPhone real"]],
+      hecho: ["El logo del informe, cumplido y guía en PDF ya no se recorta en el iPhone.","El código de barras de la guía sale también en el PDF descargado desde el iPhone."],
+      problemas: ["Safari no pinta el código de barras (SVG) dentro del PDF y tomaba mal el tamaño del logo."],
+      archivos: ["app/rastreo.html","pruebas/v1940_pdf_ios.js"]
+    },
+    {
+      v: "1.9.39", fecha: "22 nov 2026", titulo: "WhatsApp por WuzAPI, Evolution API y Baileys API",
+      chips: [["ok","42/42 pruebas nuevas"],["ok","OpenWA 26/26"]],
+      hecho: ["Nuevos proveedores de WhatsApp (no oficiales, con QR): WuzAPI, Evolution API y Baileys API.","Avisos con texto, pin de ubicación y fotos; bot, CRM y código de ingreso por cualquiera de ellos.","Webhook común con clave secreta; claves cifradas."],
+      problemas: ["Las páginas de documentación de Evolution y de Baileys API no abrieron: se usó el repositorio y un lector tolerante."],
+      archivos: ["servidor/lib/pasarelas.php","servidor/lib/mensajeria.php","servidor/lib/wa_crm.php","servidor/api/index.php","servidor/api/extra.php","app/rastreo.html"]
+    },
+    {
+      v: "1.9.38", fecha: "21 nov 2026", titulo: "WhatsApp por OpenWA, código de barras y ajustes",
+      chips: [["ok","1856/1856 pruebas"],["ok","OpenWA 26/26 (simulado)"],["warn","OpenWA sin probar con un servidor real"]],
+      hecho: ["Proveedor de WhatsApp a elegir: Meta (oficial) u OpenWA (no oficial, con QR); conectar, QR y estado desde el panel; clave cifrada; webhook firmado.","Avisos, códigos, bot y CRM funcionan con OpenWA; los avisos llevan además pin de ubicación y fotos del comprobante.","Código de barras de la guía en pantalla y PDF.","Cambio de precinto por Telegram; ejemplos visibles en Telegram; vincular otro usuario.","Fotos de la sala con la ubicación más reciente y de quién es.","Cédulas únicas; chofer con GPS aparece como chofer; «Aviso de vía» naranja y a lo ancho."],
+      problemas: ["El bot no respondía con OpenWA porque exigía el token de Meta (corregido).","OpenWA se hizo primero sobre main sin el trabajo del celular; se unió dos veces con esta rama, sin perder nada."],
+      archivos: ["servidor/lib/openwa.php","servidor/lib/mensajeria.php","servidor/lib/wa_crm.php","servidor/lib/bot.php","app/rastreo.html","servidor/lib/tg_reporte.php","servidor/lib/tg_sala.php","servidor/lib/lugar.php","servidor/lib/gps.php","servidor/api/index.php","servidor/api/extra.php"]
     },
     {
       v: "1.9.37", fecha: "18 nov 2026", titulo: "Coordinador y operador en el mismo Telegram",

@@ -150,7 +150,7 @@ function bot_wa_cuerpo($to, $texto, $conBotones = true) {
 }
 function bot_wa_enviar($to, $texto, $conBotones = true) {
     require_once __DIR__ . '/mensajeria.php';
-    $w = wa_cfg(); if (($w['proveedor'] ?? 'meta') !== 'openwa' && (empty($w['phoneId']) || !cfg('wa_token'))) return false; // 1.9.9: con OpenWA no hay ID de número ni token de Meta
+    $w = wa_cfg(); if (($w['proveedor'] ?? 'meta') === 'meta' && (empty($w['phoneId']) || !cfg('wa_token'))) return false; // 1.9.9: con OpenWA no hay ID de número ni token de Meta
     $body = bot_wa_cuerpo($to, $texto, $conBotones);
     // 1.9.2: por wa_graph (mismo envío) y la respuesta queda en la conversación del CRM de WhatsApp
     require_once __DIR__ . '/wa_crm.php';
@@ -158,12 +158,17 @@ function bot_wa_enviar($to, $texto, $conBotones = true) {
 }
 function bot_licencia() { if (!function_exists('licencia_funcion')) require_once __DIR__ . '/licencia.php'; return licencia_funcion('bot'); }
 function bot_wa_webhook($raw) {
-    $cfg = bot_cfg(); if (empty($cfg['wa']) || !bot_licencia()) return 0;
+    $cfg = bot_cfg(); if (!function_exists('licencia_funcion')) require_once __DIR__ . '/licencia.php';
+    $roles = licencia_funcion('whatsapp'); /* 1.9.53: asistente por rol (custodios, choferes y sala) con cualquier proveedor */
+    if ((empty($cfg['wa']) || !bot_licencia()) && !$roles) return 0;
     $j = json_decode($raw, true); $n = 0;
     foreach ((array) ($j['entry'] ?? []) as $en) foreach ((array) ($en['changes'] ?? []) as $ch) foreach ((array) ($ch['value']['messages'] ?? []) as $m) {
         $from = (string) ($m['from'] ?? ''); if ($from === '') continue;
         $txt = $m['type'] === 'text' ? (string) ($m['text']['body'] ?? '') : ($m['type'] === 'interactive' ? (string) ($m['interactive']['button_reply']['id'] ?? $m['interactive']['list_reply']['id'] ?? $m['interactive']['button_reply']['title'] ?? '') : ''); $GLOBALS['bot_guias'] = [];
+        $loc = ($m['type'] ?? '') === 'location' && isset($m['location']['latitude']) ? round((float) $m['location']['latitude'], 6) . ',' . round((float) $m['location']['longitude'], 6) : null;
         if (!bot_permitido('wa:' . $from)) continue;
+        if ($roles) { require_once __DIR__ . '/wa_roles.php'; $rr = war_responder($from, $txt, $loc); if ($rr !== null) { if ($rr !== '') { bot_wa_enviar($from, $rr, false); $n++; } continue; } }
+        if (empty($cfg['wa']) || !bot_licencia()) continue;
         $rp = $txt === '' ? 'Por ahora solo entiendo mensajes de texto. Escriba «menu» para ver las opciones.' : bot_responder('whatsapp', $txt, $from);
         bot_wa_enviar($from, $rp, $txt !== '' && bot_persona('whatsapp', $from) !== null); $n++;
     }

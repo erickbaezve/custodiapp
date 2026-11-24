@@ -116,7 +116,7 @@ function servicios_de_escolta(&$ctx) {
     $esc = $ctx['perfil']['escoltaId'] ?? ''; $ids = [];
     if ($esc) foreach (q("SELECT path, data FROM docs WHERE coll='servicios' AND eliminado=0") as $r) {
         $d = json_decode($r['data'], true);
-        if (($d['escolta']['escId'] ?? '') === $esc || ($d['escolta2']['escId'] ?? '') === $esc || (!empty($ctx['perfil']['chofer']) && ($d['conductor']['conId'] ?? '') === $esc)) $ids[substr($r['path'], 10)] = 1; // 1.6.64: también el segundo custodio
+        if (($d['escolta']['escId'] ?? '') === $esc || ($d['escolta2']['escId'] ?? '') === $esc || (!empty($ctx['perfil']['chofer']) && (($d['conductor']['conId'] ?? '') === $esc || ($d['conductor2']['conId'] ?? '') === $esc))) $ids[substr($r['path'], 10)] = 1; // 1.6.64: también el segundo custodio
     }
     return $ctx['esc_srv'] = $ids;
 }
@@ -138,9 +138,15 @@ function puede_leer(&$ctx, $path, $data = null) {
     if ($c === 'chatsadm') return $rol === 'operador' && cad_propio($ctx, $p[1] ?? ''); // chat privado operador ↔ cada coordinador
     if ($rol === 'operador') return true;
     if ($rol === 'visitante') {
-        // 1.6.40: solo servicios (y sus reportes) de las empresas asignadas al visitante; los entregados no se ven
+        // 1.6.40: solo servicios (y sus reportes) de las empresas asignadas al visitante
+        // 1.9.61 (portal del cliente): sus solicitudes de servicio y los entregados de los últimos 120 días (para descargar el cumplido),
+        // salvo que la empresa lo apague (marca.portalEntregados = false)
+        if ($c === 'solicitudes') { if (count($p) !== 2) return false; if (!$data) return true; return (string) ($data['uid'] ?? '') === (string) $uid; }
         if ($c !== 'servicios') return false;
-        if (count($p) === 2) { if (!$data) return true; return ($data['estado'] ?? '') !== 'entregado' && visitante_empresa($ctx, $data['cliente'] ?? ''); }
+        if (count($p) === 2) { if (!$data) return true; if (!visitante_empresa($ctx, $data['cliente'] ?? '')) return false;
+            if (($data['estado'] ?? '') !== 'entregado') return true;
+            static $pe = null; if ($pe === null) $pe = ((doc_get('config/general') ?: [])['marca']['portalEntregados'] ?? true) !== false;
+            $te = strtotime((string) (($data['entregadoEn'] ?? '') ?: ($data['actualizado'] ?? ''))); return $pe && $te && $te > time() - 120 * 86400; }
         $ctx['vis_srv'] = $ctx['vis_srv'] ?? [];
         if (!array_key_exists($p[1], $ctx['vis_srv'])) { $sd = doc_get('servicios/' . $p[1]); $ctx['vis_srv'][$p[1]] = $sd ? visitante_empresa($ctx, $sd['cliente'] ?? '') : false; }
         return $ctx['vis_srv'][$p[1]];
@@ -151,12 +157,15 @@ function puede_leer(&$ctx, $path, $data = null) {
         if ($c === 'propuestas' || $c === 'bitacora') return ($p[1] ?? '') === $uid;
         if ($c === 'servicios') {
             $ids = servicios_de_escolta($ctx);
-            if (count($p) === 2 && $data && ((($data['escolta']['escId'] ?? '') === ($ctx['perfil']['escoltaId'] ?? '-')) || (($data['escolta2']['escId'] ?? '') === ($ctx['perfil']['escoltaId'] ?? '-')) || (!empty($ctx['perfil']['chofer']) && ($data['conductor']['conId'] ?? '') === ($ctx['perfil']['escoltaId'] ?? '-')))) return true;
+            if (count($p) === 2 && $data && ((($data['escolta']['escId'] ?? '') === ($ctx['perfil']['escoltaId'] ?? '-')) || (($data['escolta2']['escId'] ?? '') === ($ctx['perfil']['escoltaId'] ?? '-')) || (!empty($ctx['perfil']['chofer']) && (($data['conductor']['conId'] ?? '') === ($ctx['perfil']['escoltaId'] ?? '-') || ($data['conductor2']['conId'] ?? '') === ($ctx['perfil']['escoltaId'] ?? '-'))))) return true; /* 1.9.55: segundo chofer */
             return isset($ids[$p[1] ?? '']);
         }
     }
     return false;
 }
+/* 1.9.62: permisos por operador (perfil.permisos; lo que no está, se permite). El coordinador siempre puede todo. */
+const PERMISOS_OP = ['crearSrv', 'eliminar', 'aprobar', 'registros', 'flota'];
+function permiso_op($ctx, $k) { if (($ctx['rol'] ?? '') !== 'operador') return true; return (($ctx['perfil']['permisos'][$k] ?? true) !== false); }
 function puede_escribir(&$ctx, $path, $old, $new) {
     $p = explode('/', $path); $c = $p[0]; $rol = $ctx['rol']; $uid = $ctx['id'];
     if ($c === 'perfiles') {
@@ -167,8 +176,22 @@ function puede_escribir(&$ctx, $path, $old, $new) {
     if (in_array($c, ['config', 'invitaciones', 'aprobaciones'], true)) return false;
     if ($c === 'chatsadm') return $rol === 'operador' && cad_propio($ctx, $p[1] ?? '');
     if ($c === 'directorio' && ($p[1] ?? '') === 'admins') return false; // lista de coordinadores: solo la escribe un coordinador
-    if ($rol === 'operador') return true;
+    if ($rol === 'operador') {
+        $n = count($p);
+        if ($c === 'servicios' && $n === 2) { if ($new === null && $old !== null && !permiso_op($ctx, 'eliminar')) return false; if ($old === null && $new !== null && !permiso_op($ctx, 'crearSrv')) return false; }
+        if (in_array($c, ['escoltas', 'conductores', 'camiones', 'clientes'], true)) {
+            if ($n === 4 && ($p[2] ?? '') === 'registros') return permiso_op($ctx, 'flota') && ($new !== null || permiso_op($ctx, 'eliminar'));
+            if ($n === 2) { if ($new === null && !permiso_op($ctx, 'eliminar')) return false; if (!permiso_op($ctx, 'registros')) return false; }
+        }
+        if ($c === 'propuestas' && $n === 4 && !permiso_op($ctx, 'aprobar')) { $o = (array) json_decode(json_encode($old), true); $w = (array) json_decode(json_encode($new), true); if (($o['rev'] ?? '') !== ($w['rev'] ?? '')) return false; }
+        return true;
+    }
     if ($rol === 'escolta') return ($c === 'chats' && in_array($p[1] ?? '', [$uid, $ctx['perfil']['escoltaId'] ?? '-'], true)) || (in_array($c, ['propuestas', 'bitacora'], true) && ($p[1] ?? '') === $uid);
+    /* 1.9.61: el cliente (visitante) solo crea solicitudes de servicio suyas, pendientes y de sus empresas; no las cambia después */
+    if ($rol === 'visitante' && $c === 'solicitudes' && count($p) === 2 && $old === null && $new !== null) {
+        $n = (array) json_decode(json_encode($new), true);
+        return (string) ($n['uid'] ?? '') === (string) $uid && ($n['estado'] ?? '') === 'pendiente' && visitante_empresa($ctx, $n['cliente'] ?? '');
+    }
     return false;
 }
 // Campos del perfil que solo el servidor/coordinador cambia
@@ -177,9 +200,9 @@ function proteger_perfil(&$ctx, $path, $old, $new) {
     // Correo, teléfono y Telegram reciben los códigos de verificación en 2 pasos: solo se cambian con la clave (endpoint contacto_cambiar)
     $propio = ($path === 'perfiles/' . $ctx['id']);
     if ($ctx['rol'] === 'admin' && !$propio) return $new;
-    $prot = ['rol', 'usuario', 'invitado', 'escoltaId', 'pinHash', 'horario', 'empresas']; // 1.6.40: el visitante no puede cambiarse sus empresas
+    $prot = ['rol', 'usuario', 'invitado', 'escoltaId', 'pinHash', 'horario', 'empresas', 'permisos']; // 1.6.40: el visitante no puede cambiarse sus empresas
     if ($propio && $ctx['rol'] !== 'escolta') $prot = array_merge($prot, ['correo', 'tel', 'telegram']);
-    if ($ctx['rol'] === 'admin') $prot = array_diff($prot, ['rol', 'usuario', 'invitado', 'escoltaId', 'pinHash', 'horario']);
+    if ($ctx['rol'] === 'admin') $prot = array_diff($prot, ['rol', 'usuario', 'invitado', 'escoltaId', 'pinHash', 'horario', 'permisos']);
     foreach ($prot as $k) {
         if (is_object($old) && property_exists($old, $k)) $new->$k = $old->$k; else unset($new->$k);
     }

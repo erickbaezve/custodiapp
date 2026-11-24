@@ -196,6 +196,16 @@ function auditoria_purgar($lim, $simular = false) {
     q('DELETE FROM auditoria WHERE t < ?', [$lim]);
     return $n;
 }
+/* 1.9.46: capacidad. La consulta «espera» (tiempo real) de cada pantalla abierta preguntaba MAX(rev) a la base cada 0,7 s;
+   con miles de pantallas eran miles de consultas por segundo. Ahora el último número de cambio se guarda en memoria (APCu)
+   o en un archivo pequeño y se consulta a la base como máximo una vez por segundo para todo el servidor. */
+function rev_max_cache() {
+    $sql = fn() => (int) (q1('SELECT MAX(rev) m FROM docs')['m'] ?? 0);
+    if (function_exists('apcu_fetch') && filter_var(ini_get('apc.enabled'), FILTER_VALIDATE_BOOLEAN)) { $k = 'rcc_rev_' . md5(__DIR__); $ok = false; $v = apcu_fetch($k, $ok); if ($ok) return (int) $v; $v = $sql(); apcu_store($k, $v, 1); return $v; }
+    $f = __DIR__ . '/../datos/rev.cache'; $c = @file_get_contents($f);
+    if ($c !== false && preg_match('/^(\d+(?:\.\d+)?)\|(\d+)$/', $c, $m) && microtime(true) - (float) $m[1] < 0.9) return (int) $m[2];
+    $v = $sql(); @file_put_contents($f, sprintf('%.3f', microtime(true)) . '|' . $v, LOCK_EX); return $v;
+}
 function ajuste($k, $def = null) { try { $r = q1('SELECT valor FROM ajustes WHERE clave=?', [$k]); return $r ? $r['valor'] : $def; } catch (Throwable $e) { return $def; } }
 function ajuste_guardar($k, $v) { if (q1('SELECT clave FROM ajustes WHERE clave=?', [$k])) q('UPDATE ajustes SET valor=? WHERE clave=?', [$v, $k]); else q('INSERT INTO ajustes (clave, valor) VALUES (?,?)', [$k, $v]); }
 

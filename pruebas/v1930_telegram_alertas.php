@@ -46,8 +46,8 @@ try {
   $T('la novedad crítica llega a la sala por Telegram con botones', strpos($txt($L, $cs), 'Novedad crítica') !== false && strpos($txt($L, $cs), 'Vehículo sospechoso') !== false && strpos(json_encode($a($L, $cs)), 'g:s:s' . $X) !== false);
   // correo con historial completo
   $args = tgs_correo_args('s' . $X, doc_get('servicios/s' . $X), ['t' => gmdate('Y-m-d\TH:i:s.v\Z'), 'estado' => 'ruta', 'novedadTipo' => 'Alcabala o control', 'ubicacion' => 'Alcabala de Tazón', 'coords' => '', 'porNombre' => 'X']);
-  $T('el correo que envía el servidor trae el historial completo del servicio', is_array($args) && strpos($args['body'], 'HISTORIAL COMPLETO DEL SERVICIO (1 reportes') !== false && strpos($args['body'], 'Salida de Caracas') !== false && strpos($args['htmlBody'], 'Historial completo del servicio') !== false);
-  $T('el historial va debajo de los datos del reporte', is_array($args) && strpos($args['htmlBody'], 'Alcabala de Tazón') < strpos($args['htmlBody'], 'Historial completo del servicio'));
+  $T('el correo que envía el servidor trae el historial completo del servicio', is_array($args) && strpos($args['body'], 'HISTORIAL COMPLETO DEL SERVICIO (2 reportes') !== false && strpos($args['body'], 'Salida de Caracas') !== false && strpos($args['htmlBody'], 'Reportes anteriores (1)') !== false /* 1.9.58: mismo modelo que la app */);
+  $T('el historial va debajo de los datos del reporte', is_array($args) && strpos($args['htmlBody'], 'Alcabala de Tazón') < strpos($args['htmlBody'], 'Reportes anteriores (1)'));
 } finally {
   tgs_desvincular($uid); q("DELETE FROM docs WHERE path LIKE ? OR data LIKE ?", ['%' . $X . '%', '%TA-' . $X . '%']); q('DELETE FROM gps_posiciones WHERE imei=?', ['tg-e' . $X]); q('DELETE FROM gps_dispositivos WHERE imei=?', ['tg-e' . $X]);
   q('DELETE FROM telegram_chats WHERE chat_id IN (?,?,?)', [$cs, $cc, '5' . $cc]); foreach ([$cs, $cc] as $c) { ajuste_guardar('tgr:' . $c, ''); ajuste_guardar('tgpan:' . $c, ''); }

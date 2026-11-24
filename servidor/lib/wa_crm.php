@@ -22,12 +22,12 @@ function wa_crm_esquema() {
     ajuste_guardar('wa_crm_esq', '1');
 }
 // 1.9.9: con OpenWA no hay ventana de 24 h ni plantillas (se escribe texto libre a cualquier número)
-function wa_sin_ventana() { return (wa_cfg()['proveedor'] ?? 'meta') === 'openwa'; }
+function wa_sin_ventana() { return (wa_cfg()['proveedor'] ?? 'meta') !== 'meta'; } // 1.9.39: igual con WuzAPI, Evolution y Baileys
 function wa_crm_tel($t) { $t = preg_replace('/\D/', '', (string) $t); return (strlen($t) >= 7 && strlen($t) <= 15) ? $t : ''; }
 // Graph API de Meta. RCC_WA_BASE solo se usa en pruebas (un Meta simulado en la misma máquina).
 function wa_graph($ruta, array $body) {
     $w = wa_cfg();
-    if (($w['proveedor'] ?? 'meta') === 'openwa') { require_once __DIR__ . '/openwa.php'; return owa_desde_meta($body); } // 1.9.9: OpenWA if (empty($w['phoneId']) || !cfg('wa_token')) throw new RuntimeException('Configure primero WhatsApp API en Integraciones (identificador del número y token).');
+    if (($w['proveedor'] ?? 'meta') !== 'meta') { require_once __DIR__ . '/pasarelas.php'; return gw_desde_meta($body); } // 1.9.9: OpenWA if (empty($w['phoneId']) || !cfg('wa_token')) throw new RuntimeException('Configure primero WhatsApp API en Integraciones (identificador del número y token).');
     $base = getenv('RCC_WA_BASE'); $url = rtrim($base ?: 'https://graph.facebook.com/v20.0', '/') . '/' . rawurlencode($w['phoneId']) . '/' . $ruta;
     $hdr = ['Content-Type: application/json', 'Authorization: Bearer ' . cfg('wa_token')]; $json = json_encode($body, JSON_UNESCAPED_UNICODE);
     if (!$base) return http_post($url, $json, $hdr);
@@ -99,7 +99,7 @@ function wa_crm_fila(array $c, $ahora) {
     $k = wa_crm_conocidos()[substr($c['tel'], -9)] ?? null;
     return ['tel' => $c['tel'], 'nombre' => $c['nombre'] ?: ($k['nombre'] ?? '') ?: ($c['perfil'] ?: ''), 'perfil' => (string) $c['perfil'], 'conocido' => $k['tipo'] ?? '',
         'etiquetas' => array_values(array_filter(explode(',', (string) $c['etiquetas']))), 'asignado' => (string) $c['asignado'], 'nota' => (string) $c['nota'], 'estado' => $c['estado'],
-        'ultimo' => (int) $c['ultimo'], 'no_leidos' => (int) $c['no_leidos'], 'resumen' => (string) $c['resumen'], 'ventana' => wa_sin_ventana() || ((int) $c['ultimo_in'] > 0 && $ahora - (int) $c['ultimo_in'] < WA_VENTANA_MS), 'proveedor' => wa_sin_ventana() ? 'openwa' : 'meta', 'ventana_hasta' => (int) $c['ultimo_in'] ? (int) $c['ultimo_in'] + WA_VENTANA_MS : 0];
+        'ultimo' => (int) $c['ultimo'], 'no_leidos' => (int) $c['no_leidos'], 'resumen' => (string) $c['resumen'], 'ventana' => wa_sin_ventana() || ((int) $c['ultimo_in'] > 0 && $ahora - (int) $c['ultimo_in'] < WA_VENTANA_MS), 'proveedor' => wa_sin_ventana() ? (string) wa_cfg()['proveedor'] : 'meta', 'ventana_hasta' => (int) $c['ultimo_in'] ? (int) $c['ultimo_in'] + WA_VENTANA_MS : 0];
 }
 function wa_crm_lista($filtro, $q, $uid) {
     wa_crm_esquema(); $ahora = ahora_ms(); $o = [];

@@ -293,6 +293,21 @@ function lic_respaldo_nuevos(): array
 const LIC_ARCHIVOS = ['index.php', 'api.php', 'lib.php', 'descargar.php', 'seguridad.php', 'contacto.php', 'pago.php', 'mp.php', 'logo.php', 'i18n_correo.php', 'rcc-i18n.js', 'geo.json', 'historial.json', '.htaccess', 'robots.txt'];
 
 /** Lee un ZIP del panel: devuelve [nombre => contenido] solo de los archivos permitidos (nunca toca datos/). */
+/** 1.9.43: lo que se publica para los clientes debe ser el paquete del SISTEMA (rastreo-instalador.zip). Devuelve '' si está bien o el motivo. */
+function lic_zip_tipo_sistema(string $ruta, string $ver = ''): string
+{
+    if (!class_exists('ZipArchive')) return '';
+    $z = new ZipArchive(); if ($z->open($ruta) !== true) return 'No se pudo abrir el ZIP.';
+    $h = fn($n) => $z->locateName($n) !== false;
+    $panel = $h('lib.php') && $h('api.php') && ($h('mp.php') || $h('descargar.php') || $h('pago.php'));
+    $sis = $h('api/index.php') && $h('lib/version.php') && $h('index.html');
+    $v = ''; if ($sis && preg_match("/RCC_VERSION = '([\\d.]+)'/", (string) $z->getFromName('lib/version.php'), $m)) $v = $m[1];
+    $z->close();
+    if ($panel) return 'Ese archivo es la actualización del PANEL DE LICENCIAS (rastreo-licencias.zip). Para los clientes se publica rastreo-instalador.zip. No se publicó nada. (El panel se actualiza en «Actualizar este panel».)';
+    if (!$sis) return 'Ese ZIP no es la actualización del sistema Custodiapp (le falta index.html, api/index.php o lib/version.php). Use rastreo-instalador.zip. No se publicó nada.';
+    if ($ver !== '' && $v !== '' && $v !== $ver) return "El archivo es la versión $v y escribió $ver. Revise que sea el archivo correcto. No se publicó nada.";
+    return '';
+}
 function lic_zip_leer(string $ruta): array
 {
     if (!class_exists('ZipArchive')) throw new RuntimeException('El servidor no tiene la extensión ZIP de PHP (php-zip). Pídala a su hosting.');

@@ -395,10 +395,10 @@ try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = n
     var bloq = ["vencida", "suspendida", "invalida"].indexOf(L.estado) >= 0;
     b = document.createElement("div"); b.id = "rcc-lic"; b.setAttribute("role", bloq ? "alertdialog" : "status");
     b.style.cssText = bloq ? "position:fixed;inset:0;z-index:99999;background:rgba(10,12,16,.96);color:#fff;display:grid;place-items:center;padding:24px;font:16px/1.5 system-ui,sans-serif;text-align:center"
-      : "position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#3a3010;color:#ffe9a8;padding:10px 16px;font:14px/1.4 system-ui,sans-serif;text-align:center;border-top:2px solid #e8b931";
+      : "position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#3a3010;color:#ffe9a8;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));font:14px/1.4 system-ui,sans-serif;text-align:center;border-top:2px solid #e8b931";
     b.innerHTML = bloq ? '<div style="max-width:440px"><div style="font-size:42px">🔒</div><h2 style="margin:8px 0">Sistema bloqueado</h2><p>' + esc(L.aviso || "") + '</p><p style="opacity:.7;font-size:13px">Cuando su proveedor reactive la licencia, recargue esta página.</p><button onclick="location.reload()" style="font:inherit;font-weight:700;padding:10px 18px;border:0;border-radius:8px;background:#f5a524">Reintentar</button></div>'
-      : '<b>Aviso:</b> ' + esc(L.aviso || "") + ' <button onclick="this.parentNode.remove();document.body.classList.remove(\'lic-on\')" style="margin-left:10px;font:inherit;border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer">Cerrar</button>';
-    document.body.appendChild(b); if (!bloq) document.body.classList.add("lic-on");
+      : '<b>Aviso:</b> ' + esc(L.aviso || "") + ' <button onclick="this.parentNode.remove();document.body.classList.remove(\'lic-on\');document.body.style.removeProperty(\'--lich\')" style="margin-left:10px;font:inherit;border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer">Cerrar</button>';
+    document.body.appendChild(b); if (!bloq) { document.body.classList.add("lic-on"); /* 1.9.43: la pantalla deja al final el alto real del aviso (en el celular ocupa 2 líneas) */ var licH = function () { if (b.isConnected) document.body.style.setProperty("--lich", (b.offsetHeight || 60) + "px"); }; licH(); setTimeout(licH, 300); window.addEventListener("resize", licH); }
   }
   try { window.__rccLic = JSON.parse(localStorage.getItem("rcc_lic") || "null"); } catch (x) {}
   function cargarRC() {

@@ -22433,5 +22433,2180 @@
 "OpenWA respondió",
 "OpenWA responded",
 "O OpenWA respondeu"
+],
+[
+"Código de barras de la guía",
+"Waybill barcode",
+"Código de barras da guia"
+],
+[
+"Escriba el número de los precintos nuevos (si son varios, sepárelos con coma).",
+"Type the new seal numbers (separate several with commas).",
+"Escreva o número dos novos lacres (se forem vários, separe com vírgula)."
+],
+[
+"No encontré otro usuario de la sala con su Telegram en el perfil.",
+"I found no other control room user with your Telegram in the profile.",
+"Não encontrei outro usuário da central com seu Telegram no perfil."
+],
+[
+"También puede entrar a la app con ese usuario: Mi cuenta → Sala por Telegram → Generar código, y abrir el enlace al bot.",
+"You can also sign in to the app with that user: My account → Control room on Telegram → Generate code, and open the bot link.",
+"Também pode entrar no app com esse usuário: Minha conta → Central pelo Telegram → Gerar código, e abrir o link do bot."
+],
+[
+"Toque el usuario para recibir el código en su correo.",
+"Tap the user to get the code by email.",
+"Toque o usuário para receber o código no e-mail."
+],
+[
+"Ya existe un chofer con ese nombre:",
+"A driver with that name already exists:",
+"Já existe um motorista com esse nome:"
+],
+[
+"Ya existe un chofer con la cédula",
+"A driver already exists with ID",
+"Já existe um motorista com o documento"
+],
+[
+"Ya existe un custodio con ese nombre:",
+"An escort with that name already exists:",
+"Já existe um escolta com esse nome:"
+],
+[
+"Ya existe un custodio con la cédula",
+"An escort already exists with ID",
+"Já existe um escolta com o documento"
+],
+[
+"ubicación del reporte",
+"report location",
+"localização do relatório"
+],
+[
+"último reporte",
+"last report",
+"último relatório"
+],
+[
+"🔒 Escriba al menos un número de precinto.",
+"🔒 Type at least one seal number.",
+"🔒 Escreva pelo menos um número de lacre."
+],
+[
+"Cambio de precinto",
+"Seal change",
+"Troca de lacre"
+],
+[
+"Precintos nuevos",
+"New seals",
+"Novos lacres"
+],
+[
+"Vincular otro usuario",
+"Link another user",
+"Vincular outro usuário"
+],
+[
+"Ubicación de:",
+"Location of:",
+"Localização de:"
+],
+[
+", Docker, puerto 8080) y cree un usuario con su token de administrador:",
+", Docker, port 8080) and create a user with your admin token:",
+", Docker, porta 8080) e crie um usuário com seu token de administrador:"
+],
+[
+", puerto 8080, con su docker-compose de Postgres y Redis). La clave es la de",
+", port 8080, with its Postgres and Redis docker-compose). The key is the one in",
+", porta 8080, com seu docker-compose de Postgres e Redis). A chave é a de"
+],
+[
+": si puede, prefiera Evolution API o WuzAPI. En su archivo .env ponga",
+": if you can, prefer Evolution API or WuzAPI. In its .env file set",
+": se puder, prefira Evolution API ou WuzAPI. No arquivo .env coloque"
+],
+[
+"Baileys API (no oficial)",
+"Baileys API (unofficial)",
+"Baileys API (não oficial)"
+],
+[
+"Clave de API (API_KEY)",
+"API key (API_KEY)",
+"Chave de API (API_KEY)"
+],
+[
+"Clave de API (apikey)",
+"API key (apikey)",
+"Chave de API (apikey)"
+],
+[
+"Código QR de WhatsApp",
+"WhatsApp QR code",
+"Código QR do WhatsApp"
+],
+[
+"Dirección del webhook (secreta: no la comparta)",
+"Webhook address (secret: do not share it)",
+"Endereço do webhook (secreto: não compartilhe)"
+],
+[
+"Ese proyecto está archivado y ya no recibe arreglos",
+"That project is archived and no longer gets fixes",
+"Esse projeto está arquivado e não recebe mais correções"
+],
+[
+"Evolution API (no oficial)",
+"Evolution API (unofficial)",
+"Evolution API (não oficial)"
+],
+[
+"Instale Evolution API v2 en su servidor (",
+"Install Evolution API v2 on your server (",
+"Instale a Evolution API v2 no seu servidor ("
+],
+[
+"Instale WuzAPI en su servidor (",
+"Install WuzAPI on your server (",
+"Instale o WuzAPI no seu servidor ("
+],
+[
+"No hay plantillas ni ventana de 24 horas: los avisos salen como texto, con el pin de la ubicación y las fotos del comprobante.",
+"There are no templates or 24-hour window: notices go out as text, with the location pin and the proof photos.",
+"Não há modelos nem janela de 24 horas: os avisos saem como texto, com o pino da localização e as fotos do comprovante."
+],
+[
+"Nombre de la instancia",
+"Instance name",
+"Nome da instância"
+],
+[
+"O vincule con el número de teléfono usando este código:",
+"Or link with the phone number using this code:",
+"Ou vincule com o número de telefone usando este código:"
+],
+[
+"Primero guarde (botón «Guardar mensajería»), luego toque «Conectar»: el sistema",
+"First save (button «Save messaging»), then tap «Connect»: the system",
+"Primeiro salve (botão «Salvar mensagens»), depois toque em «Conectar»: o sistema"
+],
+[
+"Proveedor de WhatsApp no válido.",
+"Invalid WhatsApp provider.",
+"Provedor de WhatsApp inválido."
+],
+[
+"Token del usuario de WuzAPI",
+"WuzAPI user token",
+"Token do usuário do WuzAPI"
+],
+[
+"WhatsApp por",
+"WhatsApp via",
+"WhatsApp por"
+],
+[
+"WuzAPI (no oficial)",
+"WuzAPI (unofficial)",
+"WuzAPI (não oficial)"
+],
+[
+"crea la sesión",
+"creates the session",
+"cria a sessão"
+],
+[
+"de su archivo .env. «Conectar» crea la instancia si no existe.",
+"in your .env file. «Connect» creates the instance if it does not exist.",
+"do seu arquivo .env. «Conectar» cria a instância se não existir."
+],
+[
+"la dirección que aparece abajo al tocar «Conectar».",
+"the address shown below when you tap «Connect».",
+"o endereço que aparece abaixo ao tocar em «Conectar»."
+],
+[
+"no está conectado o está apagado: revise «WhatsApp API» (Conectar y escanear el QR).",
+"is not connected or is turned off: check «WhatsApp API» (Connect and scan the QR).",
+"não está conectado ou está desligado: revise «WhatsApp API» (Conectar e escanear o QR)."
+],
+[
+"no está conectado: en Integraciones → WhatsApp API toque «Conectar» y escanee el QR con el teléfono.",
+"is not connected: in Integrations → WhatsApp API tap «Connect» and scan the QR with the phone.",
+"não está conectado: em Integrações → WhatsApp API toque em «Conectar» e escaneie o QR com o telefone."
+],
+[
+"y muestra el QR para escanear.",
+"and shows the QR to scan.",
+"e mostra o QR para escanear."
+],
+[
+"registra el webhook con su clave secreta",
+"registers the webhook with its secret key",
+"registra o webhook com sua chave secreta"
+],
+[
+"no es oficial:",
+"is not official:",
+"não é oficial:"
+],
+[
+"Elija primero un proveedor no oficial (OpenWA, WuzAPI, Evolution API o Baileys API) y guarde.",
+"First choose an unofficial provider (OpenWA, WuzAPI, Evolution API or Baileys API) and save.",
+"Escolha primeiro um provedor não oficial (OpenWA, WuzAPI, Evolution API ou Baileys API) e salve."
+],
+[
+"Nombre de la instancia no válido (letras, números y guion).",
+"Invalid instance name (letters, numbers and hyphen).",
+"Nome da instância inválido (letras, números e hífen)."
+],
+[
+"(clave o token equivocado)",
+"(wrong key or token)",
+"(chave ou token errado)"
+],
+[
+"no se usan plantillas de Meta: escriba el mensaje como texto.",
+"Meta templates are not used: write the message as text.",
+"não se usam modelos da Meta: escreva a mensagem como texto."
+],
+[
+"Elija primero un proveedor de WhatsApp no oficial y guarde.",
+"First choose an unofficial WhatsApp provider and save.",
+"Escolha primeiro um provedor de WhatsApp não oficial e salve."
+],
+[
+"Meta (oficial)",
+"Meta (official)",
+"Meta (oficial)"
+],
+[
+"La actualización publicada es la del PANEL DE LICENCIAS (rastreo-licencias.zip), no la del sistema. No se instaló nada: avise a su proveedor para que publique rastreo-instalador.zip.",
+"The published update is the LICENSE PANEL package (rastreo-licencias.zip), not the system one. Nothing was installed: ask your provider to publish rastreo-instalador.zip.",
+"A atualização publicada é a do PAINEL DE LICENÇAS (rastreo-licencias.zip), não a do sistema. Nada foi instalado: avise seu provedor para publicar rastreo-instalador.zip."
+],
+[
+"La actualización publicada no es un paquete del sistema Custodiapp. No se instaló nada: avise a su proveedor.",
+"The published update is not a Custodiapp system package. Nothing was installed: tell your provider.",
+"A atualização publicada não é um pacote do sistema Custodiapp. Nada foi instalado: avise seu provedor."
+],
+[
+"Ese archivo es la actualización del PANEL DE LICENCIAS (rastreo-licencias.zip). Para los clientes se publica rastreo-instalador.zip. No se publicó nada. (El panel se actualiza en «Actualizar este panel».)",
+"That file is the LICENSE PANEL update (rastreo-licencias.zip). For clients, publish rastreo-instalador.zip. Nothing was published. (The panel is updated in «Update this panel».)",
+"Esse arquivo é a atualização do PAINEL DE LICENÇAS (rastreo-licencias.zip). Para os clientes publique rastreo-instalador.zip. Nada foi publicado. (O painel é atualizado em «Atualizar este painel».)"
+],
+[
+"Ese ZIP no es la actualización del sistema Custodiapp (le falta index.html, api/index.php o lib/version.php). Use rastreo-instalador.zip. No se publicó nada.",
+"That ZIP is not the Custodiapp system update (index.html, api/index.php or lib/version.php is missing). Use rastreo-instalador.zip. Nothing was published.",
+"Esse ZIP não é a atualização do sistema Custodiapp (falta index.html, api/index.php ou lib/version.php). Use rastreo-instalador.zip. Nada foi publicado."
+],
+[
+"(queda en",
+"(it runs at",
+"(fica em"
+],
+[
+", solo accesible desde el mismo servidor).",
+", reachable only from the same server).",
+", acessível apenas do mesmo servidor)."
+],
+[
+"; además, cada 5 minutos el sistema trae los chats recientes.",
+"; in addition, every 5 minutes the system fetches recent chats.",
+"; além disso, a cada 5 minutos o sistema traz os chats recentes."
+],
+[
+"Abrir la bandeja",
+"Open the inbox",
+"Abrir a caixa de entrada"
+],
+[
+"Activar la cuenta de Telegram",
+"Enable the Telegram account",
+"Ativar a conta do Telegram"
+],
+[
+"Aquí: escriba la dirección, guarde e inicie sesión con el número, el código que llega por Telegram y, si tiene, la contraseña de dos pasos.",
+"Here: type the address, save and sign in with the number, the code that arrives on Telegram and, if any, the two-step password.",
+"Aqui: escreva o endereço, salve e entre com o número, o código que chega pelo Telegram e, se tiver, a senha de duas etapas."
+],
+[
+"Bandeja en Más → «Telegram (cuenta)»",
+"Inbox in More → «Telegram (account)»",
+"Caixa em Mais → «Telegram (conta)»"
+],
+[
+"Buscar chat",
+"Search chat",
+"Buscar chat"
+],
+[
+"Buscar chat, grupo o mensaje",
+"Search chat, group or message",
+"Buscar chat, grupo ou mensagem"
+],
+[
+"Chat no válido.",
+"Invalid chat.",
+"Chat inválido."
+],
+[
+"Con el número dedicado, saque el",
+"With the dedicated number, get the",
+"Com o número dedicado, obtenha o"
+],
+[
+"Conecte la cuenta en Integraciones → «Telegram: cuenta normal».",
+"Connect the account in Integrations → «Telegram: regular account».",
+"Conecte a conta em Integrações → «Telegram: conta normal»."
+],
+[
+"Contraseña de dos pasos",
+"Two-step password",
+"Senha de duas etapas"
+],
+[
+"Cuenta de Telegram conectada.",
+"Telegram account connected.",
+"Conta do Telegram conectada."
+],
+[
+"Cuenta normal de Telegram (no un bot):",
+"Regular Telegram account (not a bot):",
+"Conta normal do Telegram (não um bot):"
+],
+[
+"Código que llegó a Telegram",
+"Code received on Telegram",
+"Código que chegou ao Telegram"
+],
+[
+"Dirección de TelegramApiServer",
+"TelegramApiServer address",
+"Endereço do TelegramApiServer"
+],
+[
+"El código no es correcto.",
+"The code is not correct.",
+"O código não está correto."
+],
+[
+"El código venció: pida otro.",
+"The code expired: request another one.",
+"O código expirou: peça outro."
+],
+[
+"Elija el chat o grupo al que quiere enviar el resumen del servicio.",
+"Choose the chat or group to send the service summary to.",
+"Escolha o chat ou grupo para enviar o resumo do serviço."
+],
+[
+"Elija un chat o un grupo.",
+"Choose a chat or a group.",
+"Escolha um chat ou um grupo."
+],
+[
+"En su servidor instale TelegramApiServer:",
+"On your server install TelegramApiServer:",
+"No seu servidor instale o TelegramApiServer:"
+],
+[
+"Enviar a un chat o grupo de Telegram",
+"Send to a Telegram chat or group",
+"Enviar para um chat ou grupo do Telegram"
+],
+[
+"Escriba el dato.",
+"Type the value.",
+"Escreva o dado."
+],
+[
+"Escriba el destino y el mensaje.",
+"Type the recipient and the message.",
+"Escreva o destino e a mensagem."
+],
+[
+"Escriba su mensaje…",
+"Type your message…",
+"Escreva sua mensagem…"
+],
+[
+"Escribir a alguien nuevo",
+"Write to someone new",
+"Escrever para alguém novo"
+],
+[
+"Ese número no tiene Telegram o su privacidad no permite encontrarlo por número. Pídale su @usuario.",
+"That number has no Telegram or its privacy doesn't allow finding it by number. Ask for their @username.",
+"Esse número não tem Telegram ou a privacidade não permite encontrá-lo pelo número. Peça o @usuário."
+],
+[
+"Esperando el código que llegó a Telegram",
+"Waiting for the code received on Telegram",
+"Aguardando o código que chegou ao Telegram"
+],
+[
+"Esperando la contraseña de dos pasos",
+"Waiting for the two-step password",
+"Aguardando a senha de duas etapas"
+],
+[
+"La clave no es válida.",
+"The password is not valid.",
+"A senha não é válida."
+],
+[
+"La contraseña de dos pasos no es correcta.",
+"The two-step password is not correct.",
+"A senha de duas etapas não está correta."
+],
+[
+"La cuenta de Telegram no está activa: configúrela en Integraciones → «Telegram: cuenta normal».",
+"The Telegram account is not active: set it up in Integrations → «Telegram: regular account».",
+"A conta do Telegram não está ativa: configure-a em Integrações → «Telegram: conta normal»."
+],
+[
+"Los mensajes llegan al instante por el webhook",
+"Messages arrive instantly through the webhook",
+"As mensagens chegam na hora pelo webhook"
+],
+[
+"No se encontró @",
+"Not found: @",
+"Não encontrado: @"
+],
+[
+"No se pudo abrir el chat.",
+"Could not open the chat.",
+"Não foi possível abrir o chat."
+],
+[
+"Número de la cuenta (con código de país)",
+"Account number (with country code)",
+"Número da conta (com código do país)"
+],
+[
+"Paso no válido.",
+"Invalid step.",
+"Etapa inválida."
+],
+[
+"Pedir código",
+"Request code",
+"Pedir código"
+],
+[
+"Personas nuevas por día (tope)",
+"New people per day (limit)",
+"Pessoas novas por dia (limite)"
+],
+[
+"Por @usuario o por número de teléfono (solo si esa persona tiene Telegram y su privacidad lo permite). Hay un tope de personas nuevas por día para proteger la cuenta.",
+"By @username or by phone number (only if that person has Telegram and their privacy allows it). There is a daily limit of new people to protect the account.",
+"Por @usuário ou por número de telefone (só se essa pessoa tiver Telegram e a privacidade permitir). Há um limite diário de pessoas novas para proteger a conta."
+],
+[
+"Registrar los avisos (webhook)",
+"Register notifications (webhook)",
+"Registrar os avisos (webhook)"
+],
+[
+"Sin chats todavía: toque ⟳ para traerlos de Telegram.",
+"No chats yet: tap ⟳ to fetch them from Telegram.",
+"Sem chats ainda: toque ⟳ para trazê-los do Telegram."
+],
+[
+"Sin conexión con TelegramApiServer:",
+"No connection with TelegramApiServer:",
+"Sem conexão com o TelegramApiServer:"
+],
+[
+"Sin iniciar sesión",
+"Not signed in",
+"Sem sessão iniciada"
+],
+[
+"Sin mensajes guardados: toque «Traer historial».",
+"No saved messages: tap «Fetch history».",
+"Sem mensagens salvas: toque «Trazer histórico»."
+],
+[
+"TelegramApiServer rechazó el acceso (",
+"TelegramApiServer denied access (",
+"O TelegramApiServer recusou o acesso ("
+],
+[
+"TelegramApiServer respondió",
+"TelegramApiServer replied",
+"O TelegramApiServer respondeu"
+],
+[
+"Todos los chats, grupos y canales de una cuenta; escribir primero a quien no le ha escrito",
+"All chats, groups and channels of an account; write first to people who haven't written to you",
+"Todos os chats, grupos e canais de uma conta; escrever primeiro a quem não escreveu"
+],
+[
+"Traer los chats recientes de Telegram",
+"Fetch recent chats from Telegram",
+"Trazer os chats recentes do Telegram"
+],
+[
+"Trayendo chats de Telegram…",
+"Fetching chats from Telegram…",
+"Trazendo chats do Telegram…"
+],
+[
+"el sistema ve todos los chats, grupos y canales de esa cuenta y puede escribir primero a personas que no le han escrito. Use un número dedicado y con antigüedad, no el personal. Escribir en masa a desconocidos hace que Telegram limite la cuenta.",
+"the system sees all chats, groups and channels of that account and can write first to people who haven't written to it. Use a dedicated, long-standing number, not your personal one. Mass messaging strangers makes Telegram restrict the account.",
+"o sistema vê todos os chats, grupos e canais dessa conta e pode escrever primeiro a pessoas que não escreveram. Use um número dedicado e antigo, não o pessoal. Escrever em massa a desconhecidos faz o Telegram limitar a conta."
+],
+[
+"ponga TELEGRAM_API_ID y TELEGRAM_API_HASH y luego",
+"set TELEGRAM_API_ID and TELEGRAM_API_HASH and then",
+"coloque TELEGRAM_API_ID e TELEGRAM_API_HASH e depois"
+],
+[
+"vacío = la sesión del contenedor",
+"empty = the container's session",
+"vazio = a sessão do contêiner"
+],
+[
+"Caché en memoria (APCu):",
+"In-memory cache (APCu):",
+"Cache em memória (APCu):"
+],
+[
+"Con tiempo real, cada pantalla abierta recibe los cambios al instante, pero ocupa un proceso del servidor mientras espera. Con muchas personas conectadas a la vez (cientos de custodios, choferes y visitantes), apáguelo para ellos: seguirán viendo los cambios cada 20 segundos y la sala los sigue recibiendo al instante.",
+"With real time, every open screen gets changes instantly, but it holds a server process while waiting. With many people connected at once (hundreds of escorts, drivers and visitors), turn it off for them: they will still see changes every 20 seconds and the control room keeps getting them instantly.",
+"Com tempo real, cada tela aberta recebe as mudanças na hora, mas ocupa um processo do servidor enquanto espera. Com muitas pessoas conectadas ao mesmo tempo (centenas de escoltas, motoristas e visitantes), desligue para elas: continuarão vendo as mudanças a cada 20 segundos e a central continua recebendo na hora."
+],
+[
+"Recomendado apagado con más de 300 personas conectadas a la vez.",
+"Recommended off with more than 300 people connected at once.",
+"Recomendado desligado com mais de 300 pessoas conectadas ao mesmo tempo."
+],
+[
+"Tiempo real en la sala (coordinadores y operadores)",
+"Real time in the control room (coordinators and operators)",
+"Tempo real na central (coordenadores e operadores)"
+],
+[
+"Tiempo real también para custodios, choferes y visitantes",
+"Real time also for escorts, drivers and visitors",
+"Tempo real também para escoltas, motoristas e visitantes"
+],
+[
+"no disponible (se usa un archivo; con muchos usuarios conviene instalar la extensión",
+"not available (a file is used; with many users install the extension",
+"não disponível (usa-se um arquivo; com muitos usuários convém instalar a extensão"
+],
+[
+"Capacidad: tiempo real",
+"Capacity: real time",
+"Capacidade: tempo real"
+],
+[
+"activa",
+"active",
+"ativa"
+],
+[
+"Recomendado apagado con 30 o más personas conectadas a la vez.",
+"Recommended off with 30 or more people connected at once.",
+"Recomendado desligado com 30 ou mais pessoas conectadas ao mesmo tempo."
+],
+[
+"Con tiempo real, cada pantalla abierta recibe los cambios al instante, pero ocupa un proceso del servidor mientras espera. Con muchas personas conectadas a la vez (custodios, choferes y visitantes), apáguelo para ellos: seguirán viendo los cambios cada 20 segundos y la sala los sigue recibiendo al instante.",
+"With real time, every open screen gets changes instantly, but it holds a server process while waiting. With many people connected at once (escorts, drivers and visitors), turn it off for them: they will still see changes every 20 seconds and the control room keeps getting them instantly.",
+"Com tempo real, cada tela aberta recebe as mudanças na hora, mas ocupa um processo do servidor enquanto espera. Com muitas pessoas conectadas ao mesmo tempo (escoltas, motoristas e visitantes), desligue para elas: continuarão vendo as mudanças a cada 20 segundos e a central continua recebendo na hora."
+],
+[
+"2 vCPU · 4 GB de RAM · 40 GB SSD y fotos en S3 (o disco de 100 GB)",
+"2 vCPU · 4 GB RAM · 40 GB SSD and photos on S3 (or a 100 GB disk)",
+"2 vCPU · 4 GB de RAM · 40 GB SSD e fotos no S3 (ou disco de 100 GB)"
+],
+[
+"4 vCPU · 8 GB de RAM · 80 GB SSD y fotos en S3 (o disco de 300 GB)",
+"4 vCPU · 8 GB RAM · 80 GB SSD and photos on S3 (or a 300 GB disk)",
+"4 vCPU · 8 GB de RAM · 80 GB SSD e fotos no S3 (ou disco de 300 GB)"
+],
+[
+"8 vCPU · 16 GB de RAM · 160 GB SSD y fotos en S3",
+"8 vCPU · 16 GB RAM · 160 GB SSD and photos on S3",
+"8 vCPU · 16 GB de RAM · 160 GB SSD e fotos no S3"
+],
+[
+"8 vCPU · 16 GB de RAM y base de datos en un servidor aparte; fotos en S3",
+"8 vCPU · 16 GB RAM and the database on a separate server; photos on S3",
+"8 vCPU · 16 GB de RAM e banco de dados em outro servidor; fotos no S3"
+],
+[
+"Con 20 destinatarios por servicio, 3.000 servicios al mes son unos 600.000 correos entregados: use un proveedor de envío (Amazon SES, Brevo o Resend) con SPF, DKIM y DMARC, no el correo del hosting. Detalle en SERVIDOR-3000.md.",
+"With 20 recipients per service, 3,000 services a month are about 600,000 delivered emails: use a sending provider (Amazon SES, Brevo or Resend) with SPF, DKIM and DMARC, not the hosting email. Details in SERVIDOR-3000.md.",
+"Com 20 destinatários por serviço, 3.000 serviços por mês são cerca de 600.000 e-mails entregues: use um provedor de envio (Amazon SES, Brevo ou Resend) com SPF, DKIM e DMARC, não o e-mail da hospedagem. Detalhes em SERVIDOR-3000.md."
+],
+[
+"/AAAA-MM/Guía/",
+"/YYYY-MM/Waybill/",
+"/AAAA-MM/Guia/"
+],
+[
+"0 = no borrar del servidor. Recomendado 90: el sistema las trae de Drive cuando alguien abre un reporte viejo.",
+"0 = do not delete from the server. Recommended 90: the system fetches them from Drive when someone opens an old report.",
+"0 = não apagar do servidor. Recomendado 90: o sistema as traz do Drive quando alguém abre um relatório antigo."
+],
+[
+"Activar la copia nocturna",
+"Enable the nightly copy",
+"Ativar a cópia noturna"
+],
+[
+"Autorice en la ventana de Google y vuelva aquí.",
+"Authorize in the Google window and come back here.",
+"Autorize na janela do Google e volte aqui."
+],
+[
+"Cada noche el sistema copia a su Google Drive las fotos y los correos enviados, ordenados por guía:",
+"Every night the system copies photos and sent emails to your Google Drive, sorted by waybill:",
+"Toda noite o sistema copia para o seu Google Drive as fotos e os e-mails enviados, organizados por guia:"
+],
+[
+"Cada noche, fotos y correos por guía; libera el disco del VPS",
+"Every night, photos and emails by waybill; frees the VPS disk",
+"Toda noite, fotos e e-mails por guia; libera o disco do VPS"
+],
+[
+"Carpeta en Drive",
+"Drive folder",
+"Pasta no Drive"
+],
+[
+"Conectar con Google",
+"Connect with Google",
+"Conectar com o Google"
+],
+[
+"Copia en Google Drive",
+"Google Drive copy",
+"Cópia no Google Drive"
+],
+[
+"El secreto del cliente no es válido.",
+"The client secret is not valid.",
+"O segredo do cliente não é válido."
+],
+[
+"En Credenciales → Crear credenciales →",
+"In Credentials → Create credentials →",
+"Em Credenciais → Criar credenciais →"
+],
+[
+"Google Drive pidió esperar (límite de uso). Se sigue la próxima noche.",
+"Google Drive asked to wait (usage limit). It continues next night.",
+"O Google Drive pediu para esperar (limite de uso). Continua na próxima noite."
+],
+[
+"Google Drive respondió",
+"Google Drive replied",
+"O Google Drive respondeu"
+],
+[
+"Google no entregó el permiso (",
+"Google did not grant the permission (",
+"O Google não entregou a permissão ("
+],
+[
+"Google no renovó el permiso (",
+"Google did not renew the permission (",
+"O Google não renovou a permissão ("
+],
+[
+"Google retiró el permiso: vuelva a tocar «Conectar con Google».",
+"Google revoked the permission: tap «Connect with Google» again.",
+"O Google retirou a permissão: toque de novo em «Conectar com o Google»."
+],
+[
+"ID de cliente de Google",
+"Google client ID",
+"ID do cliente do Google"
+],
+[
+"ID de cliente de OAuth",
+"OAuth client ID",
+"ID do cliente OAuth"
+],
+[
+"La copia de una foto no coincide con el original: se reintentará.",
+"A photo copy does not match the original: it will be retried.",
+"A cópia de uma foto não coincide com o original: será tentada de novo."
+],
+[
+"Liberar del servidor las fotos con más de (días)",
+"Free from the server photos older than (days)",
+"Liberar do servidor as fotos com mais de (dias)"
+],
+[
+"Pegue aquí el ID de cliente y el secreto, guarde y toque «Conectar con Google» con la cuenta de Drive donde quiere las copias.",
+"Paste the client ID and secret here, save and tap «Connect with Google» with the Drive account where you want the copies.",
+"Cole aqui o ID do cliente e o segredo, salve e toque em «Conectar com o Google» com a conta do Drive onde quer as cópias."
+],
+[
+"Se hace por tandas en el horario indicado, sin cargar el servidor de día.",
+"It runs in batches during the set hours, without loading the server during the day.",
+"É feita por lotes no horário indicado, sem carregar o servidor de dia."
+],
+[
+"Secreto del cliente",
+"Client secret",
+"Segredo do cliente"
+],
+[
+"Sin conectar",
+"Not connected",
+"Não conectado"
+],
+[
+"Sin conexión con Google:",
+"No connection with Google:",
+"Sem conexão com o Google:"
+],
+[
+"Volver a conectar con Google",
+"Reconnect with Google",
+"Reconectar com o Google"
+],
+[
+"y configure la pantalla de consentimiento (tipo «Externo», publíquela para que el permiso no venza a los 7 días).",
+"and set up the consent screen (type «External», publish it so the permission doesn't expire after 7 days).",
+"e configure a tela de consentimento (tipo «Externo», publique-a para que a permissão não vença em 7 dias)."
+],
+[
+"· liberadas del servidor:",
+"· freed from the server:",
+"· liberadas do servidor:"
+],
+[
+"¿Desconectar Google Drive? Las fotos ya liberadas del servidor seguirán en Drive, pero el sistema no podrá abrirlas hasta que vuelva a conectar.",
+"Disconnect Google Drive? Photos already freed from the server stay in Drive, but the system can't open them until you reconnect.",
+"Desconectar o Google Drive? As fotos já liberadas do servidor continuam no Drive, mas o sistema não poderá abri-las até reconectar."
+],
+[
+"Última copia:",
+"Last copy:",
+"Última cópia:"
+],
+[
+"→ «Aplicación web», con este URI de redirección autorizado:",
+"→ «Web application», with this authorized redirect URI:",
+"→ «Aplicativo da Web», com este URI de redirecionamento autorizado:"
+],
+[
+"Copiar desde (hora)",
+"Copy from (hour)",
+"Copiar a partir de (hora)"
+],
+[
+"Hasta (hora)",
+"Until (hour)",
+"Até (hora)"
+],
+[
+"Copiar ahora",
+"Copy now",
+"Copiar agora"
+],
+[
+"Desconectar",
+"Disconnect",
+"Desconectar"
+],
+[
+"No hay servicios en curso.",
+"There are no services in progress.",
+"Não há serviços em andamento."
+],
+[
+"Calculando la ruta más corta…",
+"Calculating the shortest route…",
+"Calculando a rota mais curta…"
+],
+[
+"Continúe derecho",
+"Continue straight",
+"Continue em frente"
+],
+[
+"Dirección del servidor de rutas no válida.",
+"Invalid routing server address.",
+"Endereço do servidor de rotas inválido."
+],
+[
+"Dé la vuelta en U",
+"Make a U-turn",
+"Faça o retorno"
+],
+[
+"El destino de este servicio no tiene ubicación en el mapa. Pida a la sala de control que agregue la ciudad o el punto con sus coordenadas.",
+"This service's destination has no location on the map. Ask the control room to add the city or the point with its coordinates.",
+"O destino deste serviço não tem localização no mapa. Peça à sala de controle que adicione a cidade ou o ponto com suas coordenadas."
+],
+[
+"El destino está a la derecha",
+"The destination is on the right",
+"O destino está à direita"
+],
+[
+"El destino está a la izquierda",
+"The destination is on the left",
+"O destino está à esquerda"
+],
+[
+"El punto de partida o el destino está lejos de una carretera.",
+"The starting point or the destination is far from a road.",
+"O ponto de partida ou o destino está longe de uma estrada."
+],
+[
+"El servidor de rutas respondió",
+"The routing server responded",
+"O servidor de rotas respondeu"
+],
+[
+"En la rotonda, tome la salida",
+"At the roundabout, take exit",
+"Na rotatória, pegue a saída"
+],
+[
+"Entre a la rotonda",
+"Enter the roundabout",
+"Entre na rotatória"
+],
+[
+"Esperando la señal del GPS… La ruta sale desde la última posición conocida.",
+"Waiting for GPS signal… The route starts from the last known position.",
+"Aguardando o sinal do GPS… A rota sai da última posição conhecida."
+],
+[
+"Este equipo no da la ubicación. La ruta sale desde la última posición conocida.",
+"This device does not provide its location. The route starts from the last known position.",
+"Este aparelho não fornece a localização. A rota sai da última posição conhecida."
+],
+[
+"Faltan la ubicación actual o el destino.",
+"The current location or the destination is missing.",
+"Faltam a localização atual ou o destino."
+],
+[
+"Gire a la derecha",
+"Turn right",
+"Vire à direita"
+],
+[
+"Gire a la izquierda",
+"Turn left",
+"Vire à esquerda"
+],
+[
+"Gire bruscamente a la derecha",
+"Turn sharp right",
+"Vire acentuadamente à direita"
+],
+[
+"Gire bruscamente a la izquierda",
+"Turn sharp left",
+"Vire acentuadamente à esquerda"
+],
+[
+"Gire ligeramente a la derecha",
+"Turn slightly right",
+"Vire levemente à direita"
+],
+[
+"Gire ligeramente a la izquierda",
+"Turn slightly left",
+"Vire levemente à esquerda"
+],
+[
+"Ha llegado al destino",
+"You have arrived at the destination",
+"Você chegou ao destino"
+],
+[
+"Ha llegado al destino. Recuerde registrar la entrega.",
+"You have arrived at the destination. Remember to register the delivery.",
+"Você chegou ao destino. Lembre-se de registrar a entrega."
+],
+[
+"Incorpórese a la vía",
+"Merge onto the road",
+"Entre na via"
+],
+[
+"Inicie el recorrido",
+"Start the trip",
+"Inicie o percurso"
+],
+[
+"Manténgase a la derecha",
+"Keep right",
+"Mantenha-se à direita"
+],
+[
+"Manténgase a la izquierda",
+"Keep left",
+"Mantenha-se à esquerda"
+],
+[
+"Navegación al destino",
+"Navigation to the destination",
+"Navegação até o destino"
+],
+[
+"Navegar al destino",
+"Navigate to destination",
+"Navegar até o destino"
+],
+[
+"No se encontró un camino por carretera hasta el destino.",
+"No road route to the destination was found.",
+"Não foi encontrado um caminho por estrada até o destino."
+],
+[
+"No se pudo calcular la ruta. Revise la conexión o use Google Maps o Waze.",
+"The route could not be calculated. Check the connection or use Google Maps or Waze.",
+"Não foi possível calcular a rota. Verifique a conexão ou use o Google Maps ou o Waze."
+],
+[
+"No se pudo cargar el mapa. Revise la conexión o use Google Maps o Waze.",
+"The map could not be loaded. Check the connection or use Google Maps or Waze.",
+"Não foi possível carregar o mapa. Verifique a conexão ou use o Google Maps ou o Waze."
+],
+[
+"Permita la ubicación para navegar (Ajustes del teléfono → Ubicación). Mientras tanto, la ruta sale desde la última posición conocida.",
+"Allow location access to navigate (Phone settings → Location). Meanwhile, the route starts from the last known position.",
+"Permita a localização para navegar (Ajustes do telefone → Localização). Enquanto isso, a rota sai da última posição conhecida."
+],
+[
+"Recalculando la ruta…",
+"Recalculating the route…",
+"Recalculando a rota…"
+],
+[
+"Salga de la rotonda",
+"Exit the roundabout",
+"Saia da rotatória"
+],
+[
+"Sin conexión con el servidor de rutas:",
+"No connection to the routing server:",
+"Sem conexão com o servidor de rotas:"
+],
+[
+"Sin ruta calculada",
+"No route calculated",
+"Sem rota calculada"
+],
+[
+"Sin señal de GPS por ahora. La ruta sale desde la última posición conocida.",
+"No GPS signal for now. The route starts from the last known position.",
+"Sem sinal de GPS por enquanto. A rota sai da última posição conhecida."
+],
+[
+"Tome la rampa de acceso",
+"Take the on-ramp",
+"Pegue a rampa de acesso"
+],
+[
+"Tome la salida a la derecha",
+"Take the exit on the right",
+"Pegue a saída à direita"
+],
+[
+"Tome la salida a la izquierda",
+"Take the exit on the left",
+"Pegue a saída à esquerda"
+],
+[
+"Vacío = servidor público de OSRM (gratis, con datos de OpenStreetMap; para uso moderado). Con muchos camiones a la vez, instale su propio OSRM y escriba aquí su dirección.",
+"Empty = public OSRM server (free, with OpenStreetMap data; for moderate use). With many trucks at once, install your own OSRM and enter its address here.",
+"Vazio = servidor público do OSRM (gratuito, com dados do OpenStreetMap; para uso moderado). Com muitos caminhões ao mesmo tempo, instale seu próprio OSRM e escreva aqui o endereço."
+],
+[
+"Voz: no",
+"Voice: off",
+"Voz: não"
+],
+[
+"Voz: sí",
+"Voice: on",
+"Voz: sim"
+],
+[
+"en línea recta",
+"in a straight line",
+"em linha reta"
+],
+[
+"Servidor de rutas para la navegación de custodios y choferes (opcional)",
+"Routing server for guards' and drivers' navigation (optional)",
+"Servidor de rotas para a navegação de custódios e motoristas (opcional)"
+],
+[
+"Escriba la dirección completa, por ejemplo https://rutas.su-dominio.com",
+"Enter the full address, for example https://rutas.su-dominio.com",
+"Escreva o endereço completo, por exemplo https://rutas.su-dominio.com"
+],
+[
+"Llegada",
+"Arrival",
+"Chegada"
+],
+[
+"Falta",
+"Remaining",
+"Falta"
+],
+[
+"Pasos",
+"Steps",
+"Passos"
+],
+[
+"Centrar",
+"Center",
+"Centralizar"
+],
+[
+"Volver al mapa",
+"Back to map",
+"Voltar ao mapa"
+],
+[
+"Buscando su ubicación…",
+"Finding your location…",
+"Buscando sua localização…"
+],
+[
+"Dirección de carga: empresa, galpón, calle…",
+"Loading address: company, warehouse, street…",
+"Endereço de carga: empresa, galpão, rua…"
+],
+[
+"Dirección de entrega: cliente, almacén, calle…",
+"Delivery address: customer, warehouse, street…",
+"Endereço de entrega: cliente, armazém, rua…"
+],
+[
+"Elija el lugar correcto:",
+"Choose the right place:",
+"Escolha o lugar correto:"
+],
+[
+"Escriba la dirección (por ejemplo: Zona Industrial La Yaguara, Galpón 4).",
+"Enter the address (for example: Zona Industrial La Yaguara, Galpón 4).",
+"Escreva o endereço (por exemplo: Zona Industrial La Yaguara, Galpón 4)."
+],
+[
+"Este equipo no da la ubicación.",
+"This device does not provide its location.",
+"Este aparelho não fornece a localização."
+],
+[
+"Hacia la salida",
+"To the pickup point",
+"Para o ponto de saída"
+],
+[
+"La navegación del custodio y del chofer lleva a estos puntos. Sin punto exacto, lleva al centro de la ciudad.",
+"The guard's and driver's navigation leads to these points. Without an exact point, it leads to the city center.",
+"A navegação do custódio e do motorista leva a estes pontos. Sem ponto exato, leva ao centro da cidade."
+],
+[
+"Llegó al punto de salida",
+"You have arrived at the pickup point",
+"Você chegou ao ponto de saída"
+],
+[
+"Llegó al punto de salida.",
+"You have arrived at the pickup point.",
+"Você chegou ao ponto de saída."
+],
+[
+"Navegación a la salida",
+"Navigation to the pickup point",
+"Navegação até o ponto de saída"
+],
+[
+"Navegar a la salida",
+"Navigate to pickup point",
+"Navegar até a saída"
+],
+[
+"No se encontró esa dirección. Pruebe con menos detalles o márquela en el mapa.",
+"That address was not found. Try with fewer details or mark it on the map.",
+"Esse endereço não foi encontrado. Tente com menos detalhes ou marque-o no mapa."
+],
+[
+"No se pudo buscar la dirección (sin conexión). Márquela en el mapa.",
+"The address could not be searched (no connection). Mark it on the map.",
+"Não foi possível buscar o endereço (sem conexão). Marque-o no mapa."
+],
+[
+"No se pudo cargar el mapa. Escriba la dirección y use «Buscar».",
+"The map could not be loaded. Enter the address and use «Search».",
+"Não foi possível carregar o mapa. Escreva o endereço e use «Buscar»."
+],
+[
+"No se pudo obtener su ubicación. Revise el permiso de ubicación.",
+"Your location could not be obtained. Check the location permission.",
+"Não foi possível obter sua localização. Verifique a permissão de localização."
+],
+[
+"Punto exacto de entrega",
+"Exact delivery point",
+"Ponto exato de entrega"
+],
+[
+"Punto exacto de salida",
+"Exact pickup point",
+"Ponto exato de saída"
+],
+[
+"Punto exacto de salida y de entrega",
+"Exact pickup and delivery points",
+"Pontos exatos de saída e de entrega"
+],
+[
+"Sin marcar",
+"Not marked",
+"Sem marcar"
+],
+[
+"Sin punto exacto.",
+"No exact point.",
+"Sem ponto exato."
+],
+[
+"Toque el mapa o arrastre el marcador hasta el lugar exacto.",
+"Tap the map or drag the marker to the exact place.",
+"Toque no mapa ou arraste o marcador até o lugar exato."
+],
+[
+"Usar este punto",
+"Use this point",
+"Usar este ponto"
+],
+[
+"Elegir en el mapa",
+"Choose on the map",
+"Escolher no mapa"
+],
+[
+"Quitar punto",
+"Remove point",
+"Remover ponto"
+],
+[
+"✔ Punto marcado ·",
+"✔ Point marked ·",
+"✔ Ponto marcado ·"
+],
+[
+"Punto marcado",
+"Point marked",
+"Ponto marcado"
+],
+[
+"Buscando…",
+"Searching…",
+"Buscando…"
+],
+[
+"Salida",
+"Departure",
+"Saída"
+],
+[
+", Galpón",
+", Warehouse",
+", Galpão"
+],
+[
+"Zona Industrial de",
+"Industrial Zone of",
+"Zona Industrial de"
+],
+[
+"Centro de distribución, Av. principal de",
+"Distribution center, main avenue of",
+"Centro de distribuição, Av. principal de"
+],
+[
+"Patio de carga, sector industrial de",
+"Loading yard, industrial sector of",
+"Pátio de carga, setor industrial de"
+],
+[
+"Almacén del cliente, zona industrial de",
+"Customer warehouse, industrial zone of",
+"Armazém do cliente, zona industrial de"
+],
+[
+"Centro logístico del cliente, Av. Intercomunal de",
+"Customer logistics center, Intercomunal Ave. of",
+"Centro logístico do cliente, Av. Intercomunal de"
+],
+[
+"Depósito del cliente, sector Los Galpones,",
+"Customer depot, Los Galpones sector,",
+"Depósito do cliente, setor Los Galpones,"
+],
+[
+", calle",
+", street",
+", rua"
+],
+[
+"Apunte la cámara al código de barras o QR.",
+"Point the camera at the barcode or QR code.",
+"Aponte a câmera para o código de barras ou QR."
+],
+[
+"Dentro de zona de riesgo",
+"Inside a risk zone",
+"Dentro de zona de risco"
+],
+[
+"Detenido en zona prohibida",
+"Stopped in a forbidden zone",
+"Parado em zona proibida"
+],
+[
+"Escanear guía o precinto",
+"Scan waybill or seal",
+"Escanear guia ou lacre"
+],
+[
+"Este equipo no lee códigos con la cámara. Escriba el código.",
+"This device cannot read codes with the camera. Type the code.",
+"Este aparelho não lê códigos com a câmera. Digite o código."
+],
+[
+"Este servicio aún no tiene ubicaciones suficientes para reproducir el recorrido.",
+"This service does not yet have enough locations to replay the trip.",
+"Este serviço ainda não tem localizações suficientes para reproduzir o percurso."
+],
+[
+"La sala recibe una alerta si un servicio en curso entra en la zona de riesgo, o si se detiene dentro de la zona prohibida.",
+"The control room gets an alert if an active service enters the risk zone, or stops inside the forbidden zone.",
+"A sala recebe um alerta se um serviço em andamento entrar na zona de risco, ou parar dentro da zona proibida."
+],
+[
+"NO coincide con el registrado (",
+"does NOT match the registered one (",
+"NÃO coincide com o registrado ("
+],
+[
+"No se pudo abrir la cámara (permiso denegado). Escriba el código.",
+"The camera could not be opened (permission denied). Type the code.",
+"Não foi possível abrir a câmera (permissão negada). Digite o código."
+],
+[
+"O escríbalo aquí",
+"Or type it here",
+"Ou digite aqui"
+],
+[
+"Posición GPS",
+"GPS position",
+"Posição GPS"
+],
+[
+"Radio de la geocerca (metros)",
+"Geofence radius (meters)",
+"Raio da cerca virtual (metros)"
+],
+[
+"Reproducción del recorrido",
+"Trip replay",
+"Reprodução do percurso"
+],
+[
+"Zona de riesgo (geocerca)",
+"Risk zone (geofence)",
+"Zona de risco (cerca virtual)"
+],
+[
+"Zona prohibida para detenerse (geocerca)",
+"No-stopping zone (geofence)",
+"Zona proibida para parar (cerca virtual)"
+],
+[
+"Verificar precinto (cámara)",
+"Check seal (camera)",
+"Verificar lacre (câmera)"
+],
+[
+"Verificar precinto",
+"Check seal",
+"Verificar lacre"
+],
+[
+"Escanear",
+"Scan",
+"Escanear"
+],
+[
+"Usar",
+"Use",
+"Usar"
+],
+[
+"▶ Reproducir",
+"▶ Play",
+"▶ Reproduzir"
+],
+[
+"⏸ Pausa",
+"⏸ Pause",
+"⏸ Pausa"
+],
+[
+"Precinto no coincide",
+"Seal does not match",
+"Lacre não coincide"
+],
+[
+"Velocidad",
+"Speed",
+"Velocidade"
+],
+[
+"Escriba el número del precinto que ve en el camión.",
+"Type the number of the seal you see on the truck.",
+"Digite o número do lacre que você vê no caminhão."
+],
+[
+"Ese reporte ya fue revisado o no existe. Envíe 1 para ver la lista.",
+"That report was already reviewed or does not exist. Send 1 to see the list.",
+"Esse relatório já foi revisado ou não existe. Envie 1 para ver a lista."
+],
+[
+"Ningún servicio en zonas de riesgo ni detenido en zonas prohibidas.",
+"No service in risk zones or stopped in forbidden zones.",
+"Nenhum serviço em zonas de risco nem parado em zonas proibidas."
+],
+[
+"No encontré ese dato.",
+"I did not find that.",
+"Não encontrei esse dado."
+],
+[
+"Ubicación compartida por WhatsApp",
+"Location shared via WhatsApp",
+"Localização compartilhada pelo WhatsApp"
+],
+[
+"Ubicación no informada",
+"Location not reported",
+"Localização não informada"
+],
+[
+"✅ *Reporte enviado.* La sala de control lo revisará.",
+"✅ *Report sent.* The control room will review it.",
+"✅ *Relatório enviado.* A sala de controle vai revisá-lo."
+],
+[
+"🚨 *Pánico activado.* La sala de control fue avisada. Si puede, envíe su ubicación.",
+"🚨 *Panic activated.* The control room was notified. If you can, send your location.",
+"🚨 *Pânico ativado.* A sala de controle foi avisada. Se puder, envie sua localização."
+],
+[
+"Asumir el monitoreo de los servicios en curso (",
+"Take over monitoring of the services in progress (",
+"Assumir o monitoramento dos serviços em andamento ("
+],
+[
+"En el punto de salida, esperando la carga",
+"At the pickup point, waiting for the cargo",
+"No ponto de saída, aguardando a carga"
+],
+[
+"No se pudo asumir el monitoreo.",
+"Monitoring could not be taken over.",
+"Não foi possível assumir o monitoramento."
+],
+[
+"Ya monitorea todos los servicios en curso.",
+"You already monitor all services in progress.",
+"Você já monitora todos os serviços em andamento."
+],
+[
+"servicio(s). Avisos enviados:",
+"service(s). Notices sent:",
+"serviço(s). Avisos enviados:"
+],
+[
+"servicios en curso? Se avisará a los clientes, custodios y choferes.",
+"services in progress? Customers, guards and drivers will be notified.",
+"serviços em andamento? Clientes, custódios e motoristas serão avisados."
+],
+[
+"¿Asumir el monitoreo de",
+"Take over monitoring of",
+"Assumir o monitoramento de"
+],
+[
+"¿Asumir el monitoreo de este servicio? Se avisará al cliente, al custodio y al chofer.",
+"Take over monitoring of this service? The customer, guard and driver will be notified.",
+"Assumir o monitoramento deste serviço? O cliente, o custódio e o motorista serão avisados."
+],
+[
+"Asumir el monitoreo",
+"Take over monitoring",
+"Assumir o monitoramento"
+],
+[
+"Monitorea:",
+"Monitored by:",
+"Monitora:"
+],
+[
+"Le monitorea:",
+"Monitored by:",
+"Monitora você:"
+],
+[
+"Ya estoy en el punto de salida (esperando la carga)",
+"I'm at the pickup point (waiting for the cargo)",
+"Já estou no ponto de saída (aguardando a carga)"
+],
+[
+"En el punto de salida (esperando la carga)",
+"At the pickup point (waiting for the cargo)",
+"No ponto de saída (aguardando a carga)"
+],
+[
+"Cambio de operador de monitoreo",
+"Monitoring operator change",
+"Troca de operador de monitoramento"
+],
+[
+"Cambio de operador",
+"Operator change",
+"Troca de operador"
+],
+[
+"+ Agregar segundo chofer",
+"+ Add second driver",
+"+ Adicionar segundo motorista"
+],
+[
+"Buscar segundo chofer",
+"Search second driver",
+"Buscar segundo motorista"
+],
+[
+"Choferes y custodio",
+"Drivers and guard",
+"Motoristas e custódio"
+],
+[
+"Enviar reporte de inicio de ruta",
+"Send trip start report",
+"Enviar relatório de início de rota"
+],
+[
+"Segundo chofer",
+"Second driver",
+"Segundo motorista"
+],
+[
+"Quitar segundo chofer",
+"Remove second driver",
+"Remover segundo motorista"
+],
+[
+"Chofer 1",
+"Driver 1",
+"Motorista 1"
+],
+[
+"Chofer 2",
+"Driver 2",
+"Motorista 2"
+],
+[
+"Otro chofer",
+"Other driver",
+"Outro motorista"
+],
+[
+"Choferes y custodios",
+"Drivers and guards",
+"Motoristas e custódios"
+],
+[
+"Volver al servicio",
+"Back to the service",
+"Voltar ao serviço"
+],
+[
+"‹ Volver",
+"‹ Back",
+"‹ Voltar"
+],
+[
+"Monitorea ",
+"Monitoring ",
+"Monitora "
+],
+[
+"servicio(s) en curso. Avisos enviados:",
+"service(s) in progress. Notices sent:",
+"serviço(s) em andamento. Avisos enviados:"
+],
+[
+"Chofer y otro custodio",
+"Driver and the other escort",
+"Motorista e o outro escolta"
+],
+[
+"Choferes y otro custodio",
+"Drivers and the other escort",
+"Motoristas e o outro escolta"
+],
+[
+"Otro chofer y custodio",
+"The other driver and escort",
+"O outro motorista e escolta"
+],
+[
+"Otro chofer y custodios",
+"The other driver and escorts",
+"O outro motorista e escoltas"
+],
+[
+"Reporte de ubicación",
+"Location report",
+"Relatório de localização"
+],
+[
+": se envía el mismo reporte a los",
+": the same report is sent to the",
+": o mesmo relatório é enviado aos"
+],
+[
+"La entrega se registra en cada camión (con su firma y sus precintos), no para todo el convoy.",
+"The delivery is registered on each truck (with its signature and seals), not for the whole convoy.",
+"A entrega é registrada em cada caminhão (com sua assinatura e seus lacres), não para todo o comboio."
+],
+[
+"Reporte de inicio para todo el convoy",
+"Start report for the whole convoy",
+"Relatório de início para todo o comboio"
+],
+[
+"Reporte para todo el convoy",
+"Report for the whole convoy",
+"Relatório para todo o comboio"
+],
+[
+"Convoy (opcional: camiones que salen juntos)",
+"Convoy (optional: trucks leaving together)",
+"Comboio (opcional: caminhões que saem juntos)"
+],
+[
+"Convoy",
+"Convoy",
+"Comboio"
+],
+[
+"Ej.: Convoy Valencia 24-nov",
+"E.g.: Valencia convoy Nov 24",
+"Ex.: Comboio Valencia 24-nov"
+],
+[
+"La entrega se registra en cada camión.",
+"The delivery is registered on each truck.",
+"A entrega é registrada em cada caminhão."
+],
+[
+"Aprobar todo el convoy",
+"Approve the whole convoy",
+"Aprovar todo o comboio"
+],
+[
+"Convoy aprobado: ",
+"Convoy approved: ",
+"Comboio aprovado: "
+],
+[
+"No se pudo aprobar el convoy.",
+"The convoy could not be approved.",
+"Não foi possível aprovar o comboio."
+],
+[
+", le escribo por la guía",
+", I am writing about the waybill",
+", escrevo sobre a guia"
+],
+[
+"Agregar renglón",
+"Add line",
+"Adicionar linha"
+],
+[
+"Manifiesto de carga",
+"Cargo manifest",
+"Manifesto de carga"
+],
+[
+"Ocultar los documentos (cédula) del chofer y el custodio en los correos",
+"Hide the ID documents of the driver and the escort in emails",
+"Ocultar os documentos (identidade) do motorista e do escolta nos e-mails"
+],
+[
+"Ocultar los teléfonos del chofer y el custodio en los correos (si no, salen con botones para llamar, WhatsApp y Telegram)",
+"Hide the phone numbers of the driver and the escort in emails (otherwise they appear with buttons to call, WhatsApp and Telegram)",
+"Ocultar os telefones do motorista e do escolta nos e-mails (caso contrário, aparecem com botões para ligar, WhatsApp e Telegram)"
+],
+[
+"renglones",
+"lines",
+"linhas"
+],
+[
+"unidades",
+"units",
+"unidades"
+],
+[
+"Descripción (ej.: Aceite comestible 1 L)",
+"Description (e.g.: Cooking oil 1 L)",
+"Descrição (ex.: Óleo comestível 1 L)"
+],
+[
+"Cant.",
+"Qty.",
+"Qtd."
+],
+[
+"Unidad",
+"Unit",
+"Unidade"
+],
+[
+"Total",
+"Total",
+"Total"
+],
+[
+"Descripción",
+"Description",
+"Descrição"
+],
+[
+"Cantidad",
+"Quantity",
+"Quantidade"
+],
+[
+"📞 Llamar",
+"📞 Call",
+"📞 Ligar"
+],
+[
+"Manifiesto de carga · ",
+"Cargo manifest · ",
+"Manifesto de carga · "
+],
+[
+"Catálogo",
+"Catalog",
+"Catálogo"
+],
+[
+"Usada antes",
+"Used before",
+"Usada antes"
+],
+[
+"Lo que lleva el camión, renglón por renglón (opcional). Sale en la guía de salida, el informe y el correo.",
+"What the truck carries, line by line (optional). It appears on the departure waybill, the report and the email.",
+"O que o caminhão leva, linha por linha (opcional). Aparece na guia de saída, no relatório e no e-mail."
+],
+[
+"Mantenimiento y gastos",
+"Maintenance and expenses",
+"Manutenção e despesas"
+],
+[
+"Próximo mantenimiento",
+"Next maintenance",
+"Próxima manutenção"
+],
+[
+"Este mes",
+"This month",
+"Este mês"
+],
+[
+"Este año",
+"This year",
+"Este ano"
+],
+[
+"Kilometraje",
+"Mileage",
+"Quilometragem"
+],
+[
+"Por categoría este año",
+"By category this year",
+"Por categoria este ano"
+],
+[
+"🔧 Mantenimiento",
+"🔧 Maintenance",
+"🔧 Manutenção"
+],
+[
+"💵 Gasto",
+"💵 Expense",
+"💵 Despesa"
+],
+[
+"Categoría",
+"Category",
+"Categoria"
+],
+[
+"Monto",
+"Amount",
+"Valor"
+],
+[
+"Kilometraje (odómetro)",
+"Mileage (odometer)",
+"Quilometragem (hodômetro)"
+],
+[
+"Próximo: fecha",
+"Next: date",
+"Próxima: data"
+],
+[
+"Próximo: a los km",
+"Next: at km",
+"Próxima: aos km"
+],
+[
+"Taller, factura, repuestos…",
+"Workshop, invoice, parts…",
+"Oficina, nota fiscal, peças…"
+],
+[
+"Guardar registro",
+"Save record",
+"Salvar registro"
+],
+[
+"Historial",
+"History",
+"Histórico"
+],
+[
+"próximo",
+"next",
+"próxima"
+],
+[
+"Indique la fecha.",
+"Enter the date.",
+"Informe a data."
+],
+[
+"Indique el monto del gasto.",
+"Enter the expense amount.",
+"Informe o valor da despesa."
+],
+[
+"Registro guardado.",
+"Record saved.",
+"Registro salvo."
+],
+[
+"Registro eliminado.",
+"Record deleted.",
+"Registro excluído."
+],
+[
+"¿Eliminar este registro?",
+"Delete this record?",
+"Excluir este registro?"
+],
+[
+"Cambio de aceite",
+"Oil change",
+"Troca de óleo"
+],
+[
+"Cauchos / llantas",
+"Tires",
+"Pneus"
+],
+[
+"Frenos",
+"Brakes",
+"Freios"
+],
+[
+"Batería",
+"Battery",
+"Bateria"
+],
+[
+"Correas",
+"Belts",
+"Correias"
+],
+[
+"Alineación y balanceo",
+"Alignment and balancing",
+"Alinhamento e balanceamento"
+],
+[
+"Revisión general",
+"General inspection",
+"Revisão geral"
+],
+[
+"Reparación",
+"Repair",
+"Reparo"
+],
+[
+"Combustible",
+"Fuel",
+"Combustível"
+],
+[
+"Peaje",
+"Toll",
+"Pedágio"
+],
+[
+"Lavado",
+"Washing",
+"Lavagem"
+],
+[
+"Estacionamiento",
+"Parking",
+"Estacionamento"
+],
+[
+"Viáticos",
+"Travel expenses",
+"Diárias"
+],
+[
+"Multa",
+"Fine",
+"Multa"
+],
+[
+"Repuestos",
+"Spare parts",
+"Peças"
+],
+[
+"vencido",
+"overdue",
+"vencido"
+],
+[
+"hoy",
+"today",
+"hoje"
+],
+[
+"km cumplidos",
+"km reached",
+"km atingidos"
+],
+[
+"mantenimiento: ",
+"maintenance: ",
+"manutenção: "
+],
+[
+"Aún no ha enviado solicitudes.",
+"You have not sent any requests yet.",
+"Você ainda não enviou solicitações."
+],
+[
+"Cantidad de camiones",
+"Number of trucks",
+"Quantidade de caminhões"
+],
+[
+"Crear servicio",
+"Create service",
+"Criar serviço"
+],
+[
+"Dirección de carga",
+"Loading address",
+"Endereço de carregamento"
+],
+[
+"Dirección de entrega",
+"Delivery address",
+"Endereço de entrega"
+],
+[
+"Entregados y cumplidos",
+"Delivered and proofs of delivery",
+"Entregues e comprovantes"
+],
+[
+"Enviar solicitud",
+"Send request",
+"Enviar solicitação"
+],
+[
+"Fecha y hora de salida deseada",
+"Desired departure date and time",
+"Data e hora de saída desejadas"
+],
+[
+"Indique la empresa, el origen y el destino.",
+"Enter the company, origin and destination.",
+"Informe a empresa, a origem e o destino."
+],
+[
+"La sala de control revisa su solicitud y le confirma el servicio.",
+"The control room reviews your request and confirms the service.",
+"A sala de controle revisa sua solicitação e confirma o serviço."
+],
+[
+"Los clientes piden servicios desde su portal. Al crear el servicio la solicitud queda aceptada; si la rechaza, el cliente ve el motivo.",
+"Customers request services from their portal. When you create the service the request is accepted; if you reject it, the customer sees the reason.",
+"Os clientes pedem serviços pelo portal. Ao criar o serviço a solicitação fica aceita; se for recusada, o cliente vê o motivo."
+],
+[
+"Motivo del rechazo (lo verá el cliente):",
+"Reason for rejection (the customer will see it):",
+"Motivo da recusa (o cliente verá):"
+],
+[
+"Persona de contacto y teléfono",
+"Contact person and phone",
+"Pessoa de contato e telefone"
+],
+[
+"Portal del cliente",
+"Customer portal",
+"Portal do cliente"
+],
+[
+"Sin servicios entregados en los últimos 120 días.",
+"No services delivered in the last 120 days.",
+"Sem serviços entregues nos últimos 120 dias."
+],
+[
+"Sin solicitudes pendientes.",
+"No pending requests.",
+"Sem solicitações pendentes."
+],
+[
+"Solicitar servicio",
+"Request service",
+"Solicitar serviço"
+],
+[
+"Solicitud enviada. La sala de control se la confirmará.",
+"Request sent. The control room will confirm it.",
+"Solicitação enviada. A sala de controle vai confirmá-la."
+],
+[
+"Solicitudes de clientes",
+"Customer requests",
+"Solicitações de clientes"
+],
+[
+"Mis solicitudes",
+"My requests",
+"Minhas solicitações"
+],
+[
+"Descargar cumplido",
+"Download proof of delivery",
+"Baixar comprovante"
+],
+[
+"Origen (ciudad)",
+"Origin (city)",
+"Origem (cidade)"
+],
+[
+"Destino (ciudad)",
+"Destination (city)",
+"Destino (cidade)"
+],
+[
+"Aceptada",
+"Accepted",
+"Aceita"
+],
+[
+"Rechazada",
+"Rejected",
+"Recusada"
+],
+[
+"Servicio creado",
+"Service created",
+"Serviço criado"
+],
+[
+"Pidió",
+"Requested by",
+"Solicitou"
+],
+[
+"Revisadas",
+"Reviewed",
+"Revisadas"
+],
+[
+"Solicitud rechazada.",
+"Request rejected.",
+"Solicitação recusada."
+],
+[
+"camiones",
+"trucks",
+"caminhões"
+],
+[
+"Portal del cliente: mostrarle sus servicios entregados de los últimos 120 días para descargar el cumplido",
+"Customer portal: show them their services delivered in the last 120 days to download the proof of delivery",
+"Portal do cliente: mostrar os serviços entregues nos últimos 120 dias para baixar o comprovante"
+],
+[
+"Crear y editar servicios",
+"Create and edit services",
+"Criar e editar serviços"
+],
+[
+"Eliminar servicios y registros",
+"Delete services and records",
+"Excluir serviços e registros"
+],
+[
+"Aprobar o rechazar reportes",
+"Approve or reject reports",
+"Aprovar ou recusar relatórios"
+],
+[
+"Crear y cambiar custodios, choferes, camiones, clientes y rutas",
+"Create and change escorts, drivers, trucks, customers and routes",
+"Criar e alterar escoltas, motoristas, caminhões, clientes e rotas"
+],
+[
+"Mantenimiento y gastos de la flota",
+"Fleet maintenance and expenses",
+"Manutenção e despesas da frota"
+],
+[
+"Permisos de este operador",
+"Permissions of this operator",
+"Permissões deste operador"
+],
+[
+"Siempre puede ver los servicios, enviar reportes y usar el chat.",
+"They can always see the services, send reports and use the chat.",
+"Sempre pode ver os serviços, enviar relatórios e usar o chat."
+],
+[
+"No tiene permiso para esto (",
+"You do not have permission for this (",
+"Você não tem permissão para isto ("
+],
+[
+"). Pídaselo a un coordinador.",
+"). Ask a coordinator.",
+"). Peça a um coordenador."
+],
+[
+"No tiene permiso para aprobar reportes.",
+"You do not have permission to approve reports.",
+"Você não tem permissão para aprovar relatórios."
+],
+[
+"No tiene permiso para eliminar.",
+"You do not have permission to delete.",
+"Você não tem permissão para excluir."
+],
+[
+"Sin permiso",
+"No permission",
+"Sem permissão"
+],
+[
+"No tiene permiso para aprobar o rechazar reportes. Pídaselo a un coordinador.",
+"You do not have permission to approve or reject reports. Ask a coordinator.",
+"Você não tem permissão para aprovar ou recusar relatórios. Peça a um coordenador."
+],
+[
+"Cadena de frío: temperatura mínima (°C)",
+"Cold chain: minimum temperature (°C)",
+"Cadeia de frio: temperatura mínima (°C)"
+],
+[
+"Cadena de frío: temperatura máxima (°C)",
+"Cold chain: maximum temperature (°C)",
+"Cadeia de frio: temperatura máxima (°C)"
+],
+[
+"Encendido",
+"On",
+"Ligado"
+],
+[
+"Apagado",
+"Off",
+"Desligado"
+],
+[
+"Puerta abierta",
+"Door open",
+"Porta aberta"
+],
+[
+"Puerta cerrada",
+"Door closed",
+"Porta fechada"
+],
+[
+"Telemetría del equipo GPS",
+"GPS device telemetry",
+"Telemetria do equipamento GPS"
+],
+[
+"🌡 Temperatura fuera de rango: ",
+"🌡 Temperature out of range: ",
+"🌡 Temperatura fora da faixa: "
+],
+[
+"🚨 Alarma del equipo GPS: ",
+"🚨 GPS device alarm: ",
+"🚨 Alarme do equipamento GPS: "
 ]
 ]

@@ -214,8 +214,6 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 
 ### 5.3 Agregado en la versión PHP 1.9.1 a 1.9.11 (paridad obligatoria)
 
-**WhatsApp por OpenWA (1.9.38, alternativa no oficial)**: proveedor a elegir junto a la API de Meta. Servidor OpenWA propio (Docker `ghcr.io/rmyndharis/openwa`, puerto 2785, `X-API-Key`). «Conectar» crea/arranca la sesión y registra un webhook por sesión con secreto propio (firma `X-OpenWA-Signature: sha256=` HMAC-SHA256 del cuerpo crudo); el QR (`qrCode` data URL) se muestra en el panel. Envío `POST /api/sessions/{id}/messages/send-text {chatId:"<número>@c.us", text}`. Con OpenWA: avisos y códigos como texto (sin plantillas), CRM sin ventana de 24 h, el bot responde con texto (opciones numeradas). Dirección permitida: mismo servidor o https pública (SSRF). Advertir siempre: no oficial, riesgo de bloqueo del número.
-
 **Usuarios y formularios**
 - «Editar» un usuario (operador, coordinador, visitante) abre siempre el formulario de edición del mismo usuario; nunca uno de alta. Si es visitante, su destinatario (mismo correo) se actualiza con los mismos datos. (Error de la 1.9.0: el visitante abría «Agregar destinatario» y al guardar se creaba otro usuario.)
 - **Orden único de campos** en todo formulario de personas (operador, coordinador, visitante, destinatario, custodio, chofer, edición): Nombre · Usuario · Documento · Correo · Teléfono · Telegram · (cargo, empresa, horario). Es memoria muscular del operador: no lo cambie.
@@ -293,6 +291,31 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 - Nuevo servicio en el orden de la salida; destinatarios al final con resumen.
 - El chat de la sala lista a todos los custodios y choferes con acceso a la app, con buscador por nombre, documento, placa y guía.
 - Apps nativas: el servidor se pide una vez, se valida (versión e instalado) y no se puede cambiar.
+
+**Guía con código de barras en bloque (1.9.41)**
+- En el detalle, número de guía y código de barras forman un solo bloque; los precintos llevan su rótulo.
+- Servicio con hasta 2 choferes y 2 custodios; panel del custodio/chofer con botones según el momento (antes del origen: navegar a la salida y «ya estoy en el punto de salida»; en ruta: navegar al destino, reporte, entrega).
+- Un solo diseño para enlace público, correo y PDF: cabecera blanca, guía como rótulo con código de barras (en el correo, hecho con tabla). «Ver en el mapa» con los puntos exactos. Estado «En cargue» (en el punto de salida esperando la carga). Cambio de operador con aviso al cliente (reporte), custodio y chofer.
+- Asistente de WhatsApp por rol con cualquier proveedor (menús de texto numerados; custodio/chofer y sala) y en Telegram navegar, verificar precinto y geocercas; geocercas también en el servidor con aviso a la sala.
+- Geocercas (zonas de riesgo y prohibidas con radio, alertas), escáner de guía/precinto (BarcodeDetector o a mano; precinto distinto = novedad a la sala) y reproducción animada del recorrido.
+- Mapa del recorrido en los correos: ruta entre los puntos exactos del servicio; si no hay, entre ciudades.
+- Servicio con **punto exacto de salida y de entrega** (dirección + lat/lon; buscar con geocodificación y elegir entre resultados, marcar en el mapa con dirección inversa, o la ubicación del equipo). Sin punto exacto se usa el centro de la ciudad.
+- Navegación del custodio/chofer: ruta más corta por OSRM (servidor público o propio) pedida por el servidor (permiso del asignado), pantalla completa fuera del ciclo de render, próximo giro, llegada, pasos, voz, recálculo al desviarse (>70 m dos veces, cada 20 s como mucho), atajos a Google Maps/Waze.
+- Menú «Más» del celular = todo lo del menú de usuario que no está en la barra, con icono y agrupado (Operación, Comunicación, Registros, Administración, Ayuda) y las mismas reglas de rol y plan. Genere ambos menús desde una sola lista para que no se separen.
+- Modo TV: 3 vistas (Tarjetas con columnas automáticas, Grande para ver de lejos solo en pantallas anchas, Lista). Tarjeta: estado + guía / empresa / ruta abreviada y completa / salida o ubicación / personal o reporte; color por estado.
+- Listas (En Ruta, Entregados, Monitoreo): ruta en grande siempre abreviada (código de la ciudad o uno automático de 3 letras sin «de/del/la»; que no choquen ciudades parecidas) y nombres completos una sola vez. Mediana: guía · fecha · estado / empresa + ruta corta / precintos a la izquierda / ubicación. Lista angosta: guía · estado / empresa completa · precinto / fecha · ruta corta; ancha en 2 líneas con columna de guía fija.
+
+**Telegram con cuenta normal (1.9.44)**
+- Cliente de TelegramApiServer (MTProto): inicio de sesión por pasos, webhook con secreto + sincronización periódica, bandeja de personas, grupos y canales, envío y primer contacto con tope diario y espera. Id de chat estilo Bot API.
+
+**PDF desde el iPhone (1.9.40)**
+- Antes de rasterizar el documento: esperar `decode()` de cada imagen, fijar tamaños en píxeles del logo y convertir los SVG en línea (código de barras) a PNG: Safari no pinta `<svg>` dentro de foreignObject.
+
+**WuzAPI, Evolution API y Baileys API (1.9.39)**
+- Capa de pasarelas de WhatsApp: una interfaz (texto, ubicación, imagen, conectar, estado, webhook → formato de Meta) y un adaptador por servidor (OpenWA, WuzAPI, Evolution v2, Baileys API). El CRM y el bot solo conocen el formato de Meta. Webhook común con secreto en la dirección.
+
+**OpenWA y ajustes (1.9.38)**
+- WhatsApp por OpenWA (servidor propio, no oficial): sesión con QR, webhook HMAC, texto + ubicación + imagen. Código de barras Code 128 de la guía. Cédulas únicas por colección validadas en el servidor. GPS del teléfono: chofer o custodio según su ficha.
 
 **Coordinador y operador en el mismo Telegram (1.9.37)**
 - Un chat puede tener vinculados varios usuarios de la sala; el rol elegido decide con qué usuario se actúa.
@@ -393,8 +416,14 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 12. **Alarmas que no lo son**: un archivo que se borra a propósito (instalador) no puede disparar un aviso crítico diario. Defina qué es opcional.
 13. **Reglas generales de estilo pisan las específicas** (el Pánico salía blanco en una plantilla). Con tokens por componente no pasa.
 14. **Permisos del servidor del dueño**: la carpeta del panel pertenece a otro usuario y PHP (`www`) no puede crear archivos nuevos. Las funciones nuevas del panel van en archivos existentes o el actualizador debe saltar los nuevos y avisar.
+15. **No repita el mismo dato en una tarjeta** (la ruta salía dos veces en grande y en pequeño) y no deje que un dato largo (precintos) defina el ancho de una columna compartida: la empresa quedaba en «Acei…». Pruebe con datos largos reales en 390 px.
+16. **Fije la intercalación (collation) en cada tabla nueva**: una tabla creada sin `COLLATE` tomó la del servidor (MySQL 8: `utf8mb4_0900_ai_ci`) y todo cruce con las demás (`utf8mb4_unicode_ci`) dio el error 1267. En TypeScript use migraciones con la intercalación explícita y pruebe contra MySQL real, no solo SQLite.
+17. **No ofrezca vistas que se ven iguales**: el modo TV tenía «Compacta» y «Normal» casi idénticas. Cada vista debe tener un uso distinto y desaparecer donde no aporte (Grande en el celular).
+20. **Nunca redibuje el campo donde la persona escribe** (cierra el teclado del teléfono). No dependa de medir el teclado (en la app de Android la pantalla se achica con él). Use un framework que actualice el DOM sin reemplazar el campo con foco, y pruebe en un teléfono táctil real.
+18. **Ids que solo difieren en mayúsculas** (`navx` y `navX`) chocan en páginas sin doctype (modo quirks). Use nombres distintos y siempre `<!doctype html>`.
+19. **Pantallas con mapa que se actualizan solas** (navegación): créelas fuera del render general para que el mapa no se destruya en cada actualización de datos.
 
-## 11. Estado al 18-nov-2026 (versión PHP 1.9.37)
+## 11. Estado al 22-nov-2026 (versión PHP 1.9.63)
 
 - Hecho y probado: todo lo de las secciones 5, 5.1 y 5.2. Detalle versión por versión en `docs/BITACORA.md` y `docs/seguimiento/versiones.html`.
 - Pendiente del dueño (no es código): revocar el token del bot de Telegram que se compartió en un chat; endurecer el VPS (llave SSH, firewall, fail2ban, MySQL cerrado); reglas de Nginx si se usa; SPF/DKIM/DMARC; almacenamiento S3 para respaldos; correr las pruebas en el VPS con MySQL.
@@ -434,3 +463,19 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 45. **Un evento, todos los canales**: aprobar un reporte puede ocurrir en la app o en Telegram; el aviso al autor debe salir del servidor al detectar el cambio de estado (sync), no del canal donde se tocó el botón.
 46. **Lo que identifica a una persona, del servidor**: en el sello, quién envía la foto sale de la sesión, no de lo que manda el teléfono; el cliente solo aporta el contexto (servicio, ubicación, hora de la toma).
 47. **Una persona puede tener varias cuentas**: el vínculo canal ↔ usuario debe ser muchos-a-uno del lado del canal (un Telegram, varios usuarios), no uno-a-uno.
+48. **Dos sesiones sobre el mismo repositorio**: si otra sesión publica en la rama principal, se une enseguida a la rama de trabajo (código automático; documentos y generados se conservan y se regeneran) para no perder ni duplicar trabajo.
+49. **Un proveedor externo, un adaptador**: cuando hay varias pasarelas para lo mismo (WhatsApp), defina una interfaz interna y un formato canónico de entrada (aquí el de Meta) y convierta en el borde; así sumar una pasarela no toca el CRM ni el bot.
+50. **Probar el PDF en el navegador del cliente**: lo que sale bien en Chrome puede fallar en Safari del iPhone; el PDF debe dibujarse solo con imágenes ya decodificadas y tamaños explícitos.
+51. **Barras fijas de alto variable**: un aviso fijo abajo debe publicar su alto real (variable CSS) para que la página y la navegación le dejen espacio; un valor fijo falla cuando el texto ocupa 2 líneas en el celular.
+52. **Cada paquete se reconoce a sí mismo**: el publicador y el instalador deben comprobar que el ZIP es del producto correcto (archivos que lo identifican y versión) antes de copiar nada; un paquete equivocado puede reemplazar la página de inicio y la configuración del servidor web.
+53. **Cuentas de usuario de mensajería**: escribir primero desde una cuenta personal exige topes y esperas en el servidor (no en la pantalla); el proveedor castiga el envío masivo a desconocidos.
+54. **Tiempo real a escala**: una espera larga por pantalla no escala a miles; use caché del último cambio (una consulta por segundo para todos), WebSocket/SSE con un servidor dedicado, o tiempo real solo para los roles que lo necesitan.
+55. **Almacén frío barato**: guarde lo reciente en el servidor y archive lo viejo en un almacenamiento del cliente (Drive con permiso «drive.file»), comprobando la huella antes de borrar el original y leyendo bajo demanda.
+56. **Sobre fondo blanco, no enmarque en negro** (1.9.55): un bloque blanco con borde y franja negra se lee como dos piezas; el código de barras necesita fondo blanco, pero el número va en negro sobre ese mismo blanco. En modo oscuro el bloque blanco ya resalta solo. Lo que identifica el servicio (siglas de la ruta y cliente) va en una sola fila para ahorrar alto en el celular.
+57. **El título y la lista, de la misma función** (1.9.57): el rótulo «Chofer y custodios» se calculaba aparte de quién se mostraba y mentía cuando se excluía a la persona que mira. Calcule la lista (sin el propio usuario) una vez y derive el título de ella.
+58. **Una plantilla, en el servidor** (1.9.58): el correo del reporte vivía en la app y el servidor tenía otro para los canales sin app (Telegram); el cliente recibía dos diseños. En Custodiapp 2 la plantilla debe ser una función del servidor y la app solo envía datos (y referencias a imágenes ya subidas, validadas por el servidor).
+59. **Agrupar sin fusionar** (1.9.59): el convoy es solo una etiqueta común (`convoy`) en servicios independientes; cada camión conserva su guía, precintos, reportes y entrega. Un «reporte para todos» crea un reporte por servicio con un mismo `convoyGrupo`, así nada del modelo existente cambia.
+60. **Autocompletar respetando al proveedor** (1.9.60): el Nominatim público prohíbe autocompletar; las sugerencias salen primero de datos propios (catálogo y direcciones usadas) y solo se consulta un proveedor externo que lo permita (LocationIQ). Las sugerencias se pintan sin redibujar el formulario.
+61. **El cliente escribe solo lo suyo, y solo una vez** (1.9.61): una solicitud del portal la crea el cliente (dueño = su uid, de sus empresas, en estado pendiente) y después solo la cambia la sala. Valide estas tres cosas en el servidor, no en la pantalla.
+62. **Permisos: la pantalla avisa, el servidor decide** (1.9.62): cada permiso se revisa en el servidor en todos los caminos (sincronización, API, Telegram); la app solo evita que la persona intente algo que será rechazado. Lo que no está marcado se permite, para no romper cuentas existentes.
+63. **Telemetría: un traductor por proveedor** (1.9.63): cada plataforma nombra distinto los mismos datos (ignition/ign, fuel/fuelLevel, totalDistance en metros, battery en voltios). Normalice a un formato propio en un solo lugar y pruebe con ejemplos de cada proveedor.

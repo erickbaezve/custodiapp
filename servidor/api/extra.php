@@ -146,6 +146,8 @@ case 'gps_dispositivos': {
     if (!licencia_funcion('gps')) responder(['dispositivos' => [], 'plan' => false]);
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
         esquema_gps_asig();
+        // 1.9.38: teléfonos (app o Telegram) de un chofer que quedaron como custodio se corrigen por su ficha
+        try { foreach (q("SELECT imei, asig_id FROM gps_dispositivos WHERE asig_tipo='custodio' AND (imei LIKE 'app-%' OR imei LIKE 'tg-%')")->fetchAll() as $gC) if (gps_es_chofer((string) $gC['asig_id'], false)) q("UPDATE gps_dispositivos SET asig_tipo='chofer' WHERE imei=?", [$gC['imei']]); } catch (Throwable $e) {}
         $L = q('SELECT id, imei, nombre, protocolo, placa, servicio_id, activo, ultimo, lat, lon, vel, asig_tipo, asig_id, asig_nombre, plataforma, url_externa, intervalo, sms_min FROM gps_dispositivos ORDER BY nombre')->fetchAll();
         [$di, $ds] = gps_app_def();
         responder(['dispositivos' => $L, 'url' => url_base() . 'api/index.php?r=gps', 'app_def' => ['gps' => $di, 'sms' => $ds]]);
@@ -308,6 +310,120 @@ case 'sesiones_info': {
 /* ----- 1.9.0: el bot de Telegram de la empresa toma su nombre y datos ----- */
 case 'telegram_personalizar': { solo_post(); $a = solo_admin(); require_once __DIR__ . '/../lib/telegram.php'; $r0 = tg_personalizar(true); auditar('telegram_personalizado', $r0['ok'] ? 'ok' : 'con errores', $a['id']); responder($r0); }
 
+/* ----- 1.9.44: Telegram con una cuenta normal (TelegramApiServer): conexión, chats, grupos y envío ----- */
+case 'tgu_estado': case 'tgu_config': case 'tgu_login': case 'tgu_webhook_set': case 'tgu_sinc': case 'tgu_lista': case 'tgu_chat': case 'tgu_enviar': case 'tgu_nuevo': {
+    $u = usuario_actual(); if (!in_array($u['rol'], ['admin', 'operador'], true)) err('Sin permiso.', 403);
+    require_once __DIR__ . '/../lib/mensajeria.php'; require_once __DIR__ . '/../lib/tg_cuenta.php';
+    if (!licencia_ok_funcion('telegram')) err('Telegram no está incluido en el plan contratado.', 403);
+    try {
+        if ($r === 'tgu_estado') { $c = tgu_cfg(); $o = ['cfg' => ['activo' => (bool) $c['activo'], 'url' => $c['url'], 'usuario' => $c['usuario'], 'sesion' => $c['sesion'], 'tope_nuevos' => (int) $c['tope_nuevos'], 'espera_nuevos' => (int) $c['espera_nuevos']], 'clave' => (bool) cfg('tgu_clave'), 'webhook' => $c['url'] !== '' && cfg('tgu_secreto') ? tgu_webhook_url() : ''];
+            $o += $c['url'] !== '' ? tgu_estado() : ['estado' => 'sin_configurar']; $o['hoy_nuevos'] = (int) ajuste('tgu_nuevos:' . date('Y-m-d'), '0'); responder($o); }
+        if ($r === 'tgu_lista') { $f = (string) ($_GET['f'] ?? 'todos'); if (!in_array($f, ['todos', 'personas', 'grupos', 'canales', 'no_leidos'], true)) $f = 'todos';
+            responder(['listo' => tgu_listo(), 'chats' => tgu_lista($f, mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 80)), 'sinc' => (int) ajuste('tgu_sinc', '0')]); }
+        if ($r === 'tgu_chat') { $p = (string) ($_GET['peer'] ?? ''); if (!tgu_peer_ok($p)) err('Chat no válido.'); tgu_esquema(); $c = q1('SELECT * FROM tgu_chats WHERE peer=?', [$p]); if (!$c) err('Chat no encontrado.', 404);
+            if (!empty($_GET['cargar']) && tgu_listo()) { try { tgu_historial($p, 50); } catch (RuntimeException $e) {} $c = q1('SELECT * FROM tgu_chats WHERE peer=?', [$p]); }
+            $M = array_reverse(q('SELECT msg_id, dir, tipo, texto, t, de, autor FROM tgu_mensajes WHERE peer=? ORDER BY t DESC, msg_id DESC LIMIT 100', [$p])->fetchAll());
+            $nom = []; foreach (q('SELECT id, nombre FROM usuarios')->fetchAll() as $x) $nom[$x['id']] = $x['nombre'];
+            foreach ($M as &$m) { $m['msg_id'] = (int) $m['msg_id']; $m['t'] = (int) $m['t']; $m['autor_nombre'] = $nom[$m['autor']] ?? ''; unset($m['autor']); } unset($m);
+            if ((int) $c['no_leidos']) q('UPDATE tgu_chats SET no_leidos=0 WHERE peer=?', [$p]);
+            responder(['chat' => ['peer' => $c['peer'], 'tipo' => $c['tipo'], 'titulo' => (string) ($c['titulo'] ?: ($c['usuario'] ? '@' . $c['usuario'] : $c['peer'])), 'usuario' => (string) $c['usuario']], 'mensajes' => $M]); }
+        solo_post(); $in = entrada();
+        if ($r === 'tgu_config') { if ($u['rol'] !== 'admin') err('Solo el coordinador configura la cuenta de Telegram.', 403);
+            $url = rtrim(trim((string) ($in['url'] ?? '')), '/'); if ($url !== '' && !owa_url_ok($url)) err('La dirección debe ser del mismo servidor (http://127.0.0.1:9503) o https con dominio público.');
+            $ses = trim((string) ($in['sesion'] ?? '')); if (!tgu_sesion_ok($ses)) err('Nombre de sesión no válido (letras, números, guion y guion bajo).');
+            $us = trim((string) ($in['usuario'] ?? '')); if ($us !== '' && !preg_match('/^[A-Za-z0-9._-]{1,60}$/', $us)) err('Usuario no válido.');
+            if (($in['clave'] ?? '') !== '') { if (!preg_match('/^[\x21-\x7e]{6,200}$/', (string) $in['clave'])) err('La clave no es válida.'); if (!cfg_guardar(['tgu_clave' => (string) $in['clave']])) err('No se pudo guardar config.local.php (permiso de escritura).'); }
+            $g = doc_get('config/general') ?: []; $g['mensajeria']['tgu'] = ['activo' => !empty($in['activo']), 'url' => $url, 'usuario' => $us, 'sesion' => $ses, 'tope_nuevos' => max(1, min(200, (int) ($in['tope_nuevos'] ?? 30))), 'espera_nuevos' => max(5, min(600, (int) ($in['espera_nuevos'] ?? 20)))];
+            doc_put('config/general', $g, $u['id']); auditar('tgu_config', $url, $u['id']); responder(['ok' => true]); }
+        if ($r === 'tgu_login') { if ($u['rol'] !== 'admin') err('Solo el coordinador conecta la cuenta de Telegram.', 403); limite('tgu_login:' . $u['id'], 10, 600);
+            $o = tgu_login((string) ($in['paso'] ?? ''), (string) ($in['valor'] ?? '')); if (($o['estado'] ?? '') === 'conectado') { try { tgu_registrar_webhook(); $o['webhook'] = true; } catch (RuntimeException $e) { $o['aviso'] = $e->getMessage(); } auditar('tgu_conectado', $o['cuenta']['usuario'] ?? '', $u['id']); }
+            responder($o); }
+        if ($r === 'tgu_webhook_set') { if ($u['rol'] !== 'admin') err('Sin permiso.', 403); tgu_registrar_webhook(); responder(['ok' => true]); }
+        if (!tgu_listo()) err('Active y configure la cuenta de Telegram en Integraciones.');
+        if ($r === 'tgu_sinc') { limite('tgu_sinc:' . $u['id'], 6, 60); responder(tgu_sincronizar(80)); }
+        limite('tgu_env:' . $u['id'], 30, 60);
+        if ($r === 'tgu_enviar') { $o = tgu_enviar((string) ($in['peer'] ?? ''), (string) ($in['texto'] ?? ''), $u['id']); responder(['ok' => true] + $o); }
+        if ($r === 'tgu_nuevo') { $o = tgu_nuevo_contacto((string) ($in['destino'] ?? ''), (string) ($in['texto'] ?? ''), $u['id'], mb_substr(trim((string) ($in['nombre'] ?? '')), 0, 60)); auditar('tgu_nuevo_contacto', mb_substr((string) ($in['destino'] ?? ''), 0, 40), $u['id']); responder(['ok' => true] + $o); }
+    } catch (RuntimeException $e) { err($e->getMessage()); }
+    err('Acción no válida.');
+}
+
+/* ----- 1.9.48: copia nocturna en Google Drive (solo coordinador) ----- */
+case 'aprobar_convoy': {
+    /* 1.9.59: la sala aprueba de una vez los reportes de un convoy (los envió el custodio con «Reporte para todo el convoy») */
+    solo_post(); $u = usuario_actual(); if (!in_array($u['rol'], ['admin', 'operador'], true)) err('Solo la sala de control.', 403);
+    $g = preg_replace('/[^A-Za-z0-9_-]/', '', (string) (entrada()['grupo'] ?? '')); if ($g === '') err('Falta el convoy.', 400); limite('aprconv:' . $u['id'], 30, 10);
+    require_once __DIR__ . '/../lib/tg_sala.php'; require_once __DIR__ . '/../lib/tg_reporte.php';
+    $pf = ctx_usuario($u)['perfil'] ?? []; $nom = trim((string) ($pf['nombre'] ?? $u['nombre'] ?? '')) ?: 'Sala de control';
+    [$n, $e] = tgs_aprobar_convoy($g, ['uid' => $u['id'], 'nombre' => $nom], '');
+    responder(['aprobados' => $n, 'errores' => $e]);
+}
+case 'cambio_operador': {
+    /* 1.9.54: un operador asume el monitoreo de uno o varios servicios: queda como reporte de la sala (llega al cliente como
+       cualquier reporte) y se avisa a los custodios y choferes del servicio por Telegram y WhatsApp */
+    solo_post(); $u = usuario_actual(); if (!in_array($u['rol'], ['admin', 'operador'], true)) err('Solo la sala de control.', 403);
+    $in = entrada(); $ids = array_slice(array_values(array_unique(array_filter(array_map(fn($x) => preg_replace('/[^A-Za-z0-9_-]/', '', (string) $x), (array) ($in['sids'] ?? []))))), 0, 60);
+    if (!$ids) err('Elija al menos un servicio.', 400); limite('opcambio:' . $u['id'], 20, 10);
+    require_once __DIR__ . '/../lib/tg_sala.php'; require_once __DIR__ . '/../lib/tg_reporte.php'; require_once __DIR__ . '/../lib/mensajeria.php';
+    $pf = ctx_usuario($u)['perfil'] ?? []; $nom = trim((string) ($pf['nombre'] ?? $u['nombre'] ?? '')) ?: 'Operador de la sala'; $tel = trim((string) ($pf['tel'] ?? ''));
+    $ok = 0; $avisos = 0; $txt = 'Desde ahora este servicio lo monitorea ' . $nom . ($tel !== '' ? ' (' . $tel . ')' : '') . ', de la sala de control.';
+    foreach ($ids as $sid) {
+        $sv = doc_get('servicios/' . $sid); if (!$sv || ($sv['estado'] ?? '') === 'entregado') continue;
+        if ((string) ($sv['operador']['uid'] ?? '') === (string) $u['id']) continue;
+        $rep = ['t' => gmdate('Y-m-d\TH:i:s.v\Z'), 'ubicacion' => (string) (($sv['ubicacion'] ?? '') ?: 'Sala de control'), 'coords' => (string) ($sv['coords'] ?? ''), 'estado' => (string) (($sv['estado'] ?? '') ?: 'programado'),
+            'novedadTipo' => 'Cambio de operador de monitoreo', 'novedad' => $txt, 'porId' => $u['id'], 'porNombre' => $nom, 'fuente' => 'sala'];
+        try { tgs_publicar($sid, $sv, $rep, $u['id']); } catch (Throwable $e) { error_log('[rcc] cambio operador: ' . $e->getMessage()); continue; }
+        $s2 = doc_get('servicios/' . $sid) ?: $sv; $s2['operador'] = ['uid' => $u['id'], 'nombre' => $nom, 'tel' => $tel, 't' => $rep['t']]; doc_put('servicios/' . $sid, $s2, $u['id']); $ok++;
+        $msg = 'Servicio ' . ($sv['numero'] ?? '') . ': ' . $txt;
+        foreach ([['escoltas', $sv['escolta']['escId'] ?? ''], ['escoltas', $sv['escolta2']['escId'] ?? ''], ['conductores', $sv['conductor']['conId'] ?? ''], ['conductores', $sv['conductor2']['conId'] ?? '']] as [$col, $pid]) {
+            if ($pid === '' || !($fi = doc_get($col . '/' . $pid))) continue;
+            $tg = ltrim(strtolower(trim((string) ($fi['telegram'] ?? ''))), '@');
+            if ($tg !== '') { $ch = q1('SELECT chat_id FROM telegram_chats WHERE LOWER(usuario)=?', [$tg]); if ($ch) { try { tgr_enviar($ch['chat_id'], '👤 <b>Cambio de operador</b>' . "\n" . htmlspecialchars($msg, ENT_QUOTES, 'UTF-8')); $avisos++; } catch (Throwable $e) {} } }
+            if (!empty($fi['tel'])) { try { if (msg_encolar('whatsapp', $fi['tel'], '👤 ' . $msg, ['clave' => 'opc:' . $sid . ':' . $u['id'] . ':' . $pid])) $avisos++; } catch (Throwable $e) {} }
+        }
+    }
+    try { auditar('cambio_operador', $nom . ' · ' . $ok . ' servicios', $u['id']); } catch (Throwable $e) {}
+    responder(['ok' => true, 'servicios' => $ok, 'avisos' => $avisos, 'nombre' => $nom]);
+}
+case 'nav_ruta': {
+    /* 1.9.51: ruta más corta hasta el destino para la navegación del custodio o chofer (o de la sala de control) */
+    solo_post(); $u = usuario_actual(); $in = entrada(); limite('nav:' . $u['id'], 40, 10); require_once __DIR__ . '/../lib/navegar.php';
+    $sv = doc_get('servicios/' . preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($in['servicioId'] ?? ''))) ?: [];
+    if (!$sv) err('Servicio no encontrado.', 404);
+    if (!in_array($u['rol'], ['admin', 'operador'], true)) {
+        $pf = (ctx_usuario($u)['perfil'] ?? []); $eid = (string) ($pf['escoltaId'] ?? '');
+        $asig = $u['rol'] === 'escolta' && $eid !== '' && in_array($eid, [(string) ($sv['escolta']['escId'] ?? ''), (string) ($sv['escolta2']['escId'] ?? ''), (string) ($sv['conductor']['conId'] ?? ''), (string) ($sv['conductor2']['conId'] ?? '')], true);
+        if (!$asig) err('Sin permiso', 403);
+    }
+    $a = nav_coord($in['desde'] ?? null); $b = nav_coord($in['hasta'] ?? null);
+    if (!$a || !$b) err('Faltan la ubicación actual o el destino.', 400);
+    try { responder(nav_ruta($a, $b)); } catch (RuntimeException $e) { err($e->getMessage(), 502); }
+}
+case 'nav_cfg': {
+    /* 1.9.51: servidor de rutas propio (OSRM). Vacío = el público de OSRM */
+    solo_post(); solo_admin(); $in = entrada(); $url = trim((string) ($in['osrm'] ?? ''));
+    if ($url !== '' && !preg_match('#^https?://[^\s]+$#i', $url)) err('Escriba la dirección completa, por ejemplo https://rutas.su-dominio.com', 400);
+    ajuste_guardar('nav_osrm', $url); responder(['ok' => true, 'osrm' => $url]);
+}
+case 'nav_estado': { solo_admin(); responder(['osrm' => (string) ajuste('nav_osrm', '')]); }
+case 'gdrive_estado': case 'gdrive_cfg': case 'gdrive_url': case 'gdrive_copiar': case 'gdrive_quitar': {
+    $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403); require_once __DIR__ . '/../lib/gdrive.php';
+    try {
+        if ($r === 'gdrive_estado') { $o = gd_estado(); if ($o['conectado'] && !empty($_GET['cuenta'])) { try { $o['cuenta'] = gd_quien(); } catch (RuntimeException $e) { $o['error'] = $e->getMessage(); } } responder($o); }
+        solo_post(); $in = entrada();
+        if ($r === 'gdrive_cfg') {
+            $cid = trim((string) ($in['cliente_id'] ?? '')); if ($cid !== '' && !preg_match('/^[0-9A-Za-z._-]{10,200}\.apps\.googleusercontent\.com$/', $cid)) err('El ID de cliente no parece de Google (termina en .apps.googleusercontent.com).');
+            if (($in['secreto'] ?? '') !== '') { if (!preg_match('/^[\x21-\x7e]{10,200}$/', (string) $in['secreto'])) err('El secreto del cliente no es válido.'); if (!cfg_guardar(['gd_secreto' => (string) $in['secreto']])) err('No se pudo guardar config.local.php (permiso de escritura).'); }
+            $g = doc_get('config/general') ?: []; $car = trim(preg_replace('/[\\\/:*?"<>|]+/', '-', (string) ($in['carpeta'] ?? 'Custodiapp'))) ?: 'Custodiapp';
+            $g['gdrive'] = ['activo' => !empty($in['activo']), 'cliente_id' => $cid, 'carpeta' => mb_substr($car, 0, 60), 'liberar_dias' => max(0, min(3650, (int) ($in['liberar_dias'] ?? 0))), 'desde' => max(0, min(23, (int) ($in['desde'] ?? 1))), 'hasta' => max(0, min(24, (int) ($in['hasta'] ?? 5)))];
+            doc_put('config/general', $g, $u['id']); auditar('gdrive_config', ($g['gdrive']['activo'] ? 'activa' : 'apagada') . ' · liberar ' . $g['gdrive']['liberar_dias'] . ' d', $u['id']); responder(['ok' => true] + gd_estado());
+        }
+        if ($r === 'gdrive_url') responder(['url' => gd_url_autorizar($u['id'])]);
+        if ($r === 'gdrive_copiar') { limite('gdrive_copiar:' . $u['id'], 6, 600); $o = gd_copiar(40); responder($o + ['estado' => gd_estado()]); }
+        if ($r === 'gdrive_quitar') { cfg_guardar(['gd_refresh' => '']); ajuste_guardar('gd_tok', ''); auditar('gdrive_desconectado', '', $u['id']); responder(['ok' => true] + gd_estado()); }
+    } catch (RuntimeException $e) { err($e->getMessage()); }
+}
+
 /* ----- 1.9.2: CRM de WhatsApp (coordinador y operador) ----- */
 case 'wa_crm_lista': case 'wa_crm_chat': case 'wa_crm_enviar': case 'wa_crm_plantilla': case 'wa_crm_contacto': {
     $u = usuario_actual(); if (!in_array($u['rol'], ['admin', 'operador'], true)) err('Sin permiso.', 403); require_once __DIR__ . '/../lib/wa_crm.php'; wa_crm_esquema();
@@ -315,8 +431,8 @@ case 'wa_crm_lista': case 'wa_crm_chat': case 'wa_crm_enviar': case 'wa_crm_plan
         $f = (string) ($_GET['f'] ?? 'abiertos'); if (!preg_match('/^(abiertos|todos|no_leidos|mios|cerrados|et:[^,]{1,40})$/u', $f)) $f = 'abiertos';
         $ops = []; foreach (q("SELECT id, nombre FROM usuarios WHERE rol IN ('admin','operador') AND activo=1 ORDER BY nombre")->fetchAll() as $x) $ops[] = ['id' => $x['id'], 'nombre' => $x['nombre']];
         $et = []; foreach (q("SELECT etiquetas FROM wa_contactos WHERE etiquetas IS NOT NULL AND etiquetas<>''")->fetchAll() as $x) foreach (explode(',', $x['etiquetas']) as $e) if ($e !== '') $et[$e] = 1;
-        $w = wa_cfg(); $owa = ($w['proveedor'] ?? 'meta') === 'openwa'; $listo = $owa ? wa_activo() : (!empty($w['phoneId']) && cfg('wa_token') && cfg('wa_app_secreto'));
-        responder(['proveedor' => $owa ? 'openwa' : 'meta', 'chats' => wa_crm_lista($f, mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 80), $u['id']), 'operadores' => $ops, 'etiquetas' => array_keys($et), 'listo' => (bool) $listo, 'webhook' => url_base() . 'api/index.php?r=wa_webhook', 'yo' => $u['id']]);
+        $w = wa_cfg(); $owa = ($w['proveedor'] ?? 'meta') !== 'meta'; $listo = $owa ? wa_activo() : (!empty($w['phoneId']) && cfg('wa_token') && cfg('wa_app_secreto'));
+        responder(['proveedor' => $owa ? (string) $w['proveedor'] : 'meta', 'chats' => wa_crm_lista($f, mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 80), $u['id']), 'operadores' => $ops, 'etiquetas' => array_keys($et), 'listo' => (bool) $listo, 'webhook' => url_base() . 'api/index.php?r=wa_webhook', 'yo' => $u['id']]);
     }
     if ($r === 'wa_crm_chat') {
         $tel = wa_crm_tel($_GET['tel'] ?? ''); $c = $tel ? q1('SELECT * FROM wa_contactos WHERE tel=?', [$tel]) : null; if (!$c) err('Conversación no encontrada.', 404);
@@ -585,13 +701,15 @@ case 'mensajeria': {
         $q = q("SELECT canal, estado, COUNT(*) n FROM mensajes_cola WHERE creado>? GROUP BY canal, estado", [ahora_ms() - 7 * 86400000])->fetchAll();
         $ult = []; foreach (['sms', 'whatsapp', 'telegram'] as $cn) foreach (q('SELECT canal, para, estado, error, creado, enviado FROM mensajes_cola WHERE canal=? ORDER BY id DESC LIMIT 10', [$cn])->fetchAll() as $x0) $ult[] = $x0;
         foreach ($ult as &$x) $x['para'] = substr($x['para'], 0, 4) . '•••' . substr($x['para'], -3); unset($x);
-        responder(['owa_clave' => (bool) cfg('owa_clave'), 'owa_webhook' => url_base() . 'api/index.php?r=owa_webhook', 'sms_hoy' => sms_hoy(), 'sms_tope' => sms_tope(), 'sms_agotado' => sms_agotado(), 'sms' => sms_cfg(), 'whatsapp' => wa_cfg(), 'sms_clave' => (bool) cfg('sms_clave') || (bool) cfg('sms_token'), 'wa_token' => (bool) cfg('wa_token'), 'resumen' => $q, 'ultimos' => $ult]);
+        require_once __DIR__ . '/../lib/pasarelas.php'; $gwP = gw_prov();
+        responder(['owa_clave' => (bool) cfg('owa_clave'), 'wuz_clave' => (bool) cfg('wuz_clave'), 'evo_clave' => (bool) cfg('evo_clave'), 'bly_clave' => (bool) cfg('bly_clave'), 'owa_webhook' => url_base() . 'api/index.php?r=owa_webhook', 'gw_webhook' => in_array($gwP, ['wuzapi', 'evolution', 'baileys'], true) && cfg('gw_secreto') ? gw_webhook_url($gwP) : '', 'sms_hoy' => sms_hoy(), 'sms_tope' => sms_tope(), 'sms_agotado' => sms_agotado(), 'sms' => sms_cfg(), 'whatsapp' => wa_cfg(), 'sms_clave' => (bool) cfg('sms_clave') || (bool) cfg('sms_token'), 'wa_token' => (bool) cfg('wa_token'), 'resumen' => $q, 'ultimos' => $ult]);
     }
     $in = entrada(); $sec = [];
     if (($in['sms_clave'] ?? '') !== '') $sec['sms_clave'] = (string) $in['sms_clave'];
     if (($in['sms_token'] ?? '') !== '') $sec['sms_token'] = (string) $in['sms_token'];
     if (($in['wa_token'] ?? '') !== '') $sec['wa_token'] = (string) $in['wa_token'];
     if (($in['owa_clave'] ?? '') !== '') { if (!preg_match('/^[\x21-\x7e]{8,300}$/', (string) $in['owa_clave'])) err('La clave de API de OpenWA no es válida.'); $sec['owa_clave'] = (string) $in['owa_clave']; }
+    foreach (['wuz_clave' => 'WuzAPI', 'evo_clave' => 'Evolution API', 'bly_clave' => 'Baileys API'] as $k0 => $n0) if (($in[$k0] ?? '') !== '') { if (!preg_match('/^[\x21-\x7e]{6,300}$/', (string) $in[$k0])) err("La clave de $n0 no es válida."); $sec[$k0] = (string) $in[$k0]; }
     if ($sec && !cfg_guardar($sec)) err('No se pudo guardar config.local.php (permiso de escritura).');
     if (!empty($in['prueba'])) {
         try { if (($in['canal'] ?? 'sms') === 'whatsapp') { $w = wa_cfg(); $p = $w['plantillas']['inicio'] ?? []; wa_enviar_plantilla($in['prueba'], $p['nombre'] ?? 'hello_world', $p['idioma'] ?? 'es', ['Prueba', '0000', 'Origen → Destino', date('h:i a')]); }
@@ -605,11 +723,12 @@ case 'mensajeria': {
 
 /* ----- 1.9.9: WhatsApp por OpenWA (no oficial): conectar (sesión + webhook) y estado con el QR ----- */
 case 'owa_estado': case 'owa_conectar': {
-    $a = solo_admin(); require_once __DIR__ . '/../lib/mensajeria.php'; require_once __DIR__ . '/../lib/openwa.php';
-    if (!owa_es()) err('Elija primero «OpenWA» como proveedor de WhatsApp y guarde.');
+    // 1.9.39: el mismo «Conectar» y «Ver estado» sirven para OpenWA, WuzAPI, Evolution API y Baileys API
+    $a = solo_admin(); require_once __DIR__ . '/../lib/mensajeria.php'; require_once __DIR__ . '/../lib/pasarelas.php';
+    if (gw_prov() === '') err('Elija primero un proveedor no oficial (OpenWA, WuzAPI, Evolution API o Baileys API) y guarde.');
     try {
-        if ($r === 'owa_conectar') { solo_post(); $o = owa_conectar(url_base() . 'api/index.php?r=owa_webhook'); auditar('owa_conectar', $o['estado'] ?? '', $a['id']); responder($o); }
-        responder(owa_estado());
+        if ($r === 'owa_conectar') { solo_post(); $o = gw_conectar(); auditar('wa_conectar', gw_prov() . ':' . ($o['estado'] ?? ''), $a['id']); responder($o); }
+        responder(gw_estado());
     } catch (RuntimeException $e) { err($e->getMessage()); }
 }
 
