@@ -1,4 +1,4 @@
-# Respaldos, restauración y recuperación ante desastres (Custodiapp 1.9.71)
+# Respaldos, restauración y recuperación ante desastres (Custodiapp 1.9.72)
 
 Este documento reemplaza las versiones anteriores. Todo lo que dice está probado por las pruebas indicadas en cada sección.
 
@@ -6,7 +6,7 @@ Este documento reemplaza las versiones anteriores. Todo lo que dice está probad
 
 | Respaldo | Archivo | Qué contiene | Cuándo se crea |
 |---|---|---|---|
-| **Datos** | `datos/respaldos/rcc-AAAAMMDD-HHMMSS[-motivo].rccenc` | Todos los documentos (servicios, reportes, custodios, choferes, camiones, clientes, rutas, configuración…), los usuarios (sin claves; el ingreso es por código), los ajustes, los chats de Telegram vinculados y **el registro de cada foto, audio y documento** | Cada día, solo (al usar el sistema o con el cron). También con «Crear copia ahora», antes de restaurar y antes de rotar la clave |
+| **Datos** | `datos/respaldos/rcc-AAAAMMDD-HHMMSS[-motivo].rccenc` | Todos los documentos (servicios, reportes, custodios, choferes, camiones, clientes, rutas, configuración…), los usuarios con su **app de códigos** (desde 1.9.72), los ajustes, los chats de Telegram vinculados y **el registro de cada foto, audio y documento** | Cada día, solo (al usar el sistema o con el cron). También con «Crear copia ahora», antes de restaurar y antes de rotar la clave |
 | **Archivos** | `datos/respaldos/rcc-AAAAMMDD-HHMMSS-archivos.rccarc` | **Fotografías, audios y documentos** (cumplidos, licencias, PDF) guardados en el servidor, cada uno con su SHA-256 | Cada 7 días (cron) y con «Crear respaldo de archivos ahora» |
 
 **Excluido a propósito:** los archivos que ya están en S3 o Google Drive no se copian otra vez, porque ya viven fuera del servidor (Respaldos los cuenta como «en la nube»). Tampoco van los contadores de límites de intentos (`lim:`), que se rehacen solos.
@@ -59,6 +59,14 @@ Se maneja solo por consola en el servidor (la carpeta `cli/` está bloqueada par
 
 - **En el mismo servidor.** Use Integraciones → Respaldos:
   - **Restaurar** (datos): pide un código de confirmación. Antes guarda una copia de lo actual («antesrestaurar»). Primero comprueba el archivo entero; después aplica todo **en una sola transacción**: si falla a la mitad, no queda nada cambiado. Al terminar cierra todas las sesiones y todos vuelven a ingresar.
+  - **Qué vuelve (desde 1.9.72):** documentos, usuarios con su app de códigos, **ajustes** (canales, bot, avisos, claves de API, passkeys, vínculos de Telegram de cada usuario…) y **chats de Telegram**. Hasta 1.9.71 los ajustes y los chats iban en el respaldo pero no se restauraban, y la app de códigos no se respaldaba.
+  - **Qué NO vuelve atrás**, porque es el estado propio de este servidor:
+    - ancla de la auditoría encadenada;
+    - migraciones aplicadas y licencia;
+    - desplazamiento del bot de Telegram (si volviera atrás, el bot repetiría mensajes);
+    - estado de los respaldos y de las integraciones;
+    - contadores de intentos y códigos de un solo uso.
+  - Un respaldo anterior a 1.9.72 (sin la app de códigos) conserva la app de códigos actual de cada usuario.
   - **Restaurar** en el respaldo de archivos: comprueba el archivo entero, escribe solo los archivos cuya huella coincide (los iguales no se tocan) e informa cuántos registros quedaron sin archivo.
   - Respaldos muestra el estado de la última restauración (completada o fallida, con el error).
 - **Prueba automática.** Una vez por semana, y con «Probar restauración», el sistema abre el último respaldo y cuenta lo que trae, sin tocar la base. Si falla, avisa como evento crítico.
@@ -82,6 +90,27 @@ Hágalo si sospecha que la clave se filtró o por política.
 5. Compruebe la huella, ingrese con la app de códigos y abra un respaldo. Recién entonces borre el `.clave-anterior` y las copias de la clave vieja.
 
 Probado: `pruebas/v1969_rotar_clave.php`.
+
+### Si la rotación se corta a la mitad (1.9.72)
+
+La rotación lleva un diario (`datos/.rotacion.json`). Mientras exista, la web, la API y el cron responden **«mantenimiento» (503)** y no escriben nada, para no guardar datos con la clave equivocada.
+
+Si el proceso se corta (corte de luz, memoria, Ctrl+C, disco lleno), ejecute:
+
+```
+php cli/clave_maestra.php recuperar
+```
+
+- **Si la base no llegó a confirmarse**, deshace todo y queda la clave anterior, sin un solo byte cambiado.
+- **Si la base ya se confirmó**, termina de reemplazar la clave, `config.local.php` y los respaldos. Queda la clave nueva.
+
+Nunca queda una mezcla. Con la clave por variable (`RCC_CLAVE_MAESTRA`), el sistema sigue en mantenimiento hasta que ponga la nueva y reinicie; entonces la rotación se termina sola.
+
+Desde 1.9.72 también pasan a la clave nueva los secretos de **adentro** de los respaldos (ajustes, app de códigos, documentos). Así, un respaldo viejo restaurado después de rotar abre sus secretos. Si un respaldo trae secretos de una rotación anterior a 1.9.72 que ya no abren, la rotación lo avisa y los deja como están.
+
+Las copias en el bucket externo creadas antes de rotar siguen con la clave anterior: guárdela mientras las conserve.
+
+Probado cortando el proceso en tres puntos y con la clave por variable: `pruebas/v1972_rotacion_fallos.php`.
 
 ## 7. Recuperación ante desastres (se perdió el servidor)
 

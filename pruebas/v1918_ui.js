@@ -46,7 +46,7 @@ const srv=http.createServer((q,s)=>{const u=q.url.split('?')[0];if(u==='/'){s.wr
   // 4) rutas y ciudades
   const rc=await p.evaluate(async()=>{const st=__ev('st');W.length=0;st.catalog={rutas:[{origen:'Puerto X',destino:'Ciudad Y',km:'10'}],ciudades:[{nombre:'Puerto X',estado:'Zulia',codigo:'PTX'}]};
     st.servicios=[{id:'s9',estado:'entregado',origen:'Puerto X (Zulia)',destino:'Ciudad Y'}];st.catalog.rutas[0].origen='Puerto X (Zulia)';st.view='rutas';st.modal=null;__ev('render')();
-    const h=__ev('vRutas')(),RS=window.RSEC||{};const ed=/data-redit="0"/.test(RS.rut&&RS.rut.b||'')&&/data-cedit="Caracas \(Distrito Capital\)"/.test(RS.ciu&&RS.ciu.b||'');
+    const h=__ev('vRutas')(),RS=window.RSEC||{};const ed=/data-rutaedit="0"/.test(RS.rut&&RS.rut.b||'')&&/data-cedit="Caracas \(Distrito Capital\)"/.test(RS.ciu&&RS.ciu.b||'');
     st.d.ruta={i:0,origen:'Puerto X (Zulia)',destino:'Ciudad Y',km:'25',horas:'1'};__ev('saveRuta')();const rr=W.filter(x=>x[1]==='catalogo/general').pop();
     st.d.city={orig:'Puerto X (Zulia)',nombre:'Puerto Nuevo',estado:'Zulia',codigo:'PTN',coords:'10.1,-71.6'};W.length=0;__ev('saveCity')();
     const cat=W.filter(x=>x[1]==='catalogo/general').pop(),sv=W.filter(x=>x[1]==='servicios/s9').pop();

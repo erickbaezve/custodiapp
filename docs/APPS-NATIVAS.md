@@ -93,3 +93,21 @@ Hágalo antes de publicar las apps. Desde aquí solo se probó la clase Java en 
 5. La clave queda en el Keychain con «después del primer desbloqueo, solo este dispositivo»: no viaja en las copias de iCloud.
 
 **Si el almacén seguro falla** (algunos teléfonos con errores del fabricante), la app guarda la clave como antes para no cortar el rastreo. Es el riesgo aceptado, documentado en `RccSecreto.java`.
+
+## Compilación de Android comprobada (1.9.72)
+
+Se compiló el APK de verdad en un entorno Linux: Capacitor 8.6, JDK 21, Android SDK 36 y build-tools 36.0.0. Los pasos son los de «Compilar», más `./gradlew assembleDebug assembleRelease` dentro de `android/`. El detalle está en `docs/auditoria/evidencias/1.9.72_apk_android.txt`.
+
+**Qué se comprobó:**
+- Compila sin errores.
+- El APK trae el plugin GPS (`RccGpsPlugin`, `RccGpsService`, `RccGpsBoot`), el aviso push (`RccFcmService`) y la protección de credenciales (`RccSecreto`).
+- Destino Android 16 (SDK 36).
+- Permisos de ubicación en segundo plano, notificaciones y SMS.
+
+**Qué NO se comprobó (sin emulador: no hay KVM):** abrir la app en un teléfono, la migración de la clave del GPS y el envío de posiciones. Para eso use el APK de depuración y los pasos de «Validar la protección de credenciales en el teléfono».
+
+**Antes de publicar en Google Play:**
+- **Versión de la app.** Ponga `versionCode` y `versionName` en `android/app/build.gradle`; hoy salen 1 y «1.0».
+- **Firma.** Firme el `app-release` con su llave (Android Studio → Generate Signed Bundle).
+
+**iPhone:** necesita una Mac con Xcode; no se pudo compilar aquí.

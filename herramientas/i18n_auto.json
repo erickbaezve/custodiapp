@@ -25128,5 +25128,55 @@
 "y el código de su app de autenticación (o su passkey).",
 "and the code from your authenticator app (or your passkey).",
 "e o código do seu app autenticador (ou sua passkey)."
+],
+[
+"Mantenimiento: se está cambiando la clave maestra del servidor. Intente de nuevo en unos minutos.",
+"Maintenance: the server's master key is being changed. Please try again in a few minutes.",
+"Manutenção: a chave mestra do servidor está sendo trocada. Tente novamente em alguns minutos."
+],
+[
+"Llamar",
+"Call",
+"Ligar"
+],
+[
+"WhatsApp",
+"WhatsApp",
+"WhatsApp"
+],
+[
+"Telegram",
+"Telegram",
+"Telegram"
+],
+[
+": posición de",
+": position from",
+": posição de"
+],
+[
+"La rotación",
+"The rotation",
+"A rotação"
+],
+[
+"La rotación está confirmada. Falta poner la clave nueva (huella",
+"The rotation is confirmed. The new key still has to be set (fingerprint",
+"A rotação está confirmada. Falta colocar a chave nova (impressão"
+],
+[
+"Sistema en mantenimiento mientras dura la rotación.",
+"System in maintenance while the rotation runs.",
+"Sistema em manutenção enquanto durar a rotação."
+],
+[
+"no llegó a confirmarse en la base: se deshizo. Todo sigue con la clave anterior (huella",
+"was not confirmed in the database: it was undone. Everything stays with the previous key (fingerprint",
+"não chegou a ser confirmada no banco: foi desfeita. Tudo continua com a chave anterior (impressão"
+],
+[
+"ya estaba confirmada en la base: se terminó. Clave nueva: huella",
+"was already confirmed in the database: it was completed. New key: fingerprint",
+"já estava confirmada no banco: foi concluída. Chave nova: impressão"
 ]
 ]

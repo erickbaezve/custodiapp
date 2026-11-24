@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.71",
+  actual: "1.9.72",
   fechaActual: "24 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.72", fecha: "24 nov 2026", titulo: "Restauración completa, rotación segura, paradas y reportes",
+      chips: [["ok","2877/2877 pruebas"],["ok","MariaDB y S3 reales"],["ok","APK Android compilado"]],
+      hecho: ["Restaurar devuelve ajustes, chats de Telegram y la app de códigos.","Si el cambio de la clave maestra se corta, se recupera sin mezclar claves.","Las paradas ya no se marcan con posiciones viejas ni pisan cambios.","Reporte por correo con iconos y una columna; mapa solo con ubicación adjunta; «Editar» reporte funciona."],
+      problemas: ["«Editar reporte» y «quitar foto» chocaban con otros botones que usaban el mismo atributo.","La rotación no volvía a cifrar los secretos de adentro de los respaldos."],
+      archivos: ["servidor/lib/respaldo.php","servidor/lib/rotar_clave.php","servidor/lib/gps.php","servidor/lib/correo_reporte.php","app/rastreo.html"]
+    },
     {
       v: "1.9.71", fecha: "24 nov 2026", titulo: "Misión final: auditoría y corrección integral",
       chips: [["ok","2785/2785 pruebas"],["ok","MariaDB y S3 reales"],["ok","Staging con Nginx y HTTPS"]],

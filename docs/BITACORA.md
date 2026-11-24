@@ -31,6 +31,51 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.72 · 24 de noviembre de 2026 (Claude) — BAK-05, INF-05, GPS-09 y pedidos del dueño sobre reportes
+
+- **BAK-05 (restauración incompleta):**
+  - La restauración (formatos RCCENC2 y anterior) ahora repone **ajustes**, **chats de Telegram** y la **app de códigos (TOTP)** de cada usuario.
+  - Antes iban en el respaldo y no se restauraban, y la columna TOTP ni se respaldaba: después de restaurar, los coordinadores perdían app de códigos y passkeys.
+  - El estado propio del servidor no vuelve atrás (lista `RESP_AJ_LOCAL`).
+  - La restauración del formato anterior ahora deshace la transacción si falla.
+  - Archivo: `lib/respaldo.php`. Prueba: `v1972_restaurar_completo` (13/13 en SQLite y MariaDB; con 1.9.71, 3/13).
+- **INF-05 (rotación de la clave ante fallos parciales):**
+  - Diario `datos/.rotacion.json`. Mientras exista, la web, la API y el cron responden 503 «mantenimiento» (`RccMantenimiento` en `db()`).
+  - Un solo punto de confirmación: la transacción de la base con la marca `clave_rot_id`.
+  - Escrituras con fsync y renombres repetibles.
+  - Nueva orden `php cli/clave_maestra.php recuperar`, que deshace o termina la rotación.
+  - Con la clave por variable, se termina sola al arrancar con la nueva.
+  - **Hallazgo nuevo corregido:** la rotación no volvía a cifrar los secretos de adentro de los respaldos. Al restaurar un respaldo viejo después de rotar, esos secretos no habrían abierto. Ahora se reescriben (RCCENC2 completo, verificado).
+  - `instalado()` ya no confunde mantenimiento con «no instalado».
+  - Archivos: `lib/rotar_clave.php`, `lib/config.php`, `lib/db.php`, `api/index.php`, `cli/clave_maestra.php`, `lib/respaldo.php` (lector con clave explícita).
+  - Prueba: `v1972_rotacion_fallos` (20/20) corta el proceso de verdad en 3 puntos y con la clave por variable.
+- **GPS-09 (paradas con posiciones antiguas):**
+  - Marca por servicio `gpspar:<id>` común a todos sus equipos.
+  - Se ignoran las posiciones anteriores al inicio de la ruta.
+  - La salida tiene que ser posterior a la llegada.
+  - Se escribe sobre el servicio releído con bloqueo (`gps_servicio_tx`), y `gpsVivo` también.
+  - Las paradas se marcan en `_c` como escritas por el GPS, y la API ya no deja que una app con datos viejos las pise (`paradasEst` en `$RES`).
+  - Limpieza de marcas de más de 60 días.
+  - Prueba: `v1972_paradas` (15/15 en SQLite y MariaDB, con 13 procesos simultáneos; con 1.9.71, 1/11).
+- **Pedidos del dueño:**
+  - **Reporte por correo:** tarjetas del chofer y los custodios con solo iconos (llamar, WhatsApp, Telegram), solo los canales que la persona tiene y en una columna. Iconos de WhatsApp y Telegram regenerados con los logos de la app. Prueba: `v1972_correo_equipo` (7/7).
+  - **Mapa en reportes manuales:** el enlace «Mapa» sale solo si el reporte tiene coordenadas adjuntas; antes buscaba el texto («La Parada») y llevaba a otro lugar. En el reporte del coordinador u operador la ubicación del GPS ya no se adjunta sola: se toca «Ubicación del GPS» o se escribe. También en el historial del correo.
+  - **«Editar» de un reporte no hacía nada** (desde 1.9.18): usaba el mismo `data-redit` que «Editar ruta». Renombrado a `data-rutaedit`.
+  - **Mismo tipo de choque en «quitar foto»** del reporte: usaba `data-fdel`, igual que «eliminar servicio». Renombrado a `data-fotodel`.
+  - Prueba: `v1972_reporte_ui` (9/9; con 1.9.71, 5/9).
+- **Android:** con el entorno nuevo «custodiapp» (con acceso a dl.google.com) se instaló el Android SDK 36 y se compilaron el APK de depuración y el de publicación sin firmar.
+  - El APK trae `RccSecreto` y el plugin GPS. Detalle en `evidencias/1.9.72_apk_android.txt`.
+  - El primer intento falló porque el script excluía también `plugins/rcc-gps/android`; se corrigió.
+  - No hay KVM, así que no hubo emulador.
+  - `versionCode` y `versionName` salen 1 y «1.0»: hay que ponerlos antes de publicar (documentado en `APPS-NATIVAS.md`).
+- **Suite:** 2877/2877 con MariaDB y S3 reales. La primera corrida dio 2876/2877 por la prueba de 1.9.18 que usaba `data-redit`; se actualizó.
+- **Propuestas de diseño** del correo del reporte y de la página pública: lienzo en claude.ai, para elegir antes de implementar.
+- **Reels de Instagram:** no se pudieron leer (el host está bloqueado en este entorno y los videos no se pueden ver).
+- **Pendiente con motivo:**
+  - iOS: necesita una Mac.
+  - Staging en el VPS y bucket de producción: necesitan acceso del dueño.
+  - Autorizar el despliegue: es decisión del dueño.
+
 ## 1.9.71 · 24 de noviembre de 2026 (Claude) — Misión final: auditoría, corrección integral y preparación para producción
 
 - **Informe ejecutivo:** `docs/auditoria/INFORME_FINAL_1.9.71.md`. Plan de despliegue y rollback: `ACTUALIZACION_Y_ROLLBACK_1.9.71.md`. Migraciones: `MIGRACIONES.md`. Respaldos: `docs/RESPALDOS.md` (reescrito).

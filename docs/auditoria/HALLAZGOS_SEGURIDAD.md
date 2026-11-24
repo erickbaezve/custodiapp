@@ -59,8 +59,25 @@ El detalle y la evidencia están en `INFORME_FINAL_1.9.71.md`.
 - **Hallazgos nuevos, todos corregidos:**
   - **DB-01.** `ajuste_guardar()` no era atómico: dos pedidos a la vez daban error 500. Era la causa del fallo intermitente de la prueba GPS.
   - **AUTH-07.** El límite de intentos se podía pasar con pedidos simultáneos (40 de 40 con límite 30).
-  - **BAK-05.** S3 con puerto propio: la firma no incluía el puerto en el Host y las fotos daban 403.
+  - **BAK-06** (anotado como BAK-05 en 1.9.71; se renumera porque la auditoría del dueño usa BAK-05 para la restauración). S3 con puerto propio: la firma no incluía el puerto en el Host y las fotos daban 403.
   - **INF-08.** El log de Apache de la imagen Docker guardaba la clave `k=` y los tokens de seguimiento.
   - **INF-09.** Había dos Dockerfile y Compose usaba el que no tenía los cambios.
   - **INF-10.** `generar_env.sh` terminaba con código de error.
 - **Pendientes:** GPS-01 en teléfonos reales, el VPS real y el retiro definitivo de `k=`.
+
+## Actualización 1.9.72
+Numeración de la auditoría del dueño:
+- **BAK-05** es la restauración incompleta.
+- **INF-05** es la rotación de la clave ante fallos parciales. No confundir con el INF-05 de 1.9.68, que era el YAML de Compose.
+- **GPS-09** son las paradas con posiciones antiguas.
+
+**Corregidos con prueba**, que falla con 1.9.71 y pasa con 1.9.72:
+- **BAK-05.** Ajustes, chats de Telegram y app de códigos no se restauraban; la app de códigos ni se respaldaba.
+- **INF-05.** Un corte a mitad de la rotación dejaba claves mezcladas; la web y el cron podían escribir durante la rotación.
+- **GPS-09.** Posiciones viejas o anteriores al inicio anotaban paradas; la escritura del servicio entero podía deshacer cambios simultáneos, incluido el «entregado».
+
+**Hallazgos nuevos corregidos:**
+- **BAK-07.** La rotación no volvía a cifrar los secretos de adentro de los respaldos.
+- **UI-01.** «Editar reporte» no funcionaba: compartía el atributo con «Editar ruta».
+- **UI-02.** «Quitar foto» del reporte compartía el atributo con «eliminar servicio».
+- **GPS-10.** El reporte del coordinador adjuntaba solo la posición del GPS, y el enlace de mapa sin coordenadas buscaba el texto de la ubicación y llevaba a otro lugar.

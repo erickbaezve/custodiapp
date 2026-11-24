@@ -80,3 +80,27 @@ No ejecutables aquí (pendientes, no aprobadas): apps Android/iOS/escritorio, `d
 - APK e IPA compilados y su prueba en teléfonos: falta el Android SDK (dl.google.com bloqueado) y macOS.
 - VPS real.
 - Carga sostenida.
+
+## 1.9.72 (24-nov-2026)
+
+**Suite completa: 2877/2877 comprobaciones**, versión 1.9.72, en 146 pruebas. Se corrió con las pasadas de MariaDB 11.8 real y de S3 real (firma verificada).
+
+**Primera corrida: 2876/2877.** Una prueba de 1.9.18 buscaba el botón «Editar ruta» con el atributo viejo `data-redit`, que se renombró porque chocaba con «Editar reporte». Se actualizó la prueba.
+
+**Pruebas nuevas.** Cada una falla con el código de 1.9.71; las evidencias están en `evidencias/1.9.72_*`.
+
+| Prueba | 1.9.72 | Con 1.9.71 |
+|---|---|---|
+| `v1972_restaurar_completo` (BAK-05) | 13/13 en SQLite y en MariaDB | 3/13 |
+| `v1972_rotacion_fallos` (INF-05), con cortes reales del proceso | 20/20 | — (no existía recuperación) |
+| `v1972_paradas` (GPS-09), con 13 procesos simultáneos | 15/15 en SQLite y en MariaDB | 1/11 |
+| `v1972_correo_equipo` | 7/7 | — |
+| `v1972_reporte_ui` | 9/9 | 4/9 |
+
+**Android:** APK compilado (debug y release sin firmar). Lleva `RccSecreto` y el plugin GPS (`evidencias/1.9.72_apk_android.txt`). No se pudo correr en emulador (no hay KVM).
+
+**No probado aquí:**
+- La app instalada en un teléfono.
+- iOS.
+- El VPS de staging.
+- El bucket de producción.

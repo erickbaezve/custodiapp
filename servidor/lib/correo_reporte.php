@@ -134,24 +134,25 @@ function crep_destinatarios($s) {
     else { $cfg = crep_cfg(); foreach ((array) ($cfg['destinatarios'] ?? []) as $d) if (!empty($d['auto']) && !empty($d['correo'])) $to[] = $d['correo']; if (!$to) $to = array_values((array) ($cfg['correos'] ?? [])); }
     return [$to, $tg];
 }
-/* 1.9.60: chofer(es) y custodio(s) con su número y botones Llamar / WhatsApp / Telegram (como en la app). En pantalla ancha van en
-   2 columnas; en el celular, una debajo de otra. */
+/* 1.9.60: chofer(es) y custodio(s) con su número y botones de contacto. 1.9.72: una sola columna (una tarjeta debajo de otra). */
 function crep_equipo($P, $guia, $placa) {
     if (!$P) return '';
     $dig = fn($x) => preg_replace('/\D/', '', (string) $x); $o = [];
     foreach ($P as $x) { $p = $x['p']; $tel = trim((string) ($p['tel'] ?? '')); $tg = '';
         if ($x['id'] !== '') { $f = doc_get($x['col'] . '/' . $x['id']) ?: []; $tg = ltrim(trim((string) ($f['telegram'] ?? '')), '@'); }
-        $btn = fn($href, $txt, $bg, $fg) => '<a href="' . crep_e($href) . '" style="display:inline-block;background:' . $bg . ';color:' . $fg . ';text-decoration:none;font-weight:bold;font-size:13px;padding:7px 11px;border-radius:6px;margin:6px 6px 0 0">' . $txt . '</a>';
+        /* 1.9.72: solo iconos (sin texto) y solo los canales que la persona tiene: llamar y WhatsApp si tiene teléfono, Telegram si lo tiene.
+           Iconos PNG (los correos no muestran SVG); el nombre del canal queda como texto alternativo y título. */
+        $IB = url_base() . 'icons/correo/';
+        $btn = fn($href, $ico, $txt, $bg) => '<a href="' . crep_e($href) . '" title="' . $txt . '" style="display:inline-block;background:' . $bg . ';text-decoration:none;padding:8px;border-radius:8px;margin:8px 8px 0 0;line-height:0"><img src="' . $IB . $ico . '-w.png" width="20" height="20" alt="' . $txt . '" style="display:block;width:20px;height:20px;border:0"></a>';
         $msg = rawurlencode('Hola ' . explode(' ', (string) ($p['nombre'] ?? ''))[0] . ', le escribo por la guía ' . $guia . ' (' . $placa . ').');
-        $b = ($tel !== '' ? $btn('tel:+' . $dig($tel), '📞 Llamar', '#eef1f5', '#16202b') . $btn('https://wa.me/' . $dig($tel) . '?text=' . $msg, 'WhatsApp', '#1f7a4d', '#ffffff') : '')
-            . ($tg !== '' ? $btn('https://t.me/' . (preg_match('/^\+?\d{6,}$/', $tg) ? '+' . $dig($tg) : rawurlencode($tg)), 'Telegram', '#1d6fb8', '#ffffff') : '');
-        $o[] = '<td class="eqc" valign="top" width="50%" style="padding:0 6px 8px 0;width:50%"><div style="border:1px solid #e3e8ed;border-radius:8px;padding:10px 12px"><div style="font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:#5b6876;font-weight:bold">' . crep_e($x['rol']) . '</div>'
+        $b = ($tel !== '' ? $btn('tel:+' . $dig($tel), 'tel', 'Llamar', '#16202b') . $btn('https://wa.me/' . $dig($tel) . '?text=' . $msg, 'wa', 'WhatsApp', '#1f7a4d') : '')
+            . ($tg !== '' ? $btn('https://t.me/' . (preg_match('/^\+?\d{6,}$/', $tg) ? '+' . $dig($tg) : rawurlencode($tg)), 'tg', 'Telegram', '#1d6fb8') : '');
+        $o[] = '<tr><td valign="top" style="padding:0 0 8px 0"><div style="border:1px solid #e3e8ed;border-radius:8px;padding:10px 12px"><div style="font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:#5b6876;font-weight:bold">' . crep_e($x['rol']) . '</div>'
             . '<div style="font-size:15px;font-weight:bold;color:#16202b;margin-top:2px">' . crep_e($p['nombre'] ?? '') . '</div>'
             . (!empty($p['cedula']) ? '<div style="font-size:12px;color:#5b6876">Doc. ' . crep_e($p['cedula']) . '</div>' : '')
             . (!empty($p['armado']) || !empty($p['vehiculo']) || !empty($p['tipoVeh']) ? '<div style="font-size:12px;color:#5b6876">' . crep_e(implode(' · ', array_filter([!empty($p['armado']) ? 'Armado' : (isset($p['armado']) ? 'No armado' : ''), (!empty($p['vehiculo']) || !empty($p['tipoVeh'])) ? ((($p['tipoVeh'] ?? '') === 'carro') ? 'Carro' : 'Moto') . (!empty($p['vehiculo']) ? ' ' . $p['vehiculo'] : '') : '']))) . '</div>' : '')
-            . ($tel !== '' ? '<div style="font:bold 14px Arial,Helvetica,sans-serif;color:#16202b;margin-top:4px">' . crep_e($tel) . '</div>' : '') . ($b !== '' ? '<div>' . $b . '</div>' : '') . '</div></td>'; }
-    $filas = ''; foreach (array_chunk($o, 2) as $par) $filas .= '<tr>' . implode('', $par) . (count($par) < 2 ? '<td class="eqc" width="50%" style="width:50%"></td>' : '') . '</tr>';
-    return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-bottom:8px">' . $filas . '</table>';
+            . ($tel !== '' ? '<div style="font:bold 14px Arial,Helvetica,sans-serif;color:#16202b;margin-top:4px">' . crep_e($tel) . '</div>' : '') . ($b !== '' ? '<div>' . $b . '</div>' : '') . '</div></td></tr>'; }
+    return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-bottom:8px">' . implode('', $o) . '</table>';
 }
 function crep_historial($sid, $r) {
     $H = []; foreach (q("SELECT data FROM docs WHERE coll=? AND eliminado=0", ['servicios/' . $sid . '/reportes'])->fetchAll() as $rw) { $h = json_decode((string) $rw['data'], true); if (is_array($h)) $H[] = $h; }
@@ -232,7 +233,7 @@ function crep_armar($sid, $s, $r, $o = []) {
         $anteriores = $fila(array_map(fn($t) => '<span style="font-size:10px;font-weight:bold;letter-spacing:.5px;color:#5b6876;text-transform:uppercase">' . $t . '</span>', $LB), ' style="display:none;font-size:0;border-bottom:2px solid #16202b;padding-left:10px"', 'h5h');
         foreach (array_slice($hist, 1) as $h) {
             $lv = crep_nivel($h); $tg = crep_es_fin($h) ? ['ENTREGADO', '#1f7a4d', '#ffffff', '#1f7a4d'] : (crep_es_ini($h) ? ['INICIO', '#1d5fa8', '#ffffff', '#1d5fa8'] : ($lv === 'crit' ? ['CRÍTICA', '#b3261e', '#ffffff', '#b3261e'] : ($lv === 'prec' ? ['PRECAUCIÓN', '#f2c200', '#1b1200', '#d4a800'] : ['NORMAL', '#ffffff', '#16202b', '#9aa5b1'])));
-            $mu = crep_mapa_url($h['ubicacion'] ?? '', $h['coords'] ?? '');
+            $mu = !empty($h['coords']) ? crep_mapa_url('', $h['coords']) : ''; // 1.9.72: mapa solo con ubicación adjunta (antes buscaba el texto)
             $anteriores .= $fila([
                 '<span style="display:inline-block;background:' . $tg[1] . ';color:' . $tg[2] . ';border:1px solid ' . $tg[3] . ';font-size:10px;font-weight:bold;letter-spacing:.5px;padding:2px 6px;border-radius:3px">' . $tg[0] . '</span>',
                 '<span style="color:#16202b;font-weight:bold">' . crep_e(crep_fecha($h['t'] ?? '', 'd/m/Y')) . '</span><br><span style="color:#5b6876">' . crep_e(crep_fecha($h['t'] ?? '', 'h:i a')) . '</span>',

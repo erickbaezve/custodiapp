@@ -40,6 +40,7 @@ function err($m, $code = 400) { responder(['error' => 'solicitud', 'mensaje' => 
 function solo_post() { if ($_SERVER['REQUEST_METHOD'] !== 'POST') err('Método no permitido', 405); }
 
 set_exception_handler(function ($e) {
+    if ($e instanceof RccMantenimiento) { header('Retry-After: 120'); responder(['error' => 'mantenimiento', 'mensaje' => $e->getMessage()], 503); } // 1.9.72 (INF-05)
     // 1.7.8: cada error lleva un número de incidente (E-AAMMDD-XXXX) que ve el usuario y queda en la bitácora y en el log de PHP
     $inc = 'E-' . gmdate('ymd') . '-' . strtoupper(bin2hex(random_bytes(2)));
     error_log('[rcc] ' . $inc . ' ' . $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine());
@@ -659,7 +660,7 @@ case 'sync': {
                     $campos = $k === 'update' ? array_unique(array_map(fn($fk) => explode('.', (string) $fk)[0], array_keys((array) ($op->data ?? [])))) : array_unique(array_merge(array_keys($NA), array_keys($OA)));
                     foreach ($campos as $f) if ($ajeno($f) && json_encode($NA[$f] ?? null) !== json_encode($OA[$f] ?? null)) $ch[] = $f; }
                 // Campos de resumen que actualizan los reportes: el dato viejo no se aplica, sin error (el reporte sí se guarda)
-                $RES = ['ubicacion', 'coords', 'estado', 'ultimaNovedad', 'ultimoNivel', 'actualizado', 'ultimoRep', 'ultimoEnvio', 'gpsVivo', 'detenidoDesde', 'detenidoEn', 'entregadoEn', 'inicioRuta', 'panico'];
+                $RES = ['ubicacion', 'coords', 'estado', 'ultimaNovedad', 'ultimoNivel', 'actualizado', 'ultimoRep', 'ultimoEnvio', 'gpsVivo', 'detenidoDesde', 'detenidoEn', 'entregadoEn', 'inicioRuta', 'panico', 'paradasEst']; // 1.9.72 (GPS-09): paradasEst lo escribe el GPS
                 if ($ch && $k !== 'delete' && !array_diff($ch, $RES)) { foreach ($ch as $f) { if (property_exists($old, $f)) $new->$f = $old->$f; else unset($new->$f); } $ch = []; }
                 if ($ch) { $confAud = [$k . ' ' . $path . ' (' . implode(', ', $ch) . ')', $u['id']];
                     throw new DomainException(str_replace('%', implode(', ', $ch), 'conflicto: otra persona cambió «%» mientras usted lo editaba. Se conservó la versión más reciente; revísela y vuelva a guardar')); }

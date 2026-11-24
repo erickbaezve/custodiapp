@@ -2,6 +2,19 @@
 
 El detalle de cada versión, con los problemas encontrados y los pendientes, está en `docs/BITACORA.md`. Los informes de auditoría están en `docs/auditoria/`.
 
+## 1.9.72 (24-nov-2026)
+
+- **BAK-05:** restaurar repone ajustes, chats de Telegram y la app de códigos de cada usuario, sin tocar el estado propio del servidor.
+- **INF-05:**
+  - La rotación de la clave maestra lleva un diario, deja el sistema en mantenimiento (503) mientras dura y tiene `cli/clave_maestra.php recuperar`. Nunca deja una mezcla de claves.
+  - También vuelve a cifrar los secretos de adentro de los respaldos.
+- **GPS-09:** las paradas ignoran posiciones viejas o anteriores al inicio de la ruta, la salida es posterior a la llegada y no se pisan cambios simultáneos.
+- **Reporte por correo:** chofer y custodios con solo iconos, solo los canales que tienen y en una columna.
+- **Reportes manuales:**
+  - El enlace de mapa sale solo con una ubicación adjunta.
+  - El GPS ya no se adjunta solo en el reporte del coordinador u operador.
+- **Arreglos:** «Editar» de un reporte (no hacía nada desde 1.9.18) y «quitar foto» del reporte.
+
 ## 1.9.71 — Versión final candidata a producción (24-nov-2026)
 
 **Corregido con pruebas simultáneas reales en SQLite y MariaDB:**

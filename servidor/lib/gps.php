@@ -249,25 +249,65 @@ function gps_actualizar_servicio($d, $lat, $lon, $vel, $t, $fuente) {
     $umbral = in_array($d['protocolo'] ?? '', ['app', 'telegram'], true) ? max(50000, gps_min_gps($d['intervalo'] ?? 5) * 48000) : 840000;
     if ($t <= $prev) return; // 1.9.68: otra petición ya dejó una posición más nueva en el servicio
     $u = (int) (q1('SELECT ultimo FROM gps_dispositivos WHERE imei=?', [$d['imei']])['ultimo'] ?? 0); if ($u > $t) return; // y en el equipo
-    if ($t - $prev < $umbral && !($tel && (!empty($tel['alarma']) || json_encode($tel['temp'] ?? null) !== json_encode($s['gpsVivo']['tel']['temp'] ?? null) && !empty($s['frio'])))) return;
-    doc_put('servicios/' . $sid, merge_update(json_decode(json_encode($s)), ['gpsVivo' => ['coords' => round($lat, 6) . ',' . round($lon, 6), 'vel' => $vel, 'ms' => $t, 't' => gmdate('c', (int) ($t / 1000)), 'fuente' => $fuente, 'quien' => !empty($d['asig_tipo']) ? (($d['asig_tipo'] === 'chofer' ? 'Chofer ' : 'Custodio ') . ($d['asig_nombre'] ?? '')) : '', 'disp' => $d['nombre'] ?: $d['imei']] + ($tel ? ['tel' => array_diff_key($tel, ['ms' => 1])] : [])]), 'gps');
+    $vivo = ['coords' => round($lat, 6) . ',' . round($lon, 6), 'vel' => $vel, 'ms' => $t, 't' => gmdate('c', (int) ($t / 1000)), 'fuente' => $fuente, 'quien' => !empty($d['asig_tipo']) ? (($d['asig_tipo'] === 'chofer' ? 'Chofer ' : 'Custodio ') . ($d['asig_nombre'] ?? '')) : '', 'disp' => $d['nombre'] ?: $d['imei']] + ($tel ? ['tel' => array_diff_key($tel, ['ms' => 1])] : []);
+    /* 1.9.72 (GPS-09): se decide y se escribe sobre el servicio releído con bloqueo, y solo se cambia «gpsVivo». Antes se escribía el
+       servicio ENTERO leído al principio: una petición simultánea (otro equipo del servicio o un cambio del coordinador) se perdía. */
+    gps_servicio_tx($sid, function ($x) use ($t, $umbral, $tel, $vivo) {
+        $prev = (int) ($x['gpsVivo']['ms'] ?? 0); if ($t <= $prev) return null;
+        if ($t - $prev < $umbral && !($tel && (!empty($tel['alarma']) || json_encode($tel['temp'] ?? null) !== json_encode($x['gpsVivo']['tel']['temp'] ?? null) && !empty($x['frio'])))) return null;
+        $x['gpsVivo'] = $vivo; gps_marcar_c($x, 'gpsVivo'); return $x;
+    });
 }
+/* 1.9.72 (GPS-09): lee el servicio con bloqueo dentro de una transacción, le aplica $f (que devuelve el servicio cambiado o null si no
+   hay nada que cambiar) y lo guarda. Con reintento ante interbloqueo. Devuelve el servicio como quedó. */
+function gps_servicio_tx($sid, callable $f) {
+    return db_reintentar(function () use ($sid, $f) {
+        $tx = tx_ini();
+        try {
+            $r = q1('SELECT data, eliminado FROM docs WHERE path=?' . (es_sqlite() ? '' : ' FOR UPDATE'), ['servicios/' . $sid]);
+            $s = $r && !$r['eliminado'] ? json_decode((string) $r['data'], true) : null;
+            $n = is_array($s) ? $f($s) : null;
+            if (is_array($n)) doc_put('servicios/' . $sid, $n, 'gps');
+            if ($tx) tx_ok();
+            return is_array($n) ? $n : $s;
+        } catch (Throwable $e) { if ($tx) tx_mal(); throw $e; }
+    });
+}
+/* Marca el campo como escrito por el GPS en el registro de cambios por campo («_c»): si una app guarda después el servicio con datos
+   leídos antes (p. ej. al volver la señal), la API conserva el valor del GPS en vez de pisarlo (ver $RES en api/index.php). */
+function gps_marcar_c(array &$s, $campo) { $c = is_array($s['_c'] ?? null) ? $s['_c'] : []; $c[$campo] = [ahora_ms(), 'gps']; $s['_c'] = $c; }
 
 /* 1.9.25: paradas programadas. Si el GPS pasa a menos de 300 m de una parada con coordenadas, se anota la hora de llegada; al
    alejarse más de 500 m, la de salida. La app muestra «✓ 13:42», el tiempo que estuvo y si pasó del permitido. */
 function gps_dist_m($a1, $o1, $a2, $o2) { $r = 6371000; $p = M_PI / 180; $x = sin(($a2 - $a1) * $p / 2) ** 2 + cos($a1 * $p) * cos($a2 * $p) * sin(($o2 - $o1) * $p / 2) ** 2; return 2 * $r * asin(min(1, sqrt($x))); }
-function gps_paradas($sid, $s, $lat, $lon, $t) {
-    $P = $s['paradasP'] ?? null; if (!is_array($P) || !$P || ($s['estado'] ?? '') === 'entregado') return $s;
+/* 1.9.72 (GPS-09): solo cuentan posiciones posteriores a la última que ya se evaluó para las paradas de ESE servicio (marca
+   «gpspar:<servicio>», común a todos sus equipos: camión, custodio y chofer) y posteriores al inicio de la ruta. Antes, un punto
+   atrasado de otro equipo o guardado de antes del servicio podía anotar «llegó» con una hora vieja, o «salió» antes de «llegó»
+   (tiempo negativo). La salida además tiene que ser posterior a la llegada. Todo se decide sobre el servicio releído con bloqueo. */
+function gps_paradas_coords($s) { foreach ((array) ($s['paradasP'] ?? []) as $p) { $c = explode(',', (string) ($p['coords'] ?? '')); if (count($c) === 2 && ((float) $c[0] || (float) $c[1])) return true; } return false; }
+function gps_paradas_aplicar(array $s, $lat, $lon, $t) {
+    $P = $s['paradasP'] ?? null; if (!is_array($P) || !$P || ($s['estado'] ?? '') === 'entregado') return null;
     $E = is_array($s['paradasEst'] ?? null) ? $s['paradasEst'] : []; $cambio = false;
     foreach ($P as $i => $p) {
         $c = array_map('floatval', explode(',', (string) ($p['coords'] ?? ''))); if (count($c) !== 2 || (!$c[0] && !$c[1])) continue;
         $d = gps_dist_m($lat, $lon, $c[0], $c[1]); $e = is_array($E[$i] ?? null) ? $E[$i] : [];
         if ($d <= 300 && empty($e['llego'])) { $e['llego'] = (int) $t; $cambio = true; }
-        elseif ($d > 500 && !empty($e['llego']) && empty($e['salio'])) { $e['salio'] = (int) $t; $cambio = true; }
+        elseif ($d > 500 && !empty($e['llego']) && empty($e['salio']) && (int) $t > (int) $e['llego']) { $e['salio'] = (int) $t; $cambio = true; }
         $E[$i] = $e;
     }
-    if ($cambio) { $s['paradasEst'] = $E; doc_put('servicios/' . $sid, $s, 'gps'); }
-    return $s;
+    if (!$cambio) return null;
+    $s['paradasEst'] = $E; gps_marcar_c($s, 'paradasEst'); return $s;
+}
+function gps_paradas($sid, $s, $lat, $lon, $t) {
+    if (($s['estado'] ?? '') === 'entregado' || !gps_paradas_coords($s)) return $s;
+    $ini = !empty($s['inicioRuta']) ? (int) strtotime((string) $s['inicioRuta']) * 1000 : 0;
+    if ($ini > 0 && $t < $ini - 60000) { $ka = 'gpsparav:' . $sid; if (ahora_ms() - (int) ajuste($ka, 0) > 3600000) { ajuste_guardar($ka, (string) ahora_ms()); try { auditar('gps_parada_ignorada', $sid . ': posición de ' . gmdate('c', (int) ($t / 1000)) . ', anterior al inicio de la ruta', null, 'aviso'); } catch (Throwable $e) {} } return $s; }
+    $n = gps_servicio_tx($sid, function ($x) use ($sid, $lat, $lon, $t) {
+        $k = 'gpspar:' . $sid; if ($t <= (int) ajuste($k, 0)) return null; // atrasada frente a otra ya evaluada
+        ajuste_guardar($k, (string) (int) $t);
+        return gps_paradas_aplicar($x, $lat, $lon, $t);
+    });
+    return is_array($n) ? $n : $s;
 }
 // 1.9.4: ¿la persona dueña del teléfono (equipo «app-…») tiene un servicio en curso? Si no, la app de Android apaga su GPS y los SMS.
 function gps_persona_activa($imei) {

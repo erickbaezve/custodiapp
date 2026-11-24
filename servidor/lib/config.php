@@ -47,6 +47,17 @@ function clave_maestra() {
     if (!$raw || strlen($raw) !== 32) throw new RuntimeException('No se pudo leer la clave maestra (datos/.clave_maestra).');
     return $k = $raw;
 }
+/* 1.9.72 (INF-05): mientras se rota la clave maestra (existe datos/.rotacion.json) la web, la API y el cron no trabajan: responden
+   «mantenimiento» (503) para no guardar nada con la clave equivocada. La consola de la rotación define RCC_ROTACION. Con la clave por
+   variable, la rotación confirmada espera a que se ponga la nueva en RCC_CLAVE_MAESTRA: al reiniciar con ella, se termina sola. */
+class RccMantenimiento extends RuntimeException {}
+function rotacion_diario() { return __DIR__ . '/../datos/.rotacion.json'; }
+function rotacion_revisar() {
+    if (defined('RCC_ROTACION')) return; $f = rotacion_diario(); if (!is_file($f)) return;
+    $j = json_decode((string) @file_get_contents($f), true);
+    if (is_array($j) && ($j['fase'] ?? '') === 'esperando_variable' && hash_equals((string) ($j['huella_nueva'] ?? ''), substr(hash('sha256', 'huella|' . hash_hmac('sha256', 'custodiapp-respaldo-v1', clave_maestra(), true)), 0, 16))) { @unlink($f); return; }
+    throw new RccMantenimiento('Mantenimiento: se está cambiando la clave maestra del servidor. Intente de nuevo en unos minutos.');
+}
 function cifrar($txt) {
     $iv = random_bytes(12); $tag = '';
     $c = openssl_encrypt((string) $txt, 'aes-256-gcm', clave_maestra(), OPENSSL_RAW_DATA, $iv, $tag);

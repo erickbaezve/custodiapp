@@ -1,5 +1,9 @@
 [
 {
+"v": "v390 · 1.9.72",
+"t": "Restaurar un respaldo devuelve también los ajustes, los chats de Telegram y la app de códigos de cada usuario. Si el cambio de la clave maestra se corta a la mitad, el sistema queda en mantenimiento y `php cli/clave_maestra.php recuperar` lo deja todo con una sola clave. Las paradas ya no se marcan con posiciones viejas. En el reporte por correo, el chofer y los custodios aparecen en una columna, con iconos solo de los canales que tienen. El enlace de mapa de un reporte sale solo si se adjuntó una ubicación. «Editar» un reporte vuelve a funcionar."
+},
+{
 "v": "v389 · 1.9.71",
 "t": "**Versión final candidata a producción.** Cerrar sesión cierra todos los tokens de ese equipo aunque coincida con una renovación. Una lectura de odómetro vieja o rechazada ya no cambia el kilometraje. Los pedidos simultáneos ya no dan errores ni pasan el límite de intentos. Las fotos en S3 compatibles (MinIO, R2) funcionan con puerto propio. Los registros del servidor no guardan claves ni enlaces privados. Nuevo `php cli/migrar.php` para aplicar la base de datos después de actualizar. Configuración de Nginx con HTTPS lista (`docker/nginx/`)."
 },

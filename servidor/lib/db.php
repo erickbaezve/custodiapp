@@ -4,6 +4,7 @@ require_once __DIR__ . '/config.php';
 function db() {
     static $pdo = null;
     if ($pdo) return $pdo;
+    rotacion_revisar(); // 1.9.72 (INF-05)
     $dsn = cfg('db_dsn');
     if (!$dsn) {
         $h = cfg('db_host', 'localhost'); $n = cfg('db_nombre'); $p = cfg('db_puerto', '3306');
@@ -149,7 +150,7 @@ function crear_esquema() {
     esquema_columnas(); if (!ajuste('esquema_v')) ajuste_guardar('esquema_v', '7');
 }
 function instalado() {
-    try { return (bool) q1("SELECT id FROM usuarios WHERE rol='admin' LIMIT 1"); } catch (Throwable $e) { return false; }
+    try { return (bool) q1("SELECT id FROM usuarios WHERE rol='admin' LIMIT 1"); } catch (RccMantenimiento $e) { throw $e; } catch (Throwable $e) { return false; } // 1.9.72: mantenimiento ≠ «no instalado»
 }
 function auditar($accion, $detalle = null, $uid = null, $nivel = null, $antes = null, $despues = null) {
     // Bitácora de seguridad (SOC 2 / ISO 27001): quién (y con qué rol), qué, cuándo, desde dónde, nivel y, en los cambios, el valor antes y después.

@@ -1,0 +1,14 @@
+# 1.9.72 · reportes en la app · pruebas/v1972_reporte_ui.js con app/rastreo.html de 1.9.71
+FALLA reporte SIN ubicación adjunta: no aparece el enlace «Mapa» (antes buscaba «La Parada» en el mapa)
+OK    reporte CON coordenadas: el enlace «Mapa» va a esas coordenadas (https://www.google.com/maps/search/?api=1&query=10.1%2C-66.2)
+OK    cada reporte editable tiene su botón «Editar»
+FALLA al tocar «Editar» se abre la edición de ese reporte (antes no hacía nada)
+FALLA «Editar ruta» usa su propio atributo (data-rutaedit) y ya no choca con el de los reportes
+FALLA reporte del coordinador: la ubicación GPS NO se adjunta sola al abrir el formulario
+OK    al tocar «Ubicación del GPS» sí se adjunta la del custodio o chofer (10.500000, -66.900000)
+FALLA quitar una foto del reporte la quita y no abre «eliminar servicio»
+OK    sin errores de JavaScript
+
+4/9
+
+# Con 1.9.72: 9/9

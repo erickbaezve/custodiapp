@@ -197,6 +197,11 @@ P = [
     ("Auditoría 1.9.70 BAK-04: respaldo de datos por bloques (40.000 documentos con 64 MB), restauración por partes y sin cambios a medias", ["php", "pruebas/v1970_respaldo_datos.php", str(srv)]),
     ("Misión final 1.9.71: logout durante la rotación, aprobación con lecturas simultáneas y odómetro fuera de orden (SQLite)", ["php", "pruebas/v1971_concurrencia.php", str(srv)]),
     ("Misión final 1.9.71: migraciones de esquema reproducibles (cli/migrar.php)", ["php", "pruebas/v1971_migrar.php", str(srv)]),
+    ("1.9.72 BAK-05: la restauración repone ajustes, chats de Telegram y app de códigos, sin tocar el estado propio del servidor", ["php", "pruebas/v1972_restaurar_completo.php", str(srv)]),
+    ("1.9.72 INF-05: rotación de la clave cortada a la mitad (3 puntos y por variable): mantenimiento 503 y recuperación sin mezcla", ["php", "pruebas/v1972_rotacion_fallos.php", str(srv)]),
+    ("1.9.72 GPS-09: paradas sin posiciones viejas, salida después de la llegada y sin pisar cambios simultáneos", ["php", "pruebas/v1972_paradas.php", str(srv)]),
+    ("1.9.72: tarjetas del equipo en el reporte por correo: solo iconos, solo los canales que tiene, una columna", ["php", "pruebas/v1972_correo_equipo.php", str(srv)]),
+    ("1.9.72: reportes en la app: «Editar» abre la edición, mapa solo con ubicación adjunta, GPS no se adjunta solo, quitar foto", ["node", "pruebas/v1972_reporte_ui.js"]),
     ("Telemetría en la app (1.9.63)", ["node", "pruebas/v1963_telemetria_ui.js"]),
     ("Navegación: mapa que gira con el rumbo, rutas alternas y aviso de vía (1.9.65)", ["node", "pruebas/v1965_nav_rumbo.js"]),
     ("Vista en lista de Camiones y bases de datos en el celular (1.9.65)", ["node", "pruebas/v1965_lista_movil.js"]),
@@ -216,7 +221,8 @@ if _my:
     if r.returncode: sys.exit("No se pudo preparar el servidor de pruebas con MariaDB: " + (r.stdout + r.stderr)[-400:])
     msrv = W / "my" / "srv"
     for _n, _t in [("GPS atómico, odómetro y clave por encabezado", "v1968_gps"), ("sesiones: tope, rotación y revocación", "v1968_sesiones"), ("rotación simultánea y familia de sesión", "v1969_sesiones_familia"),
-                   ("aprobación simultánea de odómetros", "v1969_odo_concurrencia"), ("logout durante la rotación, interbloqueos y odómetro fuera de orden", "v1971_concurrencia")]:
+                   ("aprobación simultánea de odómetros", "v1969_odo_concurrencia"), ("logout durante la rotación, interbloqueos y odómetro fuera de orden", "v1971_concurrencia"),
+                   ("paradas con posiciones viejas y escrituras simultáneas (GPS-09)", "v1972_paradas"), ("restauración completa: ajustes, Telegram y app de códigos (BAK-05)", "v1972_restaurar_completo")]:
         P.insert(len(P) - 1, ("MariaDB real: " + _n, ["php", "pruebas/" + _t + ".php", str(msrv)]))
 # 1.9.71: copia externa contra un S3 REAL de pruebas (firma AWS4 verificada), si se indica RCC_S3_PRUEBA=endpoint|bucket|clave|secreto
 if os.environ.get('RCC_S3_PRUEBA'):

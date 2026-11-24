@@ -33,7 +33,7 @@ function respaldo_descifrar($b) {
 function respaldo_datos() {
     $o = ['sistema' => 'rastreo-carga-critica', 'version' => 1, 'creado' => gmdate('c'), 'docs' => [], 'usuarios' => [], 'ajustes' => [], 'telegram' => [], 'fotos' => q('SELECT id, almacen, clave, tipo, bytes, autor, creado, carpeta FROM fotos')->fetchAll(), 'clave_huella' => respaldo_huella()];
     foreach (q('SELECT path, data FROM docs WHERE eliminado=0')->fetchAll() as $r) $o['docs'][$r['path']] = json_decode($r['data'], true);
-    $o['usuarios'] = q('SELECT id, rol, usuario, cedula, clave_hash, nombre, activo, creado FROM usuarios')->fetchAll();
+    $o['usuarios'] = q('SELECT id, rol, usuario, cedula, clave_hash, nombre, activo, creado, totp FROM usuarios')->fetchAll();
     foreach (q('SELECT clave, valor FROM ajustes')->fetchAll() as $r) if (strpos($r['clave'], 'lim:') !== 0) $o['ajustes'][$r['clave']] = $r['valor'];
     try { $o['telegram'] = q('SELECT * FROM telegram_chats')->fetchAll(); } catch (Throwable $e) {}
     return $o;
@@ -50,7 +50,7 @@ function respaldo_gz_por_partes() {
         while ($r = $st->fetch(PDO::FETCH_ASSOC)) { $d = (string) $r['data']; if ($d === '') $d = 'null'; gzwrite($z, ($n++ ? ',' : '') . json_encode((string) $r['path'], $F) . ':' . $d); }
         $st->closeCursor();
     } finally { if ($my) db()->setAttribute(PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, true); }
-    $o = ['usuarios' => q('SELECT id, rol, usuario, cedula, clave_hash, nombre, activo, creado FROM usuarios')->fetchAll(), 'ajustes' => [], 'telegram' => [], 'fotos' => q('SELECT id, almacen, clave, tipo, bytes, autor, creado, carpeta FROM fotos')->fetchAll(), 'clave_huella' => respaldo_huella()];
+    $o = ['usuarios' => q('SELECT id, rol, usuario, cedula, clave_hash, nombre, activo, creado, totp FROM usuarios')->fetchAll(), 'ajustes' => [], 'telegram' => [], 'fotos' => q('SELECT id, almacen, clave, tipo, bytes, autor, creado, carpeta FROM fotos')->fetchAll(), 'clave_huella' => respaldo_huella()];
     foreach (q('SELECT clave, valor FROM ajustes')->fetchAll() as $r) if (strpos($r['clave'], 'lim:') !== 0) $o['ajustes'][$r['clave']] = $r['valor'];
     try { $o['telegram'] = q('SELECT * FROM telegram_chats')->fetchAll(); } catch (Throwable $e) {}
     gzwrite($z, '},' . substr(json_encode($o, $F), 1)); gzclose($z);
@@ -127,17 +127,54 @@ function respaldo_leer_gz($bytes) {
     return $j;
 }
 
+/* 1.9.72 (BAK-05): la restauración también repone los AJUSTES (configuración guardada en el servidor: canales, bot, avisos, claves de
+   API, vínculos de Telegram por usuario, app de códigos y passkeys…), los CHATS DE TELEGRAM vinculados y la app de códigos (TOTP) de cada
+   usuario. Antes estaban en el respaldo pero no se restauraban, y la columna TOTP ni siquiera se respaldaba: después de restaurar, los
+   coordinadores perdían su app de códigos y sus passkeys. Queda SIN tocar el estado propio de este servidor, que no debe volver atrás:
+   anclas de la auditoría encadenada, migraciones aplicadas, licencia, desplazamiento del bot de Telegram (si volviera atrás, el bot
+   repetiría mensajes ya procesados), estado de los respaldos y de las integraciones, contadores de intentos y códigos de un solo uso. */
+const RESP_AJ_LOCAL = ['aud_ancla', 'aud_verif', 'aud_verif_dia', 'esquema_v', 'dif_esq', 'migr_sin_claves', 'licencia_cache', 'licencia_pub', 'act_estado',
+    'telegram_offset', 'tg_wh_off', 'tg_wh_rech', 'tg_wh_v', 'tgu_webhook_ok', 'tg_perfil_hash', 'tg_cmd_v', 'tgu_sinc', 'tgu_nuevo_ult', 'cron_ultimo', 'limpieza_resumen',
+    'limpieza_ultima', 'chats_purga_ultima', 'gps_purga_dia', 'panel_limpio_t', 'integ_av', 'integ_ult', 'mon_estado', 'mon_ult', 'gw_ultimo_estado',
+    'owa_ultimo_estado', 'owa_sesion_id', 'gd_state', 'gd_tok', 'gd_ult_error', 'gd_ultimo', 'fcm_tok', 'sms_espera', 'sms_ult', 'gps_sms_ultimo', 'geo_ult',
+    'pago_cola', 'respaldo_ultimo', 'respaldo_ext_estado', 'respaldo_externo', 'respaldo_restauracion', 'respaldo_prueba', 'respaldo_arc_ultimo',
+    'respaldo_mail_ultimo', 'respaldo_mail_error', 'clave_rot_id'];
+const RESP_AJ_LOCAL_PREF = ['lim:', 'totp_p:', 'paso:', 'conf:', 'wa_ch:', 'tgv:', 'tgr:', 'tg_kbq:', 'msg_malo:', 'gpsan:', 'telav:', 'gpsparav:'];
+function respaldo_ajuste_local($k) {
+    $k = (string) $k; if (in_array($k, RESP_AJ_LOCAL, true)) return true;
+    foreach (RESP_AJ_LOCAL_PREF as $p) if (strncmp($k, $p, strlen($p)) === 0) return true;
+    return (bool) preg_match('/^esq_|_esq$|^esquema/', $k);
+}
+/* Prepara la reposición: devuelve el TOTP actual por usuario (para respaldos anteriores a 1.9.72, que no lo traen) y vacía lo que se va a
+   reponer. La tabla de Telegram se crea ANTES de la transacción (en MySQL un CREATE TABLE confirma la transacción abierta). */
+function respaldo_reponer_antes() { try { require_once __DIR__ . '/telegram.php'; tg_esquema(); } catch (Throwable $e) {} }
+function respaldo_reponer_ini($hayU, $hayA, $hayT) {
+    $tot = []; if ($hayU) { foreach (q('SELECT id, totp FROM usuarios')->fetchAll() as $r) $tot[(string) $r['id']] = $r['totp']; q('DELETE FROM usuarios'); }
+    if ($hayA) foreach (q('SELECT clave FROM ajustes')->fetchAll() as $r) if (!respaldo_ajuste_local($r['clave'])) q('DELETE FROM ajustes WHERE clave=?', [$r['clave']]);
+    if ($hayT) q('DELETE FROM telegram_chats');
+    return $tot;
+}
+function respaldo_reponer_usuario(array $u, array $tot) {
+    $tp = array_key_exists('totp', $u) ? $u['totp'] : ($tot[(string) $u['id']] ?? null);
+    q('INSERT INTO usuarios (id, rol, usuario, cedula, clave_hash, nombre, activo, creado, totp) VALUES (?,?,?,?,?,?,?,?,?)', [$u['id'], $u['rol'], $u['usuario'], $u['cedula'], $u['clave_hash'], $u['nombre'], (int) $u['activo'], (int) $u['creado'], $tp]);
+}
+function respaldo_reponer_ajuste($k, $v) { if (!respaldo_ajuste_local($k)) ajuste_guardar((string) $k, $v); }
+function respaldo_reponer_telegram($t) { if (!is_array($t) || !preg_match('/^-?\d{1,20}$/', (string) ($t['chat_id'] ?? ''))) return;
+    q('INSERT INTO telegram_chats (chat_id, usuario, telefono, nombre, actualizado) VALUES (?,?,?,?,?)', [(string) $t['chat_id'], $t['usuario'] ?? null, $t['telefono'] ?? null, $t['nombre'] ?? null, (int) ($t['actualizado'] ?? 0)]); }
+
 /* Restaura todo: los documentos que no estén en el respaldo se eliminan (y se sincroniza el borrado a las apps). */
 function respaldo_restaurar($j, $autor) {
     respaldo_crear('antesrestaurar'); // por si se arrepiente
+    respaldo_reponer_antes();
     db()->beginTransaction();
+    try { // 1.9.72: si algo falla, se deshace todo (antes la transacción quedaba abierta hasta el final del proceso)
     $n = 0;
+    $tot = respaldo_reponer_ini(!empty($j['usuarios']), isset($j['ajustes']) && is_array($j['ajustes']), isset($j['telegram']) && is_array($j['telegram'])); // 1.9.72 (BAK-05)
     foreach (q('SELECT path FROM docs WHERE eliminado=0')->fetchAll() as $r) if (!array_key_exists($r['path'], $j['docs'])) { doc_put($r['path'], null, $autor); $n++; }
     foreach ($j['docs'] as $path => $data) { if (!path_valido($path) || $data === null) continue; doc_put($path, $data, $autor); $n++; }
-    if (!empty($j['usuarios'])) {
-        q('DELETE FROM usuarios');
-        foreach ($j['usuarios'] as $u) q('INSERT INTO usuarios (id, rol, usuario, cedula, clave_hash, nombre, activo, creado) VALUES (?,?,?,?,?,?,?,?)', [$u['id'], $u['rol'], $u['usuario'], $u['cedula'], $u['clave_hash'], $u['nombre'], (int) $u['activo'], (int) $u['creado']]);
-    }
+    if (!empty($j['usuarios'])) foreach ($j['usuarios'] as $u) respaldo_reponer_usuario($u, $tot);
+    if (isset($j['ajustes']) && is_array($j['ajustes'])) foreach ($j['ajustes'] as $k => $v) respaldo_reponer_ajuste($k, $v);
+    if (isset($j['telegram']) && is_array($j['telegram'])) foreach ($j['telegram'] as $t) respaldo_reponer_telegram($t);
     /* 1.9.66 (auditoría BAK-01): después de restaurar ninguna sesión anterior sigue valiendo (antes solo se borraban las de usuarios que
        ya no existían; un usuario restaurado con el mismo id conservaba su sesión). Va dentro de la misma transacción. */
     try { q("INSERT INTO sesiones_revocadas (token_hash, familia, usuario_id, t, motivo) SELECT token_hash, familia, usuario_id, ?, 'restaurar' FROM sesiones", [ahora_ms()]); } catch (Throwable $e) {} // 1.9.69
@@ -146,6 +183,7 @@ function respaldo_restaurar($j, $autor) {
     if (isset($j['fotos']) && is_array($j['fotos'])) { q('DELETE FROM fotos');
         foreach ($j['fotos'] as $f) if (preg_match('/^[0-9a-f]{32}$/', (string) ($f['id'] ?? ''))) q('INSERT INTO fotos (id, almacen, clave, tipo, bytes, autor, creado, carpeta) VALUES (?,?,?,?,?,?,?,?)', [$f['id'], (string) $f['almacen'], (string) $f['clave'], (string) $f['tipo'], (int) $f['bytes'], $f['autor'] ?? null, (int) $f['creado'], $f['carpeta'] ?? null]); }
     db()->commit();
+    } catch (Throwable $e) { if (db()->inTransaction()) db()->rollBack(); throw $e; }
 
     return $n;
 }
@@ -338,7 +376,7 @@ function respaldo2_escribir($dst) {
         try { $st = db()->query('SELECT path, data FROM docs WHERE eliminado=0');
             while ($r = $st->fetch(PDO::FETCH_ASSOC)) { $v = json_decode((string) $r['data'], true); $lin(['d' => (string) $r['path'], 'v' => $v]); $n['docs']++; $c = explode('/', (string) $r['path'])[0]; $C[$c] = ($C[$c] ?? 0) + 1; }
             $st->closeCursor(); } finally { if ($my) db()->setAttribute(PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, true); }
-        foreach (q('SELECT id, rol, usuario, cedula, clave_hash, nombre, activo, creado FROM usuarios')->fetchAll() as $u) { $lin(['u' => $u]); $n['usuarios']++; }
+        foreach (q('SELECT id, rol, usuario, cedula, clave_hash, nombre, activo, creado, totp FROM usuarios')->fetchAll() as $u) { $lin(['u' => $u]); $n['usuarios']++; }
         foreach (q('SELECT clave, valor FROM ajustes')->fetchAll() as $a) if (strpos($a['clave'], 'lim:') !== 0) { $lin(['a' => [$a['clave'], $a['valor']]]); $n['ajustes']++; }
         try { foreach (q('SELECT * FROM telegram_chats')->fetchAll() as $t) { $lin(['t' => $t]); $n['telegram']++; } } catch (Throwable $e) {}
         foreach (q('SELECT id, almacen, clave, tipo, bytes, autor, creado, carpeta FROM fotos')->fetchAll() as $f) { $lin(['f' => $f]); $n['fotos']++; }
@@ -349,12 +387,13 @@ function respaldo2_escribir($dst) {
 }
 /* Recorre el respaldo línea por línea. $cada($registro) recibe cada línea ya decodificada (null = solo comprobar). Verifica que nada
    cambió (GCM por bloque y SHA-256 de todas las líneas contra el registro final) y devuelve el final. */
-function respaldo2_recorrer($f, ?callable $cada) {
+function respaldo2_recorrer($f, ?callable $cada, ?string $kr = null) { // 1.9.72: $kr = clave de respaldo explícita (rotación de la clave maestra)
     $in = fopen($f, 'rb'); if (!$in) throw new RuntimeException('No se pudo abrir el respaldo.');
     try {
+        $k = $kr ?? respaldo_clave(); $hk = substr(hash('sha256', 'huella|' . $k), 0, 16);
         if (fread($in, 7) !== 'RCCENC2') throw new RuntimeException('El archivo no es un respaldo válido de Custodiapp.');
-        $hu = fread($in, 16); if ($hu !== respaldo_huella()) throw new RuntimeException('No se pudo descifrar el respaldo: fue creado con otra clave maestra (huella ' . $hu . '; la de este servidor es ' . respaldo_huella() . ').');
-        $k = respaldo_clave(); $buf = ''; $lista = hash_init('sha256'); $fin = null; $meta = false;
+        $hu = fread($in, 16); if ($hu !== $hk) throw new RuntimeException('No se pudo descifrar el respaldo: fue creado con otra clave maestra (huella ' . $hu . '; la de este servidor es ' . $hk . ').');
+        $buf = ''; $lista = hash_init('sha256'); $fin = null; $meta = false;
         while (true) {
             $l = fread($in, 4); if ($l === '' || $l === false) break; if (strlen($l) < 4) throw new RuntimeException('El respaldo está cortado.');
             $len = unpack('N', $l)[1]; $iv = fread($in, 12); $tag = fread($in, 16); $c = ''; while (strlen($c) < $len && !feof($in)) $c .= fread($in, $len - strlen($c));
@@ -385,14 +424,16 @@ function respaldo2_arreglo($f) {
    (si algo falla, la base queda como estaba). Mismo resultado que respaldo_restaurar() con el arreglo. */
 function respaldo2_restaurar($f, $autor) {
     $fin = respaldo2_recorrer($f, null);
-    respaldo_crear('antesrestaurar');
+    respaldo_crear('antesrestaurar'); respaldo_reponer_antes();
     $tx = tx_ini(); $n = 0; $vistos = [];
     try {
         $hayU = (int) ($fin['n']['usuarios'] ?? 0) > 0; $hayF = isset($fin['n']['fotos']);
-        if ($hayU) q('DELETE FROM usuarios'); if ($hayF) q('DELETE FROM fotos');
-        respaldo2_recorrer($f, function ($x) use (&$n, &$vistos, $autor) {
+        $tot = respaldo_reponer_ini($hayU, isset($fin['n']['ajustes']), isset($fin['n']['telegram'])); if ($hayF) q('DELETE FROM fotos'); // 1.9.72 (BAK-05)
+        respaldo2_recorrer($f, function ($x) use (&$n, &$vistos, $autor, $tot) {
             if (isset($x['d'])) { $p = (string) $x['d']; if (!path_valido($p) || $x['v'] === null) return; $vistos[$p] = 1; doc_put($p, $x['v'], $autor); $n++; }
-            elseif (isset($x['u'])) { $u = $x['u']; q('INSERT INTO usuarios (id, rol, usuario, cedula, clave_hash, nombre, activo, creado) VALUES (?,?,?,?,?,?,?,?)', [$u['id'], $u['rol'], $u['usuario'], $u['cedula'], $u['clave_hash'], $u['nombre'], (int) $u['activo'], (int) $u['creado']]); }
+            elseif (isset($x['u'])) respaldo_reponer_usuario($x['u'], $tot);
+            elseif (isset($x['a'])) respaldo_reponer_ajuste($x['a'][0], $x['a'][1]);
+            elseif (isset($x['t'])) respaldo_reponer_telegram($x['t']);
             elseif (isset($x['f'])) { $fo = $x['f']; if (preg_match('/^[0-9a-f]{32}$/', (string) ($fo['id'] ?? ''))) q('INSERT INTO fotos (id, almacen, clave, tipo, bytes, autor, creado, carpeta) VALUES (?,?,?,?,?,?,?,?)', [$fo['id'], (string) $fo['almacen'], (string) $fo['clave'], (string) $fo['tipo'], (int) $fo['bytes'], $fo['autor'] ?? null, (int) $fo['creado'], $fo['carpeta'] ?? null]); }
         });
         foreach (q('SELECT path FROM docs WHERE eliminado=0')->fetchAll() as $r) if (!isset($vistos[$r['path']])) { doc_put($r['path'], null, $autor); $n++; }
