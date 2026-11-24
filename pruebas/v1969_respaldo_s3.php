@@ -70,7 +70,7 @@ try {
   try { respaldo_archivos_restaurar(basename($alt)); } catch (Throwable $e) {}
   $rs = json_decode((string) ajuste('respaldo_restauracion', ''), true); $T('BAK-03 una restauración que falla deja estado «fallida» con el error y queda en la auditoría', ($rs['estado'] ?? '') === 'fallida' && ($rs['error'] ?? '') !== '' && (bool) q1("SELECT 1 AS x FROM auditoria WHERE accion='respaldo_restauracion_fallida'"));
   // compatibilidad: un respaldo de archivos hecho con el formato de 1.9.68 se sigue leyendo (mismo formato)
-  $T('compatibilidad: respaldo_archivos_leer() (formato 1.9.68) sigue funcionando', (function () use ($o) { $k = 0; respaldo_archivos_leer(respaldo_dir() . '/' . $o['a'], function ($h, $b) use (&$k) { $k += strlen($b); }); return $k === 120 * 1048576; })());
+  $T('compatibilidad: respaldo_archivos_leer() (formato 1.9.68) sigue funcionando', (function () use ($o, $ids) { $k = 0; respaldo_archivos_leer(respaldo_dir() . '/' . $o['a'], function ($h, $b) use (&$k, $ids) { if (isset($ids[$h['id']]) && hash('sha256', $b) === $ids[$h['id']][1]) $k++; }); return $k === 3; })());
 } finally {
   if ($sv) { proc_terminate($sv); proc_close($sv); } if ($s3) { proc_terminate($s3); proc_close($s3); }
   foreach ($W as $f) @unlink(respaldo_dir() . '/' . $f);
