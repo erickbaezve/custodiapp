@@ -220,7 +220,7 @@ El botón **Contacto** del sistema (pie de página y pantalla de ingreso) abre u
 
 **Con nginx:** copie las reglas de `docs/HARDENING.md` (bloqueo de `datos/`, `lib/`, `config.local.php`, `cron.php` y cabeceras de seguridad) y recargue nginx.
 
-**Con Docker:** hay `Dockerfile` y `docker/` para Cloud Run, App Runner, ECS o `docker compose` en un VPS.
+**Con Docker:** hay `Dockerfile` y `docker/` para Cloud Run, App Runner, ECS o `docker compose` en un VPS. Desde 1.9.66 el `docker-compose.yml` no trae claves de ejemplo: primero `sh docker/generar_env.sh` (crea `docker/.env` con claves al azar; en una instalación existente use `RCC_DB_CLAVE_ACTUAL='su-clave' sh docker/generar_env.sh`) y luego `docker compose --env-file docker/.env -f docker/docker-compose.yml up -d`. La app escucha solo en `127.0.0.1:8080`: póngale delante su proxy con HTTPS. Detalle en `docs/auditoria/PROCEDIMIENTO_DESPLIEGUE.md`.
 
 ## 6. Actualizar a una versión nueva
 

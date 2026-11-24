@@ -2,6 +2,9 @@
 
 Estado de la aplicación (v91) y lo que debe hacer usted en el servidor. Marque cada punto.
 
+## 0. Auditoría de 1.9.66
+Hallazgos, estado y pruebas en `docs/auditoria/`. Docker: claves al azar con `docker/generar_env.sh`, puerto solo en 127.0.0.1 y base en red interna. Comprobar en su servidor (pendiente del dueño): `curl -I https://SU-DOMINIO/config.local.php`, `/datos/`, `/lib/db.php` → 403 o 404.
+
 ## 1. Ya hecho en el programa
 - Claves con bcrypt, bloqueo por intentos, sesión única, verificación en dos pasos, límites de intentos por IP y usuario.
 - Consultas preparadas (sin inyección SQL), permisos por rol en el servidor, tokens por encabezado (sin CSRF).

@@ -19,7 +19,7 @@ Si se pierde el servidor y con él `datos/.clave_maestra`, **ningún respaldo se
 - La misma clave también descifra los secretos de `config.local.php`.
 
 ## Restaurar
-1. **En el mismo servidor:** Configuración → Copias de seguridad → Restaurar. Antes de restaurar se crea una copia de lo actual.
+1. **En el mismo servidor:** Configuración → Copias de seguridad → Restaurar. Antes de restaurar se crea una copia de lo actual. Desde 1.9.66, al restaurar **se cierran todas las sesiones**: todos (también quien restauró) vuelven a ingresar. Las fotos **no** van en el respaldo de datos: están en `datos/fotos` o en su almacenamiento S3; cópielas aparte (pendiente: respaldo de fotos, ver `docs/auditoria/PLAN_REMEDIACION.md`).
 2. **En un servidor nuevo:**
    - Instale el sistema.
    - Antes de usarlo, copie la clave maestra original a `servidor/datos/.clave_maestra` (permisos 600), o defina `RCC_CLAVE_MAESTRA`.

@@ -13,6 +13,9 @@
 | PHP | Correcto | `display_errors=0` en la API; el panel «Seguridad» avisa de `expose_php`/`disable_functions` (solo se cambian en php.ini del hosting). |
 | HTTPS y cabeceras | Correcto | Redirección a HTTPS, HSTS, nosniff, `X-Frame-Options: DENY`, `Referrer-Policy`, CSP, Permissions-Policy, COOP/CORP. |
 
+## Auditoría 1.9.66 (24-nov-2026)
+Corregido y probado: BAK-01, GPS-02, GPS-03, AUTH-03, AUTH-04, INF-01. Pendiente: GPS-01 (Keystore/Keychain en las apps), BAK-02 (respaldo de fotos), DEP-01 (Leaflet con SRI o servido localmente), rotación del token, pruebas de carga y del servidor real. Detalle con archivo y línea en `docs/auditoria/HALLAZGOS_SEGURIDAD.md`.
+
 ## Corregido en v119
 1. **`cron.php` por web:** si no existía `RCC_CRON_CLAVE`, la clave `-` se aceptaba. Ahora exige una clave de 16+ caracteres; sin ella solo corre por línea de comandos.
 2. **Cambio de clave:** sin límite de intentos al verificar la clave actual → ahora 6 intentos / 15 min.
