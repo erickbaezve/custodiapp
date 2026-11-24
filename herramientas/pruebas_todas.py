@@ -196,6 +196,7 @@ P = [
     ("Auditoría 1.9.69 BAK-03: respaldo de 120 MB con 64 MB de memoria, S3 por streaming y estado real de la copia externa", ["php", "pruebas/v1969_respaldo_s3.php", str(srv)]),
     ("Auditoría 1.9.70 BAK-04: respaldo de datos por bloques (40.000 documentos con 64 MB), restauración por partes y sin cambios a medias", ["php", "pruebas/v1970_respaldo_datos.php", str(srv)]),
     ("Misión final 1.9.71: logout durante la rotación, aprobación con lecturas simultáneas y odómetro fuera de orden (SQLite)", ["php", "pruebas/v1971_concurrencia.php", str(srv)]),
+    ("Misión final 1.9.71: migraciones de esquema reproducibles (cli/migrar.php)", ["php", "pruebas/v1971_migrar.php", str(srv)]),
     ("Telemetría en la app (1.9.63)", ["node", "pruebas/v1963_telemetria_ui.js"]),
     ("Navegación: mapa que gira con el rumbo, rutas alternas y aviso de vía (1.9.65)", ["node", "pruebas/v1965_nav_rumbo.js"]),
     ("Vista en lista de Camiones y bases de datos en el celular (1.9.65)", ["node", "pruebas/v1965_lista_movil.js"]),

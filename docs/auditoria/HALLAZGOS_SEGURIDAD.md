@@ -51,3 +51,16 @@ El detalle, la causa raíz, las pruebas y los pendientes están en `INFORME_1.9.
   - **GPS-06.** Una lectura GPS podía borrar un odómetro recién aprobado (telemetría sin bloqueo). Corregido.
   - **BAK-04.** El respaldo de datos todavía se cifra entero en memoria. Pendiente, con propuesta.
 - **Pendientes:** GPS-01 en teléfonos reales, VPS real y el fallo intermitente de la prueba GPS (en estudio).
+
+## Actualización 1.9.70 y 1.9.71 (misión final)
+El detalle y la evidencia están en `INFORME_FINAL_1.9.71.md`.
+- **BAK-04** (1.9.70): respaldo de datos por bloques (`RCCENC2`). Corregido y probado.
+- **Corregidos con prueba simultánea real en SQLite y MariaDB:** AUTH-06, GPS-07 y GPS-08.
+- **Hallazgos nuevos, todos corregidos:**
+  - **DB-01.** `ajuste_guardar()` no era atómico: dos pedidos a la vez daban error 500. Era la causa del fallo intermitente de la prueba GPS.
+  - **AUTH-07.** El límite de intentos se podía pasar con pedidos simultáneos (40 de 40 con límite 30).
+  - **BAK-05.** S3 con puerto propio: la firma no incluía el puerto en el Host y las fotos daban 403.
+  - **INF-08.** El log de Apache de la imagen Docker guardaba la clave `k=` y los tokens de seguimiento.
+  - **INF-09.** Había dos Dockerfile y Compose usaba el que no tenía los cambios.
+  - **INF-10.** `generar_env.sh` terminaba con código de error.
+- **Pendientes:** GPS-01 en teléfonos reales, el VPS real y el retiro definitivo de `k=`.

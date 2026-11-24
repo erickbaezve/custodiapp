@@ -1,7 +1,7 @@
 #!/bin/bash
 # Servidor de pruebas con MySQL/MariaDB REAL (no SQLite). Uso: preparar_servidor_mysql.sh <carpeta servidor> <carpeta trabajo> <base> [host] [puerto] [usuario] [clave]
 # La base <base> se borra y se crea vacía. Pensado para un MariaDB de pruebas (p. ej. docker run mariadb:11 --port=3307), NUNCA para producción.
-SRC="$1"; W="$2"; BASE="$3"; H="${4:-127.0.0.1}"; P="${5:-3307}"; U="${6:-root}"; C="${7:-raizprueba}"
+SRC="$1"; W="$2"; BASE="$3"; H="${4:-127.0.0.1}"; P="${5:-3307}"; U="${6:-root}"; C="${7:?falta la clave de MariaDB (argumento 7)}"
 [[ "$BASE" =~ ^rccp_[a-z0-9_]+$ ]] || { echo "La base de pruebas debe empezar con rccp_ (protección contra borrar otra)"; exit 2; }
 rm -rf "$W/srv"; mkdir -p "$W/srv"; cp -R "$SRC/." "$W/srv/"; rm -rf "$W/srv/datos"; mkdir -p "$W/srv/datos"; touch "$W/srv/datos/sin_captcha.txt"
 php -r '$p=new PDO("mysql:host='"$H"';port='"$P"'","'"$U"'","'"$C"'"); $p->exec("DROP DATABASE IF EXISTS '"$BASE"'"); $p->exec("CREATE DATABASE '"$BASE"' CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");' || exit 1

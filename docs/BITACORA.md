@@ -31,6 +31,44 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.71 · 24 de noviembre de 2026 (Claude) — Misión final: auditoría, corrección integral y preparación para producción
+
+- **Informe ejecutivo:** `docs/auditoria/INFORME_FINAL_1.9.71.md`. Plan de despliegue y rollback: `ACTUALIZACION_Y_ROLLBACK_1.9.71.md`. Migraciones: `MIGRACIONES.md`. Respaldos: `docs/RESPALDOS.md` (reescrito).
+- **Entorno de pruebas real:**
+  - MariaDB 11.8 en Docker.
+  - S3 real con firma verificada: moto 5.0.28 con IAM (Docker Hub negó MinIO).
+  - Nginx 1.27 con HTTPS (certificado de prueba).
+  - Staging Docker completo: app + MariaDB + Nginx.
+- **Corregido con evidencia (la prueba falla con el código viejo y pasa con el nuevo):**
+  - AUTH-06.
+  - GPS-07 y GPS-08.
+  - `ajuste_guardar` atómico: el error «UNIQUE constraint failed: ajustes.clave» era la causa del fallo intermitente.
+  - Límite de intentos atómico: con 1.9.69 pasaban 40 de 40.
+  - Host firmado de S3 con puerto.
+  - Logs de Apache sin `k=` ni `?t=`.
+- **También corregido:**
+  - Dockerfile duplicado unificado.
+  - `generar_env.sh` con código de salida 0.
+  - Healthcheck en Compose.
+  - CORS con los encabezados propios.
+  - Índices `auditoria (accion, t)` y `sesiones_revocadas (t)`.
+  - `cli/migrar.php`.
+  - Texto del instalador.
+- **Pruebas nuevas:**
+  - `v1971_concurrencia` (10/10).
+  - `v1971_s3_real` (8/8).
+  - `v1971_migrar` (4/4).
+  - `herramientas/prueba_actualizacion_docker.sh` (10/10).
+  - La suite repite 5 pruebas de concurrencia contra MariaDB real (`RCC_PRUEBAS_MYSQL`) y la de S3 real (`RCC_S3_PRUEBA`).
+- **Ajuste de una prueba vieja:** `v1966_auditoria` pasaba gracias al error GPS-07 (guardaba el odómetro con una hora anterior a la posición del equipo). Ahora usa una hora de medición posterior.
+- **Revisión del paquete:** `pruebas/preparar_servidor_mysql.sh` traía como valor predeterminado la clave de la base de pruebas desechable. Ahora la exige como argumento. Se buscaron en los 4 paquetes las claves de S3 y de MariaDB de las pruebas: 0 apariciones. Las huellas están en `docs/auditoria/SHA256SUMS.txt`.
+- **Suite final:** 2785/2785, con las pasadas de MariaDB y S3 reales.
+- **Pendiente con motivo:**
+  - Apps compiladas y probadas en teléfonos (sin Android SDK ni macOS aquí).
+  - Validación en el VPS real.
+  - Instalador en tres idiomas.
+  - Retiro final de `k=`.
+
 ## 1.9.70 · 24 de noviembre de 2026 (Claude) — Respaldo de datos por bloques, mapa de flujos y manuales PDF
 
 - **BAK-04: respaldo de datos por bloques.**

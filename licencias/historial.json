@@ -1,5 +1,13 @@
 [
 {
+"v": "v389 · 1.9.71",
+"t": "**Versión final candidata a producción.** Cerrar sesión cierra todos los tokens de ese equipo aunque coincida con una renovación. Una lectura de odómetro vieja o rechazada ya no cambia el kilometraje. Los pedidos simultáneos ya no dan errores ni pasan el límite de intentos. Las fotos en S3 compatibles (MinIO, R2) funcionan con puerto propio. Los registros del servidor no guardan claves ni enlaces privados. Nuevo `php cli/migrar.php` para aplicar la base de datos después de actualizar. Configuración de Nginx con HTTPS lista (`docker/nginx/`)."
+},
+{
+"v": "v388 · 1.9.70",
+"t": "**Respaldos de bases grandes.** El respaldo diario de datos se arma y se restaura por partes: una base con 40.000 documentos se respalda con poca memoria, y si una restauración falla a la mitad no queda nada cambiado. Los respaldos anteriores se siguen abriendo. Nuevo **mapa de flujos** (`docs/flujos/flujos.html`): cómo funciona cada función, quién la usa, en qué plan está y dónde se encuentra. El menú dice «Itinerario» (antes tenía una falta)."
+},
+{
 "v": "v387 · 1.9.69",
 "t": "**Sesiones, odómetro y respaldos más seguros.** Cerrar sesión cierra también los tokens anteriores de ese equipo, y dos pedidos a la vez ya no crean dos sesiones. Dos coordinadores no pueden aprobar la misma lectura de odómetro, y una lectura GPS que llega mientras se aprueba no borra lo aprobado. Respaldos muestra el estado real de la copia externa (completada y verificada, pendiente o fallida, con el motivo) y de la última restauración. Los respaldos grandes ya no se cargan enteros en memoria. **Rotación de la clave maestra sin reinstalar.** En la consola del servidor, `php cli/clave_maestra.php rotar --si` cambia la clave y vuelve a cifrar los secretos y todos los respaldos (los viejos se siguen abriendo). Antes comprueba que todo abre; si algo falla, no cambia nada. Deja un respaldo de seguridad con la clave vieja y muestra la nueva para guardarla fuera del servidor. Ver «Respaldos»."
 },

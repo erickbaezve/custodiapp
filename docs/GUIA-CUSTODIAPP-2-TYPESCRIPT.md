@@ -440,7 +440,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 18. **Ids que solo difieren en mayúsculas** (`navx` y `navX`) chocan en páginas sin doctype (modo quirks). Use nombres distintos y siempre `<!doctype html>`.
 19. **Pantallas con mapa que se actualizan solas** (navegación): créelas fuera del render general para que el mapa no se destruya en cada actualización de datos.
 
-## 11. Estado al 24-nov-2026 (versión PHP 1.9.70)
+## 11. Estado al 24-nov-2026 (versión PHP 1.9.71)
 
 - Hecho y probado: todo lo de las secciones 5, 5.1 y 5.2. Detalle versión por versión en `docs/BITACORA.md` y `docs/seguimiento/versiones.html`.
 - Pendiente del dueño (no es código): revocar el token del bot de Telegram que se compartió en un chat; endurecer el VPS (llave SSH, firewall, fail2ban, MySQL cerrado); reglas de Nginx si se usa; SPF/DKIM/DMARC; almacenamiento S3 para respaldos; correr las pruebas en el VPS con MySQL.
@@ -500,3 +500,4 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 65. **Valide el despliegue de verdad** (1.9.68): el `docker-compose.yml` de 1.9.66 pasó la revisión de código y no arrancaba (YAML inválido por un «: » sin comillas). Levante el stack desde cero en cada entrega, pida por HTTP las rutas sensibles a un servidor web real y restaure un respaldo en otra instalación. Y una prueba de concurrencia debe fallar con el código viejo: si no falla, no prueba nada.
 66. **Pruebe el código nativo aunque no haya teléfono** (1.9.69): compile contra las clases reales de la plataforma (en Android, `android-all` de Robolectric) y ejecute la lógica de seguridad en la JVM con el almacén de llaves simulado. No reemplaza el teléfono, pero detecta errores de tipos y de migración antes de compilar la app.
 67. **«Leer y después escribir» siempre es una carrera** (1.9.69): la rotación de sesiones, la aprobación de odómetros y la telemetría leían, decidían y escribían en pasos separados. Con 10 pedidos a la vez se crearon hasta 4 sesiones sucesoras. La decisión debe estar dentro de la escritura (UPDATE condicional y rowCount) o de una transacción con bloqueo. En SQLite, PDO no ve un BEGIN hecho con exec(): use helpers propios.
+68. **Pruebe contra el motor de producción** (1.9.71): con SQLite, la revocación durante una rotación, el «leer y después insertar» de los ajustes y el límite de intentos fallaban de forma distinta que con MariaDB. Use MariaDB o MySQL reales en las pruebas de concurrencia, un S3 real con firma verificada (no un simulador que acepte cualquier firma) y revise los logs del servidor web buscando secretos.

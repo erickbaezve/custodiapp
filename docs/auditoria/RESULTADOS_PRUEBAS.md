@@ -55,3 +55,28 @@ No ejecutables aquí (pendientes, no aprobadas): apps Android/iOS/escritorio, `d
 - `evidencias/1.9.69_respaldo_memoria.txt`: con 64 MB, «memoria agotada» frente a 30 MB de pico para 120 MB.
 
 **No probado aquí:** apps compiladas en teléfonos reales y el VPS real (ver `INFORME_1.9.69.md` §3).
+
+## 1.9.71 (24-nov-2026) — misión final
+
+**Suite completa: 2785/2785 comprobaciones**, versión 1.9.71, en 139 pruebas. Se corrió con las dos pasadas opcionales activas:
+- `RCC_PRUEBAS_MYSQL`: repite contra **MariaDB 11.8 real** las pruebas de GPS (26/26), sesiones (22/22), rotación (16/16), aprobación de odómetro (9/9) y la nueva de concurrencia (10/10).
+- `RCC_S3_PRUEBA`: corre la prueba de **S3 real** con firma verificada (moto 5.0.28 con IAM): 8/8.
+
+**Pruebas nuevas:**
+- `v1971_concurrencia.php`: 10/10 en SQLite y en MariaDB. Cubre AUTH-06, GPS-07, GPS-08 y el límite de intentos.
+- `v1971_s3_real.php`: 8/8.
+- `v1971_migrar.php`: 4/4.
+- `v1970_respaldo_datos.php`: 10/10.
+
+**Fuera de la suite** (Docker, con su evidencia en `evidencias/`):
+- Actualización real 1.9.69 → 1.9.71 y rollback con MariaDB: 10/10 (`herramientas/prueba_actualizacion_docker.sh`).
+- Staging Docker + MariaDB + Nginx 1.27 con HTTPS: instalación desde cero y `verificar_vps.sh` 22/22. Sin secretos en los logs de Apache ni de Nginx.
+
+**Con el código anterior, las pruebas nuevas fallan:** tokens vivos después del logout, kilometraje cambiado, error 500 al guardar ajustes, 40 de 40 ingresos con límite 30 y 403 en las fotos de S3. Ver `evidencias/1.9.71_*`.
+
+**Otras comprobaciones:** `php -l` en 57 archivos y `node --check` sin errores; `npm audit` da 0 en escritorio y móvil.
+
+**No probado aquí (no se da por aprobado):**
+- APK e IPA compilados y su prueba en teléfonos: falta el Android SDK (dl.google.com bloqueado) y macOS.
+- VPS real.
+- Carga sostenida.
