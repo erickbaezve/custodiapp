@@ -31,6 +31,15 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.62 · 24 de noviembre de 2026 (Claude) — Permisos por usuario
+
+- Pedido: lo pendiente de la lista («permisos finos por usuario»).
+- **Permisos por usuario.** Al editar un operador (Usuarios → Editar datos) el coordinador marca qué puede hacer: crear y editar servicios, eliminar servicios y registros, aprobar o rechazar reportes, crear y cambiar custodios/choferes/camiones/clientes/rutas, y llevar el mantenimiento y gastos de la flota. Por defecto todo está permitido. Siempre puede ver los servicios, enviar reportes y usar el chat. En la app, si no tiene un permiso, el botón avisa «No tiene permiso para esto… Pídaselo a un coordinador»; y **el servidor lo hace cumplir** aunque se intente por otro camino (sincronización, Telegram o la aprobación del convoy). El operador no puede darse permisos desde su perfil; el coordinador siempre puede todo.
+- Archivos: `servidor/lib/docs.php` (`PERMISOS_OP`, `permiso_op`, reglas del operador en `puede_escribir`, `permisos` protegido en el perfil), `servidor/api/index.php` (`usuario_editar` guarda los permisos), `servidor/lib/tg_sala.php` (aprobar/rechazar por Telegram), `app/rastreo.html` (`PERMISOS`, `perm`, `permClick`, `permChecks`).
+- Decisión: sin «crear y editar servicios» el servidor no deja crear servicios pero sí actualizar los existentes (los reportes cambian su ubicación y estado); la edición se bloquea en la app.
+- Pruebas: `v1962_permisos.php` (10), `v1962_permisos_ui.js` (6).
+- Pendiente de la lista: solo la telemetría (requiere los equipos rastreadores en los camiones).
+
 ## 1.9.61 · 24 de noviembre de 2026 (Claude) — Mantenimiento y gastos de la flota y portal del cliente
 
 - Pedido: «haz lo que está pendiente, no necesitas que te apruebe nada».

@@ -982,6 +982,7 @@ case 'usuario_editar': {
     if (array_key_exists('foto', $in)) $cam['foto'] = preg_replace('/[^A-Za-z0-9_-]/', '', (string) $in['foto']);
     $hh = fn($v) => preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', (string) $v) ? $v : null;
     if ($rol === 'operador' && is_array($in['horario'] ?? null)) $cam['horario'] = ['ini' => $hh($in['horario']['ini'] ?? '') ?? '07:00', 'fin' => $hh($in['horario']['fin'] ?? '') ?? '19:00'];
+    if ($rol === 'operador' && is_array($in['permisos'] ?? null)) { $PP = []; foreach (PERMISOS_OP as $pk) $PP[$pk] = ($in['permisos'][$pk] ?? true) !== false; $cam['permisos'] = $PP; } // 1.9.62
     $ced = $esc ? doc_norm($doc, $docTipo) : null;
     // Cambio de nombre de usuario (no aplica a custodio/chofer, que entran con su cédula)
     $nuevoU = null;

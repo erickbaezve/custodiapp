@@ -181,6 +181,8 @@ P = [
     ("Mantenimiento y gastos de la flota (1.9.61)", ["node", "pruebas/v1961_flota.js"]),
     ("Portal del cliente: permisos en el servidor (1.9.61)", ["php", "pruebas/v1961_portal.php", str(srv)]),
     ("Portal del cliente: pedir servicios, cumplidos y solicitudes en la sala (1.9.61)", ["node", "pruebas/v1961_portal_ui.js"]),
+    ("Permisos por operador en el servidor (1.9.62)", ["php", "pruebas/v1962_permisos.php", str(srv)]),
+    ("Permisos por operador en la app (1.9.62)", ["node", "pruebas/v1962_permisos_ui.js"]),
     ("Segundo chofer: acceso al servicio en el servidor (1.9.55)", ["php", "pruebas/v1955_chofer2.php", str(srv)]),
     ("Telegram: webhook con 403 se repara o se explica", ["php", "pruebas/v1918_telegram_webhook.php", str(srv)]),
     ("Barrido de pantallas (roles, tamaños y temas)", ["node", "pruebas/barrido.js"]),

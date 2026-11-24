@@ -24498,5 +24498,70 @@
 "Portal del cliente: mostrarle sus servicios entregados de los últimos 120 días para descargar el cumplido",
 "Customer portal: show them their services delivered in the last 120 days to download the proof of delivery",
 "Portal do cliente: mostrar os serviços entregues nos últimos 120 dias para baixar o comprovante"
+],
+[
+"Crear y editar servicios",
+"Create and edit services",
+"Criar e editar serviços"
+],
+[
+"Eliminar servicios y registros",
+"Delete services and records",
+"Excluir serviços e registros"
+],
+[
+"Aprobar o rechazar reportes",
+"Approve or reject reports",
+"Aprovar ou recusar relatórios"
+],
+[
+"Crear y cambiar custodios, choferes, camiones, clientes y rutas",
+"Create and change escorts, drivers, trucks, customers and routes",
+"Criar e alterar escoltas, motoristas, caminhões, clientes e rotas"
+],
+[
+"Mantenimiento y gastos de la flota",
+"Fleet maintenance and expenses",
+"Manutenção e despesas da frota"
+],
+[
+"Permisos de este operador",
+"Permissions of this operator",
+"Permissões deste operador"
+],
+[
+"Siempre puede ver los servicios, enviar reportes y usar el chat.",
+"They can always see the services, send reports and use the chat.",
+"Sempre pode ver os serviços, enviar relatórios e usar o chat."
+],
+[
+"No tiene permiso para esto (",
+"You do not have permission for this (",
+"Você não tem permissão para isto ("
+],
+[
+"). Pídaselo a un coordinador.",
+"). Ask a coordinator.",
+"). Peça a um coordenador."
+],
+[
+"No tiene permiso para aprobar reportes.",
+"You do not have permission to approve reports.",
+"Você não tem permissão para aprovar relatórios."
+],
+[
+"No tiene permiso para eliminar.",
+"You do not have permission to delete.",
+"Você não tem permissão para excluir."
+],
+[
+"Sin permiso",
+"No permission",
+"Sem permissão"
+],
+[
+"No tiene permiso para aprobar o rechazar reportes. Pídaselo a un coordinador.",
+"You do not have permission to approve or reject reports. Ask a coordinator.",
+"Você não tem permissão para aprovar ou recusar relatórios. Peça a um coordenador."
 ]
 ]

@@ -258,6 +258,7 @@ function tgs_tg_html($s, $rep, $filas, $mapa) {
     return $t . ($mapa ? "\n" . '🗺 <a href="' . htmlspecialchars($mapa, ENT_QUOTES, 'UTF-8') . '">Ver en el mapa</a>' : '');
 }
 function tgs_aprobar($path, $d, $u, $canal = 'Telegram') { $suf = $canal !== '' ? ' (' . $canal . ')' : '';
+    $pfa = doc_get('perfiles/' . ($u['uid'] ?? '')) ?: []; if (($pfa['rol'] ?? '') === 'operador' && (($pfa['permisos']['aprobar'] ?? true) === false)) return [false, 'No tiene permiso para aprobar reportes.']; // 1.9.62
     $sid = (string) ($d['servicioId'] ?? ''); $s = $sid !== '' ? doc_get('servicios/' . $sid) : null; if (!$s) return [false, 'El servicio ya no existe.'];
     $rep = ['t' => (string) ($d['t'] ?? gmdate('c')), 'ubicacion' => (string) ($d['ubicacion'] ?? ''), 'coords' => (string) ($d['coords'] ?? ''), 'estado' => (string) (($d['estado'] ?? '') ?: ($s['estado'] ?? 'ruta')), 'novedadTipo' => (string) ($d['novedadTipo'] ?? ''), 'novedad' => (string) ($d['novedad'] ?? ''),
         'porId' => (string) ($d['porId'] ?? ''), 'porNombre' => 'Custodio', 'escoltaNombre' => (string) ($d['porNombre'] ?? ''), 'fotos' => array_values((array) ($d['fotos'] ?? [])), 'fuente' => 'escolta', 'aprobadoPor' => $u['uid'], 'aprobadoNombre' => $u['nombre'] . $suf];
@@ -271,6 +272,7 @@ function tgs_aprobar($path, $d, $u, $canal = 'Telegram') { $suf = $canal !== '' 
     return [true, $co];
 }
 function tgs_rechazar($path, $d, $u, $motivo) {
+    $pfa = doc_get('perfiles/' . ($u['uid'] ?? '')) ?: []; if (($pfa['rol'] ?? '') === 'operador' && (($pfa['permisos']['aprobar'] ?? true) === false)) return false; // 1.9.62
     doc_put($path, array_merge($d, ['rev' => 'rechazado', 'motivo' => $motivo, 'revisadoPor' => $u['uid'], 'revisadoNombre' => $u['nombre'] . ' (Telegram)', 'revisadoEn' => gmdate('Y-m-d\TH:i:s.v\Z')]), $u['uid']);
     try { require_once __DIR__ . '/tg_mas.php'; tgm_avisar_revision(doc_get($path) ?: []); } catch (Throwable $e) {} // 1.9.35
     try { auditar('reporte_rechazado_tg', ($d['numero'] ?? '') . ' · ' . $motivo, $u['uid']); } catch (Throwable $e) {}
@@ -311,7 +313,7 @@ function tgs_mensaje($chat, $m) {
     if ($x && ($x['t'] ?? 0) > time() - 900 && $txt !== '' && $txt[0] !== '/') {
         ajuste_guardar('tgsx:' . $chat, ''); $pd = tgs_pend_de((string) $x['h']);
         if (!$pd) { tgr_enviar($chat, tgr_aviso('ℹ️', 'Ya revisado', 'Ese reporte ya fue revisado por otra persona.')); return true; }
-        tgs_rechazar($pd[0], $pd[1], $u, mb_substr($txt, 0, 300));
+        if (tgs_rechazar($pd[0], $pd[1], $u, mb_substr($txt, 0, 300)) === false) { tgr_enviar($chat, tgr_aviso('⛔', 'Sin permiso', 'No tiene permiso para aprobar o rechazar reportes. Pídaselo a un coordinador.')); return true; }
         return tgs_pend_lista($chat, 0, tgr_tarjeta('✖ Reporte no enviado · Guía ' . tgh($pd[1]['numero'] ?? ''), [['👤', 'Avisado', $pd[1]['porNombre'] ?? 'quien lo hizo'], ['📝', 'Motivo', mb_substr($txt, 0, 300)]]) . (count(tgs_pendientes()) ? "\n\n" . '➡️ <b>Siguiente:</b>' : ''));
     }
     if ($txt === '' || preg_match('#^/(start|menu|sala|inicio)\b#i', $txt)) return tgs_menu($chat, $u);
@@ -374,7 +376,7 @@ function tgs_boton($chat, $data, $msgId = null) {
     if (preg_match('/^g:xm:([0-9a-f]{16}):(\d)$/', $data, $mm)) {
         ajuste_guardar('tgsx:' . $chat, ''); $pd = tgs_pend_de($mm[1]); $mo = TGS_MOTIVOS[(int) $mm[2]] ?? '';
         if (!$pd || $mo === '') { tgr_enviar($chat, tgr_aviso('ℹ️', 'Ya revisado', 'Ese reporte ya fue revisado.'), tgs_kb_menu([[['text' => '📋 Por aprobar', 'callback_data' => 'g:p']]])); return true; }
-        tgs_rechazar($pd[0], $pd[1], $u, $mo);
+        if (tgs_rechazar($pd[0], $pd[1], $u, $mo) === false) { tgr_enviar($chat, tgr_aviso('⛔', 'Sin permiso', 'No tiene permiso para aprobar o rechazar reportes. Pídaselo a un coordinador.')); return true; }
         return tgs_pend_lista($chat, 0, '✖ <b>No enviado</b> · Guía ' . tgh($pd[1]['numero'] ?? '') . "\n" . '📝 <i>' . tgh($mo) . '</i> · se avisó a ' . tgh($pd[1]['porNombre'] ?? 'quien lo hizo') . (count(tgs_pendientes()) ? "\n" . TGR_LINEA . "\n" . '➡️ <b>Siguiente:</b>' : ''));
     }
     if (preg_match('/^g:ac:([0-9a-f]{16})$/', $data, $mm)) {
