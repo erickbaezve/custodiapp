@@ -1,5 +1,9 @@
 [
 {
+"v": "v383 · 1.9.65",
+"t": "**Navegación: el mapa gira y rutas alternas.** (1) Botón **«🧭 Rumbo»**: el mapa gira para que hacia arriba quede hacia donde va el camión (como Google Maps); con **«🧭 Norte»** queda fijo con el norte arriba (se recuerda la elección). (2) Botón **«Rutas»**: busca hasta 2 rutas alternas al mismo destino, las dibuja en el mapa (punteadas, de otro color) con su distancia y tiempo, y el custodio elige cuál seguir. (3) Si se sale de la ruta (vía cerrada, desvío), la app ya **recalcula sola** el camino desde donde esté. (4) Botón **«⚠ Vía»** (custodio/chofer): avisa a la sala «Vía cerrada o derrumbe», «Congestión vehicular» o «Protesta o trancazo»: se abre el reporte con esa novedad y la ubicación. **Camiones (y demás bases de datos) «en lista» en el celular:** placa, datos y botones uno debajo del otro a todo el ancho; antes el tipo salía letra por letra y los botones se salían de la pantalla."
+},
+{
 "v": "v382 · 1.9.64",
 "t": "**Portal del cliente en el celular:** ya no se sale de la pantalla (las pestañas «Solicitar servicio», «Mis solicitudes» y «Entregados y cumplidos» van en 3 columnas con el texto partido, y las tarjetas y el botón «Descargar cumplido» ocupan el ancho)."
 },
