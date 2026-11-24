@@ -24563,5 +24563,50 @@
 "No tiene permiso para aprobar o rechazar reportes. Pídaselo a un coordinador.",
 "You do not have permission to approve or reject reports. Ask a coordinator.",
 "Você não tem permissão para aprovar ou recusar relatórios. Peça a um coordenador."
+],
+[
+"Cadena de frío: temperatura mínima (°C)",
+"Cold chain: minimum temperature (°C)",
+"Cadeia de frio: temperatura mínima (°C)"
+],
+[
+"Cadena de frío: temperatura máxima (°C)",
+"Cold chain: maximum temperature (°C)",
+"Cadeia de frio: temperatura máxima (°C)"
+],
+[
+"Encendido",
+"On",
+"Ligado"
+],
+[
+"Apagado",
+"Off",
+"Desligado"
+],
+[
+"Puerta abierta",
+"Door open",
+"Porta aberta"
+],
+[
+"Puerta cerrada",
+"Door closed",
+"Porta fechada"
+],
+[
+"Telemetría del equipo GPS",
+"GPS device telemetry",
+"Telemetria do equipamento GPS"
+],
+[
+"🌡 Temperatura fuera de rango: ",
+"🌡 Temperature out of range: ",
+"🌡 Temperatura fora da faixa: "
+],
+[
+"🚨 Alarma del equipo GPS: ",
+"🚨 GPS device alarm: ",
+"🚨 Alarme do equipamento GPS: "
 ]
 ]

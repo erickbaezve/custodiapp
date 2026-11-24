@@ -31,6 +31,15 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.63 · 24 de noviembre de 2026 (Claude) — Telemetría lista para los rastreadores
+
+- Pedido: «si te falta algo más hazlo». Lo último de la lista era la telemetría; se dejó lista para cuando lleguen los equipos.
+- **Telemetría lista para los rastreadores.** Cuando el equipo GPS del camión la envíe, Custodiapp lee **encendido, combustible, temperatura, puerta, batería, odómetro y alarmas** (nombres habituales de Traccar, OsmAnd/Traccar Client y webhook genérico, también dentro de «telemetria»). Se ve en el detalle del servicio y en el panel del custodio/chofer («Telemetría del equipo GPS»), resaltando lo que está mal (temperatura fuera de rango, puerta abierta, combustible bajo, alarma). Si el servicio lleva **cadena de frío** y la temperatura sale del rango (Configurar empresa → Operación: mínima y máxima, por defecto 2 a 8 °C), o el equipo manda una **alarma** (pánico, corte de energía…), la sala recibe un aviso por Telegram (una vez por hora por servicio y tipo). El **odómetro** del equipo actualiza el kilometraje del camión en Mantenimiento y gastos.
+- Archivos: `servidor/lib/gps.php` (`gps_telem`, `gps_telem_guardar`, `gps_telem_alertas`, columna `telem`), `app/rastreo.html` (`telemChips`, `telemVer`, `tempMin`/`tempMax`).
+- Cuidado: en Traccar «battery» viene en voltios; solo se usa «batteryLevel»/«batt» como porcentaje. «totalDistance» viene en metros.
+- Pruebas: `v1963_telemetria.php` (10), `v1963_telemetria_ui.js` (4).
+- Pendiente: probar con un rastreador real (los nombres de los campos cambian según el modelo; si alguno no se lee, se agrega a `gps_telem`).
+
 ## 1.9.62 · 24 de noviembre de 2026 (Claude) — Permisos por usuario
 
 - Pedido: lo pendiente de la lista («permisos finos por usuario»).

@@ -423,7 +423,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 18. **Ids que solo difieren en mayúsculas** (`navx` y `navX`) chocan en páginas sin doctype (modo quirks). Use nombres distintos y siempre `<!doctype html>`.
 19. **Pantallas con mapa que se actualizan solas** (navegación): créelas fuera del render general para que el mapa no se destruya en cada actualización de datos.
 
-## 11. Estado al 22-nov-2026 (versión PHP 1.9.62)
+## 11. Estado al 22-nov-2026 (versión PHP 1.9.63)
 
 - Hecho y probado: todo lo de las secciones 5, 5.1 y 5.2. Detalle versión por versión en `docs/BITACORA.md` y `docs/seguimiento/versiones.html`.
 - Pendiente del dueño (no es código): revocar el token del bot de Telegram que se compartió en un chat; endurecer el VPS (llave SSH, firewall, fail2ban, MySQL cerrado); reglas de Nginx si se usa; SPF/DKIM/DMARC; almacenamiento S3 para respaldos; correr las pruebas en el VPS con MySQL.
@@ -478,3 +478,4 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 60. **Autocompletar respetando al proveedor** (1.9.60): el Nominatim público prohíbe autocompletar; las sugerencias salen primero de datos propios (catálogo y direcciones usadas) y solo se consulta un proveedor externo que lo permita (LocationIQ). Las sugerencias se pintan sin redibujar el formulario.
 61. **El cliente escribe solo lo suyo, y solo una vez** (1.9.61): una solicitud del portal la crea el cliente (dueño = su uid, de sus empresas, en estado pendiente) y después solo la cambia la sala. Valide estas tres cosas en el servidor, no en la pantalla.
 62. **Permisos: la pantalla avisa, el servidor decide** (1.9.62): cada permiso se revisa en el servidor en todos los caminos (sincronización, API, Telegram); la app solo evita que la persona intente algo que será rechazado. Lo que no está marcado se permite, para no romper cuentas existentes.
+63. **Telemetría: un traductor por proveedor** (1.9.63): cada plataforma nombra distinto los mismos datos (ignition/ign, fuel/fuelLevel, totalDistance en metros, battery en voltios). Normalice a un formato propio en un solo lugar y pruebe con ejemplos de cada proveedor.

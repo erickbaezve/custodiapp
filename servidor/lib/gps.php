@@ -13,27 +13,40 @@ require_once __DIR__ . '/seguridad.php';
 function gps_clave_ok($disp, $clave) { return $disp && !empty($disp['clave_hash']) && hash_equals($disp['clave_hash'], hash('sha256', 'gps:' . (string) $clave)); }
 
 // Normaliza cualquiera de los formatos a [id, clave, lat, lon, t(ms), vel(km/h), rumbo, alt, evento]
+/* 1.9.63: telemetría de los rastreadores (cuando se instalen): encendido, combustible, temperatura, puerta, batería, odómetro y alarma.
+   Se leen los nombres habituales de Traccar (attributes), OsmAnd/Traccar Client y de un webhook genérico («telemetria» o campos sueltos). */
+function gps_telem($a) {
+    if (!is_array($a)) return null; $o = []; $b = fn($v) => in_array(strtolower((string) $v), ['1', 'true', 'on', 'si', 'sí', 'yes', 'abierta', 'open'], true);
+    foreach (['ignition', 'ign', 'encendido', 'motor'] as $k) if (isset($a[$k]) && $a[$k] !== '') { $o['ign'] = $b($a[$k]); break; }
+    foreach (['fuel', 'fuelLevel', 'combustible', 'fuel1'] as $k) if (isset($a[$k]) && is_numeric($a[$k])) { $o['comb'] = round((float) $a[$k], 1); break; }
+    foreach (['temp1', 'temperature', 'temp', 'temperatura', 'deviceTemp'] as $k) if (isset($a[$k]) && is_numeric($a[$k])) { $o['temp'] = round((float) $a[$k], 1); break; }
+    foreach (['door', 'door1', 'puerta'] as $k) if (isset($a[$k]) && $a[$k] !== '') { $o['puerta'] = $b($a[$k]); break; }
+    foreach (['batteryLevel', 'batt', 'bateria'] as $k) if (isset($a[$k]) && is_numeric($a[$k])) { $v = (float) $a[$k]; $o['bat'] = $v <= 1 && $k !== 'batteryLevel' ? round($v * 100) : round($v); break; }
+    foreach (['totalDistance', 'odometer', 'odometro', 'odo'] as $k) if (isset($a[$k]) && is_numeric($a[$k])) { $v = (float) $a[$k]; $o['odo'] = (int) round($k === 'totalDistance' || $v > 5e6 ? $v / 1000 : $v); break; }
+    foreach (['alarm', 'alarma'] as $k) if (!empty($a[$k]) && is_scalar($a[$k])) { $o['alarma'] = mb_substr((string) $a[$k], 0, 40); break; }
+    return $o ?: null;
+}
 function gps_leer() {
     $raw = file_get_contents('php://input'); $j = json_decode((string) $raw, true); $g = $_GET + $_POST;
     $user = $_SERVER['PHP_AUTH_USER'] ?? ''; $pass = $_SERVER['PHP_AUTH_PW'] ?? '';
     if (!$user && preg_match('/^Basic\s+(.+)$/i', $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '', $m)) { $p = explode(':', (string) base64_decode($m[1]), 2); $user = $p[0] ?? ''; $pass = $p[1] ?? ''; }
     if (is_array($j) && ($j['_type'] ?? '') !== '') { // OwnTracks
         if ($j['_type'] !== 'location') return ['ignorar' => true];
-        return ['id' => $user ?: ($_SERVER['HTTP_X_LIMIT_D'] ?? ''), 'clave' => $pass ?: ($g['k'] ?? ''), 'lat' => $j['lat'] ?? null, 'lon' => $j['lon'] ?? null, 't' => isset($j['tst']) ? (int) $j['tst'] * 1000 : ahora_ms(), 'vel' => isset($j['vel']) ? (float) $j['vel'] : null, 'rumbo' => $j['cog'] ?? null, 'alt' => $j['alt'] ?? null, 'evento' => $j['t'] ?? null, 'fuente' => 'owntracks'];
+        return ['id' => $user ?: ($_SERVER['HTTP_X_LIMIT_D'] ?? ''), 'clave' => $pass ?: ($g['k'] ?? ''), 'lat' => $j['lat'] ?? null, 'lon' => $j['lon'] ?? null, 't' => isset($j['tst']) ? (int) $j['tst'] * 1000 : ahora_ms(), 'vel' => isset($j['vel']) ? (float) $j['vel'] : null, 'rumbo' => $j['cog'] ?? null, 'alt' => $j['alt'] ?? null, 'evento' => $j['t'] ?? null, 'fuente' => 'owntracks', 'tel' => gps_telem(['batt' => $j['batt'] ?? null])];
     }
     if (is_array($j) && isset($j['position'])) { // Traccar servidor (forward)
         $p = $j['position']; $t = strtotime((string) ($p['fixTime'] ?? $p['deviceTime'] ?? 'now'));
-        return ['id' => $j['device']['uniqueId'] ?? '', 'clave' => $g['k'] ?? $pass, 'lat' => $p['latitude'] ?? null, 'lon' => $p['longitude'] ?? null, 't' => $t ? $t * 1000 : ahora_ms(), 'vel' => isset($p['speed']) ? round($p['speed'] * 1.852, 1) : null, 'rumbo' => $p['course'] ?? null, 'alt' => $p['altitude'] ?? null, 'evento' => $j['event']['type'] ?? null, 'fuente' => 'traccar'];
+        return ['id' => $j['device']['uniqueId'] ?? '', 'clave' => $g['k'] ?? $pass, 'lat' => $p['latitude'] ?? null, 'lon' => $p['longitude'] ?? null, 't' => $t ? $t * 1000 : ahora_ms(), 'vel' => isset($p['speed']) ? round($p['speed'] * 1.852, 1) : null, 'rumbo' => $p['course'] ?? null, 'alt' => $p['altitude'] ?? null, 'evento' => $j['event']['type'] ?? null, 'fuente' => 'traccar', 'tel' => gps_telem((array) ($p['attributes'] ?? []))];
     }
     if (is_array($j) && isset($j['imei'])) { // webhook genérico
-        return ['id' => $j['imei'], 'clave' => $g['k'] ?? ($j['clave'] ?? $pass), 'lat' => $j['lat'] ?? null, 'lon' => $j['lon'] ?? null, 't' => isset($j['t']) ? (is_numeric($j['t']) ? (int) $j['t'] * ((int) $j['t'] < 1e11 ? 1000 : 1) : (strtotime($j['t']) ?: time()) * 1000) : ahora_ms(), 'vel' => $j['speed'] ?? $j['vel'] ?? $j['velocidad'] ?? null, 'rumbo' => $j['course'] ?? null, 'alt' => $j['alt'] ?? null, 'evento' => $j['evento'] ?? null, 'fuente' => 'webhook'];
+        return ['id' => $j['imei'], 'clave' => $g['k'] ?? ($j['clave'] ?? $pass), 'lat' => $j['lat'] ?? null, 'lon' => $j['lon'] ?? null, 't' => isset($j['t']) ? (is_numeric($j['t']) ? (int) $j['t'] * ((int) $j['t'] < 1e11 ? 1000 : 1) : (strtotime($j['t']) ?: time()) * 1000) : ahora_ms(), 'vel' => $j['speed'] ?? $j['vel'] ?? $j['velocidad'] ?? null, 'rumbo' => $j['course'] ?? null, 'alt' => $j['alt'] ?? null, 'evento' => $j['evento'] ?? null, 'fuente' => 'webhook', 'tel' => gps_telem(is_array($j['telemetria'] ?? null) ? $j['telemetria'] : $j)];
     }
     // Traccar Client / OsmAnd (parámetros en la URL o formulario)
     if (isset($g['lat'], $g['lon']) || isset($g['location'])) {
         $lat = $g['lat'] ?? null; $lon = $g['lon'] ?? null;
         if (isset($g['location'])) { $ll = explode(',', (string) $g['location']); $lat = $ll[0] ?? null; $lon = $ll[1] ?? null; }
         $ts = $g['timestamp'] ?? ''; $t = is_numeric($ts) ? (int) $ts * ((int) $ts < 1e11 ? 1000 : 1) : ((strtotime((string) $ts) ?: time()) * 1000);
-        return ['id' => $g['id'] ?? $g['deviceid'] ?? '', 'clave' => $g['k'] ?? $pass, 'lat' => $lat, 'lon' => $lon, 't' => $t, 'vel' => isset($g['kmh']) ? round((float) $g['kmh'], 1) : (isset($g['ms']) ? round((float) $g['ms'] * 3.6, 1) : (isset($g['speed']) ? round((float) $g['speed'] * 1.852, 1) : null)), 'rumbo' => $g['bearing'] ?? null, 'alt' => $g['altitude'] ?? null, 'evento' => $g['event'] ?? null, 'fuente' => 'traccar-client'];
+        return ['id' => $g['id'] ?? $g['deviceid'] ?? '', 'clave' => $g['k'] ?? $pass, 'lat' => $lat, 'lon' => $lon, 't' => $t, 'vel' => isset($g['kmh']) ? round((float) $g['kmh'], 1) : (isset($g['ms']) ? round((float) $g['ms'] * 3.6, 1) : (isset($g['speed']) ? round((float) $g['speed'] * 1.852, 1) : null)), 'rumbo' => $g['bearing'] ?? null, 'alt' => $g['altitude'] ?? null, 'evento' => $g['event'] ?? null, 'fuente' => 'traccar-client', 'tel' => gps_telem($g)];
     }
     return null;
 }
@@ -53,14 +66,37 @@ function gps_recibir() {
 function gps_punto($d, $id, $lat, $lon, $p) {
     $t = min((int) $p['t'], ahora_ms() + 60000); $vel = ($p['vel'] ?? null) !== null ? round((float) $p['vel'], 1) : null; $p += ['rumbo' => null, 'alt' => null, 'evento' => null, 'fuente' => 'webhook'];
     esquema_gps_asig(); $iv = max(1, min(60, (int) ($d['intervalo'] ?? 15) ?: 15)); $ult = (int) (q1('SELECT MAX(t) AS m FROM gps_posiciones WHERE imei=?', [$id])['m'] ?? 0);
-    if ($ult && abs($t - $ult) < $iv * 48000 && empty($p['evento'])) { q('UPDATE gps_dispositivos SET ultimo=?, lat=?, lon=?, vel=? WHERE imei=?', [$t, $lat, $lon, $vel, $id]); return [200, '[]']; } // el recorrido guarda un punto por intervalo configurado (80 %)
+    if ($ult && abs($t - $ult) < $iv * 48000 && empty($p['evento']) && empty($p['tel']['alarma'])) { q('UPDATE gps_dispositivos SET ultimo=?, lat=?, lon=?, vel=? WHERE imei=?', [$t, $lat, $lon, $vel, $id]); gps_telem_guardar($d, $id, $p['tel'] ?? null); return [200, '[]']; } // el recorrido guarda un punto por intervalo configurado (80 %)
     q('INSERT INTO gps_posiciones (imei, t, recibido, lat, lon, vel, rumbo, alt, evento, fuente) VALUES (?,?,?,?,?,?,?,?,?,?)', [$id, $t, ahora_ms(), $lat, $lon, $vel, $p['rumbo'], $p['alt'], $p['evento'] ? mb_substr((string) $p['evento'], 0, 40) : null, $p['fuente']]);
     q('UPDATE gps_dispositivos SET ultimo=?, lat=?, lon=?, vel=? WHERE imei=?', [$t, $lat, $lon, $vel, $id]);
+    $d['_tel'] = gps_telem_guardar($d, $id, $p['tel'] ?? null);
     gps_actualizar_servicio($d, $lat, $lon, $vel, $t, $p['fuente']);
     return [200, '[]'];
 }
 
 // Refleja la posición en el servicio en curso del vehículo (como máximo cada 2 minutos, para no saturar la sincronización)
+/* 1.9.63: guarda la última telemetría del equipo, pasa el odómetro al kilometraje del camión (módulo de flota) y devuelve la telemetría */
+function gps_telem_guardar($d, $id, $tel) {
+    if (!$tel) return null; esquema_gps_asig();
+    $ant = json_decode((string) ($d['telem'] ?? ''), true) ?: []; $nv = array_merge($ant, $tel, ['ms' => ahora_ms()]); if (!isset($tel['alarma'])) unset($nv['alarma']);
+    try { q('UPDATE gps_dispositivos SET telem=? WHERE imei=?', [json_encode($nv), $id]); } catch (Throwable $e) {}
+    if (!empty($tel['odo']) && !empty($d['placa'])) { $pl = strtoupper(preg_replace('/\s+/', '', (string) $d['placa']));
+        foreach (q("SELECT path, data FROM docs WHERE coll='camiones' AND eliminado=0")->fetchAll() as $r) { $c = json_decode((string) $r['data'], true);
+            if (is_array($c) && strtoupper(preg_replace('/\s+/', '', (string) ($c['placa'] ?? ''))) === $pl && (int) $tel['odo'] > (int) ($c['kmActual'] ?? 0)) { $c['kmActual'] = (int) $tel['odo']; doc_put($r['path'], $c, 'gps'); break; } } }
+    return $nv;
+}
+/* 1.9.63: avisos a la sala por la telemetría: temperatura fuera del rango en un servicio con cadena de frío y alarmas del equipo
+   (pánico, corte de energía, remolque…). Una vez por hora por servicio y tipo. */
+function gps_telem_alertas($sid, $s, $tel) {
+    if (!$tel || !$sid) return []; $m = (doc_get('config/general') ?: [])['marca'] ?? []; $o = [];
+    if (!empty($s['frio']) && isset($tel['temp'])) { $mn = is_numeric($m['tempMin'] ?? null) ? (float) $m['tempMin'] : 2; $mx = is_numeric($m['tempMax'] ?? null) ? (float) $m['tempMax'] : 8;
+        if ($tel['temp'] < $mn || $tel['temp'] > $mx) $o['temp'] = '🌡 Temperatura fuera de rango: ' . $tel['temp'] . ' °C (permitido ' . $mn . ' a ' . $mx . ' °C)'; }
+    if (!empty($tel['alarma'])) $o['alarma'] = '🚨 Alarma del equipo GPS: ' . $tel['alarma'];
+    $env = [];
+    foreach ($o as $k => $txt) { $kk = 'telav:' . substr(hash('sha256', $sid . '|' . $k), 0, 24); if (ahora_ms() - (int) ajuste($kk, 0) < 3600000) continue; ajuste_guardar($kk, (string) ahora_ms()); $env[] = $txt;
+        try { require_once __DIR__ . '/tg_sala.php'; require_once __DIR__ . '/tg_reporte.php'; foreach (array_keys(tgs_chats()) as $c) tgr_enviar($c, '<b>' . htmlspecialchars((string) ($s['numero'] ?? ''), ENT_QUOTES, 'UTF-8') . ' · ' . htmlspecialchars((string) ($s['placa'] ?? ''), ENT_QUOTES, 'UTF-8') . '</b>' . "\n" . htmlspecialchars($txt, ENT_QUOTES, 'UTF-8')); } catch (Throwable $e) {} }
+    return $env;
+}
 function gps_actualizar_servicio($d, $lat, $lon, $vel, $t, $fuente) {
     $sid = (string) ($d['servicio_id'] ?? ''); $s = $sid ? doc_get('servicios/' . $sid) : null;
     if ((!$s || ($s['estado'] ?? '') === 'entregado') && !empty($d['placa'])) {
@@ -75,13 +111,14 @@ function gps_actualizar_servicio($d, $lat, $lon, $vel, $t, $fuente) {
         if ($h = gps_servicio_persona($d)) { $s = $h[1]; $sid = $h[0]; }
     }
     if (!$s || !$sid) return;
+    $tel = $d['_tel'] ?? null; if ($tel) { try { gps_telem_alertas($sid, $s, $tel); } catch (Throwable $e) {} }
     try { $s = gps_paradas($sid, $s, $lat, $lon, $t); } catch (Throwable $e) {} // 1.9.25: paradas programadas cumplidas con el GPS
     $prev = $s['gpsVivo']['ms'] ?? 0;
     // la posición en vivo del servicio se renueva cada ~15 min (el recorrido completo queda en gps_posiciones);
     // 1.9.10: la de un teléfono de custodio o chofer, al ritmo que configuró el panel (p. ej. cada 5 min)
     $umbral = in_array($d['protocolo'] ?? '', ['app', 'telegram'], true) ? max(50000, gps_min_gps($d['intervalo'] ?? 5) * 48000) : 840000;
-    if ($t - $prev < $umbral) return;
-    doc_put('servicios/' . $sid, merge_update(json_decode(json_encode($s)), ['gpsVivo' => ['coords' => round($lat, 6) . ',' . round($lon, 6), 'vel' => $vel, 'ms' => $t, 't' => gmdate('c', (int) ($t / 1000)), 'fuente' => $fuente, 'quien' => !empty($d['asig_tipo']) ? (($d['asig_tipo'] === 'chofer' ? 'Chofer ' : 'Custodio ') . ($d['asig_nombre'] ?? '')) : '', 'disp' => $d['nombre'] ?: $d['imei']]]), 'gps');
+    if ($t - $prev < $umbral && !($tel && (!empty($tel['alarma']) || json_encode($tel['temp'] ?? null) !== json_encode($s['gpsVivo']['tel']['temp'] ?? null) && !empty($s['frio'])))) return;
+    doc_put('servicios/' . $sid, merge_update(json_decode(json_encode($s)), ['gpsVivo' => ['coords' => round($lat, 6) . ',' . round($lon, 6), 'vel' => $vel, 'ms' => $t, 't' => gmdate('c', (int) ($t / 1000)), 'fuente' => $fuente, 'quien' => !empty($d['asig_tipo']) ? (($d['asig_tipo'] === 'chofer' ? 'Chofer ' : 'Custodio ') . ($d['asig_nombre'] ?? '')) : '', 'disp' => $d['nombre'] ?: $d['imei']] + ($tel ? ['tel' => array_diff_key($tel, ['ms' => 1])] : [])]), 'gps');
 }
 
 /* 1.9.25: paradas programadas. Si el GPS pasa a menos de 300 m de una parada con coordenadas, se anota la hora de llegada; al
@@ -130,7 +167,7 @@ function gps_servicio_persona($d) {
     if ($imei !== '') q('UPDATE gps_dispositivos SET srv_cache=?, srv_cache_t=? WHERE imei=?', [$hall ? $hall[0] : '', $ahora, $imei]);
     return $hall;
 }
-function esquema_gps_asig() { static $h = false; if ($h) return; $h = true; foreach (['asig_tipo VARCHAR(12)', 'asig_id VARCHAR(80)', 'asig_nombre VARCHAR(120)', 'plataforma VARCHAR(80)', 'url_externa VARCHAR(500)', 'intervalo INT', 'sms_min INT', 'srv_cache VARCHAR(80)', 'srv_cache_t BIGINT'] as $c) { try { db()->exec('ALTER TABLE gps_dispositivos ADD COLUMN ' . $c . ' NULL'); } catch (Throwable $e) {} } }
+function esquema_gps_asig() { static $h = false; if ($h) return; $h = true; foreach (['asig_tipo VARCHAR(12)', 'asig_id VARCHAR(80)', 'asig_nombre VARCHAR(120)', 'plataforma VARCHAR(80)', 'url_externa VARCHAR(500)', 'intervalo INT', 'sms_min INT', 'srv_cache VARCHAR(80)', 'srv_cache_t BIGINT', 'telem TEXT'] as $c) { try { db()->exec('ALTER TABLE gps_dispositivos ADD COLUMN ' . $c . ' NULL'); } catch (Throwable $e) {} } }
 
 /* ----- 1.6.87: ubicación por SMS cuando el custodio o chofer no tiene internet -----
    Formato del mensaje (lo arma la app): «Custodiapp ubicación CU1 <id> <lat> <lon> <hora base36> <firma>»
