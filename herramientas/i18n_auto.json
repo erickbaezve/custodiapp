@@ -24958,5 +24958,25 @@
 "El archivo no es un respaldo de archivos de Custodiapp.",
 "The file is not a Custodiapp file backup.",
 "O arquivo não é um backup de arquivos do Custodiapp."
+],
+[
+"Rotación cancelada, no se cambió nada:",
+"Rotation cancelled, nothing was changed:",
+"Rotação cancelada, nada foi alterado:"
+],
+[
+"está cortado",
+"is truncated",
+"está cortado"
+],
+[
+"La clave nueva debe tener 32 bytes.",
+"The new key must be 32 bytes.",
+"A nova chave deve ter 32 bytes."
+],
+[
+"La clave nueva es igual a la actual.",
+"The new key is the same as the current one.",
+"A nova chave é igual à atual."
 ]
 ]

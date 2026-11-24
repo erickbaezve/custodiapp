@@ -83,6 +83,8 @@ Las rondas HTTP no lograron mostrar el choque con la versión vieja: en SQLite l
 
 Hay que hacerlo con Android Studio y Xcode antes de publicar las apps (ver §4).
 
+**1.9.69:** `RccSecreto.java` ya se compila contra las clases **reales** de Android 14 (`android-all` de Robolectric, verificado por SHA-1). Además, la migración se ejecuta en la JVM con un Keystore simulado (`pruebas/v1968_android_jvm.sh`, 11/11): la clave vieja desaparece, queda cifrada, se lee tras reiniciar, un cifrado alterado se rechaza y, si el Keystore falla, el rastreo no se corta. El plugin completo no se pudo compilar aquí: androidx, Play Services y Firebase se bajan de dl.google.com, que está bloqueado en este entorno.
+
 ### BAK-02 — Respaldo con fotos y documentos
 
 - El **respaldo de datos** ahora también lleva la tabla `fotos` y la huella de la clave maestra.
@@ -247,5 +249,5 @@ El resultado de la suite completa está en `RESULTADOS_PRUEBAS.md` y en `pruebas
    - Revisar HTTPS, el certificado, el firewall (22/80/443) y los registros del proxy.
 3. **AUTH-01:** el token queda en IndexedDB por diseño, para el modo sin conexión. El riesgo es residual y está documentado.
 4. **GPS-04:** retirar `k=` cuando ningún equipo la use. La lista de equipos muestra cuáles la siguen usando.
-5. **INF-03:** rotación de la clave maestra sin reinstalar (no automatizada).
+5. ~~**INF-03:** rotación de la clave maestra sin reinstalar.~~ **Hecho en 1.9.69:** `php cli/clave_maestra.php rotar --si`, con la prueba `v1969_rotar_clave.php` (16 comprobaciones).
 6. **Tokens externos** del dueño (bot de Telegram, etc.): la rotación es manual en cada servicio.

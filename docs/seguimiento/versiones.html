@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.68",
+  actual: "1.9.69",
   fechaActual: "24 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.69", fecha: "24 nov 2026", titulo: "Rotación de la clave maestra y prueba real de Android",
+      chips: [["ok","PRUEBAS_TOTAL"],["ok","27/27 pruebas nuevas"]],
+      hecho: ["Rotación de la clave maestra sin reinstalar: secretos y respaldos se vuelven a cifrar; si algo no abre, no cambia nada.","La protección de la clave GPS de Android se compila contra Android 14 real y su migración se probó en la JVM."],
+      problemas: ["El plugin completo de Android no se puede compilar aquí: las librerías de Google se bajan de un sitio bloqueado en este entorno."],
+      archivos: ["servidor/lib/rotar_clave.php","servidor/cli/clave_maestra.php","pruebas/v1969_rotar_clave.php","pruebas/jvm/PruebaSecreto.java","pruebas/v1968_android_jvm.sh"]
+    },
     {
       v: "1.9.68", fecha: "24 nov 2026", titulo: "Auditoría: plan de correcciones sobre 1.9.66",
       chips: [["ok","2600/2600 pruebas"],["ok","77/77 pruebas nuevas"],["ok","Docker probado desde cero"]],

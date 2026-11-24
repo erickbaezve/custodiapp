@@ -189,6 +189,8 @@ P = [
     ("Auditoría 1.9.68: respaldo con fotos, audios y documentos y restauración en una instalación limpia", ["php", "pruebas/v1968_respaldo.php", str(srv)]),
     ("Auditoría 1.9.68: sesiones con tope, inactividad, rotación del token y revocación; ingreso sin revelar usuarios", ["php", "pruebas/v1968_sesiones.php", str(srv)]),
     ("Auditoría 1.9.68: librerías locales con SRI, dependencias, Docker, clave maestra y credenciales GPS del teléfono", ["php", "pruebas/v1968_infra.php", str(srv), str(R)]),
+    ("Credenciales GPS de Android: RccSecreto compilado contra Android 14 y migración en la JVM (1.9.69)", ["sh", "pruebas/v1968_android_jvm.sh", str(R)]),
+    ("Rotación de la clave maestra en el lugar: secretos y respaldos se vuelven a cifrar y se cancela si algo no abre (1.9.69)", ["php", "pruebas/v1969_rotar_clave.php", str(srv)]),
     ("Telemetría en la app (1.9.63)", ["node", "pruebas/v1963_telemetria_ui.js"]),
     ("Navegación: mapa que gira con el rumbo, rutas alternas y aviso de vía (1.9.65)", ["node", "pruebas/v1965_nav_rumbo.js"]),
     ("Vista en lista de Camiones y bases de datos en el celular (1.9.65)", ["node", "pruebas/v1965_lista_movil.js"]),

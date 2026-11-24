@@ -29,12 +29,19 @@ Si se pierde el servidor y con él `datos/.clave_maestra`, **ningún respaldo se
   3. Copie a `datos/respaldos/` el último respaldo de datos (`.rccenc`) y el último respaldo de archivos (`.rccarc`).
   4. Restaure primero los datos y después los archivos (Respaldos → Restaurar).
   - Probado en `pruebas/v1968_respaldo.php` y en Docker con MariaDB (`docs/auditoria/evidencias/1.9.68_docker_desde_cero.txt`).
-- **Rotación.** No es automática. La clave cifra los secretos de la configuración, las apps de códigos y todos los respaldos guardados; cambiarla obliga a volver a cifrarlo todo. Si sospecha que la clave se filtró:
-  1. Cree respaldos nuevos (de datos y de archivos).
-  2. Haga una instalación nueva con una clave nueva.
-  3. Restaure los datos (los respaldos viejos se abren con la clave vieja en un servidor temporal) y vuelva a vincular las apps de códigos.
-  4. Destruya las copias de la clave vieja.
-  - Queda como pendiente un comando que lo haga en el lugar.
+- **Rotación (desde 1.9.69, sin reinstalar).** Ejecute `php cli/clave_maestra.php rotar --si` en la consola del servidor.
+  - **Qué hace:**
+    1. Descifra con la clave actual todo lo que ella protege y comprueba que abre: valores cifrados de la base (ajustes, apps de códigos, documentos), secretos de `config.local.php` y todos los respaldos (`.rccenc` y `.rccarc`). Si algo no abre, se cancela sin cambiar nada.
+    2. Crea un respaldo de seguridad con la clave VIEJA (`…antesrotar.rccenc.clave-anterior`, fuera de la lista).
+    3. Vuelve a cifrar todo con la clave nueva, lo verifica y recién entonces reemplaza la base (en una transacción), la configuración, los respaldos y la clave.
+  - **Al terminar:** muestra la clave nueva (`b64:…`) para que la guarde fuera del servidor. La vieja no queda en el disco.
+  - **Clave por variable** (`RCC_CLAVE_MAESTRA`, por ejemplo en Docker):
+    1. Cree la nueva con `head -c 32 /dev/urandom | base64`.
+    2. Apague la app (`docker compose stop app`).
+    3. Ejecute `docker compose run --rm -e RCC_CLAVE_MAESTRA_NUEVA=b64:… app php cli/clave_maestra.php rotar --si`.
+    4. Ponga ese mismo `b64:…` en `RCC_CLAVE_MAESTRA` de `docker/.env` y levante la app.
+  - **Después:** compruebe la huella, ingrese con la app de códigos y abra un respaldo. Recién entonces borre el `.clave-anterior` y las copias de la clave vieja.
+  - Probado en `pruebas/v1969_rotar_clave.php`.
 
 ## Respaldo de archivos: fotos, audios y documentos (1.9.68, auditoría BAK-02)
 - **Qué es.** Un archivo `rcc-AAAAMMDD-HHMMSS-archivos.rccarc` en `datos/respaldos/`. Está cifrado con la misma clave maestra y lleva el SHA-256 de cada archivo y su registro de la tabla `fotos`.

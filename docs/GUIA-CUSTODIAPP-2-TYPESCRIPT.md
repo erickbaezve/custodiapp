@@ -233,6 +233,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 - **Ingreso.** Un usuario inexistente recibe una lista de métodos estable y verosímil.
 - **Clave GPS.** Por encabezado; la que va en la URL solo por compatibilidad, anotada y que se pueda apagar.
 - **Librerías.** Locales, con versión en la ruta y SRI.
+- **Rotación de la clave maestra (1.9.69).** Por consola. Descifre todo con la clave vieja y compruebe antes de tocar nada. Respaldo con la vieja. Vuelva a cifrar base, configuración y respaldos con la nueva, verifique y reemplace en una transacción. No deje la clave vieja en el disco.
 
 **CRM de WhatsApp** (coordinador y operador; API oficial de Meta, nunca WhatsApp Web)
 - El mismo webhook firmado (`X-Hub-Signature-256`) guarda cada mensaje entrante (texto, botones, ubicación, contacto, archivos como texto con ícono) sin duplicar por `wamid`, y los estados enviado → entregado → leído (nunca retroceden; fallido aparte).
@@ -435,7 +436,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 18. **Ids que solo difieren en mayúsculas** (`navx` y `navX`) chocan en páginas sin doctype (modo quirks). Use nombres distintos y siempre `<!doctype html>`.
 19. **Pantallas con mapa que se actualizan solas** (navegación): créelas fuera del render general para que el mapa no se destruya en cada actualización de datos.
 
-## 11. Estado al 24-nov-2026 (versión PHP 1.9.68)
+## 11. Estado al 24-nov-2026 (versión PHP 1.9.69)
 
 - Hecho y probado: todo lo de las secciones 5, 5.1 y 5.2. Detalle versión por versión en `docs/BITACORA.md` y `docs/seguimiento/versiones.html`.
 - Pendiente del dueño (no es código): revocar el token del bot de Telegram que se compartió en un chat; endurecer el VPS (llave SSH, firewall, fail2ban, MySQL cerrado); reglas de Nginx si se usa; SPF/DKIM/DMARC; almacenamiento S3 para respaldos; correr las pruebas en el VPS con MySQL.
@@ -493,3 +494,4 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 63. **Telemetría: un traductor por proveedor** (1.9.63): cada plataforma nombra distinto los mismos datos (ignition/ign, fuel/fuelLevel, totalDistance en metros, battery en voltios). Normalice a un formato propio en un solo lugar y pruebe con ejemplos de cada proveedor.
 64. **Cada función nueva entra al plan el mismo día** (1.9.67): diez funciones (1.9.51–1.9.66) quedaron fuera del panel de licencias y todos los clientes las tenían gratis. Al crear una función, agréguela a la lista de funciones, a un grupo y a un plan, y apáguela en la app y en el servidor. Revise también que los mapas de «vista → función» no tengan valores equivocados (la vista de solicitudes tenía un ícono SVG en lugar del nombre de la función).
 65. **Valide el despliegue de verdad** (1.9.68): el `docker-compose.yml` de 1.9.66 pasó la revisión de código y no arrancaba (YAML inválido por un «: » sin comillas). Levante el stack desde cero en cada entrega, pida por HTTP las rutas sensibles a un servidor web real y restaure un respaldo en otra instalación. Y una prueba de concurrencia debe fallar con el código viejo: si no falla, no prueba nada.
+66. **Pruebe el código nativo aunque no haya teléfono** (1.9.69): compile contra las clases reales de la plataforma (en Android, `android-all` de Robolectric) y ejecute la lógica de seguridad en la JVM con el almacén de llaves simulado. No reemplaza el teléfono, pero detecta errores de tipos y de migración antes de compilar la app.

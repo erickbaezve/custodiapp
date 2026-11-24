@@ -31,6 +31,25 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.69 · 24 de noviembre de 2026 (Claude) — Pendientes de la auditoría: rotación de la clave maestra y prueba real de Android
+
+- **Rotación de la clave maestra en el lugar.** Nuevo `servidor/lib/rotar_clave.php` y el comando `php cli/clave_maestra.php rotar --si`:
+  1. Comprueba que todo abre con la clave actual; si no, cancela sin cambios.
+  2. Crea un respaldo de seguridad con la clave vieja.
+  3. Vuelve a cifrar los valores `enc:v1:` de la base y de `config.local.php`, y todos los respaldos `.rccenc` y `.rccarc`.
+  4. Lo verifica todo con la clave nueva y recién entonces reemplaza (la base en una transacción).
+  - Admite la clave por variable con `RCC_CLAVE_MAESTRA_NUEVA`.
+  - Prueba: `pruebas/v1969_rotar_clave.php` (16/16), sobre una copia de la instalación de pruebas.
+- **GPS-01 (Android).** `RccSecreto.java` se compila contra las clases reales de Android 14 (`android-all` 14-robolectric-10818077, SHA-1 verificado, bajado del espejo de Google de Maven Central). La migración se ejecuta en la JVM con un «AndroidKeyStore» simulado: `pruebas/jvm/PruebaSecreto.java` y `pruebas/v1968_android_jvm.sh`, 11/11.
+- **Problemas encontrados:**
+  - repo1.maven.org devolvió «429: límite de pedidos»; se usó el espejo de Google.
+  - maven.google.com redirige a dl.google.com, que está bloqueado aquí, así que no se pudo bajar androidx, Play Services ni Firebase para compilar el plugin completo.
+  - En la prueba de rotación, el error de un valor que no abre salía sin el prefijo «Rotación cancelada» y el respaldo previo se creaba antes de comprobar: se reordenó (primero se comprueba todo, después se respalda).
+- **Pendiente:**
+  - Compilar el APK y la app de iPhone en Android Studio y Xcode, e instalarlas sobre una versión vieja.
+  - Correr `docker/verificar_vps.sh` en el VPS real.
+  - Retirar `k=` cuando ningún equipo la use.
+
 ## 1.9.68 · 24 de noviembre de 2026 (Claude) — Auditoría: plan de correcciones sobre 1.9.66
 
 - **Pedido:** el «Plan de correcciones técnicas y seguridad» (versión objetivo 1.9.67). 1.9.67 ya era el reparto de planes, así que sale como **1.9.68**.
