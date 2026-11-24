@@ -28,3 +28,7 @@ Servicios, reportes, usuarios y configuración · Services, reports, users and s
 Atestado médico
 Inspeção técnica
 Seguro obrigatório (SOAT)
+[rcc] telemetría:
+km y el camión tiene
+km; no se cambió
+retroceso del odómetro (

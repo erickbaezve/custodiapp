@@ -31,6 +31,17 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.66 · 24 de noviembre de 2026 (Claude) — Auditoría de seguridad: primera tanda de correcciones
+
+- Pedido: plan integral de remediación de la auditoría externa (sobre 1.9.63) y auditoría independiente de cada hallazgo.
+- Se revisaron los 15 hallazgos en el código y apareció uno nuevo (AUTH-04). Detalle, líneas y estado en `docs/auditoria/HALLAZGOS_SEGURIDAD.md`; plan en `PLAN_REMEDIACION.md`; matriz de permisos en `MATRIZ_PERMISOS.md`; pruebas en `RESULTADOS_PRUEBAS.md`.
+- Corregido y probado: BAK-01 (restaurar cierra todas las sesiones), GPS-02 (la posición no retrocede con puntos atrasados), GPS-03 (telemetría imposible y odómetro con retroceso o salto se descartan; el kilometraje del camión no salta), AUTH-04 (cambiar el contacto cierra las otras sesiones), AUTH-03 (el ingreso no revela cédulas registradas), INF-01 (Docker sin claves de ejemplo, `docker/generar_env.sh`, puerto en 127.0.0.1, base en red interna).
+- Falsos positivos o ya resueltos: LIC-01 (los datos del panel son `.php` con salida inmediata), LIC-02 (2 pasos obligatorio con passkey/TOTP), INF-02/INF-04 (documentados en HARDENING).
+- Pendiente con motivo: GPS-01 (Keystore/Keychain: requiere compilar las apps), BAK-02 (respaldo de fotos), rotación del token, pruebas de carga y de servidor real.
+- Problema propio encontrado antes de entregar: la primera versión de `generar_env.sh` ponía una clave maestra y una clave de base de datos nuevas también en instalaciones existentes (habría dejado los respaldos ilegibles y la base sin conexión). Se cambió: no toca la clave maestra y respeta `RCC_DB_CLAVE_ACTUAL`.
+- Archivos: `servidor/lib/respaldo.php`, `servidor/lib/gps.php`, `servidor/api/index.php`, `docker/docker-compose.yml`, `docker/generar_env.sh`, `.gitignore`, `herramientas/i18n_ignorar.txt` (mensajes internos de auditoría).
+- Pruebas: `v1966_auditoria.php` (10, va al final de la suite porque cierra todas las sesiones), `v1966_auditoria_api.js` (1), `contacto.js` (+1).
+
 ## 1.9.65 · 24 de noviembre de 2026 (Claude) — Navegación: el mapa gira con el rumbo y rutas alternas
 
 - Pedido (captura de la navegación): «sería bueno que el mapa rotara para orientarme mejor; si una ruta está cerrada o congestionada, ¿cómo hace el custodio para desviarse o tomar una ruta alterna que llegue al mismo destino?».
