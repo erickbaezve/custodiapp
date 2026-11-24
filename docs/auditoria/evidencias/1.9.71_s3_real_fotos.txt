@@ -1,0 +1,2 @@
+== almacen.php de 1.9.69: Almacenamiento de fotos respondió 403
+== almacen.php de 1.9.71: foto subida; leída idéntica

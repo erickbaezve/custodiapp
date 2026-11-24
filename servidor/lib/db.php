@@ -27,6 +27,15 @@ function sync_error_temporal($e) { if (!($e instanceof PDOException)) return fal
   return in_array($c, ['5', '6', '1205', '1213', '2006', '2013'], true) || (bool) preg_match('/database (table )?is locked|database is busy|Deadlock found|Lock wait timeout|server has gone away|Lost connection/i', $m); }
 /* 1.9.69: transacción con bloqueo de escritura desde el inicio (SQLite: BEGIN IMMEDIATE; MySQL: transacción normal + FOR UPDATE donde haga
    falta). PDO no ve un BEGIN hecho con exec(), así que se lleva la cuenta aquí. tx_ini() devuelve false si ya había una abierta. */
+/* 1.9.71 (GPS-08): reintento limitado de una transacción ante interbloqueo o bloqueo vencido (MySQL 1213 / 1205, SQLite «database is
+   locked»). Máximo $n intentos con espera creciente; si sigue fallando, se registra y se lanza el error (nunca reintenta para siempre). */
+function db_es_bloqueo(Throwable $e) { $m = $e->getMessage(); $c = $e instanceof PDOException ? (string) ($e->errorInfo[1] ?? '') : '';
+    return in_array($c, ['1213', '1205'], true) || stripos($m, 'Deadlock found') !== false || stripos($m, 'Lock wait timeout') !== false || stripos($m, 'database is locked') !== false || stripos($m, 'database table is locked') !== false; }
+function db_reintentar(callable $fn, $n = 4) {
+    for ($i = 1; ; $i++) { try { return $fn(); } catch (Throwable $e) {
+        if (!db_es_bloqueo($e) || $i >= $n || tx_abierta()) { if (db_es_bloqueo($e)) error_log('[rcc] bloqueo sin resolver tras ' . $i . ' intento(s): ' . $e->getMessage()); throw $e; }
+        usleep(random_int(20000, 60000) * $i); } }
+}
 function tx_abierta() { return !empty($GLOBALS['rcc_tx']) || db()->inTransaction(); }
 function tx_ini() { if (tx_abierta()) return false; if (es_sqlite()) { db()->exec('BEGIN IMMEDIATE'); $GLOBALS['rcc_tx'] = 1; } else db()->beginTransaction(); return true; }
 function tx_ok() { if (es_sqlite()) { if (!empty($GLOBALS['rcc_tx'])) { db()->exec('COMMIT'); $GLOBALS['rcc_tx'] = 0; } } elseif (db()->inTransaction()) db()->commit(); }
@@ -213,7 +222,9 @@ function rev_max_cache() {
     $v = $sql(); @file_put_contents($f, sprintf('%.3f', microtime(true)) . '|' . $v, LOCK_EX); return $v;
 }
 function ajuste($k, $def = null) { try { $r = q1('SELECT valor FROM ajustes WHERE clave=?', [$k]); return $r ? $r['valor'] : $def; } catch (Throwable $e) { return $def; } }
-function ajuste_guardar($k, $v) { if (q1('SELECT clave FROM ajustes WHERE clave=?', [$k])) q('UPDATE ajustes SET valor=? WHERE clave=?', [$v, $k]); else q('INSERT INTO ajustes (clave, valor) VALUES (?,?)', [$k, $v]); }
+/* 1.9.71: escritura atómica (upsert). Antes se leía y después se insertaba: dos peticiones simultáneas que creaban el mismo ajuste
+   (p. ej. el contador de límite de un equipo GPS en su primer envío) chocaban con la clave única y una terminaba en error 500. */
+function ajuste_guardar($k, $v) { q(es_sqlite() ? 'INSERT INTO ajustes (clave, valor) VALUES (?,?) ON CONFLICT(clave) DO UPDATE SET valor=excluded.valor' : 'INSERT INTO ajustes (clave, valor) VALUES (?,?) ON DUPLICATE KEY UPDATE valor=VALUES(valor)', [$k, $v]); }
 
 
 /* Recursos del servidor (Linux): CPU, memoria, tiempo encendido y red. En alojamiento compartido puede no estar disponible. */

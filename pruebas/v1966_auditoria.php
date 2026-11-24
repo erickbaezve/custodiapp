@@ -22,12 +22,13 @@ try {
   $T('GPS-03: combustible > 100 %, temperatura 300 °C, batería 140 % y odómetro negativo se descartan', !isset($tl['comb']) && !isset($tl['temp']) && !isset($tl['bat']) && !isset($tl['odo']) && $tl['ign'] === true);
   [$a1] = gps_odo_creible(1000, 900, $t0, $t0 + 60000); [$a2] = gps_odo_creible(1000, 1500, $t0, $t0 + 3600000); [$a3] = gps_odo_creible(1000, 1100, $t0, $t0 + 3600000);
   $T('GPS-03: el odómetro no puede retroceder ni subir 500 km en 1 h; 100 km en 1 h sí', !$a1 && !$a2 && $a3);
-  gps_telem_guardar($D(), $imei, ['odo' => 100500]);
+  // 1.9.71: la hora de medición va después de la última posición del equipo (t0 + 2 min); antes la prueba pasaba por el error GPS-07
+  gps_telem_guardar($D(), $imei, ['odo' => 100500], $t0 + 180000);
   $T('GPS-03: primera lectura creíble del equipo actualiza el kilometraje del camión', (int) doc_get('camiones/c' . $X)['kmActual'] === 100500);
-  gps_telem_guardar($D(), $imei, ['odo' => 180000]);
+  gps_telem_guardar($D(), $imei, ['odo' => 180000], $t0 + 240000);
   $T('GPS-03: un salto imposible no cambia el kilometraje del camión y queda en la auditoría', (int) doc_get('camiones/c' . $X)['kmActual'] === 100500 && (bool) q1("SELECT 1 AS x FROM auditoria WHERE accion='gps_odometro_rechazado' AND detalle LIKE ?", ['%' . $imei . '%']));
   q('UPDATE gps_dispositivos SET telem=NULL WHERE imei=?', [$imei]); doc_put('camiones/c' . $X, ['placa' => 'AU' . $X, 'kmActual' => 100000], 't');
-  gps_telem_guardar($D(), $imei, ['odo' => 250000]);
+  gps_telem_guardar($D(), $imei, ['odo' => 250000], $t0 + 300000);
   $T('GPS-03: un equipo nuevo que marca muy distinto al kilometraje cargado no lo cambia (queda para revisar)', (int) doc_get('camiones/c' . $X)['kmActual'] === 100000);
   // BAK-01
   $u = q1("SELECT id FROM usuarios LIMIT 1"); $tk = hash('sha256', 'x' . $X);

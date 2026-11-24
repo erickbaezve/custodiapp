@@ -195,6 +195,7 @@ P = [
     ("Auditoría 1.9.69 GPS-05: aprobación de odómetros con peticiones simultáneas (doble aprobación y lecturas GPS a la vez)", ["php", "pruebas/v1969_odo_concurrencia.php", str(srv)]),
     ("Auditoría 1.9.69 BAK-03: respaldo de 120 MB con 64 MB de memoria, S3 por streaming y estado real de la copia externa", ["php", "pruebas/v1969_respaldo_s3.php", str(srv)]),
     ("Auditoría 1.9.70 BAK-04: respaldo de datos por bloques (40.000 documentos con 64 MB), restauración por partes y sin cambios a medias", ["php", "pruebas/v1970_respaldo_datos.php", str(srv)]),
+    ("Misión final 1.9.71: logout durante la rotación, aprobación con lecturas simultáneas y odómetro fuera de orden (SQLite)", ["php", "pruebas/v1971_concurrencia.php", str(srv)]),
     ("Telemetría en la app (1.9.63)", ["node", "pruebas/v1963_telemetria_ui.js"]),
     ("Navegación: mapa que gira con el rumbo, rutas alternas y aviso de vía (1.9.65)", ["node", "pruebas/v1965_nav_rumbo.js"]),
     ("Vista en lista de Camiones y bases de datos en el celular (1.9.65)", ["node", "pruebas/v1965_lista_movil.js"]),
@@ -205,6 +206,20 @@ P = [
     # al final: restaura un respaldo y cierra todas las sesiones del servidor de pruebas
     ("Auditoría: GPS sin retroceso, telemetría y odómetro creíbles, restaurar cierra sesiones (1.9.66)", ["php", "pruebas/v1966_auditoria.php", str(srv)]),
 ]
+# 1.9.71 (misión final): las pruebas de concurrencia y de sesiones se repiten contra MySQL/MariaDB REAL cuando hay uno de pruebas.
+# RCC_PRUEBAS_MYSQL=host:puerto:usuario:clave (p. ej. docker run -d --network host mariadb:11 --port=3307). La base rccp_suite se borra y se crea.
+_my = os.environ.get('RCC_PRUEBAS_MYSQL', '')
+if _my:
+    _h, _pt, _u, _c = (_my.split(':') + ['', '', '', ''])[:4]
+    r = sh(["bash", str(R / "pruebas/preparar_servidor_mysql.sh"), str(R / "servidor"), str(W / "my"), "rccp_suite", _h, _pt, _u, _c])
+    if r.returncode: sys.exit("No se pudo preparar el servidor de pruebas con MariaDB: " + (r.stdout + r.stderr)[-400:])
+    msrv = W / "my" / "srv"
+    for _n, _t in [("GPS atómico, odómetro y clave por encabezado", "v1968_gps"), ("sesiones: tope, rotación y revocación", "v1968_sesiones"), ("rotación simultánea y familia de sesión", "v1969_sesiones_familia"),
+                   ("aprobación simultánea de odómetros", "v1969_odo_concurrencia"), ("logout durante la rotación, interbloqueos y odómetro fuera de orden", "v1971_concurrencia")]:
+        P.insert(len(P) - 1, ("MariaDB real: " + _n, ["php", "pruebas/" + _t + ".php", str(msrv)]))
+# 1.9.71: copia externa contra un S3 REAL de pruebas (firma AWS4 verificada), si se indica RCC_S3_PRUEBA=endpoint|bucket|clave|secreto
+if os.environ.get('RCC_S3_PRUEBA'):
+    P.insert(len(P) - 1, ("S3 real: respaldos subidos, bajados idénticos, firma y bucket incorrectos, fotos en S3 (1.9.71)", ["php", "pruebas/v1971_s3_real.php", str(srv)]))
 res = []
 for nombre, cmd in P:
     if "panel de licencias" in nombre and "Auditoría" in nombre:

@@ -27,12 +27,33 @@ function esquema_sesiones_rot() { static $h = false; if ($h) return; $h = true; 
     ajuste_guardar('esq_ses_rot2', '1'); }
 /* 1.9.69 (auditoría AUTH-05): familia de una sesión = todos los tokens de la misma cadena de rotación (antecesores y sucesores).
    Se reconoce por la columna «familia» y, para sesiones rotadas en 1.9.68 (sin familia), siguiendo los enlaces «sucesor». */
-function sesion_familia($th) {
-    esquema_sesiones_rot(); $r = q1('SELECT familia FROM sesiones WHERE token_hash=?', [$th]); $vis = [$th => 1]; $pend = [$th];
-    if ($r && $r['familia']) foreach (q('SELECT token_hash FROM sesiones WHERE familia=?', [$r['familia']])->fetchAll() as $x) { if (!isset($vis[$x['token_hash']])) { $vis[$x['token_hash']] = 1; $pend[] = $x['token_hash']; } }
+function sesion_familia($th, $bloquear = false) {
+    esquema_sesiones_rot(); $fu = $bloquear && !es_sqlite() ? ' FOR UPDATE' : '';
+    $r = q1('SELECT familia FROM sesiones WHERE token_hash=?' . $fu, [$th]); $vis = [$th => 1]; $pend = [$th];
+    if ($r && $r['familia']) foreach (q('SELECT token_hash FROM sesiones WHERE familia=?' . $fu, [$r['familia']])->fetchAll() as $x) { if (!isset($vis[$x['token_hash']])) { $vis[$x['token_hash']] = 1; $pend[] = $x['token_hash']; } }
     while ($pend) { $h = array_pop($pend);
-        foreach (q('SELECT token_hash FROM sesiones WHERE sucesor=? UNION SELECT sucesor AS token_hash FROM sesiones WHERE token_hash=? AND sucesor IS NOT NULL', [$h, $h])->fetchAll() as $x) { $k = (string) $x['token_hash']; if ($k !== '' && !isset($vis[$k])) { $vis[$k] = 1; $pend[] = $k; } } }
+        foreach (array_merge(q('SELECT token_hash FROM sesiones WHERE sucesor=?' . $fu, [$h])->fetchAll(), q('SELECT sucesor AS token_hash FROM sesiones WHERE token_hash=? AND sucesor IS NOT NULL' . $fu, [$h])->fetchAll()) as $x) { $k = (string) $x['token_hash']; if ($k !== '' && !isset($vis[$k])) { $vis[$k] = 1; $pend[] = $k; } } }
     return array_keys($vis);
+}
+/* Revoca la familia completa (cerrar sesión, «Sesiones», topes): borra todos sus tokens y deja la marca de revocado de cada uno.
+   1.9.71 (auditoría AUTH-06): la familia se busca y se BLOQUEA dentro de la misma transacción que la revoca (SQLite: BEGIN IMMEDIATE;
+   MySQL: FOR UPDATE sobre sus filas). Una rotación simultánea espera: si termina antes, su sucesor ya es parte de la familia y se revoca;
+   si llega después, su «UPDATE … WHERE sucesor IS NULL» no encuentra la fila y no crea ningún sucesor. Con reintento ante interbloqueo. */
+function sesion_revocar_familia($th, $motivo = 'cierre') {
+    esquema_sesiones_rot();
+    [$n, $uid] = db_reintentar(function () use ($th, $motivo) {
+        $tx = tx_ini();
+        try {
+            $r = q1('SELECT familia, usuario_id FROM sesiones WHERE token_hash=?' . (es_sqlite() ? '' : ' FOR UPDATE'), [$th]);
+            $uid = (string) ($r['usuario_id'] ?? ''); $fam = (string) ($r['familia'] ?? '');
+            $L = sesion_familia($th, true);
+            foreach ($L as $h) { q((es_sqlite() ? 'INSERT OR IGNORE' : 'INSERT IGNORE') . ' INTO sesiones_revocadas (token_hash, familia, usuario_id, t, motivo) VALUES (?,?,?,?,?)', [$h, $fam ?: null, $uid ?: null, ahora_ms(), mb_substr($motivo, 0, 40)]); q('DELETE FROM sesiones WHERE token_hash=?', [$h]); }
+            if ($fam !== '') q('DELETE FROM sesiones WHERE familia=?', [$fam]); // por si quedó alguna fila de la familia sin enlace
+            if ($tx) tx_ok(); return [count($L), $uid];
+        } catch (Throwable $e) { if ($tx) tx_mal(); throw $e; }
+    });
+    try { auditar('sesion_revocada', $motivo . ' · ' . $n . ' token(s) de la familia', $uid ?: null); } catch (Throwable $e) {}
+    return $n;
 }
 /* 1.9.69: revoca TODAS las sesiones de un usuario (desactivarlo, cambiar el contacto, restablecer la verificación…), con marca de revocado. */
 function sesion_revocar_usuario($uid, $motivo = 'usuario', $excepto = null) {
@@ -41,15 +62,6 @@ function sesion_revocar_usuario($uid, $motivo = 'usuario', $excepto = null) {
         q((es_sqlite() ? 'INSERT OR IGNORE' : 'INSERT IGNORE') . ' INTO sesiones_revocadas (token_hash, familia, usuario_id, t, motivo) VALUES (?,?,?,?,?)', [$r['token_hash'], $r['familia'], (string) $uid, $t, mb_substr($motivo, 0, 40)]);
         $n += q('DELETE FROM sesiones WHERE token_hash=?', [$r['token_hash']])->rowCount(); }
     return $n;
-}
-/* Revoca la familia completa (cerrar sesión, «Sesiones», topes): borra todos sus tokens y deja la marca de revocado de cada uno. */
-function sesion_revocar_familia($th, $motivo = 'cierre') {
-    $L = sesion_familia($th); $uid = (string) (q1('SELECT usuario_id FROM sesiones WHERE token_hash=?', [$th])['usuario_id'] ?? ''); $fam = (string) (q1('SELECT familia FROM sesiones WHERE token_hash=?', [$th])['familia'] ?? '');
-    $tx = tx_ini();
-    try { foreach ($L as $h) { q((es_sqlite() ? 'INSERT OR IGNORE' : 'INSERT IGNORE') . ' INTO sesiones_revocadas (token_hash, familia, usuario_id, t, motivo) VALUES (?,?,?,?,?)', [$h, $fam ?: null, $uid ?: null, ahora_ms(), mb_substr($motivo, 0, 40)]); q('DELETE FROM sesiones WHERE token_hash=?', [$h]); }
-        if ($tx) tx_ok(); } catch (Throwable $e) { if ($tx) tx_mal(); throw $e; }
-    try { auditar('sesion_revocada', $motivo . ' · ' . count($L) . ' token(s) de la familia', $uid ?: null); } catch (Throwable $e) {}
-    return count($L);
 }
 function crear_sesion($u) {
     if (($u['rol'] ?? '') === 'admin') migrar_sin_claves(); // 1.7.4

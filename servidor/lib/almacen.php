@@ -59,7 +59,8 @@ function s3_req($metodo, $clave, $cuerpo = '', $tipo = 'application/octet-stream
     $key = cfg('s3_clave_acceso'); $secret = cfg('s3_clave_secreta');
     // Amazon: https://s3.<region>.amazonaws.com · Google: https://storage.googleapis.com
     $endpoint = rtrim(cfg('s3_endpoint', "https://s3.$region.amazonaws.com"), '/');
-    $host = parse_url($endpoint, PHP_URL_HOST);
+    // 1.9.71: el Host firmado lleva el puerto si el endpoint lo tiene (MinIO, R2 o S3 propio): sin él la firma no coincide y responde 403
+    $host = parse_url($endpoint, PHP_URL_HOST) . (parse_url($endpoint, PHP_URL_PORT) ? ':' . parse_url($endpoint, PHP_URL_PORT) : '');
     $uri = '/' . $bucket . '/' . implode('/', array_map('rawurlencode', explode('/', $clave)));
     $amz = gmdate('Ymd\THis\Z'); $fecha = substr($amz, 0, 8);
     $hash = hash('sha256', $cuerpo);
