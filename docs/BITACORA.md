@@ -31,6 +31,15 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.61 · 24 de noviembre de 2026 (Claude) — Mantenimiento y gastos de la flota y portal del cliente
+
+- Pedido: «haz lo que está pendiente, no necesitas que te apruebe nada».
+- (1) **Mantenimiento y gastos de la flota:** en Camiones, cada camión tiene «🔧 Mantenimiento y gastos»: se registran mantenimientos (cambio de aceite, cauchos, frenos…, con fecha y km del próximo) y gastos (combustible, peaje, viáticos…), con monto, kilometraje y detalle; se ven los totales del mes, del año y por categoría, el kilometraje y el historial. El próximo mantenimiento aparece en la lista de camiones (en rojo si faltan 7 días o 500 km) y en la barra de documentos por vencer. (2) **Portal del cliente:** el cliente (visitante) tiene «Solicitar servicio», «Mis solicitudes» y «Entregados y cumplidos» (sus entregados de los últimos 120 días, con «Descargar cumplido»; se apaga en Configurar empresa). La sala ve «Solicitudes de clientes» en el menú (con contador): «Crear servicio» abre el formulario ya lleno y deja la solicitud aceptada con su número de guía; «Rechazar» guarda el motivo, que el cliente ve. El servidor solo deja al cliente crear solicitudes suyas, pendientes y de sus empresas, y ver las suyas.
+- Archivos: `app/rastreo.html` (`mantAbrir`, `mantHtml`, `mantGuardar`, `mantChip`, `mantNum`; `vPortal`, `portalBar`, `solCard`, `vSolicitudes`, `solEnviar`; opción `portalEntregados`), `servidor/lib/docs.php` (lectura y escritura de `solicitudes` para el visitante; entregados de 120 días).
+- Problemas: los montos con punto decimal («150.50») se leían como 15050; ahora se distinguen «150,50», «150.50» y «1.500».
+- Pruebas: `v1961_flota.js` (10), `v1961_portal.php` (10), `v1961_portal_ui.js` (8).
+- Pendiente de la lista: permisos por usuario; telemetría (requiere los equipos rastreadores).
+
 ## 1.9.60 · 24 de noviembre de 2026 (Claude) — Datos del servicio en el correo, manifiesto de carga y autocompletar direcciones
 
 - Pedidos: «en los reportes dale formato a los datos del servicio, coloca el número del chofer y del escolta, también WhatsApp, Telegram y llamadas» y «haz lo que está pendiente» (manifiesto de carga y autocompletar direcciones de la lista).

@@ -24138,5 +24138,365 @@
 "Lo que lleva el camión, renglón por renglón (opcional). Sale en la guía de salida, el informe y el correo.",
 "What the truck carries, line by line (optional). It appears on the departure waybill, the report and the email.",
 "O que o caminhão leva, linha por linha (opcional). Aparece na guia de saída, no relatório e no e-mail."
+],
+[
+"Mantenimiento y gastos",
+"Maintenance and expenses",
+"Manutenção e despesas"
+],
+[
+"Próximo mantenimiento",
+"Next maintenance",
+"Próxima manutenção"
+],
+[
+"Este mes",
+"This month",
+"Este mês"
+],
+[
+"Este año",
+"This year",
+"Este ano"
+],
+[
+"Kilometraje",
+"Mileage",
+"Quilometragem"
+],
+[
+"Por categoría este año",
+"By category this year",
+"Por categoria este ano"
+],
+[
+"🔧 Mantenimiento",
+"🔧 Maintenance",
+"🔧 Manutenção"
+],
+[
+"💵 Gasto",
+"💵 Expense",
+"💵 Despesa"
+],
+[
+"Categoría",
+"Category",
+"Categoria"
+],
+[
+"Monto",
+"Amount",
+"Valor"
+],
+[
+"Kilometraje (odómetro)",
+"Mileage (odometer)",
+"Quilometragem (hodômetro)"
+],
+[
+"Próximo: fecha",
+"Next: date",
+"Próxima: data"
+],
+[
+"Próximo: a los km",
+"Next: at km",
+"Próxima: aos km"
+],
+[
+"Taller, factura, repuestos…",
+"Workshop, invoice, parts…",
+"Oficina, nota fiscal, peças…"
+],
+[
+"Guardar registro",
+"Save record",
+"Salvar registro"
+],
+[
+"Historial",
+"History",
+"Histórico"
+],
+[
+"próximo",
+"next",
+"próxima"
+],
+[
+"Indique la fecha.",
+"Enter the date.",
+"Informe a data."
+],
+[
+"Indique el monto del gasto.",
+"Enter the expense amount.",
+"Informe o valor da despesa."
+],
+[
+"Registro guardado.",
+"Record saved.",
+"Registro salvo."
+],
+[
+"Registro eliminado.",
+"Record deleted.",
+"Registro excluído."
+],
+[
+"¿Eliminar este registro?",
+"Delete this record?",
+"Excluir este registro?"
+],
+[
+"Cambio de aceite",
+"Oil change",
+"Troca de óleo"
+],
+[
+"Cauchos / llantas",
+"Tires",
+"Pneus"
+],
+[
+"Frenos",
+"Brakes",
+"Freios"
+],
+[
+"Batería",
+"Battery",
+"Bateria"
+],
+[
+"Correas",
+"Belts",
+"Correias"
+],
+[
+"Alineación y balanceo",
+"Alignment and balancing",
+"Alinhamento e balanceamento"
+],
+[
+"Revisión general",
+"General inspection",
+"Revisão geral"
+],
+[
+"Reparación",
+"Repair",
+"Reparo"
+],
+[
+"Combustible",
+"Fuel",
+"Combustível"
+],
+[
+"Peaje",
+"Toll",
+"Pedágio"
+],
+[
+"Lavado",
+"Washing",
+"Lavagem"
+],
+[
+"Estacionamiento",
+"Parking",
+"Estacionamento"
+],
+[
+"Viáticos",
+"Travel expenses",
+"Diárias"
+],
+[
+"Multa",
+"Fine",
+"Multa"
+],
+[
+"Repuestos",
+"Spare parts",
+"Peças"
+],
+[
+"vencido",
+"overdue",
+"vencido"
+],
+[
+"hoy",
+"today",
+"hoje"
+],
+[
+"km cumplidos",
+"km reached",
+"km atingidos"
+],
+[
+"mantenimiento: ",
+"maintenance: ",
+"manutenção: "
+],
+[
+"Aún no ha enviado solicitudes.",
+"You have not sent any requests yet.",
+"Você ainda não enviou solicitações."
+],
+[
+"Cantidad de camiones",
+"Number of trucks",
+"Quantidade de caminhões"
+],
+[
+"Crear servicio",
+"Create service",
+"Criar serviço"
+],
+[
+"Dirección de carga",
+"Loading address",
+"Endereço de carregamento"
+],
+[
+"Dirección de entrega",
+"Delivery address",
+"Endereço de entrega"
+],
+[
+"Entregados y cumplidos",
+"Delivered and proofs of delivery",
+"Entregues e comprovantes"
+],
+[
+"Enviar solicitud",
+"Send request",
+"Enviar solicitação"
+],
+[
+"Fecha y hora de salida deseada",
+"Desired departure date and time",
+"Data e hora de saída desejadas"
+],
+[
+"Indique la empresa, el origen y el destino.",
+"Enter the company, origin and destination.",
+"Informe a empresa, a origem e o destino."
+],
+[
+"La sala de control revisa su solicitud y le confirma el servicio.",
+"The control room reviews your request and confirms the service.",
+"A sala de controle revisa sua solicitação e confirma o serviço."
+],
+[
+"Los clientes piden servicios desde su portal. Al crear el servicio la solicitud queda aceptada; si la rechaza, el cliente ve el motivo.",
+"Customers request services from their portal. When you create the service the request is accepted; if you reject it, the customer sees the reason.",
+"Os clientes pedem serviços pelo portal. Ao criar o serviço a solicitação fica aceita; se for recusada, o cliente vê o motivo."
+],
+[
+"Motivo del rechazo (lo verá el cliente):",
+"Reason for rejection (the customer will see it):",
+"Motivo da recusa (o cliente verá):"
+],
+[
+"Persona de contacto y teléfono",
+"Contact person and phone",
+"Pessoa de contato e telefone"
+],
+[
+"Portal del cliente",
+"Customer portal",
+"Portal do cliente"
+],
+[
+"Sin servicios entregados en los últimos 120 días.",
+"No services delivered in the last 120 days.",
+"Sem serviços entregues nos últimos 120 dias."
+],
+[
+"Sin solicitudes pendientes.",
+"No pending requests.",
+"Sem solicitações pendentes."
+],
+[
+"Solicitar servicio",
+"Request service",
+"Solicitar serviço"
+],
+[
+"Solicitud enviada. La sala de control se la confirmará.",
+"Request sent. The control room will confirm it.",
+"Solicitação enviada. A sala de controle vai confirmá-la."
+],
+[
+"Solicitudes de clientes",
+"Customer requests",
+"Solicitações de clientes"
+],
+[
+"Mis solicitudes",
+"My requests",
+"Minhas solicitações"
+],
+[
+"Descargar cumplido",
+"Download proof of delivery",
+"Baixar comprovante"
+],
+[
+"Origen (ciudad)",
+"Origin (city)",
+"Origem (cidade)"
+],
+[
+"Destino (ciudad)",
+"Destination (city)",
+"Destino (cidade)"
+],
+[
+"Aceptada",
+"Accepted",
+"Aceita"
+],
+[
+"Rechazada",
+"Rejected",
+"Recusada"
+],
+[
+"Servicio creado",
+"Service created",
+"Serviço criado"
+],
+[
+"Pidió",
+"Requested by",
+"Solicitou"
+],
+[
+"Revisadas",
+"Reviewed",
+"Revisadas"
+],
+[
+"Solicitud rechazada.",
+"Request rejected.",
+"Solicitação recusada."
+],
+[
+"camiones",
+"trucks",
+"caminhões"
+],
+[
+"Portal del cliente: mostrarle sus servicios entregados de los últimos 120 días para descargar el cumplido",
+"Customer portal: show them their services delivered in the last 120 days to download the proof of delivery",
+"Portal do cliente: mostrar os serviços entregues nos últimos 120 dias para baixar o comprovante"
 ]
 ]

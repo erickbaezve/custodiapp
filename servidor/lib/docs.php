@@ -138,9 +138,15 @@ function puede_leer(&$ctx, $path, $data = null) {
     if ($c === 'chatsadm') return $rol === 'operador' && cad_propio($ctx, $p[1] ?? ''); // chat privado operador ↔ cada coordinador
     if ($rol === 'operador') return true;
     if ($rol === 'visitante') {
-        // 1.6.40: solo servicios (y sus reportes) de las empresas asignadas al visitante; los entregados no se ven
+        // 1.6.40: solo servicios (y sus reportes) de las empresas asignadas al visitante
+        // 1.9.61 (portal del cliente): sus solicitudes de servicio y los entregados de los últimos 120 días (para descargar el cumplido),
+        // salvo que la empresa lo apague (marca.portalEntregados = false)
+        if ($c === 'solicitudes') { if (count($p) !== 2) return false; if (!$data) return true; return (string) ($data['uid'] ?? '') === (string) $uid; }
         if ($c !== 'servicios') return false;
-        if (count($p) === 2) { if (!$data) return true; return ($data['estado'] ?? '') !== 'entregado' && visitante_empresa($ctx, $data['cliente'] ?? ''); }
+        if (count($p) === 2) { if (!$data) return true; if (!visitante_empresa($ctx, $data['cliente'] ?? '')) return false;
+            if (($data['estado'] ?? '') !== 'entregado') return true;
+            static $pe = null; if ($pe === null) $pe = ((doc_get('config/general') ?: [])['marca']['portalEntregados'] ?? true) !== false;
+            $te = strtotime((string) (($data['entregadoEn'] ?? '') ?: ($data['actualizado'] ?? ''))); return $pe && $te && $te > time() - 120 * 86400; }
         $ctx['vis_srv'] = $ctx['vis_srv'] ?? [];
         if (!array_key_exists($p[1], $ctx['vis_srv'])) { $sd = doc_get('servicios/' . $p[1]); $ctx['vis_srv'][$p[1]] = $sd ? visitante_empresa($ctx, $sd['cliente'] ?? '') : false; }
         return $ctx['vis_srv'][$p[1]];
@@ -169,6 +175,11 @@ function puede_escribir(&$ctx, $path, $old, $new) {
     if ($c === 'directorio' && ($p[1] ?? '') === 'admins') return false; // lista de coordinadores: solo la escribe un coordinador
     if ($rol === 'operador') return true;
     if ($rol === 'escolta') return ($c === 'chats' && in_array($p[1] ?? '', [$uid, $ctx['perfil']['escoltaId'] ?? '-'], true)) || (in_array($c, ['propuestas', 'bitacora'], true) && ($p[1] ?? '') === $uid);
+    /* 1.9.61: el cliente (visitante) solo crea solicitudes de servicio suyas, pendientes y de sus empresas; no las cambia después */
+    if ($rol === 'visitante' && $c === 'solicitudes' && count($p) === 2 && $old === null && $new !== null) {
+        $n = (array) json_decode(json_encode($new), true);
+        return (string) ($n['uid'] ?? '') === (string) $uid && ($n['estado'] ?? '') === 'pendiente' && visitante_empresa($ctx, $n['cliente'] ?? '');
+    }
     return false;
 }
 // Campos del perfil que solo el servidor/coordinador cambia
