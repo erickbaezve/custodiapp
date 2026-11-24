@@ -1,5 +1,9 @@
 [
 {
+"v": "v382 · 1.9.64",
+"t": "**Portal del cliente en el celular:** ya no se sale de la pantalla (las pestañas «Solicitar servicio», «Mis solicitudes» y «Entregados y cumplidos» van en 3 columnas con el texto partido, y las tarjetas y el botón «Descargar cumplido» ocupan el ancho)."
+},
+{
 "v": "v381 · 1.9.63",
 "t": "**Telemetría lista para los rastreadores.** Cuando el equipo GPS del camión la envíe, Custodiapp lee **encendido, combustible, temperatura, puerta, batería, odómetro y alarmas** (nombres habituales de Traccar, OsmAnd/Traccar Client y webhook genérico, también dentro de «telemetria»). Se ve en el detalle del servicio y en el panel del custodio/chofer («Telemetría del equipo GPS»), resaltando lo que está mal (temperatura fuera de rango, puerta abierta, combustible bajo, alarma). Si el servicio lleva **cadena de frío** y la temperatura sale del rango (Configurar empresa → Operación: mínima y máxima, por defecto 2 a 8 °C), o el equipo manda una **alarma** (pánico, corte de energía…), la sala recibe un aviso por Telegram (una vez por hora por servicio y tipo). El **odómetro** del equipo actualiza el kilometraje del camión en Mantenimiento y gastos."
 },
