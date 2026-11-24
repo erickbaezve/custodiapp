@@ -206,6 +206,8 @@ P = [
     ("1.9.73: recorrido real del servicio (GPS de todos sus equipos o reportes) para el mapa, el PDF y el link público", ["php", "pruebas/v1973_recorrido.php", str(srv)]),
     ("1.9.73: link público nuevo (API y navegador en móvil y PC, en ruta, entregado y clásico)", ["php", "pruebas/v1973_seguimiento.php", str(srv)]),
     ("1.9.73: selector de diseño en el panel, PDF nuevo del cumplido y del reporte, mapa del correo con el recorrido", ["node", "pruebas/v1973_documentos_ui.js"]),
+    ("1.9.74: diseños iguales a la propuesta: cumplido con chofer y custodios antes del mapa, equipo en 2 columnas, ejemplos del panel y link público con llegada estimada", ["php", "pruebas/v1974_documentos.php", str(srv)]),
+    ("1.9.74: pantalla «Diseño de correos y documentos», PDF del reporte y del cumplido (A/B/C) y PDF de trazabilidad GPS nuevo", ["node", "pruebas/v1974_documentos_ui.js"]),
     ("Telemetría en la app (1.9.63)", ["node", "pruebas/v1963_telemetria_ui.js"]),
     ("Navegación: mapa que gira con el rumbo, rutas alternas y aviso de vía (1.9.65)", ["node", "pruebas/v1965_nav_rumbo.js"]),
     ("Vista en lista de Camiones y bases de datos en el celular (1.9.65)", ["node", "pruebas/v1965_lista_movil.js"]),
@@ -227,7 +229,7 @@ if _my:
     for _n, _t in [("GPS atómico, odómetro y clave por encabezado", "v1968_gps"), ("sesiones: tope, rotación y revocación", "v1968_sesiones"), ("rotación simultánea y familia de sesión", "v1969_sesiones_familia"),
                    ("aprobación simultánea de odómetros", "v1969_odo_concurrencia"), ("logout durante la rotación, interbloqueos y odómetro fuera de orden", "v1971_concurrencia"),
                    ("paradas con posiciones viejas y escrituras simultáneas (GPS-09)", "v1972_paradas"), ("restauración completa: ajustes, Telegram y app de códigos (BAK-05)", "v1972_restaurar_completo"),
-                   ("recorrido real del servicio (1.9.73)", "v1973_recorrido"), ("correos con plantillas A, B y C (1.9.73)", "v1973_correo_plantillas")]:
+                   ("recorrido real del servicio (1.9.73)", "v1973_recorrido"), ("correos con plantillas A, B y C (1.9.73)", "v1973_correo_plantillas"), ("diseños de documentos 1.9.74", "v1974_documentos")]:
         P.insert(len(P) - 1, ("MariaDB real: " + _n, ["php", "pruebas/" + _t + ".php", str(msrv)]))
 # 1.9.71: copia externa contra un S3 REAL de pruebas (firma AWS4 verificada), si se indica RCC_S3_PRUEBA=endpoint|bucket|clave|secreto
 if os.environ.get('RCC_S3_PRUEBA'):

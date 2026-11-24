@@ -157,6 +157,7 @@ function crep_equipo($P, $guia, $placa, $contacto = true) { // 1.9.73: $contacto
     return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-bottom:8px">' . implode('', $o) . '</table>';
 }
 function crep_historial($sid, $r) {
+    if (isset($GLOBALS['CREP_HIST_DEMO'])) { $H = $GLOBALS['CREP_HIST_DEMO']; usort($H, fn($a, $b) => strcmp((string) ($b['t'] ?? ''), (string) ($a['t'] ?? ''))); return $H; } // 1.9.74: ejemplos del panel
     $H = []; foreach (q("SELECT data FROM docs WHERE coll=? AND eliminado=0", ['servicios/' . $sid . '/reportes'])->fetchAll() as $rw) { $h = json_decode((string) $rw['data'], true); if (is_array($h)) $H[] = $h; }
     $ya = false; foreach ($H as $h) if (($h['t'] ?? '') === ($r['t'] ?? '') && ($h['porId'] ?? '') === ($r['porId'] ?? '')) { $ya = true; break; }
     if (!$ya) $H[] = $r;
@@ -165,7 +166,7 @@ function crep_historial($sid, $r) {
 /* Arma el correo. $o: reenvio (nombre de quien reenvía o ''), IM (imágenes ya publicadas por la app), att (adjuntos de la app). */
 function crep_armar($sid, $s, $r, $o = []) {
     $BM = crep_marca(); $hist = crep_historial($sid, $r); $nH = count($hist); $reenvio = (string) ($o['reenvio'] ?? '');
-    $c = (array) ($s['conductor'] ?? []); $c2 = (array) ($s['conductor2'] ?? []); $ocultar = ($BM['ocultar'] ?? true) !== false; $ocTel = !empty($BM['ocultarTel']);
+    $c = (array) ($s['conductor'] ?? []); $c2 = (array) ($s['conductor2'] ?? []); $ocultar = ($BM['ocultar'] ?? true) !== false && !((($r['estado'] ?? '') === 'entregado' || crep_es_fin($r)) && crep_doc_tpl('cum') !== 'clasico'); $ocTel = !empty($BM['ocultarTel']); // 1.9.74: el cumplido nuevo lleva el documento del chofer y los custodios (con él cobran)
     /* 1.9.60: «ocultar» quita los documentos; los teléfonos se muestran (con botones de contacto) salvo «ocultarTel» */
     if ($ocultar) { $c['cedula'] = ''; $c2['cedula'] = ''; }
     if ($ocTel) { $c['tel'] = ''; $c2['tel'] = ''; }
@@ -266,6 +267,8 @@ function crep_armar($sid, $s, $r, $o = []) {
             if (!empty($e['llego'])) { $mm = (int) round(((!empty($e['salio']) ? (int) $e['salio'] : (int) (microtime(true) * 1000)) - (int) $e['llego']) / 60000); $exc = $mx && $mm > $mx;
                 $PP[] = ['n' => (string) $pp['n'], 't' => 'Llegó ' . $hm($e['llego']) . (!empty($e['salio']) ? ' · salió ' . $hm($e['salio']) : ' · en la parada'), 'd' => $mm . ' min' . ($exc ? ' · +' . ($mm - $mx) : ''), 'c' => $exc ? '#8a5a00' : '#1f7a4d']; }
             else $PP[] = ['n' => (string) $pp['n'], 't' => (!empty($pp['hora']) ? 'Prevista ' . $pp['hora'] : 'Pendiente') . ($mx ? ' · ' . $mx . ' min' : ''), 'd' => 'Pendiente', 'c' => '#5b6876']; }
+        $rinfo = crep_ruta_info($s); $kmReal = null; // 1.9.74: km planificados (catálogo o estimación) y recorridos (recorrido real)
+        if ($tipoE === 'fin') { try { require_once __DIR__ . '/gps.php'; $kmReal = crep_km_real(gps_recorrido_servicio($sid, 2000)); } catch (Throwable $e) {} }
         $lgId = strtolower((string) ($BM['logo'] ?? '')); $nomE = (string) (($BM['nombre'] ?? '') ?: 'Sala de control');
         $M = ['BM' => $BM, 'empresa' => $nomE, 'razon' => (string) ($BM['razon'] ?? ''), 'conf' => (string) ($BM['conf'] ?? ''), 'logo' => preg_match('/^[a-f0-9]{32}$/', $lgId) ? url_base() . 'api/index.php?r=logo&v=' . $lgId : '',
             'ini2' => strtoupper(implode('', array_map(fn($w) => mb_substr($w, 0, 1), array_slice(preg_split('/\s+/', trim($nomE)), 0, 2)))),
@@ -276,8 +279,13 @@ function crep_armar($sid, $s, $r, $o = []) {
             'ubic' => (string) ($r['ubicacion'] ?? ''), 'fuente' => crep_fuente($r), 'mapLink' => $m,
             'mapa' => (string) (($IM['mapa'] ?? '') ?: ''), 'firma' => (string) (($IM['firma'] ?? '') ?: ''), 'foto' => (string) (($IM['foto'] ?? '') ?: ''), 'seg' => ($lic && !empty($IM['tk'])) ? url_base() . 'seguimiento.html?t=' . $IM['tk'] : '',
             'recibe' => (string) (($r['recibeNombre'] ?? '') ?: ($r['recibe'] ?? '')), 'recibeDoc' => trim(($r['recibeDocTipo'] ?? '') . ' ' . ($r['recibeDoc'] ?? '')),
-            'datos' => array_values(array_filter([['Camión', $placa], ['Precintos', $P ? implode(', ', $P) : 'Sin precinto'], ['Cliente', (string) ($s['cliente'] ?? '')], ['Inicio de ruta', $ini ? crep_fcorta($ini) : '']], fn($d) => trim((string) $d[1]) !== '')),
-            'kpis' => [['Duración', $dur], ['Reportes', (string) $nH], ['Precintos', $npre ? ($precRoto ? 'Con novedad' : 'Intactos') : 'Sin precintos']],
+            'datos' => array_values(array_filter([['Camión', $placa], ['Precintos', $P ? implode(', ', $P) : 'Sin precinto'], ['Cliente', (string) ($s['cliente'] ?? '')], $tipoE !== 'fin' && ($eta = crep_eta_ts($s)) ? ['Llegada estimada', crep_fcorta(gmdate('c', $eta))] : ['Inicio de ruta', $ini ? crep_fcorta($ini) : '']], fn($d) => trim((string) $d[1]) !== '')),
+            'kpis' => array_values(array_filter([['Duración', $dur], $kmReal ? ['Recorrido', $kmReal . ' km'] : null, ['Reportes', (string) $nH], ['Precintos', $npre ? ($precRoto ? 'Con novedad' : 'Intactos') : 'Sin precintos']])),
+            'kmPlan' => $rinfo['km'], 'kmReal' => $kmReal, 'personas' => crep_personas_contacto($personas, crep_doc_opc('tel')), 'placa' => (string) ($s['placa'] ?? ''),
+            'iniTxt' => $ini ? crep_fcorta($ini) : '', 'etaTxt' => ($eta2 = crep_eta_ts($s)) ? crep_fcorta(gmdate('c', $eta2)) : '', 'avance' => ($eta2 && $ini && ($i0 = strtotime((string) $ini)) && $eta2 > $i0) ? max(1, min(99, (int) round((strtotime((string) ($r['t'] ?? 'now')) - $i0) * 100 / ($eta2 - $i0)))) : null,
+            'kmTxt' => $rinfo['km'] ? $rinfo['km'] . ' km' : '',
+            'eslogan' => (string) (($BM['eslogan'] ?? '') ?: 'Sala de control 24 h'), 'fechaDia' => crep_fdia($r['t'] ?? ''), 'fechaHora' => crep_fhora($r['t'] ?? ''),
+            'pdfCum' => ($lic && !empty($IM['tk']) && $tipoE === 'fin') ? url_base() . 'seguimiento.html?t=' . $IM['tk'] . '&imprimir=cumplido' : '',
             'equipo' => crep_equipo($personas, (string) ($s['numero'] ?? ''), (string) ($s['placa'] ?? ''), crep_doc_opc('tel')), 'paradas' => $PP,
             'hist' => array_map($hx2, array_slice($hist, 1)), 'histTodo' => array_map($hx2, $hist), 'reenvio' => $reenvio, 'nAdj' => $nA, 'baja' => url_base() . 'api/index.php?r=baja'];
         $html = crep_tpl_html($tpl, $M);

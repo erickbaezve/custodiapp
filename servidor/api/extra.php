@@ -192,6 +192,18 @@ case 'gps_odo_resolver': {
 case 'gps_k_url': {
     solo_post(); $u = solo_admin(); $si = !empty(entrada()['permitir']); ajuste_guardar('gps_k_url', $si ? 'si' : 'no'); auditar('gps_k_url', $si ? 'permitida' : 'desactivada', $u['id']); responder(['ok' => true, 'k_url' => $si]);
 }
+case 'docs_ejemplo': { // 1.9.74: «Ver ejemplo» del correo de novedad o de cumplido con la plantilla elegida (datos de demostración)
+    solo_admin(); $t = (string) ($_GET['tipo'] ?? ''); $p = (string) ($_GET['tpl'] ?? '');
+    if (!in_array($t, ['nov', 'cum'], true) || !in_array($p, ['clasico', 'A', 'B', 'C'], true)) err('Ejemplo no válido');
+    require_once __DIR__ . '/../lib/docs_ejemplo.php'; $x = docs_ejemplo_correo($t, $p); responder(['asunto' => $x['asunto'], 'html' => $x['html']]);
+}
+case 'docs_prueba': { // 1.9.74: «Enviar un correo de prueba»: el de novedad y el de cumplido con las plantillas guardadas
+    solo_admin(); $b = entrada(); $para = trim((string) ($b['correo'] ?? ''));
+    if (!filter_var($para, FILTER_VALIDATE_EMAIL)) err('Escriba un correo válido para la prueba.');
+    require_once __DIR__ . '/../lib/docs_ejemplo.php'; require_once __DIR__ . '/../lib/correo.php';
+    foreach (['nov', 'cum'] as $t) { $x = docs_ejemplo_correo($t); enviar_correo($para, $x['asunto'], $x['texto'], $x['html']); }
+    auditar('docs_prueba', 'Correo de prueba de los diseños a ' . $para); responder(['ok' => true, 'enviados' => 2]);
+}
 case 'servicio_recorrido': { // 1.9.73: recorrido real del servicio (mapa del correo y del PDF)
     $u = usuario_actual(); if (!in_array($u['rol'], ['admin', 'operador'], true)) err('Sin permiso', 403);
     $sid = (string) ($_GET['sid'] ?? ''); if (!preg_match('/^[A-Za-z0-9_-]{1,80}$/', $sid)) err('Servicio no válido');

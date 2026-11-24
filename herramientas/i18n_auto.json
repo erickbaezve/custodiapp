@@ -25438,5 +25438,360 @@
 "Cumplida ·",
 "Completed ·",
 "Cumprida ·"
+],
+[
+"Abrir diseño de correos y documentos",
+"Open email and document design",
+"Abrir design de e-mails e documentos"
+],
+[
+"Al entregar: quién recibió, chofer y custodios, rutas, firma, foto y descarga del PDF",
+"On delivery: who received it, driver and escorts, routes, signature, photo and PDF download",
+"Na entrega: quem recebeu, motorista e escoltas, rotas, assinatura, foto e download do PDF"
+],
+[
+"Alto de ejemplo",
+"Sample pass",
+"Alto de exemplo"
+],
+[
+"Aquí decide qué diseño usa cada correo, PDF y el link público de seguimiento. El cambio se aplica a los próximos envíos de toda la empresa.",
+"Choose here which design each email, PDF and the public tracking link use. The change applies to the next messages of the whole company.",
+"Aqui você decide qual design cada e-mail, PDF e o link público de rastreamento usam. A mudança vale para os próximos envios de toda a empresa."
+],
+[
+"Bodega de salida",
+"Departure warehouse",
+"Armazém de saída"
+],
+[
+"Bodega del cliente",
+"Customer warehouse",
+"Armazém do cliente"
+],
+[
+"CHOFER Y CUSTODIOS DEL SERVICIO",
+"SERVICE DRIVER AND ESCORTS",
+"MOTORISTA E ESCOLTAS DO SERVIÇO"
+],
+[
+"Camión ABC123",
+"Truck ABC123",
+"Caminhão ABC123"
+],
+[
+"Chofer de Ejemplo",
+"Sample Driver",
+"Motorista de Exemplo"
+],
+[
+"Cliente de ejemplo",
+"Sample customer",
+"Cliente de exemplo"
+],
+[
+"Constancia de entrega con chofer y custodios y QR de verificación",
+"Proof of delivery with driver, escorts and verification QR",
+"Comprovante de entrega com motorista, escoltas e QR de verificação"
+],
+[
+"Correo de prueba de los diseños a",
+"Design test email to",
+"E-mail de teste dos designs para"
+],
+[
+"Correo de prueba enviado a",
+"Test email sent to",
+"E-mail de teste enviado para"
+],
+[
+"Correo para la prueba",
+"Email for the test",
+"E-mail para o teste"
+],
+[
+"Custodio de Ejemplo",
+"Sample Escort",
+"Escolta de Exemplo"
+],
+[
+"Diseño de correos y documentos",
+"Email and document design",
+"Design de e-mails e documentos"
+],
+[
+"EL VIAJE COMPLETO",
+"THE WHOLE TRIP",
+"A VIAGEM COMPLETA"
+],
+[
+"EN MOVIMIENTO",
+"MOVING",
+"EM MOVIMENTO"
+],
+[
+"Ejemplo del documento",
+"Document sample",
+"Exemplo do documento"
+],
+[
+"El diseño de los correos, los PDF y el link público se elige en su propia pantalla.",
+"The design of emails, PDFs and the public link is chosen on its own screen.",
+"O design dos e-mails, dos PDFs e do link público é escolhido em sua própria tela."
+],
+[
+"El ejemplo del correo se arma en el servidor: disponible en la versión instalada en su hosting.",
+"The email sample is built on the server: available in the version installed on your hosting.",
+"O exemplo do e-mail é montado no servidor: disponível na versão instalada na sua hospedagem."
+],
+[
+"El link público de ejemplo se abre en otra pestaña:",
+"The sample public link opens in another tab:",
+"O link público de exemplo abre em outra aba:"
+],
+[
+"Elija el diseño de cada documento; se aplica a toda la empresa. Todos llevan el logo, la guía con código de barras, los colores por gravedad y los datos de la empresa al pie. Con «Ver ejemplo» lo revisa antes con datos de demostración.",
+"Choose the design of each document; it applies to the whole company. All include the logo, the waybill with barcode, severity colors and the company details in the footer. With «View sample» you can check it first with demo data.",
+"Escolha o design de cada documento; vale para toda a empresa. Todos levam o logo, a guia com código de barras, as cores por gravidade e os dados da empresa no rodapé. Com «Ver exemplo» você confere antes com dados de demonstração."
+],
+[
+"Enviar un correo de prueba",
+"Send a test email",
+"Enviar um e-mail de teste"
+],
+[
+"Escriba un correo válido para la prueba.",
+"Enter a valid email for the test.",
+"Digite um e-mail válido para o teste."
+],
+[
+"FECHA Y HORA",
+"DATE AND TIME",
+"DATA E HORA"
+],
+[
+"GPS de Chofer de Ejemplo",
+"GPS of Sample Driver",
+"GPS do Motorista de Exemplo"
+],
+[
+"GPS de Custodio de Ejemplo",
+"GPS of Sample Escort",
+"GPS da Escolta de Exemplo"
+],
+[
+"HISTORIAL DE UBICACIONES",
+"LOCATION HISTORY",
+"HISTÓRICO DE LOCALIZAÇÕES"
+],
+[
+"Historial completo del servicio, para descargar o imprimir",
+"Full service history, to download or print",
+"Histórico completo do serviço, para baixar ou imprimir"
+],
+[
+"Imprimir o guardar en PDF",
+"Print or save as PDF",
+"Imprimir ou salvar em PDF"
+],
+[
+"La página que abre el cliente desde el correo o el mensaje (en ruta y entregado)",
+"The page the customer opens from the email or message (en route and delivered)",
+"A página que o cliente abre pelo e-mail ou mensagem (em rota e entregue)"
+],
+[
+"Llega el correo de novedad y el de cumplido con los diseños guardados y datos de demostración.",
+"You receive the incident email and the delivery email with the saved designs and demo data.",
+"Chegam o e-mail de ocorrência e o de entrega com os designs salvos e dados de demonstração."
+],
+[
+"Menos de 40 km/h",
+"Under 40 km/h",
+"Menos de 40 km/h"
+],
+[
+"Más de 80 km/h",
+"Over 80 km/h",
+"Mais de 80 km/h"
+],
+[
+"NOMBRE",
+"NAME",
+"NOME"
+],
+[
+"NOVEDADES DEL VIAJE",
+"TRIP INCIDENTS",
+"OCORRÊNCIAS DA VIAGEM"
+],
+[
+"No se pudo enviar el correo de prueba.",
+"The test email could not be sent.",
+"Não foi possível enviar o e-mail de teste."
+],
+[
+"No se pudo preparar el ejemplo.",
+"The sample could not be prepared.",
+"Não foi possível preparar o exemplo."
+],
+[
+"PDF del cumplido",
+"Proof of delivery PDF",
+"PDF do comprovante de entrega"
+],
+[
+"PDF del reporte",
+"Report PDF",
+"PDF do relatório"
+],
+[
+"PRIMERA Y ÚLTIMA POSICIÓN",
+"FIRST AND LAST POSITION",
+"PRIMEIRA E ÚLTIMA POSIÇÃO"
+],
+[
+"Paso a un carril por obras. La carga y los precintos están bien.",
+"One lane open due to roadworks. Cargo and seals are fine.",
+"Passagem por uma faixa devido a obras. A carga e os lacres estão bem."
+],
+[
+"Persona que recibe",
+"Person receiving",
+"Pessoa que recebe"
+],
+[
+"Preparando el ejemplo…",
+"Preparing the sample…",
+"Preparando o exemplo…"
+],
+[
+"REPORTADO POR",
+"REPORTED BY",
+"REPORTADO POR"
+],
+[
+"RESUMEN POR DÍA",
+"SUMMARY BY DAY",
+"RESUMO POR DIA"
+],
+[
+"RESUMEN POR HORA",
+"SUMMARY BY HOUR",
+"RESUMO POR HORA"
+],
+[
+"Seguimiento de su carga",
+"Tracking your cargo",
+"Rastreamento da sua carga"
+],
+[
+"Su carga salió de",
+"Your cargo left",
+"Sua carga saiu de"
+],
+[
+"TELÉFONO",
+"PHONE",
+"TELEFONE"
+],
+[
+"Tamaño carta",
+"Letter size",
+"Tamanho carta"
+],
+[
+"UBICACIÓN",
+"LOCATION",
+"LOCALIZAÇÃO"
+],
+[
+"VEHÍCULO / PLACA",
+"VEHICLE / PLATE",
+"VEÍCULO / PLACA"
+],
+[
+"VEL. MÁX. / PROM.",
+"MAX. / AVG. SPEED",
+"VEL. MÁX. / MÉD."
+],
+[
+"VEL. MÁXIMA",
+"MAX. SPEED",
+"VEL. MÁXIMA"
+],
+[
+"Variante de ejemplo",
+"Sample bypass",
+"Variante de exemplo"
+],
+[
+"Ver ejemplo",
+"View sample",
+"Ver exemplo"
+],
+[
+"Vía de ejemplo, km 12",
+"Sample road, km 12",
+"Via de exemplo, km 12"
+],
+[
+"crítica",
+"critical",
+"crítica"
+],
+[
+"guía",
+"waybill",
+"guia"
+],
+[
+"sin teléfono registrado",
+"no phone on file",
+"sem telefone cadastrado"
+],
+[
+"¿CÓMO FUE EL SERVICIO?",
+"HOW WAS THE SERVICE?",
+"COMO FOI O SERVIÇO?"
+],
+[
+"¿Dudas sobre su carga?",
+"Questions about your cargo?",
+"Dúvidas sobre sua carga?"
+],
+[
+"Descargar cumplido (PDF)",
+"Download proof of delivery (PDF)",
+"Baixar comprovante de entrega (PDF)"
+],
+[
+"Descargar reporte (PDF)",
+"Download report (PDF)",
+"Baixar relatório (PDF)"
+],
+[
+"Opcional: la calificación llega a la sala de control.",
+"Optional: the rating goes to the control room.",
+"Opcional: a avaliação chega à sala de controle."
+],
+[
+"Normales",
+"Normal",
+"Normais"
+],
+[
+"Planificada",
+"Planned",
+"Planejada"
+],
+[
+"Recorrida",
+"Traveled",
+"Percorrida"
+],
+[
+"Firma",
+"Signature",
+"Assinatura"
 ]
 ]

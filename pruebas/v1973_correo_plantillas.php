@@ -27,7 +27,7 @@ try {
     $h = $armar($crit);
     $T("$t: logo o iniciales, nombre de la empresa y guía con código de barras", strpos($h, 'Empresa Prueba') !== false && strpos($h, '>EP<') !== false && strpos($h, 'GUIA-73') !== false && substr_count($h, 'width:1px') + substr_count($h, 'width:2px') > 20);
     $T("$t: novedad crítica en rojo y el historial con su color (precaución ámbar, inicio azul)", strpos($h, '#b3261e') !== false && strpos($h, 'Desvío de ruta no autorizado') !== false && strpos($h, '#8a5a00') !== false && strpos($h, '#1d5fa8') !== false);
-    $T("$t: mapa de rutas con leyenda (planificada y recorrido real) y botón de seguimiento", strpos($h, 'https://x.test/mapa.png') !== false && strpos($h, 'Ruta planificada') !== false && strpos($h, 'Recorrido real') !== false && strpos($h, 'seguimiento.html?t=tk1') !== false);
+    $T("$t: mapa de rutas con leyenda (planificada y recorrido real) y botón de seguimiento", strpos($h, 'https://x.test/mapa.png') !== false && strpos($h, 'Ruta planificada') !== false && stripos($h, 'Recorrido real') !== false && strpos($h, 'seguimiento.html?t=tk1') !== false);
     $T("$t: equipo, paradas y pie con los datos de la empresa y la baja", strpos($h, 'Chofer Prueba') !== false && strpos($h, 'Parada Uno') !== false && strpos($h, 'Empresa Prueba S.A.S.') !== false && strpos($h, 'r=baja') !== false);
     $g = $armar($sinGps); $soloSin = substr($g, 0, strpos($g, 'Alto Manual') ?: strlen($g));
     $T("$t: reporte sin GPS: «Escrita por la sala» y sin enlace al mapa de esa ubicación", strpos($g, 'Lugar Sin GPS') !== false && strpos($g, 'Escrita por la sala') !== false && strpos($soloSin, 'query=') === false);
@@ -41,7 +41,7 @@ try {
   $marca(['nov' => 'clasico', 'cum' => 'clasico']); $h = $armar($crit);
   $T('«Clásico»: el correo de siempre, sin cambios', strpos($h, 'Preparado para') !== false && strpos($h, 'Datos del servicio') !== false);
   $marca([]); $h = $armar($crit);
-  $T('sin elegir nada se usa la plantilla A', strpos($h, 'REPORTES ANTERIORES') !== false && strpos($h, 'Preparado para') === false);
+  $T('sin elegir nada se usa la plantilla A', strpos($h, 'REPORTES DEL SERVICIO') !== false && strpos($h, 'Preparado para') === false);
 } catch (Throwable $e) { $T('error inesperado: ' . $e->getMessage(), false); }
 finally { $tx = tx_ini(); if ($cfg0 !== null) doc_put('config/general', $cfg0, 'prueba'); foreach (['a', 'b'] as $k) doc_put('servicios/' . $sid . '/reportes/' . $k, null, 'prueba'); doc_put('servicios/' . $sid, null, 'prueba'); if ($tx) tx_ok(); @unlink($uno); }
 echo "\n$ok/$n\n"; exit($ok === $n ? 0 : 1);

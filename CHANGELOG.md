@@ -2,6 +2,16 @@
 
 El detalle de cada versión, con los problemas encontrados y los pendientes, está en `docs/BITACORA.md`. Los informes de auditoría están en `docs/auditoria/`.
 
+## 1.9.74 (24-nov-2026)
+
+- **Diseños iguales a la propuesta aprobada** en los correos A, B y C (novedad y cumplido), los PDF y el link público.
+- **Pantalla «Diseño de correos y documentos»** (menú de administración): Clásico, A, B o C para correo de novedad, correo de cumplido, PDF del reporte y PDF del cumplido; link público Clásico o A; «Ver ejemplo» y «Enviar un correo de prueba».
+- **Cumplido para cobrar:** chofer y custodios con documento, vehículo y placa después de los datos del cliente y antes del mapa (correo y PDF).
+- **Equipo del servicio en 2 columnas** en computador; guía con código de barras arriba a la derecha.
+- **Llegada estimada, avance y km** planificados y recorridos en correos, PDF y link público.
+- **Link público:** idioma ES/EN/PT arriba, «Descargar reporte/cumplido (PDF)», firma y foto al entregar, resumen por gravedad.
+- **PDF de trazabilidad GPS** con el formato nuevo.
+
 ## 1.9.73 (24-nov-2026)
 
 - **Diseños nuevos de los documentos para el cliente**, a elegir en Personalización:

@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.73",
+  actual: "1.9.74",
   fechaActual: "24 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.74", fecha: "24 nov 2026", titulo: "Diseños iguales a la propuesta y cumplido para cobrar",
+      chips: [["ok","PRUEBAS"],["ok","Pantalla propia de diseño"],["ok","Cumplido con chofer y custodios"]],
+      hecho: ["Correos A, B y C y cumplido iguales a la propuesta aprobada (comparados con capturas).","Nueva pantalla «Diseño de correos y documentos»: A/B/C en correos y PDF, «Ver ejemplo» y correo de prueba.","El cumplido lleva chofer y custodios con documento, vehículo y placa antes del mapa.","Equipo del servicio en 2 columnas en PC y guía arriba a la derecha.","Llegada estimada, avance y km planificados/recorridos en correos, PDF y link público.","PDF de trazabilidad GPS con el formato nuevo."],
+      problemas: ["La 1.9.73 no quedó igual a la propuesta: se compararon capturas lado a lado.","Un comentario se comió una variable de los correos («ocultar teléfonos»): corregido y probado."],
+      archivos: ["servidor/lib/correo_plantillas.php","servidor/lib/correo_reporte.php","servidor/lib/docs_ejemplo.php","servidor/api/extra.php","servidor/api/index.php","servidor/seguimiento.js","app/rastreo.html"]
+    },
     {
       v: "1.9.73", fecha: "24 nov 2026", titulo: "Diseños nuevos de correos, PDF y link público",
       chips: [["ok","2955/2955 pruebas"],["ok","Selector en Personalización"],["ok","Móvil, tablet y PC"]],
