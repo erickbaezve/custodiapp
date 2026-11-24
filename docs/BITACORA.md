@@ -31,6 +31,15 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.60 · 24 de noviembre de 2026 (Claude) — Datos del servicio en el correo, manifiesto de carga y autocompletar direcciones
+
+- Pedidos: «en los reportes dale formato a los datos del servicio, coloca el número del chofer y del escolta, también WhatsApp, Telegram y llamadas» y «haz lo que está pendiente» (manifiesto de carga y autocompletar direcciones de la lista).
+- (1) **Datos del servicio en el correo con formato:** el chofer y el custodio van en tarjetas con su **número** y botones **Llamar, WhatsApp y Telegram** (Telegram si su ficha tiene usuario); en el celular cada dato lleva su título arriba. En Configurar empresa la opción se separó: «Ocultar los documentos (cédula)» (marcada como antes) y «Ocultar los teléfonos» (nueva, desmarcada: los teléfonos salen). (2) **Manifiesto de carga:** en el servicio, después de «Detalle de la mercancía», se cargan los renglones (descripción, cantidad, unidad y peso) con el total al momento; se ve en el detalle de la sala y en el panel del custodio/chofer (desplegable), y sale en el informe, la guía de salida (PDF) y el correo. (3) **Autocompletar la dirección exacta:** mientras se escribe la dirección de salida o de entrega aparecen sugerencias de los puntos del catálogo, de direcciones ya usadas en otros servicios y, si la empresa usa LocationIQ, de ese servicio; al tocar una queda la dirección y el punto exacto. Con el buscador público de OpenStreetMap se sigue usando «Buscar» (su política no permite autocompletar).
+- Archivos: `servidor/lib/correo_reporte.php` (`crep_equipo`, manifiesto, `ocultarTel`, clases `dl`/`dv`), `app/rastreo.html` (`manForm`, `manVer`, `manPdf`, `manLimpio`, `ptLocales`, `ptAuto`, opción `ocultarTel`).
+- Problemas: el manifiesto se escribe sin redibujar el formulario (si no, se cierra el teclado); el total se actualiza en el mismo lugar. Ya existía «Detalle de la mercancía» (totales): el manifiesto va justo después, como el detalle por renglón.
+- Pruebas: `v1960_manifiesto.js` (9) y `v1958_correo_unico.php` (+3).
+- Pendiente de la lista: mantenimiento y gastos de la flota, portal del cliente, permisos por usuario; telemetría (requiere los equipos).
+
 ## 1.9.59 · 24 de noviembre de 2026 (Claude) — Convoy
 
 - Pedido: «me gusta lo de convoy» (propuesta de la 1.9.57: agrupar los camiones que salen juntos y un reporte para todos).

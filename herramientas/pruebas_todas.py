@@ -177,6 +177,7 @@ P = [
     ("Convoy: camiones juntos y un reporte para todos (1.9.59)", ["node", "pruebas/v1959_convoy.js"]),
     ("Convoy: aprobar todos sus reportes de una vez (app y Telegram) (1.9.59)", ["php", "pruebas/v1959_convoy_aprobar.php", str(srv)]),
     ("Guardar configuración de la empresa en el celular (1.9.59)", ["node", "pruebas/v1959_config_guardar.js"]),
+    ("Manifiesto de carga y autocompletar direcciones (1.9.60)", ["node", "pruebas/v1960_manifiesto.js"]),
     ("Segundo chofer: acceso al servicio en el servidor (1.9.55)", ["php", "pruebas/v1955_chofer2.php", str(srv)]),
     ("Telegram: webhook con 403 se repara o se explica", ["php", "pruebas/v1918_telegram_webhook.php", str(srv)]),
     ("Barrido de pantallas (roles, tamaños y temas)", ["node", "pruebas/barrido.js"]),

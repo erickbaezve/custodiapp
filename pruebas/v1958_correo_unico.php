@@ -6,7 +6,7 @@ $ok = 0; $n = 0; $T = function ($m, $c) use (&$ok, &$n) { $n++; if ($c) $ok++; e
 $X = 'm' . getmypid(); $sid = 's' . $X;
 try {
   $s = ['numero' => 'ADV-' . $X, 'estado' => 'ruta', 'inicioRuta' => gmdate('c', time() - 7200), 'cliente' => 'Aceites del Valle', 'origen' => 'Caracas', 'destino' => 'Valencia', 'placa' => 'AA126BA', 'marca' => 'Ford Cargo',
-    'precintos' => ['145522889', '145588996'], 'conductor' => ['nombre' => 'Chofer Uno'], 'conductor2' => ['nombre' => 'Chofer Dos'], 'escolta' => ['nombre' => 'Cust Uno', 'armado' => true], 'escolta2' => ['nombre' => 'Cust Dos'],
+    'precintos' => ['145522889', '145588996'], 'conductor' => ['nombre' => 'Chofer Uno', 'tel' => '+58 414 1112233', 'cedula' => 'V-999'], 'manifiesto' => [['desc' => 'Aceite 1 L', 'cant' => 120, 'unidad' => 'cajas', 'peso' => 1440]], 'conductor2' => ['nombre' => 'Chofer Dos'], 'escolta' => ['nombre' => 'Cust Uno', 'armado' => true], 'escolta2' => ['nombre' => 'Cust Dos'],
     'correos' => [['activo' => true, 'correo' => 'cliente@ejemplo.com']]];
   doc_put('servicios/' . $sid, $s, 't');
   $r0 = ['t' => gmdate('Y-m-d\TH:i:s.000\Z', time() - 7000), 'estado' => 'ruta', 'ubicacion' => 'Salida Caracas', 'novedadTipo' => 'Inicio de ruta', 'porNombre' => 'Sala', 'porId' => 'u1'];
@@ -17,6 +17,9 @@ try {
   $T('bloque principal: estado, ruta, precintos, pasos, hora exacta, ubicación, Google Maps y novedad', strpos($h, '>Detenido</span>') !== false && strpos($h, 'PRECINTOS') !== false && strpos($h, '145522889') !== false && strpos($h, 'Iniciando ruta') !== false && strpos($h, 'Hora exacta') !== false && strpos($h, 'Peaje de Tazón') !== false && strpos($h, 'Ver en Google Maps') !== false && strpos($h, 'NOVEDAD PRECAUCIÓN') !== false);
   $T('«Preparado para», resumen del viaje, datos del servicio y reportes anteriores', strpos($h, 'Preparado para') !== false && strpos($h, 'Tiempo en ruta') !== false && strpos($h, 'Datos del servicio') !== false && strpos($h, 'Reportes anteriores (1)') !== false);
   $T('los 2 choferes y los 2 custodios en los datos del servicio', strpos($h, 'Chofer Uno') !== false && strpos($h, 'Chofer Dos') !== false && strpos($h, 'Cust Uno') !== false && strpos($h, 'Cust Dos') !== false);
+  $T('1.9.60: chofer con su número y botones Llamar y WhatsApp; la cédula oculta por defecto', strpos($h, '+58 414 1112233') !== false && strpos($h, 'tel:+584141112233') !== false && strpos($h, 'https://wa.me/584141112233') !== false && strpos($h, 'V-999') === false);
+  $T('1.9.60: el manifiesto de carga va en los datos del servicio', strpos($h, 'Manifiesto de carga · 1 renglones · 1440 kg') !== false && strpos($h, 'Aceite 1 L') !== false);
+  $T('1.9.60: en el celular cada dato con su título arriba (clases dl/dv)', strpos($h, 'class="dl"') !== false && strpos($h, '.dl,.dv{display:block!important') !== false);
   $T('pie legal con baja de correos', strpos($h, 'Todos los derechos reservados') !== false && strpos($h, 'r=baja') !== false);
   $T('asunto como el de la app: [Guía …] [Detenido] …', strpos($a['subject'], '[Guía ADV-' . $X . ']') === 0 && strpos($a['subject'], '[Detenido]') !== false);
   $ai = crep_armar($sid, $s, $r0 + ['_' => 1], ['att' => []]);

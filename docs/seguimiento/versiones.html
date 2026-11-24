@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.59",
+  actual: "1.9.60",
   fechaActual: "22 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.60", fecha: "24 nov 2026", titulo: "Datos del servicio en el correo, manifiesto de carga y autocompletar direcciones",
+      chips: [["ok","PRUEBAS_TOTAL"],["ok","12/12 pruebas nuevas"]],
+      hecho: ["Correo: chofer y custodio con número y botones Llamar, WhatsApp y Telegram; en el celular, título arriba de cada dato.","Opción separada: ocultar documentos (cédula) u ocultar teléfonos.","Manifiesto de carga por renglones: en la app, el informe, la guía PDF y el correo.","Autocompletar la dirección exacta (catálogo, direcciones usadas y LocationIQ)."],
+      problemas: ["El manifiesto se escribe sin redibujar para que no se cierre el teclado."],
+      archivos: ["servidor/lib/correo_reporte.php","app/rastreo.html"]
+    },
     {
       v: "1.9.59", fecha: "24 nov 2026", titulo: "Convoy",
       chips: [["ok","2402/2402 pruebas"],["ok","18/18 pruebas nuevas"]],

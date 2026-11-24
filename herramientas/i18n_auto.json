@@ -24048,5 +24048,95 @@
 "No se pudo aprobar el convoy.",
 "The convoy could not be approved.",
 "Não foi possível aprovar o comboio."
+],
+[
+", le escribo por la guía",
+", I am writing about the waybill",
+", escrevo sobre a guia"
+],
+[
+"Agregar renglón",
+"Add line",
+"Adicionar linha"
+],
+[
+"Manifiesto de carga",
+"Cargo manifest",
+"Manifesto de carga"
+],
+[
+"Ocultar los documentos (cédula) del chofer y el custodio en los correos",
+"Hide the ID documents of the driver and the escort in emails",
+"Ocultar os documentos (identidade) do motorista e do escolta nos e-mails"
+],
+[
+"Ocultar los teléfonos del chofer y el custodio en los correos (si no, salen con botones para llamar, WhatsApp y Telegram)",
+"Hide the phone numbers of the driver and the escort in emails (otherwise they appear with buttons to call, WhatsApp and Telegram)",
+"Ocultar os telefones do motorista e do escolta nos e-mails (caso contrário, aparecem com botões para ligar, WhatsApp e Telegram)"
+],
+[
+"renglones",
+"lines",
+"linhas"
+],
+[
+"unidades",
+"units",
+"unidades"
+],
+[
+"Descripción (ej.: Aceite comestible 1 L)",
+"Description (e.g.: Cooking oil 1 L)",
+"Descrição (ex.: Óleo comestível 1 L)"
+],
+[
+"Cant.",
+"Qty.",
+"Qtd."
+],
+[
+"Unidad",
+"Unit",
+"Unidade"
+],
+[
+"Total",
+"Total",
+"Total"
+],
+[
+"Descripción",
+"Description",
+"Descrição"
+],
+[
+"Cantidad",
+"Quantity",
+"Quantidade"
+],
+[
+"📞 Llamar",
+"📞 Call",
+"📞 Ligar"
+],
+[
+"Manifiesto de carga · ",
+"Cargo manifest · ",
+"Manifesto de carga · "
+],
+[
+"Catálogo",
+"Catalog",
+"Catálogo"
+],
+[
+"Usada antes",
+"Used before",
+"Usada antes"
+],
+[
+"Lo que lleva el camión, renglón por renglón (opcional). Sale en la guía de salida, el informe y el correo.",
+"What the truck carries, line by line (optional). It appears on the departure waybill, the report and the email.",
+"O que o caminhão leva, linha por linha (opcional). Aparece na guia de saída, no relatório e no e-mail."
 ]
 ]
