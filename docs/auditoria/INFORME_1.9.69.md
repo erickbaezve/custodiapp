@@ -160,5 +160,5 @@ Sin cambios en 1.9.69.
    - No se reprodujo en ninguna de las corridas aisladas.
    - La prueba ahora registra el código HTTP y el error de curl de cada ronda que falle.
    - Hipótesis principal: el servidor de desarrollo de PHP (`php -S`, que no se usa en producción) corta conexiones bajo carga simultánea. **No está confirmado.**
-4. **BAK-04:** respaldo de datos por bloques (ver arriba).
+4. ~~**BAK-04:** respaldo de datos por bloques.~~ **Hecho en 1.9.70** (`v1970_respaldo_datos.php`, 10/10; `evidencias/1.9.70_respaldo_datos_memoria.txt`).
 5. **Retiro final de `k=`:** cuando ningún equipo lo use.

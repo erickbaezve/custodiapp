@@ -58,8 +58,7 @@ function respaldo_gz_por_partes() {
 }
 function respaldo_crear($motivo = '') {
     $n = 'rcc-' . gmdate('Ymd-His') . ($motivo ? '-' . preg_replace('/[^a-z]/', '', strtolower($motivo)) : '') . '.rccenc';
-    $gz = respaldo_cifrar(respaldo_gz_por_partes());
-    if (@file_put_contents(respaldo_dir() . '/' . $n, $gz, LOCK_EX) === false) throw new RuntimeException('No se pudo escribir el respaldo en la carpeta datos/respaldos.');
+    respaldo2_escribir(respaldo_dir() . '/' . $n); // 1.9.70 (BAK-04): por bloques, sin cargar la base en memoria
     ajuste_guardar('respaldo_ultimo', (string) time());
     respaldo_podar();
     return $n;
@@ -120,6 +119,8 @@ function respaldo_listar() {
 }
 
 function respaldo_leer_gz($bytes) {
+    if (strncmp((string) $bytes, 'RCCENC2', 7) === 0) { // 1.9.70: formato por bloques → se arma el arreglo (solo para revisar o archivos chicos)
+        $t = tempnam(sys_get_temp_dir(), 'rcc2'); file_put_contents($t, $bytes); try { return respaldo2_arreglo($t); } finally { @unlink($t); } }
     $bytes = respaldo_descifrar((string) $bytes); $raw = @gzdecode($bytes); if ($raw === false) $raw = $bytes; // acepta .json sin comprimir
     $j = json_decode($raw, true);
     if (!is_array($j) || ($j['sistema'] ?? '') !== 'rastreo-carga-critica' || !isset($j['docs'])) throw new RuntimeException('El archivo no es un respaldo válido de Custodiapp.');
@@ -190,8 +191,8 @@ function respaldo_probar($n = null) {
     $r = ['t' => time(), 'ok' => false, 'archivo' => $f ? basename($f) : ''];
     try {
         if (!$f || !is_file($f)) throw new RuntimeException('No hay respaldos para probar.');
-        $j = respaldo_leer_gz(file_get_contents($f));
-        $C = []; foreach (array_keys($j['docs']) as $p) { $c = explode('/', $p)[0]; $C[$c] = ($C[$c] ?? 0) + 1; }
+        if (respaldo2_es($f)) { $fin = respaldo2_recorrer($f, null); $C = $fin['colecciones'] ?? []; $j = ['docs' => array_fill(0, (int) ($fin['n']['docs'] ?? 0), 1), 'usuarios' => array_fill(0, (int) ($fin['n']['usuarios'] ?? 0), 1), 'creado' => $fin['creado'] ?? ''];  }
+        else { $j = respaldo_leer_gz(file_get_contents($f)); $C = []; foreach (array_keys($j['docs']) as $p) { $c = explode('/', $p)[0]; $C[$c] = ($C[$c] ?? 0) + 1; } }
         $act = (int) q1('SELECT COUNT(*) n FROM docs WHERE eliminado=0')['n']; $n0 = count($j['docs']);
         $r += ['docs' => $n0, 'usuarios' => count($j['usuarios'] ?? []), 'servicios' => $C['servicios'] ?? 0, 'colecciones' => count($C), 'actuales' => $act, 'creado' => (string) ($j['creado'] ?? '')];
         if (!count($j['usuarios'] ?? [])) throw new RuntimeException('El respaldo no trae usuarios.');
@@ -313,5 +314,92 @@ function respaldo_archivos_restaurar($nombre, $autor = '') {
 function respaldo_restauracion_marcar($n, $ok, $err = '', $extra = []) {
     ajuste_guardar('respaldo_restauracion', json_encode(['t' => time(), 'archivo' => $n, 'estado' => $ok ? 'completada' : 'fallida', 'error' => mb_substr((string) $err, 0, 200)] + $extra));
     if (!$ok && function_exists('auditar')) auditar('respaldo_restauracion_fallida', $n . ': ' . mb_substr((string) $err, 0, 180), null, 'critico');
+}
+
+/* ---------- 1.9.70 (auditoría BAK-04): respaldo de DATOS por bloques ----------
+   «RCCENC2» + huella(16) + bloques [largo(4) + iv(12) + tag(16) + cifrado AES-256-GCM de un bloque comprimido (≤ 4 MB sin comprimir)].
+   El flujo descifrado son líneas JSON, una por registro: {"meta":…} · {"d":ruta,"v":datos} por documento · {"u":usuario} · {"a":[clave,valor]}
+   · {"t":chat de Telegram} · {"f":registro de foto} · y al final {"fin":true,"n":{…},"colecciones":{…},"lista":SHA-256 de todas las líneas}.
+   Se escribe leyendo la base fila por fila y se restaura línea por línea: la memoria no depende del tamaño de la base. Los respaldos
+   «RCCENC1» y .json.gz anteriores se siguen abriendo. */
+const RESP2_BLOQUE = 4194304;
+function respaldo2_es($f) { $h = @fopen($f, 'rb'); if (!$h) return false; $m = fread($h, 7); fclose($h); return $m === 'RCCENC2'; }
+function respaldo2_escribir($dst) {
+    $tmp = $dst . '.tmp-' . bin2hex(random_bytes(4)); $out = fopen($tmp, 'wb'); if (!$out) throw new RuntimeException('No se pudo escribir el respaldo en la carpeta datos/respaldos.');
+    $k = respaldo_clave(); $buf = ''; $lista = hash_init('sha256'); $n = ['docs' => 0, 'usuarios' => 0, 'ajustes' => 0, 'telegram' => 0, 'fotos' => 0]; $C = [];
+    $flush = function ($todo) use (&$buf, $out, $k) { while (strlen($buf) >= RESP2_BLOQUE || ($todo && $buf !== '')) { $pt = gzcompress(substr($buf, 0, RESP2_BLOQUE), 6); $buf = (string) substr($buf, RESP2_BLOQUE);
+        $iv = random_bytes(12); $tag = ''; $c = openssl_encrypt($pt, 'aes-256-gcm', $k, OPENSSL_RAW_DATA, $iv, $tag, 'RCCENC2'); if ($c === false) throw new RuntimeException('No se pudo cifrar el respaldo.'); fwrite($out, pack('N', strlen($c)) . $iv . $tag . $c); } };
+    $F = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES;
+    $lin = function ($x) use (&$buf, $flush, $lista, $F) { $l = json_encode($x, $F) . "\n"; hash_update($lista, $l); $buf .= $l; $flush(false); };
+    try {
+        fwrite($out, 'RCCENC2' . respaldo_huella());
+        $lin(['meta' => ['sistema' => 'rastreo-carga-critica', 'version' => 2, 'creado' => gmdate('c'), 'clave_huella' => respaldo_huella(), 'rcc' => defined('RCC_VERSION') ? RCC_VERSION : '']]);
+        $my = db()->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql'; if ($my) db()->setAttribute(PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, false);
+        try { $st = db()->query('SELECT path, data FROM docs WHERE eliminado=0');
+            while ($r = $st->fetch(PDO::FETCH_ASSOC)) { $v = json_decode((string) $r['data'], true); $lin(['d' => (string) $r['path'], 'v' => $v]); $n['docs']++; $c = explode('/', (string) $r['path'])[0]; $C[$c] = ($C[$c] ?? 0) + 1; }
+            $st->closeCursor(); } finally { if ($my) db()->setAttribute(PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, true); }
+        foreach (q('SELECT id, rol, usuario, cedula, clave_hash, nombre, activo, creado FROM usuarios')->fetchAll() as $u) { $lin(['u' => $u]); $n['usuarios']++; }
+        foreach (q('SELECT clave, valor FROM ajustes')->fetchAll() as $a) if (strpos($a['clave'], 'lim:') !== 0) { $lin(['a' => [$a['clave'], $a['valor']]]); $n['ajustes']++; }
+        try { foreach (q('SELECT * FROM telegram_chats')->fetchAll() as $t) { $lin(['t' => $t]); $n['telegram']++; } } catch (Throwable $e) {}
+        foreach (q('SELECT id, almacen, clave, tipo, bytes, autor, creado, carpeta FROM fotos')->fetchAll() as $f) { $lin(['f' => $f]); $n['fotos']++; }
+        $fin = ['fin' => true, 'n' => $n, 'colecciones' => $C, 'creado' => gmdate('c'), 'lista' => hash_final($lista)];
+        $buf .= json_encode($fin, $F) . "\n"; $flush(true); fclose($out); $out = null;
+        if (!rename($tmp, $dst)) throw new RuntimeException('No se pudo guardar el respaldo.');
+    } finally { if ($out) fclose($out); if (is_file($tmp)) @unlink($tmp); }
+}
+/* Recorre el respaldo línea por línea. $cada($registro) recibe cada línea ya decodificada (null = solo comprobar). Verifica que nada
+   cambió (GCM por bloque y SHA-256 de todas las líneas contra el registro final) y devuelve el final. */
+function respaldo2_recorrer($f, ?callable $cada) {
+    $in = fopen($f, 'rb'); if (!$in) throw new RuntimeException('No se pudo abrir el respaldo.');
+    try {
+        if (fread($in, 7) !== 'RCCENC2') throw new RuntimeException('El archivo no es un respaldo válido de Custodiapp.');
+        $hu = fread($in, 16); if ($hu !== respaldo_huella()) throw new RuntimeException('No se pudo descifrar el respaldo: fue creado con otra clave maestra (huella ' . $hu . '; la de este servidor es ' . respaldo_huella() . ').');
+        $k = respaldo_clave(); $buf = ''; $lista = hash_init('sha256'); $fin = null; $meta = false;
+        while (true) {
+            $l = fread($in, 4); if ($l === '' || $l === false) break; if (strlen($l) < 4) throw new RuntimeException('El respaldo está cortado.');
+            $len = unpack('N', $l)[1]; $iv = fread($in, 12); $tag = fread($in, 16); $c = ''; while (strlen($c) < $len && !feof($in)) $c .= fread($in, $len - strlen($c));
+            $p = openssl_decrypt($c, 'aes-256-gcm', $k, OPENSSL_RAW_DATA, $iv, $tag, 'RCCENC2'); if ($p === false) throw new RuntimeException('No se pudo descifrar el respaldo: fue creado con otra clave maestra o el archivo está dañado.');
+            $p = @gzuncompress($p); if ($p === false) throw new RuntimeException('El respaldo está dañado.');
+            $buf .= $p;
+            while (($i = strpos($buf, "\n")) !== false) { $ln = substr($buf, 0, $i + 1); $buf = (string) substr($buf, $i + 1);
+                $x = json_decode($ln, true); if (!is_array($x)) throw new RuntimeException('El respaldo está dañado.');
+                if (!empty($x['fin'])) { $fin = $x; continue; }
+                if ($fin) throw new RuntimeException('El respaldo está dañado (datos después del final).');
+                hash_update($lista, $ln); if (isset($x['meta'])) { if (($x['meta']['sistema'] ?? '') !== 'rastreo-carga-critica') throw new RuntimeException('El archivo no es un respaldo válido de Custodiapp.'); $meta = true; }
+                if ($cada) $cada($x); }
+        }
+        if (!$meta || !$fin || $buf !== '') throw new RuntimeException('Al respaldo le falta el final: está incompleto.');
+        if (!hash_equals((string) $fin['lista'], hash_final($lista))) throw new RuntimeException('El respaldo fue alterado (la lista no coincide con el final).');
+        return $fin;
+    } finally { fclose($in); }
+}
+/* Arma el arreglo completo (mismo formato que los respaldos viejos). Solo para revisar o pruebas: carga todo en memoria. */
+function respaldo2_arreglo($f) {
+    $j = ['sistema' => 'rastreo-carga-critica', 'version' => 2, 'creado' => '', 'docs' => [], 'usuarios' => [], 'ajustes' => [], 'telegram' => [], 'fotos' => []];
+    respaldo2_recorrer($f, function ($x) use (&$j) { if (isset($x['meta'])) { $j['creado'] = $x['meta']['creado']; $j['clave_huella'] = $x['meta']['clave_huella']; }
+        elseif (isset($x['d'])) $j['docs'][$x['d']] = $x['v']; elseif (isset($x['u'])) $j['usuarios'][] = $x['u']; elseif (isset($x['a'])) $j['ajustes'][$x['a'][0]] = $x['a'][1];
+        elseif (isset($x['t'])) $j['telegram'][] = $x['t']; elseif (isset($x['f'])) $j['fotos'][] = $x['f']; });
+    return $j;
+}
+/* Restauración por partes: 1) se comprueba el archivo completo sin tocar nada; 2) se aplica línea por línea en UNA transacción
+   (si algo falla, la base queda como estaba). Mismo resultado que respaldo_restaurar() con el arreglo. */
+function respaldo2_restaurar($f, $autor) {
+    $fin = respaldo2_recorrer($f, null);
+    respaldo_crear('antesrestaurar');
+    $tx = tx_ini(); $n = 0; $vistos = [];
+    try {
+        $hayU = (int) ($fin['n']['usuarios'] ?? 0) > 0; $hayF = isset($fin['n']['fotos']);
+        if ($hayU) q('DELETE FROM usuarios'); if ($hayF) q('DELETE FROM fotos');
+        respaldo2_recorrer($f, function ($x) use (&$n, &$vistos, $autor) {
+            if (isset($x['d'])) { $p = (string) $x['d']; if (!path_valido($p) || $x['v'] === null) return; $vistos[$p] = 1; doc_put($p, $x['v'], $autor); $n++; }
+            elseif (isset($x['u'])) { $u = $x['u']; q('INSERT INTO usuarios (id, rol, usuario, cedula, clave_hash, nombre, activo, creado) VALUES (?,?,?,?,?,?,?,?)', [$u['id'], $u['rol'], $u['usuario'], $u['cedula'], $u['clave_hash'], $u['nombre'], (int) $u['activo'], (int) $u['creado']]); }
+            elseif (isset($x['f'])) { $fo = $x['f']; if (preg_match('/^[0-9a-f]{32}$/', (string) ($fo['id'] ?? ''))) q('INSERT INTO fotos (id, almacen, clave, tipo, bytes, autor, creado, carpeta) VALUES (?,?,?,?,?,?,?,?)', [$fo['id'], (string) $fo['almacen'], (string) $fo['clave'], (string) $fo['tipo'], (int) $fo['bytes'], $fo['autor'] ?? null, (int) $fo['creado'], $fo['carpeta'] ?? null]); }
+        });
+        foreach (q('SELECT path FROM docs WHERE eliminado=0')->fetchAll() as $r) if (!isset($vistos[$r['path']])) { doc_put($r['path'], null, $autor); $n++; }
+        try { q("INSERT INTO sesiones_revocadas (token_hash, familia, usuario_id, t, motivo) SELECT token_hash, familia, usuario_id, ?, 'restaurar' FROM sesiones", [ahora_ms()]); } catch (Throwable $e) {}
+        q('DELETE FROM sesiones');
+        if ($tx) tx_ok();
+    } catch (Throwable $e) { if ($tx) tx_mal(); throw $e; }
+    return $n;
 }
 

@@ -43,6 +43,11 @@ Si se pierde el servidor y con él `datos/.clave_maestra`, **ningún respaldo se
   - **Después:** compruebe la huella, ingrese con la app de códigos y abra un respaldo. Recién entonces borre el `.clave-anterior` y las copias de la clave vieja.
   - Probado en `pruebas/v1969_rotar_clave.php`.
 
+## Respaldo de datos por bloques (1.9.70, BAK-04)
+- **Formato.** Los respaldos de datos nuevos (`.rccenc`, formato «RCCENC2») van en bloques comprimidos y cifrados, con un registro por documento. Se crean leyendo la base fila por fila y se restauran por partes, así que la memoria no depende del tamaño de la base.
+- **Restaurar.** Primero se comprueba el archivo completo. Después todo se aplica en una sola transacción: si algo falla, la base queda como estaba.
+- **Compatibilidad.** Los respaldos de antes («RCCENC1» y `.json.gz`) se siguen abriendo y restaurando.
+
 ## Copia externa: estados y fallos de S3 (1.9.69, auditoría BAK-03)
 - **Subida.** Por streaming (no se carga el archivo en memoria), con Content-MD5. Queda «verificada» si el ETag coincide.
 - **Estados.** Respaldos muestra para cada respaldo: copia externa completada (y verificada), pendiente o fallida con el motivo. También el estado de la última restauración.

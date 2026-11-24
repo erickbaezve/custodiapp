@@ -1278,9 +1278,10 @@ case 'respaldo_restaurar': {
     solo_post(); $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);
     require_once __DIR__ . '/../lib/respaldo.php'; limite('restaurar:' . $u['id'], 5, 30);
     confirmar_accion($u, array_merge(entrada(), $_POST));
-    if (!empty($_FILES['archivo']['tmp_name'])) $bytes = file_get_contents($_FILES['archivo']['tmp_name']);
-    else { $n = (string) ($_POST['nombre'] ?? entrada()['nombre'] ?? ''); if (!respaldo_nombre_ok($n) || !is_file(respaldo_dir() . '/' . $n)) err('Respaldo no encontrado.', 404); $bytes = file_get_contents(respaldo_dir() . '/' . $n); }
-    try { $n2 = respaldo_restaurar(respaldo_leer_gz($bytes), $u['id']); } catch (Throwable $e) { respaldo_restauracion_marcar($n ?? 'archivo subido', false, $e->getMessage()); err('No se pudo restaurar: ' . $e->getMessage(), 400); }
+    if (!empty($_FILES['archivo']['tmp_name'])) $ruta = $_FILES['archivo']['tmp_name'];
+    else { $n = (string) ($_POST['nombre'] ?? entrada()['nombre'] ?? ''); if (!respaldo_nombre_ok($n) || !is_file(respaldo_dir() . '/' . $n)) err('Respaldo no encontrado.', 404); $ruta = respaldo_dir() . '/' . $n; }
+    // 1.9.70 (BAK-04): el formato por bloques se restaura por partes desde el archivo; los anteriores, como siempre
+    try { $n2 = respaldo2_es($ruta) ? respaldo2_restaurar($ruta, $u['id']) : respaldo_restaurar(respaldo_leer_gz(file_get_contents($ruta)), $u['id']); } catch (Throwable $e) { respaldo_restauracion_marcar($n ?? 'archivo subido', false, $e->getMessage()); err('No se pudo restaurar: ' . $e->getMessage(), 400); }
     respaldo_restauracion_marcar($n ?? 'archivo subido', true, '', ['cambios' => $n2]); auditar('respaldo_restaurado', (string) $n2, $u['id']);
     responder(['ok' => true, 'cambios' => $n2]);
 }

@@ -28,17 +28,17 @@ function rk_rccenc($b, $ko, $kn) {
     return 'RCCENC1' . $iv . $tag . $c;
 }
 /* .rccarc por bloques: se descifra cada bloque con la vieja y se cifra con la nueva (mismo flujo, nueva huella en la cabecera). */
-function rk_rccarc($src, $dst, $ko, $kn) {
+function rk_rccarc($src, $dst, $ko, $kn, $mag = 'RCCARC1') { // 1.9.70: también el respaldo de datos por bloques (RCCENC2)
     $in = fopen($src, 'rb'); $out = fopen($dst, 'wb'); if (!$in || !$out) throw new RuntimeException('no se pudo abrir ' . basename($src));
     try {
-        if (fread($in, 7) !== 'RCCARC1') throw new RuntimeException(basename($src) . ' no es un respaldo de archivos');
+        if (fread($in, 7) !== $mag) throw new RuntimeException(basename($src) . ' no es un respaldo por bloques');
         if (fread($in, 16) !== rk_huella($ko)) throw new RuntimeException(basename($src) . ' es de otra clave maestra (no se toca)');
-        fwrite($out, 'RCCARC1' . rk_huella($kn)); $ro = rk_resp($ko); $rn = rk_resp($kn);
+        fwrite($out, $mag . rk_huella($kn)); $ro = rk_resp($ko); $rn = rk_resp($kn);
         while (($l = fread($in, 4)) !== '' && $l !== false) {
             if (strlen($l) < 4) throw new RuntimeException(basename($src) . ' está cortado');
             $len = unpack('N', $l)[1]; $iv = fread($in, 12); $tag = fread($in, 16); $c = ''; while (strlen($c) < $len && !feof($in)) $c .= fread($in, $len - strlen($c));
-            $p = openssl_decrypt($c, 'aes-256-gcm', $ro, OPENSSL_RAW_DATA, $iv, $tag, 'RCCARC1'); if ($p === false) throw new RuntimeException(basename($src) . ' está dañado');
-            $iv2 = random_bytes(12); $t2 = ''; $c2 = openssl_encrypt($p, 'aes-256-gcm', $rn, OPENSSL_RAW_DATA, $iv2, $t2, 'RCCARC1'); fwrite($out, pack('N', strlen($c2)) . $iv2 . $t2 . $c2);
+            $p = openssl_decrypt($c, 'aes-256-gcm', $ro, OPENSSL_RAW_DATA, $iv, $tag, $mag); if ($p === false) throw new RuntimeException(basename($src) . ' está dañado');
+            $iv2 = random_bytes(12); $t2 = ''; $c2 = openssl_encrypt($p, 'aes-256-gcm', $rn, OPENSSL_RAW_DATA, $iv2, $t2, $mag); fwrite($out, pack('N', strlen($c2)) . $iv2 . $t2 . $c2);
         }
     } finally { fclose($in); fclose($out); }
 }
@@ -71,11 +71,12 @@ function rotar_clave_maestra($kn, ?string $archivo, callable $log) {
         foreach (array_merge(respaldo_glob(), respaldo_arc_glob()) as $f) {
             $t = $f . '.rotando'; $tmp[$f] = $t;
             if (substr($f, -7) === '.rccarc') rk_rccarc($f, $t, $ko, $kn);
+            elseif (respaldo2_es($f)) rk_rccarc($f, $t, $ko, $kn, 'RCCENC2');
             else { $b = file_get_contents($f); $nb = rk_rccenc($b, $ko, $kn); if ($nb === null) { unset($tmp[$f]); continue; } file_put_contents($t, $nb, LOCK_EX); }
             $cuenta['respaldos']++; }
         // 3) verificación con la clave nueva antes de tocar nada
         foreach ($tmp as $f => $t) {
-            if (substr($f, -7) === '.rccarc') { $in = fopen($t, 'rb'); fread($in, 7); $h = fread($in, 16); fclose($in); if ($h !== rk_huella($kn)) throw new RuntimeException('verificación: ' . basename($f)); }
+            if (substr($f, -7) === '.rccarc' || respaldo2_es($t)) { $in = fopen($t, 'rb'); fread($in, 7); $h = fread($in, 16); fclose($in); if ($h !== rk_huella($kn)) throw new RuntimeException('verificación: ' . basename($f)); }
             else { $b = file_get_contents($t); if (openssl_decrypt(substr($b, 35), 'aes-256-gcm', rk_resp($kn), OPENSSL_RAW_DATA, substr($b, 7, 12), substr($b, 19, 16), 'RCCENC1') === false) throw new RuntimeException('verificación: ' . basename($f)); } }
         foreach ($filas as [, $p]) { $v = $p[0]; $n = 0; if (strncmp($v, 'enc:v1:', 7) === 0) { if (rk_dec($v, $kn) === null) throw new RuntimeException('verificación de la base'); }
             else rk_json(json_decode($v, true), $kn, $kn, $n); }

@@ -194,6 +194,7 @@ P = [
     ("Auditoría 1.9.69 AUTH-05: rotación con peticiones simultáneas (un solo sucesor), familia de sesión y revocación completa", ["php", "pruebas/v1969_sesiones_familia.php", str(srv)]),
     ("Auditoría 1.9.69 GPS-05: aprobación de odómetros con peticiones simultáneas (doble aprobación y lecturas GPS a la vez)", ["php", "pruebas/v1969_odo_concurrencia.php", str(srv)]),
     ("Auditoría 1.9.69 BAK-03: respaldo de 120 MB con 64 MB de memoria, S3 por streaming y estado real de la copia externa", ["php", "pruebas/v1969_respaldo_s3.php", str(srv)]),
+    ("Auditoría 1.9.70 BAK-04: respaldo de datos por bloques (40.000 documentos con 64 MB), restauración por partes y sin cambios a medias", ["php", "pruebas/v1970_respaldo_datos.php", str(srv)]),
     ("Telemetría en la app (1.9.63)", ["node", "pruebas/v1963_telemetria_ui.js"]),
     ("Navegación: mapa que gira con el rumbo, rutas alternas y aviso de vía (1.9.65)", ["node", "pruebas/v1965_nav_rumbo.js"]),
     ("Vista en lista de Camiones y bases de datos en el celular (1.9.65)", ["node", "pruebas/v1965_lista_movil.js"]),

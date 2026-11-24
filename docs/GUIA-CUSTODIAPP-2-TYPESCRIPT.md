@@ -236,6 +236,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 - **Sesiones (1.9.69).** Rote con un UPDATE condicional (`sucesor IS NULL`) en una transacción. Use una familia por cadena de tokens. Revoque la familia entera al cerrar sesión, y guarde marcas de revocados para registrar si los reutilizan.
 - **Odómetro (1.9.69).** Apruebe en una transacción con estado condicional y compare-and-swap. Lea, calcule y escriba la telemetría dentro de una transacción.
 - **Copia externa (1.9.69).** Suba por streaming con Content-MD5, use estados separados (local, externo, verificado y restauración) y reintentos idempotentes.
+- **Respaldo de datos (1.9.70).** Por bloques: una línea JSON por registro, bloques comprimidos y cifrados, y un registro final con el hash de todas las líneas. Se restaura por partes en una transacción. El mapa de cada función está en `docs/flujos/flujos.html`: úselo como lista de paridad.
 - **Rotación de la clave maestra (1.9.69).** Por consola. Descifre todo con la clave vieja y compruebe antes de tocar nada. Respaldo con la vieja. Vuelva a cifrar base, configuración y respaldos con la nueva, verifique y reemplace en una transacción. No deje la clave vieja en el disco.
 
 **CRM de WhatsApp** (coordinador y operador; API oficial de Meta, nunca WhatsApp Web)
@@ -439,7 +440,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 18. **Ids que solo difieren en mayúsculas** (`navx` y `navX`) chocan en páginas sin doctype (modo quirks). Use nombres distintos y siempre `<!doctype html>`.
 19. **Pantallas con mapa que se actualizan solas** (navegación): créelas fuera del render general para que el mapa no se destruya en cada actualización de datos.
 
-## 11. Estado al 24-nov-2026 (versión PHP 1.9.69)
+## 11. Estado al 24-nov-2026 (versión PHP 1.9.70)
 
 - Hecho y probado: todo lo de las secciones 5, 5.1 y 5.2. Detalle versión por versión en `docs/BITACORA.md` y `docs/seguimiento/versiones.html`.
 - Pendiente del dueño (no es código): revocar el token del bot de Telegram que se compartió en un chat; endurecer el VPS (llave SSH, firewall, fail2ban, MySQL cerrado); reglas de Nginx si se usa; SPF/DKIM/DMARC; almacenamiento S3 para respaldos; correr las pruebas en el VPS con MySQL.

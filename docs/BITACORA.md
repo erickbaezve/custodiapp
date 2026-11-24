@@ -31,6 +31,19 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.70 · 24 de noviembre de 2026 (Claude) — Respaldo de datos por bloques, mapa de flujos y manuales PDF
+
+- **BAK-04: respaldo de datos por bloques.**
+  - Formato `RCCENC2`: bloques comprimidos y cifrados, con una línea JSON por registro y un registro final con el SHA-256 de todas las líneas.
+  - Se escribe leyendo la base fila por fila (`respaldo2_escribir`) y se restaura línea por línea en una transacción (`respaldo2_restaurar`): si falla a la mitad, no queda nada.
+  - `respaldo_leer_gz`, `respaldo_probar` y la rotación de la clave reconocen el formato nuevo. Los respaldos `RCCENC1` y `.json.gz` se siguen abriendo.
+  - Evidencia: con 64 MB y 40.000 documentos, 1.9.69 se queda sin memoria; 1.9.70 usa 16 MB para crear y 25 MB para restaurar en una instalación vacía.
+  - Prueba: `v1970_respaldo_datos.php` (10/10).
+- **Fallo intermitente de la prueba GPS simultánea.** 40 corridas seguidas pasaron 26/26, incluso con carga en paralelo. No se reprodujo fuera de la suite completa. La prueba ya guarda el código HTTP y el error de curl si reaparece.
+- **Mapa de flujos.** Nuevo `docs/flujos/flujos.html`, generado por `herramientas/gen_flujos.py`: 59 funciones con quién las usa, plan, dónde están, diagrama y pasos. Los 59 diagramas se validaron con mermaid 11.4.1. También quedó publicado como página.
+- **Corrección:** el menú decía «Intinerario»; ahora «Itinerario».
+- **Manuales PDF** regenerados con 1.9.67 a 1.9.70.
+
 ## 1.9.69 · 24 de noviembre de 2026 (Claude) — Requerimiento AUTH-05, GPS-05 y BAK-03; rotación de la clave maestra y prueba real de Android
 
 - **AUTH-05:** rotación atómica (`UPDATE … WHERE sucesor IS NULL` dentro de una transacción con bloqueo), columna `familia`, revocación de la familia completa en logout, Sesiones, topes y revocaciones por usuario, y tabla `sesiones_revocadas` que registra la reutilización.

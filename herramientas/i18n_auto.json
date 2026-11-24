@@ -25078,5 +25078,45 @@
 "No se pudo restaurar:",
 "Could not restore:",
 "Não foi possível restaurar:"
+],
+[
+"El archivo no es un respaldo válido de Custodiapp.",
+"The file is not a valid Custodiapp backup.",
+"O arquivo não é um backup válido do Custodiapp."
+],
+[
+"El respaldo está dañado (datos después del final).",
+"The backup is damaged (data after the end).",
+"O backup está danificado (dados depois do final)."
+],
+[
+"El respaldo está dañado.",
+"The backup is damaged.",
+"O backup está danificado."
+],
+[
+"El respaldo está cortado.",
+"The backup is truncated.",
+"O backup está cortado."
+],
+[
+"Al respaldo le falta el final: está incompleto.",
+"The backup is missing its end: it is incomplete.",
+"Falta o final do backup: está incompleto."
+],
+[
+"El respaldo fue alterado (la lista no coincide con el final).",
+"The backup was altered (the list does not match the end).",
+"O backup foi alterado (a lista não coincide com o final)."
+],
+[
+"No se pudo guardar el respaldo.",
+"The backup could not be saved.",
+"Não foi possível salvar o backup."
+],
+[
+"Itinerario",
+"Itinerary",
+"Itinerário"
 ]
 ]
