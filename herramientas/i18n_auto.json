@@ -24978,5 +24978,105 @@
 "La clave nueva es igual a la actual.",
 "The new key is the same as the current one.",
 "A nova chave é igual à atual."
+],
+[
+"☁ Copia externa: sin intentar",
+"☁ External copy: not attempted",
+"☁ Cópia externa: não tentada"
+],
+[
+"☁ Copia externa completada y verificada",
+"☁ External copy completed and verified",
+"☁ Cópia externa concluída e verificada"
+],
+[
+"☁ Copia externa completada",
+"☁ External copy completed",
+"☁ Cópia externa concluída"
+],
+[
+"☁ Copia externa fallida",
+"☁ External copy failed",
+"☁ Cópia externa falhou"
+],
+[
+"☁ Copia externa pendiente",
+"☁ External copy pending",
+"☁ Cópia externa pendente"
+],
+[
+"Copia externa completada.",
+"External copy completed.",
+"Cópia externa concluída."
+],
+[
+"Copia externa fallida",
+"External copy failed",
+"Cópia externa falhou"
+],
+[
+"Última restauración completada",
+"Last restore completed",
+"Última restauração concluída"
+],
+[
+"Última restauración fallida",
+"Last restore failed",
+"Última restauração falhou"
+],
+[
+"La telemetría del equipo cambió mientras se aprobaba: vuelva a intentarlo.",
+"The device telemetry changed while approving: please try again.",
+"A telemetria do equipamento mudou durante a aprovação: tente novamente."
+],
+[
+"Llegó una lectura validada más reciente (",
+"A more recent validated reading arrived (",
+"Chegou uma leitura validada mais recente ("
+],
+[
+"km): esta ya no se puede aprobar.",
+"km): this one can no longer be approved.",
+"km): esta já não pode ser aprovada."
+],
+[
+"No se encontró el respaldo local.",
+"The local backup was not found.",
+"O backup local não foi encontrado."
+],
+[
+"[rcc] rotación de sesión:",
+"[rcc] session rotation:",
+"[rcc] rotação de sessão:"
+],
+[
+"cambió mientras se respaldaba: vuelva a intentarlo.",
+"changed while being backed up: please try again.",
+"mudou durante o backup: tente novamente."
+],
+[
+"El archivo",
+"The file",
+"O arquivo"
+],
+[
+"el almacenamiento rechazó las credenciales (",
+"the storage rejected the credentials (",
+"o armazenamento rejeitou as credenciais ("
+],
+[
+"el almacenamiento respondió",
+"the storage responded",
+"o armazenamento respondeu"
+],
+[
+"sin conexión con el almacenamiento:",
+"no connection to the storage:",
+"sem conexão com o armazenamento:"
+],
+[
+"No se pudo restaurar:",
+"Could not restore:",
+"Não foi possível restaurar:"
 ]
 ]

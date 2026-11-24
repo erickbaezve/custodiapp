@@ -184,9 +184,9 @@ var DATOS = {
   ],
   versiones: [
     {
-      v: "1.9.69", fecha: "24 nov 2026", titulo: "Rotación de la clave maestra y prueba real de Android",
-      chips: [["ok","PRUEBAS_TOTAL"],["ok","27/27 pruebas nuevas"]],
-      hecho: ["Rotación de la clave maestra sin reinstalar: secretos y respaldos se vuelven a cifrar; si algo no abre, no cambia nada.","La protección de la clave GPS de Android se compila contra Android 14 real y su migración se probó en la JVM."],
+      v: "1.9.69", fecha: "24 nov 2026", titulo: "Auditoría AUTH-05, GPS-05 y BAK-03; rotación de la clave maestra",
+      chips: [["ok","PRUEBAS_TOTAL"],["ok","70/70 pruebas nuevas"]],
+      hecho: ["Rotación de sesiones atómica: un solo token nuevo aunque lleguen varios pedidos a la vez; cerrar sesión revoca toda la familia.","Aprobación de odómetros protegida: dos coordinadores a la vez o una lectura GPS en el medio ya no dejan datos inconsistentes.","Respaldos grandes por partes (120 MB con 30 MB de memoria) y estado real de la copia externa.","Rotación de la clave maestra sin reinstalar: secretos y respaldos se vuelven a cifrar; si algo no abre, no cambia nada.","La protección de la clave GPS de Android se compila contra Android 14 real y su migración se probó en la JVM."],
       problemas: ["El plugin completo de Android no se puede compilar aquí: las librerías de Google se bajan de un sitio bloqueado en este entorno."],
       archivos: ["servidor/lib/rotar_clave.php","servidor/cli/clave_maestra.php","pruebas/v1969_rotar_clave.php","pruebas/jvm/PruebaSecreto.java","pruebas/v1968_android_jvm.sh"]
     },

@@ -114,10 +114,17 @@ function gps_punto($d, $id, $lat, $lon, $p) {
 // Refleja la posición en el servicio en curso del vehículo (como máximo cada 2 minutos, para no saturar la sincronización)
 /* 1.9.63: guarda la última telemetría del equipo, pasa el odómetro al kilometraje del camión (módulo de flota) y devuelve la telemetría */
 function gps_telem_guardar($d, $id, $tel, $tMed = null) {
-    if (!$tel) return null; esquema_gps_asig(); esquema_gps_odo(); $ahora = ahora_ms(); $tMed = $tMed ? (int) $tMed : $ahora;
+    if (!$tel) return null; esquema_gps_asig(); esquema_gps_odo();
+    /* 1.9.69 (auditoría GPS-05): leer, calcular y escribir la telemetría es UNA transacción con bloqueo (SQLite: BEGIN IMMEDIATE; MySQL:
+       FOR UPDATE). Así una lectura GPS que llega mientras el coordinador aprueba un odómetro espera, y después parte de lo aprobado. */
+    $tx = tx_ini();
+    try { $r = gps_telem_guardar_tx($d, $id, $tel, $tMed); if ($tx) tx_ok(); return $r; } catch (Throwable $e) { if ($tx) tx_mal(); throw $e; }
+}
+function gps_telem_guardar_tx($d, $id, $tel, $tMed) {
+    $ahora = ahora_ms(); $tMed = $tMed ? (int) $tMed : $ahora;
     if (!empty($tel['_desc'])) { gps_anomalia_sensor($id, $tel['_desc']); } unset($tel['_desc']);
-    // se relee la telemetría guardada (no la que se leyó al inicio de la petición: otra pudo cambiarla)
-    $ant = json_decode((string) (q1('SELECT telem FROM gps_dispositivos WHERE imei=?', [$id])['telem'] ?? ''), true) ?: [];
+    // se relee la telemetría guardada dentro de la transacción (no la que se leyó al inicio de la petición: otra pudo cambiarla)
+    $ant = json_decode((string) (q1('SELECT telem FROM gps_dispositivos WHERE imei=?' . (es_sqlite() ? '' : ' FOR UPDATE'), [$id])['telem'] ?? ''), true) ?: [];
     $pl = !empty($d['placa']) ? strtoupper(preg_replace('/\s+/', '', (string) $d['placa'])) : ''; $cam = $pl !== '' ? gps_camion($pl) : null;
     /* 1.9.68 (auditoría 2.1): el odómetro tiene dos valores separados: «odo» es la última lectura VALIDADA (la única que cuenta para el
        kilometraje del camión) y «odoPend» la última recibida que no pasó la validación. Una lectura sospechosa nunca pasa a ser la
@@ -148,7 +155,8 @@ function gps_camion($pl) {
 }
 function esquema_gps_odo() { static $h = false; if ($h) return; $h = true; $ai = es_sqlite() ? 'INTEGER PRIMARY KEY AUTOINCREMENT' : 'BIGINT AUTO_INCREMENT PRIMARY KEY';
     try { db()->exec("CREATE TABLE IF NOT EXISTS gps_odo_anomalias (id $ai, imei VARCHAR(32) NOT NULL, placa VARCHAR(20) NULL, anterior DOUBLE NULL, recibido DOUBLE NOT NULL, ultimo_valor DOUBLE NOT NULL, t_medicion BIGINT NOT NULL, t_ultimo BIGINT NOT NULL, creado BIGINT NOT NULL, n INT NOT NULL DEFAULT 1, motivo VARCHAR(200) NOT NULL, estado VARCHAR(12) NOT NULL DEFAULT 'pendiente', resuelto_por VARCHAR(40) NULL, resuelto_ms BIGINT NULL, nota VARCHAR(200) NULL)" . (es_sqlite() ? '' : ' DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci')); } catch (Throwable $e) {}
-    try { db()->exec('CREATE INDEX ' . (es_sqlite() ? 'IF NOT EXISTS ' : '') . 'gps_odo_imei ON gps_odo_anomalias (imei, estado)'); } catch (Throwable $e) {} }
+    try { db()->exec('CREATE INDEX ' . (es_sqlite() ? 'IF NOT EXISTS ' : '') . 'gps_odo_imei ON gps_odo_anomalias (imei, estado)'); } catch (Throwable $e) {}
+    if (ajuste('esq_odo2', '') !== '1') { try { db()->exec('ALTER TABLE gps_odo_anomalias ADD COLUMN valor_aprobado DOUBLE NULL'); } catch (Throwable $e) {} ajuste_guardar('esq_odo2', '1'); } }
 /* Un episodio por equipo: mientras siga pendiente, las lecturas siguientes suman al mismo registro (cuántas y la última). */
 function gps_odo_pendiente($imei, $placa, $anterior, $v, $tMed, $mot) {
     $p = q1("SELECT id FROM gps_odo_anomalias WHERE imei=? AND estado='pendiente' ORDER BY id DESC LIMIT 1", [$imei]);
@@ -159,15 +167,27 @@ function gps_odo_lista($todas = false) { esquema_gps_odo();
     return q('SELECT a.*, d.nombre FROM gps_odo_anomalias a LEFT JOIN gps_dispositivos d ON d.imei=a.imei' . ($todas ? '' : " WHERE a.estado='pendiente'") . ' ORDER BY a.id DESC LIMIT 200')->fetchAll(); }
 /* El coordinador aprueba (la lectura pasa a ser la validada y al kilometraje del camión) o rechaza (se descarta). Queda quién y cuándo. */
 function gps_odo_resolver($id, $aprobar, $uid, $nota = '') { esquema_gps_odo(); esquema_gps_asig();
-    $a = q1("SELECT * FROM gps_odo_anomalias WHERE id=? AND estado='pendiente'", [(int) $id]); if (!$a) throw new RuntimeException('Esa lectura ya no está pendiente.');
-    q('UPDATE gps_odo_anomalias SET estado=?, resuelto_por=?, resuelto_ms=?, nota=? WHERE id=?', [$aprobar ? 'aprobada' : 'rechazada', (string) $uid, ahora_ms(), mb_substr((string) $nota, 0, 200) ?: null, (int) $id]);
-    $d = q1('SELECT * FROM gps_dispositivos WHERE imei=?', [$a['imei']]); $tl = json_decode((string) ($d['telem'] ?? ''), true) ?: [];
-    unset($tl['odoPend']);
-    if ($aprobar) { $tl['odo'] = (int) $a['ultimo_valor']; $tl['odoT'] = (int) $a['t_ultimo']; $tl['odoMs'] = ahora_ms();
-        $pl = !empty($d['placa']) ? strtoupper(preg_replace('/\s+/', '', (string) $d['placa'])) : ''; $cam = $pl !== '' ? gps_camion($pl) : null;
-        if ($cam && $tl['odo'] > (int) ($cam[1]['kmActual'] ?? 0)) { $c = $cam[1]; $c['kmActual'] = $tl['odo']; doc_put($cam[0], $c, (string) $uid); } }
-    q('UPDATE gps_dispositivos SET telem=? WHERE imei=?', [json_encode($tl), $a['imei']]);
-    try { auditar($aprobar ? 'gps_odometro_aprobado' : 'gps_odometro_descartado', $a['imei'] . ': ' . (int) $a['ultimo_valor'] . ' km (antes ' . ($a['anterior'] === null ? '—' : (int) $a['anterior']) . ')', (string) $uid, 'aviso'); } catch (Throwable $e) {}
+    /* 1.9.69 (auditoría GPS-05): todo en UNA transacción con bloqueo: se vuelve a leer la anomalía y la telemetría ya bloqueadas, el
+       cambio de estado es condicional (solo si sigue «pendiente»: dos coordinadores a la vez → uno gana, el otro recibe el aviso), no se
+       aprueba si llegó después una lectura VALIDADA más reciente, y la telemetría se escribe comparando con la leída (no pisa otra). */
+    $fu = es_sqlite() ? '' : ' FOR UPDATE'; $tx = tx_ini(); $km = null;
+    try {
+        $a = q1('SELECT * FROM gps_odo_anomalias WHERE id=?' . $fu, [(int) $id]);
+        if (!$a || $a['estado'] !== 'pendiente') throw new RuntimeException('Esa lectura ya no está pendiente.');
+        $d = q1('SELECT * FROM gps_dispositivos WHERE imei=?' . $fu, [$a['imei']]); $raw = $d['telem'] ?? null; $tl = json_decode((string) $raw, true) ?: [];
+        if ($aprobar && isset($tl['odo']) && (int) ($tl['odoT'] ?? $tl['odoMs'] ?? 0) > (int) $a['t_ultimo'])
+            throw new RuntimeException('Llegó una lectura validada más reciente (' . (int) $tl['odo'] . ' km): esta ya no se puede aprobar.');
+        $n = q("UPDATE gps_odo_anomalias SET estado=?, resuelto_por=?, resuelto_ms=?, nota=?, valor_aprobado=? WHERE id=? AND estado='pendiente'", [$aprobar ? 'aprobada' : 'rechazada', (string) $uid, ahora_ms(), mb_substr((string) $nota, 0, 200) ?: null, $aprobar ? (float) $a['ultimo_valor'] : null, (int) $id])->rowCount();
+        if ($n !== 1) throw new RuntimeException('Esa lectura ya no está pendiente.');
+        if (isset($tl['odoPend']) && (int) ($tl['odoPend']['t'] ?? 0) <= (int) $a['t_ultimo']) unset($tl['odoPend']);
+        if ($aprobar) { $tl['odo'] = (int) $a['ultimo_valor']; $tl['odoT'] = (int) $a['t_ultimo']; $tl['odoMs'] = ahora_ms(); }
+        $w = q('UPDATE gps_dispositivos SET telem=? WHERE imei=? AND ' . ($raw === null ? 'telem IS NULL' : 'telem=?'), array_merge([json_encode($tl), $a['imei']], $raw === null ? [] : [$raw]))->rowCount();
+        if ($w !== 1) throw new RuntimeException('La telemetría del equipo cambió mientras se aprobaba: vuelva a intentarlo.');
+        if ($aprobar) { $pl = !empty($d['placa']) ? strtoupper(preg_replace('/\s+/', '', (string) $d['placa'])) : ''; $cam = $pl !== '' ? gps_camion($pl) : null;
+            if ($cam && $tl['odo'] > (int) ($cam[1]['kmActual'] ?? 0)) { $c = $cam[1]; $km = [(int) ($c['kmActual'] ?? 0), $tl['odo']]; $c['kmActual'] = $tl['odo']; doc_put($cam[0], $c, (string) $uid); } }
+        if ($tx) tx_ok();
+    } catch (Throwable $e) { if ($tx) tx_mal(); throw $e; }
+    try { auditar($aprobar ? 'gps_odometro_aprobado' : 'gps_odometro_descartado', $a['imei'] . ': ' . (int) $a['ultimo_valor'] . ' km (antes ' . ($a['anterior'] === null ? '—' : (int) $a['anterior']) . ')' . ($km ? ' · camión ' . $km[0] . ' → ' . $km[1] . ' km' : ''), (string) $uid, 'aviso'); } catch (Throwable $e) {}
     return $a;
 }
 /* Sensores con valores imposibles: a la auditoría, como máximo una vez por hora por equipo y sensor (sin tocar los datos válidos). */

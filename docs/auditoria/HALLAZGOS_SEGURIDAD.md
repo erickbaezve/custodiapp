@@ -44,3 +44,10 @@ El detalle, la causa raíz, las pruebas y los pendientes están en `INFORME_1.9.
   - **INF-06.** La indicación de copiar `datos/.clave_maestra` a `RCC_CLAVE_MAESTRA` producía otra clave. Corregido con el formato `b64:`.
   - **INF-07.** `.dockerignore` no excluía `datos/respaldos` ni `datos/.clave_maestra`. Corregido.
   - **DEP-03.** SheetJS también venía de cdnjs sin SRI. Corregido.
+
+## Actualización 1.9.69
+- **Corregidos con prueba concurrente real:** AUTH-05, GPS-05 y BAK-03. Ver `INFORME_1.9.69.md`.
+- **Hallazgos nuevos:**
+  - **GPS-06.** Una lectura GPS podía borrar un odómetro recién aprobado (telemetría sin bloqueo). Corregido.
+  - **BAK-04.** El respaldo de datos todavía se cifra entero en memoria. Pendiente, con propuesta.
+- **Pendientes:** GPS-01 en teléfonos reales, VPS real y el fallo intermitente de la prueba GPS (en estudio).

@@ -139,6 +139,7 @@ function respaldo_restaurar($j, $autor) {
     }
     /* 1.9.66 (auditoría BAK-01): después de restaurar ninguna sesión anterior sigue valiendo (antes solo se borraban las de usuarios que
        ya no existían; un usuario restaurado con el mismo id conservaba su sesión). Va dentro de la misma transacción. */
+    try { q("INSERT INTO sesiones_revocadas (token_hash, familia, usuario_id, t, motivo) SELECT token_hash, familia, usuario_id, ?, 'restaurar' FROM sesiones", [ahora_ms()]); } catch (Throwable $e) {} // 1.9.69
     q('DELETE FROM sesiones');
     // 1.9.68 (BAK-02): los registros de fotos vuelven con el respaldo (los archivos se recuperan con el respaldo de archivos)
     if (isset($j['fotos']) && is_array($j['fotos'])) { q('DELETE FROM fotos');
@@ -153,13 +154,35 @@ function respaldo_restaurar($j, $autor) {
    Integraciones → Almacenamiento), cada respaldo automático se sube también a «respaldos/» de ese bucket, ya cifrado.
    Prueba de restauración: abre el último respaldo, lo descifra y comprueba que trae los datos sin tocar nada de la base. */
 function respaldo_externo_disponible() { return cfg('s3_bucket') && cfg('s3_clave_acceso') && cfg('s3_clave_secreta'); }
-function respaldo_externo($n) {
+/* 1.9.69 (auditoría BAK-03): copia externa por streaming (s3_put_archivo), con reintentos controlados (3, con espera creciente; la misma
+   clave en el bucket, así que reintentar no duplica) y estado REAL por archivo en «respaldo_ext_estado»: pendiente → completado (y
+   verificado si el ETag coincide con el MD5) o fallido (con el error). El último resultado sigue en «respaldo_externo». */
+function respaldo_ext_estados() { $e = json_decode((string) ajuste('respaldo_ext_estado', ''), true); return is_array($e) ? $e : []; }
+function respaldo_ext_marcar($n, array $x) { $e = respaldo_ext_estados(); $e[$n] = $x + ['t' => time()];
+    uksort($e, fn($a, $b) => strcmp($b, $a)); $e = array_slice($e, 0, 80, true); ajuste_guardar('respaldo_ext_estado', json_encode($e)); }
+function respaldo_externo($n, $intentos = 3) {
     if (!respaldo_externo_disponible() || !(respaldo_nombre_ok($n) || respaldo_arc_nombre_ok($n))) return null;
-    require_once __DIR__ . '/almacen.php'; $r = ['t' => time(), 'archivo' => $n, 'ok' => false];
-    try { $b = @file_get_contents(respaldo_dir() . '/' . $n); if ($b === false) throw new RuntimeException('No se pudo leer el respaldo.'); s3_req('PUT', 'respaldos/' . $n, $b, 'application/octet-stream'); $r['ok'] = true; $r['bytes'] = strlen($b); }
-    catch (Throwable $e) { $r['error'] = mb_substr($e->getMessage(), 0, 200); if (function_exists('auditar')) auditar('respaldo_externo_fallido', $r['error'], null, 'aviso'); }
-    ajuste_guardar('respaldo_externo', json_encode($r));
+    require_once __DIR__ . '/almacen.php'; @set_time_limit(0);
+    $f = respaldo_dir() . '/' . $n; $r = ['t' => time(), 'archivo' => $n, 'ok' => false, 'estado' => 'pendiente', 'intentos' => 0];
+    if (!is_file($f)) { $r += ['estado' => 'fallido', 'error' => 'No se encontró el respaldo local.']; respaldo_ext_marcar($n, $r); ajuste_guardar('respaldo_externo', json_encode($r)); return $r; }
+    respaldo_ext_marcar($n, $r); $espera = (int) (getenv('RCC_S3_ESPERA_MS') ?: 1500);
+    for ($i = 1; $i <= max(1, $intentos); $i++) {
+        $x = s3_put_archivo('respaldos/' . $n, $f, 'application/octet-stream'); $r['intentos'] = $i;
+        if ($x['ok']) { $r = array_merge($r, ['ok' => true, 'estado' => 'completado', 'verificado' => $x['verificado'], 'bytes' => filesize($f), 'md5' => $x['md5'], 'error' => '']); break; }
+        $r['error'] = $x['error']; $r['http'] = $x['http'];
+        if (in_array($x['http'], [400, 401, 403, 404], true)) break; // credenciales o bucket mal: reintentar no sirve
+        if ($i < $intentos) usleep($espera * 1000 * $i);
+    }
+    if (!$r['ok']) { $r['estado'] = 'fallido'; if (function_exists('auditar')) auditar('respaldo_externo_fallido', $n . ': ' . mb_substr((string) $r['error'], 0, 180) . ' (' . $r['intentos'] . ' intento(s))', null, 'aviso'); }
+    respaldo_ext_marcar($n, $r); ajuste_guardar('respaldo_externo', json_encode($r));
     return $r;
+}
+/* Reintento desde el cron: los fallidos o pendientes de las últimas 48 h, como máximo 6 intentos en total por archivo. */
+function respaldo_externo_reintentar() {
+    if (!respaldo_externo_disponible()) return 0; $n = 0;
+    foreach (respaldo_ext_estados() as $nom => $e) { if (($e['estado'] ?? '') === 'completado' || ($e['t'] ?? 0) < time() - 2 * 86400 || ($e['total'] ?? $e['intentos'] ?? 0) >= 6) continue;
+        if (!is_file(respaldo_dir() . '/' . $nom)) continue; $tot = (int) ($e['total'] ?? $e['intentos'] ?? 0); $x = respaldo_externo($nom, 2); if ($x) { respaldo_ext_marcar($nom, $x + ['total' => $tot + (int) $x['intentos']]); $n++; } }
+    return $n;
 }
 function respaldo_probar($n = null) {
     $L = respaldo_glob(); usort($L, fn($a, $b) => filemtime($b) <=> filemtime($a));
@@ -209,10 +232,14 @@ function respaldo_archivos_crear() {
             if ($f['almacen'] !== 'local') { $res['nube']++; continue; }
             if (!respaldo_arc_clave_ok($f['clave'])) { $res['faltan'][] = $f['id']; continue; }
             $ruta = dir_datos() . '/' . $f['clave']; if (!is_file($ruta)) { $res['faltan'][] = $f['id']; continue; }
-            $b = file_get_contents($ruta); if ($b === false) { $res['faltan'][] = $f['id']; continue; }
-            $sha = hash('sha256', $b); hash_update($lista, $f['id'] . ':' . $sha . "\n");
-            $rec(['id' => $f['id'], 'clave' => $f['clave'], 'tipo' => $f['tipo'], 'bytes' => strlen($b), 'sha256' => $sha, 'fila' => $f], $b);
-            $res['n']++; $res['bytes'] += strlen($b);
+            /* 1.9.69 (BAK-03): el archivo se lee por partes de 1 MB (primero la huella, después el contenido); nunca entero en memoria */
+            $tam = filesize($ruta); $sha = hash_file('sha256', $ruta); $fh = fopen($ruta, 'rb'); if ($tam === false || $sha === false || !$fh) { $res['faltan'][] = $f['id']; continue; }
+            $rec(['id' => $f['id'], 'clave' => $f['clave'], 'tipo' => $f['tipo'], 'bytes' => $tam, 'sha256' => $sha, 'fila' => $f], '');
+            $hs = hash_init('sha256'); $leido = 0; while (!feof($fh) && $leido < $tam) { $p = fread($fh, min(1048576, $tam - $leido)); if ($p === false || $p === '') break; hash_update($hs, $p); $leido += strlen($p); $buf .= $p; $flush(false); }
+            fclose($fh);
+            if ($leido !== $tam || hash_final($hs) !== $sha) throw new RuntimeException('El archivo ' . $f['clave'] . ' cambió mientras se respaldaba: vuelva a intentarlo.');
+            hash_update($lista, $f['id'] . ':' . $sha . "\n");
+            $res['n']++; $res['bytes'] += $tam;
         }
         $res['lista'] = hash_final($lista);
         $rec(['fin' => true, 'n' => $res['n'], 'bytes' => $res['bytes'], 'lista' => $res['lista'], 'nube' => $res['nube'], 'faltan' => count($res['faltan']), 'creado' => gmdate('c'), 'version' => defined('RCC_VERSION') ? RCC_VERSION : ''], '');
@@ -225,8 +252,9 @@ function respaldo_archivos_crear() {
     $L = respaldo_arc_glob(); rsort($L); foreach (array_slice($L, 3) as $v) @unlink($v);
     return $res;
 }
-/* Lee el .rccarc por partes y llama $cada($encabezado, $bytes) por archivo. Verifica cada SHA-256 y el registro final. */
-function respaldo_archivos_leer($ruta, callable $cada) {
+/* 1.9.69 (BAK-03): recorre el .rccarc por partes. $parte($encabezado, $pedazo, $fin) recibe cada archivo en pedazos (nunca entero); el
+   SHA-256 de cada archivo se calcula al pasar y se compara al final de ese archivo. Verifica también el registro final. */
+function respaldo_archivos_recorrer($ruta, ?callable $parte) {
     $in = fopen($ruta, 'rb'); if (!$in) throw new RuntimeException('No se pudo abrir el respaldo de archivos.');
     try {
         if (fread($in, 7) !== 'RCCARC1') throw new RuntimeException('El archivo no es un respaldo de archivos de Custodiapp.');
@@ -241,35 +269,49 @@ function respaldo_archivos_leer($ruta, callable $cada) {
             $hl = unpack('N', substr($buf, 0, 4))[1]; if (!$nec(4 + $hl)) throw new RuntimeException('El respaldo de archivos está cortado.');
             $h = json_decode(substr($buf, 4, $hl), true); $buf = (string) substr($buf, 4 + $hl); if (!is_array($h)) throw new RuntimeException('Encabezado dañado.');
             if (!empty($h['fin'])) { $fin = $h; break; }
-            $bl = (int) $h['bytes']; if (!$nec($bl)) throw new RuntimeException('El respaldo de archivos está cortado.');
-            $b = substr($buf, 0, $bl); $buf = (string) substr($buf, $bl);
-            if (hash('sha256', $b) !== $h['sha256']) throw new RuntimeException('La huella del archivo ' . $h['id'] . ' no coincide: respaldo alterado.');
-            hash_update($lista, $h['id'] . ':' . $h['sha256'] . "\n"); $n++; $cada($h, $b);
+            $falta = (int) $h['bytes']; $hs = hash_init('sha256');
+            while ($falta > 0) { if ($buf === '' && !$leer()) throw new RuntimeException('El respaldo de archivos está cortado.');
+                $p = (string) substr($buf, 0, $falta); $buf = (string) substr($buf, strlen($p)); $falta -= strlen($p); hash_update($hs, $p); if ($parte) $parte($h, $p, false); }
+            if (!hash_equals((string) $h['sha256'], hash_final($hs))) throw new RuntimeException('La huella del archivo ' . $h['id'] . ' no coincide: respaldo alterado.');
+            if ($parte) $parte($h, '', true);
+            hash_update($lista, $h['id'] . ':' . $h['sha256'] . "\n"); $n++;
         }
         if (!$fin) throw new RuntimeException('Al respaldo de archivos le falta el final: está incompleto.');
         if ($fin['n'] !== $n || !hash_equals((string) $fin['lista'], hash_final($lista))) throw new RuntimeException('La lista de archivos no coincide con el final del respaldo.');
         return $fin;
     } finally { fclose($in); }
 }
+/* Compatibilidad: entrega cada archivo entero a $cada($encabezado, $bytes) (para archivos chicos y pruebas). */
+function respaldo_archivos_leer($ruta, callable $cada) { $acc = ''; return respaldo_archivos_recorrer($ruta, function ($h, $p, $fin) use (&$acc, $cada) { if (!$fin) { $acc .= $p; return; } $cada($h, $acc); $acc = ''; }); }
 /* Restaura los archivos en esta instalación (nueva o la misma). Verifica cada huella antes de escribir y devuelve qué registros de fotos
    quedaron sin archivo y qué archivos no tienen registro (para el informe). Solo escribe rutas válidas dentro de la carpeta de datos. */
 function respaldo_archivos_restaurar($nombre, $autor = '') {
     require_once __DIR__ . '/almacen.php'; @set_time_limit(0);
     if (!respaldo_arc_nombre_ok($nombre) || !is_file(respaldo_dir() . '/' . $nombre)) throw new RuntimeException('Respaldo de archivos no encontrado.');
     $ruta = respaldo_dir() . '/' . $nombre;
-    respaldo_archivos_leer($ruta, function () {}); // 1) primero se comprueba completo, sin tocar nada
-    $w = 0; $ids = [];
-    $fin = respaldo_archivos_leer($ruta, function ($h, $b) use (&$w, &$ids) {
-        if (!respaldo_arc_clave_ok($h['clave']) || !preg_match('/^[0-9a-f]{32}$/', (string) $h['id'])) return;
-        $f = dir_datos() . '/' . $h['clave']; @mkdir(dirname($f), 0770, true);
-        if (!is_file($f) || hash_file('sha256', $f) !== $h['sha256']) { if (file_put_contents($f, $b, LOCK_EX) === false) throw new RuntimeException('No se pudo escribir ' . $h['clave']); $w++; }
+    try { respaldo_archivos_recorrer($ruta, null); } catch (Throwable $e) { respaldo_restauracion_marcar($nombre, false, $e->getMessage()); throw $e; } // 1) se comprueba completo, sin tocar nada
+    $w = 0; $ids = []; $out = null; $tmp = null; $salta = false;
+    try { $fin = respaldo_archivos_recorrer($ruta, function ($h, $p, $fin) use (&$w, &$ids, &$out, &$tmp, &$salta) {
+        // 1.9.69 (BAK-03): cada archivo se escribe por partes a un temporal y se mueve a su lugar al terminar (ya verificado)
+        if ($out === null && !$salta) { $salta = !respaldo_arc_clave_ok($h['clave']) || !preg_match('/^[0-9a-f]{32}$/', (string) $h['id']);
+            $f = dir_datos() . '/' . $h['clave']; if (!$salta && is_file($f) && hash_file('sha256', $f) === $h['sha256']) $salta = 'igual';
+            if (!$salta) { @mkdir(dirname($f), 0770, true); $tmp = $f . '.rest-' . getmypid(); $out = fopen($tmp, 'wb'); if (!$out) throw new RuntimeException('No se pudo escribir ' . $h['clave']); } }
+        if (!$fin) { if ($out) fwrite($out, $p); return; }
+        if ($out) { fclose($out); $out = null; if (!rename($tmp, dir_datos() . '/' . $h['clave'])) throw new RuntimeException('No se pudo escribir ' . $h['clave']); $w++; }
+        $era = $salta; $salta = false; if ($era === true) return;
         $fl = $h['fila']; $ids[$h['id']] = 1;
         if (!q1('SELECT id FROM fotos WHERE id=?', [$h['id']])) q('INSERT INTO fotos (id, almacen, clave, tipo, bytes, autor, creado, carpeta) VALUES (?,?,?,?,?,?,?,?)', [$h['id'], 'local', $h['clave'], (string) $h['tipo'], (int) $h['bytes'], $fl['autor'] ?? null, (int) ($fl['creado'] ?? ahora_ms()), $fl['carpeta'] ?? null]);
         else q("UPDATE fotos SET almacen='local', clave=?, bytes=? WHERE id=?", [$h['clave'], (int) $h['bytes'], $h['id']]);
-    });
+    }); } catch (Throwable $e) { if ($out) fclose($out); if ($tmp && is_file($tmp)) @unlink($tmp); respaldo_restauracion_marcar($nombre, false, $e->getMessage()); throw $e; }
     $sin = []; foreach (q("SELECT id, clave FROM fotos WHERE almacen='local'")->fetchAll() as $f) if (!is_file(dir_datos() . '/' . $f['clave'])) $sin[] = $f['id'];
     $r = ['archivos' => $fin['n'], 'escritos' => $w, 'bytes' => $fin['bytes'], 'sin_archivo' => count($sin), 'nube' => $fin['nube'] ?? 0];
     if (function_exists('auditar')) auditar('respaldo_archivos_restaurado', $nombre . ' · ' . json_encode($r), $autor ?: null, 'aviso');
+    respaldo_restauracion_marcar($nombre, true, '', $r);
     return $r;
+}
+/* 1.9.69 (BAK-03): estado de la última restauración (completada o fallida, con el error), visible en Respaldos y en la auditoría. */
+function respaldo_restauracion_marcar($n, $ok, $err = '', $extra = []) {
+    ajuste_guardar('respaldo_restauracion', json_encode(['t' => time(), 'archivo' => $n, 'estado' => $ok ? 'completada' : 'fallida', 'error' => mb_substr((string) $err, 0, 200)] + $extra));
+    if (!$ok && function_exists('auditar')) auditar('respaldo_restauracion_fallida', $n . ': ' . mb_substr((string) $err, 0, 180), null, 'critico');
 }
 

@@ -61,7 +61,7 @@ function centro_errores($lim = 30) {
 // Identificador corto y no reversible de una sesión (primeros 12 caracteres de la huella del token)
 function centro_sesiones($tokActual = '') {
     $act = $tokActual ? substr(hash('sha256', $tokActual), 0, 12) : ''; $o = []; $ahora = ahora_ms();
-    foreach (q('SELECT s.token_hash, s.usuario_id, s.creado, s.expira, s.agente, s.visto, s.ip, u.nombre, u.usuario, u.rol FROM sesiones s LEFT JOIN usuarios u ON u.id=s.usuario_id WHERE s.expira > ? ORDER BY COALESCE(s.visto, s.creado) DESC LIMIT 500', [$ahora])->fetchAll() as $s) {
+    foreach (q('SELECT s.token_hash, s.usuario_id, s.creado, s.expira, s.agente, s.visto, s.ip, u.nombre, u.usuario, u.rol FROM sesiones s LEFT JOIN usuarios u ON u.id=s.usuario_id WHERE s.expira > ? AND s.sucesor IS NULL ORDER BY COALESCE(s.visto, s.creado) DESC LIMIT 500', [$ahora])->fetchAll() as $s) {
         $id = substr((string) $s['token_hash'], 0, 12);
         $o[] = ['id' => $id, 'uid' => $s['usuario_id'], 'nombre' => $s['nombre'] ?: $s['usuario'], 'rol' => $s['rol'], 'creado' => (int) $s['creado'], 'visto' => (int) ($s['visto'] ?: $s['creado']), 'ip' => (string) $s['ip'], 'agente' => mb_substr((string) $s['agente'], 0, 160), 'app' => ((int) $s['expira'] - $ahora) > 400 * 86400000, 'actual' => $id === $act];
     }
@@ -70,12 +70,14 @@ function centro_sesiones($tokActual = '') {
 // 1.9.0: el coordinador cierra de una vez todas las sesiones abiertas menos la suya (fuga de información, teléfono perdido, cambio de personal)
 function centro_sesiones_cerrar_otras($tokActual) {
     $h = hash('sha256', (string) $tokActual); if (!$tokActual) return 0;
-    return q('DELETE FROM sesiones WHERE token_hash <> ?', [$h])->rowCount();
+    $fam = array_flip(sesion_familia($h)); $n = 0; // 1.9.69: toda familia ajena, con marca de revocado; la del coordinador queda
+    foreach (q('SELECT token_hash FROM sesiones')->fetchAll() as $r) if (!isset($fam[$r['token_hash']]) && q1('SELECT 1 AS x FROM sesiones WHERE token_hash=?', [$r['token_hash']])) $n += sesion_revocar_familia($r['token_hash'], 'centro_todas');
+    return $n;
 }
 function centro_sesion_cerrar($id) {
     // Todas las de un usuario: ya existe «sesiones_cerrar» (Usuarios); aquí se cierra una sola sesión
     if (!preg_match('/^[a-f0-9]{12}$/', $id)) return 0;
-    return q('DELETE FROM sesiones WHERE token_hash LIKE ?', [$id . '%'])->rowCount();
+    $n = 0; foreach (q('SELECT token_hash FROM sesiones WHERE token_hash LIKE ?', [$id . '%'])->fetchAll() as $r) $n += sesion_revocar_familia($r['token_hash'], 'centro'); return $n; // 1.9.69: la familia completa
 }
 
 /* Integridad: compara cada archivo del sistema con la huella SHA-256 guardada al empaquetar (lib/integridad.json).

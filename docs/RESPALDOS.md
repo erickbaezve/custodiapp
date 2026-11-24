@@ -43,6 +43,12 @@ Si se pierde el servidor y con él `datos/.clave_maestra`, **ningún respaldo se
   - **Después:** compruebe la huella, ingrese con la app de códigos y abra un respaldo. Recién entonces borre el `.clave-anterior` y las copias de la clave vieja.
   - Probado en `pruebas/v1969_rotar_clave.php`.
 
+## Copia externa: estados y fallos de S3 (1.9.69, auditoría BAK-03)
+- **Subida.** Por streaming (no se carga el archivo en memoria), con Content-MD5. Queda «verificada» si el ETag coincide.
+- **Estados.** Respaldos muestra para cada respaldo: copia externa completada (y verificada), pendiente o fallida con el motivo. También el estado de la última restauración.
+- **Reintentos.** Hasta 3 por envío. El cron reintenta los fallidos durante 48 horas. No se reintenta si las credenciales o el bucket están mal.
+- **Qué hacer si falla:** ver `docs/auditoria/INFORME_1.9.69.md` («Procedimiento ante fallos de S3»).
+
 ## Respaldo de archivos: fotos, audios y documentos (1.9.68, auditoría BAK-02)
 - **Qué es.** Un archivo `rcc-AAAAMMDD-HHMMSS-archivos.rccarc` en `datos/respaldos/`. Está cifrado con la misma clave maestra y lleva el SHA-256 de cada archivo y su registro de la tabla `fotos`.
 - **Cuándo se crea.** Solo cada 7 días (cron) o con «Crear respaldo de archivos ahora». Se conservan los 3 más nuevos y se copian al almacenamiento S3 si está configurado.

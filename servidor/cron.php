@@ -12,6 +12,8 @@ if (!instalado()) exit("No instalado\n");
 ajuste_guardar('cron_ultimo', (string) time()); // 1.6.77: el monitoreo avisa si el cron se detiene
 $r = correo_procesar_cola(20); echo 'Correos procesados: ' . count($r) . "\n";
 $b = respaldo_auto(); echo 'Respaldo: ' . ($b ?: 'al día') . "\n";
+// 1.9.69 (BAK-03): reintenta las copias externas que fallaron (máximo 6 intentos por archivo en 48 h)
+try { $rx = respaldo_externo_reintentar(); if ($rx) echo 'Copias externas reintentadas: ' . $rx . "\n"; } catch (Throwable $e) { echo 'Copia externa: ' . $e->getMessage() . "\n"; }
 // 1.9.68 (BAK-02): cada 7 días, respaldo de archivos (fotos, audios y documentos) con huella de cada uno; se copia al almacenamiento externo si hay
 try { if ((int) (json_decode((string) ajuste('respaldo_arc_ultimo', ''), true)['t'] ?? 0) < time() - 7 * 86400 && ajuste('respaldo_arc_auto', '1') !== '0') { $ra = respaldo_archivos_crear(); respaldo_externo($ra['archivo']); echo 'Respaldo de archivos: ' . $ra['n'] . "\n"; } } catch (Throwable $e) { echo 'Respaldo de archivos: ' . $e->getMessage() . "\n"; if (function_exists('auditar')) auditar('respaldo_archivos_fallido', mb_substr($e->getMessage(), 0, 200), null, 'critico'); }
 require_once __DIR__ . '/lib/limpieza.php'; $lm = limpieza_auto(); $cp = chats_purgar_auto(); echo 'Chats borrados (48 h): ' . $cp . "\n";

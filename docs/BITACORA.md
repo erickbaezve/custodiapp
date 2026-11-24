@@ -31,7 +31,19 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
-## 1.9.69 · 24 de noviembre de 2026 (Claude) — Pendientes de la auditoría: rotación de la clave maestra y prueba real de Android
+## 1.9.69 · 24 de noviembre de 2026 (Claude) — Requerimiento AUTH-05, GPS-05 y BAK-03; rotación de la clave maestra y prueba real de Android
+
+- **AUTH-05:** rotación atómica (`UPDATE … WHERE sucesor IS NULL` dentro de una transacción con bloqueo), columna `familia`, revocación de la familia completa en logout, Sesiones, topes y revocaciones por usuario, y tabla `sesiones_revocadas` que registra la reutilización.
+  - Evidencia: 1.9.68 creaba de 2 a 4 sucesores en 20 de 20 rondas de 10 peticiones simultáneas; 1.9.69 crea 1 en 20 de 20.
+  - Prueba: `v1969_sesiones_familia.php` (16/16).
+- **GPS-05:** aprobación en una transacción con estado condicional y *compare-and-swap* de la telemetría; no se aprueba si hay una validada más nueva; columna `valor_aprobado`.
+  - **Hallazgo GPS-06:** `gps_telem_guardar()` podía borrar el odómetro recién aprobado; ahora también es transaccional.
+  - Prueba: `v1969_odo_concurrencia.php` (9/9).
+- **BAK-03:** `s3_put_archivo()` por streaming con Content-MD5 y verificación del ETag; respaldo y restauración de archivos por partes; estados local, externo y restauración; reintentos (3 por envío y el cron); el endpoint separa el resultado local del externo.
+  - Evidencia: con 64 MB de memoria, 1.9.68 se queda sin memoria; 1.9.69 usa 30 MB para 120 MB.
+  - Prueba: `v1969_respaldo_s3.php` (18/18), con un S3 simulado (`pruebas/s3_simulado.php`).
+- **Problema propio corregido:** PDO no reconoce un `BEGIN IMMEDIATE` hecho con `exec()`. Se agregaron `tx_ini()`, `tx_ok()` y `tx_mal()` en `db.php`.
+- **Informe:** `docs/auditoria/INFORME_1.9.69.md`.
 
 - **Rotación de la clave maestra en el lugar.** Nuevo `servidor/lib/rotar_clave.php` y el comando `php cli/clave_maestra.php rotar --si`:
   1. Comprueba que todo abre con la clave actual; si no, cancela sin cambios.

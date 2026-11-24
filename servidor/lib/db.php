@@ -25,6 +25,12 @@ function db_driver() { static $d = null; if ($d === null) { $dsn = cfg('db_dsn',
 // 1.9.15: error pasajero de la base (bloqueo de SQLite, deadlock o espera de bloqueo de MySQL, conexión perdida): se puede reintentar
 function sync_error_temporal($e) { if (!($e instanceof PDOException)) return false; $m = $e->getMessage(); $c = (string) ($e->errorInfo[1] ?? '');
   return in_array($c, ['5', '6', '1205', '1213', '2006', '2013'], true) || (bool) preg_match('/database (table )?is locked|database is busy|Deadlock found|Lock wait timeout|server has gone away|Lost connection/i', $m); }
+/* 1.9.69: transacción con bloqueo de escritura desde el inicio (SQLite: BEGIN IMMEDIATE; MySQL: transacción normal + FOR UPDATE donde haga
+   falta). PDO no ve un BEGIN hecho con exec(), así que se lleva la cuenta aquí. tx_ini() devuelve false si ya había una abierta. */
+function tx_abierta() { return !empty($GLOBALS['rcc_tx']) || db()->inTransaction(); }
+function tx_ini() { if (tx_abierta()) return false; if (es_sqlite()) { db()->exec('BEGIN IMMEDIATE'); $GLOBALS['rcc_tx'] = 1; } else db()->beginTransaction(); return true; }
+function tx_ok() { if (es_sqlite()) { if (!empty($GLOBALS['rcc_tx'])) { db()->exec('COMMIT'); $GLOBALS['rcc_tx'] = 0; } } elseif (db()->inTransaction()) db()->commit(); }
+function tx_mal() { try { if (es_sqlite()) { if (!empty($GLOBALS['rcc_tx'])) db()->exec('ROLLBACK'); } elseif (db()->inTransaction()) db()->rollBack(); } catch (Throwable $e) {} $GLOBALS['rcc_tx'] = 0; }
 function q($sql, $p = []) { $s = db()->prepare($sql); $s->execute($p); return $s; }
 function q1($sql, $p = []) { $r = q($sql, $p)->fetch(); return $r ?: null; }
 // 1.9.38: imagedestroy() no hace nada desde PHP 8 y es obsoleta en PHP 8.5 (aviso que rompía la lectura de resultados): solo se llama en PHP 7
@@ -61,7 +67,7 @@ function esquema_sql() {
           token_hash CHAR(64) PRIMARY KEY,
           usuario_id VARCHAR(40) NOT NULL,
           creado BIGINT NOT NULL,
-          expira BIGINT NOT NULL, origen BIGINT NULL, rotado BIGINT NULL, sucesor VARCHAR(64) NULL, larga INT NULL,
+          expira BIGINT NOT NULL, origen BIGINT NULL, rotado BIGINT NULL, sucesor VARCHAR(64) NULL, larga INT NULL, familia VARCHAR(64) NULL,
           agente VARCHAR(200) NULL,
           visto BIGINT NULL,
           ip VARCHAR(64) NULL
@@ -148,7 +154,7 @@ function auditar($accion, $detalle = null, $uid = null, $nivel = null, $antes = 
     $D = $despues === null ? null : mb_substr(is_string($despues) ? $despues : json_encode($despues, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 0, 4000);
     $det = mb_substr((string) $detalle, 0, 255); $t = ahora_ms();
     try {
-        $tx = !db()->inTransaction();
+        $tx = !tx_abierta();
         if ($tx) { if (es_sqlite()) db()->exec('BEGIN IMMEDIATE'); else db()->beginTransaction(); }
         try {
             $prev = (string) (q1('SELECT hash FROM auditoria WHERE hash IS NOT NULL ORDER BY id DESC LIMIT 1' . (es_sqlite() ? '' : ' FOR UPDATE'))['hash'] ?? ajuste('aud_ancla', ''));

@@ -51,6 +51,7 @@ function limpieza_ejecutar($simular, $uid = null) {
     [$nv, $b] = respaldo_podar($simular);
     $R[] = ['k' => 'respaldos', 'n' => $nv, 'bytes' => $b];
     if (!$simular) {
+        try { q('DELETE FROM sesiones_revocadas WHERE t < ?', [$ms - 200 * 86400000]); } catch (Throwable $e) {} // 1.9.69: marcas de tokens revocados (más que el tope de 180 días)
         try { q('DELETE FROM ops WHERE t < ?', [$ms - 30 * 86400000]); q("DELETE FROM correos WHERE estado='enviado' AND creado < ?", [$ms - 60 * 86400000]); q('DELETE FROM sesiones WHERE expira < ?', [$ms]); } catch (Throwable $e) {}
         try { if (es_sqlite()) db()->exec('VACUUM'); } catch (Throwable $e) {}
         ajuste_guardar('limpieza_ultima', (string) time());

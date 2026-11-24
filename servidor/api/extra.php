@@ -218,7 +218,7 @@ case 'usuario_dos_reset': {
     if (!$u || $u['rol'] === 'escolta') err('Usuario no encontrado.', 404);
     if ($u['rol'] === 'admin' && $u['id'] !== $a['id'] && $a['id'] !== primer_admin_id()) err('Solo el coordinador principal puede restablecer a otro coordinador.', 403);
     foreach (['2fa:', '2fa_disp:', '2fa_canal:', 'totp_p:', '2fa_metodo:', '2fa_cfg:', 'passkeys:', 'fuerte_plazo:', '2fa_dispF:'] as $k) { try { ajuste_guardar($k . $u['id'], ''); } catch (Throwable $e) {} }
-    q('UPDATE usuarios SET totp=NULL, intentos=0, bloqueado_hasta=0 WHERE id=?', [$u['id']]); q('DELETE FROM sesiones WHERE usuario_id=?', [$u['id']]);
+    q('UPDATE usuarios SET totp=NULL, intentos=0, bloqueado_hasta=0 WHERE id=?', [$u['id']]); sesion_revocar_usuario($u['id'], 'usuario');
     auditar('dos_pasos_restablecido', $u['usuario'], $a['id'], 'aviso'); responder(['ok' => true]);
 }
 case 'dos_pasos': {
@@ -314,7 +314,7 @@ case 'dos_pasos': {
 /* ----- Sesiones: el coordinador cierra las sesiones de un usuario (p. ej. perdió el teléfono) ----- */
 case 'sesiones_cerrar': {
     solo_post(); $a = solo_admin(); $uid = (string) (entrada()['uid'] ?? '');
-    $n = q('DELETE FROM sesiones WHERE usuario_id=?', [$uid])->rowCount();
+    $n = sesion_revocar_usuario($uid, 'usuario');
     if (!empty(entrada()['quitar_app'])) { q('UPDATE usuarios SET totp=NULL WHERE id=?', [$uid]); foreach (['2fa_metodo:', '2fa_cfg:', 'passkeys:'] as $k2) ajuste_guardar($k2 . $uid, ''); auditar('dos_pasos_reiniciada', $uid, $a['id'], 'aviso'); }
     ajuste_guardar('2fa_disp:' . $uid, '[]');
     auditar('sesiones_cerradas', $uid . ' (' . $n . ')', $a['id']); responder(['ok' => true, 'cerradas' => $n]);

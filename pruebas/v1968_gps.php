@@ -73,8 +73,8 @@ try {
     $tn = $t0 + 3600000 + $r * 120000; $to = $tn - 60000; // la reciente y una un minuto anterior, enviadas a la vez (orden alterno)
     $mh = curl_multi_init(); $cs = $r % 2 ? [$post($tn, 20 + $r / 10), $post($to, 1)] : [$post($to, 1), $post($tn, 20 + $r / 10)];
     foreach ($cs as $c) curl_multi_add_handle($mh, $c); do { curl_multi_exec($mh, $act); curl_multi_select($mh, 0.05); } while ($act);
-    $cod = array_map(fn($c) => curl_getinfo($c, CURLINFO_HTTP_CODE), $cs); $res = array_map(fn($c) => mb_substr((string) curl_multi_getcontent($c), 0, 160), $cs); foreach ($cs as $c) curl_multi_remove_handle($mh, $c); curl_multi_close($mh);
-    $d = $D($ih); if (!($cod === [200, 200] && (int) $d['ultimo'] === (int) (floor($tn / 1000) * 1000))) echo '      ronda ' . $r . ': ' . json_encode(['http' => $cod, 'resp' => $res, 'ultimo' => (int) $d['ultimo'] - (int) (floor($tn / 1000) * 1000)], JSON_UNESCAPED_UNICODE) . "\n";
+    $cod = array_map(fn($c) => curl_getinfo($c, CURLINFO_HTTP_CODE), $cs); $res = array_map(fn($c) => mb_substr((string) curl_multi_getcontent($c), 0, 160) . (curl_errno($c) ? ' [curl ' . curl_errno($c) . ': ' . curl_error($c) . ']' : ''), $cs); foreach ($cs as $c) curl_multi_remove_handle($mh, $c); curl_multi_close($mh);
+    $d = $D($ih); if (!($cod === [200, 200] && (int) $d['ultimo'] === (int) (floor($tn / 1000) * 1000))) echo 'FALLA ronda ' . $r . ': ' . json_encode(['http' => $cod, 'resp' => $res, 'ultimo' => (int) $d['ultimo'] - (int) (floor($tn / 1000) * 1000)], JSON_UNESCAPED_UNICODE) . "\n";
     if ($cod === [200, 200] && (int) $d['ultimo'] === (int) (floor($tn / 1000) * 1000) && abs($d['lat'] - (20 + $r / 10)) < 1e-9) $bien++;
   }
   $T("8.5 dos peticiones GPS simultáneas ($rondas rondas, orden alterno): siempre queda la más reciente ($bien/$rondas)", $bien === $rondas);
