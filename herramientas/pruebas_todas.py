@@ -186,6 +186,7 @@ P = [
     ("Telemetría de los rastreadores en el servidor (1.9.63)", ["php", "pruebas/v1963_telemetria.php", str(srv)]),
     ("Telemetría en la app (1.9.63)", ["node", "pruebas/v1963_telemetria_ui.js"]),
     ("Navegación: mapa que gira con el rumbo, rutas alternas y aviso de vía (1.9.65)", ["node", "pruebas/v1965_nav_rumbo.js"]),
+    ("Vista en lista de Camiones y bases de datos en el celular (1.9.65)", ["node", "pruebas/v1965_lista_movil.js"]),
     ("Segundo chofer: acceso al servicio en el servidor (1.9.55)", ["php", "pruebas/v1955_chofer2.php", str(srv)]),
     ("Telegram: webhook con 403 se repara o se explica", ["php", "pruebas/v1918_telegram_webhook.php", str(srv)]),
     ("Barrido de pantallas (roles, tamaños y temas)", ["node", "pruebas/barrido.js"]),

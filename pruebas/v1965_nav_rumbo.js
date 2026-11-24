@@ -32,7 +32,7 @@ const A=[10.4806,-66.9036],D=[10.1621,-68.0077];
   r=await p.evaluate(()=>{const N=__ev('NAV');N.rumbo=90;N.seguir=true;__ev('navGirar')();return getComputedStyle(document.getElementById('navMap')).getPropertyValue('--navrot').trim()});
   T('yendo hacia el este (rumbo 90°) el mapa gira -90° para que adelante quede arriba ('+r+')',r==='-90deg');
   T('los botones de abajo (Rumbo, Rutas, Vía, Pasos, Voz, Google Maps, Waze, Salir) caben en la pantalla',await p.evaluate(()=>[...document.querySelectorAll('.navbtns .btn')].every(x=>{const b=x.getBoundingClientRect();return b.right<=innerWidth+1&&b.left>=-1&&b.bottom<=innerHeight+1})));
-  await p.screenshot({path:process.env.SHOT||'/dev/null'});
+  if(process.env.SHOT)await p.screenshot({path:process.env.SHOT});
   await p.click('#navRot');r=await p.evaluate(()=>({rot:document.getElementById('navMap').classList.contains('rot'),g:getComputedStyle(document.getElementById('navMap')).getPropertyValue('--navrot').trim(),ls:localStorage.getItem('rcc_navrot')}));
   T('«🧭 Norte» deja el mapa fijo con el norte arriba y lo recuerda',!r.rot&&r.g==='0deg'&&r.ls==='0');
   await p.click('#navRot');
