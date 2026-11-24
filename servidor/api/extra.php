@@ -349,6 +349,15 @@ case 'tgu_estado': case 'tgu_config': case 'tgu_login': case 'tgu_webhook_set': 
 }
 
 /* ----- 1.9.48: copia nocturna en Google Drive (solo coordinador) ----- */
+case 'aprobar_convoy': {
+    /* 1.9.59: la sala aprueba de una vez los reportes de un convoy (los envió el custodio con «Reporte para todo el convoy») */
+    solo_post(); $u = usuario_actual(); if (!in_array($u['rol'], ['admin', 'operador'], true)) err('Solo la sala de control.', 403);
+    $g = preg_replace('/[^A-Za-z0-9_-]/', '', (string) (entrada()['grupo'] ?? '')); if ($g === '') err('Falta el convoy.', 400); limite('aprconv:' . $u['id'], 30, 10);
+    require_once __DIR__ . '/../lib/tg_sala.php'; require_once __DIR__ . '/../lib/tg_reporte.php';
+    $pf = ctx_usuario($u)['perfil'] ?? []; $nom = trim((string) ($pf['nombre'] ?? $u['nombre'] ?? '')) ?: 'Sala de control';
+    [$n, $e] = tgs_aprobar_convoy($g, ['uid' => $u['id'], 'nombre' => $nom], '');
+    responder(['aprobados' => $n, 'errores' => $e]);
+}
 case 'cambio_operador': {
     /* 1.9.54: un operador asume el monitoreo de uno o varios servicios: queda como reporte de la sala (llega al cliente como
        cualquier reporte) y se avisa a los custodios y choferes del servicio por Telegram y WhatsApp */

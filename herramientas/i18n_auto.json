@@ -24033,5 +24033,20 @@
 "La entrega se registra en cada camión.",
 "The delivery is registered on each truck.",
 "A entrega é registrada em cada caminhão."
+],
+[
+"Aprobar todo el convoy",
+"Approve the whole convoy",
+"Aprovar todo o comboio"
+],
+[
+"Convoy aprobado: ",
+"Convoy approved: ",
+"Comboio aprovado: "
+],
+[
+"No se pudo aprobar el convoy.",
+"The convoy could not be approved.",
+"Não foi possível aprovar o comboio."
 ]
 ]

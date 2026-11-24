@@ -75,6 +75,12 @@ function tgs_servicios_activos() {
     uasort($o, fn($a, $b) => strcmp((string) ($b['actualizado'] ?? ''), (string) ($a['actualizado'] ?? '')));
     return $o;
 }
+/* 1.9.59: aprobar de una vez los reportes pendientes de un mismo convoy (mismo convoyGrupo). Devuelve [aprobados, errores] */
+function tgs_convoy_pend($grupo) { $o = []; if ($grupo === '') return $o; foreach (tgs_pendientes() as $p => $d) if ((string) ($d['convoyGrupo'] ?? '') === $grupo) $o[$p] = $d; return $o; }
+function tgs_aprobar_convoy($grupo, $u, $canal = 'Telegram') {
+    $n = 0; $err = []; foreach (tgs_convoy_pend((string) $grupo) as $p => $d) { [$ok, $m] = tgs_aprobar($p, $d, $u, $canal); if ($ok) $n++; else $err[] = ($d['numero'] ?? '') . ': ' . $m; }
+    return [$n, $err];
+}
 function tgs_pendientes() {
     $o = [];
     foreach (q("SELECT path, data FROM docs WHERE coll LIKE 'propuestas/%/items' AND eliminado=0 AND data LIKE ?", ['%"rev":"pendiente"%'])->fetchAll() as $r) {
@@ -138,6 +144,8 @@ function tgs_item_kb($path, $d) { // ✅ / ✖ / ubicación / fotos
     $h = tgs_h($path); $F = [[['text' => '✅ Aprobar y enviar', 'callback_data' => 'g:a:' . $h], ['text' => '✖ No enviar', 'callback_data' => 'g:x:' . $h]]];
     $F2 = []; if (!empty($d['coords'])) $F2[] = ['text' => '🗺 Ver ubicación', 'callback_data' => 'g:l:' . $h]; if (!empty($d['fotos'])) $F2[] = ['text' => '📷 Ver fotos (' . count($d['fotos']) . ')', 'callback_data' => 'g:f:' . $h];
     if ($F2) $F[] = $F2;
+    $nc = !empty($d['convoyGrupo']) ? count(tgs_convoy_pend((string) $d['convoyGrupo'])) : 0;
+    if ($nc > 1) $F[] = [['text' => '🚚 Aprobar todo el convoy (' . $nc . ')', 'callback_data' => 'g:ac:' . $h]];
     return ['inline_keyboard' => $F];
 }
 const TGS_MOTIVOS = ['La ubicación no coincide', 'Fotos poco claras o faltantes', 'Falta información en el detalle', 'Evento equivocado', 'Reporte duplicado'];
@@ -249,15 +257,15 @@ function tgs_tg_html($s, $rep, $filas, $mapa) {
     $t = tgr_tarjeta(($crit ? '⚠️ ALERTA · Novedad crítica' : ($fin ? '✅ Carga entregada' : '📍 Reporte de ubicación')) . ' · Guía ' . tgh($s['numero'] ?? ''), array_map(fn($f) => [$ico[$f[0]] ?? '🔹', $f[0], $f[1]], $filas), $marca !== '' ? tgh($marca) : '');
     return $t . ($mapa ? "\n" . '🗺 <a href="' . htmlspecialchars($mapa, ENT_QUOTES, 'UTF-8') . '">Ver en el mapa</a>' : '');
 }
-function tgs_aprobar($path, $d, $u) {
+function tgs_aprobar($path, $d, $u, $canal = 'Telegram') { $suf = $canal !== '' ? ' (' . $canal . ')' : '';
     $sid = (string) ($d['servicioId'] ?? ''); $s = $sid !== '' ? doc_get('servicios/' . $sid) : null; if (!$s) return [false, 'El servicio ya no existe.'];
     $rep = ['t' => (string) ($d['t'] ?? gmdate('c')), 'ubicacion' => (string) ($d['ubicacion'] ?? ''), 'coords' => (string) ($d['coords'] ?? ''), 'estado' => (string) (($d['estado'] ?? '') ?: ($s['estado'] ?? 'ruta')), 'novedadTipo' => (string) ($d['novedadTipo'] ?? ''), 'novedad' => (string) ($d['novedad'] ?? ''),
-        'porId' => (string) ($d['porId'] ?? ''), 'porNombre' => 'Custodio', 'escoltaNombre' => (string) ($d['porNombre'] ?? ''), 'fotos' => array_values((array) ($d['fotos'] ?? [])), 'fuente' => 'escolta', 'aprobadoPor' => $u['uid'], 'aprobadoNombre' => $u['nombre'] . ' (Telegram)'];
+        'porId' => (string) ($d['porId'] ?? ''), 'porNombre' => 'Custodio', 'escoltaNombre' => (string) ($d['porNombre'] ?? ''), 'fotos' => array_values((array) ($d['fotos'] ?? [])), 'fuente' => 'escolta', 'aprobadoPor' => $u['uid'], 'aprobadoNombre' => $u['nombre'] . $suf];
     if (!empty($rep['coords']) && preg_match('/^Ubicación GPS( \(Telegram\)| de |$)/u', $rep['ubicacion'])) { $ll = array_map('floatval', explode(',', str_replace(' ', '', $rep['coords']))); if (count($ll) === 2) { require_once __DIR__ . '/lugar.php'; $nm = lugar_nombre($ll[0], $ll[1]); if ($nm !== '') $rep['ubicacion'] = $nm; } } // 1.9.34
     foreach (['vel', 'km', 'precision', 'fuenteGps', 'gpsQuien', 'precintosNuevos', 'recibe', 'recibeNombre', 'recibeDoc', 'recibeDocTipo', 'entregaTipo', 'entregaDet', 'firma'] as $k) if (isset($d[$k]) && $d[$k] !== '' && $d[$k] !== null) $rep[$k] = $d[$k];
     if ($rep['ubicacion'] === '') return [false, 'El reporte no tiene ubicación: revíselo en la app.'];
     try { [$rid, $co] = tgs_publicar($sid, $s, $rep, $u['uid']); } catch (DomainException $e) { return [false, $e->getMessage()]; }
-    doc_put($path, array_merge($d, ['rev' => 'aprobado', 'revisadoPor' => $u['uid'], 'revisadoNombre' => $u['nombre'] . ' (Telegram)', 'revisadoEn' => gmdate('Y-m-d\TH:i:s.v\Z'), 'reporteId' => $rid, 'editadoAlAprobar' => false]), $u['uid']);
+    doc_put($path, array_merge($d, ['rev' => 'aprobado', 'revisadoPor' => $u['uid'], 'revisadoNombre' => $u['nombre'] . $suf, 'revisadoEn' => gmdate('Y-m-d\TH:i:s.v\Z'), 'reporteId' => $rid, 'editadoAlAprobar' => false]), $u['uid']);
     try { require_once __DIR__ . '/tg_mas.php'; tgm_avisar_revision(doc_get($path) ?: []); } catch (Throwable $e) {} // 1.9.35
     try { auditar('reporte_aprobado_tg', ($d['numero'] ?? '') . ' · ' . ($d['novedadTipo'] ?? ''), $u['uid']); } catch (Throwable $e) {}
     return [true, $co];
@@ -368,6 +376,11 @@ function tgs_boton($chat, $data, $msgId = null) {
         if (!$pd || $mo === '') { tgr_enviar($chat, tgr_aviso('ℹ️', 'Ya revisado', 'Ese reporte ya fue revisado.'), tgs_kb_menu([[['text' => '📋 Por aprobar', 'callback_data' => 'g:p']]])); return true; }
         tgs_rechazar($pd[0], $pd[1], $u, $mo);
         return tgs_pend_lista($chat, 0, '✖ <b>No enviado</b> · Guía ' . tgh($pd[1]['numero'] ?? '') . "\n" . '📝 <i>' . tgh($mo) . '</i> · se avisó a ' . tgh($pd[1]['porNombre'] ?? 'quien lo hizo') . (count(tgs_pendientes()) ? "\n" . TGR_LINEA . "\n" . '➡️ <b>Siguiente:</b>' : ''));
+    }
+    if (preg_match('/^g:ac:([0-9a-f]{16})$/', $data, $mm)) {
+        $pd = tgs_pend_de($mm[1]); if (!$pd || empty($pd[1]['convoyGrupo'])) { tgr_enviar($chat, tgr_aviso('ℹ️', 'Ya revisado', 'Ese reporte ya fue revisado.'), tgs_kb_menu([[['text' => '📋 Por aprobar', 'callback_data' => 'g:p']]])); return true; }
+        [$n, $err] = tgs_aprobar_convoy((string) $pd[1]['convoyGrupo'], $u);
+        return tgs_pend_lista($chat, 0, '🚚 <b>Convoy aprobado</b> · ' . $n . ' reportes enviados al cliente' . ($err ? "\n" . '⚠️ ' . tgh(implode(' · ', $err)) : '') . (count(tgs_pendientes()) ? "\n" . TGR_LINEA . "\n" . '➡️ <b>Siguiente:</b>' : ''));
     }
     if (preg_match('/^g:([axlf]):([0-9a-f]{16})$/', $data, $mm)) {
         $pd = tgs_pend_de($mm[2]);

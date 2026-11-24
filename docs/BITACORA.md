@@ -38,7 +38,9 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 - Archivos: `app/rastreo.html` (`convoyDe`, `convoyServicios`, `convoyLista`, `convoyChip`, `convoyAgrupar`; `data-convrep`; `saveProp` crea una propuesta por camión con el mismo `convoyGrupo`; `gemBadge` muestra la etiqueta).
 - Problemas: el título decía «Convoy Convoy Valencia» cuando el nombre ya empieza por «Convoy» (corregido); la etiqueta no salía en la vista de tarjetas grandes de la lista (se agregó en `sr2`).
 - Pruebas: `v1959_convoy.js` (8).
-- Pendiente (propuesta): en «Por aprobar», un botón para aprobar de una vez los reportes del mismo convoy (hoy se aprueban uno por uno; comparten `convoyGrupo`).
+- Después (el dueño: «no necesitas de mi autorización»): **Aprobar todo el convoy:** en «Por aprobar» (app) y en el bot de Telegram de la sala, los reportes de un convoy traen el botón «🚚 Aprobar todo el convoy (N)», que aprueba y envía al cliente todos los del mismo envío de una vez. Archivos: `servidor/lib/tg_sala.php` (`tgs_convoy_pend`, `tgs_aprobar_convoy`, botón `g:ac:`; `tgs_aprobar` recibe el canal), `servidor/api/extra.php` (`aprobar_convoy`), `app/rastreo.html` (`data-aprconv`). Prueba: `v1959_convoy_aprobar.php` (6) y `v1959_convoy.js` (9).
+- Pedido: «el botón de guardar en configurar empresa no funciona» (captura del celular).
+  - **«Guardar configuración» (Configurar empresa):** si falta un dato obligatorio (nombre, WhatsApp o Telegram de la empresa) ahora se avisa arriba, se abre su sección y el cursor va al campo; antes el aviso quedaba al final y, con la sección cerrada, parecía que el botón no hacía nada. En un celular simulado, con los datos completos, guarda bien; si aun así no guarda en el teléfono del dueño, hay que ver qué aviso sale (la sincronización muestra «Un cambio no se guardó en el servidor: …» si el servidor lo rechaza). Archivo: `app/rastreo.html` (`saveCfg`). Prueba: `v1959_config_guardar.js` (3).
 
 ## 1.9.58 · 23 de noviembre de 2026 (Claude) — Un solo modelo de correo del reporte
 

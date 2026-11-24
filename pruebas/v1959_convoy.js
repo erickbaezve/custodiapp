@@ -24,6 +24,9 @@ const srv=http.createServer((q,s)=>{s.writeHead(q.url==='/'?200:404,{'Content-Ty
   T('sala: etiqueta del convoy en la lista ('+sa.lista+') y en el detalle',sa.lista>=3&&sa.det);
   const f=await p.evaluate(()=>{const st=__ev('st');__ev('editSrv')('a');__ev('render')(true);const i=document.querySelector('[data-d="srv.convoy"]');return{campo:!!i,val:i&&i.value,dl:document.querySelectorAll('#dl_convoy option').length}});
   T('formulario del servicio: campo «Convoy» con los convoyes activos para elegir ('+f.val+', '+f.dl+')',f.campo&&f.val==='Convoy Valencia'&&f.dl>=1);
+  const ap=await p.evaluate(()=>{const st=__ev('st');window.claude=window.claude||{};window.claude.standalone=true;const it=(id,sid)=>({id:id,uid:'u9',servicioId:sid,numero:'G',placa:'P',t:new Date().toISOString(),ubicacion:'Peaje',estado:'ruta',novedadTipo:'Sin novedad',rev:'pendiente',convoyGrupo:'cvx'});
+    st.pend={u9:[it('p1','a'),it('p2','b')]};st.view='aprobar';__ev('render')(true);const b=document.querySelector('[data-aprconv="cvx"]');window.claude.standalone=false;return b?b.textContent:''});
+  T('sala, Por aprobar: «Aprobar todo el convoy (2)» ('+ap.trim()+')',/Aprobar todo el convoy \(2\)/.test(ap));
   T('sin errores de JavaScript',errs.length===0||(console.log(errs),false));
  }catch(e){console.log('ERROR '+(e.stack||e));n++}finally{await b.close();srv.close()}
  console.log(`\n${ok}/${n}`);process.exit(ok===n?0:1)})();
