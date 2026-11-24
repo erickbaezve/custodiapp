@@ -185,7 +185,7 @@ var DATOS = {
   versiones: [
     {
       v: "1.9.66", fecha: "24 nov 2026", titulo: "Auditoría de seguridad: primera tanda de correcciones",
-      chips: [["ok","PRUEBAS_TOTAL"],["ok","12/12 pruebas nuevas"]],
+      chips: [["ok","2496/2496 pruebas"],["ok","12/12 pruebas nuevas"]],
       hecho: ["Restaurar un respaldo cierra todas las sesiones (BAK-01).","El GPS ya no retrocede con puntos atrasados (GPS-02).","Telemetría y odómetro imposibles se descartan; el kilometraje no salta (GPS-03).","Cambiar el contacto cierra las otras sesiones (AUTH-04); el ingreso no revela cédulas (AUTH-03).","Docker sin claves de ejemplo y puerto solo local (INF-01)."],
       problemas: ["La primera versión del generador de claves de Docker cambiaba la clave maestra y la de la base de datos en instalaciones existentes: corregido antes de entregar."],
       archivos: ["servidor/lib/respaldo.php","servidor/lib/gps.php","servidor/api/index.php","docker/docker-compose.yml","docker/generar_env.sh"]
