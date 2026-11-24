@@ -36,3 +36,22 @@ No ejecutables aquí (pendientes, no aprobadas): apps Android/iOS/escritorio, `d
 **No probado aquí:**
 - Migración de credenciales en Android e iPhone reales (8.7 y 8.8).
 - VPS real con HTTPS, firewall y una red externa.
+
+## 1.9.69 (24-nov-2026)
+
+**Suite completa (corrida final): 2670/2670 comprobaciones**, versión 1.9.69.
+
+**Pruebas nuevas:**
+- `v1969_sesiones_familia.php`: 16/16.
+- `v1969_odo_concurrencia.php`: 9/9.
+- `v1969_respaldo_s3.php`: 18/18.
+- `v1969_rotar_clave.php`: 16/16.
+- `v1968_android_jvm.sh`: 11/11.
+
+**Corrida anterior: 2669/2670.** Una comprobación de compatibilidad contaba el tamaño total del respaldo, y en la suite este incluye fotos de otras pruebas. Ahora cuenta solo sus 3 archivos. En esa corrida y en la final, la prueba de concurrencia GPS pasó 12/12.
+
+**Evidencias (código de 1.9.68 frente a 1.9.69):**
+- `evidencias/1.9.69_rotacion_concurrente.txt`: sucesores por ronda, de 2 a 4 frente a 1.
+- `evidencias/1.9.69_respaldo_memoria.txt`: con 64 MB, «memoria agotada» frente a 30 MB de pico para 120 MB.
+
+**No probado aquí:** apps compiladas en teléfonos reales y el VPS real (ver `INFORME_1.9.69.md` §3).
