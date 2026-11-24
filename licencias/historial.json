@@ -1,5 +1,9 @@
 [
 {
+"v": "v386 · 1.9.68",
+"t": "**Auditoría: correcciones sobre 1.9.66.** El odómetro del GPS ya no se valida solo con lecturas sospechosas: quedan en Camiones → «Lecturas de odómetro por revisar» y el coordinador las aprueba o rechaza. La posición GPS ya no retrocede con peticiones simultáneas. Respaldos → **respaldo de archivos** (fotos, audios y documentos con huella SHA-256), que se restaura en un servidor nuevo, y huella de la clave maestra. Las sesiones tienen tope (180 días en el teléfono, 90 en el navegador), se cierran tras 30 días sin uso y el token se renueva solo cada 7 días. Mapas y Excel se cargan desde el propio servidor. La clave GPS puede ir en un encabezado. Docker corregido y probado desde cero."
+},
+{
 "v": "v385 · 1.9.67",
 "t": "**Planes con las funciones nuevas.** El panel de licencias suma 10 funciones (manifiesto, escáner, navegación, convoy, portal del cliente, geocercas, recorrido, flota, permisos por operador y telemetría) y las reparte: **Básico 11** (+manifiesto y escáner) · **Profesional 24** (+navegación, convoy y portal del cliente) · **Empresarial 34** (+geocercas, recorrido, flota y permisos) · **Total 41** (+telemetría). Cada tarjeta de «Planes y precios» explica para quién es el plan y por qué vale su precio. Los clientes con licencia anterior conservan las funciones nuevas hasta que se edite su ficha; sin la función, la app la oculta y el servidor la rechaza."
 },
