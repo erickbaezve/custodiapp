@@ -1,5 +1,9 @@
 [
 {
+"v": "v381 · 1.9.63",
+"t": "**Telemetría lista para los rastreadores.** Cuando el equipo GPS del camión la envíe, Custodiapp lee **encendido, combustible, temperatura, puerta, batería, odómetro y alarmas** (nombres habituales de Traccar, OsmAnd/Traccar Client y webhook genérico, también dentro de «telemetria»). Se ve en el detalle del servicio y en el panel del custodio/chofer («Telemetría del equipo GPS»), resaltando lo que está mal (temperatura fuera de rango, puerta abierta, combustible bajo, alarma). Si el servicio lleva **cadena de frío** y la temperatura sale del rango (Configurar empresa → Operación: mínima y máxima, por defecto 2 a 8 °C), o el equipo manda una **alarma** (pánico, corte de energía…), la sala recibe un aviso por Telegram (una vez por hora por servicio y tipo). El **odómetro** del equipo actualiza el kilometraje del camión en Mantenimiento y gastos."
+},
+{
 "v": "v380 · 1.9.62",
 "t": "**Permisos por usuario.** Al editar un operador (Usuarios → Editar datos) el coordinador marca qué puede hacer: crear y editar servicios, eliminar servicios y registros, aprobar o rechazar reportes, crear y cambiar custodios/choferes/camiones/clientes/rutas, y llevar el mantenimiento y gastos de la flota. Por defecto todo está permitido. Siempre puede ver los servicios, enviar reportes y usar el chat. En la app, si no tiene un permiso, el botón avisa «No tiene permiso para esto… Pídaselo a un coordinador»; y **el servidor lo hace cumplir** aunque se intente por otro camino (sincronización, Telegram o la aprobación del convoy). El operador no puede darse permisos desde su perfil; el coordinador siempre puede todo."
 },
