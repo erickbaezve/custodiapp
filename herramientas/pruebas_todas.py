@@ -174,6 +174,7 @@ P = [
     ("Cada uno ve a sus compañeros y el estado en la línea de las ciudades (1.9.57)", ["node", "pruebas/v1957_equipo.js"]),
     ("Un solo modelo de correo del reporte: lo arma el servidor para la app y Telegram (1.9.58)", ["php", "pruebas/v1958_correo_unico.php", str(srv)]),
     ("La app manda el reporte y el servidor arma el correo (1.9.58)", ["node", "pruebas/v1958_correo_app.js"]),
+    ("Convoy: camiones juntos y un reporte para todos (1.9.59)", ["node", "pruebas/v1959_convoy.js"]),
     ("Segundo chofer: acceso al servicio en el servidor (1.9.55)", ["php", "pruebas/v1955_chofer2.php", str(srv)]),
     ("Telegram: webhook con 403 se repara o se explica", ["php", "pruebas/v1918_telegram_webhook.php", str(srv)]),
     ("Barrido de pantallas (roles, tamaños y temas)", ["node", "pruebas/barrido.js"]),

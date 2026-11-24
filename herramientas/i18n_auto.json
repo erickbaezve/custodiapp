@@ -23993,5 +23993,45 @@
 "Reporte de ubicación",
 "Location report",
 "Relatório de localização"
+],
+[
+": se envía el mismo reporte a los",
+": the same report is sent to the",
+": o mesmo relatório é enviado aos"
+],
+[
+"La entrega se registra en cada camión (con su firma y sus precintos), no para todo el convoy.",
+"The delivery is registered on each truck (with its signature and seals), not for the whole convoy.",
+"A entrega é registrada em cada caminhão (com sua assinatura e seus lacres), não para todo o comboio."
+],
+[
+"Reporte de inicio para todo el convoy",
+"Start report for the whole convoy",
+"Relatório de início para todo o comboio"
+],
+[
+"Reporte para todo el convoy",
+"Report for the whole convoy",
+"Relatório para todo o comboio"
+],
+[
+"Convoy (opcional: camiones que salen juntos)",
+"Convoy (optional: trucks leaving together)",
+"Comboio (opcional: caminhões que saem juntos)"
+],
+[
+"Convoy",
+"Convoy",
+"Comboio"
+],
+[
+"Ej.: Convoy Valencia 24-nov",
+"E.g.: Valencia convoy Nov 24",
+"Ex.: Comboio Valencia 24-nov"
+],
+[
+"La entrega se registra en cada camión.",
+"The delivery is registered on each truck.",
+"A entrega é registrada em cada caminhão."
 ]
 ]

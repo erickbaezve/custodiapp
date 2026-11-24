@@ -31,6 +31,15 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.59 · 24 de noviembre de 2026 (Claude) — Convoy
+
+- Pedido: «me gusta lo de convoy» (propuesta de la 1.9.57: agrupar los camiones que salen juntos y un reporte para todos).
+- **Convoy.** En el formulario del servicio hay un campo **«Convoy»** (opcional, con los convoyes activos para elegir) para marcar los camiones que salen juntos. En el panel del custodio y del chofer los camiones del mismo convoy se ven en **un solo bloque** («🚚 Convoy Valencia · 3 camiones · CCS → VLN»), cada uno con su guía, precintos y chofer, y arriba el botón **«Reporte para todo el convoy»** (o «Reporte de inicio para todo el convoy»): se llena una vez y se envía el mismo reporte a cada camión (cada uno queda con su placa y su guía, y la sala los recibe como siempre). La **entrega** se registra en cada camión, con su firma y sus precintos. La sala ve la etiqueta «🚚 convoy» en la lista de En ruta y en el detalle.
+- Archivos: `app/rastreo.html` (`convoyDe`, `convoyServicios`, `convoyLista`, `convoyChip`, `convoyAgrupar`; `data-convrep`; `saveProp` crea una propuesta por camión con el mismo `convoyGrupo`; `gemBadge` muestra la etiqueta).
+- Problemas: el título decía «Convoy Convoy Valencia» cuando el nombre ya empieza por «Convoy» (corregido); la etiqueta no salía en la vista de tarjetas grandes de la lista (se agregó en `sr2`).
+- Pruebas: `v1959_convoy.js` (8).
+- Pendiente (propuesta): en «Por aprobar», un botón para aprobar de una vez los reportes del mismo convoy (hoy se aprueban uno por uno; comparten `convoyGrupo`).
+
 ## 1.9.58 · 23 de noviembre de 2026 (Claude) — Un solo modelo de correo del reporte
 
 - Pedido: «¿por qué el reporte que se envía por Telegram es tan distinto al del sistema? El del sistema está bien; ¿podemos unificarlo para no sobrecargar el sistema y que se envíe un solo modelo?».

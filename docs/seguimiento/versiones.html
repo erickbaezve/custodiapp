@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.58",
+  actual: "1.9.59",
   fechaActual: "22 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.59", fecha: "24 nov 2026", titulo: "Convoy",
+      chips: [["ok","PRUEBAS_TOTAL"],["ok","8/8 pruebas nuevas"]],
+      hecho: ["Campo «Convoy» en el servicio para los camiones que salen juntos.","Panel del custodio y chofer: los camiones del convoy en un solo bloque y «Reporte para todo el convoy».","La entrega se registra en cada camión; la sala ve la etiqueta del convoy en la lista y el detalle."],
+      problemas: ["El título repetía «Convoy» cuando el nombre ya lo traía."],
+      archivos: ["app/rastreo.html","pruebas/v1959_convoy.js"]
+    },
     {
       v: "1.9.58", fecha: "23 nov 2026", titulo: "Un solo modelo de correo del reporte",
       chips: [["ok","2384/2384 pruebas"],["ok","17/17 pruebas nuevas"]],
