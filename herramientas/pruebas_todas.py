@@ -187,9 +187,12 @@ P = [
     ("Telemetría en la app (1.9.63)", ["node", "pruebas/v1963_telemetria_ui.js"]),
     ("Navegación: mapa que gira con el rumbo, rutas alternas y aviso de vía (1.9.65)", ["node", "pruebas/v1965_nav_rumbo.js"]),
     ("Vista en lista de Camiones y bases de datos en el celular (1.9.65)", ["node", "pruebas/v1965_lista_movil.js"]),
+    ("Auditoría: ingreso sin revelar cédulas registradas (1.9.66)", ["node", "pruebas/v1966_auditoria_api.js"]),
     ("Segundo chofer: acceso al servicio en el servidor (1.9.55)", ["php", "pruebas/v1955_chofer2.php", str(srv)]),
     ("Telegram: webhook con 403 se repara o se explica", ["php", "pruebas/v1918_telegram_webhook.php", str(srv)]),
     ("Barrido de pantallas (roles, tamaños y temas)", ["node", "pruebas/barrido.js"]),
+    # al final: restaura un respaldo y cierra todas las sesiones del servidor de pruebas
+    ("Auditoría: GPS sin retroceso, telemetría y odómetro creíbles, restaurar cierra sesiones (1.9.66)", ["php", "pruebas/v1966_auditoria.php", str(srv)]),
 ]
 res = []
 for nombre, cmd in P:

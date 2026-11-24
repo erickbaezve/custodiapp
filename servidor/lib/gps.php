@@ -24,7 +24,20 @@ function gps_telem($a) {
     foreach (['batteryLevel', 'batt', 'bateria'] as $k) if (isset($a[$k]) && is_numeric($a[$k])) { $v = (float) $a[$k]; $o['bat'] = $v <= 1 && $k !== 'batteryLevel' ? round($v * 100) : round($v); break; }
     foreach (['totalDistance', 'odometer', 'odometro', 'odo'] as $k) if (isset($a[$k]) && is_numeric($a[$k])) { $v = (float) $a[$k]; $o['odo'] = (int) round($k === 'totalDistance' || $v > 5e6 ? $v / 1000 : $v); break; }
     foreach (['alarm', 'alarma'] as $k) if (!empty($a[$k]) && is_scalar($a[$k])) { $o['alarma'] = mb_substr((string) $a[$k], 0, 40); break; }
+    /* 1.9.66 (auditoría GPS-03): valores físicamente imposibles se descartan (no se guardan ni avisan) */
+    if (isset($o['comb']) && ($o['comb'] < 0 || $o['comb'] > 100)) unset($o['comb']);
+    if (isset($o['temp']) && ($o['temp'] < -60 || $o['temp'] > 150)) unset($o['temp']);
+    if (isset($o['bat']) && ($o['bat'] < 0 || $o['bat'] > 100)) unset($o['bat']);
+    if (isset($o['odo']) && ($o['odo'] < 0 || $o['odo'] > 5000000)) unset($o['odo']);
     return $o ?: null;
+}
+/* 1.9.66 (auditoría GPS-03): ¿la nueva lectura del odómetro es creíble frente a la última aceptada? No puede retroceder ni subir más de
+   lo que un camión recorre a 150 km/h en el tiempo transcurrido (más 5 km de margen). Devuelve [aceptada, motivo] */
+function gps_odo_creible($ant, $odo, $msAnt, $msNuevo) {
+    if ($ant === null || $ant === '' || !$msAnt) return [true, ''];
+    $ant = (float) $ant; if ($odo < $ant) return [false, 'retroceso del odómetro (' . $ant . ' → ' . $odo . ' km)'];
+    $h = max(0, ($msNuevo - (int) $msAnt) / 3600000); $max = 150 * $h + 5;
+    return ($odo - $ant) <= $max ? [true, ''] : [false, 'salto imposible del odómetro (+' . round($odo - $ant) . ' km en ' . round($h, 1) . ' h)'];
 }
 function gps_leer() {
     $raw = file_get_contents('php://input'); $j = json_decode((string) $raw, true); $g = $_GET + $_POST;
@@ -66,8 +79,12 @@ function gps_recibir() {
 function gps_punto($d, $id, $lat, $lon, $p) {
     $t = min((int) $p['t'], ahora_ms() + 60000); $vel = ($p['vel'] ?? null) !== null ? round((float) $p['vel'], 1) : null; $p += ['rumbo' => null, 'alt' => null, 'evento' => null, 'fuente' => 'webhook'];
     esquema_gps_asig(); $iv = max(1, min(60, (int) ($d['intervalo'] ?? 15) ?: 15)); $ult = (int) (q1('SELECT MAX(t) AS m FROM gps_posiciones WHERE imei=?', [$id])['m'] ?? 0);
-    if ($ult && abs($t - $ult) < $iv * 48000 && empty($p['evento']) && empty($p['tel']['alarma'])) { q('UPDATE gps_dispositivos SET ultimo=?, lat=?, lon=?, vel=? WHERE imei=?', [$t, $lat, $lon, $vel, $id]); gps_telem_guardar($d, $id, $p['tel'] ?? null); return [200, '[]']; } // el recorrido guarda un punto por intervalo configurado (80 %)
+    /* 1.9.66 (auditoría GPS-02): la posición actual solo avanza en el tiempo. Un punto atrasado (el equipo vuelve a tener señal y manda lo
+       pendiente) se guarda en el recorrido, pero no hace retroceder la ubicación del equipo ni la del servicio. */
+    $actual = (int) ($d['ultimo'] ?? 0); $nuevo = $t >= $actual;
+    if ($ult && abs($t - $ult) < $iv * 48000 && empty($p['evento']) && empty($p['tel']['alarma'])) { if ($nuevo) { q('UPDATE gps_dispositivos SET ultimo=?, lat=?, lon=?, vel=? WHERE imei=?', [$t, $lat, $lon, $vel, $id]); gps_telem_guardar($d, $id, $p['tel'] ?? null); } return [200, '[]']; } // el recorrido guarda un punto por intervalo configurado (80 %)
     q('INSERT INTO gps_posiciones (imei, t, recibido, lat, lon, vel, rumbo, alt, evento, fuente) VALUES (?,?,?,?,?,?,?,?,?,?)', [$id, $t, ahora_ms(), $lat, $lon, $vel, $p['rumbo'], $p['alt'], $p['evento'] ? mb_substr((string) $p['evento'], 0, 40) : null, $p['fuente']]);
+    if (!$nuevo) return [200, '[]']; // punto histórico: queda en el recorrido y nada más
     q('UPDATE gps_dispositivos SET ultimo=?, lat=?, lon=?, vel=? WHERE imei=?', [$t, $lat, $lon, $vel, $id]);
     $d['_tel'] = gps_telem_guardar($d, $id, $p['tel'] ?? null);
     gps_actualizar_servicio($d, $lat, $lon, $vel, $t, $p['fuente']);
@@ -78,11 +95,18 @@ function gps_punto($d, $id, $lat, $lon, $p) {
 /* 1.9.63: guarda la última telemetría del equipo, pasa el odómetro al kilometraje del camión (módulo de flota) y devuelve la telemetría */
 function gps_telem_guardar($d, $id, $tel) {
     if (!$tel) return null; esquema_gps_asig();
-    $ant = json_decode((string) ($d['telem'] ?? ''), true) ?: []; $nv = array_merge($ant, $tel, ['ms' => ahora_ms()]); if (!isset($tel['alarma'])) unset($nv['alarma']);
-    try { q('UPDATE gps_dispositivos SET telem=? WHERE imei=?', [json_encode($nv), $id]); } catch (Throwable $e) {}
+    $ant = json_decode((string) ($d['telem'] ?? ''), true) ?: []; $ahora = ahora_ms();
+    if (isset($tel['odo'])) { [$okO, $mot] = gps_odo_creible($ant['odo'] ?? null, (float) $tel['odo'], (int) ($ant['odoMs'] ?? 0), $ahora);
+        if (!$okO) { unset($tel['odo']); try { auditar('gps_odometro_rechazado', $id . ': ' . $mot, null, 'aviso'); } catch (Throwable $e) { error_log('[rcc] odómetro: ' . $e->getMessage()); } }
+        else $tel['odoMs'] = $ahora; }
+    $nv = array_merge($ant, $tel, ['ms' => $ahora]); if (!isset($tel['alarma'])) unset($nv['alarma']);
+    try { q('UPDATE gps_dispositivos SET telem=? WHERE imei=?', [json_encode($nv), $id]); } catch (Throwable $e) { error_log('[rcc] telemetría: ' . $e->getMessage()); }
     if (!empty($tel['odo']) && !empty($d['placa'])) { $pl = strtoupper(preg_replace('/\s+/', '', (string) $d['placa']));
         foreach (q("SELECT path, data FROM docs WHERE coll='camiones' AND eliminado=0")->fetchAll() as $r) { $c = json_decode((string) $r['data'], true);
-            if (is_array($c) && strtoupper(preg_replace('/\s+/', '', (string) ($c['placa'] ?? ''))) === $pl && (int) $tel['odo'] > (int) ($c['kmActual'] ?? 0)) { $c['kmActual'] = (int) $tel['odo']; doc_put($r['path'], $c, 'gps'); break; } } }
+            if (is_array($c) && strtoupper(preg_replace('/\s+/', '', (string) ($c['placa'] ?? ''))) === $pl && (int) $tel['odo'] > (int) ($c['kmActual'] ?? 0)) {
+                $km0 = (int) ($c['kmActual'] ?? 0);
+                if (!isset($ant['odo']) && $km0 > 0 && (int) $tel['odo'] - $km0 > 2000) { try { auditar('gps_odometro_revisar', $pl . ': el equipo marca ' . (int) $tel['odo'] . ' km y el camión tiene ' . $km0 . ' km; no se cambió', null, 'aviso'); } catch (Throwable $e) {} break; }
+                $c['kmActual'] = (int) $tel['odo']; doc_put($r['path'], $c, 'gps'); break; } } }
     return $nv;
 }
 /* 1.9.63: avisos a la sala por la telemetría: temperatura fuera del rango en un servicio con cadena de frío y alarmas del equipo

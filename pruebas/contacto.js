@@ -21,7 +21,10 @@ const doc=(p)=>JSON.parse(execSync(`php -r "chdir('${process.env.S}/srv');requir
  r=await conCodigo({correo:'malo',tel:'584141112233',telegram:'@nuevouno'});T('correo inválido rechazado',r._s===400,r);
  r=await conCodigo({correo:'n@x.com',tel:'12',telegram:'@nuevouno'});T('teléfono inválido rechazado',r._s===400,r);
  r=await conCodigo({correo:'n@x.com',tel:'584141112233',telegram:''});T('Telegram vacío rechazado',r._s===400,r);
+ execSync(`php -r "chdir('${process.env.S}/srv');require 'lib/auth.php';q('INSERT INTO sesiones (token_hash, usuario_id, creado, expira, agente, visto, ip) VALUES (?,?,?,?,?,?,?)',[hash('sha256','otro-equipo-1966'),'${uid}',ahora_ms(),ahora_ms()+86400000,'otro',ahora_ms(),'1.2.3.4']);"`);
  r=await conCodigo({correo:'nuevo@x.com',tel:'584141112233',telegram:'nuevouno'});T('cambio con código correcto',r.ok,r);
+ const otra=execSync(`php -r "chdir('${process.env.S}/srv');require 'lib/auth.php';echo q1('SELECT COUNT(*) n FROM sesiones WHERE token_hash=?',[hash('sha256','otro-equipo-1966')])['n'];"`).toString().trim();
+ r=await api('sync',{cursor:0,ops:[]},O);T('1.9.66 (AUTH-04): cambiar el contacto cierra las sesiones de los otros equipos y conserva la actual',otra==='0'&&r._s===200,{otra,s:r._s});
  p=doc('perfiles/'+uid);T('perfil actualizado y @ normalizado',p.correo==='nuevo@x.com'&&p.tel==='584141112233'&&p.telegram==='@nuevouno',p);
  r=await api('contacto_cambiar',{clave:'x'});T('sin sesión → 401',r._s===401);
  await api('sync',{cursor:0,ops:[{id:'c9',k:'update',path:'perfiles/'+uid,data:{rol:'admin',invitado:'zzz',escoltaId:'otro','horario.ini':'00:00'}}]},O);p=doc('perfiles/'+uid);T('escalada: rol/invitado/escoltaId del perfil NO cambian por update',p.rol==='operador'&&p.invitado!=='zzz'&&p.escoltaId!=='otro',p);

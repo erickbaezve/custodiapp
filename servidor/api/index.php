@@ -315,7 +315,7 @@ case 'login_paso': {
     $tok = bin2hex(random_bytes(16)); ajuste_guardar('paso:' . substr(hash('sha256', $tok), 0, 40), json_encode(['u' => $un, 'e' => time() + 600]));
     $m = []; $clave = true;
     // 1.6.46: ingreso único. Si no es un usuario y es el documento de un custodio o chofer habilitado, el cliente sigue su ingreso con código.
-    if (!$u) { foreach (['', 'PA'] as $tp) { $dn = doc_norm($in['usuario'] ?? '', $tp); if (strlen($dn) >= 5 && ($ie = doc_get('invitaciones/' . hash('sha256', 'esc:' . $dn))) && ($ie['rol'] ?? '') === 'escolta') responder(['paso' => $tok, 'escolta' => true, 'tipo' => (string) ($ie['docTipo'] ?? '')]); }
+    if (!$u) { foreach (['', 'PA'] as $tp) { $dn = doc_norm($in['usuario'] ?? '', $tp); if (strlen($dn) >= 5 && ($ie = doc_get('invitaciones/' . hash('sha256', 'esc:' . $dn))) && ($ie['rol'] ?? '') === 'escolta') responder(['paso' => $tok, 'escolta' => true, 'tipo' => '']); } // 1.9.66 (auditoría AUTH-03): misma respuesta que una cédula no registrada
         // 1.6.79: un número con forma de cédula sigue como custodio aunque no esté registrado (no se revela qué cédulas existen)
         if (preg_match('/^[A-Za-z]{0,2}[-\s.]?\d[\d.\s-]{4,}$/', trim((string) ($in['usuario'] ?? '')))) responder(['paso' => $tok, 'escolta' => true, 'tipo' => '']); }
     if ($u && $u['activo']) { require_once __DIR__ . '/../lib/mensajeria.php'; $perfil = doc_get('perfiles/' . $u['id']) ?: []; $m = dos_activos($u, $perfil); }
@@ -959,6 +959,8 @@ case 'contacto_cambiar': {
     $n = ['correo' => trim((string) $in['correo']), 'tel' => trim((string) $in['tel']), 'telegram' => tg_norm($in['telegram'] ?? '')];
     db()->beginTransaction(); doc_put('perfiles/' . $u['id'], array_merge($pf, $n), $u['id']); db()->commit();
     ajuste_guardar('2fa_cfg:' . $u['id'], ''); // un código de prueba pendiente ya no vale
+    // 1.9.66 (auditoría AUTH-04): al cambiar un medio que recibe los códigos de 2 pasos se cierran las demás sesiones del usuario
+    $tkA = token_actual(); q('DELETE FROM sesiones WHERE usuario_id=? AND token_hash<>?', [$u['id'], hash('sha256', (string) $tkA)]);
     auditar('contacto_cambiado', implode(',', array_keys(array_filter(['correo' => ($pf['correo'] ?? '') !== $n['correo'], 'tel' => ($pf['tel'] ?? '') !== $n['tel'], 'telegram' => ($pf['telegram'] ?? '') !== $n['telegram']]))), $u['id'], 'aviso');
     responder(['ok' => true]);
 }

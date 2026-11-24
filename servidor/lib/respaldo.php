@@ -135,9 +135,12 @@ function respaldo_restaurar($j, $autor) {
     if (!empty($j['usuarios'])) {
         q('DELETE FROM usuarios');
         foreach ($j['usuarios'] as $u) q('INSERT INTO usuarios (id, rol, usuario, cedula, clave_hash, nombre, activo, creado) VALUES (?,?,?,?,?,?,?,?)', [$u['id'], $u['rol'], $u['usuario'], $u['cedula'], $u['clave_hash'], $u['nombre'], (int) $u['activo'], (int) $u['creado']]);
-        q('DELETE FROM sesiones WHERE usuario_id NOT IN (SELECT id FROM usuarios)');
     }
+    /* 1.9.66 (auditoría BAK-01): después de restaurar ninguna sesión anterior sigue valiendo (antes solo se borraban las de usuarios que
+       ya no existían; un usuario restaurado con el mismo id conservaba su sesión). Va dentro de la misma transacción. */
+    q('DELETE FROM sesiones');
     db()->commit();
+
     return $n;
 }
 
