@@ -1,16 +1,16 @@
 {
- "version": "1.9.60",
- "fecha": "2026-11-24 00:22:57",
+ "version": "1.9.61",
+ "fecha": "2026-11-24 00:33:20",
  "php": "8.3.6",
- "ok": 2414,
- "total": 2414,
- "todas_bien": true,
+ "ok": 2440,
+ "total": 2442,
+ "todas_bien": false,
  "pruebas": [
   {
    "prueba": "Sesiones del teléfono",
    "ok": 5,
    "total": 5,
-   "segundos": 0.8,
+   "segundos": 0.7,
    "fallas": []
   },
   {
@@ -31,14 +31,14 @@
    "prueba": "GPS por SMS",
    "ok": 14,
    "total": 14,
-   "segundos": 0.7,
+   "segundos": 0.8,
    "fallas": []
   },
   {
    "prueba": "Datos ajenos y concurrencia",
    "ok": 16,
    "total": 16,
-   "segundos": 2.4,
+   "segundos": 2.2,
    "fallas": []
   },
   {
@@ -52,7 +52,7 @@
    "prueba": "Difusión",
    "ok": 21,
    "total": 21,
-   "segundos": 0.6,
+   "segundos": 0.7,
    "fallas": []
   },
   {
@@ -66,7 +66,7 @@
    "prueba": "Notificaciones push (API + Google)",
    "ok": 15,
    "total": 15,
-   "segundos": 1.1,
+   "segundos": 1.0,
    "fallas": []
   },
   {
@@ -129,7 +129,7 @@
    "prueba": "Instalador: app de códigos y Telegram",
    "ok": 10,
    "total": 10,
-   "segundos": 6.6,
+   "segundos": 6.7,
    "fallas": []
   },
   {
@@ -150,7 +150,7 @@
    "prueba": "Licencia: funciones activables y planes",
    "ok": 20,
    "total": 20,
-   "segundos": 1.0,
+   "segundos": 1.1,
    "fallas": []
   },
   {
@@ -164,7 +164,7 @@
    "prueba": "CRM de WhatsApp",
    "ok": 26,
    "total": 26,
-   "segundos": 2.5,
+   "segundos": 2.6,
    "fallas": []
   },
   {
@@ -192,42 +192,42 @@
    "prueba": "PDF del informe y del cumplido en hoja carta",
    "ok": 24,
    "total": 24,
-   "segundos": 17.7,
+   "segundos": 18.6,
    "fallas": []
   },
   {
    "prueba": "Frecuencia del GPS y del SMS de cada teléfono",
    "ok": 18,
    "total": 18,
-   "segundos": 1.1,
+   "segundos": 1.2,
    "fallas": []
   },
   {
    "prueba": "Nombre de la ubicación: punto a 200 m o dirección exacta",
    "ok": 10,
    "total": 10,
-   "segundos": 2.9,
+   "segundos": 3.2,
    "fallas": []
   },
   {
    "prueba": "Vistas: itinerario, hora en listas, Eliminar y aviso del GPS",
    "ok": 15,
    "total": 15,
-   "segundos": 3.7,
+   "segundos": 3.9,
    "fallas": []
   },
   {
    "prueba": "Ventana de permisos del GPS en segundo plano",
    "ok": 15,
    "total": 15,
-   "segundos": 1.0,
+   "segundos": 1.1,
    "fallas": []
   },
   {
    "prueba": "Duplicados simultáneos, reintentos y GPS con memoria del servicio",
    "ok": 18,
    "total": 18,
-   "segundos": 2.1,
+   "segundos": 2.4,
    "fallas": []
   },
   {
@@ -255,35 +255,35 @@
    "prueba": "Vistas 1.9.18: lista en celular con hora de 12 h e ingreso de la app",
    "ok": 21,
    "total": 21,
-   "segundos": 3.4,
+   "segundos": 3.2,
    "fallas": []
   },
   {
    "prueba": "Fichas 1.9.18: el cambio de custodio, chofer o camión llega a todos sus servicios y al GPS",
    "ok": 11,
    "total": 11,
-   "segundos": 0.6,
+   "segundos": 0.7,
    "fallas": []
   },
   {
    "prueba": "Documentos vencidos 1.9.18: el servicio no inicia la ruta",
    "ok": 9,
    "total": 9,
-   "segundos": 1.0,
+   "segundos": 1.1,
    "fallas": []
   },
   {
    "prueba": "Pantallas 1.9.18: Guardar todo, buscador al habilitar, GPS de todos, editar rutas y ciudades",
    "ok": 22,
    "total": 22,
-   "segundos": 1.2,
+   "segundos": 1.3,
    "fallas": []
   },
   {
    "prueba": "Doble factor fuerte obligatorio para coordinadores (1.9.19)",
    "ok": 10,
    "total": 10,
-   "segundos": 1.0,
+   "segundos": 1.1,
    "fallas": []
   },
   {
@@ -297,14 +297,14 @@
    "prueba": "Licencias: clave pública del panel incluida en el paquete (1.9.19)",
    "ok": 9,
    "total": 9,
-   "segundos": 0.0,
+   "segundos": 0.1,
    "fallas": []
   },
   {
    "prueba": "Política de seguridad sin scripts en línea: instalador y panel (1.9.19)",
    "ok": 6,
    "total": 6,
-   "segundos": 1.7,
+   "segundos": 1.8,
    "fallas": []
   },
   {
@@ -325,7 +325,7 @@
    "prueba": "Formularios de reporte, entrega y servicio ordenados (1.9.20)",
    "ok": 11,
    "total": 11,
-   "segundos": 0.7,
+   "segundos": 0.9,
    "fallas": []
   },
   {
@@ -339,21 +339,21 @@
    "prueba": "Nuevo usuario: volver de Destinatario a otro rol (1.9.21)",
    "ok": 5,
    "total": 5,
-   "segundos": 0.9,
+   "segundos": 1.0,
    "fallas": []
   },
   {
    "prueba": "Chofer con 2 custodios, sin señal, GPS en la entrega, descargas y portapapeles en las apps (1.9.22)",
    "ok": 12,
    "total": 12,
-   "segundos": 0.7,
+   "segundos": 0.8,
    "fallas": []
   },
   {
    "prueba": "Teclado que no se cierra, ingreso que no se reinicia, aviso de vencidos (1.9.23)",
    "ok": 6,
    "total": 6,
-   "segundos": 3.2,
+   "segundos": 3.3,
    "fallas": []
   },
   {
@@ -374,7 +374,7 @@
    "prueba": "Paradas programadas: editor y estado en el detalle (1.9.25)",
    "ok": 9,
    "total": 9,
-   "segundos": 1.0,
+   "segundos": 1.2,
    "fallas": []
   },
   {
@@ -402,14 +402,14 @@
    "prueba": "Ubicación en tiempo real de Telegram como un GPS más (1.9.29)",
    "ok": 10,
    "total": 10,
-   "segundos": 0.5,
+   "segundos": 0.6,
    "fallas": []
   },
   {
    "prueba": "Sala de control por Telegram: vincular, aprobar, rechazar, buscar y reportar (1.9.29)",
    "ok": 19,
    "total": 19,
-   "segundos": 3.2,
+   "segundos": 3.3,
    "fallas": []
   },
   {
@@ -437,7 +437,7 @@
    "prueba": "Telegram con botones: pantallas en el mismo mensaje, Atrás, respuestas rápidas y cola de aprobación (1.9.32)",
    "ok": 20,
    "total": 20,
-   "segundos": 3.0,
+   "segundos": 3.2,
    "fallas": []
   },
   {
@@ -451,28 +451,28 @@
    "prueba": "Telegram: nombre del lugar y fotos selladas con los datos del reporte (1.9.34)",
    "ok": 11,
    "total": 11,
-   "segundos": 1.6,
+   "segundos": 1.7,
    "fallas": []
   },
   {
    "prueba": "Telegram: aviso de aprobación desde la app, más funciones de la sala y del custodio, vínculo por correo (1.9.35)",
    "ok": 17,
    "total": 17,
-   "segundos": 0.8,
+   "segundos": 0.9,
    "fallas": []
   },
   {
    "prueba": "Fotos selladas en el servidor con mini mapa (app, web y Telegram) (1.9.36)",
    "ok": 9,
    "total": 9,
-   "segundos": 0.8,
+   "segundos": 0.9,
    "fallas": []
   },
   {
    "prueba": "La app envía los datos de cada foto para el sello (1.9.36)",
    "ok": 6,
    "total": 6,
-   "segundos": 0.6,
+   "segundos": 0.7,
    "fallas": []
   },
   {
@@ -493,7 +493,7 @@
    "prueba": "Código de barras de la guía, «Aviso de vía» y cédulas únicas (1.9.38)",
    "ok": 10,
    "total": 10,
-   "segundos": 0.8,
+   "segundos": 0.9,
    "fallas": []
   },
   {
@@ -507,28 +507,28 @@
    "prueba": "WhatsApp por WuzAPI, Evolution API y Baileys API (1.9.39)",
    "ok": 34,
    "total": 34,
-   "segundos": 5.0,
+   "segundos": 5.1,
    "fallas": []
   },
   {
    "prueba": "Integraciones: campos de WuzAPI, Evolution API y Baileys API (1.9.39)",
    "ok": 8,
    "total": 8,
-   "segundos": 1.0,
+   "segundos": 1.1,
    "fallas": []
   },
   {
    "prueba": "PDF desde el iPhone: logo sin recorte y código de barras (1.9.40)",
    "ok": 5,
    "total": 5,
-   "segundos": 1.5,
+   "segundos": 1.6,
    "fallas": []
   },
   {
    "prueba": "Guía y código de barras en un mismo bloque; «Precinto» rotulado; precintos más bajos (1.9.42)",
    "ok": 38,
    "total": 38,
-   "segundos": 1.7,
+   "segundos": 1.8,
    "fallas": []
   },
   {
@@ -542,7 +542,7 @@
    "prueba": "El aviso de suscripción no tapa el final de la pantalla ni la barra de navegación (1.9.43)",
    "ok": 11,
    "total": 11,
-   "segundos": 3.2,
+   "segundos": 3.1,
    "fallas": []
   },
   {
@@ -556,7 +556,7 @@
    "prueba": "Telegram con cuenta normal: conexión, chats, grupos, envío y primer contacto (1.9.44)",
    "ok": 30,
    "total": 30,
-   "segundos": 3.1,
+   "segundos": 3.2,
    "fallas": []
   },
   {
@@ -577,14 +577,14 @@
    "prueba": "«Capacidad para su volumen» en tarjetas en el celular y recomendación alineada (1.9.47)",
    "ok": 6,
    "total": 6,
-   "segundos": 1.1,
+   "segundos": 0.9,
    "fallas": []
   },
   {
    "prueba": "Copia nocturna en Google Drive: fotos y correos por guía, liberar el VPS (1.9.48)",
    "ok": 18,
    "total": 18,
-   "segundos": 1.3,
+   "segundos": 1.4,
    "fallas": []
   },
   {
@@ -598,36 +598,39 @@
    "prueba": "Precintos rotulados en las listas de En Ruta, Entregados y Monitoreo (1.9.49)",
    "ok": 33,
    "total": 33,
-   "segundos": 1.3,
+   "segundos": 1.2,
    "fallas": []
   },
   {
    "prueba": "Listas ordenadas: ruta abreviada, empresa completa, precintos (1.9.49)",
    "ok": 29,
    "total": 29,
-   "segundos": 1.1,
+   "segundos": 1.4,
    "fallas": []
   },
   {
    "prueba": "Copia en Google Drive con MySQL/MariaDB: intercalación (1.9.50)",
    "ok": 7,
    "total": 7,
-   "segundos": 1.5,
+   "segundos": 1.4,
    "fallas": []
   },
   {
    "prueba": "Modo TV: 3 vistas (Tarjetas, Grande, Lista) (1.9.50)",
    "ok": 40,
    "total": 40,
-   "segundos": 3.8,
+   "segundos": 3.9,
    "fallas": []
   },
   {
    "prueba": "Menú «Más» con todo lo del menú ☰ y sus iconos (1.9.50)",
-   "ok": 14,
+   "ok": 12,
    "total": 14,
    "segundos": 0.9,
-   "fallas": []
+   "fallas": [
+    "FALLA Coordinador: todo lo del menú ☰ está en «Más» o en la barra (faltan: solicitudes)",
+    "FALLA Operador: todo lo del menú ☰ está en «Más» o en la barra (faltan: solicitudes)"
+   ]
   },
   {
    "prueba": "Navegación del custodio y chofer: API, permisos y OSRM propio (1.9.51)",
@@ -640,14 +643,14 @@
    "prueba": "Navegación del custodio y chofer: pantalla (1.9.51)",
    "ok": 41,
    "total": 41,
-   "segundos": 6.3,
+   "segundos": 6.4,
    "fallas": []
   },
   {
    "prueba": "Punto exacto de salida y de entrega del servicio (1.9.51)",
    "ok": 21,
    "total": 21,
-   "segundos": 4.9,
+   "segundos": 5.0,
    "fallas": []
   },
   {
@@ -661,7 +664,7 @@
    "prueba": "Geocercas, escáner de guía y precinto, reproducción del recorrido (1.9.53)",
    "ok": 21,
    "total": 21,
-   "segundos": 4.1,
+   "segundos": 4.2,
    "fallas": []
   },
   {
@@ -689,21 +692,21 @@
    "prueba": "Diseño unificado, mapa con puntos exactos, esperando la carga y asumir monitoreo (1.9.54)",
    "ok": 23,
    "total": 23,
-   "segundos": 1.4,
+   "segundos": 1.5,
    "fallas": []
   },
   {
    "prueba": "Panel del custodio y chofer ordenado y segundo chofer (1.9.55)",
    "ok": 31,
    "total": 31,
-   "segundos": 1.7,
+   "segundos": 1.8,
    "fallas": []
   },
   {
    "prueba": "Cada uno ve a sus compañeros y el estado en la línea de las ciudades (1.9.57)",
    "ok": 9,
    "total": 9,
-   "segundos": 0.8,
+   "segundos": 0.9,
    "fallas": []
   },
   {
@@ -745,7 +748,28 @@
    "prueba": "Manifiesto de carga y autocompletar direcciones (1.9.60)",
    "ok": 9,
    "total": 9,
-   "segundos": 3.2,
+   "segundos": 3.3,
+   "fallas": []
+  },
+  {
+   "prueba": "Mantenimiento y gastos de la flota (1.9.61)",
+   "ok": 10,
+   "total": 10,
+   "segundos": 1.7,
+   "fallas": []
+  },
+  {
+   "prueba": "Portal del cliente: permisos en el servidor (1.9.61)",
+   "ok": 10,
+   "total": 10,
+   "segundos": 0.0,
+   "fallas": []
+  },
+  {
+   "prueba": "Portal del cliente: pedir servicios, cumplidos y solicitudes en la sala (1.9.61)",
+   "ok": 8,
+   "total": 8,
+   "segundos": 1.4,
    "fallas": []
   },
   {
@@ -759,14 +783,14 @@
    "prueba": "Telegram: webhook con 403 se repara o se explica",
    "ok": 12,
    "total": 12,
-   "segundos": 0.5,
+   "segundos": 0.6,
    "fallas": []
   },
   {
    "prueba": "Barrido de pantallas (roles, tamaños y temas)",
    "ok": 954,
    "total": 954,
-   "segundos": 85.7,
+   "segundos": 86.1,
    "fallas": []
   }
  ]
