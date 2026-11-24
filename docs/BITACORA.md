@@ -31,6 +31,15 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.65 · 24 de noviembre de 2026 (Claude) — Navegación: el mapa gira con el rumbo y rutas alternas
+
+- Pedido (captura de la navegación): «sería bueno que el mapa rotara para orientarme mejor; si una ruta está cerrada o congestionada, ¿cómo hace el custodio para desviarse o tomar una ruta alterna que llegue al mismo destino?».
+- **Navegación: el mapa gira y rutas alternas.** (1) Botón **«🧭 Rumbo»**: el mapa gira para que hacia arriba quede hacia donde va el camión (como Google Maps); con **«🧭 Norte»** queda fijo con el norte arriba (se recuerda la elección). (2) Botón **«Rutas»**: busca hasta 2 rutas alternas al mismo destino, las dibuja en el mapa (punteadas, de otro color) con su distancia y tiempo, y el custodio elige cuál seguir. (3) Si se sale de la ruta (vía cerrada, desvío), la app ya **recalcula sola** el camino desde donde esté. (4) Botón **«⚠ Vía»** (custodio/chofer): avisa a la sala «Vía cerrada o derrumbe», «Congestión vehicular» o «Protesta o trancazo»: se abre el reporte con esa novedad y la ubicación.
+- Archivos: `app/rastreo.html` (`navGirar`, `navAlternas`, `navUsar`, `navQuitarAlt`; el mapa va dentro de un marco y, al girar, es más grande que la pantalla para que no queden esquinas vacías), `servidor/lib/navegar.php` (`nav_ruta(..., $alt)`, `nav_una`), `servidor/api/extra.php` (`alternativas`).
+- Problema: el panel nuevo con `display:flex` ignoraba `hidden` y tapaba los botones de «Pasos» (lo detectó `v1951_navegar_ui.js`).
+- Pruebas: `v1965_nav_rumbo.js` (9).
+- Pendiente: probar en la calle el giro del mapa (con el GPS real del teléfono).
+
 ## 1.9.64 · 24 de noviembre de 2026 (Claude) — Portal del cliente en el celular
 
 - Pedido (capturas del celular): «mira cómo se ve el panel de visitante» (las pestañas y el botón se salían por la derecha).

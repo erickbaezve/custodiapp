@@ -24608,5 +24608,75 @@
 "🚨 Alarma del equipo GPS: ",
 "🚨 GPS device alarm: ",
 "🚨 Alarme do equipamento GPS: "
+],
+[
+"Rutas",
+"Routes",
+"Rotas"
+],
+[
+"🧭 Rumbo",
+"🧭 Heading",
+"🧭 Rumo"
+],
+[
+"🧭 Norte",
+"🧭 North",
+"🧭 Norte"
+],
+[
+"Avisar a la sala",
+"Notify the control room",
+"Avisar a sala"
+],
+[
+"Se abre el reporte con la novedad y su ubicación; luego puede seguir navegando o elegir otra ruta.",
+"The report opens with the event and your location; then you can keep navigating or choose another route.",
+"O relatório abre com a ocorrência e sua localização; depois você pode continuar navegando ou escolher outra rota."
+],
+[
+"Rutas hasta el destino",
+"Routes to the destination",
+"Rotas até o destino"
+],
+[
+"No hay otra ruta por carretera hasta este destino. Si la vía está cerrada, tome otra calle: la ruta se recalcula sola.",
+"There is no other road route to this destination. If the road is closed, take another street: the route recalculates by itself.",
+"Não há outra rota por estrada até este destino. Se a via estiver fechada, pegue outra rua: a rota é recalculada sozinha."
+],
+[
+"Más rápida",
+"Fastest",
+"Mais rápida"
+],
+[
+"Alterna ",
+"Alternative ",
+"Alternativa "
+],
+[
+"Si se sale de la ruta elegida, la app recalcula sola el camino desde donde esté.",
+"If you leave the chosen route, the app recalculates the way from where you are.",
+"Se sair da rota escolhida, o app recalcula sozinho o caminho a partir de onde estiver."
+],
+[
+"No se pudieron buscar rutas.",
+"Routes could not be searched.",
+"Não foi possível buscar rotas."
+],
+[
+"Esperando la señal del GPS para buscar rutas…",
+"Waiting for the GPS signal to search routes…",
+"Aguardando o sinal do GPS para buscar rotas…"
+],
+[
+"Ruta elegida: ",
+"Chosen route: ",
+"Rota escolhida: "
+],
+[
+"Ruta elegida",
+"Chosen route",
+"Rota escolhida"
 ]
 ]

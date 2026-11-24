@@ -1658,6 +1658,9 @@ html body .pbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}html body .p
 html body .sollist{display:grid;gap:10px}html body .solc{display:flex;flex-direction:column;gap:4px}html body .solc .solh{display:flex;justify-content:space-between;align-items:center;gap:8px}html body .badge.gray{background:var(--muted,#5b6876)}
 /* 1.9.63: telemetría */
 html body .telv{margin:8px 0}html body .telc{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}html body .tchip{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:var(--card,#fff)}html body .tchip.mal{border-color:#b3261e;color:#b3261e;background:color-mix(in srgb,#b3261e 8%,transparent)}
+/* 1.9.65: mapa que gira con el rumbo y rutas alternas */
+html body .navmapw{overflow:hidden}html body .navmapin{position:absolute;inset:0}html body .navmapin.rot{inset:auto;left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;transform:rotate(var(--navrot,0deg));transition:transform .8s ease}
+html body .navops{display:flex;flex-direction:column;gap:8px}html body .navops[hidden]{display:none!important}html body .navops .navph{display:flex;justify-content:space-between;align-items:center}html body .navop{justify-content:flex-start;gap:8px}html body .navsw{display:inline-block;width:18px;height:6px;border-radius:3px}
 </style>
 <div id="app"><header class="top"><div class="top-in"><div class="brand"><i></i>Custodiapp</div></div></header><main><div class="empty ldrp"><span class="ldr" aria-hidden="true"></span>Cargando…</div></main></div>
 <script>
@@ -4878,28 +4881,34 @@ function navAbrirApp(cual,d){var ua=navigator.userAgent||"",ios=/iPhone|iPad|iPo
 function navExt(d,cual){return cual==="waze"?"https://waze.com/ul?ll="+d[0]+"%2C"+d[1]+"&navigate=yes":"https://www.google.com/maps/dir/?api=1&destination="+d[0]+","+d[1]+"&travelmode=driving"}
 function navAbrir(sid,a){var s=srvById(sid);if(!s)return;var d=navDest(s,a);
   if(!d){toast("El destino de este servicio no tiene ubicación en el mapa. Pida a la sala de control que agregue la ciudad o el punto con sus coordenadas.");return}
-  navCerrar();var voz=false;try{voz=localStorage.getItem("rcc_navvoz")==="1"}catch(e){}
-  NAV={sid:sid,s:s,a:a||"",dest:d,pos:null,ruta:null,i:0,paso:-1,seguir:true,voz:voz,fuera:0,ultCalc:0,cargando:false,dicho:{},llegado:false};
+  navCerrar();var voz=false,rot=true;try{voz=localStorage.getItem("rcc_navvoz")==="1";rot=localStorage.getItem("rcc_navrot")!=="0"}catch(e){}
+  NAV={sid:sid,s:s,a:a||"",dest:d,pos:null,ruta:null,i:0,paso:-1,seguir:true,voz:voz,rot:rot,fuera:0,ultCalc:0,cargando:false,dicho:{},llegado:false};
   var o=document.createElement("div");o.id="navx";o.className="navx";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label",a==="salida"?"Navegación a la salida":"Navegación al destino");
   o.innerHTML='<div class="navtop" id="navTop"><button type="button" class="navback" id="navAtras" aria-label="Volver al servicio">‹ Volver</button><div class="navic" id="navIc"></div><div class="navtx"><b class="navd" id="navD">…</b><span class="navi" id="navI">Calculando la ruta más corta…</span><span class="navc" id="navC"></span></div></div>'+
-   '<div class="navmap" id="navMap"></div><div class="navmsg" id="navMsg" hidden></div>'+
+   '<div class="navmap navmapw" id="navMapW"><div id="navMap" class="navmapin'+(rot?" rot":"")+'"></div></div><div class="navmsg" id="navMsg" hidden></div>'+
    '<button type="button" class="btn navctr" id="navCtr" hidden>Centrar</button>'+
    '<div class="navbot"><div class="navres"><span><span class="lbl">Llegada</span><b id="navEta">—</b></span><span><span class="lbl">Falta</span><b id="navFal">—</b></span><span><span class="lbl">Tiempo</span><b id="navTie">—</b></span></div>'+
-   '<div class="navbtns"><button type="button" class="btn sm" id="navPas">Pasos</button><button type="button" class="btn sm" id="navVz" aria-pressed="'+voz+'">'+(voz?"Voz: sí":"Voz: no")+'</button><a class="btn sm" id="navG" target="_blank" rel="noopener" href="'+navExt(d,"g")+'">Google Maps</a><a class="btn sm" id="navW" target="_blank" rel="noopener" href="'+navExt(d,"waze")+'">Waze</a><button type="button" class="btn sm danger" id="navSalir">Salir</button></div>'+
+   '<div class="navbtns"><button type="button" class="btn sm" id="navRot" aria-pressed="'+rot+'">'+(rot?"🧭 Rumbo":"🧭 Norte")+'</button><button type="button" class="btn sm" id="navAlt">'+"Rutas"+'</button>'+(isEsc()?'<button type="button" class="btn sm" id="navVia">⚠ '+"Vía"+'</button>':"")+'<button type="button" class="btn sm" id="navPas">Pasos</button><button type="button" class="btn sm" id="navVz" aria-pressed="'+voz+'">'+(voz?"Voz: sí":"Voz: no")+'</button><a class="btn sm" id="navG" target="_blank" rel="noopener" href="'+navExt(d,"g")+'">Google Maps</a><a class="btn sm" id="navW" target="_blank" rel="noopener" href="'+navExt(d,"waze")+'">Waze</a><button type="button" class="btn sm danger" id="navSalir">Salir</button></div>'+
    '<div class="navdst muted small">'+(a==="salida"?'<b>Hacia la salida</b> · '+esc(s.origenDir||String(s.origen||"").split(" (")[0]):esc(String(s.cliente||""))+' · '+esc(s.destDir||String(s.destino||"").split(" (")[0]))+'</div></div>'+
-   '<div class="navpasos" id="navPasos" hidden></div>';
+   '<div class="navpasos" id="navPasos" hidden></div><div class="navpasos navops" id="navOps" hidden></div>';
   document.body.appendChild(o);document.body.classList.add("navon");
   /* 1.9.55: el botón «atrás» del teléfono o del navegador vuelve al servicio (no sale de la app) */
   try{history.pushState({rccNav:1},"")}catch(e){}
   o.addEventListener("click",function(e){var ax=e.target.closest("a#navG,a#navW");if(ax){e.preventDefault();navAbrirApp(ax.id==="navW"?"waze":"g",NAV.dest);return}var b=e.target.closest("button");if(!b)return;
     if(b.id==="navSalir"||b.id==="navAtras")navCerrar();
-    else if(b.id==="navCtr"){NAV.seguir=true;b.hidden=true;if(NAV.pos&&NAV.map)NAV.map.setView(NAV.pos,17)}
+    else if(b.id==="navCtr"){NAV.seguir=true;b.hidden=true;if(NAV.pos&&NAV.map)NAV.map.setView(NAV.pos,17);navGirar()}
+    else if(b.id==="navRot"){NAV.rot=!NAV.rot;try{localStorage.setItem("rcc_navrot",NAV.rot?"1":"0")}catch(x){}b.textContent=NAV.rot?"🧭 Rumbo":"🧭 Norte";b.setAttribute("aria-pressed",NAV.rot);var mi=document.getElementById("navMap");if(mi)mi.classList.toggle("rot",NAV.rot);navGirar();setTimeout(function(){try{NAV.map.invalidateSize();if(NAV.pos&&NAV.seguir)NAV.map.setView(NAV.pos,NAV.map.getZoom())}catch(x){}},60)}
+    else if(b.id==="navAlt")navAlternas();
+    else if(b.id==="navOpsC"){document.getElementById("navOps").hidden=true;navQuitarAlt()}
+    else if(b.dataset.navusar!=null){var op=(NAV.opciones||[])[+b.dataset.navusar];if(op){navUsar(op);document.getElementById("navOps").hidden=true;navQuitarAlt();navMsg("Ruta elegida"+": "+navDistTxt(op.dist)+" · "+Math.round(op.dur/60)+" min")}}
+    else if(b.id==="navVia"){var O=document.getElementById("navOps");O.hidden=false;O.innerHTML='<div class="navph"><b>'+"Avisar a la sala"+'</b><button type="button" class="btn sm" id="navOpsC">✕</button></div><p class="muted small">'+"Se abre el reporte con la novedad y su ubicación; luego puede seguir navegando o elegir otra ruta."+'</p><button type="button" class="btn big-btn" data-navvia="Vía cerrada o derrumbe">🚧 '+"Vía cerrada o derrumbe"+'</button><button type="button" class="btn big-btn" data-navvia="Congestión vehicular">🚗 '+"Congestión vehicular"+'</button><button type="button" class="btn big-btn" data-navvia="Protesta o trancazo en la vía">✋ '+"Protesta o trancazo en la vía"+'</button>'}
+    else if(b.dataset.navvia){var sv=NAV.sid,tipo=b.dataset.navvia;navCerrar();st.selId=sv;st.d.ubi={sid:sv,novedadTipo:tipo,estado:novEstado(tipo)||"detenido"};st.showUbi=true;st.err="";st.gpsMsg="";render();pedirGPS(true)}
     else if(b.id==="navVz"){NAV.voz=!NAV.voz;try{localStorage.setItem("rcc_navvoz",NAV.voz?"1":"0")}catch(x){}b.textContent=NAV.voz?"Voz: sí":"Voz: no";b.setAttribute("aria-pressed",NAV.voz);if(NAV.voz&&NAV.ruta)navVoz(navTexto(NAV.ruta.pasos[Math.max(0,NAV.paso)]||{tipo:"depart"}))}
     else if(b.id==="navPas"||b.id==="navPasC"){var P=document.getElementById("navPasos"),bp=document.getElementById("navPas");P.hidden=b.id==="navPasC"?true:!P.hidden;bp.setAttribute("aria-pressed",!P.hidden);if(!P.hidden)navPasosHtml()}});
   try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(w){if(NAV)NAV.wl=w;else w.release()},function(){})}catch(e){}
   loadLeaflet().then(function(Lf){if(!NAV)return;var m=Lf.map("navMap",{zoomControl:false,attributionControl:true});NAV.map=m;NAV.Lf=Lf;var tl=tileLay(Lf);tl.addTo(m);setTimeout(function(){try{m.invalidateSize()}catch(e){}},250);
     m.setView(navIni(s)||d,13);NAV.mDest=Lf.marker(d,{icon:Lf.divIcon({className:"navdest",html:'<span>🏁</span>',iconSize:[30,30],iconAnchor:[6,28]})}).addTo(m);
-    m.on("dragstart",function(){if(!NAV)return;NAV.seguir=false;var c=document.getElementById("navCtr");if(c)c.hidden=false});
+    m.on("dragstart",function(){if(!NAV)return;NAV.seguir=false;navGirar();var c=document.getElementById("navCtr");if(c)c.hidden=false});
     navGps()}).catch(function(){navMsg("No se pudo cargar el mapa. Revise la conexión o use Google Maps o Waze.",true);navGps()})}
 function navMsg(t,mal){var e=document.getElementById("navMsg");if(!e)return;if(!t){e.hidden=true;return}e.hidden=false;e.className="navmsg"+(mal?" bad":"");e.textContent=t}
 function navGps(){if(!NAV)return;var ini=navIni(NAV.s);
@@ -4911,12 +4920,24 @@ function navGps(){if(!NAV)return;var ini=navIni(NAV.s);
 function navCalc(desde){if(!NAV||NAV.cargando)return;NAV.cargando=true;NAV.ultCalc=Date.now();var yaHabia=!!NAV.ruta;if(yaHabia)navMsg("Recalculando la ruta…");
   llamarAPI("nav_ruta",{servicioId:NAV.sid,desde:desde,hasta:NAV.dest}).then(function(r){if(!NAV)return;NAV.cargando=false;
     if(!r||!r.puntos||r.puntos.length<2)throw new Error("No se encontró un camino por carretera hasta el destino.");
-    var c=[0];for(var i=1;i<r.puntos.length;i++)c.push(c[i-1]+navM(r.puntos[i-1],r.puntos[i]));r.cum=c;
-    r.pasos.forEach(function(p){var best=0,bd=1e12;for(var j=0;j<r.puntos.length;j++){var dd=navM(p.en,r.puntos[j]);if(dd<bd){bd=dd;best=j}}p.idx=best});
-    NAV.ruta=r;NAV.i=0;NAV.paso=-1;NAV.dicho={};navMsg("");navDibujar();navAvance()}).catch(function(e){if(!NAV)return;NAV.cargando=false;
+    navMsg("");navUsar(r)}).catch(function(e){if(!NAV)return;NAV.cargando=false;
     navMsg((e&&e.message)||"No se pudo calcular la ruta. Revise la conexión o use Google Maps o Waze.",true);
     if(!NAV.ruta){document.getElementById("navI").textContent="Sin ruta calculada";var D=document.getElementById("navD");if(D&&NAV.pos)D.textContent=navDistTxt(navM(NAV.pos,NAV.dest))+" en línea recta";
       if(NAV.map&&NAV.pos){if(NAV.lRecta)NAV.lRecta.remove();NAV.lRecta=NAV.Lf.polyline([NAV.pos,NAV.dest],{color:"#8a96a3",weight:4,dashArray:"8 8"}).addTo(NAV.map)}}})}
+function navUsar(r){var c=[0];for(var i=1;i<r.puntos.length;i++)c.push(c[i-1]+navM(r.puntos[i-1],r.puntos[i]));r.cum=c;
+  r.pasos.forEach(function(p){var best=0,bd=1e12;for(var j=0;j<r.puntos.length;j++){var dd=navM(p.en,r.puntos[j]);if(dd<bd){bd=dd;best=j}}p.idx=best});
+  NAV.ruta=r;NAV.i=0;NAV.paso=-1;NAV.dicho={};NAV.ultCalc=Date.now();NAV.fuera=0;navDibujar();navAvance()}
+/* 1.9.65: rutas alternas hasta el mismo destino (vía cerrada o congestionada): se ven en el mapa y se elige una */
+function navQuitarAlt(){(NAV&&NAV.lAlt||[]).forEach(function(l){try{l.remove()}catch(e){}});if(NAV)NAV.lAlt=[]}
+function navAlternas(){if(!NAV)return;var O=document.getElementById("navOps");if(!NAV.pos){navMsg("Esperando la señal del GPS para buscar rutas…");return}
+  O.hidden=false;O.innerHTML='<div class="navph"><b>'+"Rutas hasta el destino"+'</b><button type="button" class="btn sm" id="navOpsC">✕</button></div><p class="muted small">'+"Buscando…"+'</p>';
+  llamarAPI("nav_ruta",{servicioId:NAV.sid,desde:NAV.pos,hasta:NAV.dest,alternativas:1}).then(function(r){if(!NAV)return;var L=[r].concat(r.alternas||[]);NAV.opciones=L;navQuitarAlt();var col=["#1a73e8","#e37400","#7b3fe4"];
+    NAV.lAlt=L.slice(1).map(function(x,i){return NAV.Lf.polyline(x.puntos,{color:col[i+1],weight:6,opacity:.85,dashArray:"10 8"}).addTo(NAV.map)});
+    O.innerHTML='<div class="navph"><b>'+"Rutas hasta el destino"+'</b><button type="button" class="btn sm" id="navOpsC">✕</button></div>'+(L.length<2?'<p class="muted small">'+"No hay otra ruta por carretera hasta este destino. Si la vía está cerrada, tome otra calle: la ruta se recalcula sola."+'</p>':"")+
+      L.map(function(x,i){return '<button type="button" class="btn big-btn navop" data-navusar="'+i+'"><span class="navsw" style="background:'+col[i]+'"></span><b>'+(i===0?"Más rápida":"Alterna "+i)+'</b> · '+navDistTxt(x.dist)+' · '+Math.round(x.dur/60)+' min</button>'}).join("")+
+      '<p class="muted small">'+"Si se sale de la ruta elegida, la app recalcula sola el camino desde donde esté."+'</p>'}).catch(function(e){if(!NAV)return;O.innerHTML='<div class="navph"><b>'+"Rutas hasta el destino"+'</b><button type="button" class="btn sm" id="navOpsC">✕</button></div><p class="small">'+esc((e&&e.message)||"No se pudieron buscar rutas.")+'</p>'})}
+/* 1.9.65: el mapa gira para que hacia arriba sea hacia donde va (rumbo); con «Norte» queda fijo */
+function navGirar(){if(!NAV)return;var mi=document.getElementById("navMap");if(!mi)return;var g=NAV.rot&&NAV.seguir&&NAV.rumbo!=null?-NAV.rumbo:0;mi.style.setProperty("--navrot",g+"deg")}
 function navDibujar(){if(!NAV||!NAV.map||!NAV.ruta)return;var Lf=NAV.Lf,r=NAV.ruta;if(NAV.lRecta){NAV.lRecta.remove();NAV.lRecta=null}
   if(NAV.lTodo)NAV.lTodo.remove();if(NAV.lFal)NAV.lFal.remove();
   NAV.lTodo=Lf.polyline(r.puntos,{color:"#9aa5b1",weight:8,opacity:.55}).addTo(NAV.map);
@@ -4927,7 +4948,7 @@ function navPos(p,acc,rumbo,aprox){if(!NAV)return;var ant=NAV.pos;NAV.pos=p;NAV.
   if(rumbo!=null&&!isNaN(rumbo)){NAV.rumbo=rumbo;NAV.rumboGps=true}
   if(Lf&&NAV.map){var html='<span class="navyo" style="transform:rotate('+(NAV.rumbo||0)+'deg)"><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#fff"/><path d="M12 3 19 20 12 16 5 20z" fill="#1a73e8"/></svg></span>';
     if(!NAV.mYo)NAV.mYo=Lf.marker(p,{icon:Lf.divIcon({className:"navyoW",html:html,iconSize:[34,34],iconAnchor:[17,17]}),zIndexOffset:1000}).addTo(NAV.map);else{NAV.mYo.setLatLng(p);var el=NAV.mYo.getElement();if(el)el.innerHTML=html}
-    if(NAV.seguir&&NAV.ruta)NAV.map.setView(p,Math.max(NAV.map.getZoom(),16),{animate:true})}
+    if(NAV.seguir&&NAV.ruta)NAV.map.setView(p,Math.max(NAV.map.getZoom(),16),{animate:true});navGirar()}
   if(!NAV.ruta){if(!NAV.cargando)navCalc(p);return}
   navAvance(acc)}
 function navAvance(acc){var N=NAV;if(!N||!N.ruta||!N.pos)return;var r=N.ruta,P=r.puntos,best=N.i,bd=1e12,a=Math.max(0,N.i-5),b=Math.min(P.length-1,N.i+400);

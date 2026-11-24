@@ -397,7 +397,7 @@ case 'nav_ruta': {
     }
     $a = nav_coord($in['desde'] ?? null); $b = nav_coord($in['hasta'] ?? null);
     if (!$a || !$b) err('Faltan la ubicación actual o el destino.', 400);
-    try { responder(nav_ruta($a, $b)); } catch (RuntimeException $e) { err($e->getMessage(), 502); }
+    try { responder(nav_ruta($a, $b, !empty($in['alternativas']))); } catch (RuntimeException $e) { err($e->getMessage(), 502); }
 }
 case 'nav_cfg': {
     /* 1.9.51: servidor de rutas propio (OSRM). Vacío = el público de OSRM */
