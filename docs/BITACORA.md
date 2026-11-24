@@ -31,6 +31,12 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.64 · 24 de noviembre de 2026 (Claude) — Portal del cliente en el celular
+
+- Pedido (capturas del celular): «mira cómo se ve el panel de visitante» (las pestañas y el botón se salían por la derecha).
+- **Portal del cliente en el celular:** ya no se sale de la pantalla (las pestañas «Solicitar servicio», «Mis solicitudes» y «Entregados y cumplidos» van en 3 columnas con el texto partido, y las tarjetas y el botón «Descargar cumplido» ocupan el ancho). Archivo: `app/rastreo.html` (CSS `.ptabs`, `.solc`). Prueba: `v1961_portal_ui.js` (+1: sin desborde a 390 px).
+- El PR #1 se fusionó con `main` (1.9.9 a 1.9.63) por pedido del dueño.
+
 ## 1.9.63 · 24 de noviembre de 2026 (Claude) — Telemetría lista para los rastreadores
 
 - Pedido: «si te falta algo más hazlo». Lo último de la lista era la telemetría; se dejó lista para cuando lleguen los equipos.

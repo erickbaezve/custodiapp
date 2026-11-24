@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.63",
+  actual: "1.9.64",
   fechaActual: "22 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.64", fecha: "24 nov 2026", titulo: "Portal del cliente en el celular",
+      chips: [["ok","PRUEBAS_TOTAL"],["ok","1 prueba nueva"]],
+      hecho: ["El portal del cliente ya no se sale de la pantalla: pestañas en 3 columnas y botones al ancho."],
+      problemas: ["Las pestañas no partían el texto y empujaban la página hacia la derecha."],
+      archivos: ["app/rastreo.html"]
+    },
     {
       v: "1.9.63", fecha: "24 nov 2026", titulo: "Telemetría lista para los rastreadores",
       chips: [["ok","2472/2472 pruebas"],["ok","14/14 pruebas nuevas"]],

@@ -1650,6 +1650,10 @@ html body .mchip{display:inline-block;margin-left:6px;font-size:11px;font-weight
 html body .mkpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}html body .mkpi .kpi{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
 html body .mlist{display:flex;flex-direction:column;gap:6px}html body .mrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px}html body .mrow .mtx{display:flex;flex-direction:column;min-width:0}html body .mrow .mtx span{overflow-wrap:anywhere}
 /* 1.9.61: portal del cliente */
+/* 1.9.64: en el celular nada se sale de la pantalla: pestañas en 3 columnas que parten el texto, tarjetas y botones al ancho */
+html body .ptabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:100%;box-sizing:border-box}html body .ptabs button{white-space:normal!important;min-width:0;line-height:1.2;padding:10px 6px;text-align:center}
+html body .sollist,html body .solc{min-width:0;max-width:100%;box-sizing:border-box}html body .solc .solh{flex-wrap:wrap}html body .solc .actions{flex-wrap:wrap}html body .solc .actions .btn{flex:1 1 auto;justify-content:center}
+@media (max-width:600px){html body .solc .actions .btn{width:100%}html body .ptabs button{font-size:13px}}
 html body .pbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}html body .pbar .btn{flex:1 1 160px;justify-content:center}html body .ptabs{margin:6px 0 12px;flex-wrap:wrap}
 html body .sollist{display:grid;gap:10px}html body .solc{display:flex;flex-direction:column;gap:4px}html body .solc .solh{display:flex;justify-content:space-between;align-items:center;gap:8px}html body .badge.gray{background:var(--muted,#5b6876)}
 /* 1.9.63: telemetría */
