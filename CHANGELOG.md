@@ -2,6 +2,12 @@
 
 El detalle de cada versión, con los problemas encontrados y los pendientes, está en `docs/BITACORA.md`. Los informes de auditoría están en `docs/auditoria/`.
 
+## 1.9.76 (25-nov-2026)
+
+- Revisión de diseño de todas las pantallas en celular, tableta, laptop y PC (280 combinaciones sin desbordes ni textos cortados).
+- Celular: aviso «Reportar» legible, nombre de la empresa visible, fecha corta, botones y filtros más grandes, tarjeta de entregados del custodio completa.
+- Entregados: el nombre del cliente ya no queda tapado; rutas sin abreviatura muestran la ciudad; tabla del panel sin cortes en laptop.
+
 ## 1.9.75 (25-nov-2026)
 
 - «Enviar un correo de prueba» funciona (antes: error interno).

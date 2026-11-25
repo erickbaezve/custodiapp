@@ -452,7 +452,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 18. **Ids que solo difieren en mayúsculas** (`navx` y `navX`) chocan en páginas sin doctype (modo quirks). Use nombres distintos y siempre `<!doctype html>`.
 19. **Pantallas con mapa que se actualizan solas** (navegación): créelas fuera del render general para que el mapa no se destruya en cada actualización de datos.
 
-## 11. Estado al 25-nov-2026 (versión PHP 1.9.75)
+## 11. Estado al 25-nov-2026 (versión PHP 1.9.76)
 
 - Hecho y probado: todo lo de las secciones 5, 5.1 y 5.2. Detalle versión por versión en `docs/BITACORA.md` y `docs/seguimiento/versiones.html`.
 - Pendiente del dueño (no es código): revocar el token del bot de Telegram que se compartió en un chat; endurecer el VPS (llave SSH, firewall, fail2ban, MySQL cerrado); reglas de Nginx si se usa; SPF/DKIM/DMARC; almacenamiento S3 para respaldos; correr las pruebas en el VPS con MySQL.
@@ -521,3 +521,5 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 74. **Nunca una hora estimada vencida** (1.9.75): recalcule la llegada con la posición actual; sin posición, oculte la hora si ya pasó. «En vivo» solo con posición reciente.
 75. **Rutas por carretera en todos los mapas** (1.9.75): una línea recta entre origen y destino parece un error; pida la geometría a OSRM y deje la recta solo como respaldo.
 76. **Pruebe los envíos de verdad** (1.9.75): el «correo de prueba» falló en producción porque la prueba no llegaba a llamar a `enviar_correo`; separe la lógica en una función con el transporte inyectable y pruébela.
+77. **Revise el diseño con una máquina, no solo a ojo** (1.9.76): un recorrido que renderiza todas las vistas en 375/768/1024/1366/1920 y mide desbordes, recortes y tamaños de toque encuentra lo que se escapa en las capturas. Evite reglas CSS con `!important` apiladas por ancho: la de 700 px le ganaba a la nueva de 480 px.
+78. **Nunca deje un campo vacío en una ruta** (1.9.76): si la ciudad no tiene abreviatura, muestre el nombre; «→» solo parece un error.

@@ -31,6 +31,16 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.76 · 25 de noviembre de 2026 (Claude) — Revisión completa de diseño (móvil, tableta, laptop y PC)
+
+**Por qué:** el dueño pidió repasar absolutamente todo lo de diseño en móvil, tableta, PC y laptop.
+
+**Cómo se revisó:** un recorrido automático con Playwright (en el scratchpad, `aud/audit*.js`) renderiza con datos de ejemplo las 35 vistas del coordinador, 7 del operador, la del custodio y la del chofer, más modales y menú, en 375, 768, 1024, 1366 y 1920 px (280 combinaciones). Mide desborde horizontal, elementos fuera de la pantalla, texto recortado sin «…», botones de menos de 30 px en el celular y errores de JavaScript; además se revisaron a ojo las capturas de las pantallas principales, los formularios (nuevo servicio, reporte, entrega, editar), el ingreso y el link público.
+
+**Encontrado y corregido (`app/rastreo.html`):** aviso de reportes atrasados con botones que cortaban «Reportar ADV-…» por ambos lados (ahora una columna con texto que se ajusta); en ≤420 px la marca quedaba en un punto (ahora el nombre en 11,5 px y sin lema); fecha de la barra en dos renglones (fecha corta en ≤480 px); toques pequeños (filtros de estado 22 px, selectores 30 px, botones pequeños 26–28 px, capas del mapa, colores de Personalización: mínimo 34–40 px en el celular); etiqueta «✓ ENTREGADO» encima del nombre del cliente; tarjeta de entregados del custodio apretada (cuadrícula nueva con reglas más específicas que las de 700 px); `abr()` vacío dejaba rutas «→» sin ciudades en 12 lugares (`rutaAb` y llegadas esperadas); tabla «Servicios en ruta · avance» cortada en 1366 (la ruta usa el nombre corto de la ciudad); botones de capas tapaban el crédito de Leaflet; «→ ~—» cuando no hay hora estimada.
+
+**Resultado:** 280/280 sin desbordes, recortes ni errores. Quedan solo toques algo pequeños en botones de tablas (PDF/Editar/Eliminar en listas, ✕ de sugerencias) y el panel de licencias no se pudo revisar aquí (requiere su propia instalación).
+
 ## 1.9.75 · 25 de noviembre de 2026 (Claude) — Pedidos del dueño sobre la 1.9.74
 
 **Por qué:** el dueño probó la 1.9.74 en producción y reportó: (1) «Enviar un correo de prueba» daba error interno; (2) el mapa del link público era una línea recta; (3) llegada estimada vencida (23 nov 4:47 p. m. con el servicio aún en ruta, «99 %») y «En vivo · hace 9 h»; (4) pidió los datos del servicio primero en el link público; (5) el correo B se veía raro (modo oscuro de Gmail en iPhone, «NOVEDAD NORMAL» con «!»); (6) no había botón para guardar la configuración; (7) un selector más visual; (8) «Ver ejemplo» corría los márgenes: pidió ventana emergente.

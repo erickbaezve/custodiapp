@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.75",
+  actual: "1.9.76",
   fechaActual: "24 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.76", fecha: "25 nov 2026", titulo: "Revisión completa de diseño en todos los tamaños",
+      chips: [["ok","PRUEBAS"],["ok","280 pantallas revisadas"],["ok","Celular, tableta, laptop y PC"]],
+      hecho: ["Todas las pantallas revisadas en 5 anchos: sin desbordes ni textos cortados.","Celular: aviso «Reportar» legible, nombre de la empresa, fecha corta y botones más grandes.","Entregados: nombre del cliente visible y tarjeta del custodio completa.","Rutas sin abreviatura muestran la ciudad; tabla del panel sin cortes."],
+      problemas: ["Reglas de estilo antiguas más específicas impedían el arreglo de la tarjeta del custodio: se subió la especificidad."],
+      archivos: ["app/rastreo.html"]
+    },
     {
       v: "1.9.75", fecha: "25 nov 2026", titulo: "Correo de prueba, Guardar, mapa por carretera y llegada estimada",
       chips: [["ok","3009/3009 pruebas"],["ok","Botón Guardar"],["ok","Mapa por carretera"]],
