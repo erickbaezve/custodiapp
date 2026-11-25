@@ -1,73 +1,129 @@
 {
- "version": "1.9.76",
- "fecha": "2026-11-25 03:45:09",
+ "version": "1.9.77",
+ "fecha": "2026-11-25 04:56:25",
  "php": "8.3.6",
- "ok": 3025,
- "total": 3025,
- "todas_bien": true,
+ "ok": 2665,
+ "total": 2819,
+ "todas_bien": false,
  "pruebas": [
   {
    "prueba": "Sesiones del teléfono",
-   "ok": 5,
-   "total": 5,
-   "segundos": 0.8,
-   "fallas": []
+   "ok": 0,
+   "total": 1,
+   "segundos": 0.4,
+   "fallas": [
+    "FALLA sesión del teléfono abierta"
+   ]
   },
   {
    "prueba": "Permisos por rol",
-   "ok": 8,
+   "ok": 0,
    "total": 8,
-   "segundos": 1.2,
-   "fallas": []
+   "segundos": 1.0,
+   "fallas": [
+    "FALLA entran dos custodios, destinatario y operador",
+    "FALLA pánico del custodio asignado: aceptado",
+    "FALLA pánico de otro custodio sobre ese servicio: rechazado",
+    "FALLA pánico de un destinatario: rechazado",
+    "FALLA pánico de un servicio que no existe: rechazado",
+    "FALLA recorrido GPS pedido por un destinatario: rechazado (401)",
+    "FALLA recorrido GPS pedido por un custodio: rechazado (401)",
+    "FALLA recorrido GPS pedido por el operador: permitido (401)"
+   ]
   },
   {
    "prueba": "GPS de la app",
-   "ok": 8,
-   "total": 8,
-   "segundos": 0.8,
-   "fallas": []
+   "ok": 0,
+   "total": 1,
+   "segundos": 0.7,
+   "fallas": [
+    "FALLA custodio entra",
+    "FALLA registra el teléfono: undefined",
+    "FALLA un administrador no puede usarlo (403)"
+   ]
   },
   {
    "prueba": "GPS por SMS",
-   "ok": 14,
-   "total": 14,
-   "segundos": 0.8,
-   "fallas": []
+   "ok": 0,
+   "total": 1,
+   "segundos": 0.6,
+   "fallas": [
+    "FALLA chofer entra",
+    "FALLA sin número configurado no entrega clave",
+    "FALLA administrador guarda el número: undefined",
+    "FALLA el chofer recibe número y clave SMS"
+   ]
   },
   {
    "prueba": "Datos ajenos y concurrencia",
-   "ok": 16,
-   "total": 16,
-   "segundos": 2.2,
-   "fallas": []
+   "ok": 0,
+   "total": 1,
+   "segundos": 0.9,
+   "fallas": [
+    "✗ entran custodio, destinatario, operador y administrador",
+    "✗ custodio: solo ve su servicio []"
+   ]
   },
   {
    "prueba": "Centro de seguridad",
-   "ok": 24,
-   "total": 24,
-   "segundos": 10.4,
-   "fallas": []
+   "ok": 0,
+   "total": 1,
+   "segundos": 1.3,
+   "fallas": [
+    "FALLA se obtuvieron sesiones de prueba",
+    "FALLA admin abre el Centro (200, versión undefined, BD ok)",
+    "FALLA la lista de sesiones marca la sesión actual",
+    "FALLA un operador no puede abrirlo (403)",
+    "FALLA detecta los códigos incorrectos (0 → 0)",
+    "FALLA agrupa por dirección IP con 3 o más intentos",
+    "FALLA la segunda sesión funciona antes de cerrarla",
+    "ERROR TypeError: Cannot read properties of undefined (reading 'id')"
+   ]
   },
   {
    "prueba": "Difusión",
-   "ok": 21,
-   "total": 21,
-   "segundos": 0.7,
-   "fallas": []
+   "ok": 0,
+   "total": 1,
+   "segundos": 0.6,
+   "fallas": [
+    "FALLA un operador no puede entrar (403)",
+    "FALLA crea una lista",
+    "FALLA agrega contactos pegados (undefined agregados, undefined omitidos)",
+    "FALLA lista los contactos (4)",
+    "FALLA reconoce el Telegram @luisg",
+    "ERROR Error: Command failed: php -r chdir('/tmp/rcc-pruebas-j14qorkd/srv');require 'lib/auth.php';echo q1(\"SELECT token FROM dif_contactos WHERE correo='baja@demo.test' AND lista_id='undefined'\")['token'];"
+   ]
   },
   {
    "prueba": "Listas automáticas",
-   "ok": 15,
-   "total": 15,
-   "segundos": 0.7,
-   "fallas": []
+   "ok": 0,
+   "total": 1,
+   "segundos": 0.4,
+   "fallas": [
+    "FALLA existen las 4 listas automáticas y van primero",
+    "FALLA custodios: solo los activos con correo o Telegram (0)",
+    "FALLA choferes desde su registro",
+    "FALLA destinatarios de reportes",
+    "FALLA clientes: correo de la ficha y contactos guardados",
+    "FALLA una lista automática no se puede borrar",
+    "FALLA ni se le pegan contactos a mano",
+    "ERROR TypeError: Cannot read properties of undefined (reading 'id')"
+   ]
   },
   {
    "prueba": "Notificaciones push (API + Google)",
-   "ok": 15,
+   "ok": 8,
    "total": 15,
-   "segundos": 1.3,
-   "fallas": []
+   "segundos": 0.9,
+   "fallas": [
+    "FALLA el operador ve el panel con custodios y choferes",
+    "FALLA título obligatorio",
+    "FALLA elegir personas exige al menos una",
+    "FALLA a «solo choferes» va solo al chofer (undefined persona)",
+    "FALLA Google aceptó la firma y avisó que la suscripción inventada no existe: se borra (undefined)",
+    "FALLA la suscripción del chofer se quitó y la del custodio sigue",
+    "FALLA queda en el historial"
+   ]
   },
   {
    "prueba": "Cifrado push",
@@ -99,10 +155,18 @@
   },
   {
    "prueba": "Auditoría interna: ataques a la API",
-   "ok": 16,
+   "ok": 9,
    "total": 16,
-   "segundos": 1.2,
-   "fallas": []
+   "segundos": 1.1,
+   "fallas": [
+    "FALLA operador: las 15 acciones de coordinador responden 403",
+    "FALLA visitante: las 15 acciones de coordinador responden 403",
+    "FALLA visitante no ve ni envía notificaciones push (403)",
+    "FALLA vista previa del correo: ningún <script> ni onerror ejecutable",
+    "FALLA botón con javascript: o data: rechazado",
+    "FALLA cerrar sesión con comodines (%, _) rechazado y sin borrar sesiones",
+    "FALLA push a «personas» con el id de un coordinador: 0 destinatarios"
+   ]
   },
   {
    "prueba": "Auditoría interna: correo, integridad y deshacer",
@@ -141,31 +205,59 @@
   },
   {
    "prueba": "Notificaciones push: listas propias",
-   "ok": 8,
+   "ok": 1,
    "total": 8,
    "segundos": 0.7,
-   "fallas": []
+   "fallas": [
+    "FALLA el operador crea una lista (solo quedan custodios y choferes: undefined)",
+    "FALLA la lista aparece en el panel con sus 2 personas",
+    "FALLA enviar a la lista llega a sus 2 personas",
+    "FALLA enviar a una sola persona",
+    "FALLA editar la lista cambia nombre y personas",
+    "FALLA sin nombre o sin custodios/choferes válidos se rechaza",
+    "FALLA una lista borrada ya no se puede usar"
+   ]
   },
   {
    "prueba": "Licencia: funciones activables y planes",
-   "ok": 20,
+   "ok": 14,
    "total": 20,
-   "segundos": 1.2,
-   "fallas": []
+   "segundos": 0.7,
+   "fallas": [
+    "FALLA la baja de push siempre se permite",
+    "FALLA el resto del sistema sigue funcionando",
+    "FALLA al activarlas en la licencia vuelven: push",
+    "FALLA … difusión",
+    "FALLA … Centro de seguridad",
+    "FALLA licencias anteriores (sin estas funciones) las conservan"
+   ]
   },
   {
    "prueba": "Cerrar todas las demás sesiones",
-   "ok": 12,
+   "ok": 5,
    "total": 12,
-   "segundos": 2.3,
-   "fallas": []
+   "segundos": 1.0,
+   "fallas": [
+    "FALLA se obtuvieron 4 sesiones de prueba",
+    "FALLA un operador no puede cerrar las sesiones de todos (403)",
+    "FALLA las otras sesiones siguen activas antes de cerrar",
+    "FALLA el coordinador cierra todas las demás (undefined)",
+    "FALLA la propia sesión del coordinador sigue activa",
+    "FALLA solo queda abierta la sesión propia",
+    "FALLA queda registrado en la bitácora de seguridad"
+   ]
   },
   {
    "prueba": "CRM de WhatsApp",
-   "ok": 26,
-   "total": 26,
-   "segundos": 2.7,
-   "fallas": []
+   "ok": 3,
+   "total": 7,
+   "segundos": 1.5,
+   "fallas": [
+    "FALLA la conversación aparece en la bandeja con 1 sin leer",
+    "FALLA toma el nombre del perfil de WhatsApp y abre la ventana de 24 h",
+    "FALLA Meta reintenta el mismo mensaje → no se duplica",
+    "ERROR TypeError: Cannot read properties of undefined (reading 'no_leidos')"
+   ]
   },
   {
    "prueba": "Sesión de custodios y choferes sin vencimiento",
@@ -183,65 +275,90 @@
   },
   {
    "prueba": "Push en la app Android (Firebase)",
-   "ok": 20,
-   "total": 20,
-   "segundos": 0.9,
-   "fallas": []
+   "ok": 1,
+   "total": 11,
+   "segundos": 0.8,
+   "fallas": [
+    "FALLA sin configurar: no está listo",
+    "FALLA un operador no puede ver ni cambiar Firebase (403)",
+    "FALLA google-services.json inválido → rechazado",
+    "FALLA sin la app Android de Custodiapp → explica el paquete",
+    "FALLA clave de cuenta de servicio inválida → rechazada",
+    "FALLA archivos de proyectos distintos → avisa",
+    "FALLA con los dos archivos del mismo proyecto: listo",
+    "FALLA la clave privada queda cifrada en config.local.php (no en claro)",
+    "FALLA «Probar conexión»: JWT firmado con la cuenta de servicio y válido",
+    "ERROR TypeError: Cannot read properties of undefined (reading 'aud')"
+   ]
   },
   {
    "prueba": "PDF del informe y del cumplido en hoja carta",
    "ok": 24,
    "total": 24,
-   "segundos": 19.9,
+   "segundos": 19.5,
    "fallas": []
   },
   {
    "prueba": "Frecuencia del GPS y del SMS de cada teléfono",
-   "ok": 18,
-   "total": 18,
-   "segundos": 1.3,
-   "fallas": []
+   "ok": 0,
+   "total": 4,
+   "segundos": 0.5,
+   "fallas": [
+    "FALLA custodio entra",
+    "FALLA al registrarse recibe 5 min de GPS por defecto (undefined s) y 30 min de SMS (undefined)",
+    "FALLA la clave de SMS trae los minutos del SMS (undefined)",
+    "ERROR TypeError: Failed to parse URL from undefined"
+   ]
   },
   {
    "prueba": "Nombre de la ubicación: punto a 200 m o dirección exacta",
    "ok": 10,
    "total": 10,
-   "segundos": 3.5,
+   "segundos": 3.0,
    "fallas": []
   },
   {
    "prueba": "Vistas: itinerario, hora en listas, Eliminar y aviso del GPS",
    "ok": 15,
    "total": 15,
-   "segundos": 5.3,
+   "segundos": 4.0,
    "fallas": []
   },
   {
    "prueba": "Ventana de permisos del GPS en segundo plano",
    "ok": 15,
    "total": 15,
-   "segundos": 1.5,
+   "segundos": 1.1,
    "fallas": []
   },
   {
    "prueba": "Duplicados simultáneos, reintentos y GPS con memoria del servicio",
-   "ok": 18,
-   "total": 18,
-   "segundos": 1.8,
-   "fallas": []
+   "ok": 4,
+   "total": 12,
+   "segundos": 0.9,
+   "fallas": [
+    "FALLA 10 envíos simultáneos del mismo reporte: todas las respuestas 200 (401,401,401,401,401,401,401,401,401,401)",
+    "FALLA todas dicen «guardado» (una nueva y el resto duplicado)",
+    "FALLA el reporte quedó una sola vez",
+    "FALLA 10 reportes distintos a la vez: ninguno rechazado (0 guardados, 0 a reintentar)",
+    "FALLA al reintentar quedan los 10 reportes guardados",
+    "FALLA 8 envíos simultáneos del mismo correo: un solo correo en la cola (0) y respuestas 200",
+    "FALLA correo con «plantilla»: el servidor lo arma con el modelo único (cabecera con la guía, datos del servicio) y no guarda la plantilla",
+    "ERROR TypeError: Failed to parse URL from undefined"
+   ]
   },
   {
    "prueba": "Excel con logo y confidencialidad, inactividad y direcciones",
    "ok": 18,
    "total": 18,
-   "segundos": 3.6,
+   "segundos": 3.2,
    "fallas": []
   },
   {
    "prueba": "Íconos de las apps desde un solo archivo",
    "ok": 10,
    "total": 10,
-   "segundos": 0.5,
+   "segundos": 0.6,
    "fallas": []
   },
   {
@@ -255,36 +372,44 @@
    "prueba": "Vistas 1.9.18: lista en celular con hora de 12 h e ingreso de la app",
    "ok": 21,
    "total": 21,
-   "segundos": 4.6,
+   "segundos": 3.3,
    "fallas": []
   },
   {
    "prueba": "Fichas 1.9.18: el cambio de custodio, chofer o camión llega a todos sus servicios y al GPS",
-   "ok": 11,
-   "total": 11,
-   "segundos": 0.5,
-   "fallas": []
+   "ok": 0,
+   "total": 2,
+   "segundos": 0.4,
+   "fallas": [
+    "FALLA se crean fichas y servicios de prueba",
+    "ERROR TypeError: Cannot read properties of undefined (reading 'every')"
+   ]
   },
   {
    "prueba": "Documentos vencidos 1.9.18: el servicio no inicia la ruta",
-   "ok": 9,
-   "total": 9,
-   "segundos": 1.5,
-   "fallas": []
+   "ok": 0,
+   "total": 1,
+   "segundos": 0.3,
+   "fallas": [
+    "ERROR TypeError: Cannot read properties of undefined (reading '0')"
+   ]
   },
   {
    "prueba": "Pantallas 1.9.18: Guardar todo, buscador al habilitar, GPS de todos, editar rutas y ciudades",
    "ok": 22,
    "total": 22,
-   "segundos": 1.7,
+   "segundos": 1.3,
    "fallas": []
   },
   {
    "prueba": "Doble factor fuerte obligatorio para coordinadores (1.9.19)",
-   "ok": 10,
+   "ok": 8,
    "total": 10,
-   "segundos": 1.1,
-   "fallas": []
+   "segundos": 1.2,
+   "fallas": [
+    "FALLA con la opción apagada no hay aviso",
+    "FALLA encendida: el coordinador sin app ni passkey entra con plazo (undefined días)"
+   ]
   },
   {
    "prueba": "Aviso de ingreso desde un equipo nuevo (1.9.19)",
@@ -304,7 +429,7 @@
    "prueba": "Política de seguridad sin scripts en línea: instalador y panel (1.9.19)",
    "ok": 6,
    "total": 6,
-   "segundos": 1.7,
+   "segundos": 1.8,
    "fallas": []
   },
   {
@@ -325,35 +450,35 @@
    "prueba": "Formularios de reporte, entrega y servicio ordenados (1.9.20)",
    "ok": 11,
    "total": 11,
-   "segundos": 1.3,
+   "segundos": 0.8,
    "fallas": []
   },
   {
    "prueba": "Chat: contactos de todos los custodios y choferes y buscador (1.9.20)",
    "ok": 9,
    "total": 9,
-   "segundos": 1.3,
+   "segundos": 0.8,
    "fallas": []
   },
   {
    "prueba": "Nuevo usuario: volver de Destinatario a otro rol (1.9.21)",
    "ok": 5,
    "total": 5,
-   "segundos": 1.5,
+   "segundos": 1.1,
    "fallas": []
   },
   {
    "prueba": "Chofer con 2 custodios, sin señal, GPS en la entrega, descargas y portapapeles en las apps (1.9.22)",
    "ok": 12,
    "total": 12,
-   "segundos": 1.3,
+   "segundos": 0.8,
    "fallas": []
   },
   {
    "prueba": "Teclado que no se cierra, ingreso que no se reinicia, aviso de vencidos (1.9.23)",
    "ok": 6,
    "total": 6,
-   "segundos": 3.7,
+   "segundos": 3.3,
    "fallas": []
   },
   {
@@ -374,29 +499,37 @@
    "prueba": "Paradas programadas: editor y estado en el detalle (1.9.25)",
    "ok": 9,
    "total": 9,
-   "segundos": 1.6,
+   "segundos": 1.3,
    "fallas": []
   },
   {
    "prueba": "Reportes de custodios y choferes por Telegram (1.9.26)",
    "ok": 12,
    "total": 12,
-   "segundos": 2.0,
+   "segundos": 2.1,
    "fallas": []
   },
   {
    "prueba": "Descarga real de la actualización desde el panel (1.9.27)",
    "ok": 7,
    "total": 7,
-   "segundos": 1.9,
+   "segundos": 2.0,
    "fallas": []
   },
   {
    "prueba": "Habilitar o editar un custodio en Usuarios actualiza su ficha y sus servicios (1.9.28)",
-   "ok": 8,
+   "ok": 1,
    "total": 8,
    "segundos": 0.6,
-   "fallas": []
+   "fallas": [
+    "FALLA habilitar al custodio funciona",
+    "FALLA lo escrito al habilitar queda en su ficha de Custodios (Pedro Viejo, 3001112233)",
+    "FALLA y llega a su servicio",
+    "FALLA editar al custodio desde Usuarios funciona",
+    "FALLA la ficha de Custodios tiene el nombre y teléfono nuevos",
+    "FALLA el servicio también (antes se quedaba con el nombre viejo)",
+    "FALLA eliminar la ficha de Custodios funciona"
+   ]
   },
   {
    "prueba": "Ubicación en tiempo real de Telegram como un GPS más (1.9.29)",
@@ -458,7 +591,7 @@
    "prueba": "Telegram: aviso de aprobación desde la app, más funciones de la sala y del custodio, vínculo por correo (1.9.35)",
    "ok": 17,
    "total": 17,
-   "segundos": 0.8,
+   "segundos": 0.9,
    "fallas": []
   },
   {
@@ -484,16 +617,26 @@
   },
   {
    "prueba": "WhatsApp por OpenWA (no oficial)",
-   "ok": 26,
-   "total": 26,
-   "segundos": 2.9,
-   "fallas": []
+   "ok": 0,
+   "total": 9,
+   "segundos": 0.6,
+   "fallas": [
+    "FALLA clave de API inválida → rechazada",
+    "FALLA guardar la clave de API de OpenWA",
+    "FALLA la clave queda cifrada en config.local.php",
+    "FALLA antes de conectar: sin sesión",
+    "FALLA un operador no puede conectar OpenWA (403)",
+    "FALLA «Conectar» crea y arranca la sesión y muestra el QR",
+    "FALLA registra el webhook firmado hacia el sistema (mensajes, estados, sesión)",
+    "FALLA conectar otra vez no duplica el webhook",
+    "ERROR TypeError: Cannot read properties of undefined (reading 'secret')"
+   ]
   },
   {
    "prueba": "Código de barras de la guía, «Aviso de vía» y cédulas únicas (1.9.38)",
    "ok": 10,
    "total": 10,
-   "segundos": 0.8,
+   "segundos": 0.9,
    "fallas": []
   },
   {
@@ -505,10 +648,21 @@
   },
   {
    "prueba": "WhatsApp por WuzAPI, Evolution API y Baileys API (1.9.39)",
-   "ok": 34,
-   "total": 34,
-   "segundos": 5.0,
-   "fallas": []
+   "ok": 2,
+   "total": 14,
+   "segundos": 2.3,
+   "fallas": [
+    "FALLA clave demasiado corta → rechazada",
+    "FALLA las claves de WuzAPI, Evolution y Baileys quedan cifradas",
+    "FALLA un operador no puede conectar (403)",
+    "FALLA WuzAPI: «Conectar» registra el webhook con clave secreta y muestra el QR",
+    "FALLA Integraciones muestra la dirección del webhook",
+    "FALLA WuzAPI: estado «conectado» con el número",
+    "FALLA webhook WuzAPI (JSON) → aceptado",
+    "FALLA WuzAPI: el texto llega al CRM con el nombre",
+    "FALLA WuzAPI: la ubicación (modo formulario jsonData) también llega",
+    "FALLA WuzAPI: el CRM responde con texto (sin plantillas)"
+   ]
   },
   {
    "prueba": "Integraciones: campos de WuzAPI, Evolution API y Baileys API (1.9.39)",
@@ -528,14 +682,14 @@
    "prueba": "Guía y código de barras en un mismo bloque; «Precinto» rotulado; precintos más bajos (1.9.42)",
    "ok": 38,
    "total": 38,
-   "segundos": 1.9,
+   "segundos": 2.0,
    "fallas": []
   },
   {
    "prueba": "PDF: código de barras arriba de la guía y logo transparente sin fondo negro (1.9.41)",
    "ok": 7,
    "total": 7,
-   "segundos": 1.7,
+   "segundos": 1.6,
    "fallas": []
   },
   {
@@ -554,10 +708,21 @@
   },
   {
    "prueba": "Telegram con cuenta normal: conexión, chats, grupos, envío y primer contacto (1.9.44)",
-   "ok": 30,
-   "total": 30,
-   "segundos": 3.2,
-   "fallas": []
+   "ok": 1,
+   "total": 20,
+   "segundos": 2.8,
+   "fallas": [
+    "FALLA un operador no puede configurar la cuenta de Telegram (403)",
+    "FALLA dirección de la red interna por http → rechazada",
+    "FALLA el coordinador guarda la configuración",
+    "FALLA la clave queda cifrada en config.local.php",
+    "FALLA estado: sin iniciar sesión",
+    "FALLA un operador no puede iniciar la sesión de la cuenta (403)",
+    "FALLA pide el código con el número",
+    "FALLA código equivocado: mensaje claro",
+    "FALLA código correcto con dos pasos: pide la contraseña y muestra la pista",
+    "FALLA contraseña de dos pasos equivocada: mensaje claro"
+   ]
   },
   {
    "prueba": "Telegram con cuenta normal: pantalla e Integraciones (1.9.44)",
@@ -568,24 +733,35 @@
   },
   {
    "prueba": "Capacidad: tiempo real en caché y solo para la sala (1.9.46)",
-   "ok": 9,
+   "ok": 2,
    "total": 9,
    "segundos": 0.8,
-   "fallas": []
+   "fallas": [
+    "FALLA solo el coordinador ve el ajuste de tiempo real (403)",
+    "FALLA por omisión: tiempo real para todos",
+    "FALLA el coordinador lo deja solo para la sala",
+    "FALLA un visitante recibe «off» al instante, sin ocupar el proceso (2 ms)",
+    "FALLA la sala sigue con tiempo real (avisa el cambio enseguida)",
+    "FALLA el último cambio queda en caché para todas las pantallas (archivo)",
+    "FALLA con el tiempo real apagado para todos, responde al instante (antes dormía 8 s)"
+   ]
   },
   {
    "prueba": "«Capacidad para su volumen» en tarjetas en el celular y recomendación alineada (1.9.47)",
    "ok": 6,
    "total": 6,
-   "segundos": 0.9,
+   "segundos": 1.0,
    "fallas": []
   },
   {
    "prueba": "Copia nocturna en Google Drive: fotos y correos por guía, liberar el VPS (1.9.48)",
-   "ok": 18,
+   "ok": 16,
    "total": 18,
-   "segundos": 1.3,
-   "fallas": []
+   "segundos": 1.4,
+   "fallas": [
+    "FALLA un operador no ve ni cambia la copia en Drive (403)",
+    "FALLA un ID de cliente que no es de Google se rechaza"
+   ]
   },
   {
    "prueba": "Copia en Google Drive: pantalla (1.9.48)",
@@ -598,28 +774,28 @@
    "prueba": "Precintos rotulados en las listas de En Ruta, Entregados y Monitoreo (1.9.49)",
    "ok": 33,
    "total": 33,
-   "segundos": 1.2,
+   "segundos": 1.3,
    "fallas": []
   },
   {
    "prueba": "Listas ordenadas: ruta abreviada, empresa completa, precintos (1.9.49)",
    "ok": 29,
    "total": 29,
-   "segundos": 1.3,
+   "segundos": 1.4,
    "fallas": []
   },
   {
    "prueba": "Copia en Google Drive con MySQL/MariaDB: intercalación (1.9.50)",
    "ok": 7,
    "total": 7,
-   "segundos": 1.6,
+   "segundos": 1.7,
    "fallas": []
   },
   {
    "prueba": "Modo TV: 3 vistas (Tarjetas, Grande, Lista) (1.9.50)",
    "ok": 40,
    "total": 40,
-   "segundos": 3.9,
+   "segundos": 4.1,
    "fallas": []
   },
   {
@@ -631,30 +807,41 @@
   },
   {
    "prueba": "Navegación del custodio y chofer: API, permisos y OSRM propio (1.9.51)",
-   "ok": 20,
-   "total": 20,
-   "segundos": 1.5,
-   "fallas": []
+   "ok": 0,
+   "total": 10,
+   "segundos": 1.4,
+   "fallas": [
+    "FALLA entran custodio asignado, otro custodio, chofer asignado, coordinador, operador y destinatario",
+    "FALLA el operador no puede cambiar el servidor de rutas",
+    "FALLA una dirección sin http(s) se rechaza",
+    "FALLA el coordinador pone su OSRM propio (aunque esté en el mismo VPS)",
+    "FALLA el coordinador lo ve guardado",
+    "FALLA custodio asignado: obtiene la ruta (401)",
+    "FALLA pide a OSRM en orden lon,lat con pasos y la línea completa",
+    "FALLA los puntos vuelven como [lat, lon]",
+    "FALLA pasos con tipo, giro, calle, referencia, distancia y lugar",
+    "ERROR TypeError: Cannot read properties of undefined (reading 'tipo')"
+   ]
   },
   {
    "prueba": "Navegación del custodio y chofer: pantalla (1.9.51)",
    "ok": 41,
    "total": 41,
-   "segundos": 6.7,
+   "segundos": 6.9,
    "fallas": []
   },
   {
    "prueba": "Punto exacto de salida y de entrega del servicio (1.9.51)",
    "ok": 21,
    "total": 21,
-   "segundos": 5.0,
+   "segundos": 5.1,
    "fallas": []
   },
   {
    "prueba": "Datos de ejemplo con puntos exactos y mapa del correo con la ruta de la sala (1.9.52)",
    "ok": 8,
    "total": 8,
-   "segundos": 3.3,
+   "segundos": 3.4,
    "fallas": []
   },
   {
@@ -668,7 +855,7 @@
    "prueba": "El teclado del teléfono no se cierra al escribir (1.9.53)",
    "ok": 9,
    "total": 9,
-   "segundos": 9.3,
+   "segundos": 9.4,
    "fallas": []
   },
   {
@@ -680,51 +867,60 @@
   },
   {
    "prueba": "Cambio de operador: asumir el monitoreo y avisos (1.9.54)",
-   "ok": 9,
+   "ok": 1,
    "total": 9,
-   "segundos": 0.8,
-   "fallas": []
+   "segundos": 0.7,
+   "fallas": [
+    "FALLA entran operador y destinatario",
+    "FALLA un destinatario no puede cambiar el operador",
+    "FALLA sin servicios: 400",
+    "FALLA el operador asume el servicio en curso (no el entregado ni el que no existe) (undefined)",
+    "FALLA el servicio queda con «Monitorea: Oper Uno»",
+    "FALLA queda un reporte de la sala para el cliente: «Desde ahora este servicio lo monitorea Oper Uno…»",
+    "FALLA aviso por WhatsApp al custodio y al chofer (0)",
+    "FALLA si ya lo monitorea, no repite avisos"
+   ]
   },
   {
    "prueba": "Diseño unificado, mapa con puntos exactos, esperando la carga y asumir monitoreo (1.9.54)",
    "ok": 23,
    "total": 23,
-   "segundos": 1.3,
+   "segundos": 1.4,
    "fallas": []
   },
   {
    "prueba": "Panel del custodio y chofer ordenado y segundo chofer (1.9.55)",
    "ok": 31,
    "total": 31,
-   "segundos": 1.8,
+   "segundos": 1.9,
    "fallas": []
   },
   {
    "prueba": "Cada uno ve a sus compañeros y el estado en la línea de las ciudades (1.9.57)",
    "ok": 9,
    "total": 9,
-   "segundos": 0.8,
+   "segundos": 0.9,
    "fallas": []
   },
   {
    "prueba": "Un solo modelo de correo del reporte: lo arma el servidor para la app y Telegram (1.9.58)",
    "ok": 15,
    "total": 15,
-   "segundos": 0.1,
+   "segundos": 0.0,
    "fallas": []
   },
   {
    "prueba": "La app manda el reporte y el servidor arma el correo (1.9.58)",
    "ok": 3,
    "total": 3,
-   "segundos": 0.8,
+   "segundos": 0.7,
    "fallas": []
   },
   {
    "prueba": "Convoy: camiones juntos y un reporte para todos (1.9.59)",
    "ok": 9,
    "total": 9,
-   "segundos": 1.3,
+   "segundos": 1.2,
    "fallas": []
   },
   {
@@ -787,7 +983,7 @@
    "prueba": "Telemetría de los rastreadores en el servidor (1.9.63)",
    "ok": 10,
    "total": 10,
-   "segundos": 0.0,
+   "segundos": 0.1,
    "fallas": []
   },
   {
@@ -808,7 +1004,7 @@
    "prueba": "Auditoría 1.9.68: respaldo con fotos, audios y documentos y restauración en una instalación limpia",
    "ok": 12,
    "total": 12,
-   "segundos": 0.3,
+   "segundos": 0.4,
    "fallas": []
   },
   {
@@ -822,14 +1018,14 @@
    "prueba": "Auditoría 1.9.68: librerías locales con SRI, dependencias, Docker, clave maestra y credenciales GPS del teléfono",
    "ok": 17,
    "total": 17,
-   "segundos": 0.8,
+   "segundos": 1.0,
    "fallas": []
   },
   {
    "prueba": "Credenciales GPS de Android: RccSecreto compilado contra Android 14 y migración en la JVM (1.9.69)",
    "ok": 11,
    "total": 11,
-   "segundos": 1.3,
+   "segundos": 1.5,
    "fallas": []
   },
   {
@@ -857,14 +1053,14 @@
    "prueba": "Auditoría 1.9.69 BAK-03: respaldo de 120 MB con 64 MB de memoria, S3 por streaming y estado real de la copia externa",
    "ok": 18,
    "total": 18,
-   "segundos": 9.4,
+   "segundos": 9.8,
    "fallas": []
   },
   {
    "prueba": "Auditoría 1.9.70 BAK-04: respaldo de datos por bloques (40.000 documentos con 64 MB), restauración por partes y sin cambios a medias",
    "ok": 10,
    "total": 10,
-   "segundos": 63.1,
+   "segundos": 64.6,
    "fallas": []
   },
   {
@@ -913,7 +1109,7 @@
    "prueba": "1.9.72: reportes en la app: «Editar» abre la edición, mapa solo con ubicación adjunta, GPS no se adjunta solo, quitar foto",
    "ok": 9,
    "total": 9,
-   "segundos": 1.7,
+   "segundos": 1.9,
    "fallas": []
   },
   {
@@ -927,21 +1123,21 @@
    "prueba": "1.9.73: recorrido real del servicio (GPS de todos sus equipos o reportes) para el mapa, el PDF y el link público",
    "ok": 5,
    "total": 5,
-   "segundos": 0.2,
+   "segundos": 0.3,
    "fallas": []
   },
   {
    "prueba": "1.9.73: link público nuevo (API y navegador en móvil y PC, en ruta, entregado y clásico)",
    "ok": 11,
    "total": 11,
-   "segundos": 9.3,
+   "segundos": 9.4,
    "fallas": []
   },
   {
    "prueba": "1.9.73: selector de diseño en el panel, PDF nuevo del cumplido y del reporte, mapa del correo con el recorrido",
    "ok": 13,
    "total": 13,
-   "segundos": 3.4,
+   "segundos": 3.8,
    "fallas": []
   },
   {
@@ -955,7 +1151,7 @@
    "prueba": "1.9.74: pantalla «Diseño de correos y documentos», PDF del reporte y del cumplido (A/B/C) y PDF de trazabilidad GPS nuevo",
    "ok": 10,
    "total": 10,
-   "segundos": 2.4,
+   "segundos": 2.9,
    "fallas": []
   },
   {
@@ -963,6 +1159,13 @@
    "ok": 16,
    "total": 16,
    "segundos": 1.5,
+   "fallas": []
+  },
+  {
+   "prueba": "1.9.77: correos del sistema con su motivo (código para actualizar, restaurar…), avisos con título propio y diseños D y E",
+   "ok": 12,
+   "total": 12,
+   "segundos": 0.0,
    "fallas": []
   },
   {
@@ -976,14 +1179,14 @@
    "prueba": "Navegación: mapa que gira con el rumbo, rutas alternas y aviso de vía (1.9.65)",
    "ok": 9,
    "total": 9,
-   "segundos": 3.6,
+   "segundos": 3.7,
    "fallas": []
   },
   {
    "prueba": "Vista en lista de Camiones y bases de datos en el celular (1.9.65)",
    "ok": 3,
    "total": 3,
-   "segundos": 1.1,
+   "segundos": 1.0,
    "fallas": []
   },
   {
@@ -1011,7 +1214,7 @@
    "prueba": "Barrido de pantallas (roles, tamaños y temas)",
    "ok": 954,
    "total": 954,
-   "segundos": 86.2,
+   "segundos": 86.4,
    "fallas": []
   },
   {
@@ -1039,14 +1242,14 @@
    "prueba": "MariaDB real: aprobación simultánea de odómetros",
    "ok": 9,
    "total": 9,
-   "segundos": 1.3,
+   "segundos": 1.2,
    "fallas": []
   },
   {
    "prueba": "MariaDB real: logout durante la rotación, interbloqueos y odómetro fuera de orden",
    "ok": 10,
    "total": 10,
-   "segundos": 1.2,
+   "segundos": 1.3,
    "fallas": []
   },
   {
@@ -1060,21 +1263,21 @@
    "prueba": "MariaDB real: restauración completa: ajustes, Telegram y app de códigos (BAK-05)",
    "ok": 13,
    "total": 13,
-   "segundos": 0.6,
+   "segundos": 0.7,
    "fallas": []
   },
   {
    "prueba": "MariaDB real: recorrido real del servicio (1.9.73)",
    "ok": 5,
    "total": 5,
-   "segundos": 0.3,
+   "segundos": 0.6,
    "fallas": []
   },
   {
    "prueba": "MariaDB real: correos con plantillas A, B y C (1.9.73)",
    "ok": 22,
    "total": 22,
-   "segundos": 0.7,
+   "segundos": 0.6,
    "fallas": []
   },
   {
@@ -1088,7 +1291,7 @@
    "prueba": "S3 real: respaldos subidos, bajados idénticos, firma y bucket incorrectos, fotos en S3 (1.9.71)",
    "ok": 8,
    "total": 8,
-   "segundos": 1.0,
+   "segundos": 0.8,
    "fallas": []
   },
   {

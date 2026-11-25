@@ -42,7 +42,7 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 - Diseños nuevos: correos `crep_tpl_D` (Tarjetas) y `crep_tpl_E` (Minimalista) para novedad y cumplido; PDF D (cabecera del color de la marca, indicadores teñidos) y E (sin recuadros); link público B (mapa grande arriba, clase `n-mgr`) y C (oscuro, `body.n-oscuro`); `?ejemplo=B|C`.
 - Panel: opciones Clásico/A–E (link público Clásico/A–C), miniaturas nuevas, acordeón (`st.docsAb`, uno abierto a la vez, el diseño elegido visible en la cabecera).
 
-**Problemas encontrados:** la clase `.n-big` de B chocaba con la del título del hero (se renombró a `n-mgr`); en el modo oscuro «Llamar» y «Enviar calificación» quedaban invisibles (se aclararon).
+**Problemas encontrados:** la primera suite dio 2665/2819: los scripts que preparan el servidor de pruebas (`pruebas/preparar_servidor_local.sh` y `preparar_servidor_pruebas.sh`) parchean `dos_enviar` buscando su firma exacta, y al agregar `$motivo` el parche no se aplicaba y ningún usuario de prueba podía ingresar; ahora buscan la firma con una expresión regular. Además, la clase `.n-big` de B chocaba con la del título del hero (se renombró a `n-mgr`); en el modo oscuro «Llamar» y «Enviar calificación» quedaban invisibles (se aclararon).
 
 **Pruebas:** `v1977_correos_sistema.php` (12); `v1973/v1974_documentos_ui` actualizadas al acordeón y a 6 opciones.
 

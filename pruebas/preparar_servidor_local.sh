@@ -11,8 +11,10 @@ PHPC
 python3 -I - "$W/srv/lib/mensajeria.php" "$W/cap.txt" <<'PY'
 import sys
 p,cap=sys.argv[1],sys.argv[2]; s=open(p).read()
-a="function dos_enviar($canal, $c, $correo, $tel, $perfil = []) {\n"
-assert a in s
+import re
+m=re.search(r"function dos_enviar\([^)]*\) \{\n", s)  # 1.9.77: la firma ahora lleva $motivo
+assert m
+a=m.group(0)
 s=s.replace(a, a+"    file_put_contents('"+cap+"', $canal . ' ' . $c . \"\\n\", FILE_APPEND); return true;\n",1)
 open(p,'w').write(s)
 PY
