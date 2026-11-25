@@ -428,7 +428,7 @@ function crep_personas_contacto($P, $contacto = true) {
         if ($x['id'] !== '') { $f = doc_get($x['col'] . '/' . $x['id']) ?: []; $tg = ltrim(trim((string) ($f['telegram'] ?? '')), '@'); }
         $ext = isset($p['armado']) || !empty($p['vehiculo']) || !empty($p['tipoVeh']) ? implode(' · ', array_filter([!empty($p['armado']) ? 'Armado' : (isset($p['armado']) ? 'No armado' : ''), (!empty($p['vehiculo']) || !empty($p['tipoVeh'])) ? ((($p['tipoVeh'] ?? '') === 'carro') ? 'Carro' : 'Moto') . (!empty($p['vehiculo']) ? ' ' . $p['vehiculo'] : '') : ''])) : '';
         $nom = (string) ($p['nombre'] ?? '');
-        $o[] = ['rol' => (string) $x['rol'], 'nombre' => $nom, 'ini' => strtoupper(implode('', array_map(fn($w) => mb_substr($w, 0, 1), array_slice(preg_split('/\s+/', trim($nom)), 0, 2)))), 'doc' => trim((string) ($p['cedula'] ?? '')), 'ext' => $ext, 'extra' => implode(' · ', array_filter([$ext, $contacto ? ($tel !== '' ? $tel : 'sin teléfono registrado') : ''])),
+        $o[] = ['rol' => (string) $x['rol'], 'nombre' => $nom, 'ini' => strtoupper(implode('', array_map(fn($w) => mb_substr($w, 0, 1), array_slice(preg_split('/\s+/', trim($nom)), 0, 2)))), 'doc' => trim((string) ($p['cedula'] ?? '')), 'ext' => $ext, 'extra' => implode(' · ', array_filter([$ext, $contacto && $tel === '' && $tg === '' ? 'sin teléfono registrado' : ''])), /* 1.9.83: sin el número: para eso están los botones */
             'tel' => $contacto ? preg_replace('/\D/', '', $tel) : '', 'tg' => $contacto ? $tg : '']; }
     return $o;
 }

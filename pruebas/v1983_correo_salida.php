@@ -21,5 +21,15 @@ try {
     if (strpos($h, 'Pedro Pérez') === false || strpos($h, 'Marta Ruiz') === false || strpos($h, 'Luisa Operadora') === false || strpos($h, 'SALA DE CONTROL A CARGO') === false) $mal[] = $t; }
   $T('correo: nombre real del custodio, quién aprobó y «Sala de control a cargo» en los 6 diseños' . ($mal ? ' (falla: ' . implode(',', $mal) . ')' : ''), !$mal);
   $T('la sala a cargo no repite nombres ni pone «Custodio» o «Sala de control»', crep_sala_nombres([['porNombre' => 'Luisa'], ['porNombre' => 'Custodio', 'fuente' => 'escolta', 'aprobadoNombre' => 'Luisa (Operador)'], ['porNombre' => 'Sala de control']]) === ['Luisa (Operador)']);
+  // equipo del servicio: sin el número (para eso están los botones) y los iconos con la versión en la dirección (los programas de correo guardan el icono viejo)
+  $P = [['rol' => 'Chofer', 'p' => ['nombre' => 'Erick Baez', 'tel' => '+58 4141772006'], 'id' => '', 'col' => 'conductores'], ['rol' => 'Custodio 1', 'p' => ['nombre' => 'Billy Loaiza', 'tel' => '+57 3187928875', 'armado' => false, 'vehiculo' => 'SFZ01G'], 'id' => '', 'col' => 'escoltas']];
+  $L = crep_personas_contacto($P);
+  $T('equipo: el número de teléfono ya no se muestra como texto (quedan los botones)', strpos($L[0]['extra'], '4141772006') === false && strpos($L[1]['extra'], '3187928875') === false && $L[1]['extra'] === 'No armado · Moto SFZ01G' && $L[0]['tel'] === '584141772006');
+  $M = ['personas' => $L, 'guia' => 'P-1983', 'placa' => 'AA126BA'];
+  $h = ct_equipo($M, 'cuad');
+  $T('equipo: botones de WhatsApp (wa.me) y llamar con su icono, sin el número escrito', strpos($h, 'https://wa.me/584141772006') !== false && strpos($h, 'icons/correo/wa-w.png') !== false && strpos($h, '>+58 4141772006<') === false && strpos($h, '4141772006</') === false);
+  $co = file_get_contents('lib/correo.php');
+  $T('al enviar, los iconos llevan ?v=<versión> (el de WhatsApp antes era una burbuja y los correos lo tenían guardado)', strpos($co, "icons/correo/[a-z]+-[wk]\\.png)\"#', '\$1?v=' . RCC_VERSION") !== false);
+  $wa = imagecreatefrompng('icons/correo/wa-k.png'); $T('el icono de WhatsApp es el logo (círculo con el teléfono), no la burbuja cuadrada', $wa && (imagecolorat($wa, 24, 24) >> 24) > 60 && (imagecolorat($wa, 4, 4) >> 24) > 100);
 } catch (Throwable $x) { $T('error inesperado: ' . $x->getMessage(), false); }
 echo "\n$ok/$n\n"; exit($ok === $n ? 0 : 1);

@@ -161,7 +161,7 @@ function crep_equipo($P, $guia, $placa, $contacto = true) { // 1.9.73: $contacto
             . '<div style="font-size:15px;font-weight:bold;color:#16202b;margin-top:2px">' . crep_e($p['nombre'] ?? '') . '</div>'
             . (!empty($p['cedula']) ? '<div style="font-size:12px;color:#5b6876">Doc. ' . crep_e($p['cedula']) . '</div>' : '')
             . (!empty($p['armado']) || !empty($p['vehiculo']) || !empty($p['tipoVeh']) ? '<div style="font-size:12px;color:#5b6876">' . crep_e(implode(' · ', array_filter([!empty($p['armado']) ? 'Armado' : (isset($p['armado']) ? 'No armado' : ''), (!empty($p['vehiculo']) || !empty($p['tipoVeh'])) ? ((($p['tipoVeh'] ?? '') === 'carro') ? 'Carro' : 'Moto') . (!empty($p['vehiculo']) ? ' ' . $p['vehiculo'] : '') : '']))) . '</div>' : '')
-            . ($tel !== '' ? '<div style="font:bold 14px Arial,Helvetica,sans-serif;color:#16202b;margin-top:4px">' . crep_e($tel) . '</div>' : '') . ($b !== '' ? '<div>' . $b . '</div>' : '') . '</div></td></tr>'; }
+            . ($b !== '' ? '<div>' . $b . '</div>' : '') . '</div></td></tr>'; }
     return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-bottom:8px">' . implode('', $o) . '</table>';
 }
 function crep_historial($sid, $r) {

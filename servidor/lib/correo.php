@@ -63,7 +63,10 @@ function enviar_correo($para, $asunto, $texto, $html, $adjuntos = [], $oculto = 
    remitente). Se usa en los reportes, que pueden ir a 20 o más personas de distintas áreas o empresas. */
 function correo_transporte($modo, $o, $de, $deNombre, $para, $asunto, $texto, $html, $adjuntos = [], $responder = null, $oculto = false) {
     // 1.9.78: todo correo con HTML sale preparado para el tema claro y el oscuro del teléfono o del programa de correo
-    if (is_string($html) && $html !== '') { require_once __DIR__ . '/correo_oscuro.php'; $html = correo_modo_oscuro($html); }
+    if (is_string($html) && $html !== '') { require_once __DIR__ . '/correo_oscuro.php'; $html = correo_modo_oscuro($html);
+        /* 1.9.83: los programas de correo (y el proxy de imágenes de Gmail) guardan los iconos por su dirección: con la versión en la
+           dirección, un icono cambiado (p. ej. el de WhatsApp, antes una burbuja) se vuelve a descargar */
+        require_once __DIR__ . '/version.php'; $html = preg_replace('#(icons/correo/[a-z]+-[wk]\.png)"#', '$1?v=' . RCC_VERSION . '"', $html); }
     if ($modo === 'api') return correo_api($o['api_proveedor'] ?? 'brevo', $o['api_clave'] ?? '', $de, $deNombre, $para, $asunto, $texto, $html, $adjuntos, $responder, $oculto);
     [$h, $cuerpo] = armar_mensaje($de, $deNombre, $para, $asunto, $texto, $html, $adjuntos, $responder);
     if ($oculto) { foreach ($h as &$x) if (stripos($x, 'To:') === 0) $x = 'To: ' . correo_nombre_hdr($deNombre ?: $de) . ' <' . sin_saltos($de) . '>'; unset($x); }

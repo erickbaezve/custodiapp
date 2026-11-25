@@ -9,6 +9,7 @@ El detalle de cada versión, con los problemas encontrados y los pendientes, est
 - Arreglo: el reporte del custodio espera a que su foto suba; en «Por aprobar» ya no aparece sin foto.
 - Precintos del panel de custodios y choferes iguales a los de En Ruta.
 - Correos, PDF y cumplidos: nombre real del custodio, quién aprobó y «Sala de control a cargo» (operadores y coordinadores del servicio).
+- Equipo del servicio en el correo: sin el número de teléfono; botones con los logos de WhatsApp y Telegram (íconos con la versión en la dirección para que el correo no use el viejo).
 
 ## 1.9.82 (25-nov-2026)
 
