@@ -1,5 +1,9 @@
 [
 {
+"v": "v400 · 1.9.82",
+"t": "**Fotos en los correos, firma en el cumplido, quién reportó y «solo el logo».** Las fotos que envía el custodio, el chofer o la sala (app, panel del operador o Telegram) ahora se ven dentro del correo del reporte en todos los diseños, además de ir adjuntas en tamaño original; antes, si la app no alcanzaba a bajar la foto, el correo salía sin fotos. El cumplido muestra siempre la firma y la foto de la entrega. Cada reporte dice quién lo hizo («Reportó: nombre»). Con «Solo el logo» en Configuración de la empresa, el nombre ya no aparece junto al logo en los correos de reporte, los PDF nuevos ni el link público. El link público pasa a dos columnas en PC: etapas del viaje, reportes y «¿Dudas?» van juntos en una sola tarjeta."
+},
+{
 "v": "v399 · 1.9.81",
 "t": "**Diseños del PDF realmente distintos.** El PDF del reporte y el del cumplido ahora tienen cinco composiciones diferentes: A · Compacto (tabla de reportes), B · Línea de tiempo (el recorrido en una línea vertical con puntos y cabecera oscura), C · Ejecutivo (informe redactado con cifras grandes; el cumplido como constancia formal con líneas de firma), D · Tarjetas (datos y reportes en tarjetas) y E · Minimalista (sin fondos ni recuadros, datos en líneas). Antes B a E solo cambiaban la cabecera y algunos colores."
 },
