@@ -31,6 +31,16 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.82 · 25 de noviembre de 2026 (Claude) — Fotos en los correos, firma, quién reportó, «solo el logo» y link en 2 columnas
+
+**Por qué:** el dueño preguntó si las fotos del custodio o la sala salen en los diseños nuevos y avisó que las fotos nunca llegaron (Telegram, app del custodio y chofer, panel del operador); preguntó si sale el nombre del operador; pidió respetar «solo el logo»; y propuso unir las columnas del link público.
+
+**Diagnóstico:** (1) la app arma los adjuntos bajando cada foto; si no puede, manda la lista vacía y `crep_armar` no buscaba las fotos guardadas (`!isset($o['att'])`): el correo salía sin fotos. (2) Los diseños nuevos solo decían «📎 N fotos adjuntas»; no las mostraban. (3) La firma y la foto del cumplido solo salían si estaban en `pubImgs` y el servicio tenía enlace público. (4) Los diseños nuevos no mostraban quién reportó. (5) Los correos de reporte, los PDF nuevos y el link público ignoraban «solo el logo».
+
+**Qué se hizo:** `correo_foto_url/correo_foto_firma` (enlace firmado con la clave maestra) y `pub_img&id=&f=` en `api/index.php`; `correo_incrustar` incrusta esas fotos (cid) y Resend las manda en línea (`content_id`). `crep_armar` adjunta las fotos guardadas si la lista viene vacía; galería `crep_galeria` en clásico y A–E; cumplido con firma y foto siempre (sin repetir la foto de la entrega en la galería). `crep_fuente` agrega «Reportó: nombre». `ct_nom($M)`, `pdfNuevoHtml` (y el Ejecutivo ahora con logo) y `seguimiento.js` respetan «solo el logo». Link público: dos columnas como máximo; `nUni()` une etapas del viaje, reportes y «¿Dudas?» (en ruta) o novedades, calificación y «¿Dudas?» (entregado) en una sola tarjeta. Pruebas: `v1982_fotos_correo.php` (11); `v1981_pdf_disenos.js` (9) con «solo el logo»; `v1973_seguimiento.php` actualizada a 2 columnas.
+
+**Pendiente:** con Brevo las fotos se cargan desde el servidor (Brevo no admite imágenes incrustadas); el programa de correo puede pedir «mostrar imágenes». Probar con un reporte real con foto desde Telegram y desde la app.
+
 ## 1.9.81 · 25 de noviembre de 2026 (Claude) — Diseños del PDF realmente distintos
 
 **Por qué:** el dueño vio que en el PDF los diseños Compacto, Ejecutivo y Minimalista eran iguales, y Línea de tiempo y Tarjetas también.

@@ -17,10 +17,12 @@ function crep_fhora($iso) { return crep_fecha($iso, 'g:i a'); }
 /* nivel visual de un reporte: inicio, entregado, crítica, precaución o normal */
 function crep_tag($h) { return crep_es_fin($h) ? 'fin' : (crep_es_ini($h) ? 'ini' : crep_nivel($h)); }
 /* de dónde viene la ubicación (1.9.72: el mapa solo con coordenadas adjuntas) */
-function crep_fuente($r) {
-    if (!empty($r['fuenteGps'])) return !empty($r['gpsQuien']) ? 'GPS de ' . $r['gpsQuien'] : 'GPS';
-    if (!empty($r['coords'])) return 'Ubicación adjunta';
-    return ($r['fuente'] ?? '') === 'escolta' ? 'Escrita por el custodio' : 'Escrita por la sala';
+function crep_fuente($r) { // 1.9.82: de dónde salió la ubicación y quién hizo el reporte (operador, custodio o chofer)
+    $q = trim((string) ($r['porNombre'] ?? '') ?: (string) ($r['escoltaNombre'] ?? ''));
+    if (!empty($r['fuenteGps'])) $b = !empty($r['gpsQuien']) ? 'GPS de ' . $r['gpsQuien'] : 'GPS';
+    elseif (!empty($r['coords'])) $b = 'Ubicación adjunta';
+    else $b = ($r['fuente'] ?? '') === 'escolta' ? 'Escrita por el custodio' : 'Escrita por la sala';
+    return $b . ($q !== '' && stripos($b, $q) === false ? ' · Reportó: ' . $q : '');
 }
 
 /* ---------- piezas comunes ---------- */
@@ -162,7 +164,11 @@ function ct_pie_texto($M) {
     return $o . '<div style="padding-top:8px;font-size:12px"><a href="' . crep_e($M['baja']) . '" style="color:#1d5fa8">Dejar de recibir estos correos</a></div>';
 }
 function ct_reenvio($M) { return $M['reenvio'] !== '' ? '<div style="background:#e2edf9;color:#1d5fa8;padding:8px 14px;border-radius:8px;font-weight:bold;font-size:13px">REENVÍO · ' . crep_e($M['reenvio']) . '</div>' : ''; }
-function ct_fotos($M) { return $M['nAdj'] ? '<div style="font-size:14px;color:#16202b">📎 ' . $M['nAdj'] . ' foto' . ($M['nAdj'] > 1 ? 's adjuntas' : ' adjunta') . ' a este correo</div>' : ''; }
+function ct_fotos($M) { // 1.9.82: las fotos se ven en el correo; abajo, cuántas van adjuntas en tamaño original
+    $u = (array) ($M['fUrls'] ?? []); if (!$u && !$M['nAdj']) return '';
+    return '<div style="font-size:11px;font-weight:bold;letter-spacing:1px;color:#5b6876">FOTOS DEL REPORTE (' . (count($u) ?: $M['nAdj']) . ')</div>' . crep_galeria($u) . ($M['nAdj'] ? '<div style="font-size:13px;color:#5b6876;padding-top:6px">📎 ' . $M['nAdj'] . ' foto' . ($M['nAdj'] > 1 ? 's adjuntas' : ' adjunta') . ' en tamaño original</div>' : ''); }
+/* 1.9.82: nombre de la empresa junto al logo; vacío si en Marca se eligió «solo el logo» */
+function ct_nom($M) { return !empty($M['soloLogo']) && $M['logo'] !== '' ? '' : crep_e($M['empresa']); }
 
 /* envoltorio: estilos para el celular (Gmail y Apple Mail respetan @media) */
 function ct_doc($fondo, $ancho, $cuerpo) {
@@ -197,7 +203,7 @@ function crep_tpl_A($M) {
     $sub = ($ini ? 'Inicio de ruta' : 'Reporte de novedad') . ' · ' . $M['fechaDia'] . ' · ' . $M['fechaHora'];
     $tit = $ini ? 'Su carga salió de ' . $M['oCorta'] : ($M['novTipo'] ?: 'Reporte de ubicación');
     $chip = $ini ? ct_chip('ini', 'Inicio de ruta') : ct_chip($M['nivel'], CREP_NIV_COL[$M['nivel']][2] . ' · ' . ($M['novTipo'] ?: 'Sin novedad'));
-    $head = '<table width="100%" cellpadding="0" cellspacing="0"><tr><td class="cs" valign="middle"><table cellpadding="0" cellspacing="0"><tr><td width="64" valign="middle" style="padding-right:12px">' . ct_logo($M, 50, $M['BK'], $M['BCt']) . '</td><td valign="middle"><div style="font-size:17px;font-weight:bold">' . crep_e($M['empresa']) . '</div><div style="font-size:13px;color:#5b6876">' . crep_e($sub) . '</div></td></tr></table></td>'
+    $head = '<table width="100%" cellpadding="0" cellspacing="0"><tr><td class="cs" valign="middle"><table cellpadding="0" cellspacing="0"><tr><td width="64" valign="middle" style="padding-right:12px">' . ct_logo($M, 50, $M['BK'], $M['BCt']) . '</td><td valign="middle"><div style="font-size:17px;font-weight:bold">' . ct_nom($M) . '</div><div style="font-size:13px;color:#5b6876">' . crep_e($sub) . '</div></td></tr></table></td>'
         . '<td class="cs" align="right" valign="middle" style="padding-top:8px">' . ct_barras($M, 40, false) . '</td></tr></table>'
         . '<div style="padding-top:14px">' . $chip . '</div><div class="big" style="font-size:22px;font-weight:bold;line-height:1.25;padding-top:8px">' . crep_e($tit) . '</div>'
         . '<div style="padding-top:10px">' . ct_ruta($M, 34, '#16202b', '#16202b') . '</div><div style="font-size:14px;color:#5b6876;padding-top:4px">' . crep_e(implode(' · ', array_filter([$M['rutaTxt'], $M['kmTxt'] ?? '']))) . '</div>'
@@ -222,7 +228,7 @@ function ct_t2($a, $b, $gap = 12) { // dos tarjetas lado a lado (una debajo de o
 }
 function crep_tpl_A_fin($M) {
     $lab = fn($t, $mt = 0) => '<div style="font-size:11px;font-weight:bold;letter-spacing:1.2px;color:#5b6876;padding:' . $mt . 'px 0 6px">' . $t . '</div>';
-    $head = '<table width="100%" cellpadding="0" cellspacing="0"><tr><td class="cs" valign="middle"><table cellpadding="0" cellspacing="0"><tr><td width="60" valign="middle" style="padding-right:12px">' . ct_logo($M, 48, $M['BK'], $M['BCt']) . '</td><td valign="middle"><div style="font-size:16px;font-weight:bold">' . crep_e($M['empresa']) . '</div><div style="font-size:13px;color:#5b6876">Cumplido de entrega</div></td></tr></table></td>'
+    $head = '<table width="100%" cellpadding="0" cellspacing="0"><tr><td class="cs" valign="middle"><table cellpadding="0" cellspacing="0"><tr><td width="60" valign="middle" style="padding-right:12px">' . ct_logo($M, 48, $M['BK'], $M['BCt']) . '</td><td valign="middle"><div style="font-size:16px;font-weight:bold">' . ct_nom($M) . '</div><div style="font-size:13px;color:#5b6876">Cumplido de entrega</div></td></tr></table></td>'
         . '<td class="cs" align="right" valign="middle" style="padding-top:6px">' . ct_barras($M, 40, false) . '</td></tr></table>';
     $head .= '<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;background:#e3f3ea;border-radius:12px;margin-top:14px"><tr><td width="58" valign="middle" style="padding:14px 0 14px 16px"><table cellpadding="0" cellspacing="0" style="border-collapse:separate"><tr><td width="44" height="44" align="center" valign="middle" style="width:44px;height:44px;padding:0;vertical-align:middle;border-radius:22px;background:#1f7a4d;color:#ffffff;text-align:center;font-size:24px;line-height:1;font-weight:bold">&#10003;</td></tr></table></td>'
         . '<td valign="middle" style="padding:14px 16px 14px 12px"><div style="font-size:22px;font-weight:bold;color:#1f6b3a">Carga entregada</div><div style="font-size:14px;color:#1f6b3a">' . crep_e($M['fecha']) . '</div></td></tr></table>';
@@ -254,7 +260,7 @@ function crep_tpl_A_fin($M) {
 /* ---------- B · Línea de tiempo ---------- */
 function crep_tpl_B($M) {
     $fin = $M['tipo'] === 'fin'; $BK = $M['BK']; $I = $M['BKI'];
-    $h = '<tr><td class="pd" style="background:' . $BK . ';padding:20px 22px;border-radius:14px 14px 0 0"><table width="100%" cellpadding="0" cellspacing="0"><tr><td width="56" valign="middle" style="padding-right:12px">' . ($M['logo'] !== '' ? '<div style="display:inline-block;background:#ffffff;border-radius:8px;padding:5px 8px">' . ct_logo($M, 40, $M['BC'], $M['BCi']) . '</div>' : ct_logo($M, 44, $M['BC'], $M['BCi'])) . '</td><td valign="middle"><div style="font-size:16px;font-weight:bold;color:' . $I . '">' . crep_e($M['empresa']) . '</div><div style="font-size:12px;color:' . crep_ajusta('#c4ccd6', $BK, 4.5) . '">' . crep_e($M['fecha']) . '</div></td></tr></table>'
+    $h = '<tr><td class="pd" style="background:' . $BK . ';padding:20px 22px;border-radius:14px 14px 0 0"><table width="100%" cellpadding="0" cellspacing="0"><tr><td width="56" valign="middle" style="padding-right:12px">' . ($M['logo'] !== '' ? '<div style="display:inline-block;background:#ffffff;border-radius:8px;padding:5px 8px">' . ct_logo($M, 40, $M['BC'], $M['BCi']) . '</div>' : ct_logo($M, 44, $M['BC'], $M['BCi'])) . '</td><td valign="middle"><div style="font-size:16px;font-weight:bold;color:' . $I . '">' . ct_nom($M) . '</div><div style="font-size:12px;color:' . crep_ajusta('#c4ccd6', $BK, 4.5) . '">' . crep_e($M['fecha']) . '</div></td></tr></table>'
         . '<div style="padding-top:14px">' . ct_barras($M, 38, false) . '</div>'
         . '<div style="padding-top:12px">' . ct_ruta($M, 30, $I, $M['BCt']) . '</div><div style="font-size:13px;color:' . crep_ajusta('#c4ccd6', $BK, 4.5) . ';padding-top:4px">' . crep_e(implode(' · ', array_filter([$M['rutaTxt'], $M['placa']]))) . '</div></td></tr>';
     [$bg, $fg, $lab] = CREP_NIV_COL[$fin ? 'fin' : ($M['tipo'] === 'ini' ? 'ini' : $M['nivel'])];
@@ -283,7 +289,7 @@ function crep_tpl_B($M) {
 function crep_tpl_C($M) {
     $fin = $M['tipo'] === 'fin'; $tag = $fin ? 'fin' : ($M['tipo'] === 'ini' ? 'ini' : $M['nivel']); [$bg, $fg, $lab] = CREP_NIV_COL[$tag];
     $tit = $fin ? 'Carga entregada' : ($M['tipo'] === 'ini' ? 'Inicio del servicio' : ($M['novTipo'] ?: 'Sin novedad'));
-    $h = '<tr><td style="padding:0 4px 12px"><table width="100%" cellpadding="0" cellspacing="0"><tr><td width="52" valign="middle" style="padding-right:10px">' . ct_logo($M, 42, '#16202b', '#ffffff', true) . '</td><td valign="middle"><div style="font-size:17px;font-weight:bold">' . crep_e($M['empresa']) . '</div><div style="font-size:12px;color:#5b6876">' . ($fin ? 'Cumplido de entrega' : ($M['tipo'] === 'ini' ? 'Inicio del servicio' : 'Reporte de novedad')) . '</div></td></tr></table></td></tr>';
+    $h = '<tr><td style="padding:0 4px 12px"><table width="100%" cellpadding="0" cellspacing="0"><tr><td width="52" valign="middle" style="padding-right:10px">' . ct_logo($M, 42, '#16202b', '#ffffff', true) . '</td><td valign="middle"><div style="font-size:17px;font-weight:bold">' . ct_nom($M) . '</div><div style="font-size:12px;color:#5b6876">' . ($fin ? 'Cumplido de entrega' : ($M['tipo'] === 'ini' ? 'Inicio del servicio' : 'Reporte de novedad')) . '</div></td></tr></table></td></tr>';
     $dk = array_column($M['datos'], 1, 0); $cel = array_values(array_filter([['HORA', $M['fecha']], ['RUTA', $M['oCorta'] . ' → ' . $M['dCorta']], $fin ? ['CLIENTE', (string) ($dk['Cliente'] ?? '')] : ['CAMIÓN', (string) ($M['placa'] ?: ($dk['Camión'] ?? ''))], $fin ? ['CAMIÓN', (string) ($M['placa'] ?: ($dk['Camión'] ?? ''))] : null, !$fin && isset($dk['Llegada estimada']) ? ['LLEGADA ESTIMADA', $dk['Llegada estimada']] : (!$fin ? ['PRECINTOS', (string) ($dk['Precintos'] ?? '')] : null)], fn($d) => $d && $d[1] !== ''));
     $tc = ''; foreach (array_chunk($cel, 2) as $par) { $tc .= '<tr>'; foreach ($par as $d) $tc .= '<td width="50%" valign="top" style="padding:11px 18px;border-top:1px solid #ece8de"><div style="font-size:11px;font-weight:bold;letter-spacing:1px;color:#5b6876">' . crep_e($d[0]) . '</div><div style="font-size:15px;font-weight:bold;color:#16202b">' . crep_e($d[1]) . '</div></td>'; $tc .= '</tr>'; }
     $caja = '<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;background:#ffffff;border:1px solid #e4e0d6;border-radius:12px">'
@@ -313,7 +319,7 @@ function crep_tpl_D($M) {
     $tit = $fin ? 'Carga entregada' : ($ini ? 'Su carga salió de ' . $M['oCorta'] : ($M['novTipo'] ?: 'Sin novedad'));
     $card = fn($h, $pad = '18px 20px', $extra = '') => $h === '' ? '' : '<tr><td style="padding:0 0 12px"><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;background:#ffffff;border-radius:18px;box-shadow:0 1px 3px rgba(16,24,40,.08);' . $extra . '"><tr><td class="pd" style="padding:' . $pad . '">' . $h . '</td></tr></table></td></tr>';
     $lbl = fn($t) => '<div style="font-size:11px;font-weight:bold;letter-spacing:1.2px;color:#5b6876;padding-bottom:8px">' . $t . '</div>';
-    $c = '<tr><td style="padding:0 4px 12px"><table width="100%" cellpadding="0" cellspacing="0"><tr><td width="52" valign="middle" style="padding-right:10px">' . ct_logo($M, 42, $M['BK'], $M['BCt']) . '</td><td valign="middle"><div style="font-size:16px;font-weight:bold">' . crep_e($M['empresa']) . '</div><div style="font-size:12px;color:#5b6876">' . crep_e($M['fechaDia'] . ' · ' . $M['fechaHora']) . '</div></td></tr></table></td></tr>';
+    $c = '<tr><td style="padding:0 4px 12px"><table width="100%" cellpadding="0" cellspacing="0"><tr><td width="52" valign="middle" style="padding-right:10px">' . ct_logo($M, 42, $M['BK'], $M['BCt']) . '</td><td valign="middle"><div style="font-size:16px;font-weight:bold">' . ct_nom($M) . '</div><div style="font-size:12px;color:#5b6876">' . crep_e($M['fechaDia'] . ' · ' . $M['fechaHora']) . '</div></td></tr></table></td></tr>';
     $c .= $card('<div style="font-size:12px;font-weight:bold;letter-spacing:1.4px;color:#ffffff;opacity:.9">' . $etq . '</div><div class="big" style="font-size:26px;font-weight:bold;line-height:1.2;color:#ffffff;padding-top:4px">' . crep_e($tit) . '</div>'
         . '<div style="font-size:15px;color:#ffffff;padding-top:8px">' . crep_e($M['ubic'] ?: '—') . '</div>' . ($M['novDet'] !== '' && !$fin ? '<div style="font-size:14px;color:#ffffff;opacity:.92;padding-top:6px;line-height:1.45">' . crep_e($M['novDet']) . '</div>' : ''), '22px 22px', 'background:' . $fg . ';background-image:linear-gradient(' . $fg . ',' . $fg . ')');
     $k = $fin ? $M['kpis'] : array_values(array_filter([['Hora del reporte', $M['fechaDia'] . ' · ' . $M['fechaHora']], isset($M['avance']) && $M['avance'] !== null ? ['Avance', $M['avance'] . ' %'] : null, ($M['etaTxt'] ?? '') !== '' ? ['Llegada estimada', $M['etaTxt']] : null, ['Camión', $M['placa']]], fn($x) => $x && $x[1] !== ''));
@@ -345,6 +351,7 @@ function crep_tpl_E($M) {
     $o = ''; $vis = []; foreach ($kv as $x) { if (isset($vis[$x[0]])) continue; $vis[$x[0]] = 1; $o .= '<tr><td width="38%" valign="top" style="padding:6px 0;font-size:13px;color:#5b6876">' . crep_e($x[0]) . '</td><td valign="top" style="padding:6px 0;font-size:14px;font-weight:bold;color:#16202b">' . crep_e($x[1]) . '</td></tr>'; }
     $c .= $sec('DATOS DEL SERVICIO', '<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse">' . $o . '</table>');
     if ($fin) { $c .= $sec('CHOFER Y CUSTODIOS', str_replace('CHOFER Y CUSTODIOS DEL SERVICIO', '', ct_equipo_cum($M))); $c .= $sec('ENTREGA', ct_entrega($M)); }
+    if (ct_fotos($M) !== '') $c .= '<tr><td style="padding:0 0 14px">' . ct_fotos($M) . '</td></tr>'; // 1.9.82: fotos del reporte
     $c .= $sec('RUTA PLANIFICADA Y RECORRIDO REAL', ct_mapa($M));
     $c .= $M['seg'] !== '' && !$fin ? '<tr><td style="padding:0 0 14px"><a href="' . crep_e($M['seg']) . '" style="display:inline-block;color:#16202b;font-weight:bold;font-size:15px;text-decoration:underline">Seguir mi carga en vivo &rarr;</a></td></tr>' . $hr : '';
     if ($fin) $c .= $sec('NOVEDADES DEL VIAJE', ct_resumen($M)); else $c .= $sec('EQUIPO', str_replace('EQUIPO DEL SERVICIO', '', ct_equipo($M, 'borde')));

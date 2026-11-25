@@ -72,6 +72,12 @@ if ($r === 'pub_img') {
     // Imágenes públicas del correo (mapa de la ruta y QR de la entrega): solo las que el servicio marcó como públicas
     limite('img:' . ip_cliente(), 300, 5);
     $tk = preg_replace('/[^a-f0-9]/', '', (string) ($_GET['t'] ?? '')); $id = strtolower(preg_replace('/[^a-f0-9]/i', '', (string) ($_GET['id'] ?? '')));
+    // 1.9.82: foto de un reporte enlazada desde el correo con firma del servidor (solo la conoce quien recibió el correo)
+    if ($tk === '' && strlen($id) === 32 && isset($_GET['f'])) { require_once __DIR__ . '/../lib/correo.php'; require_once __DIR__ . '/../lib/almacen.php';
+        if (!hash_equals(correo_foto_firma($id), strtolower((string) $_GET['f']))) { http_response_code(404); exit; }
+        $f = q1('SELECT * FROM fotos WHERE id=?', [$id]); $b = $f ? almacen_leer($f['almacen'], $f['clave']) : null;
+        if ($b === null || strpos($f['tipo'], 'image/') !== 0) { http_response_code(404); exit; }
+        header('Content-Type: ' . $f['tipo']); header('Cache-Control: private, max-age=604800'); header('Content-Length: ' . strlen($b)); echo $b; exit; }
     if (strlen($tk) < 16 || strlen($id) !== 32) { http_response_code(404); exit; }
     $row = q1("SELECT data FROM docs WHERE coll='servicios' AND eliminado=0 AND data LIKE ?", ['%"tokenPublico":"' . $tk . '"%']);
     $sv = $row ? json_decode($row['data'], true) : null;

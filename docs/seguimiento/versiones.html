@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.81",
+  actual: "1.9.82",
   fechaActual: "24 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.82", fecha: "25 nov 2026", titulo: "Fotos en los correos, firma, quién reportó y solo el logo",
+      chips: [["ok","PRUEBAS"],["ok","Fotos dentro del correo"],["ok","Link en 2 columnas"]],
+      hecho: ["Fotos del custodio, chofer o sala dentro del correo en todos los diseños.","Arreglo: el correo salía sin fotos si la app no las podía bajar.","Cumplido con firma y foto de la entrega siempre.","«Reportó: nombre» en cada reporte.","«Solo el logo» en correos, PDF y link público.","Link público en dos columnas con etapas, reportes y dudas juntos."],
+      problemas: ["La app enviaba la lista de adjuntos vacía y el servidor no buscaba las fotos guardadas.","Firma y foto del cumplido solo salían si estaban marcadas como públicas."],
+      archivos: ["servidor/lib/correo_reporte.php","servidor/lib/correo_plantillas.php","servidor/lib/correo.php","servidor/api/index.php","servidor/seguimiento.js","servidor/seguimiento.css","app/rastreo.html"]
+    },
     {
       v: "1.9.81", fecha: "25 nov 2026", titulo: "Diseños del PDF realmente distintos",
       chips: [["ok","3145/3145 pruebas"],["ok","5 composiciones"],["ok","Reporte y cumplido"]],

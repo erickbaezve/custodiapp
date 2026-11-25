@@ -2,6 +2,13 @@
 
 El detalle de cada versión, con los problemas encontrados y los pendientes, está en `docs/BITACORA.md`. Los informes de auditoría están en `docs/auditoria/`.
 
+## 1.9.82 (25-nov-2026)
+
+- Fotos del reporte dentro del correo en todos los diseños (y adjuntas); arreglo: el correo salía sin fotos cuando la app no podía bajarlas.
+- Cumplido: firma y foto de la entrega siempre; cada reporte muestra quién lo hizo.
+- «Solo el logo» respetado en correos de reporte, PDF nuevos y link público.
+- Link público en dos columnas: etapas, reportes y «¿Dudas?» en una sola tarjeta.
+
 ## 1.9.81 (25-nov-2026)
 
 - PDF del reporte y del cumplido: los 5 diseños tienen composiciones distintas (tabla, línea de tiempo, ejecutivo, tarjetas, minimalista).

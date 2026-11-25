@@ -18,6 +18,8 @@ const srv=http.createServer((q,s)=>{s.writeHead(q.url==='/'?200:404,{'Content-Ty
   T('D · Tarjetas: datos en tarjetas de 3 columnas y reportes en cuadrícula',/grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/.test(H.infD)&&/border-top:4px solid/.test(H.infD));
   T('E · Minimalista: sin tarjetas ni fondos de color, datos en líneas',!/border-top:4px solid/.test(H.infE)&&!/1f;border/.test(H.infE)&&/width:110px/.test(H.infE));
   T('A · Compacto sigue con su tabla de reportes',/FECHA Y HORA/.test(H.infA)&&/<table/.test(H.infA));
+  const sl=await p.evaluate(()=>{const st=__ev('st'),D=__ev('docsDemo')(false),o={};st.config={marca:{nombre:'Empresa Logo',logo:'abc',cabecera:'logo'}};o.logo=['A','B','C','D','E'].map(v=>__ev('pdfNuevoHtml')(D.s,D.R,'inf',{},v));st.config.marca.cabecera='ambos';o.ambos=__ev('pdfNuevoHtml')(D.s,D.R,'inf',{},'A');return o});
+  T('1.9.82: con «solo el logo» el PDF no muestra el nombre junto al logo (y con «logo y nombre» sí)',sl.logo.every(h=>!/>Empresa Logo</.test(h.split('</header>')[0]))&&/>Empresa Logo</.test(sl.ambos.split('</header>')[0]));
   T('sin errores de JavaScript',errs.length===0||(console.log(errs),false));
  }catch(e){console.log('ERROR '+(e.stack||e));n++}finally{await b.close();srv.close()}
  console.log(`\n${ok}/${n}`);process.exit(ok===n?0:1)})();

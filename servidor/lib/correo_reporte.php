@@ -121,6 +121,12 @@ function crep_firma($r, $IM) {
         . '</table></td></tr>';
 }
 /* imágenes públicas que el servidor ya conoce (cuando el reporte no viene de la app): firma y foto de la entrega, y el enlace de seguimiento */
+/* 1.9.82: galería de fotos dentro del correo (2 por fila, se apilan en el celular) */
+function crep_galeria($urls) {
+    if (!$urls) return '';
+    $o = ''; foreach (array_chunk($urls, 2) as $par) { $o .= '<tr>'; foreach ($par as $u) $o .= '<td class="cs" width="50%" valign="top" style="padding:4px"><a href="' . crep_e($u) . '" style="text-decoration:none"><img src="' . crep_e($u) . '" width="280" alt="Foto del reporte" style="display:block;width:100%;max-width:280px;height:auto;border-radius:8px;border:0"></a></td>'; if (count($par) < 2) $o .= '<td class="cs" width="50%"></td>'; $o .= '</tr>'; }
+    return '<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-top:6px;table-layout:fixed">' . $o . '</table>';
+}
 function crep_imgs_servidor($s, $r, $tipoE) {
     $tk = (string) ($s['tokenPublico'] ?? ''); if ($tipoE === '' || $tk === '') return null;
     $u = fn($id) => url_base() . 'api/index.php?r=pub_img&t=' . rawurlencode($tk) . '&id=' . $id; $fin = $tipoE === 'fin'; $pub = (array) ($s['pubImgs'] ?? []);
@@ -165,6 +171,7 @@ function crep_historial($sid, $r) {
 }
 /* Arma el correo. $o: reenvio (nombre de quien reenvía o ''), IM (imágenes ya publicadas por la app), att (adjuntos de la app). */
 function crep_armar($sid, $s, $r, $o = []) {
+    require_once __DIR__ . '/correo.php'; // 1.9.82: enlaces firmados a las fotos (correo_foto_url)
     $BM = crep_marca(); $hist = crep_historial($sid, $r); $nH = count($hist); $reenvio = (string) ($o['reenvio'] ?? '');
     $c = (array) ($s['conductor'] ?? []); $c2 = (array) ($s['conductor2'] ?? []); $ocultar = ($BM['ocultar'] ?? true) !== false && !((($r['estado'] ?? '') === 'entregado' || crep_es_fin($r)) && crep_doc_tpl('cum') !== 'clasico'); $ocTel = !empty($BM['ocultarTel']); // 1.9.74: el cumplido nuevo lleva el documento del chofer y los custodios (con él cobran)
     /* 1.9.60: «ocultar» quita los documentos; los teléfonos se muestran (con botones de contacto) salvo «ocultarTel» */
@@ -248,15 +255,24 @@ function crep_armar($sid, $s, $r, $o = []) {
         $anteriores = '<tr><td class="rw" style="padding:14px 20px"><div style="font-size:15px;font-weight:bold;margin-bottom:8px;padding-bottom:6px;border-bottom:2px solid #16202b">Reportes anteriores (' . ($nH - 1) . ')</div>' . $anteriores . '</td></tr>';
     }
     $IM = isset($o['IM']) && is_array($o['IM']) ? $o['IM'] : crep_imgs_servidor($s, $r, $tipoE);
+    // 1.9.82: en el cumplido, la firma y la foto de la entrega salen siempre (antes solo si estaban marcadas como públicas)
+    if ($tipoE === 'fin') { $IM = is_array($IM) ? $IM : ['tk' => '', 'mapa' => '', 'qr' => ''];
+        if (empty($IM['firma']) && preg_match('/^[a-f0-9]{32}$/', (string) ($r['firma'] ?? ''))) $IM['firma'] = correo_foto_url($r['firma']);
+        if (empty($IM['foto'])) foreach ((array) ($r['fotos'] ?? []) as $x) if (preg_match('/^[a-f0-9]{32}$/', (string) $x) && $x !== ($r['firma'] ?? '')) { $IM['foto'] = correo_foto_url($x); break; } }
     $lic = !function_exists('licencia_funcion') || licencia_funcion('enlace_publico');
     $imgs = $IM ? ((!empty($IM['mapa']) ? '<tr><td class="rw" style="padding:10px 20px"><img src="' . crep_e($IM['mapa']) . '" width="840" alt="Ruta del servicio" style="width:100%;max-width:840px;height:auto;border-radius:8px;display:block;border:1px solid #d5dce3"></td></tr>' : '') . crep_firma($r, $IM)
         . ($lic && !empty($IM['tk']) ? '<tr><td class="rw" style="padding:4px 20px 10px;text-align:center"><a href="' . crep_e(url_base() . 'seguimiento.html?t=' . $IM['tk']) . '" style="display:inline-block;background:#1d5fa8;color:#ffffff;text-decoration:none;font-weight:bold;padding:11px 18px;border-radius:6px;font-size:15px">' . ($tipoE === 'fin' ? 'Ver prueba de entrega y calificar →' : 'Seguir mi carga en vivo →') . '</a></td></tr>' : '')
         . (!empty($IM['qr']) && $lic ? '<tr><td class="rw" style="padding:6px 20px 14px;text-align:center"><img src="' . crep_e($IM['qr']) . '" width="150" height="150" alt="Código QR de la prueba de entrega" style="display:inline-block"><div style="font-size:12px;color:#5b6876">Escanee el código para ver la prueba de entrega (firma, fotos y quien recibió).</div></td></tr>' : '')) : '';
     /* adjuntos: los de la app o las fotos del reporte que guarda el servidor */
     $att = isset($o['att']) && is_array($o['att']) ? $o['att'] : [];
-    if (!isset($o['att'])) { if (!function_exists('tgs_foto_bytes')) require_once __DIR__ . '/tg_sala.php'; foreach (array_slice((array) ($r['fotos'] ?? []), 0, 6) as $i => $f) { $bb = tgs_foto_bytes($f); if ($bb) $att[] = ['filename' => preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($s['placa'] ?? 'foto')) . '_' . crep_fecha($r['t'] ?? '', 'YmdHis') . '_foto' . ($i + 1) . '.jpg', 'mimeType' => 'image/jpeg', 'content' => base64_encode($bb)]; } }
+    // 1.9.82: si la app no pudo bajar las fotos (lista vacía), se adjuntan las que guardó el servidor
+    if (!$att) { if (!function_exists('tgs_foto_bytes')) require_once __DIR__ . '/tg_sala.php'; foreach (array_slice((array) ($r['fotos'] ?? []), 0, 6) as $i => $f) { $bb = tgs_foto_bytes($f); if ($bb) $att[] = ['filename' => preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($s['placa'] ?? 'foto')) . '_' . crep_fecha($r['t'] ?? '', 'YmdHis') . '_foto' . ($i + 1) . '.jpg', 'mimeType' => 'image/jpeg', 'content' => base64_encode($bb)]; } }
     $nA = count($att);
-    $fotos = $nA ? '<tr><td style="padding:4px 20px 12px"><div style="font-size:11px;letter-spacing:1px;color:#5b6876;font-weight:bold">FOTOS DEL REPORTE (' . $nA . ')</div><div style="font-size:14px;margin-top:4px">📎 ' . $nA . ' foto' . ($nA > 1 ? 's adjuntas' : ' adjunta') . ' a este correo</div></td></tr>' : '';
+    // 1.9.82: las fotos del reporte se ven dentro del correo (además de ir adjuntas); la firma no se repite como foto
+    $fIds = array_values(array_filter(array_slice((array) ($r['fotos'] ?? []), 0, 6), fn($x) => preg_match('/^[a-f0-9]{32}$/', (string) $x) && $x !== ($r['firma'] ?? '')));
+    $fUrls = array_values(array_filter(array_map('correo_foto_url', $fIds)));
+    if ($tipoE === 'fin' && !empty($IM['foto'])) $fUrls = array_values(array_filter($fUrls, fn($u) => $u !== $IM['foto'])); // la foto de la entrega ya va arriba
+    $fotos = $nA || $fUrls ? '<tr><td style="padding:4px 20px 12px"><div style="font-size:11px;letter-spacing:1px;color:#5b6876;font-weight:bold">FOTOS DEL REPORTE (' . (count($fUrls) ?: $nA) . ')</div>' . crep_galeria($fUrls) . ($nA ? '<div style="font-size:13px;margin-top:6px;color:#5b6876">📎 ' . $nA . ' foto' . ($nA > 1 ? 's adjuntas' : ' adjunta') . ' en tamaño original</div>' : '') . '</td></tr>' : '';
     /* 1.9.73: plantillas A, B y C (Marca → Diseño de documentos). La clásica sigue igual. */
     $tpl = crep_doc_tpl($tipoE === 'fin' ? 'cum' : 'nov');
     if ($tpl !== 'clasico') {
@@ -287,7 +303,7 @@ function crep_armar($sid, $s, $r, $o = []) {
             'eslogan' => (string) (($BM['eslogan'] ?? '') ?: 'Sala de control 24 h'), 'fechaDia' => crep_fdia($r['t'] ?? ''), 'fechaHora' => crep_fhora($r['t'] ?? ''),
             'pdfCum' => ($lic && !empty($IM['tk']) && $tipoE === 'fin') ? url_base() . 'seguimiento.html?t=' . $IM['tk'] . '&imprimir=cumplido' : '',
             'equipo' => crep_equipo($personas, (string) ($s['numero'] ?? ''), (string) ($s['placa'] ?? ''), crep_doc_opc('tel')), 'paradas' => $PP,
-            'hist' => array_map($hx2, array_slice($hist, 1)), 'histTodo' => array_map($hx2, $hist), 'reenvio' => $reenvio, 'nAdj' => $nA, 'baja' => url_base() . 'api/index.php?r=baja'];
+            'hist' => array_map($hx2, array_slice($hist, 1)), 'histTodo' => array_map($hx2, $hist), 'reenvio' => $reenvio, 'nAdj' => $nA, 'fUrls' => $fUrls, 'soloLogo' => (($BM['cabecera'] ?? '') === 'logo'), 'baja' => url_base() . 'api/index.php?r=baja'];
         $html = crep_tpl_html($tpl, $M);
     } else {
         $html = '<style>@media only screen and (min-width:621px){.h5h{display:block!important}.fc{display:table-cell!important;width:50%!important}}@media only screen and (max-width:620px){.hx{font-size:14px!important}.ub{font-size:16px!important}.bmaps{display:block!important;text-align:center!important;box-sizing:border-box!important;width:100%!important;padding:11px 12px!important}.eh1{font-size:12px!important;letter-spacing:2px!important}.eh2{font-size:15px!important;margin-top:8px!important}.ebd{font-size:15px!important}.rw{padding-left:12px!important;padding-right:12px!important}.rt td{font-size:12px!important}.rs4{display:inline-block!important;width:50%!important;box-sizing:border-box}.h5h{display:none!important}.hc{display:block!important;width:auto!important;max-width:none!important;padding:3px 8px!important}.hcf{display:inline-block!important;width:42%!important}.hcf+.hcf{width:56%!important;text-align:right!important}.lbm{display:block!important}.hr{padding-top:6px!important;padding-bottom:6px!important}.egl{display:block!important;width:100%!important}.egc{display:block!important;width:100%!important;text-align:left!important;padding-top:12px!important}.ew{padding:0!important;background-color:#ffffff!important}.et{border-radius:0!important;max-width:100%!important}.dl,.dv{display:block!important;width:auto!important}.dl{border-bottom:0!important;padding-bottom:0!important;padding-top:10px!important}.dv{padding-top:2px!important}.eqc{display:block!important;width:100%!important;padding:0 0 8px!important}}</style>'

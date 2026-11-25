@@ -82,6 +82,9 @@ function correo_api($prov, $clave, $de, $deNombre, $para, $asunto, $texto, $html
         $url = 'https://api.resend.com/emails'; $hdr = ['Authorization: Bearer ' . $clave];
         $body = ['from' => ($deNombre ? "$deNombre <$de>" : $de), 'to' => array_values($para), 'subject' => $asunto, 'html' => $html ?: nl2br(htmlspecialchars($texto)), 'text' => $texto ?: strip_tags($html)];
         if ($att) $body['attachments'] = array_map(fn($a) => ['filename' => $a['name'], 'content' => $a['content']], $att);
+        // 1.9.82: imágenes incrustadas (fotos del reporte, firma, mapa, logo) como adjuntos en línea con content_id
+        $inl = []; $body['html'] = correo_incrustar($body['html'], $inl);
+        foreach ($inl as $cid => $x) $body['attachments'][] = ['filename' => $x['nombre'], 'content' => base64_encode($x['bytes']), 'content_id' => $cid];
         if ($responder) $body['reply_to'] = $responder;
         if ($oculto) { $body['to'] = [$de]; $body['bcc'] = array_values($para); }
     } else {
@@ -258,6 +261,10 @@ function cod_t($es, $i) { static $D = ['Vence en' => ['Expires in', 'Vence em'],
     'Si usted no lo pidió, no escriba el código, cambie su acceso y avise al coordinador. Nadie de la empresa le pedirá este código.' => ['If you did not request it, do not enter the code, change your access and tell your administrator. Nobody from the company will ask you for this code.', 'Se você não pediu, não digite o código, altere seu acesso e avise o coordenador. Ninguém da empresa vai pedir este código.'],
     'CÓDIGO DE SEGURIDAD' => ['SECURITY CODE', 'CÓDIGO DE SEGURANÇA'], 'Para copiarlo, mantenga presionado el código:' => ['To copy it, press and hold the code:', 'Para copiá-lo, mantenha pressionado o código:'], 'CONFIRME UNA ACCIÓN DELICADA' => ['CONFIRM A SENSITIVE ACTION', 'CONFIRME UMA AÇÃO SENSÍVEL']];
     if ($i === 'es' || !isset($D[$es])) return $es; return $D[$es][$i === 'en' ? 0 : 1]; }
+/* 1.9.82: enlace firmado a una foto de un reporte para mostrarla dentro del correo (en SMTP y Resend se incrusta; con Brevo se carga
+   desde el servidor con la firma). Solo quien tiene el correo conoce el enlace; la firma depende de la clave maestra del servidor. */
+function correo_foto_firma($id) { return substr(hash_hmac('sha256', 'foto-correo|' . strtolower((string) $id), (string) clave_maestra()), 0, 24); }
+function correo_foto_url($id) { $id = strtolower(preg_replace('/[^a-f0-9]/i', '', (string) $id)); return strlen($id) === 32 ? url_base() . 'api/index.php?r=pub_img&id=' . $id . '&f=' . correo_foto_firma($id) : ''; }
 /* 1.9.80: asunto, texto plano y HTML del correo de un código, con los textos editables («Correos del sistema» → Códigos) */
 function cod_correo($motivo, $codigo, $L = 'es', $o = []) {
     require_once __DIR__ . '/correos_editables.php'; $M = cod_motivo($motivo, $L); $k = 'cod_' . $M['clave'];
@@ -303,6 +310,18 @@ function correo_incrustar($html, &$inline) {
             $tipo = preg_match('#^image/(png|jpeg|gif|webp)$#', (string) ($f['tipo'] ?? '')) ? $f['tipo'] : 'image/png';
             $cid = 'logo' . strtolower($m[1]) . '@custodiapp';
             $inline[$cid] = ['bytes' => $b, 'tipo' => $tipo, 'nombre' => 'logo' . ($tipo === 'image/jpeg' ? '.jpg' : '.png')];
+            return 'cid:' . $cid;
+        } catch (Throwable $e) { return $m[0]; }
+    }, $html);
+    // 1.9.82: también las fotos de los reportes (enlace firmado pub_img&id=…&f=…)
+    $html = preg_replace_callback('#https?://[^"\'\s>]*?api/index\.php\?r=pub_img(?:&|&amp;)id=([a-f0-9]{32})(?:&|&amp;)f=([a-f0-9]{24})#i', function ($m) use (&$inline) {
+        try {
+            if (!hash_equals(correo_foto_firma($m[1]), strtolower($m[2]))) return $m[0];
+            require_once __DIR__ . '/almacen.php';
+            $f = q1('SELECT * FROM fotos WHERE id=?', [strtolower($m[1])]); $b = $f ? almacen_leer($f['almacen'], $f['clave']) : null;
+            if (!$b || strlen($b) > 4 * 1024 * 1024 || strpos((string) $f['tipo'], 'image/') !== 0) return $m[0];
+            $cid = 'foto' . strtolower($m[1]) . '@custodiapp';
+            $inline[$cid] = ['bytes' => $b, 'tipo' => $f['tipo'], 'nombre' => strtolower($m[1]) . ($f['tipo'] === 'image/png' ? '.png' : '.jpg')];
             return 'cid:' . $cid;
         } catch (Throwable $e) { return $m[0]; }
     }, $html);

@@ -33,7 +33,7 @@ try {
   $T('móvil: diseño nuevo en una columna con mapa de rutas (Leaflet), código de barras y pie de la empresa', ($v[390]['nuevo'] ?? false) && ($v[390]['cols'] ?? 0) === 1 && ($v[390]['mapa'] ?? false) && ($v[390]['barras'] ?? false) && strpos($v[390]['pie'] ?? '', 'Empresa Pública S.A.S.') !== false);
   $T('etapas: salida, parada, en camino y entrega', ($v[390]['etapas'] ?? 0) === 4);
   $T('reportes con su color: crítica roja, precaución ámbar, inicio azul', in_array('rgb(179, 38, 30)', $v[390]['reps'] ?? [], true) && in_array('rgb(138, 90, 0)', $v[390]['reps'] ?? [], true) && in_array('rgb(29, 95, 168)', $v[390]['reps'] ?? [], true));
-  $T('PC: tres columnas', ($v[1280]['cols'] ?? 0) === 3);
+  $T('PC: dos columnas (1.9.82: etapas, reportes y «¿Dudas?» en una sola tarjeta)', ($v[1280]['cols'] ?? 0) === 2);
   $T('sin errores de JavaScript', empty($v['errs']));
   $servicio(true); $v = $ver();
   $T('entregado: tarjeta «Carga entregada», quién recibió y la encuesta de estrellas', ($v[390]['fin'] ?? false) && strpos($v[390]['texto'] ?? '', 'Quien Recibe Público') !== false && ($v[390]['estrellas'] ?? 0) === 5);
