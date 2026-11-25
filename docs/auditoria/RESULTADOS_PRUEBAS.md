@@ -105,6 +105,10 @@ No ejecutables aquí (pendientes, no aprobadas): apps Android/iOS/escritorio, `d
 - El VPS de staging.
 - El bucket de producción.
 
+## 1.9.76 (25-nov-2026)
+
+**Suite completa: 3009/3009 comprobaciones**, versión 1.9.76, con MariaDB y S3 reales. Revisión de diseño automática: 280 combinaciones (4 roles × vistas × 375/768/1024/1366/1920 px) sin desbordes, textos recortados ni errores de JavaScript.
+
 ## 1.9.75 (25-nov-2026)
 
 **Suite completa: 3009/3009 comprobaciones**, versión 1.9.75, con MariaDB y S3 reales. Nuevas en `v1974_documentos`: correo de prueba con el destinatario en lista (el error que vio el dueño) y llegada estimada sin horas vencidas; `v1973/v1974_documentos_ui` con el botón Guardar y la ventana emergente.

@@ -1,5 +1,9 @@
 [
 {
+"v": "v394 · 1.9.76",
+"t": "**Revisión de diseño en celular, tableta, laptop y PC.** Se revisaron todas las pantallas del menú (coordinador, operador, custodio y chofer) en 5 anchos: ninguna se sale de la pantalla ni corta texto. Arreglos: el aviso «Reportar ADV-…» ya no corta el texto en el celular; el nombre de la empresa vuelve a verse arriba en el celular y la fecha va corta («mar, 24 nov.»); botones, filtros y selectores más grandes para el dedo; en Entregados el nombre del cliente ya no queda tapado por «ENTREGADO»; la tarjeta de servicios entregados del custodio se lee completa con el botón «Cumplido PDF» abajo; las rutas sin abreviatura muestran el nombre de la ciudad (antes salía «→» vacío); la tabla «Servicios en ruta · avance» ya no se corta en laptop; los botones del mapa no tapan el crédito del mapa; ya no aparece «→ ~—» cuando no hay hora estimada."
+},
+{
 "v": "v393 · 1.9.75",
 "t": "**Pedidos del dueño sobre la 1.9.74.** «Enviar un correo de prueba» ya funciona (daba «Error interno del servidor»). La pantalla de diseño tiene botón **Guardar** (lo elegido queda pendiente hasta guardar; «Descartar» lo deshace), un selector visual con la miniatura de cada diseño y «Ver ejemplo» en una ventana emergente que no corre los márgenes. El mapa del link público sigue las carreteras (ya no es una línea recta). La llegada estimada se calcula con la posición actual y ya no muestra una hora vencida; «En vivo» solo si la posición es de los últimos 15 minutos. En el link público los datos del servicio van primero. En el correo B un reporte sin novedad dice «Reporte en ruta» con ✓ (no «Novedad normal» con «!»), el logo va sobre fondo blanco en la cabecera oscura y los botones de contacto no se pierden en el modo oscuro de Gmail."
 },
