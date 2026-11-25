@@ -105,6 +105,22 @@ No ejecutables aquí (pendientes, no aprobadas): apps Android/iOS/escritorio, `d
 - El VPS de staging.
 - El bucket de producción.
 
+## 1.9.74 (25-nov-2026)
+
+**Suite completa: 3003/3003 comprobaciones**, versión 1.9.74, con las pasadas de MariaDB y S3 reales.
+
+**Primera corrida: 3002/3003.** La opción nueva «Diseño de correos y documentos» no tenía icono en el menú «Más» (`v1950_menu_mas`). Se agregó el icono y la segunda corrida pasó completa.
+
+| Prueba | Resultado |
+|---|---|
+| `v1974_documentos` (correos A/B/C, cumplido con chofer y custodios antes del mapa, ejemplos, API del link público) | 19/19 en SQLite y en MariaDB |
+| `v1974_documentos_ui` (pantalla de diseño, PDF reporte/cumplido A/B/C, PDF GPS) | 10/10 |
+| `v1973_correo_plantillas` y `v1973_documentos_ui` actualizadas | 22/22 y 13/13 |
+
+**Revisión visual contra la propuesta:** capturas de los correos A (novedad y cumplido, celular y PC), B y C, de los PDF del reporte y del cumplido (A, B y C), del PDF de trazabilidad GPS, del link público (en ruta y entregado, celular y PC) y de la pantalla de diseño.
+
+**Huellas:** `docs/auditoria/SHA256SUMS.txt` (zip y paquetes internos de 1.9.74, comprobadas con `sha256sum -c`).
+
 ## 1.9.73 (24-nov-2026)
 
 **Suite completa: 2955/2955 comprobaciones**, versión 1.9.73, con las pasadas de MariaDB y S3 reales.

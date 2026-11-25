@@ -1,5 +1,9 @@
 [
 {
+"v": "v392 · 1.9.74",
+"t": "Los diseños quedaron iguales a la propuesta aprobada. Nueva pantalla **Diseño de correos y documentos** con A, B y C para correos y PDF, «Ver ejemplo» y «Enviar un correo de prueba». El cumplido (correo y PDF) lleva al chofer y los custodios con documento, vehículo y placa justo antes del mapa. Equipo del servicio en 2 columnas en PC. Llegada estimada, avance y km planificados/recorridos en correos, PDF y link público. Link público con selector de idioma, «Descargar reporte/cumplido (PDF)», firma y foto al entregar y resumen por gravedad. PDF de trazabilidad GPS con el formato nuevo."
+},
+{
 "v": "v391 · 1.9.73",
 "t": "Nuevos diseños de los documentos que recibe el cliente, a elegir en Personalización: correos de novedad y de cumplido (A, B o C), PDF del reporte y del cumplido, y link público para celular, tablet y computador. Todos con logo, guía con código de barras, colores por gravedad y datos de la empresa. El mapa del inicio y de la entrega muestra la ruta planificada y el recorrido real. El diseño de siempre queda como «Clásico»."
 },
