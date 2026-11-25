@@ -127,3 +127,5 @@ Solicitação de contato
 Teste de e-mail
 Teste de e-mail do painel
 Teste de e-mail · Painel de licenças
+# 1.9.80: traducción en portugués dentro de cod_t (correo.php)
+Para copiá-lo, mantenha pressionado o código:

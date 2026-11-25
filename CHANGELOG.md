@@ -7,6 +7,7 @@ El detalle de cada versión, con los problemas encontrados y los pendientes, est
 - Todos los correos se pueden editar: pantalla «Correos del sistema» con activar/desactivar, copias y textos es/en/pt con variables, vista previa claro/oscuro y prueba.
 - Diseño de los correos del sistema: Tarjetas, Franja de color o Minimalista, con color propio.
 - Panel de licencias: módulo «Correos» con lo mismo para sus 9 correos.
+- Correo del código: cada número centrado en su casilla y el código completo debajo para copiarlo.
 
 ## 1.9.79 (25-nov-2026)
 
