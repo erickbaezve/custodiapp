@@ -1,5 +1,9 @@
 [
 {
+"v": "v393 · 1.9.75",
+"t": "**Pedidos del dueño sobre la 1.9.74.** «Enviar un correo de prueba» ya funciona (daba «Error interno del servidor»). La pantalla de diseño tiene botón **Guardar** (lo elegido queda pendiente hasta guardar; «Descartar» lo deshace), un selector visual con la miniatura de cada diseño y «Ver ejemplo» en una ventana emergente que no corre los márgenes. El mapa del link público sigue las carreteras (ya no es una línea recta). La llegada estimada se calcula con la posición actual y ya no muestra una hora vencida; «En vivo» solo si la posición es de los últimos 15 minutos. En el link público los datos del servicio van primero. En el correo B un reporte sin novedad dice «Reporte en ruta» con ✓ (no «Novedad normal» con «!»), el logo va sobre fondo blanco en la cabecera oscura y los botones de contacto no se pierden en el modo oscuro de Gmail."
+},
+{
 "v": "v392 · 1.9.74",
 "t": "Los diseños quedaron iguales a la propuesta aprobada. Nueva pantalla **Diseño de correos y documentos** con A, B y C para correos y PDF, «Ver ejemplo» y «Enviar un correo de prueba». El cumplido (correo y PDF) lleva al chofer y los custodios con documento, vehículo y placa justo antes del mapa. Equipo del servicio en 2 columnas en PC. Llegada estimada, avance y km planificados/recorridos en correos, PDF y link público. Link público con selector de idioma, «Descargar reporte/cumplido (PDF)», firma y foto al entregar y resumen por gravedad. PDF de trazabilidad GPS con el formato nuevo."
 },
