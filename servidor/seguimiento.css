@@ -119,3 +119,32 @@ body.n-oscuro{background:#0f141a;color:#e7ecf2}.n-oscuro .card{background:#16202
 .n-oscuro .n-barras{background:#ffffff;border-radius:10px;color:#16202b}.n-oscuro .n-pie{background:#0b1016}.n-oscuro .n-rep{border-bottom-color:#2b3746}.n-oscuro .n-vacio{border-color:#3a4758;color:#9fb0c2}.n-oscuro .n-vacio.n-gris{background:#1f2a37}
 .n-oscuro .n-tit b,.n-oscuro .n-lugar,.n-oscuro .n-ruta b{color:#ffffff}.n-oscuro .n-fin{background:#1f7a4d}.n-oscuro textarea{background:#0f141a;color:#e7ecf2;border-color:#3a4758}
 .n-oscuro .n-sala a:not(.wa):not(.tg):not(.ml){background:#e7ecf2;color:#16202b}.n-oscuro .btn{background:#e7ecf2!important;color:#16202b!important}
+/* 1.9.78: modo oscuro automático (tema del teléfono o del computador). Diseños A y B: el script pone body.n-oscuro (las mismas reglas del diseño C).
+   Diseño clásico: estas reglas. El código de barras de la guía sigue sobre blanco para que se pueda leer con un lector. */
+@media (prefers-color-scheme:dark){
+:root{color-scheme:dark}
+body:not(.n-body){background:#0f141a;color:#e7ecf2}
+body:not(.n-body) .card,body:not(.n-body) details{background:#16202b;border-color:#2b3746;box-shadow:none;color:#e7ecf2}
+body:not(.n-body) #h{background:#16202b!important;color:#e7ecf2!important;box-shadow:0 1px 0 #2b3746}
+body:not(.n-body) .lbl,body:not(.n-body) .card .lbl,body:not(.n-body) .row,body:not(.n-body) li small,body:not(.n-body) .podh small,body:not(.n-body) summary::after,body:not(.n-body) footer,body:not(.n-body) footer.cr{color:#9fb0c2}
+body:not(.n-body) .rn,body:not(.n-body) .rt2 span{color:#b4c0cd}
+body:not(.n-body) .cli2,body:not(.n-body) .rt2 b,body:not(.n-body) .trk div.on,body:not(.n-body) .trk2 li.on{color:#e7ecf2}
+body:not(.n-body) .rt2{border-color:#2b3746}
+body:not(.n-body) .bar,body:not(.n-body) .vmap{background:#2b3746}
+body:not(.n-body) .chip,body:not(.n-body) .prec span{background:#1f2a37;border-color:#3a4758;color:#e7ecf2}
+body:not(.n-body) li{border-left-color:#3a4758}body:not(.n-body) li::before{background:#16202b}
+body:not(.n-body) .trk div:before,body:not(.n-body) .trk2 li::before{background:#3a4758!important}
+body:not(.n-body) .trk div u,body:not(.n-body) .trk2 u{background:#16202b;border-color:#3a4758;color:#9fb0c2}
+body:not(.n-body) .trk2 li.on::before,body:not(.n-body) .trk div.on:before{background:#1f7a4d!important}
+body:not(.n-body) .trk2 li.on u,body:not(.n-body) .trk div.on u{background:#1f7a4d;border-color:#1f7a4d;color:#fff}
+body:not(.n-body) .trk2 li.cur u{background:#16202b;color:#6fd3a0;border-color:#1f7a4d}
+body:not(.n-body) .st{background:#172a42;color:#8ab8ff}body:not(.n-body) .st.entregado{background:#16382a;color:#6fd3a0}body:not(.n-body) .st.novedad{background:#3d1a18;color:#ff8a80}body:not(.n-body) .st.detenido{background:#3a2e12;color:#f0b84a}
+body:not(.n-body) .podr{background:#16382a}
+body:not(.n-body) .gbl{background:#ffffff!important;border-radius:8px!important;padding:6px 10px!important}body:not(.n-body) .gnum{color:#16202b!important}
+body:not(.n-body) .btns a,body:not(.n-body) .btn,body:not(.n-body) .rt{background:#e7ecf2;color:#16202b}
+body:not(.n-body) .btns .wa{background:#1f7a4d;color:#fff}body:not(.n-body) .btns .tg{background:#1d6fb8;color:#fff}body:not(.n-body) .btns .ml{background:#4a5563;color:#fff}
+body:not(.n-body) .enc textarea{background:#0f141a;color:#e7ecf2;border-color:#3a4758}
+body:not(.n-body) a{color:#8ab8ff}
+}
+.n-oscuro .n-etapas small{color:#9fb0c2}.n-oscuro .n-etapas li:before{background:#16202b}.n-oscuro .n-etapas li.n-e-ok:before{background:#3f8a53}.n-oscuro .n-etapas li.n-e-prec:before{background:#d18a1a}.n-oscuro .n-etapas li.n-e-cur:before{border-color:#e7ecf2}.n-oscuro .n-etapas li:after{background:#3a4758}.n-oscuro .n-tres small{color:#9fb0c2}
+.n-oscuro .n-fin .n-sub,.n-oscuro .n-fin small{color:#d8f0e2}

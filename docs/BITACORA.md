@@ -31,6 +31,23 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.78 · 25 de noviembre de 2026 (Claude) — Modo claro y oscuro en todos los diseños
+
+**Por qué:** el dueño pidió que todos los diseños (los nuevos y los anteriores) se vean bien en modo claro y en modo oscuro.
+
+**Qué se hizo:**
+- `servidor/lib/correo_oscuro.php` (nuevo): `correo_modo_oscuro($html)` recorre los estilos en línea del correo y genera clases `dkbN` (fondo), `dktN` (texto) y `dkdN` (borde) con su color oscuro dentro de `@media (prefers-color-scheme:dark)`; cambia `color-scheme` a «light dark». Decide por luminosidad: blanco → #16202b, gris muy claro → #0b1016/#1f2a37, tintes → el mismo tono oscuro; texto oscuro → claro del mismo tono. No toca fondos medios u oscuros (botones, franjas, pie) ni su texto, ni el fondo de las imágenes (firma). `.bw` = código de barras siempre blanco, `img.lg` = logo con fondo blanco, iconos `-k.png` invertidos. Idempotente.
+- Se aplica en `correo_transporte` (todo correo que sale) y en el ejemplo del panel (`docs_ejemplo_correo`).
+- Clase `bw` en el código de barras (`ct_barras` y clásico) y `lg` en los logos (`ct_logo`, clásico, `correo_cabecera`).
+- Link público: el clásico tiene reglas `@media (prefers-color-scheme:dark)` en `seguimiento.css`; A y B ponen `body.n-oscuro` según `matchMedia` (recarga si cambia el tema) y usan `NCD` (colores de nivel oscuros); C siempre oscuro. `?ejemplo=clasico` ahora también funciona. Etapas y contadores ajustados en oscuro.
+- Panel «Diseño de correos y documentos»: en «Ver ejemplo» del correo, botones Claro/Oscuro (`docsTema`, `docsTemaHtml`); en PDF, nota «Los PDF se imprimen en papel: siempre van en claro.».
+- Pruebas: `pruebas/v1978_modo_oscuro.php` (11: 12 correos con reglas, contraste mínimo ≥ 4.5, barras, firma, botones, iconos, códigos del sistema) y `pruebas/v1978_modo_oscuro.js` (33: link clásico/A/B/C en claro y oscuro, contraste ≥ 7, barras sobre blanco, panel Claro/Oscuro).
+- i18n: 2 textos nuevos en es/en/pt.
+
+**Problemas encontrados:** el fondo de página #eef1f5 (gris azulado) se trataba como tinte de color: se subió el umbral de saturación para tratarlo como neutro. Las casillas del código tenían borde oscuro que desaparecía en oscuro: los bordes oscuros neutros pasan a gris claro. El texto oscuro sobre botones de color medio (naranja) se aclaraba: ahora un elemento con fondo propio conserva su texto.
+
+**Pendiente:** Gmail (app de Android) no aplica `prefers-color-scheme`; hace su propia inversión parcial. Los PDF siguen en claro a propósito (papel). Revisar en un iPhone real (Apple Mail) y en Outlook.
+
 ## 1.9.77 · 25 de noviembre de 2026 (Claude) — Correos del sistema según el motivo, diseños D/E y acordeón
 
 **Por qué:** el dueño pidió que cada código diga para qué es (al actualizar: «código para actualizar») y mejorar el diseño de los correos del sistema; después pidió 2 diseños más por documento y cada apartado del panel en acordeón o ventana.

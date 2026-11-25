@@ -62,6 +62,8 @@ function enviar_correo($para, $asunto, $texto, $html, $adjuntos = [], $oculto = 
 /* 1.9.19: $oculto = copia oculta: cada destinatario recibe el correo sin ver las direcciones de los demás (el «Para» muestra al
    remitente). Se usa en los reportes, que pueden ir a 20 o más personas de distintas áreas o empresas. */
 function correo_transporte($modo, $o, $de, $deNombre, $para, $asunto, $texto, $html, $adjuntos = [], $responder = null, $oculto = false) {
+    // 1.9.78: todo correo con HTML sale preparado para el tema claro y el oscuro del teléfono o del programa de correo
+    if (is_string($html) && $html !== '') { require_once __DIR__ . '/correo_oscuro.php'; $html = correo_modo_oscuro($html); }
     if ($modo === 'api') return correo_api($o['api_proveedor'] ?? 'brevo', $o['api_clave'] ?? '', $de, $deNombre, $para, $asunto, $texto, $html, $adjuntos, $responder, $oculto);
     [$h, $cuerpo] = armar_mensaje($de, $deNombre, $para, $asunto, $texto, $html, $adjuntos, $responder);
     if ($oculto) { foreach ($h as &$x) if (stripos($x, 'To:') === 0) $x = 'To: ' . correo_nombre_hdr($deNombre ?: $de) . ' <' . sin_saltos($de) . '>'; unset($x); }
@@ -186,7 +188,7 @@ function correo_cabecera($m, $nom, $ini, $bc, $bar, $barI) {
     $lg = ''; $id = strtolower((string) ($m['logo'] ?? ''));
     if ($md !== 'nombre' && preg_match('/^[a-f0-9]{32}$/', $id)) { try { require_once __DIR__ . '/seguridad.php'; $lg = url_base() . 'api/index.php?r=logo&v=' . $id; } catch (Throwable $x) { $lg = ''; } }
     $img = $lg !== ''
-        ? '<td style="vertical-align:middle;padding-right:12px"><img src="' . $e($lg) . '" alt="' . $e($nom) . '" style="display:block;border:0;height:auto;width:auto;max-height:' . $h . 'px;max-width:' . ($md === 'logo' ? 220 : 140) . 'px;background-color:#ffffff;border-radius:6px;padding:4px"></td>'
+        ? '<td style="vertical-align:middle;padding-right:12px"><img class="lg" src="' . $e($lg) . '" alt="' . $e($nom) . '" style="display:block;border:0;height:auto;width:auto;max-height:' . $h . 'px;max-width:' . ($md === 'logo' ? 220 : 140) . 'px;background-color:#ffffff;border-radius:6px;padding:4px"></td>'
         : ($md === 'nombre' ? '' : '<td style="vertical-align:middle;padding-right:12px"><div style="width:' . $h . 'px;height:' . $h . 'px;line-height:' . $h . 'px;text-align:center;border-radius:8px;background-color:' . $bar . ';color:' . $barI . ';font-weight:bold">' . $e($ini) . '</div></td>');
     $txt = ($md === 'logo' && $lg !== '') ? '' : '<td style="vertical-align:middle"><div style="font-size:17px;font-weight:bold;line-height:1.2">' . $e($nom) . '</div><div style="font-size:12px;color:#5b6876;margin-top:2px">' . ($md === 'completo' && !empty($m['eslogan']) ? $e($m['eslogan']) : 'Sala de control 24 h' . (!empty($m['tel']) ? ' · ' . $e($m['tel']) : '')) . '</div></td>';
     return '<tr><td style="padding:14px 20px;border-bottom:4px solid ' . $bc . '"><table cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr>' . $img . $txt . '</tr></table></td></tr>';

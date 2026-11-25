@@ -25983,5 +25983,15 @@
 "Se reemplazaron los datos del sistema por los de una copia de seguridad. Si nadie del equipo lo pidió, revise la bitácora de inmediato.",
 "The system data was replaced by a backup. If nobody on the team requested it, check the activity log right away.",
 "Os dados do sistema foram substituídos por uma cópia de segurança. Se ninguém da equipe pediu, revise o registro imediatamente."
+],
+[
+"Los PDF se imprimen en papel: siempre van en claro.",
+"PDFs are printed on paper: they are always light.",
+"Os PDF são impressos em papel: sempre ficam claros."
+],
+[
+"Tema del correo",
+"Email theme",
+"Tema do e-mail"
 ]
 ]

@@ -2,6 +2,12 @@
 
 El detalle de cada versión, con los problemas encontrados y los pendientes, está en `docs/BITACORA.md`. Los informes de auditoría están en `docs/auditoria/`.
 
+## 1.9.78 (25-nov-2026)
+
+- Modo claro y oscuro en todos los correos (reportes, cumplidos, códigos y avisos del sistema) con texto legible; código de barras, firma y logo sobre blanco.
+- Link público clásico, A y B siguen el tema del teléfono o del computador; C siempre oscuro.
+- «Ver ejemplo» del correo con botones Claro y Oscuro.
+
 ## 1.9.77 (25-nov-2026)
 
 - Cada código por correo, SMS o Telegram dice para qué es (actualizar, restaurar, borrar fotos, restablecer, ingresar…), en el idioma de la persona.

@@ -25,12 +25,12 @@ function crep_fuente($r) {
 
 /* ---------- piezas comunes ---------- */
 function ct_logo($M, $tam, $fondo, $tinta, $redondo = false) {
-    if ($M['logo'] !== '') return '<img src="' . crep_e($M['logo']) . '" alt="' . crep_e($M['empresa']) . '" style="display:block;border:0;max-height:' . $tam . 'px;max-width:' . ($tam * 3) . 'px;height:auto;width:auto">';
+    if ($M['logo'] !== '') return '<img class="lg" src="' . crep_e($M['logo']) . '" alt="' . crep_e($M['empresa']) . '" style="display:block;border:0;max-height:' . $tam . 'px;max-width:' . ($tam * 3) . 'px;height:auto;width:auto">';
     return '<div style="width:' . $tam . 'px;height:' . $tam . 'px;line-height:' . $tam . 'px;border-radius:' . ($redondo ? $tam / 2 : 10) . 'px;background:' . $fondo . ';color:' . $tinta . ';font-weight:bold;font-size:' . (int) ($tam * 0.36) . 'px;text-align:center">' . crep_e($M['ini2']) . '</div>';
 }
 function ct_barras($M, $alto, $caja = true) {
     if ($M['guia'] === '') return '';
-    $b = '<table cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 auto"><tr><td style="background:#ffffff;padding:6px 8px 4px">' . crep_barras($M['guia'], $alto) . '</td></tr><tr><td style="background:#ffffff;text-align:center;padding:0 8px 6px;font:bold 12px Arial,Helvetica,sans-serif;letter-spacing:2px;color:#16202b">' . crep_e($M['guia']) . '</td></tr></table>';
+    $b = '<table class="bw" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 auto"><tr><td style="background:#ffffff;padding:6px 8px 4px">' . crep_barras($M['guia'], $alto) . '</td></tr><tr><td style="background:#ffffff;text-align:center;padding:0 8px 6px;font:bold 12px Arial,Helvetica,sans-serif;letter-spacing:2px;color:#16202b">' . crep_e($M['guia']) . '</td></tr></table>';
     return $caja ? '<table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e3e8ed;border-radius:10px;border-collapse:separate"><tr><td style="padding:6px">' . $b . '</td></tr></table>' : $b;
 }
 function ct_ruta($M, $tam, $tinta, $flecha) {

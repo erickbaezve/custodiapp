@@ -26,7 +26,8 @@ function docs_ejemplo_correo($tipo, $tpl = null) {
     if ($tpl !== null) $GLOBALS['CREP_TPL_FORZADO'] = $tpl;
     try { $x = crep_armar('ejemplo', $s, $r, ['IM' => ['tk' => '', 'mapa' => url_base() . 'icons/correo/mapa-ejemplo.png', 'qr' => '', 'firma' => '', 'foto' => ''], 'att' => []]); }
     finally { unset($GLOBALS['CREP_HIST_DEMO'], $GLOBALS['CREP_TPL_FORZADO']); }
-    return ['asunto' => '[Ejemplo] ' . $x['subject'], 'texto' => $x['body'], 'html' => $x['htmlBody']];
+    require_once __DIR__ . '/correo_oscuro.php';
+    return ['asunto' => '[Ejemplo] ' . $x['subject'], 'texto' => $x['body'], 'html' => correo_modo_oscuro($x['htmlBody'])];
 }
 /* «Enviar un correo de prueba»: el de novedad y el de cumplido con los diseños guardados. $enviar se cambia en las pruebas. */
 function docs_prueba_enviar($para, $enviar = 'enviar_correo') {
