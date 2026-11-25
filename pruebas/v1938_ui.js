@@ -23,7 +23,9 @@ function leer128(svg,tabla){const R=[...svg.matchAll(/<rect x="(\d+)" y="0" widt
   T('«Aviso de vía» es naranja ('+d.color+')',d.color==='rgb(217, 115, 13)');
   T('el detalle muestra el código de barras junto a la guía',d.barras);
   const d2=await p.evaluate(()=>{const st=__ev('st');st.servicios[0].estado='ruta';st.servicios[0].inicioRuta=new Date().toISOString();__ev('render')(true);const a=document.getElementById('openAviso');return {ancho:a.getBoundingClientRect().width,fila:a.parentElement.getBoundingClientRect().width}});
-  T('en ruta (con «Ver en el mapa») vuelve a la mitad, junto al mapa',d2.ancho<d2.fila*0.6);
+  /* 1.9.84: en ruta, junto a «Ver en el mapa» va «🅿 Paradas»; «Aviso de vía» queda a todo el ancho y naranja */
+  const d3=await p.evaluate(()=>{const m=document.querySelector('[data-vmapa]'),q=document.querySelector('[data-spar]');return m&&q?Math.abs(m.getBoundingClientRect().top-q.getBoundingClientRect().top):-1});
+  T('en ruta: «Ver en el mapa» y «🅿 Paradas» en la misma fila; «Aviso de vía» a todo el ancho',d3>=0&&d3<2&&d2.ancho>=d2.fila-2);
   // cédula repetida
   const c=await p.evaluate(()=>{const st=__ev('st');st.db={doc:()=>({update:()=>Promise.resolve(),set:()=>Promise.resolve()}),collection:()=>({doc:()=>({set:()=>Promise.resolve(),id:'n'})})};
     st.escoltas=[{id:'e1',nombre:'Ana Pérez',cedula:'V-12.345.678'}];st.conductores=[{id:'c1',nombre:'Luis Gómez',cedula:'9.876.543'}];

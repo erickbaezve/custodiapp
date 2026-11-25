@@ -4138,9 +4138,9 @@ function vEscolta0(){
     if(antes&&(x.origenCoords||x.origenDir))B.push('<button type="button" class="btn navb navs big-btn" data-enav="'+esc(x.id)+'" data-enavp="salida">'+nav+' Navegar a la salida</button>');
     if(antes)B.push('<button type="button" class="btn big-btn esperab" data-eespera="'+esc(x.id)+'">Ya estoy en el punto de salida (esperando la carga)</button>');
     if(x.inicioRuta)B.push('<button type="button" class="btn navb big-btn" data-enav="'+esc(x.id)+'">'+nav+' Navegar al destino</button>');
-    if(tieneParadas(x))B.push('<button type="button" class="btn big-btn" data-epar="'+esc(x.id)+'">🅿 Paradas</button>'); // 1.9.83: un solo botón; en el formulario se elige la parada
     B.push('<button class="btn primary big-btn" data-eprop="'+esc(x.id)+'">'+svgI("pin",16)+(x.inicioRuta?' Enviar reporte':' Enviar reporte de inicio de ruta')+'</button>');
     if(x.inicioRuta)B.push('<button class="btn okb big-btn" data-eent="'+esc(x.id)+'"'+(pendEnt(x.id)?' disabled':'')+'>'+(pendEnt(x.id)?'Entrega pendiente de aprobación':'✔ Registrar entrega')+'</button>');
+    if(tieneParadas(x))B.push('<button type="button" class="btn big-btn" data-epar="'+esc(x.id)+'">🅿 Paradas</button>'); // 1.9.84: un solo botón (después del reporte y la entrega); en el formulario se elige la parada
     B.push('<button type="button" class="btn big-btn escpb" data-escprec="'+esc(x.id)+'">Verificar precinto (cámara)</button>');
     B.push('<button class="btn panic big-btn" data-panico="'+esc(x.id)+'"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-3px;margin-right:4px" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.5"/></svg>Pánico</button>');
     B.push('<button class="btn big-btn" data-esel="'+esc(x.id)+'">Ver historial</button>');
