@@ -18,6 +18,8 @@ try {
   $T('los códigos siguen activos y sin copias aunque se intente cambiarlos', ce_activo('cod_ingreso') === true && ce_copias('cod_ingreso') === []);
   [$as, $tx, $h] = cod_correo('ingreso', '482913', 'es', ['usuario' => 'Ana']);
   $T('cada dígito va en su propia celda centrada y el código completo se puede copiar', substr_count($h, 'valign="middle" style="width:42px;height:54px') === 6 && strpos($h, 'user-select:all">482913</div>') !== false && strpos($h, 'mantenga presionado') !== false);
+  $ic = correo_plantilla('T', '<p>x</p>', 'alerta', []);
+  $T('el ícono del aviso es un círculo sólido centrado (celda con valign=middle, símbolo blanco) y no un texto con line-height', strpos($ic, 'height="44" align="center" valign="middle"') !== false && strpos($ic, 'background-color:#b3261e;color:#ffffff') !== false && strpos($ic, 'line-height:44px') === false);
   $T('el correo del código usa el título y el asunto editados', strpos($h, 'Su código es 482913') !== false && strpos($as, 'Código 482913 de') === 0);
   [$as, $h] = ce_vista('inicio', 'es');
   $T('el mensaje se escapa (sin HTML del coordinador) y respeta los párrafos', strpos($h, '&lt;b&gt;tres&lt;/b&gt;') !== false && strpos($h, '<b>tres</b>') === false && strpos($h, '>Uno</p>') !== false);

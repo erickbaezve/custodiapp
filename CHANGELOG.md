@@ -5,6 +5,7 @@ El detalle de cada versión, con los problemas encontrados y los pendientes, est
 ## 1.9.81 (25-nov-2026)
 
 - PDF del reporte y del cumplido: los 5 diseños tienen composiciones distintas (tabla, línea de tiempo, ejecutivo, tarjetas, minimalista).
+- Íconos de los correos centrados en cualquier programa de correo; el del aviso es un círculo sólido con el símbolo en blanco.
 
 ## 1.9.80 (25-nov-2026)
 

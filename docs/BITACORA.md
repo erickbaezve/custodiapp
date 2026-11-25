@@ -39,6 +39,8 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 **Qué se hizo:** `pdfVariante(V, partes)` en `app/rastreo.html`: B · Línea de tiempo (tira de datos oscura, mapa, recorrido vertical con puntos de color, quién recibió con firma y foto), C · Ejecutivo (título centrado con doble raya, resumen redactado, 4 cifras grandes, datos en tabla, novedades relevantes, líneas de firma; el cumplido es una constancia formal), D · Tarjetas (datos en tarjetas de 3 columnas, entrega destacada, equipo y reportes en cuadrícula), E · Minimalista (sin fondos ni recuadros, datos y reportes en líneas). A queda igual. Textos nuevos traducidos (es/en/pt). Prueba `pruebas/v1981_pdf_disenos.js` (8).
 
+**Íconos de los correos (pedido del dueño con fotos de la pantalla):** el «!» y la «i» del aviso no quedaban centrados y el círculo claro casi no se veía. Todos los círculos de los correos (ícono del aviso en la app y en el panel de licencias, iniciales del equipo, check del cumplido A, número del paso en B y en el clásico) pasan de un `div` con `line-height` a una celda de tabla con `valign=middle` y `line-height:1`, que se centra igual en Gmail, Outlook y Apple Mail. El ícono del aviso ahora es un círculo sólido del color del tono con el símbolo en blanco. Prueba en `v1980_correos_editables.php`.
+
 **Pendiente:** el texto redactado del diseño Ejecutivo se traduce por partes (la app traduce cada texto por separado); en inglés y portugués la frase puede quedar menos natural.
 
 ## 1.9.80 · 25 de noviembre de 2026 (Claude) — Todos los correos editables
