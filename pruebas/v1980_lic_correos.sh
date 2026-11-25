@@ -5,7 +5,11 @@
 L0=$1; CAP0=$2; L=$(mktemp -d); B=http://127.0.0.1:8193/; J=$L/j.tmp; ok=0; n=0
 cp -R $L0/. $L/; rm -rf $L/datos; mkdir -p $L/datos; touch $L/datos/sin_captcha.txt; CAP=$L/correos.txt; : > $CAP
 sed -i "s#$CAP0#$CAP#" $L/seguridad.php
-php -d display_errors=1 -d error_reporting=-1 -S 127.0.0.1:8193 -t $L >/dev/null 2>&1 & SV=$!; for i in {1..50}; do curl -s -o /dev/null $B && break; sleep 0.1; done
+# un servidor viejo en el mismo puerto respondería por el nuestro: se cierra y se comprueba con una marca propia
+pkill -f "127.0.0.1:8193" 2>/dev/null; sleep 0.3; MK=$RANDOM$RANDOM; echo $MK > $L/marca.txt
+php -d display_errors=1 -d error_reporting=-1 -S 127.0.0.1:8193 -t $L >/dev/null 2>&1 & SV=$!; trap 'kill $SV 2>/dev/null; rm -rf $L' EXIT
+for i in {1..50}; do [[ $(curl -s ${B}marca.txt) == $MK ]] && break; sleep 0.1; done
+[[ $(curl -s ${B}marca.txt) == $MK ]] || { echo "FALLA no se pudo levantar el servidor de prueba en 8193"; echo "0/1"; exit 1; }
 T(){ n=$((n+1)); if [[ $2 == 1 ]]; then ok=$((ok+1)); echo "OK    $1"; else echo "FALLA $1"; fi }
 csrf(){ grep -o 'name="csrf" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"//'; }
 totp(){ php -r "require '$L/seguridad.php'; echo lic_totp('$1', intdiv(time(),30));"; }
@@ -45,5 +49,4 @@ P=$(curl -s -c $J -b $J "${B}?correos=1&vista=prueba"); T "diseño Franja con co
 curl -s -c $J -b $J -o /dev/null -d "csrf=$C&a=correos_tx&k=_dis&dis=minimal&color_marca=1" $B
 P=$(curl -s -c $J -b $J "${B}?correos=1&vista=ingreso"); T "diseño Minimalista: datos en líneas, sin tarjetas" $([[ $P == *"width:40%;vertical-align:top"* && $P != *'class="ec"'* ]] && echo 1)
 P=$(curl -s "${B}?correos=1&vista=ingreso"); T "la vista previa pide sesión" $([[ $P != *"Ingreso al panel de licencias"* ]] && echo 1)
-kill $SV 2>/dev/null; rm -rf $L
 echo "$ok/$n"
