@@ -31,6 +31,16 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.84 · 25 de noviembre de 2026 (Claude) — Paradas con un solo botón, reenvío y firma en el correo, «Reportó» siempre
+
+**Por qué (pedido del dueño con capturas):** los botones de parada se veían mal en el celular y eran confusos («debería haber un solo botón que diga paradas y al abrir el formulario salgan las paradas programadas»); en el correo de entrega la firma tenía otro tamaño que el botón; no veía al operador o coordinador que reportó ni a los operadores a cargo; «reenvío» y «novedad» debían ser del mismo color sin la barra blanca detrás.
+
+**Diagnóstico:** (1) el botón llevaba el texto completo («Llegó a la parada 1 · Templo Histotico») y se cortaba en el celular. (2) La firma tenía `max-width:220px` y el botón el ancho completo. (3) `crep_fuente` ocultaba «Reportó: X» si X ya salía en «GPS de Custodio X» (el caso del dueño, que es coordinador y custodio de prueba). (4) Al aprobar por Telegram, `aprobadoNombre` es «Nombre (Telegram)» y `crep_sala_nombres` lo contaba como otra persona. (5) `ct_card(ct_reenvio)` + `ct_card(ct_novedad, '', '0')`: dos tarjetas blancas. (6) Además: «precintos sin precintos» en el cumplido, y `pub_img` respondía con `Cross-Origin-Resource-Policy: same-origin` (la firma no se veía en un correo abierto en el navegador; Gmail no se afecta porque usa su proxy).
+
+**Qué se hizo:** `app/rastreo.html`: `tieneParadas`, `paradaOpciones`, `paradaElegir`, `abrirParadas`; `paradaSelHtml` con `u.paradaModo` muestra `#u_parm` («¿Qué parada marca?»); botón «🅿 Paradas» (`data-spar`/`data-epar` = id del servicio) junto a «Ver en el mapa». `correo_plantillas.php`: `ct_novedad($M, true)` lleva el reenvío dentro; `ct_bloque_color`, `ct_fila` (sin tarjeta blanca); firma y foto `max-width:100%`; «Reportó» siempre; `crep_sala_nombres` une «(Telegram)» con el rol; «sin precinto». `api/index.php`: `pub_img` con CORP cross-origin. Pruebas `v1984_paradas_boton.js` (10) y `v1984_correo.php` (9); `v1983_paradas.js` actualizada.
+
+**Pendiente:** botón de paradas en el bot de Telegram del custodio.
+
 ## 1.9.83 · 25 de noviembre de 2026 (Claude) — Paradas a mano, correo de salida, fotos en «Por aprobar», precintos
 
 **Por qué:** el dueño preguntó cómo registrar que el chofer está en su 1.ª, 2.ª parada (sus paradas «Templo Histotico» y «La Parada» no tienen coordenadas: «no se marca con el GPS»); avisó que con «En el punto de salida, esperando la carga» le llegó el correo de que la carga salió; que al aprobar un reporte del custodio con foto la foto no sale; y que los precintos del panel de custodios se ven distintos a los de En Ruta. Después: «en los reportes siguen sin aparecer el operador o coordinador que reportó; lo mismo en los descargables, PDF o cumplidos deben mostrar qué operadores estuvieron a cargo».

@@ -23,7 +23,8 @@ function crep_fuente($r) { // 1.9.82: de dónde salió la ubicación y quién hi
     if (!empty($r['fuenteGps'])) $b = !empty($r['gpsQuien']) ? 'GPS de ' . $r['gpsQuien'] : 'GPS';
     elseif (!empty($r['coords'])) $b = 'Ubicación adjunta';
     else $b = ($r['fuente'] ?? '') === 'escolta' ? 'Escrita por el custodio' : 'Escrita por la sala';
-    return $b . ($q !== '' && stripos($b, $q) === false ? ' · Reportó: ' . $q : '') . ($esc && !empty($r['aprobadoNombre']) ? ' · Aprobó: ' . $r['aprobadoNombre'] : '');
+    /* 1.9.83: «Reportó» siempre (antes se ocultaba si el nombre ya salía en «GPS de …», y el cliente no veía quién reportó) */
+    return $b . ($q !== '' ? ' · Reportó: ' . $q : '') . ($esc && !empty($r['aprobadoNombre']) ? ' · Aprobó: ' . $r['aprobadoNombre'] : '');
 }
 /* 1.9.83: quién hizo el reporte, corto (link público): «Reportó: X» y, si lo envió el custodio o chofer, «Aprobó: Y» */
 function crep_quien_corto($r) {
@@ -36,9 +37,10 @@ function crep_sala_nombres(array $hist) {
     foreach ($hist as $h) {
         $n = ($h['fuente'] ?? '') === 'escolta' || ($h['fuente'] ?? '') === 'telegram_escolta' ? (string) ($h['aprobadoNombre'] ?? '') : (string) (($h['porNombre'] ?? '') ?: ($h['aprobadoNombre'] ?? ''));
         if (($h['fuente'] ?? '') !== 'escolta' && !empty($h['aprobadoNombre'])) $n2 = (string) $h['aprobadoNombre']; else $n2 = '';
-        foreach ([$n, $n2] as $x) { $x = trim($x); $k = mb_strtolower(preg_replace('/\s*\((Operador|Coordinador)\)$/u', '', $x));
+        foreach ([$n, $n2] as $x) { $x = trim($x); $base = trim(preg_replace('/\s*\((Operador|Coordinador|Telegram)\)$/u', '', $x)); $k = mb_strtolower($base);
             if (in_array($k, $gen, true) || strpos($k, 'custodio ·') === 0) continue;
-            if (!isset($o[$k]) || strpos($x, '(') !== false) $o[$k] = $x; }
+            /* 1.9.83: «Nombre (Telegram)» (aprobó desde Telegram) es la misma persona: se muestra una vez, con su rol si se conoce */
+            $rol = preg_match('/\((Operador|Coordinador)\)$/u', $x); if (!isset($o[$k]) || ($rol && !preg_match('/\((Operador|Coordinador)\)$/u', $o[$k]))) $o[$k] = $rol ? $x : $base; }
     }
     return array_values($o);
 }
@@ -86,11 +88,16 @@ function ct_datos($L, $fondo = '#f3f5f8', $apila = true) {
     $o = ''; foreach (array_chunk($L, 2) as $par) { $o .= '<tr>'; foreach ($par as $d) $o .= '<td' . $cs . ' width="50%" valign="top" style="padding:4px"><div style="background:' . $fondo . ';border-radius:10px;padding:9px 12px"><div style="font-size:11px;color:#5b6876">' . crep_e($d[0]) . '</div><div style="font-size:15px;font-weight:bold;color:#16202b">' . crep_e($d[1]) . '</div></div></td>'; if (count($par) < 2) $o .= '<td' . $cs . ' width="50%"></td>'; $o .= '</tr>'; }
     return '<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;table-layout:fixed">' . $o . '</table>';
 }
-function ct_novedad($M) {
-    if ($M['tipo'] !== '' || $M['nivel'] === 'ok' && $M['novTxt'] === '') return '';
+function ct_novedad($M, $conReenvio = false) {
+    /* 1.9.83: el aviso de reenvío va dentro del mismo bloque y con su mismo color (antes eran dos tarjetas sobre fondo blanco) */
+    $rv = $conReenvio && $M['reenvio'] !== '';
+    if ($M['tipo'] !== '' || $M['nivel'] === 'ok' && $M['novTxt'] === '') return $rv ? ct_bloque_color('#e2edf9', '#1d5fa8', '<div style="font-size:13px;font-weight:bold;letter-spacing:.5px;color:#1d5fa8">REENVÍO · ' . crep_e($M['reenvio']) . '</div>') : '';
     [$bg, $fg, $lab] = CREP_NIV_COL[$M['nivel']];
-    return '<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;border-radius:12px;background:' . $bg . '"><tr><td style="padding:14px 18px;border-left:6px solid ' . $fg . ';border-radius:12px"><div style="font-size:11px;font-weight:bold;letter-spacing:1.2px;color:' . $fg . '">NOVEDAD ' . mb_strtoupper($lab) . '</div><div style="font-size:19px;font-weight:bold;color:' . $fg . ';padding-top:2px">' . crep_e($M['novTipo'] ?: 'Sin novedad') . '</div>' . ($M['novDet'] !== '' ? '<div style="font-size:15px;color:#16202b;padding-top:4px;line-height:1.45">' . crep_e($M['novDet']) . '</div>' : '') . '</td></tr></table>';
+    return '<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;border-radius:12px;background:' . $bg . '"><tr><td style="padding:14px 18px;border-left:6px solid ' . $fg . ';border-radius:12px">' . ($rv ? '<div style="font-size:12px;font-weight:bold;letter-spacing:.5px;color:' . $fg . ';padding-bottom:8px;margin-bottom:8px;border-bottom:1px dashed ' . $fg . '">REENVÍO · ' . crep_e($M['reenvio']) . '</div>' : '') . '<div style="font-size:11px;font-weight:bold;letter-spacing:1.2px;color:' . $fg . '">NOVEDAD ' . mb_strtoupper($lab) . '</div><div style="font-size:19px;font-weight:bold;color:' . $fg . ';padding-top:2px">' . crep_e($M['novTipo'] ?: 'Sin novedad') . '</div>' . ($M['novDet'] !== '' ? '<div style="font-size:15px;color:#16202b;padding-top:4px;line-height:1.45">' . crep_e($M['novDet']) . '</div>' : '') . '</td></tr></table>';
 }
+function ct_bloque_color($bg, $fg, $html) { return '<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;border-radius:12px;background:' . $bg . '"><tr><td style="padding:12px 18px;border-left:6px solid ' . $fg . ';border-radius:12px">' . $html . '</td></tr></table>'; }
+/* bloque de color sin la tarjeta blanca detrás */
+function ct_fila($html) { return $html === '' ? '' : '<tr><td style="padding:0 0 12px">' . $html . '</td></tr>'; }
 function ct_hist($M, $max = 12) {
     if (!$M['hist']) return '';
     $o = ''; foreach (array_slice($M['hist'], 0, $max) as $h) { [$bg, $fg, $lab] = CREP_NIV_COL[$h['tag']];
@@ -143,8 +150,8 @@ function ct_resumen($M) {
 function ct_entrega($M) {
     if ($M['tipo'] !== 'fin') return '';
     $o = '<div style="font-size:11px;font-weight:bold;letter-spacing:1.2px;color:#5b6876">RECIBIÓ</div><div style="font-size:17px;font-weight:bold;color:#16202b;padding-top:4px">' . crep_e($M['recibe'] ?: '—') . '</div>' . ($M['recibeDoc'] !== '' ? '<div style="font-size:13px;color:#5b6876">' . crep_e($M['recibeDoc']) . '</div>' : '');
-    $img = []; if ($M['firma'] !== '') $img[] = '<td class="cs" width="50%" valign="top" style="padding:4px"><div style="font-size:11px;color:#5b6876;padding-bottom:4px">Firma</div><img src="' . crep_e($M['firma']) . '" width="280" alt="Firma de quien recibe" style="display:block;width:100%;max-width:280px;height:auto;border:1px solid #e3e8ed;border-radius:8px;background:#ffffff"></td>';
-    if ($M['foto'] !== '') $img[] = '<td class="cs" width="50%" valign="top" style="padding:4px"><div style="font-size:11px;color:#5b6876;padding-bottom:4px">Foto de la entrega</div><img src="' . crep_e($M['foto']) . '" width="280" alt="Foto de la entrega" style="display:block;width:100%;max-width:280px;height:auto;border-radius:8px"></td>';
+    $img = []; if ($M['firma'] !== '') $img[] = '<td class="cs" width="50%" valign="top" style="padding:4px"><div style="font-size:11px;color:#5b6876;padding-bottom:4px">Firma</div><img src="' . crep_e($M['firma']) . '" width="280" alt="Firma de quien recibe" style="display:block;width:100%;max-width:100%;box-sizing:border-box;height:auto;border:1px solid #e3e8ed;border-radius:8px;background:#ffffff"></td>';
+    if ($M['foto'] !== '') $img[] = '<td class="cs" width="50%" valign="top" style="padding:4px"><div style="font-size:11px;color:#5b6876;padding-bottom:4px">Foto de la entrega</div><img src="' . crep_e($M['foto']) . '" width="280" alt="Foto de la entrega" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px"></td>';
     $pdf = $M['pdfCum'] !== '' ? '<a href="' . crep_e($M['pdfCum']) . '" style="display:block;text-align:center;background:#16202b;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:14px 12px;border-radius:10px;margin-top:10px">&#8595;&nbsp; Descargar cumplido (PDF)</a>' : '';
     return $o . ($img ? '<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-top:8px"><tr>' . implode('', $img) . '</tr></table>' : '') . $pdf;
 }
@@ -229,9 +236,9 @@ function crep_tpl_A($M) {
         . '<div style="padding-top:14px">' . $chip . '</div><div class="big" style="font-size:22px;font-weight:bold;line-height:1.25;padding-top:8px">' . crep_e($tit) . '</div>'
         . '<div style="padding-top:10px">' . ct_ruta($M, 34, '#16202b', '#16202b') . '</div><div style="font-size:14px;color:#5b6876;padding-top:4px">' . crep_e(implode(' · ', array_filter([$M['rutaTxt'], $M['kmTxt'] ?? '']))) . '</div>'
         . '<div style="padding-top:14px">' . ct_pasos_A($M) . '</div>';
-    $c = ct_card($head, 'border-top:5px solid ' . $ac, '20px 22px') . ($M['reenvio'] !== '' ? ct_card(ct_reenvio($M), '', '10px 12px') : '');
+    $c = ct_card($head, 'border-top:5px solid ' . $ac, '20px 22px');
     if ($M['crit']) $c .= ct_card('<div style="font-size:15px;font-weight:bold;color:#ffffff">⚠ ALERTA · NOVEDAD CRÍTICA · requiere atención</div>', 'background:#b3261e', '12px 18px');
-    $c .= ct_card(ct_novedad($M), '', '0');
+    $c .= ct_fila(ct_novedad($M, true));
     $ub = ct_ubic($M, $ini ? 'PUNTO DE SALIDA' : 'UBICACIÓN REPORTADA') . ($M['datos'] ? '<div style="padding-top:10px">' . ct_datos($M['datos'], '#f3f5f8', false) . '</div>' : '');
     $mp = ct_mapa($M);
     $c .= $mp !== '' ? ct_t2($ub, $mp) : ct_card($ub);
@@ -257,15 +264,15 @@ function crep_tpl_A_fin($M) {
     $k = $M['kpis']; $kc = '';
     foreach ($k as $x) $kc .= '<td class="k2" width="' . (int) (100 / max(1, count($k))) . '%" valign="top" style="padding:4px"><div style="background:#f3f5f8;border-radius:10px;padding:10px 12px"><div style="font-size:11px;color:#5b6876">' . crep_e($x[0]) . '</div><div style="font-size:15px;font-weight:bold;color:#16202b">' . crep_e($x[1]) . '</div></div></td>';
     $head .= '<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;table-layout:fixed;margin-top:12px"><tr>' . $kc . '</tr></table>';
-    $c = ct_card($head, 'border-top:5px solid #1f7a4d', '20px 22px') . ($M['reenvio'] !== '' ? ct_card(ct_reenvio($M), '', '10px 12px') : '');
+    $c = ct_card($head, 'border-top:5px solid #1f7a4d', '20px 22px') . ($M['reenvio'] !== '' ? ct_fila(ct_bloque_color('#e2edf9', '#1d5fa8', '<div style="font-size:13px;font-weight:bold;letter-spacing:.5px;color:#1d5fa8">REENVÍO · ' . crep_e($M['reenvio']) . '</div>')) : '');
     $mapa = ct_mapa($M); $mapa = $mapa !== '' ? $lab('RUTA PLANIFICADA Y RECORRIDO REAL') . $mapa : '';
     $prec = ''; foreach ($M['kpis'] as $x) if ($x[0] === 'Precintos') $prec = $x[1];
     $ent = ct_ubic($M, 'LUGAR DE ENTREGA') . $lab('RECIBIÓ', 14) . '<div style="font-size:16px;font-weight:bold;color:#16202b">' . crep_e($M['recibe'] ?: '—') . '</div>'
-        . '<div style="font-size:13px;color:#5b6876;padding-top:2px">' . crep_e(implode(' · ', array_filter([$M['recibeDoc'], $prec ? 'precintos ' . mb_strtolower($prec) : '']))) . '</div>';
+        . '<div style="font-size:13px;color:#5b6876;padding-top:2px">' . crep_e(implode(' · ', array_filter([$M['recibeDoc'], $prec ? (stripos($prec, 'sin') === 0 ? mb_strtolower($prec) : 'precintos ' . mb_strtolower($prec)) : '' /* 1.9.84: antes «precintos sin precintos» */]))) . '</div>';
     $c .= ct_card(ct_equipo_cum($M)) . ct_t2($mapa, $ent);
     $cel = [];
-    if ($M['firma'] !== '') $cel[] = '<div style="font-size:11px;color:#5b6876;padding-bottom:4px">Firma</div><img src="' . crep_e($M['firma']) . '" width="200" alt="Firma de quien recibe" style="display:block;width:100%;max-width:220px;height:auto;border:1px dashed #c4ccd6;border-radius:10px;background:#ffffff">';
-    if ($M['foto'] !== '') $cel[] = '<div style="font-size:11px;color:#5b6876;padding-bottom:4px">Foto de la entrega</div><img src="' . crep_e($M['foto']) . '" width="200" alt="Foto de la entrega" style="display:block;width:100%;max-width:220px;height:auto;border-radius:10px">';
+    if ($M['firma'] !== '') $cel[] = '<div style="font-size:11px;color:#5b6876;padding-bottom:4px">Firma</div><img src="' . crep_e($M['firma']) . '" width="520" alt="Firma de quien recibe" style="display:block;width:100%;box-sizing:border-box;max-width:100%;box-sizing:border-box;height:auto;border:1px dashed #c4ccd6;border-radius:10px;background:#ffffff">';
+    if ($M['foto'] !== '') $cel[] = '<div style="font-size:11px;color:#5b6876;padding-bottom:4px">Foto de la entrega</div><img src="' . crep_e($M['foto']) . '" width="200" alt="Foto de la entrega" style="display:block;width:100%;max-width:100%;height:auto;border-radius:10px">';
     if ($M['pdfCum'] !== '') $cel[] = '<a href="' . crep_e($M['pdfCum']) . '" style="display:block;text-align:center;background:#16202b;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:22px 12px;border-radius:10px;margin-top:' . ($cel ? '18' : '0') . 'px"><span style="font-size:22px">&#8595;</span><br>Descargar cumplido (PDF)</a>';
     if ($cel) { $w = (int) (100 / count($cel)); $c .= ct_card('<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;table-layout:fixed"><tr>' . implode('', array_map(fn($x) => '<td class="cs" width="' . $w . '%" valign="top" style="padding:4px">' . $x . '</td>', $cel)) . '</tr></table>', '', '14px 18px'); }
     $c .= ct_card(ct_fotos($M));

@@ -2,6 +2,12 @@
 
 El detalle de cada versión, con los problemas encontrados y los pendientes, está en `docs/BITACORA.md`. Los informes de auditoría están en `docs/auditoria/`.
 
+## 1.9.84 (25-nov-2026)
+
+- Un solo botón «🅿 Paradas» (custodio/chofer y sala): el formulario lista las paradas con lo que falta (llegada o salida), las completas y «otra parada».
+- Correo: reenvío dentro del bloque de la novedad (mismo color, sin tarjeta blanca); firma y foto del cumplido al ancho del botón; «Reportó» siempre; sala a cargo sin repetir a quien aprobó por Telegram; «sin precinto».
+- Fotos y firma del correo visibles en el correo web (Cross-Origin-Resource-Policy).
+
 ## 1.9.83 (25-nov-2026)
 
 - Paradas marcadas a mano por el custodio, chofer, operador o coordinador (llegó/salió, hora y quién), aunque la parada no tenga coordenadas; paradas no programadas.

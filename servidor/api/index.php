@@ -77,14 +77,14 @@ if ($r === 'pub_img') {
         if (!hash_equals(correo_foto_firma($id), strtolower((string) $_GET['f']))) { http_response_code(404); exit; }
         $f = q1('SELECT * FROM fotos WHERE id=?', [$id]); $b = $f ? almacen_leer($f['almacen'], $f['clave']) : null;
         if ($b === null || strpos($f['tipo'], 'image/') !== 0) { http_response_code(404); exit; }
-        header('Content-Type: ' . $f['tipo']); header('Cache-Control: private, max-age=604800'); header('Content-Length: ' . strlen($b)); echo $b; exit; }
+        header('Content-Type: ' . $f['tipo']); header('Cache-Control: private, max-age=604800'); header('Cross-Origin-Resource-Policy: cross-origin'); /* 1.9.84: se ven en el correo web */ header('Content-Length: ' . strlen($b)); echo $b; exit; }
     if (strlen($tk) < 16 || strlen($id) !== 32) { http_response_code(404); exit; }
     $row = q1("SELECT data FROM docs WHERE coll='servicios' AND eliminado=0 AND data LIKE ?", ['%"tokenPublico":"' . $tk . '"%']);
     $sv = $row ? json_decode($row['data'], true) : null;
     if (!$sv || !in_array($id, (array) ($sv['pubImgs'] ?? []), true)) { http_response_code(404); exit; }
     $f = q1('SELECT * FROM fotos WHERE id=?', [$id]); $b = $f ? almacen_leer($f['almacen'], $f['clave']) : null;
     if ($b === null || strpos($f['tipo'], 'image/') !== 0) { http_response_code(404); exit; }
-    header('Content-Type: ' . $f['tipo']); header('Cache-Control: public, max-age=604800'); header('Content-Length: ' . strlen($b)); echo $b; exit;
+    header('Content-Type: ' . $f['tipo']); header('Cache-Control: public, max-age=604800'); header('Cross-Origin-Resource-Policy: cross-origin'); header('Content-Length: ' . strlen($b)); echo $b; exit;
 }
 if ($r === 'barras') {
     // 1.9.83: código de barras de la guía para los correos (PNG nítido a todo el ancho); solo con la firma del servidor

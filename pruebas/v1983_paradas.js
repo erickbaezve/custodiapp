@@ -36,7 +36,7 @@ const srv=http.createServer((q,s)=>{if(q.url.split('?')[0]==='/app/'){s.writeHea
   const malos=Object.entries(pd).filter(([k,v])=>v!=='truetruetrue');
   T('PDF del reporte y del cumplido (6 diseños): «Sala de control a cargo» con los operadores y coordinadores'+(malos.length?' '+JSON.stringify(malos):''),malos.length===0);
   const h=fs.readFileSync(P+'/app/rastreo.html','utf8');
-  T('botones para el custodio/chofer y para la sala de control',h.includes('data-epar')&&h.includes('data-spar')&&h.includes('Llegamos a la parada')&&h.includes('Llegó a la parada'));
+  T('botones para el custodio/chofer y para la sala de control',h.includes('data-epar')&&h.includes('data-spar')&&h.includes('🅿 Paradas') /* 1.9.84: un solo botón */);
   T('al aprobar el reporte del custodio se copia la parada',/"firma","parada"\]/.test(h));
   // precintos: panel de custodios igual a En Ruta
   const css=[...h.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m=>m[1]).join('\n');const sl='<span class="seal big"><small>Precinto 1</small>20474899</span><span class="seal big"><small>Precinto 2</small>20144776</span>';

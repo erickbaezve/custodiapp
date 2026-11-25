@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.83",
+  actual: "1.9.84",
   fechaActual: "24 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.84", fecha: "25 nov 2026", titulo: "Paradas con un solo botón y correo más claro",
+      chips: [["ok","PRUEBAS"],["ok","Botón «Paradas»"],["ok","Reenvío + novedad juntos"]],
+      hecho: ["Un solo botón «🅿 Paradas»: el formulario lista las paradas con lo que falta (llegada o salida).","Reenvío dentro del bloque de la novedad, mismo color, sin tarjeta blanca.","Firma y foto del cumplido al ancho del botón.","«Reportó» siempre y sala a cargo sin repetir a quien aprobó por Telegram.","Fotos y firma visibles en el correo web."],
+      problemas: ["El botón de parada con el texto completo se cortaba en el celular.","«Reportó» se ocultaba si el nombre ya salía en «GPS de …»."],
+      archivos: ["app/rastreo.html","servidor/lib/correo_plantillas.php","servidor/api/index.php"]
+    },
     {
       v: "1.9.83", fecha: "25 nov 2026", titulo: "Paradas a mano, sala a cargo, correo de salida, fotos y precintos",
       chips: [["ok","3201/3201 pruebas"],["ok","Paradas sin GPS"],["ok","Fotos en Por aprobar"]],
