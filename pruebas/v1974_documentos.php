@@ -37,7 +37,7 @@ try {
   $T('novedad A: las cédulas siguen ocultas en los correos de novedad', strpos($h, 'CC-1111') === false);
   $T('novedad A: equipo en 2 columnas (3 personas: 2 + 1) que se apilan en el celular', substr_count($h, 'class="cs eq"') === 3 && strpos($h, '.eq{padding:0!important}') !== false);
   $pB = strpos($h, 'GUIA-74'); $pT = strpos($h, 'Punto Setenta');
-  $T('novedad A: la guía con código de barras arriba, en la cabecera a la derecha', $pB !== false && $pT !== false && $pB < $pT && preg_match('#<td class="cs" align="right"[^>]*>.{0,9000}?GUIA-74#s', $h) === 1);
+  $T('novedad A: la guía con código de barras arriba, en la cabecera a la derecha', $pB !== false && $pT !== false && $pB < $pT && preg_match('#<td class="cs"[^>]*align="right"[^>]*>.{0,9000}?GUIA-74#s', $h) === 1);
   $T('novedad A: llegada estimada, avance en % y tabla «Reportes del servicio» (hora, ubicación, novedad)', strpos($h, 'Llegada estimada') !== false && preg_match('/En ruta<span[^>]*> · \d+ %/', $h) === 1 && strpos($h, 'REPORTES DEL SERVICIO') !== false && strpos($h, '>HORA<') !== false);
   $T('novedad A: pie con los datos de la empresa en pares (ID fiscal, sala 24 h)', strpos($h, 'ID FISCAL') !== false && strpos($h, '900.744.744-4') !== false && strpos($h, 'SALA DE CONTROL 24 H') !== false);
   // ejemplos del panel

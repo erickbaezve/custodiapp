@@ -11,6 +11,7 @@ El detalle de cada versión, con los problemas encontrados y los pendientes, est
 - Correos, PDF y cumplidos: nombre real del custodio, quién aprobó y «Sala de control a cargo» (operadores y coordinadores del servicio).
 - Link público: quién reportó (y quién aprobó) en cada reporte y «Sala de control a cargo».
 - Todos los botones «Descargar» bajan el PDF sin abrir la impresión (link público, enlace del correo, panel en el navegador, Analítica, factura de licencias).
+- Código de barras de la guía en el correo a todo el ancho (imagen nítida, escaneable; probado con lector).
 - Equipo del servicio en el correo: sin el número de teléfono; botones con los logos de WhatsApp y Telegram (íconos con la versión en la dirección para que el correo no use el viejo).
 
 ## 1.9.82 (25-nov-2026)

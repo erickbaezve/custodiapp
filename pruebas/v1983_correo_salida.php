@@ -32,5 +32,15 @@ try {
   $T('al enviar, los iconos llevan ?v=<versión> (el de WhatsApp antes era una burbuja y los correos lo tenían guardado)', strpos($co, "icons/correo/[a-z]+-[wk]\\.png)\"#', '\$1?v=' . RCC_VERSION") !== false);
   $wa = imagecreatefrompng('icons/correo/wa-k.png'); $T('el icono de WhatsApp es el logo (círculo con el teléfono), no la burbuja cuadrada', $wa && (imagecolorat($wa, 24, 24) >> 24) > 60 && (imagecolorat($wa, 4, 4) >> 24) > 100);
   $T('link público: «quien» corto con el nombre real del custodio y quién aprobó; la API lo manda con la sala a cargo', crep_quien_corto(['fuente' => 'escolta', 'porNombre' => 'Custodio', 'escoltaNombre' => 'Pedro', 'aprobadoNombre' => 'Marta (Coordinador)']) === 'Reportó: Pedro · Aprobó: Marta (Coordinador)' && crep_quien_corto(['porNombre' => 'Luisa']) === 'Reportó: Luisa' && strpos(file_get_contents('api/index.php'), "'quien' => crep_quien_corto(\$d)") !== false && strpos(file_get_contents('api/index.php'), "'salaCargo' => crep_sala_nombres(") !== false);
+  // código de barras a todo el ancho: imagen PNG nítida que se escala pareja (las celdas de tabla se deforman al estirarse)
+  $png = crep_barras_png('ADV-261125-001'); $im = $png ? imagecreatefromstring($png) : null;
+  $okZ = $im && imagesx($im) === 836 && imagesy($im) === 120; if ($okZ) for ($x = 0; $x < 40; $x++) { if ((imagecolorat($im, $x, 60) & 0xFF) < 200 || (imagecolorat($im, imagesx($im) - 1 - $x, 60) & 0xFF) < 200) $okZ = false; }
+  $T('código de barras: PNG de 4 px por módulo con 10 módulos blancos a cada lado (zona de silencio)', $okZ && (imagecolorat($im, 40, 60) & 0xFF) < 50);
+  $zb = trim((string) @shell_exec('command -v zbarimg')); if ($zb !== '') { $tmp = tempnam(sys_get_temp_dir(), 'bc'); $i2 = imagescale($im, 334 * 3); $c2 = imagecreatetruecolor(imagesx($i2) + 60, imagesy($i2) + 60); imagefill($c2, 0, 0, imagecolorallocate($c2, 255, 255, 255)); imagecopy($c2, $i2, 30, 30, 0, 0, imagesx($i2), imagesy($i2)); imagepng($c2, $tmp);
+    $T('código de barras: escalado al ancho de un celular se lee con un lector (zbar)', trim((string) shell_exec('zbarimg -q --raw ' . escapeshellarg($tmp) . ' 2>/dev/null')) === 'ADV-261125-001'); @unlink($tmp); }
+  $GLOBALS['CREP_TPL_FORZADO'] = 'A'; $h = crep_armar('p1983', $s + ['estado' => 'ruta'], $ini, ['att' => []])['htmlBody'];
+  $T('correo: el código va como imagen a todo el ancho (width 100%, máx. 460 px) con dirección firmada', preg_match('#<img src="[^"]*api/index\.php\?r=barras&amp;c=P-1983&amp;f=[a-f0-9]{24}"[^>]*width:100%;max-width:460px#', $h) === 1);
+  $api = file_get_contents('api/index.php'); $inl = []; $h2 = correo_incrustar($h, $inl);
+  $T('la imagen del código va incrustada al enviar (cid) y el servidor solo la entrega con la firma', count(array_filter(array_keys($inl), fn($k) => strpos($k, 'barras') === 0)) === 1 && strpos($h2, 'cid:barras') !== false && strpos($api, "hash_equals(correo_foto_firma('barras:' . \$c)") !== false);
 } catch (Throwable $x) { $T('error inesperado: ' . $x->getMessage(), false); }
 echo "\n$ok/$n\n"; exit($ok === $n ? 0 : 1);

@@ -86,6 +86,13 @@ if ($r === 'pub_img') {
     if ($b === null || strpos($f['tipo'], 'image/') !== 0) { http_response_code(404); exit; }
     header('Content-Type: ' . $f['tipo']); header('Cache-Control: public, max-age=604800'); header('Content-Length: ' . strlen($b)); echo $b; exit;
 }
+if ($r === 'barras') {
+    // 1.9.83: código de barras de la guía para los correos (PNG nítido a todo el ancho); solo con la firma del servidor
+    limite('barras:' . ip_cliente(), 300, 5); require_once __DIR__ . '/../lib/correo.php'; require_once __DIR__ . '/../lib/correo_reporte.php';
+    $c = (string) ($_GET['c'] ?? ''); if ($c === '' || !hash_equals(correo_foto_firma('barras:' . $c), strtolower((string) ($_GET['f'] ?? '')))) { http_response_code(404); exit; }
+    $b = crep_barras_png($c); if ($b === null) { http_response_code(404); exit; }
+    header('Content-Type: image/png'); header('Cache-Control: public, max-age=31536000, immutable'); header('Cross-Origin-Resource-Policy: cross-origin'); header('Content-Length: ' . strlen($b)); echo $b; exit;
+}
 if ($r === 'logo') {
     // Logo de la empresa para correos y la página pública: solo sirve el logo configurado en la marca (no otras fotos)
     limite('logo:' . ip_cliente(), 300, 5);

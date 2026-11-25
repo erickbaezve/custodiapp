@@ -52,7 +52,8 @@ function ct_logo($M, $tam, $fondo, $tinta, $redondo = false) {
 }
 function ct_barras($M, $alto, $caja = true) {
     if ($M['guia'] === '') return '';
-    $b = '<table class="bw" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 auto"><tr><td style="background:#ffffff;padding:6px 8px 4px">' . crep_barras($M['guia'], $alto) . '</td></tr><tr><td style="background:#ffffff;text-align:center;padding:0 8px 6px;font:bold 12px Arial,Helvetica,sans-serif;letter-spacing:2px;color:#16202b">' . crep_e($M['guia']) . '</td></tr></table>';
+    /* 1.9.83: a todo el ancho disponible (en el celular de borde a borde), máx. 460 px, con zona de silencio para que se pueda escanear */
+    $b = '<table class="bw" width="100%" cellpadding="0" cellspacing="0" style="width:100%;max-width:460px;border-collapse:collapse;margin:0 auto"><tr><td style="background:#ffffff;padding:6px 0 4px">' . crep_barras_img($M['guia']) . '</td></tr><tr><td style="background:#ffffff;text-align:center;padding:0 8px 6px;font:bold 13px Arial,Helvetica,sans-serif;letter-spacing:2px;color:#16202b">' . crep_e($M['guia']) . '</td></tr></table>';
     return $caja ? '<table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e3e8ed;border-radius:10px;border-collapse:separate"><tr><td style="padding:6px">' . $b . '</td></tr></table>' : $b;
 }
 function ct_ruta($M, $tam, $tinta, $flecha) {
@@ -224,7 +225,7 @@ function crep_tpl_A($M) {
     $tit = $ini ? 'Su carga salió de ' . $M['oCorta'] : ($M['novTipo'] ?: 'Reporte de ubicación');
     $chip = $ini ? ct_chip('ini', 'Inicio de ruta') : ct_chip($M['nivel'], CREP_NIV_COL[$M['nivel']][2] . ' · ' . ($M['novTipo'] ?: 'Sin novedad'));
     $head = '<table width="100%" cellpadding="0" cellspacing="0"><tr><td class="cs" valign="middle"><table cellpadding="0" cellspacing="0"><tr><td width="64" valign="middle" style="padding-right:12px">' . ct_logo($M, 50, $M['BK'], $M['BCt']) . '</td><td valign="middle"><div style="font-size:17px;font-weight:bold">' . ct_nom($M) . '</div><div style="font-size:13px;color:#5b6876">' . crep_e($sub) . '</div></td></tr></table></td>'
-        . '<td class="cs" align="right" valign="middle" style="padding-top:8px">' . ct_barras($M, 40, false) . '</td></tr></table>'
+        . '<td class="cs" width="44%" align="right" valign="middle" style="padding-top:8px">' . ct_barras($M, 40, false) . '</td></tr></table>'
         . '<div style="padding-top:14px">' . $chip . '</div><div class="big" style="font-size:22px;font-weight:bold;line-height:1.25;padding-top:8px">' . crep_e($tit) . '</div>'
         . '<div style="padding-top:10px">' . ct_ruta($M, 34, '#16202b', '#16202b') . '</div><div style="font-size:14px;color:#5b6876;padding-top:4px">' . crep_e(implode(' · ', array_filter([$M['rutaTxt'], $M['kmTxt'] ?? '']))) . '</div>'
         . '<div style="padding-top:14px">' . ct_pasos_A($M) . '</div>';
@@ -249,7 +250,7 @@ function ct_t2($a, $b, $gap = 12) { // dos tarjetas lado a lado (una debajo de o
 function crep_tpl_A_fin($M) {
     $lab = fn($t, $mt = 0) => '<div style="font-size:11px;font-weight:bold;letter-spacing:1.2px;color:#5b6876;padding:' . $mt . 'px 0 6px">' . $t . '</div>';
     $head = '<table width="100%" cellpadding="0" cellspacing="0"><tr><td class="cs" valign="middle"><table cellpadding="0" cellspacing="0"><tr><td width="60" valign="middle" style="padding-right:12px">' . ct_logo($M, 48, $M['BK'], $M['BCt']) . '</td><td valign="middle"><div style="font-size:16px;font-weight:bold">' . ct_nom($M) . '</div><div style="font-size:13px;color:#5b6876">Cumplido de entrega</div></td></tr></table></td>'
-        . '<td class="cs" align="right" valign="middle" style="padding-top:6px">' . ct_barras($M, 40, false) . '</td></tr></table>';
+        . '<td class="cs" width="44%" align="right" valign="middle" style="padding-top:6px">' . ct_barras($M, 40, false) . '</td></tr></table>';
     $head .= '<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;background:#e3f3ea;border-radius:12px;margin-top:14px"><tr><td width="58" valign="middle" style="padding:14px 0 14px 16px"><table cellpadding="0" cellspacing="0" style="border-collapse:separate"><tr><td width="44" height="44" align="center" valign="middle" style="width:44px;height:44px;padding:0;vertical-align:middle;border-radius:22px;background:#1f7a4d;color:#ffffff;text-align:center;font-size:24px;line-height:1;font-weight:bold">&#10003;</td></tr></table></td>'
         . '<td valign="middle" style="padding:14px 16px 14px 12px"><div style="font-size:22px;font-weight:bold;color:#1f6b3a">Carga entregada</div><div style="font-size:14px;color:#1f6b3a">' . crep_e($M['fecha']) . '</div></td></tr></table>';
     $head .= '<div style="padding-top:14px">' . ct_ruta($M, 28, '#16202b', '#16202b') . '</div><div style="font-size:13px;color:#5b6876;padding-top:4px">' . crep_e($M['rutaTxt']) . '</div>';

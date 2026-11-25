@@ -25,7 +25,7 @@ try {
   foreach (['A', 'B', 'C'] as $t) {
     $marca(['nov' => $t, 'cum' => $t]);
     $h = $armar($crit);
-    $T("$t: logo o iniciales, nombre de la empresa y guía con código de barras", strpos($h, 'Empresa Prueba') !== false && strpos($h, '>EP<') !== false && strpos($h, 'GUIA-73') !== false && substr_count($h, 'width:1px') + substr_count($h, 'width:2px') > 20);
+    $T("$t: logo o iniciales, nombre de la empresa y guía con código de barras", strpos($h, 'Empresa Prueba') !== false && strpos($h, '>EP<') !== false && strpos($h, 'GUIA-73') !== false && (substr_count($h, 'width:1px') + substr_count($h, 'width:2px') > 20 || strpos($h, 'r=barras&amp;c=GUIA-73') !== false)); /* 1.9.83: el código va como imagen a todo el ancho */
     $T("$t: novedad crítica en rojo y el historial con su color (precaución ámbar, inicio azul)", strpos($h, '#b3261e') !== false && strpos($h, 'Desvío de ruta no autorizado') !== false && strpos($h, '#8a5a00') !== false && strpos($h, '#1d5fa8') !== false);
     $T("$t: mapa de rutas con leyenda (planificada y recorrido real) y botón de seguimiento", strpos($h, 'https://x.test/mapa.png') !== false && strpos($h, 'Ruta planificada') !== false && stripos($h, 'Recorrido real') !== false && strpos($h, 'seguimiento.html?t=tk1') !== false);
     $T("$t: equipo, paradas y pie con los datos de la empresa y la baja", strpos($h, 'Chofer Prueba') !== false && strpos($h, 'Parada Uno') !== false && strpos($h, 'Empresa Prueba S.A.S.') !== false && strpos($h, 'r=baja') !== false);

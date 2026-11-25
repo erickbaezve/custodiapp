@@ -316,6 +316,13 @@ function correo_incrustar($html, &$inline) {
             return 'cid:' . $cid;
         } catch (Throwable $e) { return $m[0]; }
     }, $html);
+    // 1.9.83: el código de barras de la guía (imagen) también va incrustado
+    $html = preg_replace_callback('#https?://[^"\'\s>]*?api/index\.php\?r=barras(?:&|&amp;)c=([^"\'\s>&]+)(?:&|&amp;)f=([a-f0-9]{24})#i', function ($m) use (&$inline) {
+        try { $c = rawurldecode($m[1]); if (!hash_equals(correo_foto_firma('barras:' . $c), strtolower($m[2]))) return $m[0];
+            require_once __DIR__ . '/correo_reporte.php'; $b = crep_barras_png($c); if ($b === null) return $m[0];
+            $cid = 'barras' . substr(sha1($c), 0, 16) . '@custodiapp'; $inline[$cid] = ['bytes' => $b, 'tipo' => 'image/png', 'nombre' => 'guia.png']; return 'cid:' . $cid;
+        } catch (Throwable $e) { return $m[0]; }
+    }, $html);
     // 1.9.82: también las fotos de los reportes (enlace firmado pub_img&id=…&f=…)
     $html = preg_replace_callback('#https?://[^"\'\s>]*?api/index\.php\?r=pub_img(?:&|&amp;)id=([a-f0-9]{32})(?:&|&amp;)f=([a-f0-9]{24})#i', function ($m) use (&$inline) {
         try {

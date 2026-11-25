@@ -76,6 +76,24 @@ function crep_barras($txt, $alto = 30) {
     foreach ($cod as $c) { $p = $C[$c]; for ($j = 0; $j < strlen($p); $j++) $td .= '<td width="' . (int) $p[$j] . '" style="width:' . (int) $p[$j] . 'px;height:' . $alto . 'px;padding:0;font-size:0;line-height:0;background:' . ($j % 2 === 0 ? '#111111' : '#ffffff') . '"></td>'; }
     return '<table cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 auto"><tr>' . $td . '</tr></table>';
 }
+/* 1.9.83: código de barras a todo el ancho (en el celular de borde a borde) sin perder la lectura. Las barras hechas con celdas de tabla
+   se redondean a píxeles enteros al estirarlas y el código deja de leerse; por eso va como imagen PNG nítida (4 px por módulo, 10 módulos
+   blancos a cada lado), que el programa de correo escala de forma pareja. La dirección lleva la firma del servidor (como las fotos). */
+function crep_barras_png($txt) {
+    $txt = preg_replace('/[^\x20-\x7e]/', '', (string) $txt); if ($txt === '' || strlen($txt) > 40 || !function_exists('imagecreatetruecolor')) return null;
+    $C = explode(' ', CREP_C128); $cod = [104]; $sum = 104;
+    for ($i = 0; $i < strlen($txt); $i++) { $v = ord($txt[$i]) - 32; $cod[] = $v; $sum += $v * ($i + 1); }
+    $cod[] = $sum % 103; $cod[] = 106; $M = []; foreach ($cod as $c) { $p = $C[$c]; for ($j = 0; $j < strlen($p); $j++) $M[] = [(int) $p[$j], $j % 2 === 0]; }
+    $k = 4; $Q = 10; $W = (array_sum(array_column($M, 0)) + 2 * $Q) * $k; $H = 120;
+    $im = imagecreatetruecolor($W, $H); $bl = imagecolorallocate($im, 255, 255, 255); $ng = imagecolorallocate($im, 17, 17, 17); imagefill($im, 0, 0, $bl);
+    $x = $Q * $k; foreach ($M as [$n, $neg]) { if ($neg) imagefilledrectangle($im, $x, 0, $x + $n * $k - 1, $H - 1, $ng); $x += $n * $k; }
+    ob_start(); imagepng($im, null, 9); $b = ob_get_clean(); imagedestroy($im); return $b;
+}
+function crep_barras_url($txt) { require_once __DIR__ . '/correo.php'; $txt = (string) $txt; return url_base() . 'api/index.php?r=barras&c=' . rawurlencode($txt) . '&f=' . correo_foto_firma('barras:' . $txt); }
+function crep_barras_img($txt, $max = 460) {
+    if (!function_exists('imagecreatetruecolor')) return crep_barras($txt, 40);
+    return '<img src="' . crep_e(crep_barras_url($txt)) . '" width="' . $max . '" alt="' . crep_e($txt) . '" style="display:block;width:100%;max-width:' . $max . 'px;height:auto;border:0;margin:0 auto;background:#ffffff">';
+}
 function crep_cabecera($BM, $BC, $BK, $BCt, $guia, $nrep) {
     $md = in_array($BM['cabecera'] ?? '', ['logo', 'nombre', 'completo'], true) ? $BM['cabecera'] : 'ambos';
     $a = (int) ($BM['cabAlto'] ?? 0); $h = ($a >= 28 && $a <= 96) ? $a : 46;
