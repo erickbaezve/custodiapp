@@ -40,13 +40,15 @@ function crep_nov_estado($tipo) {
     return CREP_NOVEDADES[$tipo] ?? '';
 }
 function crep_es_ini($r) { return ($r['novedadTipo'] ?? '') === 'Inicio de ruta'; }
+/* 1.9.83: un reporte antes de salir (en el punto de salida esperando la carga, cargando, programado) nunca es «Su carga salió» */
+function crep_antes_salida($r) { return in_array($r['estado'] ?? '', ['cargue', 'programado'], true) || in_array($r['novedadTipo'] ?? '', ['En el punto de salida, esperando la carga', 'Cargando en origen', 'Recogiendo mercancía'], true); }
 function crep_es_fin($r) { return ($r['estado'] ?? '') === 'entregado' || ($r['novedadTipo'] ?? '') === 'Llegada a destino'; }
 function crep_nivel($r) {
     if (($r['estado'] ?? '') === 'novedad' || crep_nov_estado($r['novedadTipo'] ?? '') === 'novedad') return 'crit';
     if (!empty($r['demora']) || ($r['estado'] ?? '') === 'detenido' || crep_nov_estado($r['novedadTipo'] ?? '') === 'detenido' || in_array($r['novedadTipo'] ?? '', CREP_PRECAUCION, true)) return 'prec';
     return 'ok';
 }
-function crep_quien($r) { if (($r['fuente'] ?? '') === 'escolta') return 'Enviado por el custodio' . (!empty($r['aprobadoNombre']) ? ' - Aprobado por ' . $r['aprobadoNombre'] : ''); return (string) (($r['porNombre'] ?? '') ?: (($r['escoltaNombre'] ?? '') ?: '-')); }
+function crep_quien($r) { if (($r['fuente'] ?? '') === 'escolta') return 'Enviado por el custodio' . (!empty($r['escoltaNombre']) ? ' ' . $r['escoltaNombre'] : '') . (!empty($r['aprobadoNombre']) ? ' - Aprobado por ' . $r['aprobadoNombre'] : ''); return (string) (($r['porNombre'] ?? '') ?: (($r['escoltaNombre'] ?? '') ?: '-')); }
 function crep_extras($r) {
     $o = [];
     if (in_array($r['entregaTipo'] ?? '', ['parcial', 'danos'], true)) $o[] = (($r['entregaTipo'] === 'parcial') ? 'Entrega parcial' : 'Entrega con mercancía dañada') . (!empty($r['entregaDet']) ? ': ' . $r['entregaDet'] : '');
@@ -207,7 +209,7 @@ function crep_armar($sid, $s, $r, $o = []) {
     $precRoto = false; foreach ($hist as $h) if (($h['novedadTipo'] ?? '') === 'Precinto roto o alterado') $precRoto = true;
     $P = array_values((array) ($s['precintos'] ?? [])); $npre = count($P);
     $cap = 'style="font-size:11px;letter-spacing:1px;color:#5b6876;font-weight:bold;text-transform:uppercase"';
-    $tipoE = (($r['estado'] ?? '') === 'entregado' || crep_es_fin($r)) ? 'fin' : ((crep_es_ini($r) || $nH <= 1) && $reenvio === '' ? 'ini' : '');
+    $tipoE = (($r['estado'] ?? '') === 'entregado' || crep_es_fin($r)) ? 'fin' : ((crep_es_ini($r) || ($nH <= 1 && !crep_antes_salida($r))) && $reenvio === '' ? 'ini' : '');
     $fq = (int) ($s['frecuencia'] ?? 0); $fqT = $fq ? ($fq >= 60 ? ($fq / 60) . ($fq === 60 ? ' hora' : ' horas') : $fq . ' minutos') : '';
     $A0 = crep_ciudad($s['origen'] ?? ''); $B0 = crep_ciudad($s['destino'] ?? '');
     $especial = $tipoE === '' ? '' : '<tr><td class="rw" style="padding:32px 24px;background:' . ($tipoE === 'fin' ? '#1f7a4d' : $BK) . ';color:' . ($tipoE === 'fin' ? '#ffffff' : $BKI) . ';text-align:center"><div class="eh1" style="font-size:22px;letter-spacing:3px;font-weight:bold;opacity:.9">' . ($tipoE === 'fin' ? 'CARGA ENTREGADA' : 'INICIO DE SERVICIO') . '</div><div class="eh2" style="font-size:26px;font-weight:bold;margin-top:12px">' . crep_e($A0) . ' &rarr; ' . crep_e($B0) . '</div></td></tr>'
@@ -303,7 +305,7 @@ function crep_armar($sid, $s, $r, $o = []) {
             'eslogan' => (string) (($BM['eslogan'] ?? '') ?: 'Sala de control 24 h'), 'fechaDia' => crep_fdia($r['t'] ?? ''), 'fechaHora' => crep_fhora($r['t'] ?? ''),
             'pdfCum' => ($lic && !empty($IM['tk']) && $tipoE === 'fin') ? url_base() . 'seguimiento.html?t=' . $IM['tk'] . '&imprimir=cumplido' : '',
             'equipo' => crep_equipo($personas, (string) ($s['numero'] ?? ''), (string) ($s['placa'] ?? ''), crep_doc_opc('tel')), 'paradas' => $PP,
-            'hist' => array_map($hx2, array_slice($hist, 1)), 'histTodo' => array_map($hx2, $hist), 'reenvio' => $reenvio, 'nAdj' => $nA, 'fUrls' => $fUrls, 'soloLogo' => (($BM['cabecera'] ?? '') === 'logo'), 'baja' => url_base() . 'api/index.php?r=baja'];
+            'hist' => array_map($hx2, array_slice($hist, 1)), 'histTodo' => array_map($hx2, $hist), 'reenvio' => $reenvio, 'nAdj' => $nA, 'fUrls' => $fUrls, 'sala' => crep_sala_nombres($hist), 'soloLogo' => (($BM['cabecera'] ?? '') === 'logo'), 'baja' => url_base() . 'api/index.php?r=baja'];
         $html = crep_tpl_html($tpl, $M);
     } else {
         $html = '<style>@media only screen and (min-width:621px){.h5h{display:block!important}.fc{display:table-cell!important;width:50%!important}}@media only screen and (max-width:620px){.hx{font-size:14px!important}.ub{font-size:16px!important}.bmaps{display:block!important;text-align:center!important;box-sizing:border-box!important;width:100%!important;padding:11px 12px!important}.eh1{font-size:12px!important;letter-spacing:2px!important}.eh2{font-size:15px!important;margin-top:8px!important}.ebd{font-size:15px!important}.rw{padding-left:12px!important;padding-right:12px!important}.rt td{font-size:12px!important}.rs4{display:inline-block!important;width:50%!important;box-sizing:border-box}.h5h{display:none!important}.hc{display:block!important;width:auto!important;max-width:none!important;padding:3px 8px!important}.hcf{display:inline-block!important;width:42%!important}.hcf+.hcf{width:56%!important;text-align:right!important}.lbm{display:block!important}.hr{padding-top:6px!important;padding-bottom:6px!important}.egl{display:block!important;width:100%!important}.egc{display:block!important;width:100%!important;text-align:left!important;padding-top:12px!important}.ew{padding:0!important;background-color:#ffffff!important}.et{border-radius:0!important;max-width:100%!important}.dl,.dv{display:block!important;width:auto!important}.dl{border-bottom:0!important;padding-bottom:0!important;padding-top:10px!important}.dv{padding-top:2px!important}.eqc{display:block!important;width:100%!important;padding:0 0 8px!important}}</style>'
@@ -323,7 +325,7 @@ function crep_armar($sid, $s, $r, $o = []) {
         . '<tr><td style="padding:8px 16px 16px"><div style="background:' . $nbg . ';border-left:6px solid ' . $nfg . ';padding:12px 14px"><div style="font-size:11px;letter-spacing:1px;color:' . $nfg . ';font-weight:bold">NOVEDAD ' . mb_strtoupper($nlab) . '</div><div style="font-size:20px;font-weight:bold;color:' . $nfg . '">' . crep_e(($r['novedadTipo'] ?? '') ?: 'Sin novedad') . '</div>' . (!empty($r['novedad']) ? '<div style="font-size:15px;margin-top:4px;color:#16202b">' . crep_e($r['novedad']) . '</div>' : '') . '</div></td></tr>'
         . $chips . '</table></td></tr>'
         . '<tr><td class="rw" style="padding:4px 20px 12px"><table width="100%" cellpadding="0" cellspacing="0" style="background:#f3f6f9;border-radius:8px;table-layout:fixed"><tr>' . $resumen . '</tr></table></td></tr>'
-        . $fotos
+        . $fotos . (($SN = crep_sala_nombres($hist)) ? '<tr><td style="padding:0 20px 12px">' . ct_sala(['sala' => $SN]) . '</td></tr>' : '')
         . '<tr><td class="rw" style="padding:10px 20px"><div style="font-size:15px;font-weight:bold;margin-bottom:8px;padding-bottom:6px;border-bottom:2px solid #16202b">Datos del servicio</div>' . $equipo . '<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;border-spacing:0;border:1px solid #e3e8ed;border-radius:6px">' . $datos . '</table></td></tr>'
         . $anteriores
         . '<tr><td style="background:' . $BK . ';color:' . $BKI . ';padding:18px 20px;font-size:12px;line-height:1.6"><div style="color:' . $BKI . ';font-weight:bold;font-size:14px">' . crep_e($BM['nombre'] ?? '') . '</div>'

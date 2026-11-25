@@ -18,12 +18,27 @@ function crep_fhora($iso) { return crep_fecha($iso, 'g:i a'); }
 function crep_tag($h) { return crep_es_fin($h) ? 'fin' : (crep_es_ini($h) ? 'ini' : crep_nivel($h)); }
 /* de dónde viene la ubicación (1.9.72: el mapa solo con coordenadas adjuntas) */
 function crep_fuente($r) { // 1.9.82: de dónde salió la ubicación y quién hizo el reporte (operador, custodio o chofer)
-    $q = trim((string) ($r['porNombre'] ?? '') ?: (string) ($r['escoltaNombre'] ?? ''));
+    // 1.9.83: el reporte del custodio guarda porNombre «Custodio»: se muestra su nombre real y quién lo aprobó en la sala
+    $esc = ($r['fuente'] ?? '') === 'escolta'; $q = trim((string) ($esc ? (($r['escoltaNombre'] ?? '') ?: ($r['porNombre'] ?? '')) : (($r['porNombre'] ?? '') ?: ($r['escoltaNombre'] ?? ''))));
     if (!empty($r['fuenteGps'])) $b = !empty($r['gpsQuien']) ? 'GPS de ' . $r['gpsQuien'] : 'GPS';
     elseif (!empty($r['coords'])) $b = 'Ubicación adjunta';
     else $b = ($r['fuente'] ?? '') === 'escolta' ? 'Escrita por el custodio' : 'Escrita por la sala';
-    return $b . ($q !== '' && stripos($b, $q) === false ? ' · Reportó: ' . $q : '');
+    return $b . ($q !== '' && stripos($b, $q) === false ? ' · Reportó: ' . $q : '') . ($esc && !empty($r['aprobadoNombre']) ? ' · Aprobó: ' . $r['aprobadoNombre'] : '');
 }
+/* 1.9.83: operadores y coordinadores de la sala de control que atendieron el servicio (reportaron o aprobaron) */
+function crep_sala_nombres(array $hist) {
+    $o = []; $gen = ['', '-', 'custodio', 'sala de control', 'gps', 'sistema', 'coordinador'];
+    foreach ($hist as $h) {
+        $n = ($h['fuente'] ?? '') === 'escolta' || ($h['fuente'] ?? '') === 'telegram_escolta' ? (string) ($h['aprobadoNombre'] ?? '') : (string) (($h['porNombre'] ?? '') ?: ($h['aprobadoNombre'] ?? ''));
+        if (($h['fuente'] ?? '') !== 'escolta' && !empty($h['aprobadoNombre'])) $n2 = (string) $h['aprobadoNombre']; else $n2 = '';
+        foreach ([$n, $n2] as $x) { $x = trim($x); $k = mb_strtolower(preg_replace('/\s*\((Operador|Coordinador)\)$/u', '', $x));
+            if (in_array($k, $gen, true) || strpos($k, 'custodio ·') === 0) continue;
+            if (!isset($o[$k]) || strpos($x, '(') !== false) $o[$k] = $x; }
+    }
+    return array_values($o);
+}
+function ct_sala($M) { $L = (array) ($M['sala'] ?? []); if (!$L) return '';
+    return '<div style="font-size:11px;font-weight:bold;letter-spacing:1px;color:#5b6876;padding-top:10px">SALA DE CONTROL A CARGO</div><div style="font-size:14px;color:#16202b;padding-top:4px">' . crep_e(implode(' · ', $L)) . '</div>'; }
 
 /* ---------- piezas comunes ---------- */
 function ct_logo($M, $tam, $fondo, $tinta, $redondo = false) {
@@ -165,8 +180,8 @@ function ct_pie_texto($M) {
 }
 function ct_reenvio($M) { return $M['reenvio'] !== '' ? '<div style="background:#e2edf9;color:#1d5fa8;padding:8px 14px;border-radius:8px;font-weight:bold;font-size:13px">REENVÍO · ' . crep_e($M['reenvio']) . '</div>' : ''; }
 function ct_fotos($M) { // 1.9.82: las fotos se ven en el correo; abajo, cuántas van adjuntas en tamaño original
-    $u = (array) ($M['fUrls'] ?? []); if (!$u && !$M['nAdj']) return '';
-    return '<div style="font-size:11px;font-weight:bold;letter-spacing:1px;color:#5b6876">FOTOS DEL REPORTE (' . (count($u) ?: $M['nAdj']) . ')</div>' . crep_galeria($u) . ($M['nAdj'] ? '<div style="font-size:13px;color:#5b6876;padding-top:6px">📎 ' . $M['nAdj'] . ' foto' . ($M['nAdj'] > 1 ? 's adjuntas' : ' adjunta') . ' en tamaño original</div>' : ''); }
+    $u = (array) ($M['fUrls'] ?? []); if (!$u && !$M['nAdj']) return ct_sala($M);
+    return '<div style="font-size:11px;font-weight:bold;letter-spacing:1px;color:#5b6876">FOTOS DEL REPORTE (' . (count($u) ?: $M['nAdj']) . ')</div>' . crep_galeria($u) . ($M['nAdj'] ? '<div style="font-size:13px;color:#5b6876;padding-top:6px">📎 ' . $M['nAdj'] . ' foto' . ($M['nAdj'] > 1 ? 's adjuntas' : ' adjunta') . ' en tamaño original</div>' : '') . ct_sala($M); }
 /* 1.9.82: nombre de la empresa junto al logo; vacío si en Marca se eligió «solo el logo» */
 function ct_nom($M) { return !empty($M['soloLogo']) && $M['logo'] !== '' ? '' : crep_e($M['empresa']); }
 

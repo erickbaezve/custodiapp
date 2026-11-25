@@ -231,7 +231,8 @@ try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = n
     S.syncing = true; S.again = false; badge();
     return allOf("outbox").then(function (box) {
       // 1) fotos primero
-      var fotos = box.filter(function (o) { return o.k === "foto"; });
+      var fotos = box.filter(function (o) { return o.k === "foto"; }), pend = {};
+      // 1.9.83: si una foto no alcanzó a subir (señal débil, error temporal), el reporte que la usa espera en la cola: así la sala nunca lo recibe sin su foto
       return fotos.reduce(function (p, o) {
         return p.then(function () {
           return photoBlob(o.fid).then(function (b) {
@@ -244,11 +245,12 @@ try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = n
                 return tx("outbox", "readwrite", function (s) { s.delete(o.seq); });
               }
               if (e && e.status === 401) throw e;
+              pend[o.fid] = 1;
               // sin conexión o error temporal: se reintenta en la próxima sincronización, sin frenar los reportes
             });
           });
         });
-      }, Promise.resolve()).then(function () { return box.filter(function (o) { return o.k !== "foto"; }); });
+      }, Promise.resolve()).then(function () { var ids = Object.keys(pend), esp = {}; return box.filter(function (o) { if (o.k === "foto") return false; if (!ids.length) return true; var j = JSON.stringify(o.data || ""); if (esp[o.path] || ids.some(function (id) { return j.indexOf(id) >= 0; })) { esp[o.path] = 1; return false; } return true; }); });
     }).then(function (ops) {
       // 2) cambios y 3) descarga
       function ronda(ops) {

@@ -26518,5 +26518,80 @@
 "de ruta",
 "of route",
 "de rota"
+],
+[
+"(ya llegó)",
+"(already arrived)",
+"(já chegou)"
+],
+[
+"(ya salió)",
+"(already left)",
+"(já saiu)"
+],
+[
+"No marcar ninguna parada",
+"Do not mark any stop",
+"Não marcar nenhuma parada"
+],
+[
+"Otra parada (no programada): la ubicación escrita arriba",
+"Another stop (not planned): the location written above",
+"Outra parada (não programada): a localização escrita acima"
+],
+[
+"Queda anotada con la hora y quién la marcó, aunque la parada no tenga coordenadas.",
+"It is recorded with the time and who marked it, even if the stop has no coordinates.",
+"Fica registrada com a hora e quem a marcou, mesmo que a parada não tenha coordenadas."
+],
+[
+"¿A qué parada llegaron?",
+"Which stop did you arrive at?",
+"Em qual parada vocês chegaram?"
+],
+[
+"¿De qué parada salen?",
+"Which stop are you leaving?",
+"De qual parada vocês estão saindo?"
+],
+[
+"▶ Salimos de la parada",
+"▶ We left the stop",
+"▶ Saímos da parada"
+],
+[
+"▶ Salió de la parada",
+"▶ Left the stop",
+"▶ Saiu da parada"
+],
+[
+"🅿 Llegamos a la parada",
+"🅿 We arrived at the stop",
+"🅿 Chegamos à parada"
+],
+[
+"🅿 Llegó a la parada",
+"🅿 Arrived at the stop",
+"🅿 Chegou à parada"
+],
+[
+"SALA DE CONTROL A CARGO",
+"CONTROL ROOM IN CHARGE",
+"SALA DE CONTROLE RESPONSÁVEL"
+],
+[
+" · Aprobó: ",
+" · Approved by: ",
+" · Aprovou: "
+],
+[
+"Sala de control a cargo",
+"Control room in charge",
+"Sala de controle responsável"
+],
+[
+"Aprobó:",
+"Approved by:",
+"Aprovou:"
 ]
 ]

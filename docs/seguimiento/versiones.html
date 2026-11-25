@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.82",
+  actual: "1.9.83",
   fechaActual: "24 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.83", fecha: "25 nov 2026", titulo: "Paradas a mano, sala a cargo, correo de salida, fotos y precintos",
+      chips: [["ok","PRUEBAS"],["ok","Paradas sin GPS"],["ok","Fotos en Por aprobar"]],
+      hecho: ["Custodio, chofer, operador o coordinador marcan «llegó» y «salió» de cada parada (hora y quién), aunque no tenga coordenadas.","Paradas no programadas se agregan a la ruta.","Arreglo: «En el punto de salida, esperando la carga» ya no envía «Su carga salió».","Arreglo: el reporte espera a que su foto suba; en Por aprobar ya sale la foto.","Precintos del panel de custodios iguales a En Ruta.","Correos, PDF y cumplidos: nombre del custodio, quién aprobó y «Sala de control a cargo»."],
+      problemas: ["El primer reporte del servicio se trataba como inicio aunque fuera de antes de salir.","La cola enviaba el reporte aunque su foto no hubiera subido."],
+      archivos: ["app/rastreo.html","servidor/rcc-offline.js","servidor/lib/correo_reporte.php","servidor/lib/correo_plantillas.php"]
+    },
     {
       v: "1.9.82", fecha: "25 nov 2026", titulo: "Fotos en los correos, firma, quién reportó y solo el logo",
       chips: [["ok","3157/3157 pruebas"],["ok","Fotos dentro del correo"],["ok","Link en 2 columnas"]],

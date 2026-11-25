@@ -2,6 +2,14 @@
 
 El detalle de cada versión, con los problemas encontrados y los pendientes, está en `docs/BITACORA.md`. Los informes de auditoría están en `docs/auditoria/`.
 
+## 1.9.83 (25-nov-2026)
+
+- Paradas marcadas a mano por el custodio, chofer, operador o coordinador (llegó/salió, hora y quién), aunque la parada no tenga coordenadas; paradas no programadas.
+- Arreglo: «En el punto de salida, esperando la carga» ya no envía «Su carga salió».
+- Arreglo: el reporte del custodio espera a que su foto suba; en «Por aprobar» ya no aparece sin foto.
+- Precintos del panel de custodios y choferes iguales a los de En Ruta.
+- Correos, PDF y cumplidos: nombre real del custodio, quién aprobó y «Sala de control a cargo» (operadores y coordinadores del servicio).
+
 ## 1.9.82 (25-nov-2026)
 
 - Fotos del reporte dentro del correo en todos los diseños (y adjuntas); arreglo: el correo salía sin fotos cuando la app no podía bajarlas.

@@ -218,6 +218,8 @@ P = [
     ("1.9.80: panel de licencias → «Correos»: textos, activar/desactivar, copias y diseño", ["zsh", "pruebas/v1980_lic_correos.sh", str(L), str(W / "lic_correos.txt")]),
     ("1.9.81: los 5 diseños del PDF del reporte y del cumplido son distintos (tabla, línea de tiempo, ejecutivo, tarjetas, minimalista)", ["node", "pruebas/v1981_pdf_disenos.js"]),
     ("1.9.82: fotos del reporte dentro del correo (también si la app no las adjuntó), firma y foto en el cumplido, quién reportó y «solo el logo»", ["php", "pruebas/v1982_fotos_correo.php", str(srv)]),
+    ("1.9.83: paradas marcadas a mano (sin coordenadas), precintos del panel de custodios como En Ruta, el reporte espera su foto en la cola; sala de control a cargo en los PDF", ["node", "pruebas/v1983_paradas.js"]),
+    ("1.9.83: «En el punto de salida, esperando la carga» no avisa que la carga salió; quién reportó y la sala de control a cargo en los correos", ["php", "pruebas/v1983_correo_salida.php", str(srv)]),
     ("Telemetría en la app (1.9.63)", ["node", "pruebas/v1963_telemetria_ui.js"]),
     ("Navegación: mapa que gira con el rumbo, rutas alternas y aviso de vía (1.9.65)", ["node", "pruebas/v1965_nav_rumbo.js"]),
     ("Vista en lista de Camiones y bases de datos en el celular (1.9.65)", ["node", "pruebas/v1965_lista_movil.js"]),
