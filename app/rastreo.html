@@ -5415,6 +5415,7 @@ function cumplidoHtml(s,R){var A=(R||[]).slice().sort(function(a,b){return Strin
   '<div class="ibox"><h3>Firma de quien recibe</h3>'+(ent.firma?'<div class="ifot"><figure><img src="'+BLOB()+esc(ent.firma)+'" alt="Firma" style="max-height:140px;background:#fff"><figcaption>'+esc(nom)+(doc?" · "+esc(doc):"")+'</figcaption></figure></div>':'<p class="small">Sin firma registrada en el sistema.</p>')+(fotos.length?'<div class="ifot">'+fotos.slice(0,6).map(function(f){return '<img src="'+BLOB()+esc(f)+'" alt="">'}).join("")+'</div>':"")+'</div>'+
   salaPdfSec(A)+'<footer class="ifoot"><span>'+esc(m.nombre||"")+(m.rif?" · "+esc(m.rif):"")+' · Código de verificación '+esc(cod)+'</span><span>Generado el '+esc(fechaX(new Date().toISOString()))+' por '+esc(miNombre())+' · Documento confidencial</span></footer>'+creditoDoc()+'</div>'}
 /* ===== PDF como archivo (sin diálogo de impresión) ===== */
+/*@@PDF-INI@@ 1.9.83: de aquí hasta @@PDF-FIN@@ se copia tal cual a servidor/rcc-pdf.js (link público) al compilar */
 function pdfSvgImgs(root){var L=[].slice.call(root.querySelectorAll("image"));return Promise.all(L.map(function(n){var u=n.getAttribute("href")||n.getAttributeNS("http://www.w3.org/1999/xlink","href")||"";if(!u||/^data:/.test(u))return null;return fetch(u,{mode:"cors",credentials:"omit"}).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){return new Promise(function(ok,ko){var fr=new FileReader();fr.onload=function(){n.setAttribute("href",fr.result);n.removeAttributeNS("http://www.w3.org/1999/xlink","href");ok()};fr.onerror=ko;fr.readAsDataURL(b)})}).catch(function(){n.parentNode&&n.parentNode.removeChild(n)})}))}
 /* 1.9.2: cada imagen (logo, fotos, firma) se carga como en pantalla (con la cookie de fotos) y se reduce a 1400 px antes de armar el PDF.
    Antes se descargaba con fetch y, si fallaba o la foto del teléfono era muy pesada, quedaba en blanco (cumplido sin fotos ni logo). */
@@ -5479,8 +5480,12 @@ function pdfDesdeHtml(html){var WPX=816,PH=Math.round(WPX*792/612),MG=34,fr=null
           var y0=Math.round(y*sc),h=Math.max(1,Math.min(cv.height,Math.round(cut*sc))-y0),c2=document.createElement("canvas");c2.width=cv.width;c2.height=h;var x2=c2.getContext("2d");x2.fillStyle="#fff";x2.fillRect(0,0,c2.width,h);x2.drawImage(cv,0,y0,cv.width,h,0,0,cv.width,h);
           pags.push({w:cv.width,h:h,ph:h,top:Math.round(top*sc),d:pdfBytes(c2.toDataURL("image/jpeg",.92))});y=cut;pri=false}
         return pdfArmar(pags,cv.width)})})}).then(function(b){fin();return b},function(e){fin();throw e})}
+/* 1.9.83: descarga directa del PDF en el navegador (sin pasar por imprimir) */
+function pdfDescargarBlob(bytes,nombre){var b=new Blob([bytes],{type:"application/pdf"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=nombre;a.rel="noopener";a.style.display="none";document.body.appendChild(a);a.click();setTimeout(function(){try{a.remove()}catch(e){}URL.revokeObjectURL(u)},60000);return true}
+/*@@PDF-FIN@@*/
+/* 1.9.83: todo botón de descarga baja el PDF; nunca abre la impresión (antes, en el navegador sin la app instalada, caía a imprimir) */
 function pdfGuardar(html,nombre,fallback){toast("Generando PDF…");var dlP=window.claude&&window.claude.use?window.claude.use("downloads"):Promise.resolve(null);
-  return Promise.all([dlP,pdfDesdeHtml(html)]).then(function(a){var dl=a[0];if(!dl)throw new Error("sin descargas");return dl.save({filename:nombre,data:a[1],mimeType:"application/pdf"}).then(function(r){if(r&&r.status==="saved")toast("PDF descargado: "+nombre)})}).catch(function(e){if(e&&e.code==="cancelled")return;try{fallback&&fallback()}catch(x){toast("No se pudo generar el PDF.")}})}
+  return Promise.all([dlP.catch(function(){return null}),pdfDesdeHtml(html)]).then(function(a){var dl=a[0];if(!dl){pdfDescargarBlob(a[1],nombre);toast("PDF descargado: "+nombre);return}return dl.save({filename:nombre,data:a[1],mimeType:"application/pdf"}).then(function(r){if(r&&r.status==="saved")toast("PDF descargado: "+nombre)},function(e){if(e&&e.code==="cancelled")throw e;pdfDescargarBlob(a[1],nombre);toast("PDF descargado: "+nombre)})}).catch(function(e){if(e&&e.code==="cancelled")return;toast("No se pudo generar el PDF. Intente de nuevo.")})}
 function pdfNom(pref,s){return pref+"_"+String((s&&(s.numero||s.id))||"servicio").replace(/[^A-Za-z0-9._-]+/g,"_")+".pdf"}
 /* 1.9.73: PDF nuevo del cumplido y del reporte del servicio (Marca → Diseño de documentos · PDF «Nuevo»). Estilos en línea; el mapa trae la
    ruta planificada y el recorrido real; QR de verificación cuando el servicio tiene enlace público. */
@@ -6628,7 +6633,7 @@ app.addEventListener("click",function(e){
   if(t.id==="moreBtn"){st.modal="more";render();return}
   if(t.id==="xls"){exportXLS();return}
   if(t.id==="ruEst"){st.d.ruta.km=t.dataset.km;st.d.ruta.horas=t.dataset.h;render();return}
-  if(t.id==="printStat"){window.print();return}
+  if(t.id==="printStat"){var sec=t.closest("section");if(!sec)return;var cl=sec.cloneNode(true);[].slice.call(cl.querySelectorAll(".noprint,button,select,input,.toolbar .f")).forEach(function(n){n.remove()});pdfGuardar('<div class="pdfstat">'+cl.innerHTML+'</div>',"Informe_cumplimiento_ruta_"+String(st.mes||new Date().toISOString().slice(0,7)).replace(/[^0-9A-Za-z_-]/g,"_")+".pdf");return} /* 1.9.83: descarga el PDF, no imprime */
   if(t.dataset.tord){var tp=t.dataset.tord.split("|"),oo=(st.ord=st.ord||{})[tp[0]]||{c:-1,d:1};st.ord[tp[0]]={c:+tp[1],d:oo.c===+tp[1]?-oo.d:1};render();return}
   if(t.id==="statQx"){st.statQ="";render();return}
   if(t.dataset.msel){st.mapSel=st.mapSel===t.dataset.msel&&st.mapBig?null:t.dataset.msel;render();if(!st.mapBig)try{window.scrollTo(0,0)}catch(x){}return}
@@ -7042,7 +7047,7 @@ function bars(obj,cls){
 }
 function vStats(){
   var S=st.stat,head='<section class="form"><div class="toolbar"><div style="margin-right:auto"><span class="lbl">Métricas de operación</span><h1>Analítica</h1></div><div class="f"><span class="lbl">Período</span>'+mesPick()+'</div><button class="btn primary" id="xls"'+(S&&!S.loading&&!S.error?"":" disabled")+'>Descargar Excel</button></div>'+'<div class="sthd">'+statTabs()+fbar("s",st.SF,st.servicios).replace(/<\/button>/,'</button><button class="btn'+(st.statOrd?" fon":"")+'" id="openSortS"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M7 4l-4 4h3v12h2V8h3zm10 16l4-4h-3V4h-2v12h-3z"/></svg> Ordenar</button></div>');
-  head+='<button class="btn sm noprint" id="printStat" style="justify-self:start">Imprimir Informe de Cumplimiento de Ruta</button>';
+  head+='<button class="btn sm noprint" id="printStat" style="justify-self:start">Descargar informe de cumplimiento de ruta (PDF)</button>';
   if(!S||S.loading)return head+'<div class="empty">Procesando estadísticas del período…</div></section>';
   if(S.error)return head+'<div class="empty">Error al procesar. <button class="btn sm" id="recalc">Reintentar</button></div></section>';
   if((st.statTab||"servicios")!=="servicios")return head+vStatsSec(S)+'</section>';

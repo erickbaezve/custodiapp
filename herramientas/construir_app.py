@@ -87,6 +87,14 @@ try:
 except Exception as _e:
     print('(no se pudo verificar i18n:', _e, ')')
 
+# 1.9.83: el generador de PDF del panel se copia tal cual para el link público (servidor/rcc-pdf.js): «Descargar» baja el PDF, no imprime
+_i, _f = src.find("/*@@PDF-INI@@"), src.find("/*@@PDF-FIN@@*/")
+if _i < 0 or _f < _i: print("ERROR: faltan las marcas @@PDF-INI@@/@@PDF-FIN@@ en app/rastreo.html"); sys.exit(1)
+(raiz / "servidor" / "rcc-pdf.js").write_text("/* Generado por herramientas/construir_app.py desde app/rastreo.html (no editar a mano). PDF en el navegador, sin imprimir. */\n(function(){var esc=function(s){return String(s==null?\"\":s).replace(/[&<>\"']/g,function(c){return{\"&\":\"&amp;\",\"<\":\"&lt;\",\">\":\"&gt;\",'\"':\"&quot;\",\"'\":\"&#39;\"}[c]})};\n" + src[_i:_f] + "\nwindow.rccPdf={desdeHtml:pdfDesdeHtml,descargar:pdfDescargarBlob};})();\n", encoding="utf-8")
+_r = _sp.run(["node", "--check", str(raiz / "servidor" / "rcc-pdf.js")], capture_output=True, text=True)
+if _r.returncode != 0: print("ERROR DE SINTAXIS EN rcc-pdf.js:\n" + _r.stderr[:600]); sys.exit(1)
+(raiz / "licencias" / "rcc-pdf.js").write_text((raiz / "servidor" / "rcc-pdf.js").read_text(encoding="utf-8"), encoding="utf-8")  # factura del panel de licencias
+
 # Guardia: si el JS generado tiene un error de sintaxis, avisar y salir con error (evita publicar una app que no abre)
 import subprocess as _sp
 _r = _sp.run(["node", "--check", str(raiz / "servidor" / "app.js")], capture_output=True, text=True)

@@ -31,5 +31,6 @@ try {
   $co = file_get_contents('lib/correo.php');
   $T('al enviar, los iconos llevan ?v=<versión> (el de WhatsApp antes era una burbuja y los correos lo tenían guardado)', strpos($co, "icons/correo/[a-z]+-[wk]\\.png)\"#', '\$1?v=' . RCC_VERSION") !== false);
   $wa = imagecreatefrompng('icons/correo/wa-k.png'); $T('el icono de WhatsApp es el logo (círculo con el teléfono), no la burbuja cuadrada', $wa && (imagecolorat($wa, 24, 24) >> 24) > 60 && (imagecolorat($wa, 4, 4) >> 24) > 100);
+  $T('link público: «quien» corto con el nombre real del custodio y quién aprobó; la API lo manda con la sala a cargo', crep_quien_corto(['fuente' => 'escolta', 'porNombre' => 'Custodio', 'escoltaNombre' => 'Pedro', 'aprobadoNombre' => 'Marta (Coordinador)']) === 'Reportó: Pedro · Aprobó: Marta (Coordinador)' && crep_quien_corto(['porNombre' => 'Luisa']) === 'Reportó: Luisa' && strpos(file_get_contents('api/index.php'), "'quien' => crep_quien_corto(\$d)") !== false && strpos(file_get_contents('api/index.php'), "'salaCargo' => crep_sala_nombres(") !== false);
 } catch (Throwable $x) { $T('error inesperado: ' . $x->getMessage(), false); }
 echo "\n$ok/$n\n"; exit($ok === $n ? 0 : 1);

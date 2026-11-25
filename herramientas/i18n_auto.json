@@ -26593,5 +26593,30 @@
 "Aprobó:",
 "Approved by:",
 "Aprovou:"
+],
+[
+"Descargar PDF",
+"Download PDF",
+"Baixar PDF"
+],
+[
+"No se pudo generar el PDF. Intente de nuevo.",
+"The PDF could not be generated. Please try again.",
+"Não foi possível gerar o PDF. Tente novamente."
+],
+[
+"Descargar informe de cumplimiento de ruta (PDF)",
+"Download route compliance report (PDF)",
+"Baixar relatório de cumprimento de rota (PDF)"
+],
+[
+"Coordinador de Ejemplo (Coordinador)",
+"Sample Coordinator (Coordinator)",
+"Coordenador Exemplo (Coordenador)"
+],
+[
+"Operador de Ejemplo (Operador)",
+"Sample Operator (Operator)",
+"Operador Exemplo (Operador)"
 ]
 ]

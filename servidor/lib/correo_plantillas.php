@@ -25,6 +25,11 @@ function crep_fuente($r) { // 1.9.82: de dónde salió la ubicación y quién hi
     else $b = ($r['fuente'] ?? '') === 'escolta' ? 'Escrita por el custodio' : 'Escrita por la sala';
     return $b . ($q !== '' && stripos($b, $q) === false ? ' · Reportó: ' . $q : '') . ($esc && !empty($r['aprobadoNombre']) ? ' · Aprobó: ' . $r['aprobadoNombre'] : '');
 }
+/* 1.9.83: quién hizo el reporte, corto (link público): «Reportó: X» y, si lo envió el custodio o chofer, «Aprobó: Y» */
+function crep_quien_corto($r) {
+    $esc = ($r['fuente'] ?? '') === 'escolta'; $q = trim((string) ($esc ? (($r['escoltaNombre'] ?? '') ?: ($r['porNombre'] ?? '')) : (($r['porNombre'] ?? '') ?: ($r['escoltaNombre'] ?? ''))));
+    return trim(($q !== '' ? 'Reportó: ' . $q : '') . ($esc && !empty($r['aprobadoNombre']) ? ($q !== '' ? ' · ' : '') . 'Aprobó: ' . $r['aprobadoNombre'] : ''));
+}
 /* 1.9.83: operadores y coordinadores de la sala de control que atendieron el servicio (reportaron o aprobaron) */
 function crep_sala_nombres(array $hist) {
     $o = []; $gen = ['', '-', 'custodio', 'sala de control', 'gps', 'sistema', 'coordinador'];

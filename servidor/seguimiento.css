@@ -149,3 +149,6 @@ body:not(.n-body) a{color:#8ab8ff}
 .n-oscuro .n-etapas small{color:#9fb0c2}.n-oscuro .n-etapas li:before{background:#16202b}.n-oscuro .n-etapas li.n-e-ok:before{background:#3f8a53}.n-oscuro .n-etapas li.n-e-prec:before{background:#d18a1a}.n-oscuro .n-etapas li.n-e-cur:before{border-color:#e7ecf2}.n-oscuro .n-etapas li:after{background:#3a4758}.n-oscuro .n-tres small{color:#9fb0c2}
 .n-oscuro .n-fin .n-sub,.n-oscuro .n-fin small{color:#d8f0e2}
 .n-uni .n-blk+.n-blk{border-top:1px solid #e6eaef;margin-top:14px;padding-top:14px}.n-oscuro .n-uni .n-blk+.n-blk{border-top-color:#2b3746}
+/* 1.9.83: quién reportó y la sala de control a cargo */
+.n-rep small.n-quien{font-weight:500;opacity:.8}
+.n-sala-cargo{margin:12px 0 0;padding-top:10px;border-top:1px solid rgba(127,127,127,.3);display:flex;flex-direction:column;gap:2px}.n-sala-cargo small{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;opacity:.75}.n-sala-cargo b{font-size:14px}

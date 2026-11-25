@@ -519,10 +519,13 @@ function lic_fac_enviar(array &$d, string $cid, string $n): bool {
     return true;
   } catch (Throwable $e) { $c['facturas'][$idx]['err'] = mb_substr($e->getMessage(), 0, 160); return false; }
 }
-/* Página imprimible (Guardar como PDF desde el navegador) */
+/* Página de la factura con «Descargar PDF» (1.9.83: descarga el PDF; antes abría la impresión) */
 function lic_fac_pagina(array $d, string $cid, array $f, string $nonce): string {
   $html = lic_correo_html($d, ($f['tipo'] === 'proforma' ? lic_t('Proforma %s', $f['n']) : lic_t('Factura %s', $f['n'])), lic_fac_cuerpo($d, $cid, $f), '', 720);
-  $bar = '<style>@media print{.np{display:none!important}body{background:#fff!important}}</style><div class="np" style="position:sticky;top:0;background:#16202b;color:#fff;padding:10px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between;font:14px system-ui"><span>' . h($f['n']) . '</span><span><button id="imp" style="padding:8px 16px;border:0;border-radius:8px;background:#f5a524;color:#111;font-weight:700;cursor:pointer">' . h(lic_t('Imprimir / Guardar PDF')) . '</button></span></div><script nonce="' . $nonce . '">document.getElementById("imp").addEventListener("click",function(){window.print()})</script>';
+  $bar = '<style>@media print{.np{display:none!important}body{background:#fff!important}}</style><div class="np" style="position:sticky;top:0;background:#16202b;color:#fff;padding:10px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between;font:14px system-ui"><span>' . h($f['n']) . '</span><span><button id="imp" style="padding:8px 16px;border:0;border-radius:8px;background:#f5a524;color:#111;font-weight:700;cursor:pointer">' . h(lic_t('Descargar PDF')) . '</button></span></div>'
+    . '<script nonce="' . $nonce . '">' . str_replace('</', '<\\/', (string) @file_get_contents(__DIR__ . '/rcc-pdf.js')) . '</script>'
+    . '<script nonce="' . $nonce . '">document.getElementById("imp").addEventListener("click",function(){var b=this,t=b.textContent;if(!window.rccPdf)return;b.disabled=true;b.textContent="…";var c=document.body.cloneNode(true);[].slice.call(c.querySelectorAll(".np,script,style[data-np]")).forEach(function(n){n.remove()});'
+    . 'window.rccPdf.desdeHtml(c.innerHTML).then(function(x){window.rccPdf.descargar(x,' . json_encode(preg_replace('/[^A-Za-z0-9._-]+/', '_', (string) $f['n']) . '.pdf') . ')}).catch(function(){alert(' . json_encode(lic_t('No se pudo generar el PDF. Intente de nuevo.')) . ')}).then(function(){b.disabled=false;b.textContent=t})})</script>';
   return preg_replace('/(<body[^>]*>)/', '$1' . str_replace('$', '\\$', $bar), $html, 1);
 }
 
