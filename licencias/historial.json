@@ -1,5 +1,9 @@
 [
 {
+"v": "v397 · 1.9.79",
+"t": "**Todas las notificaciones con el diseño nuevo.** El formulario de contacto y el aviso de «Pago reportado» llegan con la plantilla nueva (datos en tarjetas). Los correos del panel de licencias (código para ingresar dígito por dígito, aviso de ingreso, vencimientos, mora, pagos, contacto, prueba, facturas y difusión) tienen el mismo diseño que los del sistema y modo claro y oscuro. El aviso «Se actualizó el sistema» ahora sale con el diseño de la versión nueva (antes lo enviaba la versión anterior, que todavía estaba en memoria durante la actualización)."
+},
+{
 "v": "v396 · 1.9.78",
 "t": "**Modo claro y oscuro.** Todos los correos (reportes y cumplidos en los diseños Clásico, A, B, C, D y E; códigos y avisos del sistema) se ven bien con el tema claro y con el tema oscuro del teléfono o del programa de correo: fondo oscuro, texto claro y legible, colores de gravedad en su versión oscura. El código de barras sigue en blanco y negro para poder leerlo, y la firma y el logo conservan su fondo blanco. El link público (Clásico, A y B) sigue el tema del teléfono o del computador; el C siempre es oscuro. En «Ver ejemplo» del correo hay botones Claro y Oscuro. Los PDF siguen en claro porque se imprimen en papel."
 },
