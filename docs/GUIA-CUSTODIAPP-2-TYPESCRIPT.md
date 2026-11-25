@@ -230,6 +230,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 **1.9.83**: paradas marcadas a mano: el reporte lleva `parada {i, a: llego|salio, n}` (tipos «Parada …»/«Reanuda la marcha»); `extraServicio` escribe `paradasEst[i] = {llego, salio, por, porS, manual}` y copia las coordenadas del reporte a `paradasP[i].coords` si no tenía; `i = -1` agrega una parada extra. El primer reporte solo es «salió» si no es de antes de salir (`crep_antes_salida`). La cola sin conexión retiene los cambios que referencian una foto que aún no subió. Todo documento del servicio (correo, PDF, cumplido) muestra quién reportó (nombre real del custodio + quién aprobó) y «Sala de control a cargo» = nombres únicos de `porNombre` (reportes de la sala) y `aprobadoNombre`.
 **1.9.84**: un solo botón «Paradas»; el formulario ofrece por cada parada la acción que falta (`llego|i` o `salio|i`), las completas deshabilitadas y `llego|-1` (no programada); elegir llena tipo, estado y ubicación. En el correo el reenvío va dentro del bloque de la novedad; «Reportó» siempre; la sala a cargo une «Nombre (Telegram)» con «Nombre (Rol)».
 **1.9.85**: el botón de paradas dice la acción que toca («Registrar parada» o «Reanudar marcha») y el formulario en modo parada oculta ubicación, estado y tipo (se derivan de la parada); la ubicación solo para una parada no programada.
+**1.9.86**: los PDF nuevos listan las fotos de todos los reportes (fecha · lugar · quién); la copia local de una foto se borra al subirla para que se vea la sellada; el correo adjunta las fotos guardadas en el servidor.
 
 **Iconos**: favicon (.ico + PNG 192) también en la página pública de seguimiento; ícono de iPhone 180 px sin transparencia; ícono «maskable» con 10 % de margen; favicon por defecto en el panel.
 
@@ -461,7 +462,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 18. **Ids que solo difieren en mayúsculas** (`navx` y `navX`) chocan en páginas sin doctype (modo quirks). Use nombres distintos y siempre `<!doctype html>`.
 19. **Pantallas con mapa que se actualizan solas** (navegación): créelas fuera del render general para que el mapa no se destruya en cada actualización de datos.
 
-## 11. Estado al 25-nov-2026 (versión PHP 1.9.85)
+## 11. Estado al 25-nov-2026 (versión PHP 1.9.86)
 
 - Hecho y probado: todo lo de las secciones 5, 5.1 y 5.2. Detalle versión por versión en `docs/BITACORA.md` y `docs/seguimiento/versiones.html`.
 - Pendiente del dueño (no es código): revocar el token del bot de Telegram que se compartió en un chat; endurecer el VPS (llave SSH, firewall, fail2ban, MySQL cerrado); reglas de Nginx si se usa; SPF/DKIM/DMARC; almacenamiento S3 para respaldos; correr las pruebas en el VPS con MySQL.
@@ -538,6 +539,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 82. **Textos editables sin riesgo** (1.9.80): guarde solo texto plano con largo máximo, reemplace variables con una lista blanca, escape todo al armar el correo y deje los textos originales como valor por omisión (campo vacío = original). Nunca permita apagar o copiar los códigos de verificación. Revise antes el nombre de la clave en la configuración: `correos` ya existía con otro significado.
 83. **Un diseño distinto es otra composición, no otro color** (1.9.81): si dos opciones del selector solo cambian la cabecera, el usuario las ve iguales. Mida la diferencia en una prueba (por ejemplo, estilos compartidos entre diseños).
 84. **No confíe en que el cliente adjunte los archivos** (1.9.82): si la app manda la lista de adjuntos vacía (no pudo bajar la foto), el servidor debe usar los archivos que ya tiene. Las imágenes dentro del correo, con enlace firmado o incrustadas, no solo como adjunto.
+91. **Una foto procesada en el servidor reemplaza la copia local** (1.9.86): si el servidor modifica el archivo (sello, compresión), borre la copia en caché al confirmarse la subida; si no, quien la subió ve una versión distinta a la de todos.
 90. **El formulario no pregunta lo que ya sabe** (1.9.85): si se abre desde una acción concreta (parada), oculte los campos que esa acción determina y cambie el texto del botón de enviar a la acción.
 89. **Un botón por acción, la elección en el formulario** (1.9.84): no ponga en el botón el texto variable (nombre de la parada): se corta en el celular. Un botón corto («Paradas») y una lista en el formulario con el estado de cada elemento.
 88. **Códigos de barras en correos: imagen, no celdas estiradas** (1.9.83): las barras de tabla con ancho en % se redondean a píxeles y el código no se lee; genere un PNG con módulos enteros (p. ej. 4 px) y zona de silencio de 10 módulos, y deje que el cliente lo escale (width 100%). Pruebe la lectura con un decodificador (zbar).

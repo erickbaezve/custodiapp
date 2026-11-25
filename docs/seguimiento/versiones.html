@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.85",
+  actual: "1.9.86",
   fechaActual: "24 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -184,9 +184,16 @@ var DATOS = {
   ],
   versiones: [
     {
+      v: "1.9.86", fecha: "25 nov 2026", titulo: "Fotos en el PDF y con su sello; «Enviar reporte»",
+      chips: [["ok","PRUEBAS"],["ok","Fotos en el PDF nuevo"],["ok","Fotos con sello"]],
+      hecho: ["PDF nuevo (5 diseños) con «Fotos de los reportes»: fecha, lugar y quién.","Quien sube una foto la ve con su sello apenas se sube.","El correo adjunta la foto sellada.","«Enviar reporte» en uno nuevo y «Guardar reporte» al editar."],
+      problemas: ["Los diseños nuevos del PDF no mostraban las fotos de los reportes.","El teléfono mostraba su copia sin sello y el correo la adjuntaba."],
+      archivos: ["app/rastreo.html","servidor/rcc-offline.js","servidor/lib/correo_reporte.php"]
+    },
+    {
       v: "1.9.85", fecha: "25 nov 2026", titulo: "Paradas más directas y botones con nombre claro",
       chips: [["ok","3234/3234 pruebas"],["ok","Registrar parada / Reanudar marcha"],["ok","Botones concretos"]],
-      hecho: ["El botón dice «Registrar parada» o «Reanudar marcha» según el momento.","El formulario de paradas solo pide la parada, el GPS y el detalle.","Nuevo reporte, Editar servicio, Duplicar servicio, Descargar informe, Descargar cumplido, Escanear precinto.","Telegram: la firma de quien recibe llega con la entrega.","El enlace «Descargar cumplido» del correo solo descarga (sin mostrar el documento).","PDF nuevo con «Fotos de los reportes» (fecha, lugar, quién); fotos con sello en el teléfono y el correo.","«Enviar reporte» (nuevo) / «Guardar reporte» (editar)."],
+      hecho: ["El botón dice «Registrar parada» o «Reanudar marcha» según el momento.","El formulario de paradas solo pide la parada, el GPS y el detalle.","Nuevo reporte, Editar servicio, Duplicar servicio, Descargar informe, Descargar cumplido, Escanear precinto.","Telegram: la firma de quien recibe llega con la entrega.","El enlace «Descargar cumplido» del correo solo descarga (sin mostrar el documento)."],
       problemas: ["El formulario pedía ubicación, estado y tipo aunque ya se sabía que era una parada."],
       archivos: ["app/rastreo.html","servidor/seguimiento.js","servidor/lib/correo_reporte.php","servidor/lib/telegram.php"]
     },

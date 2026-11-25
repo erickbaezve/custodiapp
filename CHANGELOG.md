@@ -2,14 +2,17 @@
 
 El detalle de cada versión, con los problemas encontrados y los pendientes, está en `docs/BITACORA.md`. Los informes de auditoría están en `docs/auditoria/`.
 
+## 1.9.86 (25-nov-2026)
+
+- PDF nuevo (5 diseños): «Fotos de los reportes» con fecha, lugar y quién; fotos con sello en el teléfono y en el correo.
+- Formulario: «Enviar reporte» (nuevo) y «Guardar reporte» (al editar).
+
 ## 1.9.85 (25-nov-2026)
 
 - Botón de paradas según el momento: «Registrar parada» o «Reanudar marcha»; el formulario solo pide la parada, el GPS y el detalle.
 - Botones con nombre concreto: Nuevo reporte, Editar servicio, Duplicar servicio, Descargar informe, Descargar cumplido, Escanear precinto.
 - Telegram: la firma de quien recibe llega con la entrega (también al reenviar).
 - Enlace «Descargar cumplido (PDF)» del correo: solo pantalla de descarga, sin mostrar el documento.
-- PDF nuevo (5 diseños): «Fotos de los reportes» con fecha, lugar y quién; fotos con sello en el teléfono y en el correo.
-- Formulario: «Enviar reporte» (nuevo) y «Guardar reporte» (al editar).
 
 ## 1.9.84 (25-nov-2026)
 
