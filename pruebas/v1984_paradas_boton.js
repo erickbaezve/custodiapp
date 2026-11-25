@@ -27,7 +27,7 @@ const srv=http.createServer((q,s)=>{if(q.url.split('?')[0]==='/app/'){s.writeHea
     setTimeout(()=>{const se=document.getElementById('u_parm');if(!se)return res({sin:true});se.value='llego|2';se.dispatchEvent(new Event('change',{bubbles:true}));setTimeout(()=>{const u=st.d.ubi;res({t:u.novedadTipo,ub:u.ubicacion,sel:(document.getElementById('u_parm')||{}).value})},80)},80)}));
   T('en pantalla: el selector «¿Qué parada marca?» aparece y al cambiarlo se actualiza el formulario ('+JSON.stringify(r2)+')',r2.t==='Parada autorizada (programada)'&&r2.ub==='Peaje'&&r2.sel==='llego|2');
   const h=fs.readFileSync(P+'/app/rastreo.html','utf8');
-  T('un solo botón «🅿 Paradas» en el panel del custodio y en el detalle (sin los botones largos)',(h.match(/>🅿 Paradas<\/button>/g)||[]).length===2&&!/Llegamos a la parada "/.test(h)&&!/"🅿 Llegó a la parada "/.test(h));
+  T('un solo botón de paradas en el panel del custodio y en el detalle (1.9.85: dice «Registrar parada» o «Reanudar marcha»)',(h.match(/\+paradaBtnTxt\((s|x)\)\+/g)||[]).length===2&&!/Llegamos a la parada "/.test(h)&&!/"🅿 Llegó a la parada "/.test(h));
   T('sin errores de JavaScript',errs.length===0||(console.log(errs),false));
  }catch(e){console.log('ERROR '+(e.stack||e));n++}finally{await b.close();srv.close()}
  console.log(`\n${ok}/${n}`);process.exit(ok===n?0:1)})();

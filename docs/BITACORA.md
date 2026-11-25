@@ -31,6 +31,14 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.85 · 25 de noviembre de 2026 (Claude) — Formulario de paradas directo y botones con nombre concreto
+
+**Por qué (pedido del dueño con capturas):** al abrir el formulario desde el botón de paradas no hace falta «Ubicación actual» (ni estado ni tipo de evento); el botón debe decir «Registrar parada» y, al reanudar, algo como «Reanudar»; nombres de botones más concretos («Editar reporte», «Duplicar», «Descargar PDF»…), teniendo en cuenta el panel de custodios y choferes.
+
+**Qué se hizo:** `ubiForm`: con `u.paradaModo` el bloque se llama «Parada» y empieza con `paradaSelHtml` (#u_parm); se ocultan #u_ub, #u_est y #u_tipo (los llena `paradaElegir`); #u_ub solo para `llego|-1` («Nombre o lugar de la parada»). `paradaBtnTxt(s)` («🅿 Registrar parada» / «▶ Reanudar marcha» según `paradaProx`) en los dos botones; `paradaAccionTxt(u)` en el título y el botón de enviar. Renombrados: «Ingresar reporte» → «Nuevo reporte», «Editar» → «Editar servicio», «Duplicar» → «Duplicar servicio», «Informe PDF» → «Descargar informe», «Cumplido PDF» → «Descargar cumplido» (2), «Verificar precinto (cámara)» → «Escanear precinto». Las pruebas usan selectores, no textos. Prueba `v1985_paradas_form.js` (10).
+
+**Pendiente:** botón de paradas en el bot de Telegram del custodio.
+
 ## 1.9.84 · 25 de noviembre de 2026 (Claude) — Paradas con un solo botón, reenvío y firma en el correo, «Reportó» siempre
 
 **Por qué (pedido del dueño con capturas):** los botones de parada se veían mal en el celular y eran confusos («debería haber un solo botón que diga paradas y al abrir el formulario salgan las paradas programadas»); en el correo de entrega la firma tenía otro tamaño que el botón; no veía al operador o coordinador que reportó ni a los operadores a cargo; «reenvío» y «novedad» debían ser del mismo color sin la barra blanca detrás.

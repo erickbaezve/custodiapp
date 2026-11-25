@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.84",
+  actual: "1.9.85",
   fechaActual: "24 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.85", fecha: "25 nov 2026", titulo: "Paradas más directas y botones con nombre claro",
+      chips: [["ok","PRUEBAS"],["ok","Registrar parada / Reanudar marcha"],["ok","Botones concretos"]],
+      hecho: ["El botón dice «Registrar parada» o «Reanudar marcha» según el momento.","El formulario de paradas solo pide la parada, el GPS y el detalle.","Nuevo reporte, Editar servicio, Duplicar servicio, Descargar informe, Descargar cumplido, Escanear precinto."],
+      problemas: ["El formulario pedía ubicación, estado y tipo aunque ya se sabía que era una parada."],
+      archivos: ["app/rastreo.html"]
+    },
     {
       v: "1.9.84", fecha: "25 nov 2026", titulo: "Paradas con un solo botón y correo más claro",
       chips: [["ok","3220/3220 pruebas"],["ok","Botón «Paradas»"],["ok","Reenvío + novedad juntos"]],

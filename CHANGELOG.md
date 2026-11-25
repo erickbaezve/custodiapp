@@ -2,6 +2,11 @@
 
 El detalle de cada versión, con los problemas encontrados y los pendientes, está en `docs/BITACORA.md`. Los informes de auditoría están en `docs/auditoria/`.
 
+## 1.9.85 (25-nov-2026)
+
+- Botón de paradas según el momento: «Registrar parada» o «Reanudar marcha»; el formulario solo pide la parada, el GPS y el detalle.
+- Botones con nombre concreto: Nuevo reporte, Editar servicio, Duplicar servicio, Descargar informe, Descargar cumplido, Escanear precinto.
+
 ## 1.9.84 (25-nov-2026)
 
 - Un solo botón «🅿 Paradas» (custodio/chofer y sala): el formulario lista las paradas con lo que falta (llegada o salida), las completas y «otra parada».
