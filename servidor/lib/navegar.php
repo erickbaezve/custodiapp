@@ -23,15 +23,21 @@ function nav_get($url) {
     return [$c, $b];
 }
 /* $a y $b: [lat, lon]. Devuelve distancia (m), duración (s), puntos de la ruta [[lat, lon]…] y pasos. */
-function nav_ruta($a, $b) {
-    $url = nav_base() . '/route/v1/driving/' . $a[1] . ',' . $a[0] . ';' . $b[1] . ',' . $b[0] . '?overview=full&geometries=geojson&steps=true&alternatives=false';
+/* 1.9.65: con $alt = true también devuelve las rutas alternas (hasta 2) para que el custodio elija si una vía está cerrada o congestionada */
+function nav_ruta($a, $b, $alt = false) {
+    $url = nav_base() . '/route/v1/driving/' . $a[1] . ',' . $a[0] . ';' . $b[1] . ',' . $b[0] . '?overview=full&geometries=geojson&steps=true&alternatives=' . ($alt ? 'true' : 'false');
     [$c, $txt] = nav_get($url); $j = json_decode($txt, true);
     if (!is_array($j)) throw new RuntimeException('El servidor de rutas respondió ' . $c . '.');
     if (($j['code'] ?? '') !== 'Ok' || empty($j['routes'][0])) {
         $cod = (string) ($j['code'] ?? $c);
         throw new RuntimeException($cod === 'NoRoute' ? 'No se encontró un camino por carretera hasta el destino.' : ($cod === 'NoSegment' ? 'El punto de partida o el destino está lejos de una carretera.' : 'El servidor de rutas no pudo calcular la ruta (' . $cod . ').'));
     }
-    $r = $j['routes'][0]; $pts = [];
+    $o = nav_una($j['routes'][0]);
+    if ($alt) $o['alternas'] = array_map('nav_una', array_slice($j['routes'], 1, 2));
+    return $o;
+}
+function nav_una($r) {
+    $pts = [];
     foreach (($r['geometry']['coordinates'] ?? []) as $p) $pts[] = [round((float) $p[1], 5), round((float) $p[0], 5)];
     $pasos = [];
     foreach (($r['legs'] ?? []) as $leg) foreach (($leg['steps'] ?? []) as $s) {

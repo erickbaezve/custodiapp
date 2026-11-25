@@ -6,6 +6,7 @@
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/docs.php';
 require_once __DIR__ . '/seguridad.php';
+require_once __DIR__ . '/correo_plantillas.php'; // 1.9.73: plantillas A, B y C
 
 const CREP_ESTADOS = ['programado' => 'Programado', 'cargue' => 'En cargue', 'ruta' => 'En ruta', 'detenido' => 'Detenido', 'novedad' => 'Con novedad', 'entregado' => 'Entregado'];
 const CREP_NOVEDADES = ['Sin novedad' => 'ruta', 'Inicio de ruta' => 'ruta', 'Llegada a destino' => 'entregado', 'Desvío de ruta autorizado' => 'ruta', 'Parada autorizada (programada)' => 'detenido', 'Parada para descanso' => 'detenido', 'Parada para comer' => 'detenido', 'Abastecimiento de combustible' => 'detenido', 'Pernocta' => 'detenido', 'Espera de cargue / descargue' => 'detenido', 'Reanuda la marcha tras parada' => 'ruta', 'Paso por punto de control' => 'ruta', 'Control de autoridades (alcabala)' => 'detenido', 'Revisión de la carga por autoridades' => 'detenido', 'Congestión vehicular' => 'detenido', 'Vía cerrada o derrumbe' => 'detenido', 'Protesta o trancazo en la vía' => 'detenido', 'Lluvia fuerte o clima adverso' => 'ruta', 'Escasez de combustible en la zona' => 'detenido', 'Falla mecánica' => 'novedad', 'Pinchazo o daño de llanta' => 'novedad', 'Falla eléctrica o de batería' => 'novedad', 'Sobrecalentamiento del motor' => 'novedad', 'Accidente de tránsito' => 'novedad', 'Parada no autorizada' => 'novedad', 'Demora excesiva en parada' => 'novedad', 'Precinto roto o alterado' => 'novedad', 'Custodio separado del camión' => 'novedad', 'Pérdida de comunicación con el chofer' => 'novedad', 'Falla de GPS / sin señal' => 'novedad', 'Desvío de ruta no autorizado' => 'novedad', 'Vehículo sospechoso siguiendo' => 'novedad', 'Intento de robo o asalto' => 'novedad', 'Robo de mercancía' => 'novedad', 'En el punto de salida, esperando la carga' => 'cargue', 'Llegada a centro logístico' => 'detenido', 'Pernocta en centro logístico' => 'detenido', 'Recogiendo mercancía' => 'detenido', 'Cargando en origen' => 'detenido', 'Descargando en destino' => 'detenido', 'Entrega parcial de mercancía' => 'detenido', 'Cambio de camión' => 'detenido', 'Cambio de precintos' => 'detenido', 'Colocación de precinto en ruta' => 'detenido', 'Trasbordo de carga' => 'detenido', 'Otra novedad' => 'novedad'];
@@ -134,26 +135,29 @@ function crep_destinatarios($s) {
     else { $cfg = crep_cfg(); foreach ((array) ($cfg['destinatarios'] ?? []) as $d) if (!empty($d['auto']) && !empty($d['correo'])) $to[] = $d['correo']; if (!$to) $to = array_values((array) ($cfg['correos'] ?? [])); }
     return [$to, $tg];
 }
-/* 1.9.60: chofer(es) y custodio(s) con su número y botones Llamar / WhatsApp / Telegram (como en la app). En pantalla ancha van en
-   2 columnas; en el celular, una debajo de otra. */
-function crep_equipo($P, $guia, $placa) {
+/* 1.9.60: chofer(es) y custodio(s) con su número y botones de contacto. 1.9.72: una sola columna (una tarjeta debajo de otra). */
+function crep_equipo($P, $guia, $placa, $contacto = true) { // 1.9.73: $contacto = false oculta los botones (Marca → Diseño de documentos)
     if (!$P) return '';
     $dig = fn($x) => preg_replace('/\D/', '', (string) $x); $o = [];
     foreach ($P as $x) { $p = $x['p']; $tel = trim((string) ($p['tel'] ?? '')); $tg = '';
         if ($x['id'] !== '') { $f = doc_get($x['col'] . '/' . $x['id']) ?: []; $tg = ltrim(trim((string) ($f['telegram'] ?? '')), '@'); }
-        $btn = fn($href, $txt, $bg, $fg) => '<a href="' . crep_e($href) . '" style="display:inline-block;background:' . $bg . ';color:' . $fg . ';text-decoration:none;font-weight:bold;font-size:13px;padding:7px 11px;border-radius:6px;margin:6px 6px 0 0">' . $txt . '</a>';
+        /* 1.9.72: solo iconos (sin texto) y solo los canales que la persona tiene: llamar y WhatsApp si tiene teléfono, Telegram si lo tiene.
+           Iconos PNG (los correos no muestran SVG); el nombre del canal queda como texto alternativo y título. */
+        $IB = url_base() . 'icons/correo/';
+        $btn = fn($href, $ico, $txt, $bg) => '<a href="' . crep_e($href) . '" title="' . $txt . '" style="display:inline-block;background:' . $bg . ';text-decoration:none;padding:8px;border-radius:8px;margin:8px 8px 0 0;line-height:0"><img src="' . $IB . $ico . '-w.png" width="20" height="20" alt="' . $txt . '" style="display:block;width:20px;height:20px;border:0"></a>';
         $msg = rawurlencode('Hola ' . explode(' ', (string) ($p['nombre'] ?? ''))[0] . ', le escribo por la guía ' . $guia . ' (' . $placa . ').');
-        $b = ($tel !== '' ? $btn('tel:+' . $dig($tel), '📞 Llamar', '#eef1f5', '#16202b') . $btn('https://wa.me/' . $dig($tel) . '?text=' . $msg, 'WhatsApp', '#1f7a4d', '#ffffff') : '')
-            . ($tg !== '' ? $btn('https://t.me/' . (preg_match('/^\+?\d{6,}$/', $tg) ? '+' . $dig($tg) : rawurlencode($tg)), 'Telegram', '#1d6fb8', '#ffffff') : '');
-        $o[] = '<td class="eqc" valign="top" width="50%" style="padding:0 6px 8px 0;width:50%"><div style="border:1px solid #e3e8ed;border-radius:8px;padding:10px 12px"><div style="font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:#5b6876;font-weight:bold">' . crep_e($x['rol']) . '</div>'
+        if (!$contacto) { $tel = ''; $tg = ''; }
+        $b = ($tel !== '' ? $btn('tel:+' . $dig($tel), 'tel', 'Llamar', '#16202b') . $btn('https://wa.me/' . $dig($tel) . '?text=' . $msg, 'wa', 'WhatsApp', '#1f7a4d') : '')
+            . ($tg !== '' ? $btn('https://t.me/' . (preg_match('/^\+?\d{6,}$/', $tg) ? '+' . $dig($tg) : rawurlencode($tg)), 'tg', 'Telegram', '#1d6fb8') : '');
+        $o[] = '<tr><td valign="top" style="padding:0 0 8px 0"><div style="border:1px solid #e3e8ed;border-radius:8px;padding:10px 12px"><div style="font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:#5b6876;font-weight:bold">' . crep_e($x['rol']) . '</div>'
             . '<div style="font-size:15px;font-weight:bold;color:#16202b;margin-top:2px">' . crep_e($p['nombre'] ?? '') . '</div>'
             . (!empty($p['cedula']) ? '<div style="font-size:12px;color:#5b6876">Doc. ' . crep_e($p['cedula']) . '</div>' : '')
             . (!empty($p['armado']) || !empty($p['vehiculo']) || !empty($p['tipoVeh']) ? '<div style="font-size:12px;color:#5b6876">' . crep_e(implode(' · ', array_filter([!empty($p['armado']) ? 'Armado' : (isset($p['armado']) ? 'No armado' : ''), (!empty($p['vehiculo']) || !empty($p['tipoVeh'])) ? ((($p['tipoVeh'] ?? '') === 'carro') ? 'Carro' : 'Moto') . (!empty($p['vehiculo']) ? ' ' . $p['vehiculo'] : '') : '']))) . '</div>' : '')
-            . ($tel !== '' ? '<div style="font:bold 14px Arial,Helvetica,sans-serif;color:#16202b;margin-top:4px">' . crep_e($tel) . '</div>' : '') . ($b !== '' ? '<div>' . $b . '</div>' : '') . '</div></td>'; }
-    $filas = ''; foreach (array_chunk($o, 2) as $par) $filas .= '<tr>' . implode('', $par) . (count($par) < 2 ? '<td class="eqc" width="50%" style="width:50%"></td>' : '') . '</tr>';
-    return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-bottom:8px">' . $filas . '</table>';
+            . ($tel !== '' ? '<div style="font:bold 14px Arial,Helvetica,sans-serif;color:#16202b;margin-top:4px">' . crep_e($tel) . '</div>' : '') . ($b !== '' ? '<div>' . $b . '</div>' : '') . '</div></td></tr>'; }
+    return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-bottom:8px">' . implode('', $o) . '</table>';
 }
 function crep_historial($sid, $r) {
+    if (isset($GLOBALS['CREP_HIST_DEMO'])) { $H = $GLOBALS['CREP_HIST_DEMO']; usort($H, fn($a, $b) => strcmp((string) ($b['t'] ?? ''), (string) ($a['t'] ?? ''))); return $H; } // 1.9.74: ejemplos del panel
     $H = []; foreach (q("SELECT data FROM docs WHERE coll=? AND eliminado=0", ['servicios/' . $sid . '/reportes'])->fetchAll() as $rw) { $h = json_decode((string) $rw['data'], true); if (is_array($h)) $H[] = $h; }
     $ya = false; foreach ($H as $h) if (($h['t'] ?? '') === ($r['t'] ?? '') && ($h['porId'] ?? '') === ($r['porId'] ?? '')) { $ya = true; break; }
     if (!$ya) $H[] = $r;
@@ -162,7 +166,7 @@ function crep_historial($sid, $r) {
 /* Arma el correo. $o: reenvio (nombre de quien reenvía o ''), IM (imágenes ya publicadas por la app), att (adjuntos de la app). */
 function crep_armar($sid, $s, $r, $o = []) {
     $BM = crep_marca(); $hist = crep_historial($sid, $r); $nH = count($hist); $reenvio = (string) ($o['reenvio'] ?? '');
-    $c = (array) ($s['conductor'] ?? []); $c2 = (array) ($s['conductor2'] ?? []); $ocultar = ($BM['ocultar'] ?? true) !== false; $ocTel = !empty($BM['ocultarTel']);
+    $c = (array) ($s['conductor'] ?? []); $c2 = (array) ($s['conductor2'] ?? []); $ocultar = ($BM['ocultar'] ?? true) !== false && !((($r['estado'] ?? '') === 'entregado' || crep_es_fin($r)) && crep_doc_tpl('cum') !== 'clasico'); $ocTel = !empty($BM['ocultarTel']); // 1.9.74: el cumplido nuevo lleva el documento del chofer y los custodios (con él cobran)
     /* 1.9.60: «ocultar» quita los documentos; los teléfonos se muestran (con botones de contacto) salvo «ocultarTel» */
     if ($ocultar) { $c['cedula'] = ''; $c2['cedula'] = ''; }
     if ($ocTel) { $c['tel'] = ''; $c2['tel'] = ''; }
@@ -232,7 +236,7 @@ function crep_armar($sid, $s, $r, $o = []) {
         $anteriores = $fila(array_map(fn($t) => '<span style="font-size:10px;font-weight:bold;letter-spacing:.5px;color:#5b6876;text-transform:uppercase">' . $t . '</span>', $LB), ' style="display:none;font-size:0;border-bottom:2px solid #16202b;padding-left:10px"', 'h5h');
         foreach (array_slice($hist, 1) as $h) {
             $lv = crep_nivel($h); $tg = crep_es_fin($h) ? ['ENTREGADO', '#1f7a4d', '#ffffff', '#1f7a4d'] : (crep_es_ini($h) ? ['INICIO', '#1d5fa8', '#ffffff', '#1d5fa8'] : ($lv === 'crit' ? ['CRÍTICA', '#b3261e', '#ffffff', '#b3261e'] : ($lv === 'prec' ? ['PRECAUCIÓN', '#f2c200', '#1b1200', '#d4a800'] : ['NORMAL', '#ffffff', '#16202b', '#9aa5b1'])));
-            $mu = crep_mapa_url($h['ubicacion'] ?? '', $h['coords'] ?? '');
+            $mu = !empty($h['coords']) ? crep_mapa_url('', $h['coords']) : ''; // 1.9.72: mapa solo con ubicación adjunta (antes buscaba el texto)
             $anteriores .= $fila([
                 '<span style="display:inline-block;background:' . $tg[1] . ';color:' . $tg[2] . ';border:1px solid ' . $tg[3] . ';font-size:10px;font-weight:bold;letter-spacing:.5px;padding:2px 6px;border-radius:3px">' . $tg[0] . '</span>',
                 '<span style="color:#16202b;font-weight:bold">' . crep_e(crep_fecha($h['t'] ?? '', 'd/m/Y')) . '</span><br><span style="color:#5b6876">' . crep_e(crep_fecha($h['t'] ?? '', 'h:i a')) . '</span>',
@@ -253,7 +257,40 @@ function crep_armar($sid, $s, $r, $o = []) {
     if (!isset($o['att'])) { if (!function_exists('tgs_foto_bytes')) require_once __DIR__ . '/tg_sala.php'; foreach (array_slice((array) ($r['fotos'] ?? []), 0, 6) as $i => $f) { $bb = tgs_foto_bytes($f); if ($bb) $att[] = ['filename' => preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($s['placa'] ?? 'foto')) . '_' . crep_fecha($r['t'] ?? '', 'YmdHis') . '_foto' . ($i + 1) . '.jpg', 'mimeType' => 'image/jpeg', 'content' => base64_encode($bb)]; } }
     $nA = count($att);
     $fotos = $nA ? '<tr><td style="padding:4px 20px 12px"><div style="font-size:11px;letter-spacing:1px;color:#5b6876;font-weight:bold">FOTOS DEL REPORTE (' . $nA . ')</div><div style="font-size:14px;margin-top:4px">📎 ' . $nA . ' foto' . ($nA > 1 ? 's adjuntas' : ' adjunta') . ' a este correo</div></td></tr>' : '';
-    $html = '<style>@media only screen and (min-width:621px){.h5h{display:block!important}.fc{display:table-cell!important;width:50%!important}}@media only screen and (max-width:620px){.hx{font-size:14px!important}.ub{font-size:16px!important}.bmaps{display:block!important;text-align:center!important;box-sizing:border-box!important;width:100%!important;padding:11px 12px!important}.eh1{font-size:12px!important;letter-spacing:2px!important}.eh2{font-size:15px!important;margin-top:8px!important}.ebd{font-size:15px!important}.rw{padding-left:12px!important;padding-right:12px!important}.rt td{font-size:12px!important}.rs4{display:inline-block!important;width:50%!important;box-sizing:border-box}.h5h{display:none!important}.hc{display:block!important;width:auto!important;max-width:none!important;padding:3px 8px!important}.hcf{display:inline-block!important;width:42%!important}.hcf+.hcf{width:56%!important;text-align:right!important}.lbm{display:block!important}.hr{padding-top:6px!important;padding-bottom:6px!important}.egl{display:block!important;width:100%!important}.egc{display:block!important;width:100%!important;text-align:left!important;padding-top:12px!important}.ew{padding:0!important;background-color:#ffffff!important}.et{border-radius:0!important;max-width:100%!important}.dl,.dv{display:block!important;width:auto!important}.dl{border-bottom:0!important;padding-bottom:0!important;padding-top:10px!important}.dv{padding-top:2px!important}.eqc{display:block!important;width:100%!important;padding:0 0 8px!important}}</style>'
+    /* 1.9.73: plantillas A, B y C (Marca → Diseño de documentos). La clásica sigue igual. */
+    $tpl = crep_doc_tpl($tipoE === 'fin' ? 'cum' : 'nov');
+    if ($tpl !== 'clasico') {
+        $hx2 = fn($e) => ['hora' => crep_fhora($e['t'] ?? ''), 'dia' => crep_fdia($e['t'] ?? ''), 'ubic' => (string) ($e['ubicacion'] ?? ''), 'nov' => (string) (($e['novedadTipo'] ?? '') ?: (crep_es_fin($e) ? 'Entregado' : 'Sin novedad')), 'tag' => crep_tag($e), 'fuente' => crep_fuente($e), 'mapa' => !empty($e['coords']) ? crep_mapa_url('', $e['coords']) : '', 'r' => $e];
+        $PP = []; $EP = (array) ($s['paradasEst'] ?? []);
+        foreach (array_values((array) ($s['paradasP'] ?? [])) as $i => $pp) { if (!is_array($pp) || trim((string) ($pp['n'] ?? '')) === '') continue; $e = (array) ($EP[$i] ?? []); $mx = (int) ($pp['min'] ?? 0);
+            $hm = fn($ms) => crep_fecha(gmdate('c', (int) ($ms / 1000)), 'g:i a');
+            if (!empty($e['llego'])) { $mm = (int) round(((!empty($e['salio']) ? (int) $e['salio'] : (int) (microtime(true) * 1000)) - (int) $e['llego']) / 60000); $exc = $mx && $mm > $mx;
+                $PP[] = ['n' => (string) $pp['n'], 't' => 'Llegó ' . $hm($e['llego']) . (!empty($e['salio']) ? ' · salió ' . $hm($e['salio']) : ' · en la parada'), 'd' => $mm . ' min' . ($exc ? ' · +' . ($mm - $mx) : ''), 'c' => $exc ? '#8a5a00' : '#1f7a4d']; }
+            else $PP[] = ['n' => (string) $pp['n'], 't' => (!empty($pp['hora']) ? 'Prevista ' . $pp['hora'] : 'Pendiente') . ($mx ? ' · ' . $mx . ' min' : ''), 'd' => 'Pendiente', 'c' => '#5b6876']; }
+        $rinfo = crep_ruta_info($s); $kmReal = null; // 1.9.74: km planificados (catálogo o estimación) y recorridos (recorrido real)
+        if ($tipoE === 'fin') { try { require_once __DIR__ . '/gps.php'; $kmReal = crep_km_real(gps_recorrido_servicio($sid, 2000)); } catch (Throwable $e) {} }
+        $lgId = strtolower((string) ($BM['logo'] ?? '')); $nomE = (string) (($BM['nombre'] ?? '') ?: 'Sala de control');
+        $M = ['BM' => $BM, 'empresa' => $nomE, 'razon' => (string) ($BM['razon'] ?? ''), 'conf' => (string) ($BM['conf'] ?? ''), 'logo' => preg_match('/^[a-f0-9]{32}$/', $lgId) ? url_base() . 'api/index.php?r=logo&v=' . $lgId : '',
+            'ini2' => strtoupper(implode('', array_map(fn($w) => mb_substr($w, 0, 1), array_slice(preg_split('/\s+/', trim($nomE)), 0, 2)))),
+            'BC' => $BC, 'BK' => $BK, 'BKI' => $BKI, 'BCt' => $BCt, 'BCi' => crep_tinta($BC), 'guia' => (string) ($s['numero'] ?? ''), 't' => (string) ($r['t'] ?? ''), 'fecha' => crep_fcorta($r['t'] ?? ''),
+            'tipo' => $tipoE, 'nivel' => crep_nivel($r), 'tagAct' => crep_tag($r), 'crit' => $crit, 'novTipo' => (string) ($r['novedadTipo'] ?? ''), 'novDet' => (string) ($r['novedad'] ?? ''), 'novTxt' => crep_nov_txt($r),
+            'abrO' => $a, 'abrD' => $b, 'oCorta' => $A0 ?: '—', 'dCorta' => $B0 ?: '—', 'rutaTxt' => implode(' · ', array_filter([($a || $b) ? ($A0 ?: '—') . ' → ' . ($B0 ?: '—') : '', (string) ($s['cliente'] ?? '')])), // sin abreviaturas la ruta grande ya muestra las ciudades
+            'paso' => (crep_es_fin($r) || ($s['estado'] ?? '') === 'entregado') ? 3 : ((crep_es_ini($r) || empty($s['inicioRuta'])) ? 1 : 2),
+            'ubic' => (string) ($r['ubicacion'] ?? ''), 'fuente' => crep_fuente($r), 'mapLink' => $m,
+            'mapa' => (string) (($IM['mapa'] ?? '') ?: ''), 'firma' => (string) (($IM['firma'] ?? '') ?: ''), 'foto' => (string) (($IM['foto'] ?? '') ?: ''), 'seg' => ($lic && !empty($IM['tk'])) ? url_base() . 'seguimiento.html?t=' . $IM['tk'] : '',
+            'recibe' => (string) (($r['recibeNombre'] ?? '') ?: ($r['recibe'] ?? '')), 'recibeDoc' => trim(($r['recibeDocTipo'] ?? '') . ' ' . ($r['recibeDoc'] ?? '')),
+            'datos' => array_values(array_filter([['Camión', $placa], ['Precintos', $P ? implode(', ', $P) : 'Sin precinto'], ['Cliente', (string) ($s['cliente'] ?? '')], $tipoE !== 'fin' && ($eta = crep_eta_ts($s)) ? ['Llegada estimada', crep_fcorta(gmdate('c', $eta))] : ['Inicio de ruta', $ini ? crep_fcorta($ini) : '']], fn($d) => trim((string) $d[1]) !== '')),
+            'kpis' => array_values(array_filter([['Duración', $dur], $kmReal ? ['Recorrido', $kmReal . ' km'] : null, ['Reportes', (string) $nH], ['Precintos', $npre ? ($precRoto ? 'Con novedad' : 'Intactos') : 'Sin precintos']])),
+            'kmPlan' => $rinfo['km'], 'kmReal' => $kmReal, 'personas' => crep_personas_contacto($personas, crep_doc_opc('tel')), 'placa' => (string) ($s['placa'] ?? ''),
+            'iniTxt' => $ini ? crep_fcorta($ini) : '', 'etaTxt' => ($eta2 = crep_eta_ts($s)) ? crep_fcorta(gmdate('c', $eta2)) : '', 'avance' => crep_avance($s),
+            'kmTxt' => $rinfo['km'] ? $rinfo['km'] . ' km' : '',
+            'eslogan' => (string) (($BM['eslogan'] ?? '') ?: 'Sala de control 24 h'), 'fechaDia' => crep_fdia($r['t'] ?? ''), 'fechaHora' => crep_fhora($r['t'] ?? ''),
+            'pdfCum' => ($lic && !empty($IM['tk']) && $tipoE === 'fin') ? url_base() . 'seguimiento.html?t=' . $IM['tk'] . '&imprimir=cumplido' : '',
+            'equipo' => crep_equipo($personas, (string) ($s['numero'] ?? ''), (string) ($s['placa'] ?? ''), crep_doc_opc('tel')), 'paradas' => $PP,
+            'hist' => array_map($hx2, array_slice($hist, 1)), 'histTodo' => array_map($hx2, $hist), 'reenvio' => $reenvio, 'nAdj' => $nA, 'baja' => url_base() . 'api/index.php?r=baja'];
+        $html = crep_tpl_html($tpl, $M);
+    } else {
+        $html = '<style>@media only screen and (min-width:621px){.h5h{display:block!important}.fc{display:table-cell!important;width:50%!important}}@media only screen and (max-width:620px){.hx{font-size:14px!important}.ub{font-size:16px!important}.bmaps{display:block!important;text-align:center!important;box-sizing:border-box!important;width:100%!important;padding:11px 12px!important}.eh1{font-size:12px!important;letter-spacing:2px!important}.eh2{font-size:15px!important;margin-top:8px!important}.ebd{font-size:15px!important}.rw{padding-left:12px!important;padding-right:12px!important}.rt td{font-size:12px!important}.rs4{display:inline-block!important;width:50%!important;box-sizing:border-box}.h5h{display:none!important}.hc{display:block!important;width:auto!important;max-width:none!important;padding:3px 8px!important}.hcf{display:inline-block!important;width:42%!important}.hcf+.hcf{width:56%!important;text-align:right!important}.lbm{display:block!important}.hr{padding-top:6px!important;padding-bottom:6px!important}.egl{display:block!important;width:100%!important}.egc{display:block!important;width:100%!important;text-align:left!important;padding-top:12px!important}.ew{padding:0!important;background-color:#ffffff!important}.et{border-radius:0!important;max-width:100%!important}.dl,.dv{display:block!important;width:auto!important}.dl{border-bottom:0!important;padding-bottom:0!important;padding-top:10px!important}.dv{padding-top:2px!important}.eqc{display:block!important;width:100%!important;padding:0 0 8px!important}}</style>'
         . '<div class="ew" style="background:#e9edf1;padding:12px 4px;font-family:Arial,Helvetica,sans-serif;color:#16202b;width:100%;box-sizing:border-box;overflow-wrap:anywhere;word-break:break-word"><table class="et" width="100%" cellpadding="0" cellspacing="0" style="width:100%;max-width:880px;margin:0 auto;background:#ffffff;border-collapse:collapse;border-radius:10px;overflow:hidden;table-layout:fixed">'
         . crep_cabecera($BM, $BC, $BK, $BCt, (string) ($s['numero'] ?? ''), $nH)
         . $especial . $imgs . ($reenvio !== '' ? '<tr><td style="background:#e2edf9;color:#1d5fa8;padding:8px 20px;font-weight:bold;font-size:13px">REENVÍO · ' . crep_e($reenvio) . ' · ' . crep_e(crep_hora_exacta(gmdate('c'))) . '</td></tr>' : '')
@@ -277,6 +314,7 @@ function crep_armar($sid, $s, $r, $o = []) {
         . crep_pie_contacto($BM, $BKI, $BPr)
         . '<div style="border-top:1px solid ' . $BLn . ';margin-top:10px;padding-top:10px;font-size:11px;color:' . $BLk . '">' . crep_e($BM['conf'] ?? '') . '<br>© ' . date('Y') . ' ' . crep_e(rtrim((string) (($BM['razon'] ?? '') ?: ($BM['nombre'] ?? '')), '.')) . '. Todos los derechos reservados.<br><a href="' . crep_e(url_base() . 'api/index.php?r=baja') . '" style="color:' . $BLk . ';font-size:11px;text-decoration:underline">Darse de baja de estos correos</a></div></td></tr>'
         . '</table></div>';
+    }
     $html = str_replace('background:', 'background-color:', $html);
     $subject = $tipoE === 'fin' ? '✅ ¡Tu carga llegó a destino! · Guía ' . ($s['numero'] ?? '') . ' · ' . (!empty($s['cliente']) ? $s['cliente'] . ' · ' : '') . $B0
         : ($tipoE === 'ini' ? 'Vamos en camino con tu carga 🚛 · Guía ' . ($s['numero'] ?? '') . ' · ' . $A0 . ' → ' . $B0 . (!empty($s['cliente']) ? ' · ' . $s['cliente'] : '')

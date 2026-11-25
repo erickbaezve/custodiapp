@@ -4,6 +4,9 @@
 chdir($argv[1]); require 'lib/auth.php'; require_once 'lib/docs.php'; require_once 'lib/tg_sala.php'; require_once 'lib/correo_reporte.php';
 $ok = 0; $n = 0; $T = function ($m, $c) use (&$ok, &$n) { $n++; if ($c) $ok++; echo ($c ? 'OK    ' : 'FALLA ') . $m . "\n"; };
 $X = 'm' . getmypid(); $sid = 's' . $X;
+/* 1.9.73: esta prueba es del diseño CLÁSICO del correo; desde 1.9.73 se elige en Marca → Diseño de documentos (por defecto, A) */
+$cfgT = doc_get('config/general'); $ccT = $cfgT ?: []; $ccT['marca'] = array_merge((array) ($ccT['marca'] ?? []), ['docs' => ['nov' => 'clasico', 'cum' => 'clasico']]); doc_put('config/general', $ccT, 't');
+register_shutdown_function(function () use ($cfgT) { doc_put('config/general', $cfgT, 't'); });
 try {
   $s = ['numero' => 'ADV-' . $X, 'estado' => 'ruta', 'inicioRuta' => gmdate('c', time() - 7200), 'cliente' => 'Aceites del Valle', 'origen' => 'Caracas', 'destino' => 'Valencia', 'placa' => 'AA126BA', 'marca' => 'Ford Cargo',
     'precintos' => ['145522889', '145588996'], 'conductor' => ['nombre' => 'Chofer Uno', 'tel' => '+58 414 1112233', 'cedula' => 'V-999'], 'manifiesto' => [['desc' => 'Aceite 1 L', 'cant' => 120, 'unidad' => 'cajas', 'peso' => 1440]], 'conductor2' => ['nombre' => 'Chofer Dos'], 'escolta' => ['nombre' => 'Cust Uno', 'armado' => true], 'escolta2' => ['nombre' => 'Cust Dos'],

@@ -1,0 +1,12 @@
+== gps.php viejo, 150 rondas HTTP simultáneas
+FALLA 8.6 posición antigua que termina después (con datos leídos antes): no pisa la reciente
+FALLA 2.2 empate de hora: se queda la primera (coordenadas, velocidad y hora juntas)
+OK    8.5 dos peticiones GPS simultáneas (150 rondas, orden alterno): siempre queda la más reciente (150/150)
+OK    2.2 las dos quedan en el recorrido
+2/4
+== gps.php nuevo, 150 rondas HTTP simultáneas
+OK    8.6 posición antigua que termina después (con datos leídos antes): no pisa la reciente
+OK    2.2 empate de hora: se queda la primera (coordenadas, velocidad y hora juntas)
+OK    8.5 dos peticiones GPS simultáneas (150 rondas, orden alterno): siempre queda la más reciente (150/150)
+OK    2.2 las dos quedan en el recorrido
+4/4

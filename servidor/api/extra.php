@@ -11,6 +11,9 @@ if (preg_match('/^(push|difusion|centro|wa_crm)_/', (string) $r) && !in_array($r
     $fl = str_starts_with($r, 'push_') ? 'push' : (str_starts_with($r, 'difusion_') ? 'difusion' : (str_starts_with($r, 'wa_crm_') ? 'wa_crm' : 'centro_seguridad'));
     if (!licencia_funcion($fl)) err(['push' => 'Las notificaciones push no están incluidas en el plan contratado.', 'difusion' => 'La difusión no está incluida en el plan contratado.', 'centro_seguridad' => 'El Centro de seguridad no está incluido en el plan contratado.', 'wa_crm' => 'El CRM de WhatsApp no está incluido en el plan contratado.'][$fl], 402);
 }
+// 1.9.67: funciones nuevas que también dependen del plan (por omisión siguen activas para los clientes que ya las tenían)
+$RCC_FN_RUTA = ['aprobar_convoy' => ['convoy', 'El reporte para todo el convoy no está incluido en el plan contratado.'], 'nav_ruta' => ['navegacion', 'La navegación GPS no está incluida en el plan contratado.']];
+if (isset($RCC_FN_RUTA[$r])) { require_once __DIR__ . '/../lib/licencia.php'; if (!licencia_funcion($RCC_FN_RUTA[$r][0])) err($RCC_FN_RUTA[$r][1], 402); }
 switch ($r) {
 
 case 'seguridad_prueba': {
@@ -150,7 +153,8 @@ case 'gps_dispositivos': {
         try { foreach (q("SELECT imei, asig_id FROM gps_dispositivos WHERE asig_tipo='custodio' AND (imei LIKE 'app-%' OR imei LIKE 'tg-%')")->fetchAll() as $gC) if (gps_es_chofer((string) $gC['asig_id'], false)) q("UPDATE gps_dispositivos SET asig_tipo='chofer' WHERE imei=?", [$gC['imei']]); } catch (Throwable $e) {}
         $L = q('SELECT id, imei, nombre, protocolo, placa, servicio_id, activo, ultimo, lat, lon, vel, asig_tipo, asig_id, asig_nombre, plataforma, url_externa, intervalo, sms_min FROM gps_dispositivos ORDER BY nombre')->fetchAll();
         [$di, $ds] = gps_app_def();
-        responder(['dispositivos' => $L, 'url' => url_base() . 'api/index.php?r=gps', 'app_def' => ['gps' => $di, 'sms' => $ds]]);
+        foreach ($L as &$gx) { $kt = (int) ajuste('gpsk:' . substr((string) $gx['imei'], 0, 60), 0); $gx['k_url'] = $kt ?: null; } unset($gx); // 1.9.68 (GPS-04): último uso de k= en la dirección
+        responder(['dispositivos' => $L, 'url' => url_base() . 'api/index.php?r=gps', 'app_def' => ['gps' => $di, 'sms' => $ds], 'odo_pend' => gps_odo_lista(), 'k_url' => ajuste('gps_k_url', 'si') !== 'no']);
     }
     if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);
     $in = entrada(); $imei = preg_replace('/[^A-Za-z0-9_.:-]/', '', (string) ($in['imei'] ?? ''));
@@ -171,6 +175,39 @@ case 'gps_dispositivos': {
     q('UPDATE gps_dispositivos SET plataforma=?, url_externa=? WHERE imei=?', [mb_substr(trim(strip_tags((string) ($in['plataforma'] ?? ''))), 0, 80), mb_substr($ux, 0, 500), $imei]);
     auditar('gps_equipo', $imei, $u['id']);
     responder(['ok' => true, 'clave' => $clave, 'url' => url_base() . 'api/index.php?r=gps']);
+}
+/* 1.9.68 (auditoría 2.1): lecturas de odómetro que no pasaron la validación. El coordinador las aprueba o las rechaza. */
+case 'gps_odo_pendientes': {
+    require_once __DIR__ . '/../lib/gps.php'; $u = usuario_actual(); if (!in_array($u['rol'], ['admin', 'operador'], true)) err('Sin permiso', 403);
+    if (!licencia_funcion('gps')) err('El rastreo GPS no está incluido en el plan contratado.', 402);
+    responder(['lecturas' => gps_odo_lista(!empty($_GET['todas']))]);
+}
+case 'gps_odo_resolver': {
+    solo_post(); require_once __DIR__ . '/../lib/gps.php'; $u = solo_admin(); if (!licencia_funcion('gps')) err('El rastreo GPS no está incluido en el plan contratado.', 402);
+    $in = entrada(); $ac = (string) ($in['accion'] ?? ''); if (!in_array($ac, ['aprobar', 'rechazar'], true)) err('Acción no válida.', 400);
+    try { gps_odo_resolver((int) ($in['id'] ?? 0), $ac === 'aprobar', $u['id'], (string) ($in['nota'] ?? '')); } catch (RuntimeException $e) { err($e->getMessage(), 409); }
+    responder(['ok' => true, 'lecturas' => gps_odo_lista()]);
+}
+/* 1.9.68 (GPS-04): permitir o no la clave en la dirección (k=) para equipos que no pueden mandar encabezados */
+case 'gps_k_url': {
+    solo_post(); $u = solo_admin(); $si = !empty(entrada()['permitir']); ajuste_guardar('gps_k_url', $si ? 'si' : 'no'); auditar('gps_k_url', $si ? 'permitida' : 'desactivada', $u['id']); responder(['ok' => true, 'k_url' => $si]);
+}
+case 'docs_ejemplo': { // 1.9.74: «Ver ejemplo» del correo de novedad o de cumplido con la plantilla elegida (datos de demostración)
+    solo_admin(); $t = (string) ($_GET['tipo'] ?? ''); $p = (string) ($_GET['tpl'] ?? '');
+    if (!in_array($t, ['nov', 'cum'], true) || !in_array($p, ['clasico', 'A', 'B', 'C'], true)) err('Ejemplo no válido');
+    require_once __DIR__ . '/../lib/docs_ejemplo.php'; $x = docs_ejemplo_correo($t, $p); responder(['asunto' => $x['asunto'], 'html' => $x['html']]);
+}
+case 'docs_prueba': { // 1.9.74: «Enviar un correo de prueba»: el de novedad y el de cumplido con las plantillas guardadas
+    solo_admin(); $b = entrada(); $para = trim((string) ($b['correo'] ?? ''));
+    if (!filter_var($para, FILTER_VALIDATE_EMAIL)) err('Escriba un correo válido para la prueba.');
+    require_once __DIR__ . '/../lib/docs_ejemplo.php'; require_once __DIR__ . '/../lib/correo.php';
+    docs_prueba_enviar($para);
+    auditar('docs_prueba', 'Correo de prueba de los diseños a ' . $para); responder(['ok' => true, 'enviados' => 2]);
+}
+case 'servicio_recorrido': { // 1.9.73: recorrido real del servicio (mapa del correo y del PDF)
+    $u = usuario_actual(); if (!in_array($u['rol'], ['admin', 'operador'], true)) err('Sin permiso', 403);
+    $sid = (string) ($_GET['sid'] ?? ''); if (!preg_match('/^[A-Za-z0-9_-]{1,80}$/', $sid)) err('Servicio no válido');
+    require_once __DIR__ . '/../lib/gps.php'; responder(['puntos' => gps_recorrido_servicio($sid)]);
 }
 case 'gps_ruta': {
     $u = usuario_actual(); if (!in_array($u['rol'], ['admin', 'operador'], true)) err('Sin permiso', 403); // 1.7.5: antes un destinatario podía ver el recorrido de cualquier equipo
@@ -198,7 +235,7 @@ case 'usuario_dos_reset': {
     if (!$u || $u['rol'] === 'escolta') err('Usuario no encontrado.', 404);
     if ($u['rol'] === 'admin' && $u['id'] !== $a['id'] && $a['id'] !== primer_admin_id()) err('Solo el coordinador principal puede restablecer a otro coordinador.', 403);
     foreach (['2fa:', '2fa_disp:', '2fa_canal:', 'totp_p:', '2fa_metodo:', '2fa_cfg:', 'passkeys:', 'fuerte_plazo:', '2fa_dispF:'] as $k) { try { ajuste_guardar($k . $u['id'], ''); } catch (Throwable $e) {} }
-    q('UPDATE usuarios SET totp=NULL, intentos=0, bloqueado_hasta=0 WHERE id=?', [$u['id']]); q('DELETE FROM sesiones WHERE usuario_id=?', [$u['id']]);
+    q('UPDATE usuarios SET totp=NULL, intentos=0, bloqueado_hasta=0 WHERE id=?', [$u['id']]); sesion_revocar_usuario($u['id'], 'usuario');
     auditar('dos_pasos_restablecido', $u['usuario'], $a['id'], 'aviso'); responder(['ok' => true]);
 }
 case 'dos_pasos': {
@@ -294,7 +331,7 @@ case 'dos_pasos': {
 /* ----- Sesiones: el coordinador cierra las sesiones de un usuario (p. ej. perdió el teléfono) ----- */
 case 'sesiones_cerrar': {
     solo_post(); $a = solo_admin(); $uid = (string) (entrada()['uid'] ?? '');
-    $n = q('DELETE FROM sesiones WHERE usuario_id=?', [$uid])->rowCount();
+    $n = sesion_revocar_usuario($uid, 'usuario');
     if (!empty(entrada()['quitar_app'])) { q('UPDATE usuarios SET totp=NULL WHERE id=?', [$uid]); foreach (['2fa_metodo:', '2fa_cfg:', 'passkeys:'] as $k2) ajuste_guardar($k2 . $uid, ''); auditar('dos_pasos_reiniciada', $uid, $a['id'], 'aviso'); }
     ajuste_guardar('2fa_disp:' . $uid, '[]');
     auditar('sesiones_cerradas', $uid . ' (' . $n . ')', $a['id']); responder(['ok' => true, 'cerradas' => $n]);
@@ -397,7 +434,7 @@ case 'nav_ruta': {
     }
     $a = nav_coord($in['desde'] ?? null); $b = nav_coord($in['hasta'] ?? null);
     if (!$a || !$b) err('Faltan la ubicación actual o el destino.', 400);
-    try { responder(nav_ruta($a, $b)); } catch (RuntimeException $e) { err($e->getMessage(), 502); }
+    try { responder(nav_ruta($a, $b, !empty($in['alternativas']))); } catch (RuntimeException $e) { err($e->getMessage(), 502); }
 }
 case 'nav_cfg': {
     /* 1.9.51: servidor de rutas propio (OSRM). Vacío = el público de OSRM */

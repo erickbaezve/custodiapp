@@ -11,6 +11,9 @@ $pr = proc_open(['php', '-S', '127.0.0.1:8065', $r], [1 => ['file', '/dev/null',
 putenv('RCC_TG_BASE=http://127.0.0.1:8065'); putenv('RCC_TELEGRAM_TOKEN=123456:' . str_repeat('G', 35));
 chdir($srv); require 'lib/auth.php'; require_once 'lib/docs.php'; require_once 'lib/telegram.php'; require_once 'lib/tg_sala.php'; require_once 'lib/gps.php';
 $ok = 0; $n = 0; $T = function ($m, $c) use (&$ok, &$n) { $n++; if ($c) $ok++; echo ($c ? 'OK    ' : 'FALLA ') . $m . "\n"; };
+/* 1.9.73: esta prueba es del diseño CLÁSICO del correo; desde 1.9.73 se elige en Marca → Diseño de documentos (por defecto, A) */
+$cfgT = doc_get('config/general'); $ccT = $cfgT ?: []; $ccT['marca'] = array_merge((array) ($ccT['marca'] ?? []), ['docs' => ['nov' => 'clasico', 'cum' => 'clasico']]); doc_put('config/general', $ccT, 't');
+register_shutdown_function(function () use ($cfgT) { doc_put('config/general', $cfgT, 't'); });
 $ll = function () use ($dir) { $o = []; foreach (@file($dir . '/llamadas.txt') ?: [] as $l) $o[] = json_decode($l, true); @unlink($dir . '/llamadas.txt'); return $o; };
 $a = fn($L, $chat, $f = 'sendMessage') => array_values(array_filter($L, fn($x) => ($x['f'] === $f || ($f === 'sendMessage' && $x['f'] === 'editMessageText')) && (string) ($x['p']['chat_id'] ?? '') === (string) $chat));
 $txt = fn($L, $chat) => implode("\n---\n", array_map(fn($x) => html_entity_decode(strip_tags($x['p']['text'] ?? ''), ENT_QUOTES, 'UTF-8'), $a($L, $chat)));

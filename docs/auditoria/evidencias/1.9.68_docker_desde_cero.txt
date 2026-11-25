@@ -1,0 +1,37 @@
+Custodiapp 1.9.68 · validación de Docker desde cero (24-nov-2026, contenedor de pruebas con Docker 29.9.2, php:8.3-apache y mariadb:11)
+Lo ejecutó Claude en el entorno de desarrollo, NO en el VPS del dueño. Falta repetirlo en el VPS real (docker/verificar_vps.sh).
+
+1) Generación de .env:  RCC_CLAVE_MAESTRA_NUEVA=1 sh docker/generar_env.sh
+   docker/.env permisos 600 · RCC_DB_CLAVE 40 car. · RCC_CLAVE_INSTALACION 32 car. · RCC_CLAVE_MAESTRA b64 (47 car.)
+2) HALLAZGO: el docker-compose.yml de 1.9.66 NO arrancaba (YAML inválido: «mapping values are not allowed» en la línea 16,
+   por el texto «Falta docker/.env: ejecute…» sin comillas). Corregido en 1.9.68 (valores entre comillas). Con eso:
+   docker compose up -d --build → imagen construida, app y db en marcha.
+3) Puertos: app 127.0.0.1:18080->8080 (solo el propio servidor) · db 3306/tcp sin publicar («docker compose port db 3306» vacío).
+4) Instalación desde cero con el instalador web (formulario + código TOTP + clave de instalación): «Listo. El instalador quedó bloqueado».
+   La base MariaDB quedó creada por la red interna (comunicación entre contenedores). datos/ sin .clave_maestra (vino por variable).
+   php cli/clave_maestra.php huella → 3548d41a5e0c79ce · origen: variable RCC_CLAVE_MAESTRA (formato b64)
+5) Rutas sensibles pedidas por HTTP a Apache real (.htaccess activo):
+   /datos/.instalado                    403
+   /datos/.htaccess                     403
+   /datos/respaldos/                    403
+   /datos/.clave_maestra                403
+   /cli/clave_maestra.php               403
+   /cli/                                403
+   /lib/config.php                      403
+   /lib/integridad.json                 403
+   /lib/version.php                     403
+   /.htaccess                           403
+   /config.local.php                    403
+   /datos/t.sqlite                      403
+   /api/index.php?r=yo                  401
+   /instalar.php                        404
+   /vendor/leaflet-1.9.4/leaflet.js     200
+   /index.html                          200
+   /sw.js                               200
+6) Persistencia: docker compose down (sin -v) + up → el servicio DK-1, su foto y los 3 respaldos siguen ahí.
+7) Reinicio automático: política unless-stopped; se mató el proceso principal (kill 1) → el contenedor volvió solo (RestartCount=1) y responde 200.
+8) Pérdida del servidor: se copiaron los respaldos (datos + archivos) a otra instalación Docker NUEVA (otro proyecto, volúmenes vacíos,
+   misma RCC_CLAVE_MAESTRA), se instaló desde cero (antes: servicio NO, 0 fotos) y se restauró:
+   servicio DK-1 presente, foto 0274e624… leída por su id con SHA-256 99d33f29ecb75727…cfa = el original de la primera instalación.
+   Informe: {"archivos":1,"escritos":1,"bytes":20000,"sin_archivo":0,"nube":0}
+Pendiente en el VPS real: HTTPS y certificado, firewall, prueba desde una red externa, proxy delante (Nginx/aaPanel/Caddy).

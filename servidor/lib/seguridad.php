@@ -36,9 +36,15 @@ function envio_limite($clave) {
     $L[] = time(); ajuste_guardar($k, json_encode($L));
 }
 // Respuesta señuelo: misma forma y demora que un usuario real (no se envía nada)
+/* 1.9.68 (auditoría AUTH-03): un usuario que no existe recibe una lista de métodos parecida a la de uno real (correo y, según una huella
+   fija del nombre, app de códigos o Telegram), siempre la misma para ese nombre. Así la lista ya no revela qué usuarios existen. */
+function metodos_senuelo($un) { $b = ord(hash_hmac('sha256', 'senuelo|' . strtolower((string) $un), clave_maestra(), true)[0]); $m = [];
+    if ($b & 1) $m[] = 'app'; $m[] = 'correo'; if (($b & 6) === 6 && cfg('telegram_token')) $m[] = 'telegram'; return $m; }
 function ingreso_senuelo($clave, $in) {
     usleep(random_int(250000, 600000));
-    if (preg_replace('/\D/', '', (string) ($in['codigo'] ?? '')) === '') { envio_limite($clave); responder(['requiere_codigo' => true, 'metodo' => 'correo', 'correo' => dest_generico('correo'), 'alternos' => []]); }
+    if (preg_replace('/\D/', '', (string) ($in['codigo'] ?? '')) === '') { envio_limite($clave); $M = metodos_senuelo(usr_norm($in['usuario'] ?? '')); $q = (string) ($in['metodo'] ?? '');
+        $me = in_array($q, $M, true) ? $q : $M[0]; $alt = array_values(array_diff($M, [$me]));
+        responder(['requiere_codigo' => true, 'metodo' => $me, 'correo' => $me === 'app' ? 'su app de códigos' : dest_generico($me), 'alternos' => $alt]); }
     err('Código incorrecto. Revise el último código recibido.', 401);
 }
 // Límite de intentos: $max por ventana de $minutos para una clave (ej. "login:ip")
@@ -49,10 +55,13 @@ function limite($clave, $max, $minutos) {
 // 1.6.83: cuenta (o solo consulta, con $sumar=false) y devuelve 0 si está dentro del límite, o los minutos que faltan si lo pasó
 function limite_contar($clave, $max, $minutos, $sumar = true) {
     $k = substr(hash('sha256', $clave), 0, 40); $t = ahora_ms(); $v = $minutos * 60000;
-    $r = q1('SELECT valor FROM ajustes WHERE clave=?', ['lim:' . $k]);
-    $d = $r ? json_decode($r['valor'], true) : null;
-    if (!$d || $t - $d['desde'] > $v) $d = ['desde' => $t, 'n' => 0];
-    if ($sumar) { $d['n']++; ajuste_guardar('lim:' . $k, json_encode($d)); }
+    /* 1.9.71 (misión final): leer y sumar es UNA transacción con bloqueo; antes, muchas peticiones simultáneas leían el mismo número y
+       sumaban de menos (se podía pasar del límite de intentos de ingreso). */
+    $d = db_reintentar(function () use ($k, $t, $v, $sumar) { $tx = $sumar ? tx_ini() : false;
+        try { $r = q1('SELECT valor FROM ajustes WHERE clave=?' . ($tx && !es_sqlite() ? ' FOR UPDATE' : ''), ['lim:' . $k]); $d = $r ? json_decode($r['valor'], true) : null;
+            if (!$d || $t - $d['desde'] > $v) $d = ['desde' => $t, 'n' => 0];
+            if ($sumar) { $d['n']++; ajuste_guardar('lim:' . $k, json_encode($d)); }
+            if ($tx) tx_ok(); return $d; } catch (Throwable $e) { if ($tx) tx_mal(); throw $e; } });
     if ($d['n'] <= $max) return 0;
     if ($sumar && $d['n'] === $max + 1 && function_exists('aviso_ataque')) aviso_ataque('Demasiados intentos seguidos (' . explode(':', $clave)[0] . ')', substr((string) (explode(':', $clave, 2)[1] ?? ''), 0, 40));
     return max(1, (int) ceil(($v - ($t - $d['desde'])) / 60000));

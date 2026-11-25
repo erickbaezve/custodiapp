@@ -37,12 +37,26 @@ function clave_maestra() {
     static $k = null;
     if ($k !== null) return $k;
     $env = getenv('RCC_CLAVE_MAESTRA');
+    /* 1.9.68 (auditoría INF-03): «b64:<contenido de datos/.clave_maestra>» es la MISMA clave que el archivo (sirve para sacarla del
+       volumen de datos sin cambiarla). Cualquier otro texto se deriva con SHA-256 (como antes). */
+    if ($env && str_starts_with($env, 'b64:') && ($rw = base64_decode(substr($env, 4), true)) !== false && strlen($rw) === 32) return $k = $rw;
     if ($env) return $k = hash('sha256', $env, true);
     $d = __DIR__ . '/../datos'; $f = $d . '/.clave_maestra';
     if (!is_file($f)) { @mkdir($d, 0750, true); @file_put_contents($f, base64_encode(random_bytes(32)), LOCK_EX); @chmod($f, 0600); }
     $raw = base64_decode((string) @file_get_contents($f), true);
     if (!$raw || strlen($raw) !== 32) throw new RuntimeException('No se pudo leer la clave maestra (datos/.clave_maestra).');
     return $k = $raw;
+}
+/* 1.9.72 (INF-05): mientras se rota la clave maestra (existe datos/.rotacion.json) la web, la API y el cron no trabajan: responden
+   «mantenimiento» (503) para no guardar nada con la clave equivocada. La consola de la rotación define RCC_ROTACION. Con la clave por
+   variable, la rotación confirmada espera a que se ponga la nueva en RCC_CLAVE_MAESTRA: al reiniciar con ella, se termina sola. */
+class RccMantenimiento extends RuntimeException {}
+function rotacion_diario() { return __DIR__ . '/../datos/.rotacion.json'; }
+function rotacion_revisar() {
+    if (defined('RCC_ROTACION')) return; $f = rotacion_diario(); if (!is_file($f)) return;
+    $j = json_decode((string) @file_get_contents($f), true);
+    if (is_array($j) && ($j['fase'] ?? '') === 'esperando_variable' && hash_equals((string) ($j['huella_nueva'] ?? ''), substr(hash('sha256', 'huella|' . hash_hmac('sha256', 'custodiapp-respaldo-v1', clave_maestra(), true)), 0, 16))) { @unlink($f); return; }
+    throw new RccMantenimiento('Mantenimiento: se está cambiando la clave maestra del servidor. Intente de nuevo en unos minutos.');
 }
 function cifrar($txt) {
     $iv = random_bytes(12); $tag = '';

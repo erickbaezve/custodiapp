@@ -1,0 +1,17 @@
+# 1.9.72 · APK Android compilado aquí (Capacitor 8.6, Gradle, Android SDK 36, build-tools 36.0.0, JDK 21)
+# Entorno con acceso a dl.google.com. Sin KVM: no se pudo correr en emulador.
+package: name='com.rastreocargacritica.app' versionCode='1' versionName='1.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+targetSdkVersion:'36'
+application-label:'Custodiapp'
+## Clases propias en el APK:
+Lcom/custodiapp/gps/R;
+Lcom/custodiapp/gps/RccFcmService;
+Lcom/custodiapp/gps/RccGpsBoot;
+Lcom/custodiapp/gps/RccGpsPlugin;
+Lcom/custodiapp/gps/RccGpsService;
+Lcom/custodiapp/gps/RccSecreto;
+## Archivos:
+4947237 android/app/build/outputs/apk/debug/app-debug.apk
+3855391 android/app/build/outputs/apk/release/app-release-unsigned.apk
+b9eb90e955675da94a68d354cddff43b457d0f328dda0abc0d0868b5668d5939  android/app/build/outputs/apk/debug/app-debug.apk
+0e1f1e8276459a26ad5710fad17d540f90a0f77a5c44e8cdd1e7960a28c5c84c  android/app/build/outputs/apk/release/app-release-unsigned.apk

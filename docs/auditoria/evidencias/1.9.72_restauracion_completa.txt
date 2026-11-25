@@ -1,0 +1,18 @@
+# 1.9.72 · BAK-05 · pruebas/v1972_restaurar_completo.php con la restauración de 1.9.71 (commit be732e8)
+OK    preparación: base nueva con usuarios, app de códigos, ajustes y chat de Telegram; respaldo creado
+FALLA RCCENC2: la app de códigos (TOTP) del coordinador vuelve a la del respaldo
+FALLA RCCENC2: los ajustes de configuración vuelven (bot, claves de API) y el creado después desaparece
+FALLA RCCENC2: passkeys y vínculo de Telegram del usuario vuelven
+FALLA RCCENC2: los chats de Telegram vuelven a los del respaldo
+OK    RCCENC2: el estado propio del servidor no vuelve atrás (ancla de auditoría, bot de Telegram, migraciones, intentos)
+FALLA Formato anterior: la app de códigos (TOTP) del coordinador vuelve a la del respaldo
+FALLA Formato anterior: los ajustes de configuración vuelven (bot, claves de API) y el creado después desaparece
+FALLA Formato anterior: passkeys y vínculo de Telegram del usuario vuelven
+FALLA Formato anterior: los chats de Telegram vuelven a los del respaldo
+OK    Formato anterior: el estado propio del servidor no vuelve atrás (ancla de auditoría, bot de Telegram, migraciones, intentos)
+FALLA respaldo anterior a 1.9.72 (sin TOTP): cada usuario conserva su app de códigos actual
+FALLA si la restauración falla a la mitad, los ajustes y los chats quedan como estaban
+
+3/13
+
+# Con 1.9.72: 13/13 en SQLite y 13/13 en MariaDB 11.8 (suite completa)

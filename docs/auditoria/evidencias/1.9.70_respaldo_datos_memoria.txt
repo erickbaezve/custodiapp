@@ -1,0 +1,8 @@
+Custodiapp 1.9.70 · BAK-04 · respaldo de DATOS de una base con 40.000 documentos (~60 MB en JSON) con PHP limitado a 64 MB
+
+== respaldo.php de 1.9.69, crear el respaldo de datos con PHP limitado a 64 MB:
+PHP Fatal error:  Allowed memory size of 67108864 bytes exhausted (tried to allocate 32423936 bytes) in lib/respaldo.php on line 24
+== respaldo.php de 1.9.70, mismo caso:
+creado (30.9 MB), pico 16 MB
+
+Restauración por partes en una instalación vacía con 64 MB: pico 24.5 MB, los 40.004 documentos y los usuarios (pruebas/v1970_respaldo_datos.php, 10/10).

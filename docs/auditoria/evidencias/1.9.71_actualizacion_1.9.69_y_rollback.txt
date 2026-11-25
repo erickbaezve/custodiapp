@@ -1,0 +1,11 @@
+OK    1.9.69 instalada desde cero (MariaDB)
+OK    datos cargados en 1.9.69 (servicio, foto, sesión, anomalía de odómetro, respaldo de datos y de archivos)
+OK    1.9.69 → 1.9.70: la sesión abierta en 1.9.69 sigue funcionando
+OK    datos de 1.9.69 intactos en 1.9.70 (servicio y foto)
+OK    migraciones aplicadas solas en MariaDB (sesiones.familia, sesiones_revocadas, gps_odo_anomalias.valor_aprobado)
+OK    la anomalía de odómetro de 1.9.69 sigue pendiente en 1.9.70
+OK    los respaldos hechos con 1.9.69 (RCCENC1 y .rccarc) se abren en 1.9.70
+OK    1.9.70 crea los respaldos nuevos en formato por bloques (RCCENC2)
+OK    1.9.70 restaura el respaldo hecho con 1.9.69
+OK    rollback a 1.9.69: arranca, los datos siguen y se puede ingresar (las columnas nuevas no la afectan)
+10/10

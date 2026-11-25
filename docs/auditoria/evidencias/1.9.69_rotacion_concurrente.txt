@@ -1,0 +1,11 @@
+Custodiapp 1.9.69 · AUTH-05 · rotación de sesiones con peticiones HTTP simultáneas reales (servidor PHP con 4 procesos, SQLite)
+Misma prueba con el código de 1.9.68 y con el de 1.9.69 (script: pruebas de evidencia, 20 rondas x 10 peticiones con X-RCC-Rota).
+
+== auth.php 1.9.68
+20 rondas de 10 peticiones simultáneas: rondas con tokens entregados != 1 o sucesores != 1: 20
+tokens entregados por ronda: 3,3,3,3,3,3,2,2,2,4,4,3,3,3,2,3,3,2,2,2
+sucesores en la base por ronda: 4,3,3,3,3,3,2,2,2,4,4,3,3,3,2,3,3,2,2,2
+== auth.php 1.9.69
+20 rondas de 10 peticiones simultáneas: rondas con tokens entregados != 1 o sucesores != 1: 0
+tokens entregados por ronda: 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+sucesores en la base por ronda: 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1

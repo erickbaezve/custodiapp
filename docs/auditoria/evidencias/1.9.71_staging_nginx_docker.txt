@@ -1,0 +1,42 @@
+Custodiapp 1.9.71 · staging equivalente a producción en este entorno: Docker (app php:8.3-apache + MariaDB 11) detrás de Nginx 1.27 con HTTPS
+(certificado autofirmado de prueba; NO es el VPS del dueño). Instalación desde cero por HTTPS con el instalador web: «Listo».
+
+== docker/verificar_vps.sh (RCC_INSEGURO=1 por el certificado de prueba)
+== Rutas sensibles (deben dar 403 o 404) en https://localhost
+OK    /datos/.clave_maestra → 404
+OK    /datos/.instalado → 404
+OK    /datos/respaldos/ → 404
+OK    /datos/t.sqlite → 404
+OK    /config.local.php → 404
+OK    /lib/config.php → 404
+OK    /lib/version.php → 404
+OK    /cli/clave_maestra.php → 404
+OK    /.htaccess → 404
+OK    /.git/config → 404
+OK    /docker/.env → 404
+OK    instalador bloqueado (404)
+OK    la aplicación responde (200)
+OK    HSTS activo
+OK    CSP activa
+      certificado: notAfter=Dec  1 14:07:55 2026 GMT
+OK    HTTP redirige a HTTPS (301)
+== Docker y servidor
+OK    docker/.env con permisos 600
+OK    app se reinicia solo (unless-stopped)
+OK    app saludable (healthcheck)
+OK    db se reinicia solo (unless-stopped)
+OK    la base de datos no está publicada
+OK    la app escucha solo en el propio servidor (127.0.0.1:8080)
+== Puertos abiertos en el servidor (revise que solo estén 22/443/80)
+      (sin ufw: revise el firewall del proveedor o nftables)
+      Huella: 68c25dacf72dc07b
+      Origen: variable de entorno RCC_CLAVE_MAESTRA (formato b64)
+      Compare esa huella con la de la copia de la clave maestra que guarda fuera del servidor.
+
+22 correctas · 0 por revisar
+(Puertos 3307 y 2024 abiertos en este entorno: MariaDB de las pruebas y la herramienta del contenedor, no la app.)
+
+== Registros sin secretos
+Nginx (docker/nginx/custodiapp.conf): petición GPS con k=CLAVE → líneas del log con la clave: 0
+Apache del contenedor, ANTES (1.9.70): la línea del log tenía «...&k=CLAVESECRETA123» (hallazgo GPS-04 residual)
+Apache del contenedor, 1.9.71 (Dockerfile sin la consulta en el log): con la clave: 0 · con el token de seguimiento ?t=: 0

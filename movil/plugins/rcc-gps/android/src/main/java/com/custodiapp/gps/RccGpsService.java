@@ -224,7 +224,7 @@ public class RccGpsService extends Service {
                     JSONArray q = cola(this);
                     if (q.length() == 0) break;
                     JSONObject o = q.getJSONObject(0);
-                    o.put("imei", p.getString("imei", "")); o.put("clave", p.getString("clave", ""));
+                    o.put("imei", p.getString("imei", "")); o.put("clave", RccSecreto.leer(p, "clave"));
                     String[] cfg = new String[1];
                     int[] rs = post(p.getString("url", ""), o.toString(), cfg); int code = rs[0];
                     if (cfg[0] != null) aplicarCfg(cfg[0]);
@@ -258,7 +258,7 @@ public class RccGpsService extends Service {
     private synchronized void smsSinRed() {
         try {
             SharedPreferences p = RccGpsPlugin.prefs(this);
-            String num = p.getString("sms_num", ""), eid = p.getString("sms_eid", ""), sk = p.getString("sms_sk", "");
+            String num = p.getString("sms_num", ""), eid = p.getString("sms_eid", ""), sk = RccSecreto.leer(p, "sms_sk");
             if (num.isEmpty() || eid.isEmpty() || sk.isEmpty()) return;
             if (checkSelfPermission(android.Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) return;
             if (hayInternet()) return; // falló el servidor, no la señal: no se gasta un SMS

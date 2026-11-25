@@ -1,0 +1,94 @@
+# Changelog de Custodiapp
+
+El detalle de cada versión, con los problemas encontrados y los pendientes, está en `docs/BITACORA.md`. Los informes de auditoría están en `docs/auditoria/`.
+
+## 1.9.76 (25-nov-2026)
+
+- Revisión de diseño de todas las pantallas en celular, tableta, laptop y PC (280 combinaciones sin desbordes ni textos cortados).
+- Celular: aviso «Reportar» legible, nombre de la empresa visible, fecha corta, botones y filtros más grandes, tarjeta de entregados del custodio completa.
+- Entregados: el nombre del cliente ya no queda tapado; rutas sin abreviatura muestran la ciudad; tabla del panel sin cortes en laptop.
+
+## 1.9.75 (25-nov-2026)
+
+- «Enviar un correo de prueba» funciona (antes: error interno).
+- Diseño de correos y documentos: botón **Guardar** (y «Descartar»), selector con miniaturas y «Ver ejemplo» en ventana emergente.
+- Link público: mapa por carretera, datos del servicio primero, «En vivo» solo con posición reciente.
+- Llegada estimada con la posición actual; nunca una hora vencida.
+- Correo B: «Reporte en ruta» para reportes sin novedad, logo legible en la cabecera oscura, botones visibles en el modo oscuro de Gmail.
+
+## 1.9.74 (24-nov-2026)
+
+- **Diseños iguales a la propuesta aprobada** en los correos A, B y C (novedad y cumplido), los PDF y el link público.
+- **Pantalla «Diseño de correos y documentos»** (menú de administración): Clásico, A, B o C para correo de novedad, correo de cumplido, PDF del reporte y PDF del cumplido; link público Clásico o A; «Ver ejemplo» y «Enviar un correo de prueba».
+- **Cumplido para cobrar:** chofer y custodios con documento, vehículo y placa después de los datos del cliente y antes del mapa (correo y PDF).
+- **Equipo del servicio en 2 columnas** en computador; guía con código de barras arriba a la derecha.
+- **Llegada estimada, avance y km** planificados y recorridos en correos, PDF y link público.
+- **Link público:** idioma ES/EN/PT arriba, «Descargar reporte/cumplido (PDF)», firma y foto al entregar, resumen por gravedad.
+- **PDF de trazabilidad GPS** con el formato nuevo.
+
+## 1.9.73 (24-nov-2026)
+
+- **Diseños nuevos de los documentos para el cliente**, a elegir en Personalización:
+  - Correos de novedad y de cumplido: Clásico, A (Compacto), B (Línea de tiempo) o C (Ejecutivo).
+  - PDF del reporte y del cumplido: Clásico o Nuevo, con QR de verificación.
+  - Link público: Clásico o Nuevo, para celular, tablet y computador.
+- **Qué mostrar:** mapa de rutas, equipo, botones de contacto y paradas.
+- **Mapa** del inicio y de la entrega con la ruta planificada y el recorrido real del servicio (GPS de todos sus equipos o reportes con ubicación).
+- Todos con logo, guía con código de barras, colores por gravedad y datos de la empresa al pie.
+
+## 1.9.72 (24-nov-2026)
+
+- **BAK-05:** restaurar repone ajustes, chats de Telegram y la app de códigos de cada usuario, sin tocar el estado propio del servidor.
+- **INF-05:**
+  - La rotación de la clave maestra lleva un diario, deja el sistema en mantenimiento (503) mientras dura y tiene `cli/clave_maestra.php recuperar`. Nunca deja una mezcla de claves.
+  - También vuelve a cifrar los secretos de adentro de los respaldos.
+- **GPS-09:** las paradas ignoran posiciones viejas o anteriores al inicio de la ruta, la salida es posterior a la llegada y no se pisan cambios simultáneos.
+- **Reporte por correo:** chofer y custodios con solo iconos, solo los canales que tienen y en una columna.
+- **Reportes manuales:**
+  - El enlace de mapa sale solo con una ubicación adjunta.
+  - El GPS ya no se adjunta solo en el reporte del coordinador u operador.
+- **Arreglos:** «Editar» de un reporte (no hacía nada desde 1.9.18) y «quitar foto» del reporte.
+
+## 1.9.71 — Versión final candidata a producción (24-nov-2026)
+
+**Corregido con pruebas simultáneas reales en SQLite y MariaDB:**
+- **AUTH-06:** cerrar sesión durante una rotación ya no deja tokens vivos (familia bloqueada en la misma transacción).
+- **GPS-07:** una lectura de odómetro medida antes de la validada se ignora. El kilometraje solo cambia si la telemetría se aceptó; si no, se deshace todo.
+- **GPS-08:** un solo orden de bloqueos (equipo → anomalía → camión) y reintentos limitados ante interbloqueo.
+- **Ajustes atómicos:** dos pedidos a la vez ya no dan error 500. Era la causa del fallo intermitente de la prueba GPS.
+- **Límite de intentos atómico:** ya no se puede pasar con pedidos simultáneos.
+
+**Otras correcciones:**
+- **S3 con puerto propio** (MinIO, R2): las fotos en modo S3 ya no dan 403. Validado contra un S3 real.
+- **Logs sin secretos:** Apache en Docker ya no registra la clave `k=` ni los tokens de seguimiento.
+- **Docker:** un solo Dockerfile; healthcheck; configuración de Nginx con HTTPS lista y probada (`docker/nginx/`).
+- **`generar_env.sh`** termina sin código de error.
+
+**Herramientas y documentación:**
+- `cli/migrar.php`, índices nuevos y `docs/auditoria/MIGRACIONES.md` con el SQL de reversión.
+- Actualización desde 1.9.69 y vuelta atrás probadas en Docker con MariaDB (`herramientas/prueba_actualizacion_docker.sh`).
+- `docs/RESPALDOS.md` reescrito y unificado.
+- Plan de despliegue con criterio de reversión.
+
+## 1.9.70
+- Respaldo de datos por bloques (`RCCENC2`) y restauración por partes en una sola transacción.
+- Mapa de flujos de las 59 funciones.
+- Manuales PDF al día.
+
+## 1.9.69
+- Rotación atómica de sesiones (AUTH-05).
+- Aprobación de odómetro protegida (GPS-05).
+- Respaldo por streaming con estado real de la copia externa (BAK-03).
+- Rotación de la clave maestra sin reinstalar.
+
+## 1.9.68
+- Odómetro con lecturas pendientes de validar.
+- Posición GPS atómica.
+- Respaldo de fotos, audios y documentos.
+- Sesiones con tope y rotación.
+- Leaflet y SheetJS locales con SRI.
+- Docker corregido.
+- Clave maestra con formato `b64:`.
+
+## 1.9.67
+- Planes del panel de licencias con las 10 funciones nuevas y la justificación de su precio.

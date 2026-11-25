@@ -24608,5 +24608,1215 @@
 "🚨 Alarma del equipo GPS: ",
 "🚨 GPS device alarm: ",
 "🚨 Alarme do equipamento GPS: "
+],
+[
+"Rutas",
+"Routes",
+"Rotas"
+],
+[
+"🧭 Rumbo",
+"🧭 Heading",
+"🧭 Rumo"
+],
+[
+"🧭 Norte",
+"🧭 North",
+"🧭 Norte"
+],
+[
+"Avisar a la sala",
+"Notify the control room",
+"Avisar a sala"
+],
+[
+"Se abre el reporte con la novedad y su ubicación; luego puede seguir navegando o elegir otra ruta.",
+"The report opens with the event and your location; then you can keep navigating or choose another route.",
+"O relatório abre com a ocorrência e sua localização; depois você pode continuar navegando ou escolher outra rota."
+],
+[
+"Rutas hasta el destino",
+"Routes to the destination",
+"Rotas até o destino"
+],
+[
+"No hay otra ruta por carretera hasta este destino. Si la vía está cerrada, tome otra calle: la ruta se recalcula sola.",
+"There is no other road route to this destination. If the road is closed, take another street: the route recalculates by itself.",
+"Não há outra rota por estrada até este destino. Se a via estiver fechada, pegue outra rua: a rota é recalculada sozinha."
+],
+[
+"Más rápida",
+"Fastest",
+"Mais rápida"
+],
+[
+"Alterna ",
+"Alternative ",
+"Alternativa "
+],
+[
+"Si se sale de la ruta elegida, la app recalcula sola el camino desde donde esté.",
+"If you leave the chosen route, the app recalculates the way from where you are.",
+"Se sair da rota escolhida, o app recalcula sozinho o caminho a partir de onde estiver."
+],
+[
+"No se pudieron buscar rutas.",
+"Routes could not be searched.",
+"Não foi possível buscar rotas."
+],
+[
+"Esperando la señal del GPS para buscar rutas…",
+"Waiting for the GPS signal to search routes…",
+"Aguardando o sinal do GPS para buscar rotas…"
+],
+[
+"Ruta elegida: ",
+"Chosen route: ",
+"Rota escolhida: "
+],
+[
+"Ruta elegida",
+"Chosen route",
+"Rota escolhida"
+],
+[
+"Manifiesto de carga (artículos, cantidades y pesos)",
+"Cargo manifest (items, quantities and weights)",
+"Manifesto de carga (itens, quantidades e pesos)"
+],
+[
+"Escáner de guía y precinto con la cámara",
+"Waybill and seal scanner with the camera",
+"Leitor de guia e lacre com a câmera"
+],
+[
+"Navegación GPS para custodios y choferes (rutas alternas y mapa que gira)",
+"GPS navigation for escorts and drivers (alternative routes and rotating map)",
+"Navegação GPS para escoltas e motoristas (rotas alternativas e mapa que gira)"
+],
+[
+"Convoy (un reporte para todos los camiones y aprobación de una vez)",
+"Convoy (one report for all trucks and approval in one go)",
+"Comboio (um relatório para todos os caminhões e aprovação de uma vez)"
+],
+[
+"Portal del cliente (pedir servicios y descargar cumplidos)",
+"Client portal (request services and download delivery receipts)",
+"Portal do cliente (solicitar serviços e baixar comprovantes)"
+],
+[
+"Geocercas (zonas de riesgo y prohibidas con alertas)",
+"Geofences (risk and no-stop zones with alerts)",
+"Geocercas (zonas de risco e proibidas com alertas)"
+],
+[
+"Reproducción del recorrido del servicio",
+"Service route playback",
+"Reprodução do percurso do serviço"
+],
+[
+"Flota: mantenimiento y gastos de los camiones",
+"Fleet: truck maintenance and expenses",
+"Frota: manutenção e despesas dos caminhões"
+],
+[
+"Permisos por operador (qué puede hacer cada uno)",
+"Per-operator permissions (what each one can do)",
+"Permissões por operador (o que cada um pode fazer)"
+],
+[
+"Telemetría de rastreadores (combustible, temperatura, puertas y odómetro)",
+"Tracker telemetry (fuel, temperature, doors and odometer)",
+"Telemetria dos rastreadores (combustível, temperatura, portas e hodômetro)"
+],
+[
+"Para empresas pequeñas que empiezan a dejar el papel y el WhatsApp suelto.",
+"For small companies starting to leave paper and scattered WhatsApp behind.",
+"Para empresas pequenas que estão começando a deixar o papel e o WhatsApp solto."
+],
+[
+"Custodios reportan con fotos, guía y precinto escaneados y manifiesto de carga; el cliente recibe el correo y el enlace de seguimiento, y el cumplido sale en PDF firmado. Reemplaza planillas y llamadas.",
+"Escorts report with photos, scanned waybill and seal and a cargo manifest; the client gets the email and the tracking link, and the delivery receipt comes out as a signed PDF. It replaces spreadsheets and phone calls.",
+"Os escoltas reportam com fotos, guia e lacre escaneados e manifesto de carga; o cliente recebe o e-mail e o link de acompanhamento, e o comprovante sai em PDF assinado. Substitui planilhas e ligações."
+],
+[
+"Para empresas con sala de control que atiende varios servicios a la vez.",
+"For companies with a control room handling several services at once.",
+"Para empresas com sala de controle que atende vários serviços ao mesmo tempo."
+],
+[
+"Suma el monitoreo en vivo, el chat con custodios, Telegram y WhatsApp, avisos push, informes PDF y analítica, la navegación GPS con rutas alternas, el convoy y el portal donde el cliente pide servicios. Ahorra horas de operador por turno y le da al cliente una vista propia.",
+"Adds live monitoring, chat with escorts, Telegram and WhatsApp, push notifications, PDF reports and analytics, GPS navigation with alternative routes, convoys and the portal where the client requests services. It saves operator hours every shift and gives the client their own view.",
+"Acrescenta o monitoramento ao vivo, o chat com escoltas, Telegram e WhatsApp, avisos push, relatórios PDF e análises, a navegação GPS com rotas alternativas, o comboio e o portal onde o cliente solicita serviços. Economiza horas de operador por turno e dá ao cliente uma visão própria."
+],
+[
+"Para empresas con flota propia y rastreadores GPS.",
+"For companies with their own fleet and GPS trackers.",
+"Para empresas com frota própria e rastreadores GPS."
+],
+[
+"Suma los equipos GPS y su mapa, geocercas, reproducción del recorrido, entrega pactada y OTIF, SMS, difusión, CRM de WhatsApp, mantenimiento y gastos de la flota y permisos por operador. Controla el riesgo y el costo de cada camión.",
+"Adds GPS devices and their map, geofences, route playback, agreed delivery and OTIF, SMS, broadcasts, WhatsApp CRM, fleet maintenance and expenses and per-operator permissions. It controls the risk and cost of every truck.",
+"Acrescenta os equipamentos GPS e seu mapa, geocercas, reprodução do percurso, entrega combinada e OTIF, SMS, difusão, CRM do WhatsApp, manutenção e despesas da frota e permissões por operador. Controla o risco e o custo de cada caminhão."
+],
+[
+"Para operaciones grandes o que se integran con otros sistemas.",
+"For large operations or those integrating with other systems.",
+"Para operações grandes ou que se integram com outros sistemas."
+],
+[
+"Todo lo anterior más la telemetría de los rastreadores, las alertas de velocidad y desvío, el Modo TV de la sala, el bot de consultas, la API y webhooks para sistemas externos, la auditoría verificable y la plantilla «Moderna».",
+"Everything above plus tracker telemetry, speed and route-deviation alerts, the control-room TV mode, the query bot, the API and webhooks for external systems, verifiable auditing and the “Modern” template.",
+"Tudo o que foi citado mais a telemetria dos rastreadores, os alertas de velocidade e desvio, o Modo TV da sala, o bot de consultas, a API e webhooks para sistemas externos, a auditoria verificável e o modelo «Moderna»."
+],
+[
+"El escáner de guía y precinto no está incluido en su plan.",
+"The waybill and seal scanner is not included in your plan.",
+"O leitor de guia e lacre não está incluído no seu plano."
+],
+[
+"La reproducción del recorrido no está incluida en su plan.",
+"Route playback is not included in your plan.",
+"A reprodução do percurso não está incluída no seu plano."
+],
+[
+"Mantenimiento y gastos de la flota no está incluido en su plan.",
+"Fleet maintenance and expenses is not included in your plan.",
+"Manutenção e despesas da frota não está incluído no seu plano."
+],
+[
+"El reporte para todo el convoy no está incluido en el plan contratado.",
+"The whole-convoy report is not included in the contracted plan.",
+"O relatório para todo o comboio não está incluído no plano contratado."
+],
+[
+"La navegación GPS no está incluida en el plan contratado.",
+"GPS navigation is not included in the contracted plan.",
+"A navegação GPS não está incluída no plano contratado."
+],
+[
+"(compárela con la copia que guarda fuera del servidor: si no coincide, esa copia no abre estos respaldos)",
+"(compare it with the copy you keep outside the server: if it does not match, that copy will not open these backups)",
+"(compare-a com a cópia que guarda fora do servidor: se não coincidir, essa cópia não abre estes backups)"
+],
+[
+"Al respaldo de archivos le falta el final: está incompleto.",
+"The file backup is missing its end: it is incomplete.",
+"Falta o final do backup de arquivos: está incompleto."
+],
+[
+"Aún no hay respaldo de archivos.",
+"There is no file backup yet.",
+"Ainda não há backup de arquivos."
+],
+[
+"Crear respaldo de archivos ahora",
+"Create file backup now",
+"Criar backup de arquivos agora"
+],
+[
+"El equipo GPS marcó un kilometraje que no cuadra con el anterior. No se cambió el kilometraje del camión: apruébelo si es correcto (por ejemplo, se cambió el equipo) o rechácelo.",
+"The GPS device reported a mileage that does not match the previous one. The truck's mileage was not changed: approve it if it is correct (for example, the device was replaced) or reject it.",
+"O equipamento GPS marcou uma quilometragem que não bate com a anterior. A quilometragem do caminhão não foi alterada: aprove-a se estiver correta (por exemplo, o equipamento foi trocado) ou rejeite-a."
+],
+[
+"Encabezado dañado.",
+"Damaged header.",
+"Cabeçalho danificado."
+],
+[
+"Esa lectura ya no está pendiente.",
+"That reading is no longer pending.",
+"Essa leitura já não está pendente."
+],
+[
+"Este respaldo se creó con otra clave maestra (huella",
+"This backup was created with another master key (fingerprint",
+"Este backup foi criado com outra chave mestra (impressão"
+],
+[
+"Huella de la clave maestra",
+"Master key fingerprint",
+"Impressão digital da chave mestra"
+],
+[
+"Lectura aprobada: el kilometraje del camión se actualizó.",
+"Reading approved: the truck's mileage was updated.",
+"Leitura aprovada: a quilometragem do caminhão foi atualizada."
+],
+[
+"Lecturas de odómetro por revisar",
+"Odometer readings to review",
+"Leituras de hodômetro para revisar"
+],
+[
+"No se pudo crear.",
+"Could not be created.",
+"Não foi possível criar."
+],
+[
+"Respaldo de archivos (fotos, audios y documentos)",
+"File backup (photos, audio and documents)",
+"Backup de arquivos (fotos, áudios e documentos)"
+],
+[
+"Respaldo de archivos creado:",
+"File backup created:",
+"Backup de arquivos criado:"
+],
+[
+"Se crea solo cada 7 días y se conservan los 3 más nuevos. Cada archivo lleva su huella SHA-256: al restaurar se comprueba que nada cambió. Las fotos guardadas en S3 o Google Drive ya están fuera del servidor y no se copian.",
+"It is created automatically every 7 days and the 3 newest are kept. Each file carries its SHA-256 fingerprint: restoring checks that nothing changed. Photos stored in S3 or Google Drive are already off the server and are not copied.",
+"É criado automaticamente a cada 7 dias e os 3 mais recentes são mantidos. Cada arquivo leva sua impressão SHA-256: ao restaurar verifica-se que nada mudou. As fotos guardadas no S3 ou no Google Drive já estão fora do servidor e não são copiadas."
+],
+[
+"Se crea una copia automática cada día y se conservan 60 días (2 meses); luego se borran solas. Incluye servicios, reportes, usuarios y configuración; las fotos, audios y documentos van en el respaldo de archivos (abajo). Las copias van cifradas (AES-256-GCM) con la clave maestra del servidor: guarde una copia de esa clave fuera del servidor, sin ella no se pueden abrir. Última:",
+"An automatic copy is created every day and kept for 60 days (2 months); then they are deleted automatically. It includes services, reports, users and settings; photos, audio and documents go in the file backup (below). Copies are encrypted (AES-256-GCM) with the server's master key: keep a copy of that key outside the server, without it they cannot be opened. Latest:",
+"Uma cópia automática é criada todos os dias e mantida por 60 dias (2 meses); depois são apagadas sozinhas. Inclui serviços, relatórios, usuários e configuração; fotos, áudios e documentos vão no backup de arquivos (abaixo). As cópias são criptografadas (AES-256-GCM) com a chave mestra do servidor: guarde uma cópia dessa chave fora do servidor, sem ela não podem ser abertas. Última:"
+],
+[
+"primera lectura menor que el kilometraje del camión (",
+"first reading lower than the truck's mileage (",
+"primeira leitura menor que a quilometragem do caminhão ("
+],
+[
+"primera lectura muy distinta al kilometraje del camión (",
+"first reading very different from the truck's mileage (",
+"primeira leitura muito diferente da quilometragem do caminhão ("
+],
+[
+"registros no tenían archivo en el servidor.",
+"records had no file on the server.",
+"registros não tinham arquivo no servidor."
+],
+[
+"¿Rechazar esta lectura? El kilometraje del camión no cambia.",
+"Reject this reading? The truck's mileage does not change.",
+"Rejeitar esta leitura? A quilometragem do caminhão não muda."
+],
+[
+"¿Restaurar las fotos, audios y documentos de esta copia? Se comprueba la huella de cada archivo antes de escribirlo; los que ya están iguales no se tocan.",
+"Restore the photos, audio and documents from this copy? Each file's fingerprint is checked before writing it; those that are already identical are not touched.",
+"Restaurar as fotos, áudios e documentos desta cópia? A impressão de cada arquivo é verificada antes de gravá-lo; os que já são iguais não são tocados."
+],
+[
+"La clave en la dirección (k=) está desactivada: envíela en el encabezado X-RCC-Clave o con usuario y clave",
+"The key in the URL (k=) is disabled: send it in the X-RCC-Clave header or with username and password",
+"A chave no endereço (k=) está desativada: envie-a no cabeçalho X-RCC-Clave ou com usuário e senha"
+],
+[
+"Lectura rechazada.",
+"Reading rejected.",
+"Leitura rejeitada."
+],
+[
+"Restaurando archivos…",
+"Restoring files…",
+"Restaurando arquivos…"
+],
+[
+"Archivos restaurados:",
+"Files restored:",
+"Arquivos restaurados:"
+],
+[
+"registros siguen sin archivo.",
+"records are still missing their file.",
+"registros continuam sem arquivo."
+],
+[
+"sin archivo en el servidor",
+"without a file on the server",
+"sem arquivo no servidor"
+],
+[
+"en la nube",
+"in the cloud",
+"na nuvem"
+],
+[
+"Respaldo de archivos no encontrado.",
+"File backup not found.",
+"Backup de arquivos não encontrado."
+],
+[
+"El respaldo de archivos está cortado.",
+"The file backup is truncated.",
+"O backup de arquivos está cortado."
+],
+[
+"El respaldo de archivos está dañado o fue alterado.",
+"The file backup is damaged or was altered.",
+"O backup de arquivos está danificado ou foi alterado."
+],
+[
+"La lista de archivos no coincide con el final del respaldo.",
+"The file list does not match the end of the backup.",
+"A lista de arquivos não coincide com o final do backup."
+],
+[
+"El archivo no es un respaldo de archivos de Custodiapp.",
+"The file is not a Custodiapp file backup.",
+"O arquivo não é um backup de arquivos do Custodiapp."
+],
+[
+"Rotación cancelada, no se cambió nada:",
+"Rotation cancelled, nothing was changed:",
+"Rotação cancelada, nada foi alterado:"
+],
+[
+"está cortado",
+"is truncated",
+"está cortado"
+],
+[
+"La clave nueva debe tener 32 bytes.",
+"The new key must be 32 bytes.",
+"A nova chave deve ter 32 bytes."
+],
+[
+"La clave nueva es igual a la actual.",
+"The new key is the same as the current one.",
+"A nova chave é igual à atual."
+],
+[
+"☁ Copia externa: sin intentar",
+"☁ External copy: not attempted",
+"☁ Cópia externa: não tentada"
+],
+[
+"☁ Copia externa completada y verificada",
+"☁ External copy completed and verified",
+"☁ Cópia externa concluída e verificada"
+],
+[
+"☁ Copia externa completada",
+"☁ External copy completed",
+"☁ Cópia externa concluída"
+],
+[
+"☁ Copia externa fallida",
+"☁ External copy failed",
+"☁ Cópia externa falhou"
+],
+[
+"☁ Copia externa pendiente",
+"☁ External copy pending",
+"☁ Cópia externa pendente"
+],
+[
+"Copia externa completada.",
+"External copy completed.",
+"Cópia externa concluída."
+],
+[
+"Copia externa fallida",
+"External copy failed",
+"Cópia externa falhou"
+],
+[
+"Última restauración completada",
+"Last restore completed",
+"Última restauração concluída"
+],
+[
+"Última restauración fallida",
+"Last restore failed",
+"Última restauração falhou"
+],
+[
+"La telemetría del equipo cambió mientras se aprobaba: vuelva a intentarlo.",
+"The device telemetry changed while approving: please try again.",
+"A telemetria do equipamento mudou durante a aprovação: tente novamente."
+],
+[
+"Llegó una lectura validada más reciente (",
+"A more recent validated reading arrived (",
+"Chegou uma leitura validada mais recente ("
+],
+[
+"km): esta ya no se puede aprobar.",
+"km): this one can no longer be approved.",
+"km): esta já não pode ser aprovada."
+],
+[
+"No se encontró el respaldo local.",
+"The local backup was not found.",
+"O backup local não foi encontrado."
+],
+[
+"[rcc] rotación de sesión:",
+"[rcc] session rotation:",
+"[rcc] rotação de sessão:"
+],
+[
+"cambió mientras se respaldaba: vuelva a intentarlo.",
+"changed while being backed up: please try again.",
+"mudou durante o backup: tente novamente."
+],
+[
+"El archivo",
+"The file",
+"O arquivo"
+],
+[
+"el almacenamiento rechazó las credenciales (",
+"the storage rejected the credentials (",
+"o armazenamento rejeitou as credenciais ("
+],
+[
+"el almacenamiento respondió",
+"the storage responded",
+"o armazenamento respondeu"
+],
+[
+"sin conexión con el almacenamiento:",
+"no connection to the storage:",
+"sem conexão com o armazenamento:"
+],
+[
+"No se pudo restaurar:",
+"Could not restore:",
+"Não foi possível restaurar:"
+],
+[
+"El archivo no es un respaldo válido de Custodiapp.",
+"The file is not a valid Custodiapp backup.",
+"O arquivo não é um backup válido do Custodiapp."
+],
+[
+"El respaldo está dañado (datos después del final).",
+"The backup is damaged (data after the end).",
+"O backup está danificado (dados depois do final)."
+],
+[
+"El respaldo está dañado.",
+"The backup is damaged.",
+"O backup está danificado."
+],
+[
+"El respaldo está cortado.",
+"The backup is truncated.",
+"O backup está cortado."
+],
+[
+"Al respaldo le falta el final: está incompleto.",
+"The backup is missing its end: it is incomplete.",
+"Falta o final do backup: está incompleto."
+],
+[
+"El respaldo fue alterado (la lista no coincide con el final).",
+"The backup was altered (the list does not match the end).",
+"O backup foi alterado (a lista não coincide com o final)."
+],
+[
+"No se pudo guardar el respaldo.",
+"The backup could not be saved.",
+"Não foi possível salvar o backup."
+],
+[
+"Itinerario",
+"Itinerary",
+"Itinerário"
+],
+[
+"posición más nueva ya registrada",
+"a newer position is already recorded",
+"posição mais recente já registrada"
+],
+[
+"y el código de su app de autenticación (o su passkey).",
+"and the code from your authenticator app (or your passkey).",
+"e o código do seu app autenticador (ou sua passkey)."
+],
+[
+"Mantenimiento: se está cambiando la clave maestra del servidor. Intente de nuevo en unos minutos.",
+"Maintenance: the server's master key is being changed. Please try again in a few minutes.",
+"Manutenção: a chave mestra do servidor está sendo trocada. Tente novamente em alguns minutos."
+],
+[
+"Llamar",
+"Call",
+"Ligar"
+],
+[
+"WhatsApp",
+"WhatsApp",
+"WhatsApp"
+],
+[
+"Telegram",
+"Telegram",
+"Telegram"
+],
+[
+": posición de",
+": position from",
+": posição de"
+],
+[
+"La rotación",
+"The rotation",
+"A rotação"
+],
+[
+"La rotación está confirmada. Falta poner la clave nueva (huella",
+"The rotation is confirmed. The new key still has to be set (fingerprint",
+"A rotação está confirmada. Falta colocar a chave nova (impressão"
+],
+[
+"Sistema en mantenimiento mientras dura la rotación.",
+"System in maintenance while the rotation runs.",
+"Sistema em manutenção enquanto durar a rotação."
+],
+[
+"no llegó a confirmarse en la base: se deshizo. Todo sigue con la clave anterior (huella",
+"was not confirmed in the database: it was undone. Everything stays with the previous key (fingerprint",
+"não chegou a ser confirmada no banco: foi desfeita. Tudo continua com a chave anterior (impressão"
+],
+[
+"ya estaba confirmada en la base: se terminó. Clave nueva: huella",
+"was already confirmed in the database: it was completed. New key: fingerprint",
+"já estava confirmada no banco: foi concluída. Chave nova: impressão"
+],
+[
+"Al entregar: quién recibió, firma, foto, rutas y resumen del viaje",
+"On delivery: who received, signature, photo, routes and trip summary",
+"Na entrega: quem recebeu, assinatura, foto, rotas e resumo da viagem"
+],
+[
+"Botones de contacto del equipo (solo los canales que cada persona tiene)",
+"Team contact buttons (only the channels each person has)",
+"Botões de contato da equipe (apenas os canais que cada pessoa tem)"
+],
+[
+"CAMIÓN",
+"TRUCK",
+"CAMINHÃO"
+],
+[
+"Contenido de la carga",
+"Load contents",
+"Conteúdo da carga"
+],
+[
+"Correo de cumplido",
+"Proof of delivery email",
+"E-mail de comprovante de entrega"
+],
+[
+"Correo de novedad",
+"Incident email",
+"E-mail de ocorrência"
+],
+[
+"Código QR de verificación",
+"Verification QR code",
+"Código QR de verificação"
+],
+[
+"DURACIÓN",
+"DURATION",
+"DURAÇÃO"
+],
+[
+"Diseño de reportes, cumplidos y link público",
+"Design of reports, proofs of delivery and public link",
+"Design de relatórios, comprovantes e link público"
+],
+[
+"Diseño guardado para toda la empresa.",
+"Design saved for the whole company.",
+"Design salvo para toda a empresa."
+],
+[
+"EQUIPO DEL SERVICIO",
+"SERVICE TEAM",
+"EQUIPE DO SERVIÇO"
+],
+[
+"ETAPAS DEL VIAJE",
+"TRIP STAGES",
+"ETAPAS DA VIAGEM"
+],
+[
+"Elija el diseño de cada documento. Todos llevan el logo, la guía con código de barras, los colores por gravedad y los datos de la empresa al pie.",
+"Choose the design of each document. All carry the logo, the waybill with its barcode, the severity colors and the company details in the footer.",
+"Escolha o design de cada documento. Todos levam o logotipo, a guia com código de barras, as cores por gravidade e os dados da empresa no rodapé."
+],
+[
+"En camino",
+"On the way",
+"A caminho"
+],
+[
+"En la parada ·",
+"At the stop ·",
+"Na parada ·"
+],
+[
+"En vivo ·",
+"Live ·",
+"Ao vivo ·"
+],
+[
+"Entrega en",
+"Delivery in",
+"Entrega em"
+],
+[
+"Escrita por el custodio",
+"Written by the escort",
+"Escrita pela escolta"
+],
+[
+"Escrita por la sala",
+"Written by the control room",
+"Escrita pela central"
+],
+[
+"Estado actual:",
+"Current status:",
+"Status atual:"
+],
+[
+"Inicio de ruta, en ruta y novedades (normal, precaución y crítica)",
+"Route start, on route and incidents (normal, caution and critical)",
+"Início de rota, em rota e ocorrências (normal, atenção e crítica)"
+],
+[
+"LUGAR DE ENTREGA",
+"DELIVERY PLACE",
+"LOCAL DE ENTREGA"
+],
+[
+"La página que abre el cliente desde el correo o el mensaje",
+"The page the customer opens from the email or message",
+"A página que o cliente abre pelo e-mail ou mensagem"
+],
+[
+"Link público",
+"Public link",
+"Link público"
+],
+[
+"Lo que se descarga o se imprime",
+"What is downloaded or printed",
+"O que é baixado ou impresso"
+],
+[
+"Línea punteada: ruta planificada · línea verde: recorrido real",
+"Dashed line: planned route · green line: actual route",
+"Linha tracejada: rota planejada · linha verde: percurso real"
+],
+[
+"Mapa con la ruta planificada y el recorrido real",
+"Map with the planned route and the actual route",
+"Mapa com a rota planejada e o percurso real"
+],
+[
+"NOVEDADES DEL VIAJE ·",
+"TRIP INCIDENTS ·",
+"OCORRÊNCIAS DA VIAGEM ·"
+],
+[
+"PDF del reporte y del cumplido",
+"Report and proof of delivery PDF",
+"PDF do relatório e do comprovante"
+],
+[
+"Paradas programadas y su tiempo",
+"Scheduled stops and their time",
+"Paradas programadas e seu tempo"
+],
+[
+"Qué mostrar",
+"What to show",
+"O que mostrar"
+],
+[
+"RECIBIÓ",
+"RECEIVED BY",
+"RECEBEU"
+],
+[
+"REPORTE DEL SERVICIO",
+"SERVICE REPORT",
+"RELATÓRIO DO SERVIÇO"
+],
+[
+"RUTA",
+"ROUTE",
+"ROTA"
+],
+[
+"Ruta planificada",
+"Planned route",
+"Rota planejada"
+],
+[
+"Ruta planificada y recorrido real",
+"Planned route and actual route",
+"Rota planejada e percurso real"
+],
+[
+"SU CARGA",
+"YOUR CARGO",
+"SUA CARGA"
+],
+[
+"Salida de",
+"Departure from",
+"Saída de"
+],
+[
+"Se actualiza solo · hora de",
+"Updates automatically · time in",
+"Atualiza sozinho · hora de"
+],
+[
+"Su carga inició el recorrido",
+"Your cargo started the trip",
+"Sua carga iniciou o percurso"
+],
+[
+"UBICACIÓN ACTUAL",
+"CURRENT LOCATION",
+"LOCALIZAÇÃO ATUAL"
+],
+[
+"Ubicación adjunta",
+"Attached location",
+"Localização anexada"
+],
+[
+"Verifique este documento escaneando el código.",
+"Verify this document by scanning the code.",
+"Verifique este documento escaneando o código."
+],
+[
+"críticas",
+"critical",
+"críticas"
+],
+[
+"· enlace privado de esta guía",
+"· private link for this waybill",
+"· link privado desta guia"
+],
+[
+"¿DUDAS SOBRE SU CARGA?",
+"QUESTIONS ABOUT YOUR CARGO?",
+"DÚVIDAS SOBRE SUA CARGA?"
+],
+[
+"ÚLTIMO REPORTE",
+"LAST REPORT",
+"ÚLTIMO RELATÓRIO"
+],
+[
+"Recorrido real",
+"Actual route",
+"Percurso real"
+],
+[
+"Carga entregada",
+"Cargo delivered",
+"Carga entregue"
+],
+[
+"Reportes",
+"Reports",
+"Relatórios"
+],
+[
+"Salió",
+"Left",
+"Saiu"
+],
+[
+"Cumplida ·",
+"Completed ·",
+"Cumprida ·"
+],
+[
+"Abrir diseño de correos y documentos",
+"Open email and document design",
+"Abrir design de e-mails e documentos"
+],
+[
+"Al entregar: quién recibió, chofer y custodios, rutas, firma, foto y descarga del PDF",
+"On delivery: who received it, driver and escorts, routes, signature, photo and PDF download",
+"Na entrega: quem recebeu, motorista e escoltas, rotas, assinatura, foto e download do PDF"
+],
+[
+"Alto de ejemplo",
+"Sample pass",
+"Alto de exemplo"
+],
+[
+"Aquí decide qué diseño usa cada correo, PDF y el link público de seguimiento. El cambio se aplica a los próximos envíos de toda la empresa.",
+"Choose here which design each email, PDF and the public tracking link use. The change applies to the next messages of the whole company.",
+"Aqui você decide qual design cada e-mail, PDF e o link público de rastreamento usam. A mudança vale para os próximos envios de toda a empresa."
+],
+[
+"Bodega de salida",
+"Departure warehouse",
+"Armazém de saída"
+],
+[
+"Bodega del cliente",
+"Customer warehouse",
+"Armazém do cliente"
+],
+[
+"CHOFER Y CUSTODIOS DEL SERVICIO",
+"SERVICE DRIVER AND ESCORTS",
+"MOTORISTA E ESCOLTAS DO SERVIÇO"
+],
+[
+"Camión ABC123",
+"Truck ABC123",
+"Caminhão ABC123"
+],
+[
+"Chofer de Ejemplo",
+"Sample Driver",
+"Motorista de Exemplo"
+],
+[
+"Cliente de ejemplo",
+"Sample customer",
+"Cliente de exemplo"
+],
+[
+"Constancia de entrega con chofer y custodios y QR de verificación",
+"Proof of delivery with driver, escorts and verification QR",
+"Comprovante de entrega com motorista, escoltas e QR de verificação"
+],
+[
+"Correo de prueba de los diseños a",
+"Design test email to",
+"E-mail de teste dos designs para"
+],
+[
+"Correo de prueba enviado a",
+"Test email sent to",
+"E-mail de teste enviado para"
+],
+[
+"Correo para la prueba",
+"Email for the test",
+"E-mail para o teste"
+],
+[
+"Custodio de Ejemplo",
+"Sample Escort",
+"Escolta de Exemplo"
+],
+[
+"Diseño de correos y documentos",
+"Email and document design",
+"Design de e-mails e documentos"
+],
+[
+"EL VIAJE COMPLETO",
+"THE WHOLE TRIP",
+"A VIAGEM COMPLETA"
+],
+[
+"EN MOVIMIENTO",
+"MOVING",
+"EM MOVIMENTO"
+],
+[
+"Ejemplo del documento",
+"Document sample",
+"Exemplo do documento"
+],
+[
+"El diseño de los correos, los PDF y el link público se elige en su propia pantalla.",
+"The design of emails, PDFs and the public link is chosen on its own screen.",
+"O design dos e-mails, dos PDFs e do link público é escolhido em sua própria tela."
+],
+[
+"El ejemplo del correo se arma en el servidor: disponible en la versión instalada en su hosting.",
+"The email sample is built on the server: available in the version installed on your hosting.",
+"O exemplo do e-mail é montado no servidor: disponível na versão instalada na sua hospedagem."
+],
+[
+"El link público de ejemplo se abre en otra pestaña:",
+"The sample public link opens in another tab:",
+"O link público de exemplo abre em outra aba:"
+],
+[
+"Elija el diseño de cada documento; se aplica a toda la empresa. Todos llevan el logo, la guía con código de barras, los colores por gravedad y los datos de la empresa al pie. Con «Ver ejemplo» lo revisa antes con datos de demostración.",
+"Choose the design of each document; it applies to the whole company. All include the logo, the waybill with barcode, severity colors and the company details in the footer. With «View sample» you can check it first with demo data.",
+"Escolha o design de cada documento; vale para toda a empresa. Todos levam o logo, a guia com código de barras, as cores por gravidade e os dados da empresa no rodapé. Com «Ver exemplo» você confere antes com dados de demonstração."
+],
+[
+"Enviar un correo de prueba",
+"Send a test email",
+"Enviar um e-mail de teste"
+],
+[
+"Escriba un correo válido para la prueba.",
+"Enter a valid email for the test.",
+"Digite um e-mail válido para o teste."
+],
+[
+"FECHA Y HORA",
+"DATE AND TIME",
+"DATA E HORA"
+],
+[
+"GPS de Chofer de Ejemplo",
+"GPS of Sample Driver",
+"GPS do Motorista de Exemplo"
+],
+[
+"GPS de Custodio de Ejemplo",
+"GPS of Sample Escort",
+"GPS da Escolta de Exemplo"
+],
+[
+"HISTORIAL DE UBICACIONES",
+"LOCATION HISTORY",
+"HISTÓRICO DE LOCALIZAÇÕES"
+],
+[
+"Historial completo del servicio, para descargar o imprimir",
+"Full service history, to download or print",
+"Histórico completo do serviço, para baixar ou imprimir"
+],
+[
+"Imprimir o guardar en PDF",
+"Print or save as PDF",
+"Imprimir ou salvar em PDF"
+],
+[
+"La página que abre el cliente desde el correo o el mensaje (en ruta y entregado)",
+"The page the customer opens from the email or message (en route and delivered)",
+"A página que o cliente abre pelo e-mail ou mensagem (em rota e entregue)"
+],
+[
+"Llega el correo de novedad y el de cumplido con los diseños guardados y datos de demostración.",
+"You receive the incident email and the delivery email with the saved designs and demo data.",
+"Chegam o e-mail de ocorrência e o de entrega com os designs salvos e dados de demonstração."
+],
+[
+"Menos de 40 km/h",
+"Under 40 km/h",
+"Menos de 40 km/h"
+],
+[
+"Más de 80 km/h",
+"Over 80 km/h",
+"Mais de 80 km/h"
+],
+[
+"NOMBRE",
+"NAME",
+"NOME"
+],
+[
+"NOVEDADES DEL VIAJE",
+"TRIP INCIDENTS",
+"OCORRÊNCIAS DA VIAGEM"
+],
+[
+"No se pudo enviar el correo de prueba.",
+"The test email could not be sent.",
+"Não foi possível enviar o e-mail de teste."
+],
+[
+"No se pudo preparar el ejemplo.",
+"The sample could not be prepared.",
+"Não foi possível preparar o exemplo."
+],
+[
+"PDF del cumplido",
+"Proof of delivery PDF",
+"PDF do comprovante de entrega"
+],
+[
+"PDF del reporte",
+"Report PDF",
+"PDF do relatório"
+],
+[
+"PRIMERA Y ÚLTIMA POSICIÓN",
+"FIRST AND LAST POSITION",
+"PRIMEIRA E ÚLTIMA POSIÇÃO"
+],
+[
+"Paso a un carril por obras. La carga y los precintos están bien.",
+"One lane open due to roadworks. Cargo and seals are fine.",
+"Passagem por uma faixa devido a obras. A carga e os lacres estão bem."
+],
+[
+"Persona que recibe",
+"Person receiving",
+"Pessoa que recebe"
+],
+[
+"Preparando el ejemplo…",
+"Preparing the sample…",
+"Preparando o exemplo…"
+],
+[
+"REPORTADO POR",
+"REPORTED BY",
+"REPORTADO POR"
+],
+[
+"RESUMEN POR DÍA",
+"SUMMARY BY DAY",
+"RESUMO POR DIA"
+],
+[
+"RESUMEN POR HORA",
+"SUMMARY BY HOUR",
+"RESUMO POR HORA"
+],
+[
+"Seguimiento de su carga",
+"Tracking your cargo",
+"Rastreamento da sua carga"
+],
+[
+"Su carga salió de",
+"Your cargo left",
+"Sua carga saiu de"
+],
+[
+"TELÉFONO",
+"PHONE",
+"TELEFONE"
+],
+[
+"Tamaño carta",
+"Letter size",
+"Tamanho carta"
+],
+[
+"UBICACIÓN",
+"LOCATION",
+"LOCALIZAÇÃO"
+],
+[
+"VEHÍCULO / PLACA",
+"VEHICLE / PLATE",
+"VEÍCULO / PLACA"
+],
+[
+"VEL. MÁX. / PROM.",
+"MAX. / AVG. SPEED",
+"VEL. MÁX. / MÉD."
+],
+[
+"VEL. MÁXIMA",
+"MAX. SPEED",
+"VEL. MÁXIMA"
+],
+[
+"Variante de ejemplo",
+"Sample bypass",
+"Variante de exemplo"
+],
+[
+"Ver ejemplo",
+"View sample",
+"Ver exemplo"
+],
+[
+"Vía de ejemplo, km 12",
+"Sample road, km 12",
+"Via de exemplo, km 12"
+],
+[
+"crítica",
+"critical",
+"crítica"
+],
+[
+"guía",
+"waybill",
+"guia"
+],
+[
+"sin teléfono registrado",
+"no phone on file",
+"sem telefone cadastrado"
+],
+[
+"¿CÓMO FUE EL SERVICIO?",
+"HOW WAS THE SERVICE?",
+"COMO FOI O SERVIÇO?"
+],
+[
+"¿Dudas sobre su carga?",
+"Questions about your cargo?",
+"Dúvidas sobre sua carga?"
+],
+[
+"Descargar cumplido (PDF)",
+"Download proof of delivery (PDF)",
+"Baixar comprovante de entrega (PDF)"
+],
+[
+"Descargar reporte (PDF)",
+"Download report (PDF)",
+"Baixar relatório (PDF)"
+],
+[
+"Opcional: la calificación llega a la sala de control.",
+"Optional: the rating goes to the control room.",
+"Opcional: a avaliação chega à sala de controle."
+],
+[
+"Normales",
+"Normal",
+"Normais"
+],
+[
+"Planificada",
+"Planned",
+"Planejada"
+],
+[
+"Recorrida",
+"Traveled",
+"Percorrida"
+],
+[
+"Firma",
+"Signature",
+"Assinatura"
+],
+[
+"Guarde los cambios antes de enviar la prueba: el correo usa los diseños guardados.",
+"Save your changes before sending the test: the email uses the saved designs.",
+"Salve as alterações antes de enviar o teste: o e-mail usa os designs salvos."
+],
+[
+"Hay cambios sin guardar",
+"There are unsaved changes",
+"Há alterações não salvas"
+],
+[
+"Última posición",
+"Last position",
+"Última posição"
+],
+[
+"Todo guardado",
+"All saved",
+"Tudo salvo"
+],
+[
+"REPORTE EN RUTA",
+"EN ROUTE REPORT",
+"RELATÓRIO EM ROTA"
 ]
 ]

@@ -1,0 +1,153 @@
+# Resultados de pruebas — 1.9.66
+
+| Prueba | Tipo | Resultado |
+|---|---|---|
+| `pruebas/v1966_auditoria.php` (GPS-02, GPS-03, BAK-01) | Integración (servidor de pruebas local) | 10/10 ejecutada y aprobada |
+| `pruebas/v1966_auditoria_api.js` (AUTH-03) | API real (servidor de pruebas) | 1/1 ejecutada y aprobada |
+| `pruebas/contacto.js` (+AUTH-04) | API real | 15/15 ejecutada y aprobada |
+| `docker/generar_env.sh` | Manual en este equipo | Crea `.env` 600, no sobrescribe, conserva la clave actual: aprobado |
+| Suite completa (`herramientas/pruebas_todas.py`) | Regresión | Ver el total en la entrega (`pruebas/ultimo_resultado.json`) |
+| `v175_respaldo.php` aislado | Regresión | Falla sola también con 1.9.65 (depende de datos de pruebas anteriores); en la suite pasa |
+
+No ejecutables aquí (pendientes, no aprobadas): apps Android/iOS/escritorio, `docker compose up`, Nginx/Apache/firewall con peticiones reales, carga de 10–500 usuarios, restauración en otro VPS, panel de licencias con instalaciones reales.
+
+## 1.9.68 (24-nov-2026)
+
+**Suite completa:** `python3 herramientas/pruebas_todas.py` → **2600/2600 comprobaciones**, versión 1.9.68 (`pruebas/ultimo_resultado.json`).
+
+**Pruebas nuevas:**
+- `v1968_gps.php`: 26/26.
+- `v1968_respaldo.php`: 12/12.
+- `v1968_sesiones.php`: 22/22.
+- `v1968_infra.php`: 17/17.
+- Total: 77 comprobaciones.
+
+**Primera corrida: 2593/2600.** Fallaron 7 comprobaciones:
+- Tres pruebas viejas que comprobaban la política anterior: 90 días sin uso, sesiones de 10 años y el texto de `load()`. Se ajustaron a la política nueva.
+- La prueba de respaldo suponía 0 registros sin archivo, pero la base de la suite tiene registros de fotos de otras pruebas que nunca tuvieron archivo. Ahora compara contra los que ya faltaban en el origen.
+- **Observación abierta:** en una ronda de las 12 rondas HTTP simultáneas de `v1968_gps.php`, una de las dos peticiones no quedó guardada. No se reprodujo en 6 corridas aisladas, ni con escrituras concurrentes en paralelo, ni en la segunda corrida completa. No se identificó la causa. La prueba ahora imprime el código HTTP y la respuesta de cualquier ronda que falle, para diagnosticarlo si reaparece.
+
+**Evidencias:**
+- `evidencias/1.9.68_concurrencia_gps.txt`: versión vieja frente a nueva.
+- `evidencias/1.9.68_docker_desde_cero.txt`: Docker y MariaDB, rutas sensibles, persistencia, reinicio y restauración entre instalaciones.
+
+**Dependencias:** `escritorio/` con `npm audit` da 0 vulnerabilidades; `npm ci` y `electron-builder --linux dir` terminan bien.
+
+**No probado aquí:**
+- Migración de credenciales en Android e iPhone reales (8.7 y 8.8).
+- VPS real con HTTPS, firewall y una red externa.
+
+## 1.9.69 (24-nov-2026)
+
+**Suite completa (corrida final): 2670/2670 comprobaciones**, versión 1.9.69.
+
+**Pruebas nuevas:**
+- `v1969_sesiones_familia.php`: 16/16.
+- `v1969_odo_concurrencia.php`: 9/9.
+- `v1969_respaldo_s3.php`: 18/18.
+- `v1969_rotar_clave.php`: 16/16.
+- `v1968_android_jvm.sh`: 11/11.
+
+**Corrida anterior: 2669/2670.** Una comprobación de compatibilidad contaba el tamaño total del respaldo, y en la suite este incluye fotos de otras pruebas. Ahora cuenta solo sus 3 archivos. En esa corrida y en la final, la prueba de concurrencia GPS pasó 12/12.
+
+**Evidencias (código de 1.9.68 frente a 1.9.69):**
+- `evidencias/1.9.69_rotacion_concurrente.txt`: sucesores por ronda, de 2 a 4 frente a 1.
+- `evidencias/1.9.69_respaldo_memoria.txt`: con 64 MB, «memoria agotada» frente a 30 MB de pico para 120 MB.
+
+**No probado aquí:** apps compiladas en teléfonos reales y el VPS real (ver `INFORME_1.9.69.md` §3).
+
+## 1.9.71 (24-nov-2026) — misión final
+
+**Suite completa: 2785/2785 comprobaciones**, versión 1.9.71, en 139 pruebas. Se corrió con las dos pasadas opcionales activas:
+- `RCC_PRUEBAS_MYSQL`: repite contra **MariaDB 11.8 real** las pruebas de GPS (26/26), sesiones (22/22), rotación (16/16), aprobación de odómetro (9/9) y la nueva de concurrencia (10/10).
+- `RCC_S3_PRUEBA`: corre la prueba de **S3 real** con firma verificada (moto 5.0.28 con IAM): 8/8.
+
+**Pruebas nuevas:**
+- `v1971_concurrencia.php`: 10/10 en SQLite y en MariaDB. Cubre AUTH-06, GPS-07, GPS-08 y el límite de intentos.
+- `v1971_s3_real.php`: 8/8.
+- `v1971_migrar.php`: 4/4.
+- `v1970_respaldo_datos.php`: 10/10.
+
+**Fuera de la suite** (Docker, con su evidencia en `evidencias/`):
+- Actualización real 1.9.69 → 1.9.71 y rollback con MariaDB: 10/10 (`herramientas/prueba_actualizacion_docker.sh`).
+- Staging Docker + MariaDB + Nginx 1.27 con HTTPS: instalación desde cero y `verificar_vps.sh` 22/22. Sin secretos en los logs de Apache ni de Nginx.
+
+**Con el código anterior, las pruebas nuevas fallan:** tokens vivos después del logout, kilometraje cambiado, error 500 al guardar ajustes, 40 de 40 ingresos con límite 30 y 403 en las fotos de S3. Ver `evidencias/1.9.71_*`.
+
+**Otras comprobaciones:** `php -l` en 57 archivos y `node --check` sin errores; `npm audit` da 0 en escritorio y móvil.
+
+**No probado aquí (no se da por aprobado):**
+- APK e IPA compilados y su prueba en teléfonos: falta el Android SDK (dl.google.com bloqueado) y macOS.
+- VPS real.
+- Carga sostenida.
+
+## 1.9.72 (24-nov-2026)
+
+**Suite completa: 2877/2877 comprobaciones**, versión 1.9.72, en 146 pruebas. Se corrió con las pasadas de MariaDB 11.8 real y de S3 real (firma verificada).
+
+**Primera corrida: 2876/2877.** Una prueba de 1.9.18 buscaba el botón «Editar ruta» con el atributo viejo `data-redit`, que se renombró porque chocaba con «Editar reporte». Se actualizó la prueba.
+
+**Pruebas nuevas.** Cada una falla con el código de 1.9.71; las evidencias están en `evidencias/1.9.72_*`.
+
+| Prueba | 1.9.72 | Con 1.9.71 |
+|---|---|---|
+| `v1972_restaurar_completo` (BAK-05) | 13/13 en SQLite y en MariaDB | 3/13 |
+| `v1972_rotacion_fallos` (INF-05), con cortes reales del proceso | 20/20 | — (no existía recuperación) |
+| `v1972_paradas` (GPS-09), con 13 procesos simultáneos | 15/15 en SQLite y en MariaDB | 1/11 |
+| `v1972_correo_equipo` | 7/7 | — |
+| `v1972_reporte_ui` | 9/9 | 4/9 |
+
+**Android:** APK compilado (debug y release sin firmar). Lleva `RccSecreto` y el plugin GPS (`evidencias/1.9.72_apk_android.txt`). No se pudo correr en emulador (no hay KVM).
+
+**No probado aquí:**
+- La app instalada en un teléfono.
+- iOS.
+- El VPS de staging.
+- El bucket de producción.
+
+## 1.9.76 (25-nov-2026)
+
+**Suite completa: 3025/3025 comprobaciones**, versión 1.9.76 (incluye `v1976_diseno` 16/16), con MariaDB y S3 reales. Revisión de diseño automática: 280 combinaciones (4 roles × vistas × 375/768/1024/1366/1920 px) sin desbordes, textos recortados ni errores de JavaScript.
+
+## 1.9.75 (25-nov-2026)
+
+**Suite completa: 3009/3009 comprobaciones**, versión 1.9.75, con MariaDB y S3 reales. Nuevas en `v1974_documentos`: correo de prueba con el destinatario en lista (el error que vio el dueño) y llegada estimada sin horas vencidas; `v1973/v1974_documentos_ui` con el botón Guardar y la ventana emergente.
+
+## 1.9.74 (25-nov-2026)
+
+**Suite completa: 3003/3003 comprobaciones**, versión 1.9.74, con las pasadas de MariaDB y S3 reales.
+
+**Primera corrida: 3002/3003.** La opción nueva «Diseño de correos y documentos» no tenía icono en el menú «Más» (`v1950_menu_mas`). Se agregó el icono y la segunda corrida pasó completa.
+
+| Prueba | Resultado |
+|---|---|
+| `v1974_documentos` (correos A/B/C, cumplido con chofer y custodios antes del mapa, ejemplos, API del link público) | 19/19 en SQLite y en MariaDB |
+| `v1974_documentos_ui` (pantalla de diseño, PDF reporte/cumplido A/B/C, PDF GPS) | 10/10 |
+| `v1973_correo_plantillas` y `v1973_documentos_ui` actualizadas | 22/22 y 13/13 |
+
+**Revisión visual contra la propuesta:** capturas de los correos A (novedad y cumplido, celular y PC), B y C, de los PDF del reporte y del cumplido (A, B y C), del PDF de trazabilidad GPS, del link público (en ruta y entregado, celular y PC) y de la pantalla de diseño.
+
+**Huellas:** `docs/auditoria/SHA256SUMS.txt` (zip y paquetes internos de 1.9.74, comprobadas con `sha256sum -c`).
+
+## 1.9.73 (24-nov-2026)
+
+**Suite completa: 2955/2955 comprobaciones**, versión 1.9.73, con las pasadas de MariaDB y S3 reales.
+
+**Primera corrida: 2954/2955.** El link público nuevo no mostraba los nombres del chofer y de los custodios, que la página clásica sí mostraba. Se corrigió.
+
+**Pruebas nuevas:**
+
+| Prueba | Resultado |
+|---|---|
+| `v1973_correo_plantillas` | 22/22 en SQLite y en MariaDB |
+| `v1973_recorrido` | 5/5 en SQLite y en MariaDB |
+| `v1973_seguimiento` (navegador real en móvil y PC) | 11/11 |
+| `v1973_documentos_ui` | 13/13 |
+
+**Revisión visual:** capturas de los correos A, B y C en móvil y PC, del link público en móvil, tablet y PC (en ruta y entregado) y del PDF del cumplido. Se corrigieron:
+- el chip que aplastaba la ubicación en el celular;
+- el degradado CSS de la línea de tiempo;
+- el tamaño del código de barras en el PDF;
+- el ancho de la página pública en el computador.
+
+**No probado aquí:** la vista en clientes de correo reales (Gmail, Outlook, Apple Mail). Los correos usan tablas con estilos en línea, pero conviene enviar un correo de prueba a cada uno.

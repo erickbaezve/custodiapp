@@ -184,11 +184,57 @@ P = [
     ("Permisos por operador en el servidor (1.9.62)", ["php", "pruebas/v1962_permisos.php", str(srv)]),
     ("Permisos por operador en la app (1.9.62)", ["node", "pruebas/v1962_permisos_ui.js"]),
     ("Telemetría de los rastreadores en el servidor (1.9.63)", ["php", "pruebas/v1963_telemetria.php", str(srv)]),
+    ("Planes del panel de licencias con las funciones nuevas y su cumplimiento (1.9.67)", ["php", "pruebas/v1967_planes.php", str(srv), str(R)]),
+    ("Auditoría 1.9.68: odómetro pendiente de validación, GPS atómico con peticiones simultáneas, rangos por sensor y clave sin k=", ["php", "pruebas/v1968_gps.php", str(srv)]),
+    ("Auditoría 1.9.68: respaldo con fotos, audios y documentos y restauración en una instalación limpia", ["php", "pruebas/v1968_respaldo.php", str(srv)]),
+    ("Auditoría 1.9.68: sesiones con tope, inactividad, rotación del token y revocación; ingreso sin revelar usuarios", ["php", "pruebas/v1968_sesiones.php", str(srv)]),
+    ("Auditoría 1.9.68: librerías locales con SRI, dependencias, Docker, clave maestra y credenciales GPS del teléfono", ["php", "pruebas/v1968_infra.php", str(srv), str(R)]),
+    ("Credenciales GPS de Android: RccSecreto compilado contra Android 14 y migración en la JVM (1.9.69)", ["sh", "pruebas/v1968_android_jvm.sh", str(R)]),
+    ("Rotación de la clave maestra en el lugar: secretos y respaldos se vuelven a cifrar y se cancela si algo no abre (1.9.69)", ["php", "pruebas/v1969_rotar_clave.php", str(srv)]),
+    ("Auditoría 1.9.69 AUTH-05: rotación con peticiones simultáneas (un solo sucesor), familia de sesión y revocación completa", ["php", "pruebas/v1969_sesiones_familia.php", str(srv)]),
+    ("Auditoría 1.9.69 GPS-05: aprobación de odómetros con peticiones simultáneas (doble aprobación y lecturas GPS a la vez)", ["php", "pruebas/v1969_odo_concurrencia.php", str(srv)]),
+    ("Auditoría 1.9.69 BAK-03: respaldo de 120 MB con 64 MB de memoria, S3 por streaming y estado real de la copia externa", ["php", "pruebas/v1969_respaldo_s3.php", str(srv)]),
+    ("Auditoría 1.9.70 BAK-04: respaldo de datos por bloques (40.000 documentos con 64 MB), restauración por partes y sin cambios a medias", ["php", "pruebas/v1970_respaldo_datos.php", str(srv)]),
+    ("Misión final 1.9.71: logout durante la rotación, aprobación con lecturas simultáneas y odómetro fuera de orden (SQLite)", ["php", "pruebas/v1971_concurrencia.php", str(srv)]),
+    ("Misión final 1.9.71: migraciones de esquema reproducibles (cli/migrar.php)", ["php", "pruebas/v1971_migrar.php", str(srv)]),
+    ("1.9.72 BAK-05: la restauración repone ajustes, chats de Telegram y app de códigos, sin tocar el estado propio del servidor", ["php", "pruebas/v1972_restaurar_completo.php", str(srv)]),
+    ("1.9.72 INF-05: rotación de la clave cortada a la mitad (3 puntos y por variable): mantenimiento 503 y recuperación sin mezcla", ["php", "pruebas/v1972_rotacion_fallos.php", str(srv)]),
+    ("1.9.72 GPS-09: paradas sin posiciones viejas, salida después de la llegada y sin pisar cambios simultáneos", ["php", "pruebas/v1972_paradas.php", str(srv)]),
+    ("1.9.72: tarjetas del equipo en el reporte por correo: solo iconos, solo los canales que tiene, una columna", ["php", "pruebas/v1972_correo_equipo.php", str(srv)]),
+    ("1.9.72: reportes en la app: «Editar» abre la edición, mapa solo con ubicación adjunta, GPS no se adjunta solo, quitar foto", ["node", "pruebas/v1972_reporte_ui.js"]),
+    ("1.9.73: correos con plantillas A, B y C (novedad y cumplido), opciones del panel y la clásica intacta", ["php", "pruebas/v1973_correo_plantillas.php", str(srv)]),
+    ("1.9.73: recorrido real del servicio (GPS de todos sus equipos o reportes) para el mapa, el PDF y el link público", ["php", "pruebas/v1973_recorrido.php", str(srv)]),
+    ("1.9.73: link público nuevo (API y navegador en móvil y PC, en ruta, entregado y clásico)", ["php", "pruebas/v1973_seguimiento.php", str(srv)]),
+    ("1.9.73: selector de diseño en el panel, PDF nuevo del cumplido y del reporte, mapa del correo con el recorrido", ["node", "pruebas/v1973_documentos_ui.js"]),
+    ("1.9.74: diseños iguales a la propuesta: cumplido con chofer y custodios antes del mapa, equipo en 2 columnas, ejemplos del panel y link público con llegada estimada", ["php", "pruebas/v1974_documentos.php", str(srv)]),
+    ("1.9.74: pantalla «Diseño de correos y documentos», PDF del reporte y del cumplido (A/B/C) y PDF de trazabilidad GPS nuevo", ["node", "pruebas/v1974_documentos_ui.js"]),
+    ("1.9.76: diseño en celular, tableta y laptop: sin desbordes, fecha una vez, aviso «Reportar» legible, «ENTREGADO» sin tapar, rutas con ciudad", ["node", "pruebas/v1976_diseno.js"]),
     ("Telemetría en la app (1.9.63)", ["node", "pruebas/v1963_telemetria_ui.js"]),
+    ("Navegación: mapa que gira con el rumbo, rutas alternas y aviso de vía (1.9.65)", ["node", "pruebas/v1965_nav_rumbo.js"]),
+    ("Vista en lista de Camiones y bases de datos en el celular (1.9.65)", ["node", "pruebas/v1965_lista_movil.js"]),
+    ("Auditoría: ingreso sin revelar cédulas registradas (1.9.66)", ["node", "pruebas/v1966_auditoria_api.js"]),
     ("Segundo chofer: acceso al servicio en el servidor (1.9.55)", ["php", "pruebas/v1955_chofer2.php", str(srv)]),
     ("Telegram: webhook con 403 se repara o se explica", ["php", "pruebas/v1918_telegram_webhook.php", str(srv)]),
     ("Barrido de pantallas (roles, tamaños y temas)", ["node", "pruebas/barrido.js"]),
+    # al final: restaura un respaldo y cierra todas las sesiones del servidor de pruebas
+    ("Auditoría: GPS sin retroceso, telemetría y odómetro creíbles, restaurar cierra sesiones (1.9.66)", ["php", "pruebas/v1966_auditoria.php", str(srv)]),
 ]
+# 1.9.71 (misión final): las pruebas de concurrencia y de sesiones se repiten contra MySQL/MariaDB REAL cuando hay uno de pruebas.
+# RCC_PRUEBAS_MYSQL=host:puerto:usuario:clave (p. ej. docker run -d --network host mariadb:11 --port=3307). La base rccp_suite se borra y se crea.
+_my = os.environ.get('RCC_PRUEBAS_MYSQL', '')
+if _my:
+    _h, _pt, _u, _c = (_my.split(':') + ['', '', '', ''])[:4]
+    r = sh(["bash", str(R / "pruebas/preparar_servidor_mysql.sh"), str(R / "servidor"), str(W / "my"), "rccp_suite", _h, _pt, _u, _c])
+    if r.returncode: sys.exit("No se pudo preparar el servidor de pruebas con MariaDB: " + (r.stdout + r.stderr)[-400:])
+    msrv = W / "my" / "srv"
+    for _n, _t in [("GPS atómico, odómetro y clave por encabezado", "v1968_gps"), ("sesiones: tope, rotación y revocación", "v1968_sesiones"), ("rotación simultánea y familia de sesión", "v1969_sesiones_familia"),
+                   ("aprobación simultánea de odómetros", "v1969_odo_concurrencia"), ("logout durante la rotación, interbloqueos y odómetro fuera de orden", "v1971_concurrencia"),
+                   ("paradas con posiciones viejas y escrituras simultáneas (GPS-09)", "v1972_paradas"), ("restauración completa: ajustes, Telegram y app de códigos (BAK-05)", "v1972_restaurar_completo"),
+                   ("recorrido real del servicio (1.9.73)", "v1973_recorrido"), ("correos con plantillas A, B y C (1.9.73)", "v1973_correo_plantillas"), ("diseños de documentos 1.9.74", "v1974_documentos")]:
+        P.insert(len(P) - 1, ("MariaDB real: " + _n, ["php", "pruebas/" + _t + ".php", str(msrv)]))
+# 1.9.71: copia externa contra un S3 REAL de pruebas (firma AWS4 verificada), si se indica RCC_S3_PRUEBA=endpoint|bucket|clave|secreto
+if os.environ.get('RCC_S3_PRUEBA'):
+    P.insert(len(P) - 1, ("S3 real: respaldos subidos, bajados idénticos, firma y bucket incorrectos, fotos en S3 (1.9.71)", ["php", "pruebas/v1971_s3_real.php", str(srv)]))
 res = []
 for nombre, cmd in P:
     if "panel de licencias" in nombre and "Auditoría" in nombre:

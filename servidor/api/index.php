@@ -19,7 +19,8 @@ $permitidos = array_filter(array_map('trim', explode(',', (string) cfg('origenes
 $permitidos = array_merge($permitidos, ['capacitor://localhost', 'https://localhost', 'http://localhost', 'ionic://localhost', 'app://rastreo']);
 if ($origen && in_array($origen, $permitidos, true)) {
     header("Access-Control-Allow-Origin: $origen"); header('Access-Control-Allow-Credentials: true');
-    header('Access-Control-Allow-Headers: Authorization, Content-Type'); header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
+    // 1.9.71: los encabezados propios de la app (sesión del teléfono, rotación del token, clave del GPS) y el token rotado en la respuesta
+    header('Access-Control-Allow-Headers: Authorization, Content-Type, X-RCC-App, X-RCC-Rota, X-RCC-Clave'); header('Access-Control-Allow-Methods: GET, POST, OPTIONS'); header('Access-Control-Expose-Headers: X-RCC-Token, X-RCC-Cfg, X-RCC-Detener');
 }
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') exit;
 if ((int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 30 * 1024 * 1024) { http_response_code(413); echo '{"error":"tamano","mensaje":"La solicitud es demasiado grande."}'; exit; }
@@ -39,6 +40,7 @@ function err($m, $code = 400) { responder(['error' => 'solicitud', 'mensaje' => 
 function solo_post() { if ($_SERVER['REQUEST_METHOD'] !== 'POST') err('Método no permitido', 405); }
 
 set_exception_handler(function ($e) {
+    if ($e instanceof RccMantenimiento) { header('Retry-After: 120'); responder(['error' => 'mantenimiento', 'mensaje' => $e->getMessage()], 503); } // 1.9.72 (INF-05)
     // 1.7.8: cada error lleva un número de incidente (E-AAMMDD-XXXX) que ve el usuario y queda en la bitácora y en el log de PHP
     $inc = 'E-' . gmdate('ymd') . '-' . strtoupper(bin2hex(random_bytes(2)));
     error_log('[rcc] ' . $inc . ' ' . $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine());
@@ -246,16 +248,29 @@ if ($r === 'seguimiento') {
         doc_put($row['path'], $s, 'cliente'); responder(['ok' => true]);
     }
     $reps = [];
-    foreach (q("SELECT data FROM docs WHERE coll=? AND eliminado=0", [$row['path'] . '/reportes'])->fetchAll() as $x) { $d = json_decode($x['data'], true); $reps[] = ['t' => $d['t'] ?? '', 'ubicacion' => $d['ubicacion'] ?? '', 'estado' => $d['estado'] ?? '', 'novedad' => $d['novedadTipo'] ?? '', 'detalle' => mb_substr((string) ($d['novedad'] ?? ''), 0, 300)]; }
+    require_once __DIR__ . '/../lib/correo_reporte.php'; // 1.9.73: nivel de cada reporte, plantilla elegida y ruta planificada
+    foreach (q("SELECT data FROM docs WHERE coll=? AND eliminado=0", [$row['path'] . '/reportes'])->fetchAll() as $x) { $d = json_decode($x['data'], true); if (($d['estado'] ?? '') === 'entregado' || !empty($d['firma']) || crep_es_fin($d)) { if (!isset($entR) || strcmp((string) ($d['t'] ?? ''), (string) ($entR['t'] ?? '')) > 0) $entR = $d; } $reps[] = ['t' => $d['t'] ?? '', 'ubicacion' => $d['ubicacion'] ?? '', 'estado' => $d['estado'] ?? '', 'novedad' => $d['novedadTipo'] ?? '', 'detalle' => mb_substr((string) ($d['novedad'] ?? ''), 0, 300), 'nivel' => crep_tag($d), 'fuente' => crep_fuente($d)]; }
     usort($reps, fn($a, $b) => strcmp($b['t'], $a['t']));
     $m = (doc_get('config/general') ?: [])['marca'] ?? [];
+    /* 1.9.74: llegada estimada, avance, km planificados y recorridos; firma y foto de la entrega (solo las ya publicadas para el enlace) */
+    $rec = crep_doc_opc('rutas') ? (function () use ($row) { require_once __DIR__ . '/../lib/gps.php'; return gps_recorrido_servicio(substr($row['path'], 10), 300); })() : [];
+    $rinf = crep_ruta_info($s); $etaT = crep_eta_ts($s); $iniT = strtotime((string) ($s['inicioRuta'] ?? '')) ?: 0;
+    $avance = crep_avance($s);
+    $pubI = (array) ($s['pubImgs'] ?? []); $uI = fn($id) => 'api/index.php?r=pub_img&t=' . $tk . '&id=' . $id; $fI = ''; $pI = '';
+    if (!empty($s['entregadoEn']) && isset($entR)) { if (preg_match('/^[a-f0-9]{32}$/', (string) ($entR['firma'] ?? '')) && in_array($entR['firma'], $pubI, true)) $fI = $uI($entR['firma']); foreach ((array) ($entR['fotos'] ?? []) as $x) if (preg_match('/^[a-f0-9]{32}$/', (string) $x) && in_array($x, $pubI, true)) { $pI = $uI($x); break; } }
     $c = $s['conductor'] ?? []; $es = $s['escolta'] ?? []; $mostrar = ($s['contactoVisitante'] ?? ($m['contactoVisitante'] ?? true)) !== false;
     $lg = ''; if (!empty($m['logo']) && preg_match('/^[a-f0-9]{32}$/i', (string) $m['logo'])) { $fl = q1('SELECT * FROM fotos WHERE id=?', [strtolower($m['logo'])]); $bl = $fl ? almacen_leer($fl['almacen'], $fl['clave']) : null; if ($bl !== null && strlen($bl) < 400000 && preg_match('#^image/(png|jpeg|webp)$#', (string) $fl['tipo'])) $lg = 'data:' . $fl['tipo'] . ';base64,' . base64_encode($bl); }
     responder(['empresa' => (trim((string) ($m['nombre'] ?? '')) !== '' ? $m['nombre'] : (licencia_estado()['empresa'] ?? '')), 'logo' => $lg, 'eslogan' => (string) ($m['eslogan'] ?? ''), 'cabecera' => (in_array($m['cabecera'] ?? '', ['logo', 'nombre', 'completo'], true) ? $m['cabecera'] : 'ambos'), 'cabAlto' => max(28, min(96, (int) ($m['cabAlto'] ?? 46))), 'tz' => $m['tz'] ?? 'America/Caracas', 'sala' => $mostrar ? ['tel' => $m['tel'] ?? '', 'wa' => $m['wa'] ?? '', 'correo' => $m['correo'] ?? '', 'cc' => $m['cc'] ?? '58'] : null,
         'carga' => $s['carga'] ?? '', 'precintos' => array_values((array) ($s['precintos'] ?? [])), 'marca' => $s['marca'] ?? '', 'conductor' => $c['nombre'] ?? '', 'escolta' => empty($s['sinEscolta']) ? ($es['nombre'] ?? '') : '', 'escoltaVeh' => $es['tipoVeh'] ?? '', 'escolta2' => empty($s['sinEscolta']) ? (string) ($s['escolta2']['nombre'] ?? '') : '', 'escolta2Veh' => (string) ($s['escolta2']['tipoVeh'] ?? ''), // 1.9.33 'frecuencia' => (int) ($s['frecuencia'] ?? 0), 'novedad' => $s['ultimaNovedad'] ?? '', 'creado' => $s['creado'] ?? null,
         'color' => marca_paleta($m)[0], 'barra' => marca_paleta($m)[1], 'plantilla' => (($m['plantilla'] ?? '') === 'moderna' ? 'moderna' : ''), 'numero' => $s['numero'] ?? '', 'cliente' => $s['cliente'] ?? '', 'origen' => $s['origen'] ?? '', 'destino' => $s['destino'] ?? '', 'placa' => $s['placa'] ?? '', 'estado' => $s['estado'] ?? '', 'ubicacion' => $s['ubicacion'] ?? '', 'coords' => $s['coords'] ?? '', 'inicio' => $s['inicioRuta'] ?? null, 'entregado' => $s['entregadoEn'] ?? null, 'actualizado' => $s['actualizado'] ?? null, 'credito' => credito_txt(), 'sis' => array_intersect_key(marca_sistema(), array_flip(['sistema', 'lema', 'favicon'])), 'reportes' => array_slice($reps, 0, 30),
         'gps' => gps_publico($s, $m),
-        'paradas' => array_values((array) ($s['paradas'] ?? [])), 'encuesta' => isset($s['encuesta']['estrellas']) ? ['estrellas' => (int) $s['encuesta']['estrellas']] : null, 'pod' => !empty($s['entregadoEn']) ? ['recibe' => $s['recibe'] ?? ''] : null]);
+        'tpl' => crep_doc_tpl('pub'), 'opc' => ['rutas' => crep_doc_opc('rutas'), 'paradas' => crep_doc_opc('paradas')], // 1.9.73: link público nuevo
+        'plan' => crep_doc_opc('rutas') ? crep_plan($s) : [], 'recorrido' => $rec,
+        'eta' => $etaT ? gmdate('c', $etaT) : null, 'avance' => $avance, 'kmPlan' => $rinf['km'], 'kmReal' => crep_km_real($rec), 'escoltaArmado' => !empty($es['armado']), 'escolta2Armado' => !empty($s['escolta2']['armado']),
+        'paradasEst' => crep_doc_opc('paradas') ? array_values(array_map(function ($p, $i) use ($s) { $e = (array) (($s['paradasEst'] ?? [])[$i] ?? []); $mm = !empty($e['llego']) ? (int) round(((int) ($e['salio'] ?? ahora_ms()) - (int) $e['llego']) / 60000) : null;
+            return ['n' => (string) ($p['n'] ?? ''), 'llego' => isset($e['llego']) ? gmdate('c', (int) ($e['llego'] / 1000)) : null, 'salio' => isset($e['salio']) ? gmdate('c', (int) ($e['salio'] / 1000)) : null, 'min' => $mm, 'max' => (int) ($p['min'] ?? 0)]; }, array_values(array_filter((array) ($s['paradasP'] ?? []), 'is_array')), array_keys(array_values(array_filter((array) ($s['paradasP'] ?? []), 'is_array'))))) : [],
+        'emp' => ['razon' => (string) ($m['razon'] ?? ''), 'rif' => (string) ($m['rif'] ?? ''), 'dir' => implode(', ', array_filter([$m['direccion'] ?? '', $m['ciudad'] ?? '', $m['estado'] ?? '', $m['pais'] ?? ''])), 'web' => (string) ($m['web'] ?? ''), 'tgu' => ltrim((string) ($m['tgu'] ?? ''), '@')],
+        'paradas' => array_values((array) ($s['paradas'] ?? [])), 'encuesta' => isset($s['encuesta']['estrellas']) ? ['estrellas' => (int) $s['encuesta']['estrellas']] : null, 'pod' => !empty($s['entregadoEn']) ? ['recibe' => $s['recibe'] ?? ($entR['recibeNombre'] ?? ''), 'lugar' => (string) ($entR['ubicacion'] ?? ''), 'firma' => $fI, 'foto' => $pI] : null]);
 }
 /* 1.6.77: fondo del ícono de la app. Color elegido en el panel de licencias (Marca) o, si no hay y el logo es casi blanco, un fondo oscuro automático
    (antes un logo blanco con fondo transparente quedaba invisible en la pantalla de inicio). Devuelve [r,g,b] o null (transparente). */
@@ -315,11 +330,11 @@ case 'login_paso': {
     $tok = bin2hex(random_bytes(16)); ajuste_guardar('paso:' . substr(hash('sha256', $tok), 0, 40), json_encode(['u' => $un, 'e' => time() + 600]));
     $m = []; $clave = true;
     // 1.6.46: ingreso único. Si no es un usuario y es el documento de un custodio o chofer habilitado, el cliente sigue su ingreso con código.
-    if (!$u) { foreach (['', 'PA'] as $tp) { $dn = doc_norm($in['usuario'] ?? '', $tp); if (strlen($dn) >= 5 && ($ie = doc_get('invitaciones/' . hash('sha256', 'esc:' . $dn))) && ($ie['rol'] ?? '') === 'escolta') responder(['paso' => $tok, 'escolta' => true, 'tipo' => (string) ($ie['docTipo'] ?? '')]); }
+    if (!$u) { foreach (['', 'PA'] as $tp) { $dn = doc_norm($in['usuario'] ?? '', $tp); if (strlen($dn) >= 5 && ($ie = doc_get('invitaciones/' . hash('sha256', 'esc:' . $dn))) && ($ie['rol'] ?? '') === 'escolta') responder(['paso' => $tok, 'escolta' => true, 'tipo' => '']); } // 1.9.66 (auditoría AUTH-03): misma respuesta que una cédula no registrada
         // 1.6.79: un número con forma de cédula sigue como custodio aunque no esté registrado (no se revela qué cédulas existen)
         if (preg_match('/^[A-Za-z]{0,2}[-\s.]?\d[\d.\s-]{4,}$/', trim((string) ($in['usuario'] ?? '')))) responder(['paso' => $tok, 'escolta' => true, 'tipo' => '']); }
     if ($u && $u['activo']) { require_once __DIR__ . '/../lib/mensajeria.php'; $perfil = doc_get('perfiles/' . $u['id']) ?: []; $m = dos_activos($u, $perfil); }
-    responder(['paso' => $tok, 'clave' => false, 'metodos' => $m ?: ['correo']]); // 1.6.79: un usuario que no existe recibe la misma respuesta
+    responder(['paso' => $tok, 'clave' => false, 'metodos' => $m ?: metodos_senuelo($un)]); // 1.6.79 / 1.9.68 (AUTH-03): un usuario que no existe recibe una respuesta igual a la de uno real
 }
 
 case 'login': {
@@ -494,7 +509,8 @@ case 'activar': {
 }
 
 case 'logout': {
-    $tok = token_actual(); if ($tok) q('DELETE FROM sesiones WHERE token_hash=?', [hash('sha256', $tok)]);
+    // 1.9.69 (auditoría AUTH-05): cerrar sesión revoca la familia completa (tokens anteriores y posteriores de la rotación)
+    $tok = token_actual(); if ($tok) sesion_revocar_familia(hash('sha256', $tok), 'logout');
     setcookie('rcc_tok', '', ['expires' => time() - 3600, 'path' => '/', 'httponly' => true, 'samesite' => 'Strict', 'secure' => es_https()]);
     responder(['ok' => true]);
 }
@@ -564,7 +580,7 @@ case 'restablecer': {
     $A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; $c = ''; for ($i = 0; $i < 8; $i++) $c .= $A[random_int(0, 31)];
     $code = substr($c, 0, 4) . '-' . substr($c, 4);
     db()->beginTransaction();
-    q('UPDATE usuarios SET clave_hash=NULL WHERE id=?', [$obj['id']]); q('DELETE FROM sesiones WHERE usuario_id=?', [$obj['id']]);
+    q('UPDATE usuarios SET clave_hash=NULL WHERE id=?', [$obj['id']]); sesion_revocar_usuario($obj['id'], 'usuario');
     doc_put('invitaciones/' . hash('sha256', 'inv:' . code_norm($code)), ['rol' => $obj['rol'], 'reactivar' => $obj['id'], 'usuario' => $obj['usuario'], 'nombre' => $obj['nombre'], 'fin' => substr($c, -2), 'creado' => gmdate('c'), 'expira' => ahora_ms() + 72 * 3600000, 'por' => $u['id']], $u['id']);
     db()->commit();
     auditar('restablecer_clave', $obj['usuario'], $u['id']);
@@ -657,7 +673,7 @@ case 'sync': {
                     $campos = $k === 'update' ? array_unique(array_map(fn($fk) => explode('.', (string) $fk)[0], array_keys((array) ($op->data ?? [])))) : array_unique(array_merge(array_keys($NA), array_keys($OA)));
                     foreach ($campos as $f) if ($ajeno($f) && json_encode($NA[$f] ?? null) !== json_encode($OA[$f] ?? null)) $ch[] = $f; }
                 // Campos de resumen que actualizan los reportes: el dato viejo no se aplica, sin error (el reporte sí se guarda)
-                $RES = ['ubicacion', 'coords', 'estado', 'ultimaNovedad', 'ultimoNivel', 'actualizado', 'ultimoRep', 'ultimoEnvio', 'gpsVivo', 'detenidoDesde', 'detenidoEn', 'entregadoEn', 'inicioRuta', 'panico'];
+                $RES = ['ubicacion', 'coords', 'estado', 'ultimaNovedad', 'ultimoNivel', 'actualizado', 'ultimoRep', 'ultimoEnvio', 'gpsVivo', 'detenidoDesde', 'detenidoEn', 'entregadoEn', 'inicioRuta', 'panico', 'paradasEst']; // 1.9.72 (GPS-09): paradasEst lo escribe el GPS
                 if ($ch && $k !== 'delete' && !array_diff($ch, $RES)) { foreach ($ch as $f) { if (property_exists($old, $f)) $new->$f = $old->$f; else unset($new->$f); } $ch = []; }
                 if ($ch) { $confAud = [$k . ' ' . $path . ' (' . implode(', ', $ch) . ')', $u['id']];
                     throw new DomainException(str_replace('%', implode(', ', $ch), 'conflicto: otra persona cambió «%» mientras usted lo editaba. Se conservó la versión más reciente; revísela y vuelva a guardar')); }
@@ -697,7 +713,7 @@ case 'sync': {
             if ($k === 'delete' && strpos($path, 'invitaciones/') === 0 && $u['rol'] === 'admin') {
                 foreach (q("SELECT path, data FROM docs WHERE coll='perfiles' AND eliminado=0")->fetchAll() as $pr) {
                     $pd = json_decode($pr['data'], true);
-                    if (($pd['invitado'] ?? '') === substr($path, 13)) { $pid = substr($pr['path'], 9); if ($pid !== $u['id']) { q('UPDATE usuarios SET activo=0 WHERE id=?', [$pid]); q('DELETE FROM sesiones WHERE usuario_id=?', [$pid]); } }
+                    if (($pd['invitado'] ?? '') === substr($path, 13)) { $pid = substr($pr['path'], 9); if ($pid !== $u['id']) { q('UPDATE usuarios SET activo=0 WHERE id=?', [$pid]); sesion_revocar_usuario($pid, 'usuario'); } }
                 }
             }
             q('INSERT INTO ops (op_id, usuario_id, t, resultado) VALUES (?,?,?,?)', [$id, $u['id'], ahora_ms(), 'ok']);
@@ -959,6 +975,8 @@ case 'contacto_cambiar': {
     $n = ['correo' => trim((string) $in['correo']), 'tel' => trim((string) $in['tel']), 'telegram' => tg_norm($in['telegram'] ?? '')];
     db()->beginTransaction(); doc_put('perfiles/' . $u['id'], array_merge($pf, $n), $u['id']); db()->commit();
     ajuste_guardar('2fa_cfg:' . $u['id'], ''); // un código de prueba pendiente ya no vale
+    // 1.9.66 (auditoría AUTH-04): al cambiar un medio que recibe los códigos de 2 pasos se cierran las demás sesiones del usuario
+    $tkA = token_actual(); sesion_revocar_usuario($u['id'], 'contacto', hash('sha256', (string) $tkA)); // 1.9.69: con marca de revocado
     auditar('contacto_cambiado', implode(',', array_keys(array_filter(['correo' => ($pf['correo'] ?? '') !== $n['correo'], 'tel' => ($pf['tel'] ?? '') !== $n['tel'], 'telegram' => ($pf['telegram'] ?? '') !== $n['telegram']]))), $u['id'], 'aviso');
     responder(['ok' => true]);
 }
@@ -997,7 +1015,7 @@ case 'usuario_editar': {
         }
     }
     db()->beginTransaction();
-    if ($nuevoU !== null && $pf && $uid !== '') { q('UPDATE usuarios SET usuario=? WHERE id=?', [$nuevoU, $uid]); if ($uid !== $a['id']) q('DELETE FROM sesiones WHERE usuario_id=?', [$uid]); }
+    if ($nuevoU !== null && $pf && $uid !== '') { q('UPDATE usuarios SET usuario=? WHERE id=?', [$nuevoU, $uid]); if ($uid !== $a['id']) sesion_revocar_usuario($uid, 'usuario'); }
     if ($pf) { doc_put('perfiles/' . $uid, array_merge($pf, $cam), $a['id']); q('UPDATE usuarios SET nombre=?' . ($esc ? ', cedula=?' : '') . ' WHERE id=?', $esc ? [$nombre, $ced, $uid] : [$nombre, $uid]); }
     if ($iv) { $ni = array_merge($iv, $cam); if ($esc) $ni['fin'] = substr($ced, -3); doc_put('invitaciones/' . $iid, $ni, $a['id']); }
     $eid = (string) ($pf['escoltaId'] ?? ($iv['escoltaId'] ?? ''));
@@ -1015,7 +1033,7 @@ case 'usuario_desactivar': {
     $uid = (string) (entrada()['uid'] ?? ''); if ($uid === $a['id']) err('No puede quitarse el acceso a sí mismo.');
     $tx = q1('SELECT rol FROM usuarios WHERE id=?', [$uid]);
     if ($tx && $tx['rol'] === 'admin' && $a['id'] !== primer_admin_id()) err('Solo el primer coordinador puede quitar el acceso a otros coordinadores.', 403);
-    q('UPDATE usuarios SET activo=0 WHERE id=?', [$uid]); q('DELETE FROM sesiones WHERE usuario_id=?', [$uid]);
+    q('UPDATE usuarios SET activo=0 WHERE id=?', [$uid]); sesion_revocar_usuario($uid, 'usuario');
     $p = doc_get('perfiles/' . $uid); if ($p) { $p['desactivado'] = gmdate('c'); doc_put('perfiles/' . $uid, $p, $a['id']); }
     auditar('usuario_desactivado', $uid, $a['id']); responder(['ok' => true]);
 }
@@ -1068,7 +1086,7 @@ case 'sistema_restablecer': {
     db()->beginTransaction(); $n = 0;
     foreach ($pref as $c) foreach (q("SELECT path FROM docs WHERE eliminado=0 AND (path=? OR path LIKE ?)", [$c, $c . '/%'])->fetchAll() as $r) { doc_put($r['path'], null, $a['id']); $n++; }
     if ($todo) {
-        foreach (q("SELECT id FROM usuarios WHERE rol<>'admin'")->fetchAll() as $u) { q('DELETE FROM sesiones WHERE usuario_id=?', [$u['id']]); if (doc_get('perfiles/' . $u['id'])) { doc_put('perfiles/' . $u['id'], null, $a['id']); $n++; } }
+        foreach (q("SELECT id FROM usuarios WHERE rol<>'admin'")->fetchAll() as $u) { sesion_revocar_usuario($u['id'], 'usuario'); if (doc_get('perfiles/' . $u['id'])) { doc_put('perfiles/' . $u['id'], null, $a['id']); $n++; } }
         q("DELETE FROM usuarios WHERE rol<>'admin'");
         $cfg = doc_get('config/general'); if ($cfg) { $cfg['destinatarios'] = []; $cfg['correos'] = []; doc_put('config/general', $cfg, $a['id']); }
     }
@@ -1226,7 +1244,7 @@ case 'fotos_borrar': {
 case 'respaldo_lista': {
     $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);
     require_once __DIR__ . '/../lib/respaldo.php'; respaldo_auto();
-    responder(['respaldos' => respaldo_listar(), 'ultimo' => (int) ajuste('respaldo_ultimo', 0) * 1000, 'envio' => respaldo_envio_modo(), 'para' => trim((string) ajuste('respaldo_para', '')), 'para_efectivo' => respaldo_envio_para(), 'mail_ultimo' => (int) ajuste('respaldo_mail_ultimo', 0) * 1000, 'mail_error' => (string) ajuste('respaldo_mail_error', '')]);
+    responder(['externo_estado' => respaldo_ext_estados(), 'externo_disponible' => (bool) respaldo_externo_disponible(), 'restauracion' => json_decode((string) ajuste('respaldo_restauracion', ''), true), 'archivos' => array_map(fn($f) => ['nombre' => basename($f), 'bytes' => filesize($f), 't' => gmdate('c', filemtime($f))], array_reverse(respaldo_arc_glob())), 'archivos_ultimo' => json_decode((string) ajuste('respaldo_arc_ultimo', ''), true), 'huella' => respaldo_huella(), 'respaldos' => respaldo_listar(), 'ultimo' => (int) ajuste('respaldo_ultimo', 0) * 1000, 'envio' => respaldo_envio_modo(), 'para' => trim((string) ajuste('respaldo_para', '')), 'para_efectivo' => respaldo_envio_para(), 'mail_ultimo' => (int) ajuste('respaldo_mail_ultimo', 0) * 1000, 'mail_error' => (string) ajuste('respaldo_mail_error', '')]);
 }
 case 'respaldo_envio': {
     solo_post(); $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);
@@ -1245,23 +1263,41 @@ case 'respaldo_envio': {
 }
 case 'respaldo_crear': {
     solo_post(); $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);
-    require_once __DIR__ . '/../lib/respaldo.php'; $n = respaldo_crear('manual'); auditar('respaldo_creado', $n, $u['id']);
-    responder(['ok' => true, 'nombre' => $n]);
+    require_once __DIR__ . '/../lib/respaldo.php'; $n = respaldo_crear('manual');
+    $ext = null; try { $ext = respaldo_externo($n); } catch (Throwable $e) { $ext = ['ok' => false, 'estado' => 'fallido', 'error' => $e->getMessage()]; }
+    auditar('respaldo_creado', $n . ' · externo: ' . ($ext ? $ext['estado'] : 'sin configurar'), $u['id']);
+    responder(['ok' => true, 'nombre' => $n, 'local' => 'completado', 'externo' => $ext]);
 }
 case 'respaldo_descargar': {
     $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);
     require_once __DIR__ . '/../lib/respaldo.php'; $n = (string) ($_GET['nombre'] ?? '');
-    if (!respaldo_nombre_ok($n) || !is_file(respaldo_dir() . '/' . $n)) err('Respaldo no encontrado.', 404);
-    header_remove('Content-Type'); header('Content-Type: ' . (substr($n, -7) === '.rccenc' ? 'application/octet-stream' : 'application/gzip')); header('Content-Disposition: attachment; filename="' . $n . '"');
+    if (!(respaldo_nombre_ok($n) || respaldo_arc_nombre_ok($n)) || !is_file(respaldo_dir() . '/' . $n)) err('Respaldo no encontrado.', 404);
+    header_remove('Content-Type'); header('Content-Type: ' . (substr($n, -7) === '.rccenc' || substr($n, -7) === '.rccarc' ? 'application/octet-stream' : 'application/gzip')); header('Content-Disposition: attachment; filename="' . $n . '"');
     readfile(respaldo_dir() . '/' . $n); exit;
+}
+/* 1.9.68 (auditoría BAK-02): respaldo de archivos (fotos, audios y documentos) y su restauración, con huella SHA-256 de cada archivo */
+case 'respaldo_archivos_crear': {
+    solo_post(); $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403); limite('resparc:' . $u['id'], 4, 60);
+    require_once __DIR__ . '/../lib/respaldo.php'; $x = respaldo_archivos_crear();
+    // 1.9.69 (BAK-03): el resultado real de la copia externa va aparte del local (local completado ≠ copia externa completada)
+    $ext = null; try { $ext = respaldo_externo($x['archivo']); } catch (Throwable $e) { $ext = ['ok' => false, 'estado' => 'fallido', 'error' => $e->getMessage()]; }
+    auditar('respaldo_archivos_creado', $x['archivo'] . ' · ' . $x['n'] . ' archivos · externo: ' . ($ext ? $ext['estado'] : 'sin configurar'), $u['id']);
+    responder(['ok' => true, 'local' => 'completado', 'externo' => $ext] + array_diff_key($x, ['faltan' => 1]) + ['faltan' => count($x['faltan'])]);
+}
+case 'respaldo_archivos_restaurar': {
+    solo_post(); $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);
+    require_once __DIR__ . '/../lib/respaldo.php'; limite('restaurar:' . $u['id'], 5, 30); confirmar_accion($u, array_merge(entrada(), $_POST));
+    try { responder(['ok' => true] + respaldo_archivos_restaurar((string) (entrada()['nombre'] ?? $_POST['nombre'] ?? ''), $u['id'])); } catch (RuntimeException $e) { err($e->getMessage(), 400); }
 }
 case 'respaldo_restaurar': {
     solo_post(); $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);
     require_once __DIR__ . '/../lib/respaldo.php'; limite('restaurar:' . $u['id'], 5, 30);
     confirmar_accion($u, array_merge(entrada(), $_POST));
-    if (!empty($_FILES['archivo']['tmp_name'])) $bytes = file_get_contents($_FILES['archivo']['tmp_name']);
-    else { $n = (string) ($_POST['nombre'] ?? entrada()['nombre'] ?? ''); if (!respaldo_nombre_ok($n) || !is_file(respaldo_dir() . '/' . $n)) err('Respaldo no encontrado.', 404); $bytes = file_get_contents(respaldo_dir() . '/' . $n); }
-    $n2 = respaldo_restaurar(respaldo_leer_gz($bytes), $u['id']); auditar('respaldo_restaurado', (string) $n2, $u['id']);
+    if (!empty($_FILES['archivo']['tmp_name'])) $ruta = $_FILES['archivo']['tmp_name'];
+    else { $n = (string) ($_POST['nombre'] ?? entrada()['nombre'] ?? ''); if (!respaldo_nombre_ok($n) || !is_file(respaldo_dir() . '/' . $n)) err('Respaldo no encontrado.', 404); $ruta = respaldo_dir() . '/' . $n; }
+    // 1.9.70 (BAK-04): el formato por bloques se restaura por partes desde el archivo; los anteriores, como siempre
+    try { $n2 = respaldo2_es($ruta) ? respaldo2_restaurar($ruta, $u['id']) : respaldo_restaurar(respaldo_leer_gz(file_get_contents($ruta)), $u['id']); } catch (Throwable $e) { respaldo_restauracion_marcar($n ?? 'archivo subido', false, $e->getMessage()); err('No se pudo restaurar: ' . $e->getMessage(), 400); }
+    respaldo_restauracion_marcar($n ?? 'archivo subido', true, '', ['cambios' => $n2]); auditar('respaldo_restaurado', (string) $n2, $u['id']);
     responder(['ok' => true, 'cambios' => $n2]);
 }
 

@@ -1,0 +1,8 @@
+Custodiapp 1.9.69 · BAK-03 · respaldo de archivos de 120 MB (3 documentos de 40 MB) con PHP limitado a 64 MB
+
+== respaldo.php de 1.9.68, PHP con 64 MB:
+PHP Fatal error:  Allowed memory size of 67108864 bytes exhausted (tried to allocate 41947136 bytes) in lib/respaldo.php on line 205
+== respaldo.php de 1.9.69, PHP con 64 MB:
+creado rcc-20261124-060754-archivos.rccarc (120 MB) pico 30 MB
+
+Prueba completa (creación, subida por streaming al S3 simulado, restauración, fallos de S3): pruebas/v1969_respaldo_s3.php → 18/18.

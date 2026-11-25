@@ -8,7 +8,7 @@ if (!function_exists('str_contains')) { function str_contains($h, $n) { return $
 date_default_timezone_set(getenv('LIC_ZONA') ?: 'America/Caracas');
 const LIC_DATOS = __DIR__ . '/datos/licencias.php'; // con prefijo <?php exit: no se puede descargar aunque el servidor no lea .htaccess
 const LIC_PREF = "<?php exit; ?>\n";
-const LIC_VERSION = '1.9.63';
+const LIC_VERSION = '1.9.76';
 const FUNCIONES = [
   'telegram' => 'Telegram', 'whatsapp' => 'WhatsApp (compartir y API)', 'correo' => 'Envío de correos', 'estadisticas' => 'Analítica',
   'excel' => 'Descarga de Excel', 'chat' => 'Chat con custodios', 'fotos' => 'Fotos', 'archivo' => 'Archivo mensual',
@@ -24,28 +24,42 @@ const FUNCIONES = [
   // 1.9.0: funciones nuevas que ahora también se activan o desactivan por cliente
   'push' => 'Notificaciones push a custodios y choferes', 'difusion' => 'Difusión por correo y Telegram (listas y campañas)', 'centro_seguridad' => 'Centro de seguridad (sesiones abiertas, integridad y alertas)',
   'wa_crm' => 'CRM de WhatsApp (bandeja de conversaciones, etiquetas y asignación)',
+  // 1.9.67: funciones agregadas entre 1.9.51 y 1.9.66 (los clientes con licencia anterior las conservan hasta que se edite su ficha)
+  'manifiesto' => 'Manifiesto de carga (artículos, cantidades y pesos)', 'escaner' => 'Escáner de guía y precinto con la cámara',
+  'navegacion' => 'Navegación GPS para custodios y choferes (rutas alternas y mapa que gira)', 'convoy' => 'Convoy (un reporte para todos los camiones y aprobación de una vez)',
+  'portal_cliente' => 'Portal del cliente (pedir servicios y descargar cumplidos)', 'geocercas' => 'Geocercas (zonas de riesgo y prohibidas con alertas)',
+  'recorrido' => 'Reproducción del recorrido del servicio', 'flota' => 'Flota: mantenimiento y gastos de los camiones',
+  'permisos' => 'Permisos por operador (qué puede hacer cada uno)', 'telemetria' => 'Telemetría de rastreadores (combustible, temperatura, puertas y odómetro)',
 ];
 // Agrupación visual de las funciones (para planes, precios y fichas de cliente)
 const FUNCIONES_GRUPOS = [
-  'Operación' => ['escoltas_app', 'fotos', 'carga_detalle', 'entrega_pactada', 'minutas', 'archivo', 'cumplido'],
+  'Operación' => ['escoltas_app', 'fotos', 'carga_detalle', 'manifiesto', 'escaner', 'cumplido', 'minutas', 'convoy', 'entrega_pactada', 'archivo', 'flota'],
   'Comunicación' => ['correo', 'telegram', 'whatsapp', 'sms', 'chat', 'push', 'difusion', 'wa_crm', 'bot'],
-  'Rastreo y GPS' => ['gps', 'monitoreo', 'mapa_gps', 'alertas_gps'],
+  'Rastreo y GPS' => ['navegacion', 'monitoreo', 'gps', 'mapa_gps', 'geocercas', 'recorrido', 'alertas_gps', 'telemetria'],
   'Análisis y reportes' => ['dashboard', 'estadisticas', 'excel', 'informes_pdf'],
-  'Sala de control y cliente final' => ['tv', 'enlace_publico', 'visitantes', 'api_externa'],
-  'Marca y seguridad' => ['centro_seguridad', 'plantillas', 'auditoria'],
+  'Sala de control y cliente final' => ['tv', 'enlace_publico', 'visitantes', 'portal_cliente', 'api_externa'],
+  'Marca y seguridad' => ['centro_seguridad', 'permisos', 'plantillas', 'auditoria'],
 ];
 const MONEDAS = ['USD' => 'Dólar (USD)', 'COP' => 'Peso colombiano (COP)', 'VES' => 'Bolívar (VES)', 'EUR' => 'Euro (EUR)', 'MXN' => 'Peso mexicano (MXN)', 'PEN' => 'Sol (PEN)', 'CLP' => 'Peso chileno (CLP)', 'ARS' => 'Peso argentino (ARS)', 'BRL' => 'Real (BRL)', 'USDT' => 'USDT'];
 // Planes de referencia (el superadministrador puede marcar o desmarcar funciones para armar uno a medida)
-// 1.9.0: planes redistribuidos (pedido del dueño: Empresarial era casi igual a Total). Cada plan suma funciones al anterior:
-//   Básico 9 · Profesional 19 (+10) · Empresarial 25 (+6, con el CRM de WhatsApp desde 1.9.2) · Total 31 (+6, todas).
-const PLAN_BASICO = ['correo', 'fotos', 'escoltas_app', 'excel', 'dashboard', 'minutas', 'enlace_publico', 'cumplido', 'carga_detalle'];
-const PLAN_PROFESIONAL = [...PLAN_BASICO, 'telegram', 'whatsapp', 'chat', 'push', 'estadisticas', 'informes_pdf', 'monitoreo', 'visitantes', 'archivo', 'centro_seguridad'];
-const PLAN_EMPRESARIAL = [...PLAN_PROFESIONAL, 'gps', 'mapa_gps', 'sms', 'entrega_pactada', 'difusion', 'wa_crm'];
+// 1.9.0: planes redistribuidos (pedido del dueño: Empresarial era casi igual a Total). Cada plan suma funciones al anterior.
+// 1.9.67: se reparten las 10 funciones nuevas según a quién le sirven (y con eso se justifica el precio de cada plan):
+//   Básico 11 (operar sin papel) · Profesional 24 (+13: sala de control en vivo) · Empresarial 34 (+10: GPS y flota) · Total 41 (+7: integraciones y auditoría).
+const PLAN_BASICO = ['correo', 'fotos', 'escoltas_app', 'excel', 'dashboard', 'minutas', 'enlace_publico', 'cumplido', 'carga_detalle', 'manifiesto', 'escaner'];
+const PLAN_PROFESIONAL = [...PLAN_BASICO, 'telegram', 'whatsapp', 'chat', 'push', 'estadisticas', 'informes_pdf', 'monitoreo', 'visitantes', 'archivo', 'centro_seguridad', 'navegacion', 'convoy', 'portal_cliente'];
+const PLAN_EMPRESARIAL = [...PLAN_PROFESIONAL, 'gps', 'mapa_gps', 'sms', 'entrega_pactada', 'difusion', 'wa_crm', 'geocercas', 'recorrido', 'flota', 'permisos'];
 const PLANES = [
   'Básico' => PLAN_BASICO,
   'Profesional' => PLAN_PROFESIONAL,
   'Empresarial' => PLAN_EMPRESARIAL,
-  'Total' => ['*'], // además de Empresarial: Modo TV, plantilla «Moderna», alertas de GPS, bot de consultas, API externa y auditoría verificable
+  'Total' => ['*'], // además de Empresarial: Modo TV, plantilla «Moderna», alertas de GPS, telemetría, bot de consultas, API externa y auditoría verificable
+];
+// 1.9.67: para quién es cada plan y por qué cuesta lo que cuesta (se muestra en Planes y precios)
+const PLANES_INFO = [
+  'Básico' => ['Para empresas pequeñas que empiezan a dejar el papel y el WhatsApp suelto.', 'Custodios reportan con fotos, guía y precinto escaneados y manifiesto de carga; el cliente recibe el correo y el enlace de seguimiento, y el cumplido sale en PDF firmado. Reemplaza planillas y llamadas.'],
+  'Profesional' => ['Para empresas con sala de control que atiende varios servicios a la vez.', 'Suma el monitoreo en vivo, el chat con custodios, Telegram y WhatsApp, avisos push, informes PDF y analítica, la navegación GPS con rutas alternas, el convoy y el portal donde el cliente pide servicios. Ahorra horas de operador por turno y le da al cliente una vista propia.'],
+  'Empresarial' => ['Para empresas con flota propia y rastreadores GPS.', 'Suma los equipos GPS y su mapa, geocercas, reproducción del recorrido, entrega pactada y OTIF, SMS, difusión, CRM de WhatsApp, mantenimiento y gastos de la flota y permisos por operador. Controla el riesgo y el costo de cada camión.'],
+  'Total' => ['Para operaciones grandes o que se integran con otros sistemas.', 'Todo lo anterior más la telemetría de los rastreadores, las alertas de velocidad y desvío, el Modo TV de la sala, el bot de consultas, la API y webhooks para sistemas externos, la auditoría verificable y la plantilla «Moderna».'],
 ];
 function lic_dominio($d) { $d = strtolower(trim((string) $d)); $d = preg_replace('#^https?://#', '', $d); $d = preg_replace('#[/:].*$#', '', $d); return preg_replace('/^www\./', '', $d); }
 // Bloqueo exclusivo durante toda la petición (lectura → modificación → escritura): evita que dos consultas simultáneas se pisen.

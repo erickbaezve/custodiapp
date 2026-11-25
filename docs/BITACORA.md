@@ -31,6 +31,294 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.76 · 25 de noviembre de 2026 (Claude) — Revisión completa de diseño (móvil, tableta, laptop y PC)
+
+**Por qué:** el dueño pidió repasar absolutamente todo lo de diseño en móvil, tableta, PC y laptop.
+
+**Cómo se revisó:** un recorrido automático con Playwright (en el scratchpad, `aud/audit*.js`) renderiza con datos de ejemplo las 35 vistas del coordinador, 7 del operador, la del custodio y la del chofer, más modales y menú, en 375, 768, 1024, 1366 y 1920 px (280 combinaciones). Mide desborde horizontal, elementos fuera de la pantalla, texto recortado sin «…», botones de menos de 30 px en el celular y errores de JavaScript; además se revisaron a ojo las capturas de las pantallas principales, los formularios (nuevo servicio, reporte, entrega, editar), el ingreso y el link público.
+
+**Encontrado y corregido (`app/rastreo.html`):** aviso de reportes atrasados con botones que cortaban «Reportar ADV-…» por ambos lados (ahora una columna con texto que se ajusta); en ≤420 px la marca quedaba en un punto (ahora el nombre en 11,5 px y sin lema); fecha de la barra en dos renglones (fecha corta en ≤480 px); toques pequeños (filtros de estado 22 px, selectores 30 px, botones pequeños 26–28 px, capas del mapa, colores de Personalización: mínimo 34–40 px en el celular); etiqueta «✓ ENTREGADO» encima del nombre del cliente; tarjeta de entregados del custodio apretada (cuadrícula nueva con reglas más específicas que las de 700 px); `abr()` vacío dejaba rutas «→» sin ciudades en 12 lugares (`rutaAb` y llegadas esperadas); tabla «Servicios en ruta · avance» cortada en 1366 (la ruta usa el nombre corto de la ciudad); botones de capas tapaban el crédito de Leaflet; «→ ~—» cuando no hay hora estimada.
+
+**Problema propio detectado antes de entregar:** la regla que oculta la fecha corta quedó dentro del bloque del celular, así que en tableta y PC la fecha salía dos veces («…de 2026mar, 24 nov.»); se movió afuera y se subió la prioridad de la del celular. Se agregó `pruebas/v1976_diseno.js` (16) para que no vuelva a pasar.
+
+**Resultado:** 280/280 sin desbordes, recortes ni errores. Quedan solo toques algo pequeños en botones de tablas (PDF/Editar/Eliminar en listas, ✕ de sugerencias) y el panel de licencias no se pudo revisar aquí (requiere su propia instalación).
+
+## 1.9.75 · 25 de noviembre de 2026 (Claude) — Pedidos del dueño sobre la 1.9.74
+
+**Por qué:** el dueño probó la 1.9.74 en producción y reportó: (1) «Enviar un correo de prueba» daba error interno; (2) el mapa del link público era una línea recta; (3) llegada estimada vencida (23 nov 4:47 p. m. con el servicio aún en ruta, «99 %») y «En vivo · hace 9 h»; (4) pidió los datos del servicio primero en el link público; (5) el correo B se veía raro (modo oscuro de Gmail en iPhone, «NOVEDAD NORMAL» con «!»); (6) no había botón para guardar la configuración; (7) un selector más visual; (8) «Ver ejemplo» corría los márgenes: pidió ventana emergente.
+
+**Qué se hizo:**
+- `api/extra.php` + `lib/docs_ejemplo.php`: `docs_prueba_enviar()` pasa el destinatario en una lista (`enviar_correo` espera un arreglo: TypeError en `array_map`).
+- `seguimiento.js`: `rutaVial()` pide la ruta por carretera a OSRM (permitido en la CSP) y reemplaza la línea recta; si OSRM no responde queda la línea entre puntos. «En vivo» solo con posición de menos de 15 min; si no, «Última posición hace …». Orden: estado → su carga → ubicación y mapa → etapas → reportes → contacto.
+- `correo_plantillas.php`: `crep_km_falta`, `crep_eta_ts` (con posición: ahora + km que faltan a 50 km/h, nunca antes de lo planificado; sin posición: solo si no está vencida) y `crep_avance` (por km si hay posición). Mismo criterio en la app (`docRuta`).
+- Correo B: franja «Reporte en ruta» con ✓ para reportes sin novedad; logo de imagen sobre recuadro blanco en la cabecera oscura; botones de contacto con `background-image` del mismo color (Gmail en modo oscuro no aclara las imágenes de fondo; el ícono blanco quedaba invisible); `color-scheme: light only` en todos los correos.
+- Panel: borrador (`st.docsBorr`) hasta **Guardar**/«Descartar», barra fija «Hay cambios sin guardar»; miniaturas SVG por diseño (`docsMini`); «Ver ejemplo» en ventana emergente directamente en `<body>` (`docsModalPintar`, pantalla completa en el celular, Escape y clic afuera cierran; el PDF se escala a tamaño carta). El ejemplo del PDF trae coordenadas para mostrar avance y llegada estimada.
+
+**Problemas encontrados:** el modo oscuro de Gmail en iPhone invierte todos los colores del correo (no respeta `color-scheme`); el ajuste evita lo que se rompía (íconos y logo), pero el correo se verá con colores invertidos en ese modo. El link público en el navegador de pruebas no llega a OSRM (sin red): se verificó el respaldo.
+
+**Pruebas:** `v1974_documentos` (22: correo de prueba con lista, llegada estimada vencida/actual) y `v1974_documentos_ui` / `v1973_documentos_ui` actualizadas a «Guardar» y a la ventana emergente.
+
+## 1.9.74 · 24 de noviembre de 2026 (Claude) — Diseños iguales a la propuesta, pantalla «Diseño de correos y documentos», cumplido con chofer y custodios
+
+**Por qué:** el dueño revisó la 1.9.73 y pidió que todo quedara igual a la propuesta aprobada («no quiero volver a repetir»), que el PDF de trazabilidad GPS tuviera el formato nuevo, que el cumplido llevara los datos del chofer y los custodios después del cliente y antes del mapa (con ese cumplido cobran), que el equipo del servicio fuera en 2 columnas en PC (3 → 2 + 1) con la guía arriba a la derecha, y preguntó dónde se elige el formato (debía estar visible en el panel).
+
+**Qué se hizo:**
+- Correos (`servidor/lib/correo_plantillas.php`, `correo_reporte.php`): A novedad rehecho según la propuesta (cabecera con guía a la derecha, pasos con fecha de inicio, % de avance y llegada estimada, ubicación + mapa lado a lado, tabla «Reportes del servicio», pie en pares etiqueta/valor); A cumplido nuevo (`crep_tpl_A_fin`: franja verde, 4 indicadores, mapa con km planificados/recorridos, lugar y recibió, firma/foto/«Descargar cumplido (PDF)», novedades + paradas en 2 columnas). B: sin barra de pasos, ícono en la franja, placa en la línea de ruta, datos con valores en negrita, pie «Etiqueta · valor». C: celdas en 2 columnas también en el celular (hora, ruta, camión, llegada estimada; en el cumplido cliente y camión), «Comentario de la sala», «GUÍA» bajo el código, leyenda del mapa en texto. Equipo en 2 columnas (`ct_equipo`), «sin teléfono registrado», «No armado». Cumplido A/B/C: `ct_equipo_cum` (rol, nombre, documento, vehículo/placa) antes del mapa; en el cumplido nuevo la cédula se muestra aunque `marca.ocultar` esté activo (en novedades sigue oculta; la clásica no cambia). Nuevas claves del modelo: eslogan, fechaDia/Hora, personas, placa, kmPlan, kmReal, kmTxt, pdfCum, iniTxt, etaTxt, avance.
+- Datos: `crep_ruta_info` (horas/km del catálogo o estimación), `crep_eta_ts`, `crep_km_real` (servidor); `docRuta`, `kmLinea`, `docEquipo` (app). `rutaPng` deja en `st._rutaKm` los km de la ruta OSRM y del recorrido.
+- PDF (app, `pdfNuevoHtml(s,R,tipo,IMG,variante)`): reporte con ruta+estado+indicadores (inicio, avance, reportes, llegada estimada)+equipo a la izquierda y mapa a la derecha, tabla con «reportado por» y leyenda; cumplido con franja, 8 celdas, **tabla de chofer y custodios (documento, vehículo/placa, teléfono)**, mapa + entrega lado a lado, novedades y paradas en 2 columnas, pie con QR. Variantes B (cabecera oscura) y C (sobria). Selección separada `docs.pdfr` / `docs.pdfc` (el `docs.pdf` viejo se respeta y se migra al guardar).
+- PDF de trazabilidad GPS (`gpsPdfHtml`): formato nuevo (cabecera con guía y código de barras, ruta, franja con equipo y placa, 5 indicadores, mapa, resumen e historial con colores de gravedad, pie de la empresa).
+- Panel: vista propia `documentos` (menú «Diseño de correos y documentos»); 5 documentos, «Ver ejemplo» (iframe con datos de demostración: correos desde el servidor, PDF en la app, link público abre `seguimiento.html?ejemplo=A`), «Enviar un correo de prueba». API: `docs_ejemplo` y `docs_prueba` (solo coordinador) en `api/extra.php`; `lib/docs_ejemplo.php` arma los correos con un servicio de demostración en memoria (`$GLOBALS['CREP_HIST_DEMO']`, `CREP_TPL_FORZADO`); imagen `icons/correo/mapa-ejemplo.png`.
+- Link público (`seguimiento.js/.css`, API `seguimiento`): cabecera con logo y ES/EN/PT, llegada estimada y «Salió», % y km faltantes, leyenda con paradas, «Descargar reporte/cumplido (PDF)» (`?imprimir=reporte|cumplido` → `imprimirHtml` y `window.print()`), entregado con quién recibió, lugar, firma y foto (solo las ya publicadas), viaje completo (duración, km planificados y recorridos), resumen por gravedad y encuesta; modo `?ejemplo=A[&fin=1]` sin consultar el servidor. La API agrega `eta`, `avance`, `kmPlan`, `kmReal`, `escoltaArmado`, `pod.lugar/firma/foto`; sigue sin teléfonos ni cédulas del equipo.
+
+**Problemas encontrados:** (1) un comentario `//` añadido en la línea de `$ocultar` se tragó la definición de `$ocTel` (avisos «Undefined variable»): corregido. (2) La propuesta «SeguimientoB» era la vista de entregado del mismo diseño, no una variante: el link público queda Clásico/A. (3) Los textos de los correos siguen solo en español (pendiente desde 1.9.72). (4) La suite completa detectó que la nueva opción «Diseño de correos y documentos» no tenía icono en el menú «Más» (`v1950_menu_mas`, 3002/3003): se agregó `IC.documentos`.
+
+**Pruebas:** nuevas `v1974_documentos.php` (19) y `v1974_documentos_ui.js` (10); `v1973_correo_plantillas` y `v1973_documentos_ui` actualizadas a los diseños nuevos.
+
+**Pendiente:** correos en EN/PT; el cumplido del link público no lleva cédulas (por privacidad: es público); el doble traductor de la página pública; iOS, VPS de staging y bucket de producción (requieren al dueño).
+
+## 1.9.73 · 24 de noviembre de 2026 (Claude) — Diseños nuevos de correos, PDF y link público, con selector en el panel
+
+- **Pedido del dueño:** aprobó las propuestas del lienzo («Propuestas reporte y seguimiento») y pidió programarlas con un selector en la configuración.
+- **Configuración:**
+  - `config/general · marca.docs` = {nov, cum, pdf, pub}, con valores 'clasico', 'A', 'B' o 'C'.
+  - `marca.docsOpc` = {rutas, equipo, tel, paradas}.
+  - Tarjeta en Personalización (`docsDisenoHtml`). Por defecto, A.
+- **Correos** (`lib/correo_plantillas.php`, nuevo):
+  - Plantillas A (Compacto), B (Línea de tiempo) y C (Ejecutivo), para la novedad y para el cumplido.
+  - Hechas con tablas y estilos en línea; se apilan en el celular.
+  - `crep_armar()` arma un modelo único y elige la plantilla. La clásica sigue igual.
+  - `crep_equipo()` acepta ocultar los botones de contacto.
+- **Mapa del correo** (`rutaPng` en la app):
+  - Ruta planificada punteada en azul, recorrido real en verde y leyenda.
+  - Nueva API `servicio_recorrido` con `gps_recorrido_servicio()` en `lib/gps.php`: posiciones de todos los equipos del servicio (asignado, placa, chofer y custodios) entre la salida y la entrega; si no hay GPS, los reportes con coordenadas; hasta 400 puntos.
+- **PDF** (`pdfNuevoHtml` en la app):
+  - Cumplido y reporte del servicio con logo, datos de la empresa, código de barras, estado por gravedad, cuadrícula de datos, mapa, quién recibió, firma y foto, novedades con color, paradas y equipo.
+  - QR de verificación si hay link público.
+  - Con PDF en «Clásico» se usa el de siempre.
+- **Link público** (`seguimiento.js` y `seguimiento.css`, `nuevoHtml` y `mapaRutas`):
+  - Diseño nuevo en una columna en el celular, dos en tablet y tres en el computador.
+  - Mapa Leaflet con la ruta planificada (aproximada: salida, paradas y destino) y el recorrido real.
+  - Etapas con las paradas, reportes por día con color, datos de la carga con código de barras, contacto con la sala y pie de la empresa.
+  - Al entregar, quién recibió y la encuesta de estrellas, que ya existía.
+  - La API `seguimiento` suma: tpl, opc, nivel y fuente de cada reporte, plan, recorrido, paradasEst y emp. Sigue sin teléfonos ni cédulas del equipo.
+- **Pruebas nuevas:**
+  - `v1973_correo_plantillas` (22/22 en SQLite y MariaDB).
+  - `v1973_recorrido` (5/5 en SQLite y MariaDB).
+  - `v1973_seguimiento` (11/11, con navegador real).
+  - `v1973_documentos_ui` (13/13).
+  - `v1930_telegram_alertas` y `v1958_correo_unico` ahora eligen «Clásico» de forma explícita, porque prueban ese diseño.
+- **Problemas encontrados y corregidos al probar:**
+  - En la plantilla A, el chip de la novedad en su propia columna aplastaba la ubicación en el celular; ahora va debajo.
+  - La línea de tiempo de B usaba un degradado CSS que muchos correos no muestran; se quitó.
+  - El SVG del código de barras no tenía tamaño en el PDF.
+  - Las barras de color de la tabla del PDF eran muy anchas.
+  - En la página pública, el contenedor de 720 px limitaba la vista de computador, y la tercera columna no se estiraba.
+  - **Error de traducción que ya existía:** el traductor de la página pública traduce dos veces («Mercancía» → «Cargo» → «Position», porque «Cargo» también es una palabra en español). Se evitó con «Contenido de la carga». Queda pendiente corregir el traductor para que no vuelva a traducir un texto ya traducido.
+- **Suite:** 2955/2955 con MariaDB y S3 reales.
+  - La primera corrida dio 2954/2955: el link público nuevo mostraba «1 custodio» en vez de los **nombres** del chofer y de los custodios, que la página clásica sí mostraba.
+  - Se recuperaron los nombres con su vehículo. Lo detectó `v1933_dos_custodios`.
+- **Pendientes:**
+  - Los correos (todas las plantillas, igual que el clásico) salen solo en español.
+  - La ruta planificada del link público es aproximada (tramos rectos); la del correo y el PDF sigue las calles (OSRM).
+
+## 1.9.72 · 24 de noviembre de 2026 (Claude) — BAK-05, INF-05, GPS-09 y pedidos del dueño sobre reportes
+
+- **BAK-05 (restauración incompleta):**
+  - La restauración (formatos RCCENC2 y anterior) ahora repone **ajustes**, **chats de Telegram** y la **app de códigos (TOTP)** de cada usuario.
+  - Antes iban en el respaldo y no se restauraban, y la columna TOTP ni se respaldaba: después de restaurar, los coordinadores perdían app de códigos y passkeys.
+  - El estado propio del servidor no vuelve atrás (lista `RESP_AJ_LOCAL`).
+  - La restauración del formato anterior ahora deshace la transacción si falla.
+  - Archivo: `lib/respaldo.php`. Prueba: `v1972_restaurar_completo` (13/13 en SQLite y MariaDB; con 1.9.71, 3/13).
+- **INF-05 (rotación de la clave ante fallos parciales):**
+  - Diario `datos/.rotacion.json`. Mientras exista, la web, la API y el cron responden 503 «mantenimiento» (`RccMantenimiento` en `db()`).
+  - Un solo punto de confirmación: la transacción de la base con la marca `clave_rot_id`.
+  - Escrituras con fsync y renombres repetibles.
+  - Nueva orden `php cli/clave_maestra.php recuperar`, que deshace o termina la rotación.
+  - Con la clave por variable, se termina sola al arrancar con la nueva.
+  - **Hallazgo nuevo corregido:** la rotación no volvía a cifrar los secretos de adentro de los respaldos. Al restaurar un respaldo viejo después de rotar, esos secretos no habrían abierto. Ahora se reescriben (RCCENC2 completo, verificado).
+  - `instalado()` ya no confunde mantenimiento con «no instalado».
+  - Archivos: `lib/rotar_clave.php`, `lib/config.php`, `lib/db.php`, `api/index.php`, `cli/clave_maestra.php`, `lib/respaldo.php` (lector con clave explícita).
+  - Prueba: `v1972_rotacion_fallos` (20/20) corta el proceso de verdad en 3 puntos y con la clave por variable.
+- **GPS-09 (paradas con posiciones antiguas):**
+  - Marca por servicio `gpspar:<id>` común a todos sus equipos.
+  - Se ignoran las posiciones anteriores al inicio de la ruta.
+  - La salida tiene que ser posterior a la llegada.
+  - Se escribe sobre el servicio releído con bloqueo (`gps_servicio_tx`), y `gpsVivo` también.
+  - Las paradas se marcan en `_c` como escritas por el GPS, y la API ya no deja que una app con datos viejos las pise (`paradasEst` en `$RES`).
+  - Limpieza de marcas de más de 60 días.
+  - Prueba: `v1972_paradas` (15/15 en SQLite y MariaDB, con 13 procesos simultáneos; con 1.9.71, 1/11).
+- **Pedidos del dueño:**
+  - **Reporte por correo:** tarjetas del chofer y los custodios con solo iconos (llamar, WhatsApp, Telegram), solo los canales que la persona tiene y en una columna. Iconos de WhatsApp y Telegram regenerados con los logos de la app. Prueba: `v1972_correo_equipo` (7/7).
+  - **Mapa en reportes manuales:** el enlace «Mapa» sale solo si el reporte tiene coordenadas adjuntas; antes buscaba el texto («La Parada») y llevaba a otro lugar. En el reporte del coordinador u operador la ubicación del GPS ya no se adjunta sola: se toca «Ubicación del GPS» o se escribe. También en el historial del correo.
+  - **«Editar» de un reporte no hacía nada** (desde 1.9.18): usaba el mismo `data-redit` que «Editar ruta». Renombrado a `data-rutaedit`.
+  - **Mismo tipo de choque en «quitar foto»** del reporte: usaba `data-fdel`, igual que «eliminar servicio». Renombrado a `data-fotodel`.
+  - Prueba: `v1972_reporte_ui` (9/9; con 1.9.71, 5/9).
+- **Android:** con el entorno nuevo «custodiapp» (con acceso a dl.google.com) se instaló el Android SDK 36 y se compilaron el APK de depuración y el de publicación sin firmar.
+  - El APK trae `RccSecreto` y el plugin GPS. Detalle en `evidencias/1.9.72_apk_android.txt`.
+  - El primer intento falló porque el script excluía también `plugins/rcc-gps/android`; se corrigió.
+  - No hay KVM, así que no hubo emulador.
+  - `versionCode` y `versionName` salen 1 y «1.0»: hay que ponerlos antes de publicar (documentado en `APPS-NATIVAS.md`).
+- **Suite:** 2877/2877 con MariaDB y S3 reales. La primera corrida dio 2876/2877 por la prueba de 1.9.18 que usaba `data-redit`; se actualizó.
+- **Propuestas de diseño** del correo del reporte y de la página pública: lienzo en claude.ai, para elegir antes de implementar.
+- **Reels de Instagram:** no se pudieron leer (el host está bloqueado en este entorno y los videos no se pueden ver).
+- **Pendiente con motivo:**
+  - iOS: necesita una Mac.
+  - Staging en el VPS y bucket de producción: necesitan acceso del dueño.
+  - Autorizar el despliegue: es decisión del dueño.
+
+## 1.9.71 · 24 de noviembre de 2026 (Claude) — Misión final: auditoría, corrección integral y preparación para producción
+
+- **Informe ejecutivo:** `docs/auditoria/INFORME_FINAL_1.9.71.md`. Plan de despliegue y rollback: `ACTUALIZACION_Y_ROLLBACK_1.9.71.md`. Migraciones: `MIGRACIONES.md`. Respaldos: `docs/RESPALDOS.md` (reescrito).
+- **Entorno de pruebas real:**
+  - MariaDB 11.8 en Docker.
+  - S3 real con firma verificada: moto 5.0.28 con IAM (Docker Hub negó MinIO).
+  - Nginx 1.27 con HTTPS (certificado de prueba).
+  - Staging Docker completo: app + MariaDB + Nginx.
+- **Corregido con evidencia (la prueba falla con el código viejo y pasa con el nuevo):**
+  - AUTH-06.
+  - GPS-07 y GPS-08.
+  - `ajuste_guardar` atómico: el error «UNIQUE constraint failed: ajustes.clave» era la causa del fallo intermitente.
+  - Límite de intentos atómico: con 1.9.69 pasaban 40 de 40.
+  - Host firmado de S3 con puerto.
+  - Logs de Apache sin `k=` ni `?t=`.
+- **También corregido:**
+  - Dockerfile duplicado unificado.
+  - `generar_env.sh` con código de salida 0.
+  - Healthcheck en Compose.
+  - CORS con los encabezados propios.
+  - Índices `auditoria (accion, t)` y `sesiones_revocadas (t)`.
+  - `cli/migrar.php`.
+  - Texto del instalador.
+- **Pruebas nuevas:**
+  - `v1971_concurrencia` (10/10).
+  - `v1971_s3_real` (8/8).
+  - `v1971_migrar` (4/4).
+  - `herramientas/prueba_actualizacion_docker.sh` (10/10).
+  - La suite repite 5 pruebas de concurrencia contra MariaDB real (`RCC_PRUEBAS_MYSQL`) y la de S3 real (`RCC_S3_PRUEBA`).
+- **Ajuste de una prueba vieja:** `v1966_auditoria` pasaba gracias al error GPS-07 (guardaba el odómetro con una hora anterior a la posición del equipo). Ahora usa una hora de medición posterior.
+- **Revisión del paquete:** `pruebas/preparar_servidor_mysql.sh` traía como valor predeterminado la clave de la base de pruebas desechable. Ahora la exige como argumento. Se buscaron en los 4 paquetes las claves de S3 y de MariaDB de las pruebas: 0 apariciones. Las huellas están en `docs/auditoria/SHA256SUMS.txt`.
+- **Suite final:** 2785/2785, con las pasadas de MariaDB y S3 reales.
+- **Pendiente con motivo:**
+  - Apps compiladas y probadas en teléfonos (sin Android SDK ni macOS aquí).
+  - Validación en el VPS real.
+  - Instalador en tres idiomas.
+  - Retiro final de `k=`.
+
+## 1.9.70 · 24 de noviembre de 2026 (Claude) — Respaldo de datos por bloques, mapa de flujos y manuales PDF
+
+- **BAK-04: respaldo de datos por bloques.**
+  - Formato `RCCENC2`: bloques comprimidos y cifrados, con una línea JSON por registro y un registro final con el SHA-256 de todas las líneas.
+  - Se escribe leyendo la base fila por fila (`respaldo2_escribir`) y se restaura línea por línea en una transacción (`respaldo2_restaurar`): si falla a la mitad, no queda nada.
+  - `respaldo_leer_gz`, `respaldo_probar` y la rotación de la clave reconocen el formato nuevo. Los respaldos `RCCENC1` y `.json.gz` se siguen abriendo.
+  - Evidencia: con 64 MB y 40.000 documentos, 1.9.69 se queda sin memoria; 1.9.70 usa 16 MB para crear y 25 MB para restaurar en una instalación vacía.
+  - Prueba: `v1970_respaldo_datos.php` (10/10).
+- **Fallo intermitente de la prueba GPS simultánea.** 40 corridas seguidas pasaron 26/26, incluso con carga en paralelo. No se reprodujo fuera de la suite completa. La prueba ya guarda el código HTTP y el error de curl si reaparece.
+- **Mapa de flujos.** Nuevo `docs/flujos/flujos.html`, generado por `herramientas/gen_flujos.py`: 59 funciones con quién las usa, plan, dónde están, diagrama y pasos. Los 59 diagramas se validaron con mermaid 11.4.1. También quedó publicado como página.
+- **Corrección:** el menú decía «Intinerario»; ahora «Itinerario».
+- **Manuales PDF** regenerados con 1.9.67 a 1.9.70.
+
+## 1.9.69 · 24 de noviembre de 2026 (Claude) — Requerimiento AUTH-05, GPS-05 y BAK-03; rotación de la clave maestra y prueba real de Android
+
+- **AUTH-05:** rotación atómica (`UPDATE … WHERE sucesor IS NULL` dentro de una transacción con bloqueo), columna `familia`, revocación de la familia completa en logout, Sesiones, topes y revocaciones por usuario, y tabla `sesiones_revocadas` que registra la reutilización.
+  - Evidencia: 1.9.68 creaba de 2 a 4 sucesores en 20 de 20 rondas de 10 peticiones simultáneas; 1.9.69 crea 1 en 20 de 20.
+  - Prueba: `v1969_sesiones_familia.php` (16/16).
+- **GPS-05:** aprobación en una transacción con estado condicional y *compare-and-swap* de la telemetría; no se aprueba si hay una validada más nueva; columna `valor_aprobado`.
+  - **Hallazgo GPS-06:** `gps_telem_guardar()` podía borrar el odómetro recién aprobado; ahora también es transaccional.
+  - Prueba: `v1969_odo_concurrencia.php` (9/9).
+- **BAK-03:** `s3_put_archivo()` por streaming con Content-MD5 y verificación del ETag; respaldo y restauración de archivos por partes; estados local, externo y restauración; reintentos (3 por envío y el cron); el endpoint separa el resultado local del externo.
+  - Evidencia: con 64 MB de memoria, 1.9.68 se queda sin memoria; 1.9.69 usa 30 MB para 120 MB.
+  - Prueba: `v1969_respaldo_s3.php` (18/18), con un S3 simulado (`pruebas/s3_simulado.php`).
+- **Problema propio corregido:** PDO no reconoce un `BEGIN IMMEDIATE` hecho con `exec()`. Se agregaron `tx_ini()`, `tx_ok()` y `tx_mal()` en `db.php`.
+- **Informe:** `docs/auditoria/INFORME_1.9.69.md`.
+
+- **Rotación de la clave maestra en el lugar.** Nuevo `servidor/lib/rotar_clave.php` y el comando `php cli/clave_maestra.php rotar --si`:
+  1. Comprueba que todo abre con la clave actual; si no, cancela sin cambios.
+  2. Crea un respaldo de seguridad con la clave vieja.
+  3. Vuelve a cifrar los valores `enc:v1:` de la base y de `config.local.php`, y todos los respaldos `.rccenc` y `.rccarc`.
+  4. Lo verifica todo con la clave nueva y recién entonces reemplaza (la base en una transacción).
+  - Admite la clave por variable con `RCC_CLAVE_MAESTRA_NUEVA`.
+  - Prueba: `pruebas/v1969_rotar_clave.php` (16/16), sobre una copia de la instalación de pruebas.
+- **GPS-01 (Android).** `RccSecreto.java` se compila contra las clases reales de Android 14 (`android-all` 14-robolectric-10818077, SHA-1 verificado, bajado del espejo de Google de Maven Central). La migración se ejecuta en la JVM con un «AndroidKeyStore» simulado: `pruebas/jvm/PruebaSecreto.java` y `pruebas/v1968_android_jvm.sh`, 11/11.
+- **Problemas encontrados:**
+  - repo1.maven.org devolvió «429: límite de pedidos»; se usó el espejo de Google.
+  - maven.google.com redirige a dl.google.com, que está bloqueado aquí, así que no se pudo bajar androidx, Play Services ni Firebase para compilar el plugin completo.
+  - En la prueba de rotación, el error de un valor que no abre salía sin el prefijo «Rotación cancelada» y el respaldo previo se creaba antes de comprobar: se reordenó (primero se comprueba todo, después se respalda).
+- **Pendiente:**
+  - Compilar el APK y la app de iPhone en Android Studio y Xcode, e instalarlas sobre una versión vieja.
+  - Correr `docker/verificar_vps.sh` en el VPS real.
+  - Retirar `k=` cuando ningún equipo la use.
+
+## 1.9.68 · 24 de noviembre de 2026 (Claude) — Auditoría: plan de correcciones sobre 1.9.66
+
+- **Pedido:** el «Plan de correcciones técnicas y seguridad» (versión objetivo 1.9.67). 1.9.67 ya era el reparto de planes, así que sale como **1.9.68**.
+- **Base:** commit `fb508a1` de 1.9.66, con su zip de entrega. Desde aquí no se pueden subir etiquetas.
+- **Informe completo:** `docs/auditoria/INFORME_1.9.68.md`. También: `ACTUALIZACION_Y_ROLLBACK_1.9.68.md`, `REGISTRO_CAMBIOS_1.9.68.md`, evidencias en `docs/auditoria/evidencias/` y huellas en `SHA256_1.9.68.txt`.
+- **Hecho y probado:**
+  - Odómetro: validado y pendiente por separado, tabla `gps_odo_anomalias`, el coordinador aprueba o rechaza en Camiones.
+  - GPS atómico: el UPDATE condiciona la hora y verifica con `rowCount`.
+  - Rangos por sensor y tope por desconexión con la hora de medición.
+  - Clave GPS por encabezado; `k=` anotado y se puede apagar.
+  - Respaldo de archivos `.rccarc` y restauración en una instalación limpia.
+  - Sesiones con tope (180 días teléfono, 90 navegador), 30 días sin uso, rotación cada 7 días y revocación.
+  - Métodos señuelo en el ingreso.
+  - Clave maestra con `b64:`, la herramienta `cli/clave_maestra.php` y `.dockerignore`.
+  - Leaflet y SheetJS locales con SRI.
+  - minimatch 11.0.9: `npm audit` da 0 y la app de escritorio compila.
+- **Probado en Docker real** (php:8.3-apache y mariadb:11): instalación desde cero, rutas sensibles con 403, puertos, persistencia, reinicio automático y restauración entre dos instalaciones.
+- **Problemas encontrados:**
+  1. El `docker-compose.yml` de 1.9.66 era YAML inválido y no arrancaba.
+  2. La instrucción de copiar la clave maestra a la variable producía otra clave.
+  3. `.dockerignore` no excluía la clave ni los respaldos.
+  4. SheetJS también venía de cdnjs.
+  5. En la prueba de concurrencia, la latitud de prueba pasaba de 90° y daba 400 (era culpa de la prueba).
+  6. Tres pruebas viejas comprobaban la política anterior (90 días sin uso, sesiones de 10 años y el texto de `load()`). Se ajustaron.
+- **Pendiente:**
+  - GPS-01: compilar las apps e instalarlas sobre una versión vieja en Android e iPhone (migración y rastreo tras reiniciar).
+  - VPS real: `docker/verificar_vps.sh` con HTTPS, firewall y una red externa.
+  - Rotación de la clave maestra sin reinstalar.
+  - Retiro final de `k=`.
+
+## 1.9.67 · 24 de noviembre de 2026 (Claude) — Planes del panel de licencias con las funciones nuevas
+
+- Pedido: «las funciones del panel de licencias deben actualizarse… seleccionarlas para cada plan… que se justifique el precio de cada plan».
+- `licencias/lib.php`: 10 funciones nuevas en `FUNCIONES` y en sus grupos (manifiesto, escaner, navegacion, convoy, portal_cliente, geocercas, recorrido, flota, permisos, telemetria). Planes: Básico 11 · Profesional 24 · Empresarial 34 · Total 41. Nueva `PLANES_INFO` (para quién es y por qué vale) que se ve en cada tarjeta de «Planes y precios» (`licencias/index.php`, clase `.pinf`).
+- Criterio: Básico = operar sin papel (manifiesto, escáner); Profesional = sala de control en vivo (navegación, convoy, portal del cliente); Empresarial = flota propia con GPS (geocercas, recorrido, flota, permisos); Total = integración y datos de equipos (telemetría).
+- App (`app/rastreo.html`): cada función nueva se apaga con `lic()` (navegación abre Google Maps; escáner, recorrido y flota avisan; geocercas sin alertas; convoy, manifiesto, permisos y telemetría desaparecen; portal y solicitudes fuera del menú).
+- Servidor: `extra.php` responde 402 a `aprobar_convoy` y `nav_ruta` sin la función; `docs.php` (`rcc_lic_fn`) no deja al visitante crear solicitudes sin «portal_cliente» y sin «permisos» el operador tiene todos; `gps.php` sin «telemetria» no genera alertas; `tg_sala.php` sin «convoy» no ofrece aprobar convoy.
+- Problema encontrado: `VISTA_LIC.solicitudes` tenía un ícono SVG en vez del nombre de la función (se pegó por error en 1.9.61); corregido a `portal_cliente`.
+- Compatibilidad: una función que la licencia no nombra sigue activa, así que los clientes actuales no pierden nada hasta que se guarde su ficha con un plan.
+- Prueba nueva: `pruebas/v1967_planes.php` (27 comprobaciones).
+- Pendiente: el dueño debe poner el precio de cada plan en «Planes y precios» y revisar las fichas de sus clientes (al guardar una ficha con plan se aplican las funciones del plan).
+
+## 1.9.66 · 24 de noviembre de 2026 (Claude) — Auditoría de seguridad: primera tanda de correcciones
+
+- Pedido: plan integral de remediación de la auditoría externa (sobre 1.9.63) y auditoría independiente de cada hallazgo.
+- Se revisaron los 15 hallazgos en el código y apareció uno nuevo (AUTH-04). Detalle, líneas y estado en `docs/auditoria/HALLAZGOS_SEGURIDAD.md`; plan en `PLAN_REMEDIACION.md`; matriz de permisos en `MATRIZ_PERMISOS.md`; pruebas en `RESULTADOS_PRUEBAS.md`.
+- Corregido y probado: BAK-01 (restaurar cierra todas las sesiones), GPS-02 (la posición no retrocede con puntos atrasados), GPS-03 (telemetría imposible y odómetro con retroceso o salto se descartan; el kilometraje del camión no salta), AUTH-04 (cambiar el contacto cierra las otras sesiones), AUTH-03 (el ingreso no revela cédulas registradas), INF-01 (Docker sin claves de ejemplo, `docker/generar_env.sh`, puerto en 127.0.0.1, base en red interna).
+- Falsos positivos o ya resueltos: LIC-01 (los datos del panel son `.php` con salida inmediata), LIC-02 (2 pasos obligatorio con passkey/TOTP), INF-02/INF-04 (documentados en HARDENING).
+- Pendiente con motivo: GPS-01 (Keystore/Keychain: requiere compilar las apps), BAK-02 (respaldo de fotos), rotación del token, pruebas de carga y de servidor real.
+- Problema propio encontrado antes de entregar: la primera versión de `generar_env.sh` ponía una clave maestra y una clave de base de datos nuevas también en instalaciones existentes (habría dejado los respaldos ilegibles y la base sin conexión). Se cambió: no toca la clave maestra y respeta `RCC_DB_CLAVE_ACTUAL`.
+- Archivos: `servidor/lib/respaldo.php`, `servidor/lib/gps.php`, `servidor/api/index.php`, `docker/docker-compose.yml`, `docker/generar_env.sh`, `.gitignore`, `herramientas/i18n_ignorar.txt` (mensajes internos de auditoría).
+- Pruebas: `v1966_auditoria.php` (10, va al final de la suite porque cierra todas las sesiones), `v1966_auditoria_api.js` (1), `contacto.js` (+1).
+
+## 1.9.65 · 24 de noviembre de 2026 (Claude) — Navegación: el mapa gira con el rumbo y rutas alternas
+
+- Pedido (captura de la navegación): «sería bueno que el mapa rotara para orientarme mejor; si una ruta está cerrada o congestionada, ¿cómo hace el custodio para desviarse o tomar una ruta alterna que llegue al mismo destino?».
+- **Navegación: el mapa gira y rutas alternas.** (1) Botón **«🧭 Rumbo»**: el mapa gira para que hacia arriba quede hacia donde va el camión (como Google Maps); con **«🧭 Norte»** queda fijo con el norte arriba (se recuerda la elección). (2) Botón **«Rutas»**: busca hasta 2 rutas alternas al mismo destino, las dibuja en el mapa (punteadas, de otro color) con su distancia y tiempo, y el custodio elige cuál seguir. (3) Si se sale de la ruta (vía cerrada, desvío), la app ya **recalcula sola** el camino desde donde esté. (4) Botón **«⚠ Vía»** (custodio/chofer): avisa a la sala «Vía cerrada o derrumbe», «Congestión vehicular» o «Protesta o trancazo»: se abre el reporte con esa novedad y la ubicación.
+- Archivos: `app/rastreo.html` (`navGirar`, `navAlternas`, `navUsar`, `navQuitarAlt`; el mapa va dentro de un marco y, al girar, es más grande que la pantalla para que no queden esquinas vacías), `servidor/lib/navegar.php` (`nav_ruta(..., $alt)`, `nav_una`), `servidor/api/extra.php` (`alternativas`).
+- Problema: el panel nuevo con `display:flex` ignoraba `hidden` y tapaba los botones de «Pasos» (lo detectó `v1951_navegar_ui.js`).
+- Pedido después (capturas): «estas vistas de camiones en móviles están mal».
+  - **Camiones (y demás bases de datos) «en lista» en el celular:** placa, datos y botones uno debajo del otro a todo el ancho; antes el tipo salía letra por letra y los botones se salían de la pantalla. Causa: la fila usaba una grilla de 2 columnas con la primera de ancho 0; además una regla con `:not(:has(...))` invalidaba la regla nueva entera. Prueba: `v1965_lista_movil.js` (3; con el código anterior falla).
+- La primera suite falló en `v1965_nav_rumbo.js` porque intentaba guardar una captura en `/dev/null` (sin extensión): corregido.
+- Pruebas: `v1965_nav_rumbo.js` (9).
+- Pendiente: probar en la calle el giro del mapa (con el GPS real del teléfono).
+
+## 1.9.64 · 24 de noviembre de 2026 (Claude) — Portal del cliente en el celular
+
+- Pedido (capturas del celular): «mira cómo se ve el panel de visitante» (las pestañas y el botón se salían por la derecha).
+- **Portal del cliente en el celular:** ya no se sale de la pantalla (las pestañas «Solicitar servicio», «Mis solicitudes» y «Entregados y cumplidos» van en 3 columnas con el texto partido, y las tarjetas y el botón «Descargar cumplido» ocupan el ancho). Archivo: `app/rastreo.html` (CSS `.ptabs`, `.solc`). Prueba: `v1961_portal_ui.js` (+1: sin desborde a 390 px).
+- El PR #1 se fusionó con `main` (1.9.9 a 1.9.63) por pedido del dueño.
+
 ## 1.9.63 · 24 de noviembre de 2026 (Claude) — Telemetría lista para los rastreadores
 
 - Pedido: «si te falta algo más hazlo». Lo último de la lista era la telemetría; se dejó lista para cuando lleguen los equipos.

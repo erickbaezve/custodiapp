@@ -1,0 +1,17 @@
+# 1.9.72 · GPS-09 · pruebas/v1972_paradas.php con gps.php de 1.9.71
+      motor: sqlite
+OK    una posición junto a la parada anota la llegada
+FALLA una posición MÁS VIEJA que la llegada y lejos no anota la salida (antes quedaba «salió» antes de «llegó»)
+FALLA una posición nueva y lejos anota la salida, posterior a la llegada
+FALLA el punto atrasado de otro equipo del servicio no anota una llegada vieja
+FALLA la marca de la última posición evaluada es la más nueva
+FALLA una posición anterior al inicio de la ruta no anota la llegada
+FALLA después, una posición válida sí la anota
+FALLA con el servicio leído antes, el GPS no deshace el «entregado» ni otros cambios hechos mientras tanto
+FALLA y en un servicio ya entregado no se anotan paradas
+FALLA las paradas quedan marcadas como escritas por el GPS (la app no las pisa al guardar con datos viejos)
+FALLA error inesperado: Call to undefined function gps_servicio_tx() @v1972_paradas.php:47
+
+1/11
+
+# Con 1.9.72: 15/15 en SQLite y 15/15 en MariaDB (13 procesos simultáneos)

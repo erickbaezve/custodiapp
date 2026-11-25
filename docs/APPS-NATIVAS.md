@@ -66,3 +66,48 @@ Complemento propio en `movil/plugins/rcc-gps` (sin licencias de terceros), insta
 ## Barra de estado · 1.9.17
 - `configurar-nativo.js` deja la hora, la batería y las notificaciones en blanco sobre el encabezado oscuro: en Android con `windowLightStatusBar=false`, y el complemento lo refuerza al abrir y al volver; en iPhone con `UIStatusBarStyleLightContent` y `UIViewControllerBasedStatusBarAppearance=false`.
 
+
+## Validar la protección de credenciales en el teléfono (1.9.68 a 1.9.71, auditoría GPS-01)
+
+Hágalo antes de publicar las apps. Desde aquí solo se probó la clase Java en la JVM, contra Android 14 real (`pruebas/v1968_android_jvm.sh`).
+
+**Android (Android Studio, teléfono con Android 8 o superior):**
+1. Instale la versión **anterior** de la app, inicie un servicio para que el GPS reciba su clave y deje que envíe una posición.
+2. Instale encima la versión nueva (`npm run android`, y en Android Studio: Build → Generate Signed Bundle/APK).
+3. Abra la app y confirme que la clave vieja desapareció y quedó la cifrada:
+   ```
+   adb shell run-as com.custodiapp.app cat shared_prefs/rcc_gps.xml
+   ```
+   Debe aparecer `clave_enc` y no `clave`. Ajuste el paquete si el suyo es otro.
+4. Reinicie el teléfono y, sin abrir la app, compruebe en el mapa de la sala que siguen llegando posiciones.
+5. Revise el registro mientras envía: no debe aparecer la clave.
+   ```
+   adb logcat | grep -i -E "clave|rcc_gps"
+   ```
+
+**iPhone (Xcode en una Mac, iPhone con iOS 15 o superior):**
+1. Instale la versión anterior, inicie un servicio y deje que envíe.
+2. Instale encima la nueva (`npm run ios`, y en Xcode: Product → Archive).
+3. Compruebe que siguen llegando posiciones con la app en segundo plano y después de reiniciar y desbloquear el iPhone.
+4. Revise la consola de Xcode: no debe aparecer la clave.
+5. La clave queda en el Keychain con «después del primer desbloqueo, solo este dispositivo»: no viaja en las copias de iCloud.
+
+**Si el almacén seguro falla** (algunos teléfonos con errores del fabricante), la app guarda la clave como antes para no cortar el rastreo. Es el riesgo aceptado, documentado en `RccSecreto.java`.
+
+## Compilación de Android comprobada (1.9.72)
+
+Se compiló el APK de verdad en un entorno Linux: Capacitor 8.6, JDK 21, Android SDK 36 y build-tools 36.0.0. Los pasos son los de «Compilar», más `./gradlew assembleDebug assembleRelease` dentro de `android/`. El detalle está en `docs/auditoria/evidencias/1.9.72_apk_android.txt`.
+
+**Qué se comprobó:**
+- Compila sin errores.
+- El APK trae el plugin GPS (`RccGpsPlugin`, `RccGpsService`, `RccGpsBoot`), el aviso push (`RccFcmService`) y la protección de credenciales (`RccSecreto`).
+- Destino Android 16 (SDK 36).
+- Permisos de ubicación en segundo plano, notificaciones y SMS.
+
+**Qué NO se comprobó (sin emulador: no hay KVM):** abrir la app en un teléfono, la migración de la clave del GPS y el envío de posiciones. Para eso use el APK de depuración y los pasos de «Validar la protección de credenciales en el teléfono».
+
+**Antes de publicar en Google Play:**
+- **Versión de la app.** Ponga `versionCode` y `versionName` en `android/app/build.gradle`; hoy salen 1 y «1.0».
+- **Firma.** Firme el `app-release` con su llave (Android Studio → Generate Signed Bundle).
+
+**iPhone:** necesita una Mac con Xcode; no se pudo compilar aquí.

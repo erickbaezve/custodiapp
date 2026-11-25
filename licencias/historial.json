@@ -1,5 +1,57 @@
 [
 {
+"v": "v394 · 1.9.76",
+"t": "**Revisión de diseño en celular, tableta, laptop y PC.** Se revisaron todas las pantallas del menú (coordinador, operador, custodio y chofer) en 5 anchos: ninguna se sale de la pantalla ni corta texto. Arreglos: el aviso «Reportar ADV-…» ya no corta el texto en el celular; el nombre de la empresa vuelve a verse arriba en el celular y la fecha va corta («mar, 24 nov.»); botones, filtros y selectores más grandes para el dedo; en Entregados el nombre del cliente ya no queda tapado por «ENTREGADO»; la tarjeta de servicios entregados del custodio se lee completa con el botón «Cumplido PDF» abajo; las rutas sin abreviatura muestran el nombre de la ciudad (antes salía «→» vacío); la tabla «Servicios en ruta · avance» ya no se corta en laptop; los botones del mapa no tapan el crédito del mapa; ya no aparece «→ ~—» cuando no hay hora estimada."
+},
+{
+"v": "v393 · 1.9.75",
+"t": "**Pedidos del dueño sobre la 1.9.74.** «Enviar un correo de prueba» ya funciona (daba «Error interno del servidor»). La pantalla de diseño tiene botón **Guardar** (lo elegido queda pendiente hasta guardar; «Descartar» lo deshace), un selector visual con la miniatura de cada diseño y «Ver ejemplo» en una ventana emergente que no corre los márgenes. El mapa del link público sigue las carreteras (ya no es una línea recta). La llegada estimada se calcula con la posición actual y ya no muestra una hora vencida; «En vivo» solo si la posición es de los últimos 15 minutos. En el link público los datos del servicio van primero. En el correo B un reporte sin novedad dice «Reporte en ruta» con ✓ (no «Novedad normal» con «!»), el logo va sobre fondo blanco en la cabecera oscura y los botones de contacto no se pierden en el modo oscuro de Gmail."
+},
+{
+"v": "v392 · 1.9.74",
+"t": "Los diseños quedaron iguales a la propuesta aprobada. Nueva pantalla **Diseño de correos y documentos** con A, B y C para correos y PDF, «Ver ejemplo» y «Enviar un correo de prueba». El cumplido (correo y PDF) lleva al chofer y los custodios con documento, vehículo y placa justo antes del mapa. Equipo del servicio en 2 columnas en PC. Llegada estimada, avance y km planificados/recorridos en correos, PDF y link público. Link público con selector de idioma, «Descargar reporte/cumplido (PDF)», firma y foto al entregar y resumen por gravedad. PDF de trazabilidad GPS con el formato nuevo."
+},
+{
+"v": "v391 · 1.9.73",
+"t": "Nuevos diseños de los documentos que recibe el cliente, a elegir en Personalización: correos de novedad y de cumplido (A, B o C), PDF del reporte y del cumplido, y link público para celular, tablet y computador. Todos con logo, guía con código de barras, colores por gravedad y datos de la empresa. El mapa del inicio y de la entrega muestra la ruta planificada y el recorrido real. El diseño de siempre queda como «Clásico»."
+},
+{
+"v": "v390 · 1.9.72",
+"t": "Restaurar un respaldo devuelve también los ajustes, los chats de Telegram y la app de códigos de cada usuario. Si el cambio de la clave maestra se corta a la mitad, el sistema queda en mantenimiento y `php cli/clave_maestra.php recuperar` lo deja todo con una sola clave. Las paradas ya no se marcan con posiciones viejas. En el reporte por correo, el chofer y los custodios aparecen en una columna, con iconos solo de los canales que tienen. El enlace de mapa de un reporte sale solo si se adjuntó una ubicación. «Editar» un reporte vuelve a funcionar."
+},
+{
+"v": "v389 · 1.9.71",
+"t": "**Versión final candidata a producción.** Cerrar sesión cierra todos los tokens de ese equipo aunque coincida con una renovación. Una lectura de odómetro vieja o rechazada ya no cambia el kilometraje. Los pedidos simultáneos ya no dan errores ni pasan el límite de intentos. Las fotos en S3 compatibles (MinIO, R2) funcionan con puerto propio. Los registros del servidor no guardan claves ni enlaces privados. Nuevo `php cli/migrar.php` para aplicar la base de datos después de actualizar. Configuración de Nginx con HTTPS lista (`docker/nginx/`)."
+},
+{
+"v": "v388 · 1.9.70",
+"t": "**Respaldos de bases grandes.** El respaldo diario de datos se arma y se restaura por partes: una base con 40.000 documentos se respalda con poca memoria, y si una restauración falla a la mitad no queda nada cambiado. Los respaldos anteriores se siguen abriendo. Nuevo **mapa de flujos** (`docs/flujos/flujos.html`): cómo funciona cada función, quién la usa, en qué plan está y dónde se encuentra. El menú dice «Itinerario» (antes tenía una falta)."
+},
+{
+"v": "v387 · 1.9.69",
+"t": "**Sesiones, odómetro y respaldos más seguros.** Cerrar sesión cierra también los tokens anteriores de ese equipo, y dos pedidos a la vez ya no crean dos sesiones. Dos coordinadores no pueden aprobar la misma lectura de odómetro, y una lectura GPS que llega mientras se aprueba no borra lo aprobado. Respaldos muestra el estado real de la copia externa (completada y verificada, pendiente o fallida, con el motivo) y de la última restauración. Los respaldos grandes ya no se cargan enteros en memoria. **Rotación de la clave maestra sin reinstalar.** En la consola del servidor, `php cli/clave_maestra.php rotar --si` cambia la clave y vuelve a cifrar los secretos y todos los respaldos (los viejos se siguen abriendo). Antes comprueba que todo abre; si algo falla, no cambia nada. Deja un respaldo de seguridad con la clave vieja y muestra la nueva para guardarla fuera del servidor. Ver «Respaldos»."
+},
+{
+"v": "v386 · 1.9.68",
+"t": "**Auditoría: correcciones sobre 1.9.66.** El odómetro del GPS ya no se valida solo con lecturas sospechosas: quedan en Camiones → «Lecturas de odómetro por revisar» y el coordinador las aprueba o rechaza. La posición GPS ya no retrocede con peticiones simultáneas. Respaldos → **respaldo de archivos** (fotos, audios y documentos con huella SHA-256), que se restaura en un servidor nuevo, y huella de la clave maestra. Las sesiones tienen tope (180 días en el teléfono, 90 en el navegador), se cierran tras 30 días sin uso y el token se renueva solo cada 7 días. Mapas y Excel se cargan desde el propio servidor. La clave GPS puede ir en un encabezado. Docker corregido y probado desde cero."
+},
+{
+"v": "v385 · 1.9.67",
+"t": "**Planes con las funciones nuevas.** El panel de licencias suma 10 funciones (manifiesto, escáner, navegación, convoy, portal del cliente, geocercas, recorrido, flota, permisos por operador y telemetría) y las reparte: **Básico 11** (+manifiesto y escáner) · **Profesional 24** (+navegación, convoy y portal del cliente) · **Empresarial 34** (+geocercas, recorrido, flota y permisos) · **Total 41** (+telemetría). Cada tarjeta de «Planes y precios» explica para quién es el plan y por qué vale su precio. Los clientes con licencia anterior conservan las funciones nuevas hasta que se edite su ficha; sin la función, la app la oculta y el servidor la rechaza."
+},
+{
+"v": "v384 · 1.9.66",
+"t": "**Correcciones de la auditoría de seguridad (primera tanda).** BAK-01: restaurar un respaldo cierra **todas** las sesiones (todos vuelven a ingresar). GPS-02: un punto GPS atrasado se guarda en el recorrido pero **no hace retroceder** la posición actual del equipo ni del servicio. GPS-03: telemetría imposible (combustible o batería fuera de 0–100 %, temperatura fuera de −60…150 °C, odómetro negativo) se descarta; el odómetro **no puede retroceder ni saltar** más de lo posible (150 km/h × tiempo + 5 km) y un equipo nuevo que marca más de 2000 km distinto al kilometraje cargado no lo cambia: queda en la auditoría para revisar. AUTH-04: cambiar el correo, el teléfono o el Telegram propios cierra las sesiones de los otros equipos. AUTH-03: el ingreso responde igual para una cédula registrada y una que no existe. INF-01: `docker-compose.yml` sin claves de ejemplo (se generan con `docker/generar_env.sh`), puerto solo en 127.0.0.1 y base de datos en red interna. Informe completo en `docs/auditoria/`."
+},
+{
+"v": "v383 · 1.9.65",
+"t": "**Navegación: el mapa gira y rutas alternas.** (1) Botón **«🧭 Rumbo»**: el mapa gira para que hacia arriba quede hacia donde va el camión (como Google Maps); con **«🧭 Norte»** queda fijo con el norte arriba (se recuerda la elección). (2) Botón **«Rutas»**: busca hasta 2 rutas alternas al mismo destino, las dibuja en el mapa (punteadas, de otro color) con su distancia y tiempo, y el custodio elige cuál seguir. (3) Si se sale de la ruta (vía cerrada, desvío), la app ya **recalcula sola** el camino desde donde esté. (4) Botón **«⚠ Vía»** (custodio/chofer): avisa a la sala «Vía cerrada o derrumbe», «Congestión vehicular» o «Protesta o trancazo»: se abre el reporte con esa novedad y la ubicación. **Camiones (y demás bases de datos) «en lista» en el celular:** placa, datos y botones uno debajo del otro a todo el ancho; antes el tipo salía letra por letra y los botones se salían de la pantalla."
+},
+{
+"v": "v382 · 1.9.64",
+"t": "**Portal del cliente en el celular:** ya no se sale de la pantalla (las pestañas «Solicitar servicio», «Mis solicitudes» y «Entregados y cumplidos» van en 3 columnas con el texto partido, y las tarjetas y el botón «Descargar cumplido» ocupan el ancho)."
+},
+{
 "v": "v381 · 1.9.63",
 "t": "**Telemetría lista para los rastreadores.** Cuando el equipo GPS del camión la envíe, Custodiapp lee **encendido, combustible, temperatura, puerta, batería, odómetro y alarmas** (nombres habituales de Traccar, OsmAnd/Traccar Client y webhook genérico, también dentro de «telemetria»). Se ve en el detalle del servicio y en el panel del custodio/chofer («Telemetría del equipo GPS»), resaltando lo que está mal (temperatura fuera de rango, puerta abierta, combustible bajo, alarma). Si el servicio lleva **cadena de frío** y la temperatura sale del rango (Configurar empresa → Operación: mínima y máxima, por defecto 2 a 8 °C), o el equipo manda una **alarma** (pánico, corte de energía…), la sala recibe un aviso por Telegram (una vez por hora por servicio y tipo). El **odómetro** del equipo actualiza el kilometraje del camión en Mantenimiento y gastos."
 },
