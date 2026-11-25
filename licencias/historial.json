@@ -1,5 +1,9 @@
 [
 {
+"v": "v404 · 1.9.86",
+"t": "**Fotos en el PDF y con su sello; «Enviar reporte».** **Fotos:** el PDF del reporte y del cumplido con los diseños nuevos muestra «Fotos de los reportes» (cada foto con fecha, lugar y quién la tomó), como hacía el PDF clásico; quien sube una foto ya la ve con su sello (lugar, hora, quién) apenas se sube, y el correo adjunta la foto sellada. **Formulario:** el botón dice «Enviar reporte» en un reporte nuevo y «Guardar reporte» al editar uno ya enviado."
+},
+{
 "v": "v403 · 1.9.85",
 "t": "**Paradas más directas y botones con nombre claro.** El botón de paradas dice lo que toca: «🅿 Registrar parada» cuando van a parar y «▶ Reanudar marcha» cuando ya están en una parada (en el panel del custodio o chofer y en el detalle del servicio). El formulario que abre solo pregunta «¿Qué parada marca?» (arriba), la ubicación GPS y el detalle: ya no muestra «Ubicación actual», «Estado» ni «Tipo de evento», que se llenan solos; si eligen «otra parada (no programada)» pide el nombre o lugar. El botón de enviar dice también «Registrar parada» o «Reanudar marcha». Nombres concretos: «Nuevo reporte», «Editar servicio», «Duplicar servicio», «Descargar informe», «Descargar cumplido» y, para custodios y choferes, «Escanear precinto». **Telegram:** en la entrega llega también la firma de quien recibe (antes solo iba en el correo), junto con la foto de la entrega; las fotos de los reportes siguen llegando. **Enlace «Descargar cumplido (PDF)» del correo:** ahora solo muestra «Descargando el PDF…» / «Listo: se descargó …» con «Descargar de nuevo» y «Ver el seguimiento»; ya no dibuja el documento en pantalla, que parecía la vista de imprimir."
 },
