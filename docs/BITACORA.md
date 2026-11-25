@@ -39,6 +39,8 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 **Encontrado y corregido (`app/rastreo.html`):** aviso de reportes atrasados con botones que cortaban «Reportar ADV-…» por ambos lados (ahora una columna con texto que se ajusta); en ≤420 px la marca quedaba en un punto (ahora el nombre en 11,5 px y sin lema); fecha de la barra en dos renglones (fecha corta en ≤480 px); toques pequeños (filtros de estado 22 px, selectores 30 px, botones pequeños 26–28 px, capas del mapa, colores de Personalización: mínimo 34–40 px en el celular); etiqueta «✓ ENTREGADO» encima del nombre del cliente; tarjeta de entregados del custodio apretada (cuadrícula nueva con reglas más específicas que las de 700 px); `abr()` vacío dejaba rutas «→» sin ciudades en 12 lugares (`rutaAb` y llegadas esperadas); tabla «Servicios en ruta · avance» cortada en 1366 (la ruta usa el nombre corto de la ciudad); botones de capas tapaban el crédito de Leaflet; «→ ~—» cuando no hay hora estimada.
 
+**Problema propio detectado antes de entregar:** la regla que oculta la fecha corta quedó dentro del bloque del celular, así que en tableta y PC la fecha salía dos veces («…de 2026mar, 24 nov.»); se movió afuera y se subió la prioridad de la del celular. Se agregó `pruebas/v1976_diseno.js` (16) para que no vuelva a pasar.
+
 **Resultado:** 280/280 sin desbordes, recortes ni errores. Quedan solo toques algo pequeños en botones de tablas (PDF/Editar/Eliminar en listas, ✕ de sugerencias) y el panel de licencias no se pudo revisar aquí (requiere su propia instalación).
 
 ## 1.9.75 · 25 de noviembre de 2026 (Claude) — Pedidos del dueño sobre la 1.9.74
