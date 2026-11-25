@@ -3,7 +3,8 @@
 # Uso: zsh pruebas/v1980_lic_correos.sh <copia del panel con lic_mail redirigido> <archivo de correos>
 # Trabaja sobre una copia propia (datos vacíos) servida en 127.0.0.1:8193.
 L0=$1; CAP0=$2; L=$(mktemp -d); B=http://127.0.0.1:8193/; J=$L/j.tmp; ok=0; n=0
-cp -R $L0/. $L/; rm -rf $L/datos; mkdir -p $L/datos; touch $L/datos/sin_captcha.txt; CAP=$L/correos.txt; : > $CAP
+# copia sin las cookies (*.tmp) ni los datos de otras pruebas
+cp -R $L0/. $L/; rm -f $L/*.tmp(N); rm -rf $L/datos; mkdir -p $L/datos; touch $L/datos/sin_captcha.txt; CAP=$L/correos.txt; : > $CAP
 sed -i "s#$CAP0#$CAP#" $L/seguridad.php
 # un servidor viejo en el mismo puerto respondería por el nuestro: se cierra y se comprueba con una marca propia
 pkill -f "127.0.0.1:8193" 2>/dev/null; sleep 0.3; MK=$RANDOM$RANDOM; echo $MK > $L/marca.txt
