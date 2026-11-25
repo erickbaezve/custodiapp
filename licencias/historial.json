@@ -1,5 +1,9 @@
 [
 {
+"v": "v398 · 1.9.80",
+"t": "**Todos los correos se pueden editar.** Pantalla nueva «Correos del sistema» (Administración): los 24 correos del sistema agrupados en Servicio, Seguridad de las cuentas, Códigos de verificación y Sistema. En cada uno: enviarlo o no, copias (hasta 5, en copia oculta) y sus textos en español, inglés y portugués (asunto, etiqueta, título y mensaje) con variables como {nombre}, {guia}, {cliente} o {codigo}; vista previa en claro y oscuro y envío de prueba. Diseño de los correos del sistema: Tarjetas, Franja de color o Minimalista, con color de acento propio. Los códigos de verificación y el botón de pánico no se pueden apagar, y los códigos no llevan copias. El panel de licencias tiene lo mismo en «Correos» para sus 9 correos."
+},
+{
 "v": "v397 · 1.9.79",
 "t": "**Todas las notificaciones con el diseño nuevo.** El formulario de contacto y el aviso de «Pago reportado» llegan con la plantilla nueva (datos en tarjetas). Los correos del panel de licencias (código para ingresar dígito por dígito, aviso de ingreso, vencimientos, mora, pagos, contacto, prueba, facturas y difusión) tienen el mismo diseño que los del sistema y modo claro y oscuro. El aviso «Se actualizó el sistema» ahora sale con el diseño de la versión nueva (antes lo enviaba la versión anterior, que todavía estaba en memoria durante la actualización)."
 },
