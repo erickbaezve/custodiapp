@@ -107,7 +107,7 @@ No ejecutables aquí (pendientes, no aprobadas): apps Android/iOS/escritorio, `d
 
 ## 1.9.76 (25-nov-2026)
 
-**Suite completa: 3009/3009 comprobaciones**, versión 1.9.76, con MariaDB y S3 reales. Revisión de diseño automática: 280 combinaciones (4 roles × vistas × 375/768/1024/1366/1920 px) sin desbordes, textos recortados ni errores de JavaScript.
+**Suite completa: 3025/3025 comprobaciones**, versión 1.9.76 (incluye `v1976_diseno` 16/16), con MariaDB y S3 reales. Revisión de diseño automática: 280 combinaciones (4 roles × vistas × 375/768/1024/1366/1920 px) sin desbordes, textos recortados ni errores de JavaScript.
 
 ## 1.9.75 (25-nov-2026)
 
