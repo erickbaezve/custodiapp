@@ -194,7 +194,7 @@ case 'gps_k_url': {
 }
 case 'docs_ejemplo': { // 1.9.74: «Ver ejemplo» del correo de novedad o de cumplido con la plantilla elegida (datos de demostración)
     solo_admin(); $t = (string) ($_GET['tipo'] ?? ''); $p = (string) ($_GET['tpl'] ?? '');
-    if (!in_array($t, ['nov', 'cum'], true) || !in_array($p, ['clasico', 'A', 'B', 'C'], true)) err('Ejemplo no válido');
+    if (!in_array($t, ['nov', 'cum'], true) || !in_array($p, ['clasico', 'A', 'B', 'C', 'D', 'E'], true)) err('Ejemplo no válido');
     require_once __DIR__ . '/../lib/docs_ejemplo.php'; $x = docs_ejemplo_correo($t, $p); responder(['asunto' => $x['asunto'], 'html' => $x['html']]);
 }
 case 'docs_prueba': { // 1.9.74: «Enviar un correo de prueba»: el de novedad y el de cumplido con las plantillas guardadas
@@ -243,7 +243,7 @@ case 'dos_pasos': {
     require_once __DIR__ . '/../lib/mensajeria.php';
     $in = $_SERVER['REQUEST_METHOD'] === 'POST' ? entrada() : []; $acc = (string) ($in['accion'] ?? '');
     $pf = doc_get('perfiles/' . $u['id']) ?: []; $correo = (string) ($pf['correo'] ?? ''); $tel = (string) ($pf['tel'] ?? '');
-    $conf_clave = function () use ($u, $in) { confirmar_accion($u, $in); };
+    $conf_clave = function () use ($u, $in) { confirmar_accion($u, $in, 'dos_pasos'); };
     $fallback = function () use ($u, $pf, $correo, $tel) { $d = dos_canales($correo, $tel, $pf); $m = ''; foreach (['correo', 'telegram', 'sms', 'whatsapp'] as $x) if (in_array($x, $d, true)) { $m = $x; break; } ajuste_guardar('2fa_metodo:' . $u['id'], $m); };
     $agregarAct = function ($mt) use ($u, $pf) { $a = dos_activos($u, $pf); if (!in_array($mt, $a, true)) $a[] = $mt; ajuste_guardar('2fa_activos:' . $u['id'], json_encode(array_values($a))); };
     if ($acc === '') {
@@ -257,7 +257,7 @@ case 'dos_pasos': {
         $cn = (string) ($in['canal'] ?? ''); if (!in_array($cn, dos_canales($correo, $tel, $pf), true)) err('Ese canal no está disponible: revise su correo, teléfono y Telegram en «Mi perfil».');
         limite('2faprobar:' . $u['id'], 6, 15); $c = (string) random_int(100000, 999999);
         ajuste_guardar('2fa_cfg:' . $u['id'], json_encode(['h' => password_hash($c, PASSWORD_DEFAULT), 'e' => time() + 600, 'n' => 0, 'c' => $cn]));
-        if (!dos_enviar($cn, $c, $correo, $tel, $pf)) err('No se pudo enviar el código por ' . dos_nombre($cn) . '. Revise la configuración de ese canal.', 503);
+        if (!dos_enviar($cn, $c, $correo, $tel, $pf, 'metodo')) err('No se pudo enviar el código por ' . dos_nombre($cn) . '. Revise la configuración de ese canal.', 503);
         responder(['ok' => true, 'destino' => dos_destino($cn, $correo, $tel, $pf)]);
     }
     if ($acc === 'metodo' || $acc === 'activar_metodo') {
@@ -722,7 +722,7 @@ case 'mis_datos': {
 case 'suprimir_datos': {
     // Supresión de raíz: borra por completo al usuario / custodio / chofer (cuenta, perfil, invitación, 2FA, passkeys, chats). Los servicios históricos conservan solo el texto ya escrito en ellos.
     solo_post(); $a = solo_admin(); $in = entrada();
-    confirmar_accion($a, $in);
+    confirmar_accion($a, $in, 'suprimir');
     $path = (string) ($in['path'] ?? '');
     if (!preg_match('#^(perfiles|escoltas|conductores)/[A-Za-z0-9_-]+$#', $path)) err('Registro no válido.');
     if (!doc_get($path)) err('No existe.', 404);

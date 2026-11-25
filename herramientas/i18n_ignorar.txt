@@ -35,3 +35,69 @@ retroceso del odómetro (
 tipo=
 Calle 1 #2-3, Bogotá
 Su Empresa S.A.S.
+A backup restore was requested with your user. Current data will be replaced by the backup. Enter this code only if you requested it.
+A change of your account email or phone was requested. Enter this code to confirm it.
+A change to how you verify your sign-in (code app or passkey) was requested. Enter this code to confirm it.
+A deletion of personal data was requested with your user. This cannot be undone. Enter this code only if you requested it.
+A new version of the system was installed. A backup was saved before updating.
+A photo deletion was requested with your user. This cannot be undone. Enter this code only if you requested it.
+A restore of photos and files from a backup was requested with your user. Enter this code to confirm it.
+A rollback to the previous system version was requested with your user. Enter this code to confirm it.
+A system reset was requested with your user: operation data will be deleted. This cannot be undone. Enter this code only if you requested it.
+A system update was requested with your user. Enter this code to confirm it; a backup is created before updating.
+A user's permissions changed. If you did not expect it, check the activity log.
+As permissões de um usuário mudaram. Se não esperava, revise o registro de atividades.
+Code to activate your verification method
+Code to change two-step verification
+Code to change your email or phone
+Code to delete personal data
+Code to delete photos
+Code to link Telegram
+Code to reset the system
+Code to restore a backup
+Code to restore photos and files
+Code to undo the update
+Code to update the system
+Confirmation code
+Código de confirmação
+Código para alterar a verificação em duas etapas
+Código para alterar seu e-mail ou telefone
+Código para apagar fotos
+Código para ativar seu método de verificação
+Código para atualizar o sistema
+Código para desfazer a atualização
+Código para entrar
+Código para excluir dados pessoais
+Código para redefinir o sistema
+Código para restaurar fotos e arquivos
+Código para restaurar uma cópia de segurança
+Código para vincular o Telegram
+Digite este código em «Segurança da minha conta» para confirmar que este canal recebe seus códigos.
+Digite este código no chat do bot para vincular seu Telegram à sala de controle.
+Digite este código para confirmar a ação solicitada.
+Enter this code in the bot chat to link your Telegram with the control room.
+Enter this code in «My account security» to confirm this channel receives your codes.
+Enter this code to confirm the action you requested.
+Foi solicitada a atualização do sistema com seu usuário. Digite este código para confirmá-la; antes de atualizar é criada uma cópia de segurança.
+Foi solicitada a restauração de fotos e arquivos a partir de uma cópia com seu usuário. Digite este código para confirmar.
+Foi solicitada a restauração de uma cópia de segurança com seu usuário. Os dados atuais serão substituídos. Digite este código só se você pediu.
+Foi solicitado alterar como você verifica sua entrada (app de códigos ou chave). Digite este código para confirmar.
+Foi solicitado alterar o e-mail ou telefone da sua conta. Digite este código para confirmar.
+Foi solicitado apagar fotos com seu usuário. Isso não pode ser desfeito. Digite este código só se você pediu.
+Foi solicitado excluir dados pessoais com seu usuário. Isso não pode ser desfeito. Digite este código só se você pediu.
+Foi solicitado redefinir o sistema com seu usuário: os dados de operação serão apagados. Isso não pode ser desfeito. Digite este código só se você pediu.
+Foi solicitado voltar à versão anterior do sistema com seu usuário. Digite este código para confirmar.
+If you did not request it, do not enter the code, change your access and tell your administrator. Nobody from the company will ask you for this code.
+Não foi possível concluir a atualização do sistema. O sistema continua na versão anterior; verifique o detalhe ou peça suporte.
+O registro de segurança não confere com sua assinatura. Verifique quem teve acesso ao servidor.
+O sistema registrou um erro. O detalhe técnico está abaixo para o suporte; se repetir, envie ao suporte.
+Os dados do sistema foram substituídos por uma cópia de segurança. Se ninguém da equipe pediu, revise o registro imediatamente.
+Se você não pediu, não digite o código, altere seu acesso e avise o coordenador. Ninguém da empresa vai pedir este código.
+Sign-in code
+The security log does not match its signature. Check who had access to the server.
+The system data was replaced by a backup. If nobody on the team requested it, check the activity log right away.
+The system logged an error. The technical detail is below for support; if it happens again, send it to support.
+The system update could not be completed. The system is still on the previous version; check the detail or ask for support.
+Uma nova versão do sistema foi instalada. Antes de atualizar foi salva uma cópia de segurança.
+Use este código para concluir a entrada no sistema.
+Use this code to finish signing in.

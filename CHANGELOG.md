@@ -2,6 +2,13 @@
 
 El detalle de cada versión, con los problemas encontrados y los pendientes, está en `docs/BITACORA.md`. Los informes de auditoría están en `docs/auditoria/`.
 
+## 1.9.77 (25-nov-2026)
+
+- Cada código por correo, SMS o Telegram dice para qué es (actualizar, restaurar, borrar fotos, restablecer, ingresar…), en el idioma de la persona.
+- Avisos de seguridad con el evento como título y su explicación; diseño nuevo de todos los correos del sistema.
+- Dos diseños más: correos y PDF D · Tarjetas y E · Minimalista; link público B · Mapa grande y C · Oscuro.
+- Pantalla de diseño en acordeón.
+
 ## 1.9.76 (25-nov-2026)
 
 - Revisión de diseño de todas las pantallas en celular, tableta, laptop y PC (280 combinaciones sin desbordes ni textos cortados).

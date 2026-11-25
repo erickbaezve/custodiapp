@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.76",
+  actual: "1.9.77",
   fechaActual: "24 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.77", fecha: "25 nov 2026", titulo: "Correos del sistema por motivo y dos diseños más",
+      chips: [["ok","PRUEBAS"],["ok","Código según la acción"],["ok","Diseños D y E"]],
+      hecho: ["Cada código dice para qué es: actualizar, restaurar, borrar fotos, ingresar…","Avisos de seguridad con el evento como título y explicación.","Diseño nuevo de todos los correos del sistema.","Correos y PDF: D · Tarjetas y E · Minimalista; link público: B · Mapa grande y C · Oscuro.","Pantalla de diseño en acordeón."],
+      problemas: ["Todos los códigos decían «Código de acceso» aunque fueran para actualizar o restaurar."],
+      archivos: ["servidor/lib/correo.php","servidor/lib/mensajeria.php","servidor/lib/avisos.php","servidor/lib/correo_plantillas.php","servidor/seguimiento.js","app/rastreo.html"]
+    },
     {
       v: "1.9.76", fecha: "25 nov 2026", titulo: "Revisión completa de diseño en todos los tamaños",
       chips: [["ok","3025/3025 pruebas"],["ok","280 pantallas revisadas"],["ok","Celular, tableta, laptop y PC"]],
