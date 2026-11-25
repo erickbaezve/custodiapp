@@ -31,6 +31,21 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.77 · 25 de noviembre de 2026 (Claude) — Correos del sistema según el motivo, diseños D/E y acordeón
+
+**Por qué:** el dueño pidió que cada código diga para qué es (al actualizar: «código para actualizar») y mejorar el diseño de los correos del sistema; después pidió 2 diseños más por documento y cada apartado del panel en acordeón o ventana.
+
+**Qué se hizo:**
+- `lib/correo.php`: `correo_plantilla()` rediseñada (franja de la marca, ícono + etiqueta + título por tono, datos en 2 columnas apilables, pie oscuro, `color-scheme: light only`; parámetro nuevo `$etiqueta`). `cod_motivo($motivo, $idioma)` con 13 motivos en es/en/pt y tono (alerta en los que borran o reemplazan datos); `correo_codigo_html()` con el código dígito por dígito, «Vence en 10 minutos», acción/usuario/fecha/equipo/IP y aviso «Si usted no lo pidió…».
+- `lib/mensajeria.php`: `dos_enviar(..., $motivo)` arma correo, SMS y Telegram según el motivo; `confirmar_accion($u, $in, $motivo)`. Motivos en `api/index.php` (contacto, restablecer, borrar_fotos, restaurar_archivos, restaurar, actualizar, deshacer) y `api/extra.php` (dos_pasos, metodo, suprimir); `tg_mas.php` usa el diseño del código para vincular Telegram.
+- `lib/avisos.php`: `av_enviar(..., $etiqueta)`; aviso crítico con el evento como título y `av_critico_texto()` que explica qué pasó; etiquetas «SEGURIDAD DE SU CUENTA» y «ALERTA DE SEGURIDAD».
+- Diseños nuevos: correos `crep_tpl_D` (Tarjetas) y `crep_tpl_E` (Minimalista) para novedad y cumplido; PDF D (cabecera del color de la marca, indicadores teñidos) y E (sin recuadros); link público B (mapa grande arriba, clase `n-mgr`) y C (oscuro, `body.n-oscuro`); `?ejemplo=B|C`.
+- Panel: opciones Clásico/A–E (link público Clásico/A–C), miniaturas nuevas, acordeón (`st.docsAb`, uno abierto a la vez, el diseño elegido visible en la cabecera).
+
+**Problemas encontrados:** la primera suite dio 2665/2819: los scripts que preparan el servidor de pruebas (`pruebas/preparar_servidor_local.sh` y `preparar_servidor_pruebas.sh`) parchean `dos_enviar` buscando su firma exacta, y al agregar `$motivo` el parche no se aplicaba y ningún usuario de prueba podía ingresar; ahora buscan la firma con una expresión regular. Además, la clase `.n-big` de B chocaba con la del título del hero (se renombró a `n-mgr`); en el modo oscuro «Llamar» y «Enviar calificación» quedaban invisibles (se aclararon).
+
+**Pruebas:** `v1977_correos_sistema.php` (12); `v1973/v1974_documentos_ui` actualizadas al acordeón y a 6 opciones.
+
 ## 1.9.76 · 25 de noviembre de 2026 (Claude) — Revisión completa de diseño (móvil, tableta, laptop y PC)
 
 **Por qué:** el dueño pidió repasar absolutamente todo lo de diseño en móvil, tableta, PC y laptop.

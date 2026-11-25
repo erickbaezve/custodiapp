@@ -209,6 +209,7 @@ P = [
     ("1.9.74: diseños iguales a la propuesta: cumplido con chofer y custodios antes del mapa, equipo en 2 columnas, ejemplos del panel y link público con llegada estimada", ["php", "pruebas/v1974_documentos.php", str(srv)]),
     ("1.9.74: pantalla «Diseño de correos y documentos», PDF del reporte y del cumplido (A/B/C) y PDF de trazabilidad GPS nuevo", ["node", "pruebas/v1974_documentos_ui.js"]),
     ("1.9.76: diseño en celular, tableta y laptop: sin desbordes, fecha una vez, aviso «Reportar» legible, «ENTREGADO» sin tapar, rutas con ciudad", ["node", "pruebas/v1976_diseno.js"]),
+    ("1.9.77: correos del sistema con su motivo (código para actualizar, restaurar…), avisos con título propio y diseños D y E", ["php", "pruebas/v1977_correos_sistema.php", str(srv)]),
     ("Telemetría en la app (1.9.63)", ["node", "pruebas/v1963_telemetria_ui.js"]),
     ("Navegación: mapa que gira con el rumbo, rutas alternas y aviso de vía (1.9.65)", ["node", "pruebas/v1965_nav_rumbo.js"]),
     ("Vista en lista de Camiones y bases de datos en el celular (1.9.65)", ["node", "pruebas/v1965_lista_movil.js"]),

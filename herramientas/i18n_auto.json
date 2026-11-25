@@ -25818,5 +25818,170 @@
 "REPORTE EN RUTA",
 "EN ROUTE REPORT",
 "RELATÓRIO EM ROTA"
+],
+[
+"Código para ingresar",
+"Sign-in code",
+"Código para entrar"
+],
+[
+"Use este código para terminar de ingresar al sistema.",
+"Use this code to finish signing in.",
+"Use este código para concluir a entrada no sistema."
+],
+[
+"Código para activar su método de verificación",
+"Code to activate your verification method",
+"Código para ativar seu método de verificação"
+],
+[
+"Escriba este código en «Seguridad de mi cuenta» para confirmar que este canal recibe sus códigos.",
+"Enter this code in «My account security» to confirm this channel receives your codes.",
+"Digite este código em «Segurança da minha conta» para confirmar que este canal recebe seus códigos."
+],
+[
+"Código para actualizar el sistema",
+"Code to update the system",
+"Código para atualizar o sistema"
+],
+[
+"Se pidió instalar la actualización del sistema con su usuario. Escriba este código para confirmarla; antes de actualizar se crea una copia de seguridad.",
+"A system update was requested with your user. Enter this code to confirm it; a backup is created before updating.",
+"Foi solicitada a atualização do sistema com seu usuário. Digite este código para confirmá-la; antes de atualizar é criada uma cópia de segurança."
+],
+[
+"Código para deshacer la actualización",
+"Code to undo the update",
+"Código para desfazer a atualização"
+],
+[
+"Se pidió volver a la versión anterior del sistema con su usuario. Escriba este código para confirmarlo.",
+"A rollback to the previous system version was requested with your user. Enter this code to confirm it.",
+"Foi solicitado voltar à versão anterior do sistema com seu usuário. Digite este código para confirmar."
+],
+[
+"Código para restaurar una copia de seguridad",
+"Code to restore a backup",
+"Código para restaurar uma cópia de segurança"
+],
+[
+"Se pidió restaurar una copia de seguridad con su usuario. Los datos actuales se reemplazan por los de la copia. Escriba este código solo si usted lo pidió.",
+"A backup restore was requested with your user. Current data will be replaced by the backup. Enter this code only if you requested it.",
+"Foi solicitada a restauração de uma cópia de segurança com seu usuário. Os dados atuais serão substituídos. Digite este código só se você pediu."
+],
+[
+"Código para restaurar fotos y archivos",
+"Code to restore photos and files",
+"Código para restaurar fotos e arquivos"
+],
+[
+"Se pidió restaurar las fotos y archivos desde una copia de seguridad con su usuario. Escriba este código para confirmarlo.",
+"A restore of photos and files from a backup was requested with your user. Enter this code to confirm it.",
+"Foi solicitada a restauração de fotos e arquivos a partir de uma cópia com seu usuário. Digite este código para confirmar."
+],
+[
+"Código para borrar fotos",
+"Code to delete photos",
+"Código para apagar fotos"
+],
+[
+"Se pidió borrar fotos del almacenamiento con su usuario. Esto no se puede deshacer. Escriba este código solo si usted lo pidió.",
+"A photo deletion was requested with your user. This cannot be undone. Enter this code only if you requested it.",
+"Foi solicitado apagar fotos com seu usuário. Isso não pode ser desfeito. Digite este código só se você pediu."
+],
+[
+"Código para restablecer el sistema",
+"Code to reset the system",
+"Código para redefinir o sistema"
+],
+[
+"Se pidió restablecer el sistema con su usuario: se borran los datos de operación. Esto no se puede deshacer. Escriba este código solo si usted lo pidió.",
+"A system reset was requested with your user: operation data will be deleted. This cannot be undone. Enter this code only if you requested it.",
+"Foi solicitado redefinir o sistema com seu usuário: os dados de operação serão apagados. Isso não pode ser desfeito. Digite este código só se você pediu."
+],
+[
+"Código para cambiar su correo o teléfono",
+"Code to change your email or phone",
+"Código para alterar seu e-mail ou telefone"
+],
+[
+"Se pidió cambiar el correo o el teléfono de su cuenta. Escriba este código para confirmarlo.",
+"A change of your account email or phone was requested. Enter this code to confirm it.",
+"Foi solicitado alterar o e-mail ou telefone da sua conta. Digite este código para confirmar."
+],
+[
+"Código para cambiar la verificación en dos pasos",
+"Code to change two-step verification",
+"Código para alterar a verificação em duas etapas"
+],
+[
+"Se pidió cambiar cómo verifica su ingreso (app de códigos o llave). Escriba este código para confirmarlo.",
+"A change to how you verify your sign-in (code app or passkey) was requested. Enter this code to confirm it.",
+"Foi solicitado alterar como você verifica sua entrada (app de códigos ou chave). Digite este código para confirmar."
+],
+[
+"Código para eliminar datos personales",
+"Code to delete personal data",
+"Código para excluir dados pessoais"
+],
+[
+"Se pidió eliminar datos personales con su usuario. Esto no se puede deshacer. Escriba este código solo si usted lo pidió.",
+"A deletion of personal data was requested with your user. This cannot be undone. Enter this code only if you requested it.",
+"Foi solicitado excluir dados pessoais com seu usuário. Isso não pode ser desfeito. Digite este código só se você pediu."
+],
+[
+"Código para vincular Telegram",
+"Code to link Telegram",
+"Código para vincular o Telegram"
+],
+[
+"Escriba este código en el chat del bot para vincular su Telegram con la sala de control.",
+"Enter this code in the bot chat to link your Telegram with the control room.",
+"Digite este código no chat do bot para vincular seu Telegram à sala de controle."
+],
+[
+"Código de confirmación",
+"Confirmation code",
+"Código de confirmação"
+],
+[
+"Escriba este código para confirmar la acción que pidió.",
+"Enter this code to confirm the action you requested.",
+"Digite este código para confirmar a ação solicitada."
+],
+[
+"Si usted no lo pidió, no escriba el código, cambie su acceso y avise al coordinador. Nadie de la empresa le pedirá este código.",
+"If you did not request it, do not enter the code, change your access and tell your administrator. Nobody from the company will ask you for this code.",
+"Se você não pediu, não digite o código, altere seu acesso e avise o coordenador. Ninguém da empresa vai pedir este código."
+],
+[
+"Cambiaron los permisos de un usuario. Si no lo esperaba, revise la bitácora.",
+"A user's permissions changed. If you did not expect it, check the activity log.",
+"As permissões de um usuário mudaram. Se não esperava, revise o registro de atividades."
+],
+[
+"El sistema registró un error. El detalle técnico va abajo para el soporte; si se repite, envíelo a soporte.",
+"The system logged an error. The technical detail is below for support; if it happens again, send it to support.",
+"O sistema registrou um erro. O detalhe técnico está abaixo para o suporte; se repetir, envie ao suporte."
+],
+[
+"La bitácora de seguridad no coincide con su firma. Revise quién tuvo acceso al servidor.",
+"The security log does not match its signature. Check who had access to the server.",
+"O registro de segurança não confere com sua assinatura. Verifique quem teve acesso ao servidor."
+],
+[
+"No se pudo completar la actualización del sistema. El sistema sigue en la versión anterior; revise el detalle o pida soporte.",
+"The system update could not be completed. The system is still on the previous version; check the detail or ask for support.",
+"Não foi possível concluir a atualização do sistema. O sistema continua na versão anterior; verifique o detalhe ou peça suporte."
+],
+[
+"Se instaló una nueva versión del sistema. Antes de actualizar se guardó una copia de seguridad.",
+"A new version of the system was installed. A backup was saved before updating.",
+"Uma nova versão do sistema foi instalada. Antes de atualizar foi salva uma cópia de segurança."
+],
+[
+"Se reemplazaron los datos del sistema por los de una copia de seguridad. Si nadie del equipo lo pidió, revise la bitácora de inmediato.",
+"The system data was replaced by a backup. If nobody on the team requested it, check the activity log right away.",
+"Os dados do sistema foram substituídos por uma cópia de segurança. Se ninguém da equipe pediu, revise o registro imediatamente."
 ]
 ]

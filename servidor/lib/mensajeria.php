@@ -176,12 +176,16 @@ function dos_canales($correo, $tel, $perfil = []) {
     try { require_once __DIR__ . '/telegram.php'; if (tg_token() && (($tel && tg_chat_de($tel)) || (!empty($perfil['telegram']) && tg_chat_de($perfil['telegram'])))) $c[] = 'telegram'; } catch (Throwable $e) {}
     return $c;
 }
-function dos_enviar($canal, $c, $correo, $tel, $perfil = []) {
+function dos_enviar($canal, $c, $correo, $tel, $perfil = [], $motivo = 'ingreso') {
+    /* 1.9.77: cada código dice para qué es (ingresar, actualizar, restaurar…) en el idioma de la persona */
+    require_once __DIR__ . '/correo.php'; require_once __DIR__ . '/avisos.php';
+    $L = av_idioma($perfil); $M = cod_motivo($motivo, $L); $venc = ['es' => 'Vence en 10 min. No lo comparta.', 'en' => 'Expires in 10 min. Do not share it.', 'pt' => 'Vence em 10 min. Não compartilhe.'][$L];
+    $corto = $M['titulo'] . ": $c. " . $venc;
     try {
-        if ($canal === 'sms') return (bool) sms_enviar_ahora($tel, "Su código de acceso es $c. Vence en 10 min. No lo comparta.");
+        if ($canal === 'sms') return (bool) sms_enviar_ahora($tel, $corto);
         if ($canal === 'whatsapp') return (bool) wa_enviar_codigo($tel, $c);
-        if ($canal === 'telegram') { require_once __DIR__ . '/telegram.php'; $ch = ($tel ? tg_chat_de($tel) : null) ?: (!empty($perfil['telegram']) ? tg_chat_de($perfil['telegram']) : null); if (!$ch) return false; tg_enviar([$ch], "Su código de acceso es $c. Vence en 10 min. No lo comparta."); return true; }
-        enviar_correo([$correo], 'Código de acceso: ' . $c, "Su código para ingresar es $c. Vence en 10 minutos. Si no fue usted, cambie su clave.", correo_codigo_html('Código de acceso', $c, 'Use este código para terminar de ingresar. Vence en <b>10 minutos</b>.'));
+        if ($canal === 'telegram') { require_once __DIR__ . '/telegram.php'; $ch = ($tel ? tg_chat_de($tel) : null) ?: (!empty($perfil['telegram']) ? tg_chat_de($perfil['telegram']) : null); if (!$ch) return false; tg_enviar([$ch], '🔐 <b>' . htmlspecialchars($M['titulo']) . "</b>\n<code>$c</code>\n" . htmlspecialchars($venc)); return true; }
+        enviar_correo([$correo], $M['titulo'] . ': ' . $c, $M['texto'] . "\n\n" . $c . "\n\n" . $venc, correo_codigo_html($M['titulo'], $c, htmlspecialchars($M['texto']), ['tono' => $M['tono'], 'idioma' => $L, 'accion' => $M['titulo'], 'usuario' => (string) ($perfil['nombre'] ?? ''), 'equipo' => av_equipo(), 'ip' => function_exists('ip_cliente') ? ip_cliente() : '']));
         return true;
     } catch (Throwable $e) { error_log('[rcc] 2fa: ' . $e->getMessage()); return false; }
 }
@@ -235,7 +239,7 @@ function dos_metodo($u, $perfil) {
 
 
 /* ----- Confirmación de acciones delicadas (sin claves): código por el método de la persona o código de su app ----- */
-function confirmar_accion($u, $in) {
+function confirmar_accion($u, $in, $motivo = 'confirmar') {
     limite('conf:' . $u['id'], 12, 15);
     $cod = preg_replace('/\D/', '', (string) ($in['conf'] ?? ''));
     $pf = doc_get('perfiles/' . $u['id']) ?: []; $correo = (string) ($pf['correo'] ?? ''); $tel = (string) ($pf['tel'] ?? '');
@@ -243,7 +247,7 @@ function confirmar_accion($u, $in) {
     if ($cod === '') {
         if ($canales) {
             $c = (string) random_int(100000, 999999); ajuste_guardar('conf:' . $u['id'], json_encode(['h' => password_hash($c, PASSWORD_DEFAULT), 'e' => time() + 600, 'n' => 0]));
-            if (dos_enviar($canales[0], $c, $correo, $tel, $pf)) responder(['error' => 'confirmar', 'mensaje' => 'Para confirmar escriba el código que le enviamos por ' . dos_nombre($canales[0]) . ' (' . dos_destino($canales[0], $correo, $tel, $pf) . ').'], 403);
+            if (dos_enviar($canales[0], $c, $correo, $tel, $pf, $motivo)) responder(['error' => 'confirmar', 'mensaje' => 'Para confirmar escriba el código que le enviamos por ' . dos_nombre($canales[0]) . ' (' . dos_destino($canales[0], $correo, $tel, $pf) . ').'], 403);
         }
         if (!empty($u['totp'])) responder(['error' => 'confirmar', 'mensaje' => 'Para confirmar escriba el código que muestra su app de códigos.'], 403);
         err('No se pudo enviar el código de confirmación. Configure un método de verificación en «Seguridad de mi cuenta».', 400);

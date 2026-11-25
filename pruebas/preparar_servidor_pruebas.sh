@@ -11,7 +11,7 @@ python3 - <<'PY'
 import re
 p='/tmp/claude-0/-home-claude/1b30a17a-5de8-59b0-8d48-bcf10b76c222/scratchpad/srv/lib/mensajeria.php'
 s=open(p).read()
-s=s.replace("function dos_enviar($canal, $c, $correo, $tel, $perfil = []) {\n    try {","function dos_enviar($canal, $c, $correo, $tel, $perfil = []) {\n    file_put_contents('/tmp/cap.txt', $canal . ' ' . $c . \"\\n\", FILE_APPEND); return true;\n    try {")
+s=re.sub(r"(function dos_enviar\([^)]*\) \{\n)", lambda m: m.group(1)+"    file_put_contents('/tmp/cap.txt', $canal . ' ' . $c . \"\\n\", FILE_APPEND); return true;\n", s, count=1)  # 1.9.77
 s=s.replace("function dos_canales($correo, $tel, $perfil = []) {\n    $c = [];","function dos_canales($correo, $tel, $perfil = []) {\n    $c = []; if (filter_var($correo, FILTER_VALIDATE_EMAIL)) $c[] = 'correo'; if ($tel) { $c[] = 'sms'; $c[] = 'whatsapp'; } if (!empty($perfil['telegram'])) $c[] = 'telegram'; return $c;")
 open(p,'w').write(s)
 PY

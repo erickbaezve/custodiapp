@@ -14,10 +14,11 @@ const srv=http.createServer((q,s)=>{s.writeHead(q.url==='/'?200:404,{'Content-Ty
     st.config={marca:{nombre:'Empresa Prueba',razon:'Empresa Prueba S.A.S.',rif:'900.111.222-3',tel:'+57 3001112233',colores:{accent:'#e3a33c',bar:'#16202b'}}};
     window.__set=[];st.db={doc:function(path){return{set:function(v){window.__set.push([path,JSON.parse(JSON.stringify(v))]);st.config=v;return Promise.resolve()},update:function(){return Promise.resolve()},get:function(){return Promise.resolve({exists:false,data:function(){return{}}})}}},collection:function(){return{get:function(){return Promise.resolve({docs:[]})}}}};
     st.view='documentos';__ev('render')(true)});
-  const sel=await p.evaluate(()=>({card:!!document.querySelector('[data-docsel="nov|B"]'),opts:[...document.querySelectorAll('[data-docsel^="nov|"]')].map(x=>x.dataset.docsel),pdf:[...document.querySelectorAll('[data-docsel^="pdfr|"]')].map(x=>x.textContent),pub:document.querySelectorAll('[data-docsel^="pub|"]').length,chk:document.querySelectorAll('[data-docopc]').length,on:document.querySelector('[data-docsel="nov|A"]').getAttribute('aria-pressed')}));
-  T('Personalización muestra el diseño de cada documento: correo de novedad con Clásico, A, B y C ('+sel.opts.join(' ')+')',sel.card&&sel.opts.length===4);
-  T('PDF del reporte con Clásico, A, B y C; link público con Clásico y A; 4 opciones de qué mostrar; por defecto A',sel.pdf.length===4&&sel.pub===2&&sel.chk===4&&sel.on==='true');
-  await p.click('[data-docsel="nov|B"]');await p.click('[data-docsel="cum|C"]');await p.click('[data-docguardar]');await p.waitForTimeout(100);
+  const cnt=await p.evaluate(()=>{const st=__ev('st'),o={};for(const k of ['nov','pdfr','pub']){st.docsAb=k;__ev('render')(true);o[k]=document.querySelectorAll('[data-docsel^="'+k+'|"]').length}st.docsAb='nov';__ev('render')(true);return o});
+  const sel=await p.evaluate(()=>({card:!!document.querySelector('[data-docsel="nov|B"]'),opts:[...document.querySelectorAll('[data-docsel^="nov|"]')].map(x=>x.dataset.docsel),pdf:[],chk:document.querySelectorAll('[data-docopc]').length,on:document.querySelector('[data-docsel="nov|A"]').getAttribute('aria-pressed')}));
+  T('Diseño de cada documento en acordeón: correo de novedad con Clásico y A a E ('+sel.opts.join(' ')+')',sel.card&&sel.opts.length===6);
+  T('PDF del reporte con Clásico y A a E; link público con Clásico, A, B y C; 4 opciones de qué mostrar; por defecto A',cnt.pdfr===6&&cnt.pub===4&&sel.chk===4&&sel.on==='true');
+  await p.click('[data-docsel="nov|B"]');await p.click('[data-docab="cum"]');await p.click('[data-docsel="cum|C"]');await p.click('[data-docguardar]');await p.waitForTimeout(100);
   const g1=await p.evaluate(()=>{const u=window.__set.filter(x=>x[0]==='config/general').pop();return u&&u[1].marca});
   T('elegir B para la novedad y C para el cumplido queda guardado para toda la empresa',g1&&g1.docs&&g1.docs.nov==='B'&&g1.docs.cum==='C'&&g1.nombre==='Empresa Prueba');
   await p.evaluate(()=>{__ev('render')(true)});await p.uncheck('[data-docopc="rutas"]');await p.click('[data-docguardar]');await p.waitForTimeout(100);

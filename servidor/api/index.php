@@ -969,7 +969,7 @@ case 'contacto_cambiar': {
     // Cambiar correo, teléfono o Telegram propios: exige la clave (reciben los códigos de 2 pasos; una sesión robada no debe poder desviarlos)
     solo_post(); $u = usuario_actual(); if ($u['rol'] === 'escolta') err('No aplica al custodio.', 400);
     $in = entrada(); limite('contacto:' . $u['id'], 8, 15);
-    confirmar_accion($u, $in);
+    confirmar_accion($u, $in, 'contacto');
     if ($e = contacto_invalido($in)) err($e);
     $pf = doc_get('perfiles/' . $u['id']) ?: [];
     $n = ['correo' => trim((string) $in['correo']), 'tel' => trim((string) $in['tel']), 'telegram' => tg_norm($in['telegram'] ?? '')];
@@ -1079,7 +1079,7 @@ case 'sistema_restablecer': {
     solo_post(); $a = usuario_actual(); if ($a['rol'] !== 'admin') err('Solo un coordinador puede restablecer el sistema.', 403);
     $in = entrada(); limite('reset:' . $a['id'], 5, 30);
     if (($in['confirmar'] ?? '') !== 'RESTABLECER') err('Escriba RESTABLECER para confirmar.');
-    confirmar_accion($a, $in);
+    confirmar_accion($a, $in, 'restablecer');
     $todo = ($in['alcance'] ?? '') === 'todo';
     $pref = ['servicios', 'propuestas', 'chats', 'bitacora', 'archivo'];
     if ($todo) $pref = array_merge($pref, ['escoltas', 'conductores', 'camiones', 'catalogo', 'invitaciones', 'directorio']);
@@ -1231,7 +1231,7 @@ case 'fotos_borrar': {
     solo_post(); $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);
     $in = entrada(); $ids = array_values(array_unique(array_filter(array_map(fn($x) => strtolower((string) $x), (array) ($in['ids'] ?? [])), fn($x) => preg_match('/^[a-f0-9]{32}$/', $x))));
     if (!$ids) err('No hay fotos seleccionadas.'); if (count($ids) > 600) err('Máximo 600 fotos por vez.');
-    confirmar_accion($u, $in);
+    confirmar_accion($u, $in, 'borrar_fotos');
     $n = 0;
     foreach ($ids as $id) {
         $f = q1('SELECT * FROM fotos WHERE id=?', [$id]); if (!$f) continue;
@@ -1286,13 +1286,13 @@ case 'respaldo_archivos_crear': {
 }
 case 'respaldo_archivos_restaurar': {
     solo_post(); $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);
-    require_once __DIR__ . '/../lib/respaldo.php'; limite('restaurar:' . $u['id'], 5, 30); confirmar_accion($u, array_merge(entrada(), $_POST));
+    require_once __DIR__ . '/../lib/respaldo.php'; limite('restaurar:' . $u['id'], 5, 30); confirmar_accion($u, array_merge(entrada(), $_POST), 'restaurar_archivos');
     try { responder(['ok' => true] + respaldo_archivos_restaurar((string) (entrada()['nombre'] ?? $_POST['nombre'] ?? ''), $u['id'])); } catch (RuntimeException $e) { err($e->getMessage(), 400); }
 }
 case 'respaldo_restaurar': {
     solo_post(); $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);
     require_once __DIR__ . '/../lib/respaldo.php'; limite('restaurar:' . $u['id'], 5, 30);
-    confirmar_accion($u, array_merge(entrada(), $_POST));
+    confirmar_accion($u, array_merge(entrada(), $_POST), 'restaurar');
     if (!empty($_FILES['archivo']['tmp_name'])) $ruta = $_FILES['archivo']['tmp_name'];
     else { $n = (string) ($_POST['nombre'] ?? entrada()['nombre'] ?? ''); if (!respaldo_nombre_ok($n) || !is_file(respaldo_dir() . '/' . $n)) err('Respaldo no encontrado.', 404); $ruta = respaldo_dir() . '/' . $n; }
     // 1.9.70 (BAK-04): el formato por bloques se restaura por partes desde el archivo; los anteriores, como siempre
@@ -1303,7 +1303,7 @@ case 'respaldo_restaurar': {
 
 case 'actualizar': {
     solo_post(); $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);
-    confirmar_accion($u, entrada());
+    confirmar_accion($u, entrada(), 'actualizar');
     act_estado_guardar('inicio', 'Iniciando actualización…');
     // Si el servidor lo permite, se responde de inmediato y la instalación sigue en segundo plano (evita cortes por tiempo de espera del proxy)
     if (!empty(entrada()['fondo']) && function_exists('fastcgi_finish_request')) {
@@ -1323,7 +1323,7 @@ case 'act_estado': {
 case 'actualizacion_deshacer': {
     // 1.8.6: vuelve a la versión anterior con los archivos guardados antes de actualizar (los datos no se tocan)
     solo_post(); $u = usuario_actual(); if ($u['rol'] !== 'admin') err('Solo el coordinador.', 403);
-    confirmar_accion($u, entrada());
+    confirmar_accion($u, entrada(), 'deshacer');
     try { $r = act_deshacer(); } catch (Throwable $e) { err($e->getMessage(), 500); }
     auditar('actualizacion_deshecha', $r['desde'] . ' → ' . $r['version'] . ' (' . $r['archivos'] . ' archivos)', $u['id'], 'critico');
     responder(['ok' => true] + $r);

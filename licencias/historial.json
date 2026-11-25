@@ -1,5 +1,9 @@
 [
 {
+"v": "v395 · 1.9.77",
+"t": "**Correos del sistema y más diseños.** Cada código dice para qué es: ingresar, actualizar el sistema, deshacer la actualización, restaurar una copia, restaurar fotos, borrar fotos, restablecer el sistema, cambiar correo o teléfono, cambiar la verificación en dos pasos, eliminar datos personales o vincular Telegram (también por SMS y Telegram, en español, inglés o portugués). Las acciones que borran o reemplazan datos llegan en rojo. Los avisos de seguridad llevan como título lo que pasó («Se actualizó el sistema», «Error del sistema»…) y una explicación. Diseño nuevo de todos los correos del sistema: el código en grande dígito por dígito, vencimiento, acción, usuario, equipo e IP. **Dos diseños más** por documento: correos y PDF con D · Tarjetas y E · Minimalista; link público con B · Mapa grande y C · Oscuro. La pantalla de diseño muestra cada apartado en un acordeón con el diseño elegido."
+},
+{
 "v": "v394 · 1.9.76",
 "t": "**Revisión de diseño en celular, tableta, laptop y PC.** Se revisaron todas las pantallas del menú (coordinador, operador, custodio y chofer) en 5 anchos: ninguna se sale de la pantalla ni corta texto. Arreglos: el aviso «Reportar ADV-…» ya no corta el texto en el celular; el nombre de la empresa vuelve a verse arriba en el celular y la fecha va corta («mar, 24 nov.»); botones, filtros y selectores más grandes para el dedo; en Entregados el nombre del cliente ya no queda tapado por «ENTREGADO»; la tarjeta de servicios entregados del custodio se lee completa con el botón «Cumplido PDF» abajo; las rutas sin abreviatura muestran el nombre de la ciudad (antes salía «→» vacío); la tabla «Servicios en ruta · avance» ya no se corta en laptop; los botones del mapa no tapan el crédito del mapa; ya no aparece «→ ~—» cuando no hay hora estimada."
 },
