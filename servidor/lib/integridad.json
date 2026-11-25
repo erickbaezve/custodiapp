@@ -65,10 +65,10 @@
 "seguimiento.css": "7cb3f919f85bf2b7f4007d91b3507ee465bfd7d4980be12f612d7d9c91b05a7f",
 "seguimiento.html": "786c5594916bd65c622970e03f477e3b6fa891911faaa1c269330c5ab7836442",
 "seguimiento.js": "bfac59649632ea13a50a0f79a77b7ca85f6881a54475b7849f9e026c780c5fd9",
-"sw.js": "a255b1f6a659b6719f0da96989f57bd6b29dd4358665942248eb5a0b1cb80f7e",
+"sw.js": "e396537cf8c4e405fc023367ce322474e8d0a4e8ca4afea800c7975e636561c6",
 "vendor/leaflet-1.9.4/leaflet.css": "a7837102824184820dfa198d1ebcd109ff6d0ff9a2672a074b9a1b4d147d04c6",
 "vendor/leaflet-1.9.4/leaflet.js": "db49d009c841f5ca34a888c96511ae936fd9f5533e90d8b2c4d57596f4e5641a",
 "vendor/xlsx-0.18.5/xlsx.full.min.js": "c9506197caf809a075b6dee1da0d36fb19da7158ffe8a88e7b0c96c5d8623c99"
 },
-"version": "1.9.85"
+"version": "1.9.86"
 }
