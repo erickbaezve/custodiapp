@@ -1,11 +1,11 @@
 #!/bin/zsh
 # 1.9.80: «Correos» del panel de licencias: cada correo con textos (es/en/pt), activar/desactivar, copias y diseño (Tarjetas, Franja, Minimalista).
 # Uso: zsh pruebas/v1980_lic_correos.sh <copia del panel con lic_mail redirigido> <archivo de correos>
-# Trabaja sobre una copia propia (datos vacíos) servida en 127.0.0.1:8096.
-L0=$1; CAP0=$2; L=$(mktemp -d); B=http://127.0.0.1:8096/; J=$L/j.tmp; ok=0; n=0
+# Trabaja sobre una copia propia (datos vacíos) servida en 127.0.0.1:8193.
+L0=$1; CAP0=$2; L=$(mktemp -d); B=http://127.0.0.1:8193/; J=$L/j.tmp; ok=0; n=0
 cp -R $L0/. $L/; rm -rf $L/datos; mkdir -p $L/datos; touch $L/datos/sin_captcha.txt; CAP=$L/correos.txt; : > $CAP
 sed -i "s#$CAP0#$CAP#" $L/seguridad.php
-php -d display_errors=1 -d error_reporting=-1 -S 127.0.0.1:8096 -t $L >/dev/null 2>&1 & SV=$!; for i in {1..50}; do curl -s -o /dev/null $B && break; sleep 0.1; done
+php -d display_errors=1 -d error_reporting=-1 -S 127.0.0.1:8193 -t $L >/dev/null 2>&1 & SV=$!; for i in {1..50}; do curl -s -o /dev/null $B && break; sleep 0.1; done
 T(){ n=$((n+1)); if [[ $2 == 1 ]]; then ok=$((ok+1)); echo "OK    $1"; else echo "FALLA $1"; fi }
 csrf(){ grep -o 'name="csrf" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"//'; }
 totp(){ php -r "require '$L/seguridad.php'; echo lic_totp('$1', intdiv(time(),30));"; }
