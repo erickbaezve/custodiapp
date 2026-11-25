@@ -31,6 +31,21 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.79 · 25 de noviembre de 2026 (Claude) — Todas las notificaciones con el diseño nuevo
+
+**Por qué:** el dueño mandó capturas de correos de notificación (inicio de sesión, código de acceso, error del sistema, «Se actualizó el sistema 1.9.78») con el diseño viejo.
+
+**Diagnóstico:** los de inicio de sesión, código y error eran de la 1.9.76 (antes de instalar la 1.9.77; el texto «Use este código para terminar de ingresar. Vence en…» ya no existe). El de «Se actualizó el sistema 1.9.78» lo envió la petición que instaló la actualización, que todavía corría el código de la versión anterior (funciones ya cargadas en memoria). El error `array_map(): Argument #2 must be of type array, string given` del 24-nov 21:44 es el del «Enviar correo de prueba» corregido en 1.9.75.
+
+**Qué se hizo:**
+- `servidor/lib/avisos.php`: `av_version_disco()`; si el aviso es `actualizacion` y la versión en disco ≠ `RCC_VERSION`, se guarda en el ajuste `av_crit_pend`; `aviso_critico_pendiente()` lo envía desde `sync` (coordinador) con el código nuevo, conservando IP y hora originales.
+- `servidor/api/index.php`: respaldo del formulario de contacto con `correo_plantilla` (datos en tarjetas, mensaje aparte). `servidor/lib/licencia.php`: «Pago reportado» con `correo_plantilla` (tono ok).
+- Panel de licencias: `lic_correo_html` reescrita con el diseño del sistema (`$o`: tono, etiqueta, filas, codigo, vence); código para ingresar dígito por dígito con fecha e IP y aviso; ingreso con tono alerta y equipo; avisos con tono por evento (mora rojo, pago verde); contacto con tarjetas; prueba en verde. `lic_mail` aplica `correo_modo_oscuro` (`licencias/lic_oscuro.php`, copia exacta de `servidor/lib/correo_oscuro.php`; la prueba verifica que sean iguales).
+- i18n: 7 textos nuevos del panel de licencias en es/en/pt.
+- Prueba `pruebas/v1979_correos_notif.php` (10).
+
+**Pendiente:** el aviso de la actualización a 1.9.79 todavía lo envía la 1.9.78 (ya con diseño nuevo); la mejora aplica desde la siguiente actualización. Gmail en Android aplica su propio modo oscuro.
+
 ## 1.9.78 · 25 de noviembre de 2026 (Claude) — Modo claro y oscuro en todos los diseños
 
 **Por qué:** el dueño pidió que todos los diseños (los nuevos y los anteriores) se vean bien en modo claro y en modo oscuro.

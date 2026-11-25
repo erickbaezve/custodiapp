@@ -565,7 +565,11 @@ case 'contacto': {
     if (!$ok) { // respaldo: correo directo al proveedor con la cuenta de salida de esta instalación
         require_once __DIR__ . '/../lib/correo.php'; $e = licencia_estado(); $para = filter_var($e['proveedor']['correo'] ?? '', FILTER_VALIDATE_EMAIL) ?: 'erickbaezve@gmail.com';
         $txt = "Solicitud de contacto desde " . ($_SERVER['HTTP_HOST'] ?? '') . "\n\n"; foreach ($f as $k => $v) if (is_scalar($v) && $v !== '') $txt .= ucfirst($k) . ': ' . mb_substr((string) $v, 0, 3000) . "\n";
-        try { enviar_correo($para, 'Contacto: ' . mb_substr((string) ($f['motivo'] ?? 'Solicitud'), 0, 60) . ' · ' . mb_substr((string) ($f['empresa'] ?? $f['nombre']), 0, 80), $txt, nl2br(htmlspecialchars($txt))); $ok = true; } catch (Throwable $x) {}
+        // 1.9.79: con el diseño de los correos del sistema (datos en tarjetas y el mensaje aparte)
+        $filas = []; foreach ($f as $k => $v) if (is_scalar($v) && $v !== '' && $k !== 'mensaje') $filas[] = [ucfirst((string) $k), mb_substr((string) $v, 0, 300)];
+        $msj = trim((string) ($f['mensaje'] ?? '')); $cue = '<p style="margin:0 0 6px">Llegó una solicitud de contacto desde <b>' . htmlspecialchars((string) ($_SERVER['HTTP_HOST'] ?? '')) . '</b>.</p>';
+        $desp = $msj !== '' ? '<div style="margin-top:14px;background-color:#f3f5f8;border-radius:10px;padding:12px 14px"><div style="font-size:11px;letter-spacing:.5px;color:#5b6876;text-transform:uppercase">Mensaje</div><div style="font-size:15px;color:#16202b;padding-top:4px;white-space:pre-wrap">' . htmlspecialchars(mb_substr($msj, 0, 3000)) . '</div></div>' : '';
+        try { enviar_correo($para, 'Contacto: ' . mb_substr((string) ($f['motivo'] ?? 'Solicitud'), 0, 60) . ' · ' . mb_substr((string) ($f['empresa'] ?? $f['nombre']), 0, 80), $txt, correo_plantilla('Nueva solicitud de contacto', $cue, 'info', $filas, null, $desp, 'CONTACTO')); $ok = true; } catch (Throwable $x) {}
     }
     auditar('contacto', mb_substr((string) ($f['correo'] ?? ''), 0, 80), $u['id'] ?? null);
     if (!$ok) err('No se pudo enviar ahora. Escríbanos por WhatsApp o al correo de contacto.', 502);
@@ -740,6 +744,7 @@ case 'sync': {
         }
         }
     }
+    if ($u['rol'] === 'admin' && (string) ajuste('av_crit_pend', '') !== '') { try { aviso_critico_pendiente(); } catch (Throwable $e) {} } // 1.9.79: aviso de actualización con el código nuevo
     $correos = $u['rol'] !== 'escolta' ? correo_procesar_cola(3) : [];
     if (!empty($revTg)) { try { require_once __DIR__ . '/../lib/tg_mas.php'; foreach (array_unique($revTg) as $rp) { $dv = doc_get($rp); if ($dv && in_array($dv['rev'] ?? '', ['aprobado', 'rechazado'], true)) tgm_avisar_revision($dv); } } catch (Throwable $e) { error_log('[rcc] tg revision: ' . $e->getMessage()); } } // 1.9.35: el custodio o chofer recibe si se aprobó o no
     if (!empty($alertasTg)) { try { require_once __DIR__ . '/../lib/tg_sala.php'; foreach ($alertasTg as $al) { $sv = doc_get('servicios/' . $al[0]); if ($sv) tgs_alerta_novedad($al[0], $sv, $al[1]); } } catch (Throwable $e) { error_log('[rcc] tg sala: ' . $e->getMessage()); } } // 1.9.30

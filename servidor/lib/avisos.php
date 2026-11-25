@@ -111,18 +111,29 @@ function av_critico_texto($tit) {
           'La bitácora de seguridad fue alterada' => 'La bitácora de seguridad no coincide con su firma. Revise quién tuvo acceso al servidor.'];
     return $E[$tit] ?? ($tit . '. Revise la bitácora si no lo esperaba.');
 }
+/* 1.9.79: versión escrita en los archivos (puede ser más nueva que la cargada en memoria durante una actualización) */
+function av_version_disco() { $t = @file_get_contents(__DIR__ . '/version.php'); return ($t && preg_match("/RCC_VERSION\\s*=\\s*'([^']+)'/", $t, $m)) ? $m[1] : ''; }
+/* 1.9.79: envía el aviso de actualización que quedó pendiente (lo llama la sincronización, ya con el código nuevo) */
+function aviso_critico_pendiente() {
+    $j = ajuste('av_crit_pend', ''); if ($j === '' || $j === null) return; ajuste_guardar('av_crit_pend', '');
+    $p = json_decode((string) $j, true); if (is_array($p) && !empty($p['a'])) aviso_critico((string) $p['a'], (string) ($p['d'] ?? ''), $p['u'] ?? null, $p);
+}
 /* 1.6.63: eventos críticos (restaurar copia, actualizar, cambio de rol, borrado de datos, error del sistema…) avisan por Telegram y correo a los coordinadores.
    Máx. 1 aviso cada 10 min por tipo de evento. Se apaga en config/general → seguridad.avisoCritico = false. */
-function aviso_critico($accion, $detalle = '', $uid = null) {
+function aviso_critico($accion, $detalle = '', $uid = null, $pend = null) {
     try {
         $seg = (doc_get('config/general') ?: [])['seguridad'] ?? []; if (($seg['avisoCritico'] ?? true) === false) return;
+        /* 1.9.79: al actualizar, esta petición todavía corre el código de la versión anterior (ya cargado en memoria) y el aviso salía con el
+           diseño viejo. Si los archivos ya son de otra versión, el aviso queda pendiente y lo envía la siguiente petición con el código nuevo. */
+        if ($pend === null && $accion === 'actualizacion' && ($vd = av_version_disco()) !== '' && $vd !== RCC_VERSION) {
+            ajuste_guardar('av_crit_pend', json_encode(['a' => $accion, 'd' => (string) $detalle, 'u' => $uid, 'ip' => ip_cliente(), 'h' => hora_local()], JSON_UNESCAPED_UNICODE)); return; }
         $k = 'av_crit:' . substr(hash('sha256', $accion), 0, 20); if ((int) ajuste($k, 0) > time() - 600) return; ajuste_guardar($k, (string) time());
         $N = ['restaurar' => 'Se restauró una copia de seguridad', 'respaldo_restaurado' => 'Se restauró una copia de seguridad', 'actualizacion' => 'Se actualizó el sistema', 'rol_cambio' => 'Se cambió el rol de un usuario',
               'desactivar' => 'Se desactivó un usuario', 'clave_admin' => 'Cambio de acceso de un coordinador', 'datos_suprimidos' => 'Se suprimieron datos personales', 'error_sistema' => 'Error del sistema',
               'captcha_no_disponible' => 'La verificación anti-spam no está disponible', 'fotos_borradas' => 'Se borraron fotos en lote', 'actualizacion_fallida' => 'Falló una actualización', 'bitacora_alterada' => 'La bitácora de seguridad fue alterada', 'monitor_disco_lleno' => 'El disco del servidor está casi lleno', 'monitor_respaldo_atrasado' => 'Los respaldos automáticos están atrasados', 'monitor_correos_atascados' => 'Hay correos sin enviar', 'monitor_errores_frecuentes' => 'Se repiten errores del sistema', 'monitor_cron_detenido' => 'La tarea programada no está corriendo'];
         $tit = $N[$accion] ?? ('Evento crítico: ' . $accion);
         $quien = ''; if ($uid) { $u = q1('SELECT usuario, nombre FROM usuarios WHERE id=?', [$uid]); if ($u) $quien = (string) ($u['nombre'] ?: $u['usuario']); }
-        $admins = av_admins(); if (!$admins) return; $ip = ip_cliente(); $hora = hora_local(); $det = mb_substr((string) $detalle, 0, 120);
+        $admins = av_admins(); if (!$admins) return; $ip = $pend['ip'] ?? ip_cliente(); $hora = $pend['h'] ?? hora_local(); $det = mb_substr((string) $detalle, 0, 120);
         av_diferir(function () use ($admins, $tit, $det, $quien, $ip, $hora) { require_once __DIR__ . '/correo.php'; foreach ($admins as $p) {
             av_enviar($p, 'Aviso de seguridad: ' . $tit, $tit, av_critico_texto($tit), [['Evento', $tit], ['Detalle', $det !== '' ? $det : '—'], ['Hecho por', $quien !== '' ? $quien : '—'], ['Fecha y hora', $hora], ['Dirección IP', $ip]], 'alerta',
                 "🛡 <b>Aviso de seguridad</b>\n" . htmlspecialchars($tit) . ($det !== '' ? "\n" . htmlspecialchars($det) : '') . ($quien !== '' ? "\nPor: " . htmlspecialchars($quien) : '') . "\nFecha: $hora\nIP: $ip", 'AVISO DE SEGURIDAD');

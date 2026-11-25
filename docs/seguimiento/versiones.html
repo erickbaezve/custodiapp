@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.78",
+  actual: "1.9.79",
   fechaActual: "24 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.79", fecha: "25 nov 2026", titulo: "Todas las notificaciones con el diseño nuevo",
+      chips: [["ok","PRUEBAS"],["ok","Panel de licencias"],["ok","Aviso de actualización"]],
+      hecho: ["Contacto y «Pago reportado» con la plantilla nueva.","Correos del panel de licencias con el diseño nuevo y modo claro/oscuro.","El aviso «Se actualizó el sistema» sale con el diseño de la versión nueva."],
+      problemas: ["Los correos que vio el dueño (inicio de sesión, código, error) eran de la 1.9.76. El de «Se actualizó el sistema 1.9.78» lo envió la versión anterior que aún estaba en memoria durante la actualización."],
+      archivos: ["servidor/lib/avisos.php","servidor/api/index.php","servidor/lib/licencia.php","licencias/lib.php","licencias/seguridad.php","licencias/contacto.php","licencias/index.php","licencias/lic_oscuro.php"]
+    },
     {
       v: "1.9.78", fecha: "25 nov 2026", titulo: "Modo claro y oscuro en todos los diseños",
       chips: [["ok","3081/3081 pruebas"],["ok","Correos claro y oscuro"],["ok","Link público según el tema"]],

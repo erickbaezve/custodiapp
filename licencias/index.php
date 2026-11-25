@@ -487,7 +487,7 @@ if ($post) {
       $sig = $m; foreach (array_keys($MODS) as $k) if (empty($d['asist'][$k])) { $sig = $k; break; }
       if ($m === 'correo' && $envPrueba) {
         $dest = $d['admin']['perfil']['correo'] ?? ($Pv['correo'] ?? ''); $sig = 'correo';
-        try { lic_mail($d, (string) $dest, lic_t('Prueba de correo · Panel de licencias'), lic_correo_html($d, lic_t('Prueba de correo'), '<p style="margin:0">' . htmlspecialchars(lic_t('Si usted lee esto, el correo de salida del panel funciona correctamente.')) . '</p>')); $_SESSION['flash'] = lic_t('Módulo «%s» guardado.', lic_t($MODS[$m])) . ' ' . lic_t('Correo de prueba enviado a %s. Revise su bandeja (y spam).', $dest); }
+        try { lic_mail($d, (string) $dest, lic_t('Prueba de correo · Panel de licencias'), lic_correo_html($d, lic_t('Prueba de correo'), '<p style="margin:0">' . htmlspecialchars(lic_t('Si usted lee esto, el correo de salida del panel funciona correctamente.')) . '</p>', '', 560, ['tono' => 'ok'])); $_SESSION['flash'] = lic_t('Módulo «%s» guardado.', lic_t($MODS[$m])) . ' ' . lic_t('Correo de prueba enviado a %s. Revise su bandeja (y spam).', $dest); }
         catch (Throwable $e) { $_SESSION['flash_err'] = lic_t('Se guardó, pero no se pudo enviar el correo de prueba:') . ' ' . $e->getMessage(); }
       } else $_SESSION['flash'] = lic_t('Módulo «%s» guardado.', lic_t($MODS[$m]));
       header('Location: ./?bienvenida=1&m=' . $sig); exit;

@@ -25993,5 +25993,40 @@
 "Tema del correo",
 "Email theme",
 "Tema do e-mail"
+],
+[
+"AVISO DE SEGURIDAD",
+"SECURITY NOTICE",
+"AVISO DE SEGURANÇA"
+],
+[
+"CÓDIGO DE SEGURIDAD",
+"SECURITY CODE",
+"CÓDIGO DE SEGURANÇA"
+],
+[
+"Código para ingresar al panel de licencias",
+"Code to sign in to the license panel",
+"Código para entrar no painel de licenças"
+],
+[
+"NOTIFICACIÓN",
+"NOTIFICATION",
+"NOTIFICAÇÃO"
+],
+[
+"SU CÓDIGO",
+"YOUR CODE",
+"SEU CÓDIGO"
+],
+[
+"Si usted no intentó ingresar, no escriba el código y cambie su clave de inmediato.",
+"If you did not try to sign in, do not enter the code and change your password right away.",
+"Se você não tentou entrar, não digite o código e troque sua senha imediatamente."
+],
+[
+"Vence en 5 minutos",
+"Expires in 5 minutes",
+"Vence em 5 minutos"
 ]
 ]

@@ -228,7 +228,7 @@ function pagos_reenviar($forzar = false) {
         if (empty($it['mail']) && ($it['n'] ?? 0) >= 2) { // respaldo: correo al proveedor con la cuenta de salida de esta instalación
             try { require_once __DIR__ . '/correo.php'; $e = licencia_estado(); $para = filter_var($e['proveedor']['correo'] ?? '', FILTER_VALIDATE_EMAIL) ?: 'erickbaezve@gmail.com'; $f = $it['f'];
                 $txt = "Pago reportado desde " . ($_SERVER['HTTP_HOST'] ?? '') . " (" . (string) ($e['empresa'] ?? '') . ")\n\nMonto: {$f['monto']}\nReferencia: {$f['ref']}\nMétodo: {$f['metodo']}\nFecha: {$f['fecha']}\nMeses que cubre: {$f['meses']}\nNota: {$f['nota']}\n\nRegístrelo manualmente en el panel de licencias (Registrar pago).";
-                enviar_correo($para, 'Pago reportado · ' . mb_substr((string) ($e['empresa'] ?? $_SERVER['HTTP_HOST'] ?? ''), 0, 60), $txt, nl2br(htmlspecialchars($txt))); $it['mail'] = 1; } catch (Throwable $x) {}
+                enviar_correo($para, 'Pago reportado · ' . mb_substr((string) ($e['empresa'] ?? $_SERVER['HTTP_HOST'] ?? ''), 0, 60), $txt, correo_plantilla('Pago reportado', '<p style="margin:0">' . htmlspecialchars((string) ($e['empresa'] ?? '')) . ' (' . htmlspecialchars((string) ($_SERVER['HTTP_HOST'] ?? '')) . ') reportó un pago. Regístrelo manualmente en el panel de licencias (Registrar pago).</p>', 'ok', array_values(array_filter([['Monto', (string) $f['monto']], ['Referencia', (string) $f['ref']], ['Método', (string) $f['metodo']], ['Fecha', (string) $f['fecha']], ['Meses que cubre', (string) $f['meses']], ['Nota', (string) $f['nota']]], fn($x) => $x[1] !== '')), null, '', 'PAGO')); $it['mail'] = 1; } catch (Throwable $x) {}
         }
         if (($it['n'] ?? 0) > 60) unset($L[$i]);
     } unset($it);

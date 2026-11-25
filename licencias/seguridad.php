@@ -222,7 +222,10 @@ function lic_enviar_codigo(array $d, string $metodo, string $destino, string $co
     if ($metodo === 'correo') {
         if (!filter_var($destino, FILTER_VALIDATE_EMAIL)) throw new RuntimeException('Correo no válido.');
         $host = preg_replace('/[^a-z0-9.\-]/i', '', $_SERVER['HTTP_HOST'] ?? 'localhost');
-        $html = lic_correo_html($d, lic_t('Código de acceso · Panel de licencias'), '<p style="margin:0">' . htmlspecialchars(lic_t('Hola. Este es su código para ingresar al panel de licencias:')) . '</p><div style="margin:18px 0;font:700 30px/1 Arial,Helvetica,sans-serif;letter-spacing:5px;text-align:center;background:#f4f6f8;border-radius:10px;padding:16px">' . htmlspecialchars($codigo) . '</div><p style="margin:0">' . lic_t('Vence en <b>5 minutos</b>. Si usted no intentó ingresar, cambie su clave de inmediato.') . '</p>', htmlspecialchars(lic_t('Mensaje automático. No responda este correo.')), 520);
+        $html = lic_correo_html($d, lic_t('Código para ingresar al panel de licencias'), '<p style="margin:0">' . htmlspecialchars(lic_t('Hola. Este es su código para ingresar al panel de licencias:')) . '</p>', htmlspecialchars(lic_t('Mensaje automático. No responda este correo.')), 560,
+          ['tono' => 'info', 'etiqueta' => lic_t('CÓDIGO DE SEGURIDAD'), 'codigo' => $codigo, 'vence' => lic_t('Vence en 5 minutos'), 'filas' => [[lic_t('Fecha y hora'), date('d/m/Y h:i a')], [lic_t('Dirección IP'), (string) ($_SERVER['REMOTE_ADDR'] ?? '')]]])
+          . '';
+        $html = str_replace('</td></tr><tr><td class="ep" style="background-color', '<div style="margin-top:14px;background-color:#fdf0d6;border-left:4px solid #8a5a00;border-radius:8px;padding:10px 14px;font-size:13px;color:#6b4600">' . htmlspecialchars(lic_t('Si usted no intentó ingresar, no escriba el código y cambie su clave de inmediato.')) . '</div></td></tr><tr><td class="ep" style="background-color', $html);
         lic_mail($d, $destino, lic_t('Código de acceso · Panel de licencias'), $html, '', 'Licencias RCC');
         return;
     }
@@ -573,6 +576,7 @@ function lic_smtp_enviar(string $host, int $puerto, string $seg, string $usuario
 function lic_mail(array $d, string $para, string $asunto, string $html, string $responder = '', string $nombre = ''): void
 {
     if (!filter_var($para, FILTER_VALIDATE_EMAIL)) throw new RuntimeException('Correo de destino no válido.');
+    require_once __DIR__ . '/lic_oscuro.php'; $html = correo_modo_oscuro($html); // 1.9.79: tema claro y oscuro
     $C = lic_smtp_cfg($d); $P = $d['proveedor'] ?? []; $nombre = $nombre !== '' ? $nombre : (($C['nombre'] ?? '') ?: ($P['sistema'] ?? 'Custodiapp'));
     $host = preg_replace('/^www\./', '', preg_replace('/[^a-z0-9.\-]/i', '', $_SERVER['HTTP_HOST'] ?? 'localhost'));
     $de = filter_var($d['msj']['remitente'] ?? '', FILTER_VALIDATE_EMAIL) ?: (filter_var($C['usuario'] ?? '', FILTER_VALIDATE_EMAIL) ?: 'no-responder@' . $host);

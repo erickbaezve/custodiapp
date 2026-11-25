@@ -8,7 +8,7 @@ if (!function_exists('str_contains')) { function str_contains($h, $n) { return $
 date_default_timezone_set(getenv('LIC_ZONA') ?: 'America/Caracas');
 const LIC_DATOS = __DIR__ . '/datos/licencias.php'; // con prefijo <?php exit: no se puede descargar aunque el servidor no lea .htaccess
 const LIC_PREF = "<?php exit; ?>\n";
-const LIC_VERSION = '1.9.78';
+const LIC_VERSION = '1.9.79';
 const FUNCIONES = [
   'telegram' => 'Telegram', 'whatsapp' => 'WhatsApp (compartir y API)', 'correo' => 'Envío de correos', 'estadisticas' => 'Analítica',
   'excel' => 'Descarga de Excel', 'chat' => 'Chat con custodios', 'fotos' => 'Fotos', 'archivo' => 'Archivo mensual',
@@ -234,19 +234,35 @@ function lic_t(string $es, ...$a): string {
 /* Correo con la marca del dueño (logo, nombre y colores del panel), en una sola línea de encabezado también en el móvil */
 function lic_url_base(): string { $h = function_exists('lic_host') ? lic_host() : preg_replace('/[^a-z0-9.\-:]/i', '', $_SERVER['HTTP_HOST'] ?? 'localhost'); return ((function_exists('lic_https') ? lic_https() : (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')) ? 'https' : 'http') . '://' . $h . rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/') . '/'; }
 function lic_contraste_claro(string $hex): bool { $c = ltrim($hex, '#'); if (strlen($c) !== 6) return false; return (hexdec(substr($c, 0, 2)) * 299 + hexdec(substr($c, 2, 2)) * 587 + hexdec(substr($c, 4, 2)) * 114) / 1000 > 150; }
-function lic_correo_html(array $d, string $titulo, string $cuerpo, string $pie = '', int $ancho = 560): string {
+/* 1.9.79: mismo diseño que los correos del sistema: tarjeta blanca con franja del color del panel, ícono y etiqueta según el tono
+   (info azul, ok verde, alerta rojo), título, datos en tarjetas de dos columnas que se apilan en el celular, código dígito por dígito
+   y pie oscuro con el nombre del sistema. Modo claro y oscuro: lic_mail agrega las reglas del tema oscuro (lic_oscuro.php).
+   $o: tono, etiqueta, filas [[dato, valor]…], codigo, vence (texto bajo el código). */
+function lic_correo_html(array $d, string $titulo, string $cuerpo, string $pie = '', int $ancho = 560, array $o = []): string {
   $P = (array) ($d['proveedor'] ?? []) + ['sistema' => 'Custodiapp']; $pn = (array) ($P['panel'] ?? []);
-  $bar = lic_hex($pn['bar'] ?? '', '#16202b'); $ac = lic_hex($pn['a'] ?? '', '#f5a524'); $tx = lic_tinta($bar);
-  $nm = htmlspecialchars((string) $P['sistema']); $lema = htmlspecialchars((string) ($P['lema'] ?? ''));
-  $logo = !empty($P['logo']) && ($P['modo'] ?? 'ambos') !== 'texto' ? '<td class="lgc" width="1" style="padding-right:10px;vertical-align:middle"><img class="lgm" src="' . htmlspecialchars(lic_url_base() . 'logo.php' . (!empty($P['logo_claro']) && lic_contraste_claro($bar) ? '?c=1' : '')) . '" alt="" style="max-height:38px;max-width:120px;display:block;border:0' . (!empty($P['fondo']) ? ';background:#fff;border-radius:6px;padding:3px 6px' : '') . '"></td>' : '';
-  $nombre = ($P['modo'] ?? 'ambos') === 'logo' && $logo ? '' : '<td style="vertical-align:middle;color:' . $tx . ';font-weight:700;font-size:16px;line-height:1.2">' . $nm . ($lema !== '' ? '<div style="font-size:11px;font-weight:400;opacity:.8">' . $lema . '</div>' : '') . '</td>';
-  $der = '<td align="right" style="vertical-align:middle;color:' . $tx . ';font-size:11px;opacity:.85;white-space:nowrap">' . htmlspecialchars(lic_t('Panel de licencias')) . '</td>';
-  return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>@media only screen and (max-width:520px){.lgm{max-height:30px!important;max-width:72px!important}.cw{padding:12px 8px!important}.cb{padding:16px 14px!important}.hd td{font-size:13px!important}}</style></head>'
-    . '<body style="margin:0;background:#eef1f4;font-family:Segoe UI,Roboto,Arial,sans-serif"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td class="cw" align="center" style="padding:24px 12px">'
-    . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:' . $ancho . 'px;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #d5dce3">'
-    . '<tr><td style="background:' . $bar . ';padding:14px 20px;border-bottom:4px solid ' . $ac . '"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="hd"><tr>' . $logo . $nombre . $der . '</tr></table></td></tr>'
-    . '<tr><td class="cb" style="padding:20px 22px;color:#16202b;font-size:15px;line-height:1.5"><h2 style="margin:0 0 12px;font-size:18px;line-height:1.3">' . htmlspecialchars($titulo) . '</h2>' . $cuerpo . '</td></tr>'
-    . ($pie !== '' ? '<tr><td style="padding:12px 22px;background:#f4f6f8;color:#5b6876;font-size:12px">' . $pie . '</td></tr>' : '')
+  $bar = lic_hex($pn['bar'] ?? '', '#16202b'); $ac = lic_hex($pn['a'] ?? '', '#f5a524'); $tx = lic_tinta($bar); $e = fn($x) => htmlspecialchars((string) $x, ENT_QUOTES, 'UTF-8');
+  $nm = $e($P['sistema']); $lema = $e($P['lema'] ?? '');
+  $T = ['alerta' => ['#fbe4e2', '#b3261e', lic_t('AVISO IMPORTANTE'), '!'], 'ok' => ['#e3f3ea', '#1f7a4d', lic_t('LISTO'), '&#10003;'], 'info' => ['#e5eefa', '#1d5fa8', lic_t('NOTIFICACIÓN'), 'i']];
+  [$cbg, $cfg, $etq, $ico] = $T[$o['tono'] ?? 'info'] ?? $T['info']; if (isset($o['etiqueta'])) $etq = (string) $o['etiqueta'];
+  $logo = !empty($P['logo']) && ($P['modo'] ?? 'ambos') !== 'texto' ? '<td class="lgc" width="1" style="padding-right:12px;vertical-align:middle"><img class="lgm lg" src="' . $e(lic_url_base() . 'logo.php' . (!empty($P['logo_claro']) ? '?c=1' : '')) . '" alt="" style="max-height:40px;max-width:130px;display:block;border:0;background-color:#ffffff;border-radius:6px"></td>' : '';
+  $nombre = ($P['modo'] ?? 'ambos') === 'logo' && $logo ? '' : '<td style="vertical-align:middle"><div style="font-size:17px;font-weight:bold;line-height:1.2;color:#16202b">' . $nm . '</div>' . ($lema !== '' ? '<div style="font-size:12px;color:#5b6876;margin-top:2px">' . $lema . '</div>' : '') . '</td>';
+  $der = '<td align="right" style="vertical-align:middle;color:#5b6876;font-size:11px;white-space:nowrap">' . $e(lic_t('Panel de licencias')) . '</td>';
+  $hero = '<tr><td class="ep" style="padding:22px 24px 6px"><table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr><td width="56" valign="middle" style="padding-right:14px"><div style="width:44px;height:44px;line-height:44px;border-radius:22px;background-color:' . $cbg . ';color:' . $cfg . ';text-align:center;font:bold 22px Arial,Helvetica,sans-serif">' . $ico . '</div></td>'
+    . '<td valign="middle"><div style="font-size:11px;font-weight:bold;letter-spacing:1.2px;color:' . $cfg . '">' . $e($etq) . '</div><div class="eh" style="font-size:22px;font-weight:bold;line-height:1.25;color:#16202b;padding-top:2px">' . $e($titulo) . '</div></td></tr></table></td></tr>';
+  $cod = '';
+  if (isset($o['codigo']) && (string) $o['codigo'] !== '') { $dg = '';
+    foreach (preg_split('//u', (string) $o['codigo'], -1, PREG_SPLIT_NO_EMPTY) as $c) $dg .= '<td style="padding:0 3px"><div style="width:40px;height:52px;line-height:52px;border:2px solid #16202b;border-radius:10px;text-align:center;font:bold 26px Arial,Helvetica,sans-serif;color:#16202b;background-color:#ffffff">' . $e($c) . '</div></td>';
+    $cod = '<div style="margin:16px 0 4px;background-color:#f3f5f8;border-radius:12px;padding:16px 8px;text-align:center"><div style="font-size:11px;font-weight:bold;letter-spacing:1.2px;color:#5b6876;padding-bottom:10px">' . $e(lic_t('SU CÓDIGO')) . '</div><table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto;border-collapse:collapse"><tr>' . $dg . '</tr></table>'
+      . (!empty($o['vence']) ? '<div style="margin-top:12px"><span style="display:inline-block;background-color:#fdf0d6;color:#8a5a00;font-size:12px;font-weight:bold;padding:5px 12px;border-radius:999px">' . $e($o['vence']) . '</span></div>' : '') . '</div>'; }
+  $tab = ''; foreach (array_chunk((array) ($o['filas'] ?? []), 2) as $par) { $tab .= '<tr>'; foreach ($par as $f) $tab .= '<td class="ec" width="50%" valign="top" style="padding:4px"><div style="background-color:#f3f5f8;border-radius:10px;padding:10px 12px"><div style="font-size:11px;letter-spacing:.5px;color:#5b6876;text-transform:uppercase">' . $e($f[0]) . '</div><div style="font-size:15px;font-weight:bold;color:#16202b;padding-top:2px;word-break:break-word">' . $e($f[1]) . '</div></div></td>'; if (count($par) < 2) $tab .= '<td class="ec" width="50%"></td>'; $tab .= '</tr>'; }
+  if ($tab !== '') $tab = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:14px;border-collapse:collapse;table-layout:fixed">' . $tab . '</table>';
+  return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><style>@media only screen and (max-width:560px){.lgm{max-height:30px!important;max-width:80px!important}.cw{padding:10px 4px!important}.ep{padding-left:16px!important;padding-right:16px!important}.ec{display:block!important;width:100%!important;box-sizing:border-box}.eh{font-size:20px!important}}</style></head>'
+    . '<body style="margin:0;background-color:#eef1f5;font-family:Arial,Helvetica,sans-serif"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#eef1f5"><tr><td class="cw" align="center" style="padding:20px 8px">'
+    . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:' . max($ancho, 600) . 'px;background-color:#ffffff;border-radius:14px;overflow:hidden;border-collapse:separate;border-top:5px solid ' . $ac . '">'
+    . '<tr><td class="ep" style="padding:14px 20px;border-bottom:4px solid ' . $ac . '"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>' . $logo . $nombre . $der . '</tr></table></td></tr>'
+    . $hero
+    . '<tr><td class="ep" style="padding:8px 24px 22px;font-size:15px;line-height:1.55;color:#16202b">' . $cuerpo . $cod . $tab . '</td></tr>'
+    . '<tr><td class="ep" style="background-color:' . $bar . ';color:' . $tx . ';padding:16px 24px;font-size:12px;line-height:1.6"><b style="color:' . $tx . ';font-size:14px">' . $nm . '</b>' . ($pie !== '' ? '<div style="margin-top:6px;color:' . $tx . ';opacity:.85">' . $pie . '</div>' : '') . '</td></tr>'
     . '</table></td></tr></table></body></html>';
 }
 
@@ -266,7 +282,8 @@ function lic_aviso(array $d, string $evento, string $asunto, string $texto): boo
   $para = filter_var($N['correo'], FILTER_VALIDATE_EMAIL) ?: (filter_var($P['correo'] ?? '', FILTER_VALIDATE_EMAIL) ?: '');
   $sis = ($P['sistema'] ?? 'Custodiapp');
   if (!empty($N['correo_on']) && $para !== '') {
-    $html = lic_correo_html($d, $asunto, '<div style="white-space:pre-wrap">' . htmlspecialchars($texto) . '</div>', htmlspecialchars(lic_t('Aviso automático. Puede cambiar qué avisos recibe en el panel de licencias → Avisos.')));
+    $tono = ['mora' => 'alerta', 'pago' => 'ok'][$evento] ?? 'info';
+    $html = lic_correo_html($d, $asunto, '<div style="white-space:pre-wrap">' . htmlspecialchars($texto) . '</div>', htmlspecialchars(lic_t('Aviso automático. Puede cambiar qué avisos recibe en el panel de licencias → Avisos.')), 560, ['tono' => $tono]);
     try { lic_mail($d, $para, $asunto, $html); $ok = true; } catch (Throwable $e) { error_log('[licencias] ' . $e->getMessage()); }
   }
   $G = $d['msj']['tg'] ?? [];
@@ -366,7 +383,8 @@ function lic_ingreso_fin(array $d, string $ip): void {
   if (!filter_var($dest, FILTER_VALIDATE_EMAIL)) { header('Location: ./'); exit; }
   $ua = mb_substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 120);
   lic_diferir(function () use ($d, $dest, $ip, $ua) {
-    lic_mail($d, $dest, lic_t('Ingreso al panel de licencias'), lic_correo_html($d, lic_t('Ingreso al panel de licencias'), '<p style="margin:0 0 8px">' . htmlspecialchars(lic_t('Alguien ingresó a su panel de licencias.')) . '</p><p style="margin:0;font-size:13px;color:#555">' . htmlspecialchars(date('Y-m-d H:i') . ' · IP ' . $ip . ' · ' . $ua) . '</p><p style="margin:12px 0 0">' . htmlspecialchars(lic_t('Si no fue usted, cambie su clave de inmediato.')) . '</p>'));
+    lic_mail($d, $dest, lic_t('Ingreso al panel de licencias'), lic_correo_html($d, lic_t('Ingreso al panel de licencias'), '<p style="margin:0">' . htmlspecialchars(lic_t('Alguien ingresó a su panel de licencias.')) . ' ' . htmlspecialchars(lic_t('Si no fue usted, cambie su clave de inmediato.')) . '</p>', '', 560,
+      ['tono' => 'alerta', 'etiqueta' => lic_t('AVISO DE SEGURIDAD'), 'filas' => [[lic_t('Fecha y hora'), date('d/m/Y h:i a')], [lic_t('Dirección IP'), (string) $ip], [lic_t('Equipo'), (string) $ua]]]));
   }, './');
 }
 

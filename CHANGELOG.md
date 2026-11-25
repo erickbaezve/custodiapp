@@ -2,6 +2,12 @@
 
 El detalle de cada versión, con los problemas encontrados y los pendientes, está en `docs/BITACORA.md`. Los informes de auditoría están en `docs/auditoria/`.
 
+## 1.9.79 (25-nov-2026)
+
+- Contacto y «Pago reportado» con la plantilla nueva.
+- Correos del panel de licencias con el diseño nuevo y modo claro/oscuro (código dígito por dígito, ingreso, avisos, contacto, prueba, facturas, difusión).
+- El aviso «Se actualizó el sistema» se envía con el código de la versión nueva.
+
 ## 1.9.78 (25-nov-2026)
 
 - Modo claro y oscuro en todos los correos (reportes, cumplidos, códigos y avisos del sistema) con texto legible; código de barras, firma y logo sobre blanco.
