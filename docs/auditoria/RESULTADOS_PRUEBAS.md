@@ -105,6 +105,10 @@ No ejecutables aquí (pendientes, no aprobadas): apps Android/iOS/escritorio, `d
 - El VPS de staging.
 - El bucket de producción.
 
+## 1.9.77 (25-nov-2026)
+
+**Suite completa: 3037/3037 comprobaciones**, versión 1.9.77, con MariaDB y S3 reales (incluye `v1977_correos_sistema` 12/12). Primera corrida 2665/2819: la preparación del servidor de pruebas no encontraba la firma nueva de `dos_enviar`; se corrigió el script, no el sistema.
+
 ## 1.9.76 (25-nov-2026)
 
 **Suite completa: 3025/3025 comprobaciones**, versión 1.9.76 (incluye `v1976_diseno` 16/16), con MariaDB y S3 reales. Revisión de diseño automática: 280 combinaciones (4 roles × vistas × 375/768/1024/1366/1920 px) sin desbordes, textos recortados ni errores de JavaScript.
