@@ -1,5 +1,9 @@
 [
 {
+"v": "v396 · 1.9.78",
+"t": "**Modo claro y oscuro.** Todos los correos (reportes y cumplidos en los diseños Clásico, A, B, C, D y E; códigos y avisos del sistema) se ven bien con el tema claro y con el tema oscuro del teléfono o del programa de correo: fondo oscuro, texto claro y legible, colores de gravedad en su versión oscura. El código de barras sigue en blanco y negro para poder leerlo, y la firma y el logo conservan su fondo blanco. El link público (Clásico, A y B) sigue el tema del teléfono o del computador; el C siempre es oscuro. En «Ver ejemplo» del correo hay botones Claro y Oscuro. Los PDF siguen en claro porque se imprimen en papel."
+},
+{
 "v": "v395 · 1.9.77",
 "t": "**Correos del sistema y más diseños.** Cada código dice para qué es: ingresar, actualizar el sistema, deshacer la actualización, restaurar una copia, restaurar fotos, borrar fotos, restablecer el sistema, cambiar correo o teléfono, cambiar la verificación en dos pasos, eliminar datos personales o vincular Telegram (también por SMS y Telegram, en español, inglés o portugués). Las acciones que borran o reemplazan datos llegan en rojo. Los avisos de seguridad llevan como título lo que pasó («Se actualizó el sistema», «Error del sistema»…) y una explicación. Diseño nuevo de todos los correos del sistema: el código en grande dígito por dígito, vencimiento, acción, usuario, equipo e IP. **Dos diseños más** por documento: correos y PDF con D · Tarjetas y E · Minimalista; link público con B · Mapa grande y C · Oscuro. La pantalla de diseño muestra cada apartado en un acordeón con el diseño elegido."
 },
