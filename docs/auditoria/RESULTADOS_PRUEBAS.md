@@ -105,6 +105,10 @@ No ejecutables aquí (pendientes, no aprobadas): apps Android/iOS/escritorio, `d
 - El VPS de staging.
 - El bucket de producción.
 
+## 1.9.85 (25-nov-2026)
+
+**Suite completa: 3234/3234 comprobaciones**, versión 1.9.85, con MariaDB y S3 reales (incluye `v1985_paradas_form` 10/10 en navegador, `v1985_telegram_fotos` 4/4 con Telegram simulado y `v1983_descargas` 17/17).
+
 ## 1.9.84 (25-nov-2026)
 
 **Suite completa: 3220/3220 comprobaciones**, versión 1.9.84, con MariaDB y S3 reales (incluye `v1984_paradas_boton` 10/10 en navegador y `v1984_correo` 9/9).
