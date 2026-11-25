@@ -29,7 +29,7 @@ try {
   $T('cumplido: firma y foto de la entrega aunque no estén marcadas como públicas', strpos($c['htmlBody'], 'id=' . $fi) !== false && strpos($c['htmlBody'], 'id=' . $f1) !== false && strpos($c['htmlBody'], 'Firma') !== false);
   $T('cumplido: la foto de la entrega no se repite en la galería y la firma no se cuenta como foto', substr_count($c['htmlBody'], 'id=' . $f1) <= 2 && strpos($c['htmlBody'], 'FOTOS DEL REPORTE (1)') !== false);
   // «solo el logo»
-  $g = $g0; $g['marca'] = ($g0['marca'] ?? []); $g['marca']['nombre'] = 'Empresa 1982'; $g['marca']['logo'] = $fi; $g['marca']['cabecera'] = 'logo';
+  $g = $g0; $g['marca'] = ($g0['marca'] ?? []); $g['marca']['nombre'] = 'Empresa 1982'; $g['marca']['razon'] = 'Razón Social 1982 S.A.S.'; /* el pie muestra la razón social, no el nombre */ $g['marca']['logo'] = $fi; $g['marca']['cabecera'] = 'logo';
   $tx = tx_ini(); doc_put('config/general', $g, 'prueba'); if ($tx) tx_ok();
   $cab = function () use ($s, $r) { $o = []; foreach (['A', 'B', 'C', 'D'] as $t) { $GLOBALS['CREP_TPL_FORZADO'] = $t; $h = crep_armar('p1982', $s, $r, ['att' => []])['htmlBody']; $o[$t] = (bool) preg_match('#font-weight:bold[^"]*">Empresa 1982</div>#', $h); } return $o; };
   $c1 = shell_exec('php -r ' . escapeshellarg('chdir(' . var_export($srv, true) . ');require "lib/auth.php";require_once "lib/docs.php";require_once "lib/correo_reporte.php";$o=[];foreach(["A","B","C","D"] as $t){$GLOBALS["CREP_TPL_FORZADO"]=$t;$h=crep_armar("p1982",["numero"=>"P-1982","origen"=>"Cali","destino"=>"Bogotá","estado"=>"ruta"],["t"=>gmdate("c"),"ubicacion"=>"x","porNombre"=>"Ana"],["att"=>[]])["htmlBody"];$o[]=preg_match("#font-weight:bold[^\"]*\">Empresa 1982</div>#",$h);}echo array_sum($o);'));
