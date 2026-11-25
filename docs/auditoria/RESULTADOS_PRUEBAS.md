@@ -105,6 +105,10 @@ No ejecutables aquí (pendientes, no aprobadas): apps Android/iOS/escritorio, `d
 - El VPS de staging.
 - El bucket de producción.
 
+## 1.9.81 (25-nov-2026)
+
+**Suite completa: 3145/3145 comprobaciones**, versión 1.9.81, con MariaDB y S3 reales (incluye `v1981_pdf_disenos` 8/8 y la comprobación de íconos centrados en `v1980_correos_editables` 18/18).
+
 ## 1.9.80 (25-nov-2026)
 
 **Suite completa: 3136/3136 comprobaciones**, versión 1.9.80, con MariaDB y S3 reales (incluye `v1980_correos_editables` 17/17, `v1980_correos_ui` 15/15 y `v1980_lic_correos` 13/13).

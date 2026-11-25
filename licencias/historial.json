@@ -1,5 +1,9 @@
 [
 {
+"v": "v399 · 1.9.81",
+"t": "**Diseños del PDF realmente distintos.** El PDF del reporte y el del cumplido ahora tienen cinco composiciones diferentes: A · Compacto (tabla de reportes), B · Línea de tiempo (el recorrido en una línea vertical con puntos y cabecera oscura), C · Ejecutivo (informe redactado con cifras grandes; el cumplido como constancia formal con líneas de firma), D · Tarjetas (datos y reportes en tarjetas) y E · Minimalista (sin fondos ni recuadros, datos en líneas). Antes B a E solo cambiaban la cabecera y algunos colores."
+},
+{
 "v": "v398 · 1.9.80",
 "t": "**Todos los correos se pueden editar.** Pantalla nueva «Correos del sistema» (Administración): los 24 correos del sistema agrupados en Servicio, Seguridad de las cuentas, Códigos de verificación y Sistema. En cada uno: enviarlo o no, copias (hasta 5, en copia oculta) y sus textos en español, inglés y portugués (asunto, etiqueta, título y mensaje) con variables como {nombre}, {guia}, {cliente} o {codigo}; vista previa en claro y oscuro y envío de prueba. Diseño de los correos del sistema: Tarjetas, Franja de color o Minimalista, con color de acento propio. Los códigos de verificación y el botón de pánico no se pueden apagar, y los códigos no llevan copias. El panel de licencias tiene lo mismo en «Correos» para sus 9 correos."
 },
