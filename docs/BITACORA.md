@@ -31,6 +31,16 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.81 · 25 de noviembre de 2026 (Claude) — Diseños del PDF realmente distintos
+
+**Por qué:** el dueño vio que en el PDF los diseños Compacto, Ejecutivo y Minimalista eran iguales, y Línea de tiempo y Tarjetas también.
+
+**Diagnóstico:** `pdfNuevoHtml` usaba la misma composición para A–E; solo cambiaban la cabecera (oscura en B, banda de color en D, línea en E) y algunos bordes. Los correos sí eran distintos (se comprobó con los 10 ejemplos).
+
+**Qué se hizo:** `pdfVariante(V, partes)` en `app/rastreo.html`: B · Línea de tiempo (tira de datos oscura, mapa, recorrido vertical con puntos de color, quién recibió con firma y foto), C · Ejecutivo (título centrado con doble raya, resumen redactado, 4 cifras grandes, datos en tabla, novedades relevantes, líneas de firma; el cumplido es una constancia formal), D · Tarjetas (datos en tarjetas de 3 columnas, entrega destacada, equipo y reportes en cuadrícula), E · Minimalista (sin fondos ni recuadros, datos y reportes en líneas). A queda igual. Textos nuevos traducidos (es/en/pt). Prueba `pruebas/v1981_pdf_disenos.js` (8).
+
+**Pendiente:** el texto redactado del diseño Ejecutivo se traduce por partes (la app traduce cada texto por separado); en inglés y portugués la frase puede quedar menos natural.
+
 ## 1.9.80 · 25 de noviembre de 2026 (Claude) — Todos los correos editables
 
 **Por qué:** el dueño preguntó qué correos envía el sistema y pidió que todos se puedan editar: textos, activar/desactivar, copias y destinatarios, y diseño y color.

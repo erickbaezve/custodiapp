@@ -1,5 +1,5 @@
 /* Service worker: la aplicación abre sin internet y las fotos se ven aunque no se hayan subido. */
-var VER = "rcc-app-v398";
+var VER = "rcc-app-v399";
 var FOTOS = "rcc-fotos-v1";
 var EXT = "rcc-ext-v1";
 var SHELL = ["./", "index.html", "rcc-offline.js", "rcc-i18n.js", "rcc-offline.css", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];

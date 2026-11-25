@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.80",
+  actual: "1.9.81",
   fechaActual: "24 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.81", fecha: "25 nov 2026", titulo: "Diseños del PDF realmente distintos",
+      chips: [["ok","PRUEBAS"],["ok","5 composiciones"],["ok","Reporte y cumplido"]],
+      hecho: ["B · Línea de tiempo: recorrido vertical con puntos.","C · Ejecutivo: informe redactado y constancia formal con firmas.","D · Tarjetas: datos y reportes en tarjetas.","E · Minimalista: solo líneas finas."],
+      problemas: ["El dueño vio que Compacto, Ejecutivo y Minimalista se veían iguales, y Línea de tiempo y Tarjetas también: en el PDF solo cambiaba la cabecera."],
+      archivos: ["app/rastreo.html","pruebas/v1981_pdf_disenos.js"]
+    },
     {
       v: "1.9.80", fecha: "25 nov 2026", titulo: "Todos los correos editables",
       chips: [["ok","3136/3136 pruebas"],["ok","24 correos del sistema"],["ok","9 del panel de licencias"]],

@@ -2,6 +2,10 @@
 
 El detalle de cada versión, con los problemas encontrados y los pendientes, está en `docs/BITACORA.md`. Los informes de auditoría están en `docs/auditoria/`.
 
+## 1.9.81 (25-nov-2026)
+
+- PDF del reporte y del cumplido: los 5 diseños tienen composiciones distintas (tabla, línea de tiempo, ejecutivo, tarjetas, minimalista).
+
 ## 1.9.80 (25-nov-2026)
 
 - Todos los correos se pueden editar: pantalla «Correos del sistema» con activar/desactivar, copias y textos es/en/pt con variables, vista previa claro/oscuro y prueba.
