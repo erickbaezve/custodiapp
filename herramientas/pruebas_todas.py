@@ -219,6 +219,7 @@ P = [
     ("1.9.81: los 5 diseños del PDF del reporte y del cumplido son distintos (tabla, línea de tiempo, ejecutivo, tarjetas, minimalista)", ["node", "pruebas/v1981_pdf_disenos.js"]),
     ("1.9.82: fotos del reporte dentro del correo (también si la app no las adjuntó), firma y foto en el cumplido, quién reportó y «solo el logo»", ["php", "pruebas/v1982_fotos_correo.php", str(srv)]),
     ("1.9.83: paradas marcadas a mano (sin coordenadas), precintos del panel de custodios como En Ruta, el reporte espera su foto en la cola; sala de control a cargo en los PDF", ["node", "pruebas/v1983_paradas.js"]),
+    ("1.9.85: por Telegram llegan las fotos del reporte y, en la entrega, la firma de quien recibe", ["php", "pruebas/v1985_telegram_fotos.php", str(srv)]),
     ("1.9.85: formulario de paradas solo con la parada (sin ubicación, estado ni tipo), botón «Registrar parada»/«Reanudar marcha» y nombres de botones concretos", ["node", "pruebas/v1985_paradas_form.js"]),
     ("1.9.84: correo: reenvío dentro del bloque de la novedad, firma al ancho del botón, «Reportó» siempre, sala a cargo sin repetir (Telegram)", ["php", "pruebas/v1984_correo.php", str(srv)]),
     ("1.9.84: un solo botón «🅿 Paradas»: el formulario lista las paradas con lo que falta (llegada o salida)", ["node", "pruebas/v1984_paradas_boton.js"]),

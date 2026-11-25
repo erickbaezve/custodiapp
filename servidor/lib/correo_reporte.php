@@ -288,6 +288,8 @@ function crep_armar($sid, $s, $r, $o = []) {
     // 1.9.82: si la app no pudo bajar las fotos (lista vacía), se adjuntan las que guardó el servidor
     if (!$att) { if (!function_exists('tgs_foto_bytes')) require_once __DIR__ . '/tg_sala.php'; foreach (array_slice((array) ($r['fotos'] ?? []), 0, 6) as $i => $f) { $bb = tgs_foto_bytes($f); if ($bb) $att[] = ['filename' => preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($s['placa'] ?? 'foto')) . '_' . crep_fecha($r['t'] ?? '', 'YmdHis') . '_foto' . ($i + 1) . '.jpg', 'mimeType' => 'image/jpeg', 'content' => base64_encode($bb)]; } }
     $nA = count($att);
+    /* 1.9.85: por Telegram la firma de quien recibe va como foto (en el correo ya va dentro del mensaje) */
+    $tgAtt = $att; if (preg_match('/^[a-f0-9]{32}$/', (string) ($r['firma'] ?? ''))) { if (!function_exists('tgs_foto_bytes')) require_once __DIR__ . '/tg_sala.php'; $fb = tgs_foto_bytes($r['firma']); if ($fb) $tgAtt[] = ['filename' => 'firma.png', 'mimeType' => (strncmp($fb, "\x89PNG", 4) === 0 ? 'image/png' : 'image/jpeg'), 'content' => base64_encode($fb)]; }
     // 1.9.82: las fotos del reporte se ven dentro del correo (además de ir adjuntas); la firma no se repite como foto
     $fIds = array_values(array_filter(array_slice((array) ($r['fotos'] ?? []), 0, 6), fn($x) => preg_match('/^[a-f0-9]{32}$/', (string) $x) && $x !== ($r['firma'] ?? '')));
     $fUrls = array_values(array_filter(array_map('correo_foto_url', $fIds)));
@@ -358,5 +360,5 @@ function crep_armar($sid, $s, $r, $o = []) {
     // 1.9.80: asunto editable en «Correos del sistema» (vacío = el automático) y copias
     require_once __DIR__ . '/correos_editables.php'; $ck = $tipoE === 'fin' ? 'cumplido' : 'reporte';
     $subject = ce_txt($ck, 'asunto', 'es', $subject, ['guia' => (string) ($s['numero'] ?? ''), 'cliente' => (string) ($s['cliente'] ?? ''), 'evento' => (string) ($r['novedadTipo'] ?? $est), 'ruta' => $A0 . ' → ' . $B0, 'placa' => (string) ($s['placa'] ?? ''), 'empresa' => (string) ($BM['nombre'] ?? '')]);
-    return ['subject' => $subject, 'body' => $text . ($nA ? "\n\nFotos adjuntas: " . $nA : ''), 'htmlBody' => $html, 'attachments' => $att, 'coords' => (string) ($r['coords'] ?? ''), 'tipo' => $tipoE, 'filas' => $lines, 'mapa' => $m, 'clave' => $ck, 'cc' => ce_copias($ck)];
+    return ['subject' => $subject, 'body' => $text . ($nA ? "\n\nFotos adjuntas: " . $nA : ''), 'htmlBody' => $html, 'attachments' => $att, 'tgAdjuntos' => array_slice($tgAtt, 0, 7), 'coords' => (string) ($r['coords'] ?? ''), 'tipo' => $tipoE, 'filas' => $lines, 'mapa' => $m, 'clave' => $ck, 'cc' => ce_copias($ck)];
 }

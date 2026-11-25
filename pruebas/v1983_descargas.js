@@ -25,8 +25,10 @@ const srv=http.createServer((q,s)=>{const u=decodeURIComponent(q.url.split('?')[
   // enlace del correo «Descargar cumplido (PDF)» → seguimiento.html?…&imprimir=cumplido: descarga, no imprime
   {const p=await pagina();const dP=p.waitForEvent('download',{timeout:30000});await p.goto(U+'/seguimiento.html?ejemplo=A&fin=1&imprimir=cumplido');const d=await dP;
    T('enlace del correo «Descargar cumplido (PDF)»: baja el PDF al abrir, sin la ventana de imprimir',await pdfOk(d)&&await p.evaluate(()=>window.__impreso)===0);
-   const lb=await p.evaluate(()=>{const x=document.querySelector('[data-imprimir]');return x&&x.textContent});T('su botón dice «Descargar PDF» y también descarga',lb==='Descargar PDF');
-   const [d2]=await Promise.all([p.waitForEvent('download',{timeout:30000}),p.click('[data-imprimir]')]);T('… y al pulsarlo baja otra vez el PDF sin imprimir',await pdfOk(d2)&&await p.evaluate(()=>window.__impreso)===0);
+   await p.waitForFunction(()=>/se descargó/.test((document.getElementById('impEstado')||{}).textContent||''),null,{timeout:15000}).catch(()=>{});
+   const lb=await p.evaluate(()=>({doc:!!document.querySelector('.n-imp'),est:(document.getElementById('impEstado')||{}).textContent,bt:(document.querySelector('[data-pdf]')||{}).textContent,seg:!!document.querySelector('a[href*="seguimiento.html?"]:not([href*="imprimir"])')}));
+   T('1.9.85: la página no muestra el documento (parecía la vista de imprimir): solo «Listo: se descargó …», «Descargar de nuevo» y «Ver el seguimiento» ('+JSON.stringify(lb)+')',!lb.doc&&/^Listo: se descargó Cumplido_EJ-261124-001\.pdf$/.test(lb.est)&&lb.bt==='Descargar de nuevo'&&lb.seg);
+   const [d2]=await Promise.all([p.waitForEvent('download',{timeout:30000}),p.click('[data-pdf]')]);T('«Descargar de nuevo» baja otra vez el PDF sin imprimir',await pdfOk(d2)&&await p.evaluate(()=>window.__impreso)===0);
    await p.context().close()}
   // panel en el navegador (sin la app instalada): pdfGuardar descarga
   {const p=await pagina();await p.goto(U+'/app/');await p.waitForFunction(()=>typeof window.__ev==='function');

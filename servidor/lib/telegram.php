@@ -129,7 +129,7 @@ function tg_enviar($destinos, $texto, $adjuntos = [], $html = '', $coords = '') 
         if (empty($r['ok'])) $r = tg_api('sendMessage', $p + ['text' => mb_substr($texto, 0, 4000)]); // respaldo en texto simple
         if (!empty($r['ok'])) $ok++; else { $pend[] = $d; $err = $r['description'] ?? ''; continue; }
         if (preg_match('/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/', (string) $coords, $m)) tg_api('sendLocation', ['chat_id' => $chat, 'latitude' => $m[1], 'longitude' => $m[2]]);
-        foreach (array_slice($adjuntos, 0, 6) as $a) {
+        foreach (array_slice($adjuntos, 0, 7) as $a) { // 1.9.85: hasta 6 fotos y la firma
             $tmp = tempnam(sys_get_temp_dir(), 'tg'); file_put_contents($tmp, base64_decode($a['content'] ?? ''));
             tg_api('sendPhoto', ['chat_id' => $chat, 'photo' => new CURLFile($tmp, $a['mimeType'] ?? 'image/jpeg', $a['filename'] ?? 'foto.jpg')], true);
             @unlink($tmp);

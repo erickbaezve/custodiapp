@@ -242,7 +242,7 @@ function tgs_correo_args($sid, $s, $rep) {
     [$to, $tg] = crep_destinatarios($s);
     if (!$to && !$tg) return 'sin destinatarios';
     $a = crep_armar($sid, $s, $rep);
-    return ['to' => $to, 'subject' => $a['subject'], 'body' => $a['body'], 'htmlBody' => $a['htmlBody'], 'attachments' => $a['attachments'], 'telegram' => $tg, 'coords' => $a['coords'], 'telegramHtml' => tgs_tg_html($s, $rep, $a['filas'], $a['mapa']), 'clave' => $a['clave'], 'cc' => $a['cc']];
+    return ['to' => $to, 'subject' => $a['subject'], 'body' => $a['body'], 'htmlBody' => $a['htmlBody'], 'attachments' => $a['attachments'], 'tgAdjuntos' => $a['tgAdjuntos'] ?? $a['attachments'], 'telegram' => $tg, 'coords' => $a['coords'], 'telegramHtml' => tgs_tg_html($s, $rep, $a['filas'], $a['mapa']), 'clave' => $a['clave'], 'cc' => $a['cc']];
 }
 function tgs_correo($sid, $s, $rep, $actor) {
     $args = tgs_correo_args($sid, $s, $rep); if (is_string($args)) return $args;

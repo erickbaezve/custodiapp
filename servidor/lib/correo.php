@@ -146,7 +146,7 @@ function correo_procesar_cola($max = 5) {
     foreach (q("SELECT * FROM correos WHERE estado='pendiente' AND intentos < 6 ORDER BY id LIMIT " . (int)$max)->fetchAll() as $c) {
         $a = json_decode($c['carga'], true); $tg = null;
         if (!empty($a['telegram']) && empty($a['_tg'])) {
-            try { $tg = tg_enviar((array)$a['telegram'], $a['body'] ?? '', $a['attachments'] ?? [], $a['telegramHtml'] ?? '', $a['coords'] ?? ''); } catch (Throwable $e) { $tg = 'Telegram: ' . $e->getMessage(); }
+            try { $tg = tg_enviar((array)$a['telegram'], $a['body'] ?? '', $a['tgAdjuntos'] ?? ($a['attachments'] ?? []), $a['telegramHtml'] ?? '', $a['coords'] ?? ''); } catch (Throwable $e) { $tg = 'Telegram: ' . $e->getMessage(); }
             $a['_tg'] = 1; q('UPDATE correos SET carga=? WHERE id=?', [json_encode($a, JSON_UNESCAPED_UNICODE), $c['id']]);
         }
         try {

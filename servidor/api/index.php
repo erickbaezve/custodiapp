@@ -651,7 +651,7 @@ case 'sync': {
                 $pim = null; if (is_array($pl['IM'] ?? null)) { $pim = ['tk' => preg_match('/^[a-f0-9]{8,64}$/', (string) ($pl['IM']['tk'] ?? '')) ? $pl['IM']['tk'] : ''];
                     foreach (['mapa', 'qr', 'firma', 'foto'] as $kk) { $vv = (string) ($pl['IM'][$kk] ?? ''); $pim[$kk] = preg_match('#^https?://[^\s"<>]+/api/index\.php\?r=pub_img&t=[a-f0-9]{8,64}&id=[a-f0-9]{32}$#', $vv) ? $vv : ''; } }
                 $arm = crep_armar($psid, $psv, (array) $pl['rep'], ['reenvio' => mb_substr(trim((string) ($pl['reenvio'] ?? '')), 0, 80), 'IM' => $pim, 'att' => array_values(array_filter((array) ($cdata['attachments'] ?? []), 'is_array'))]);
-                unset($cdata['plantilla']); $cdata = array_merge($cdata, ['subject' => $arm['subject'], 'body' => $arm['body'], 'htmlBody' => $arm['htmlBody'], 'attachments' => $arm['attachments'], 'clave' => $arm['clave'], 'cc' => $arm['cc']]);
+                unset($cdata['plantilla']); $cdata = array_merge($cdata, ['subject' => $arm['subject'], 'body' => $arm['body'], 'htmlBody' => $arm['htmlBody'], 'attachments' => $arm['attachments'], 'tgAdjuntos' => $arm['tgAdjuntos'] ?? $arm['attachments'], 'clave' => $arm['clave'], 'cc' => $arm['cc']]);
             }
             try { $e = correo_encolar($id, $cdata, $u['id']); }
             catch (Throwable $e3) { try { q('DELETE FROM ops WHERE op_id=?', [$id]); } catch (Throwable $e4) {} error_log('[rcc] correo ' . $id . ': ' . $e3->getMessage()); $resultados[] = ['id' => $id, 'ok' => false, 'retry' => true, 'error' => 'servidor ocupado; se reintentará']; continue; } // se libera para que el reintento lo encole
@@ -1123,7 +1123,8 @@ case 'telegram_reenviar': {
     if (!$dest) err('Ningún destinatario activo del servicio tiene Telegram registrado.');
     // fotos del último reporte: se leen del almacén y el bot las envía después del mensaje y la ubicación
     $adj = [];
-    foreach (array_slice((array) ($in['fotos'] ?? []), 0, 6) as $fid) {
+    $fot = array_slice((array) ($in['fotos'] ?? []), 0, 6); if (preg_match('/^[a-f0-9]{32}$/i', (string) ($in['firma'] ?? ''))) $fot[] = $in['firma']; // 1.9.85: y la firma de quien recibe
+    foreach ($fot as $fid) {
         $f = q1('SELECT * FROM fotos WHERE id=?', [strtolower((string) $fid)]); $b = $f ? almacen_leer($f['almacen'], $f['clave']) : null;
         if ($b !== null) $adj[] = ['content' => base64_encode($b), 'mimeType' => $f['tipo'] ?: 'image/jpeg', 'filename' => 'foto' . (count($adj) + 1) . '.jpg'];
     }

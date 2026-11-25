@@ -6,6 +6,8 @@ El detalle de cada versión, con los problemas encontrados y los pendientes, est
 
 - Botón de paradas según el momento: «Registrar parada» o «Reanudar marcha»; el formulario solo pide la parada, el GPS y el detalle.
 - Botones con nombre concreto: Nuevo reporte, Editar servicio, Duplicar servicio, Descargar informe, Descargar cumplido, Escanear precinto.
+- Telegram: la firma de quien recibe llega con la entrega (también al reenviar).
+- Enlace «Descargar cumplido (PDF)» del correo: solo pantalla de descarga, sin mostrar el documento.
 
 ## 1.9.84 (25-nov-2026)
 
