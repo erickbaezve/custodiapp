@@ -319,5 +319,8 @@ function crep_armar($sid, $s, $r, $o = []) {
     $subject = $tipoE === 'fin' ? '✅ ¡Tu carga llegó a destino! · Guía ' . ($s['numero'] ?? '') . ' · ' . (!empty($s['cliente']) ? $s['cliente'] . ' · ' : '') . $B0
         : ($tipoE === 'ini' ? 'Vamos en camino con tu carga 🚛 · Guía ' . ($s['numero'] ?? '') . ' · ' . $A0 . ' → ' . $B0 . (!empty($s['cliente']) ? ' · ' . $s['cliente'] : '')
         : '[Guía ' . ($s['numero'] ?? '') . '] ' . ($reenvio !== '' ? 'REENVÍO · ' : '') . ($crit ? '⚠ ALERTA · ' : '') . '[' . $est . '] ' . (!empty($s['cliente']) ? $s['cliente'] . ' · ' : '') . ($s['placa'] ?? '') . ' · ' . (!empty($r['novedadTipo']) ? $r['novedadTipo'] . ' · ' : '') . ($r['ubicacion'] ?? ''));
-    return ['subject' => $subject, 'body' => $text . ($nA ? "\n\nFotos adjuntas: " . $nA : ''), 'htmlBody' => $html, 'attachments' => $att, 'coords' => (string) ($r['coords'] ?? ''), 'tipo' => $tipoE, 'filas' => $lines, 'mapa' => $m];
+    // 1.9.80: asunto editable en «Correos del sistema» (vacío = el automático) y copias
+    require_once __DIR__ . '/correos_editables.php'; $ck = $tipoE === 'fin' ? 'cumplido' : 'reporte';
+    $subject = ce_txt($ck, 'asunto', 'es', $subject, ['guia' => (string) ($s['numero'] ?? ''), 'cliente' => (string) ($s['cliente'] ?? ''), 'evento' => (string) ($r['novedadTipo'] ?? $est), 'ruta' => $A0 . ' → ' . $B0, 'placa' => (string) ($s['placa'] ?? ''), 'empresa' => (string) ($BM['nombre'] ?? '')]);
+    return ['subject' => $subject, 'body' => $text . ($nA ? "\n\nFotos adjuntas: " . $nA : ''), 'htmlBody' => $html, 'attachments' => $att, 'coords' => (string) ($r['coords'] ?? ''), 'tipo' => $tipoE, 'filas' => $lines, 'mapa' => $m, 'clave' => $ck, 'cc' => ce_copias($ck)];
 }

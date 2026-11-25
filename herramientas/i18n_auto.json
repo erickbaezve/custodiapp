@@ -26028,5 +26028,350 @@
 "Vence en 5 minutos",
 "Expires in 5 minutes",
 "Vence em 5 minutos"
+],
+[
+"(vacío = el automático)",
+"(empty = automatic)",
+"(vazio = automático)"
+],
+[
+"Adjuntamos la copia de seguridad del sistema. Información confidencial: guárdela en un lugar seguro y no la comparta.",
+"The system backup is attached. Confidential information: keep it somewhere safe and do not share it.",
+"Segue em anexo o backup do sistema. Informação confidencial: guarde-o em local seguro e não o compartilhe."
+],
+[
+"Ahora: el color de la marca.",
+"Now: the brand color.",
+"Agora: a cor da marca."
+],
+[
+"Aquí decide qué correos se envían, a quién más le llegan en copia, sus textos en español, inglés y portugués, y el diseño de los correos del sistema.",
+"Here you decide which emails are sent, who else receives a copy, their texts in Spanish, English and Portuguese, and the design of system emails.",
+"Aqui você decide quais e-mails são enviados, quem mais recebe cópia, seus textos em espanhol, inglês e português e o design dos e-mails do sistema."
+],
+[
+"Avisos críticos (actualización, restauración, cambio de rol, error…)",
+"Critical notices (update, restore, role change, error…)",
+"Avisos críticos (atualização, restauração, mudança de função, erro…)"
+],
+[
+"Cargando los correos…",
+"Loading emails…",
+"Carregando os e-mails…"
+],
+[
+"Color de acento",
+"Accent color",
+"Cor de destaque"
+],
+[
+"Coordinador entró desde un equipo nuevo",
+"Administrator signed in from a new device",
+"Coordenador entrou de um dispositivo novo"
+],
+[
+"Correos del sistema",
+"System emails",
+"E-mails do sistema"
+],
+[
+"Correos del sistema: textos, copias y activar o desactivar",
+"System emails: texts, copies and turn on or off",
+"E-mails do sistema: textos, cópias e ativar ou desativar"
+],
+[
+"Correos guardados para toda la empresa.",
+"Emails saved for the whole company.",
+"E-mails salvos para toda a empresa."
+],
+[
+"Códigos de verificación",
+"Verification codes",
+"Códigos de verificação"
+],
+[
+"Códigos, avisos de seguridad, respaldos, botón de pánico y pruebas. Los reportes y cumplidos tienen su diseño en «Diseño de correos y documentos».",
+"Codes, security notices, backups, panic button and tests. Reports and proofs of delivery have their design in «Email and document design».",
+"Códigos, avisos de segurança, backups, botão de pânico e testes. Relatórios e comprovantes têm seu design em «Design de e-mails e documentos»."
+],
+[
+"Destinatarios automáticos",
+"Automatic recipients",
+"Destinatários automáticos"
+],
+[
+"Difusión a contactos",
+"Broadcast to contacts",
+"Difusão para contatos"
+],
+[
+"Diseño de los correos del sistema",
+"System email design",
+"Design dos e-mails do sistema"
+],
+[
+"El asunto y el texto se escriben en cada mensaje, en «Difusión».",
+"The subject and text are written in each message, in «Broadcast».",
+"O assunto e o texto são escritos em cada mensagem, em «Difusão»."
+],
+[
+"El correo de respaldo está desactivado en «Correos del sistema».",
+"The backup email is turned off in «System emails».",
+"O e-mail de backup está desativado em «E-mails do sistema»."
+],
+[
+"El diseño se elige en «Diseño de correos y documentos». Deje el asunto vacío para usar el automático.",
+"The design is chosen in «Email and document design». Leave the subject empty to use the automatic one.",
+"O design é escolhido em «Design de e-mails e documentos». Deixe o assunto vazio para usar o automático."
+],
+[
+"El usuario que entró",
+"The user who signed in",
+"O usuário que entrou"
+],
+[
+"Enviar esta prueba",
+"Send this test",
+"Enviar este teste"
+],
+[
+"Es un aviso de seguridad: si lo apaga, nadie se enterará por correo de estos eventos.",
+"This is a security notice: if you turn it off, nobody will learn about these events by email.",
+"É um aviso de segurança: se desativá-lo, ninguém saberá desses eventos por e-mail."
+],
+[
+"Este correo siempre se envía (no se puede apagar).",
+"This email is always sent (it cannot be turned off).",
+"Este e-mail é sempre enviado (não pode ser desativado)."
+],
+[
+"Franja de color",
+"Color band",
+"Faixa de cor"
+],
+[
+"Guarde los cambios antes de enviar la prueba: el correo usa los textos guardados.",
+"Save your changes before sending the test: the email uses the saved texts.",
+"Salve as alterações antes de enviar o teste: o e-mail usa os textos salvos."
+],
+[
+"Idioma de los textos",
+"Language of the texts",
+"Idioma dos textos"
+],
+[
+"Los correos se arman en el servidor: disponible en la versión instalada en su hosting.",
+"Emails are built on the server: available in the version installed on your hosting.",
+"Os e-mails são montados no servidor: disponível na versão instalada na sua hospedagem."
+],
+[
+"Los códigos no llevan copias: un código es solo para quien lo pidió.",
+"Codes have no copies: a code is only for whoever requested it.",
+"Códigos não levam cópias: um código é só para quem o pediu."
+],
+[
+"No se pudo cargar la lista de correos.",
+"The email list could not be loaded.",
+"Não foi possível carregar a lista de e-mails."
+],
+[
+"No se pudo preparar la vista previa.",
+"The preview could not be prepared.",
+"Não foi possível preparar a pré-visualização."
+],
+[
+"Preparando la vista previa…",
+"Preparing the preview…",
+"Preparando a pré-visualização…"
+],
+[
+"Quien pidió el código",
+"Whoever requested the code",
+"Quem pediu o código"
+],
+[
+"Se restauró el texto original (falta Guardar).",
+"The original text was restored (remember to Save).",
+"O texto original foi restaurado (falta Salvar)."
+],
+[
+"Seguridad de las cuentas",
+"Account security",
+"Segurança das contas"
+],
+[
+"Si deja un campo vacío se usa el texto original (el que se ve en gris).",
+"If you leave a field empty, the original text is used (the one shown in gray).",
+"Se deixar um campo vazio, é usado o texto original (o que aparece em cinza)."
+],
+[
+"Toque primero el campo donde quiere la variable.",
+"First tap the field where you want the variable.",
+"Toque primeiro no campo onde quer a variável."
+],
+[
+"Usar el color de la marca",
+"Use the brand color",
+"Usar a cor da marca"
+],
+[
+"Variables (toque para insertar):",
+"Variables (tap to insert):",
+"Variáveis (toque para inserir):"
+],
+[
+"Etiqueta",
+"Label",
+"Rótulo"
+],
+[
+"Enviar este correo",
+"Send this email",
+"Enviar este e-mail"
+],
+[
+"Copias (hasta 5 correos, separados por comas; van en copia oculta)",
+"Copies (up to 5 emails, separated by commas; sent as blind copy)",
+"Cópias (até 5 e-mails, separados por vírgulas; vão em cópia oculta)"
+],
+[
+"Restaurar el texto original",
+"Restore the original text",
+"Restaurar o texto original"
+],
+[
+"Editado",
+"Edited",
+"Editado"
+],
+[
+"Original",
+"Original",
+"Original"
+],
+[
+"Minimalista",
+"Minimalist",
+"Minimalista"
+],
+[
+"Asunto:",
+"Subject:",
+"Assunto:"
+],
+[
+"Enviar este correo de prueba",
+"Send this test email",
+"Enviar este e-mail de teste"
+],
+[
+"Celular",
+"Phone",
+"Celular"
+],
+[
+"Descartar",
+"Discard",
+"Descartar"
+],
+[
+"Tableta",
+"Tablet",
+"Tablet"
+],
+[
+"Cambió un correo del panel",
+"Changed a panel email",
+"Alterou um e-mail do painel"
+],
+[
+"Correo guardado.",
+"Email saved.",
+"E-mail salvo."
+],
+[
+"Código para ingresar al panel",
+"Code to sign in to the panel",
+"Código para entrar no painel"
+],
+[
+"Diseño de los correos",
+"Email design",
+"Design dos e-mails"
+],
+[
+"Diseño de los correos guardado.",
+"Email design saved.",
+"Design dos e-mails salvo."
+],
+[
+"Factura o proforma al cliente",
+"Invoice or proforma to the client",
+"Fatura ou proforma ao cliente"
+],
+[
+"Guardar diseño",
+"Save design",
+"Salvar design"
+],
+[
+"Ingreso al panel",
+"Panel sign-in",
+"Acesso ao painel"
+],
+[
+"Los correos que envía este panel: elija cuáles se envían, a quién más le llegan en copia, sus textos en español, inglés y portugués y su diseño. Si deja un campo vacío se usa el texto original.",
+"The emails this panel sends: choose which are sent, who else receives a copy, their texts in Spanish, English and Portuguese and their design. If you leave a field empty, the original text is used.",
+"Os e-mails que este painel envia: escolha quais são enviados, quem mais recebe cópia, seus textos em espanhol, inglês e português e seu design. Se deixar um campo vazio, é usado o texto original."
+],
+[
+"Prueba de correo del panel",
+"Panel email test",
+"Teste de e-mail do painel"
+],
+[
+"Se restauró el texto original.",
+"The original text was restored.",
+"O texto original foi restaurado."
+],
+[
+"Solicitud de contacto",
+"Contact request",
+"Solicitação de contato"
+],
+[
+"Usar el color del panel",
+"Use the panel color",
+"Usar a cor do painel"
+],
+[
+"Correos",
+"Emails",
+"E-mails"
+],
+[
+"Variables",
+"Variables",
+"Variáveis"
+],
+[
+"Aviso: cliente por vencer",
+"Notice: client about to expire",
+"Aviso: cliente perto de vencer"
+],
+[
+"Aviso: cliente sin pago o bloqueado",
+"Notice: unpaid or blocked client",
+"Aviso: cliente sem pagamento ou bloqueado"
+],
+[
+"Aviso: pago registrado",
+"Notice: payment recorded",
+"Aviso: pagamento registrado"
+],
+[
+"Aviso: pago reportado por un cliente",
+"Notice: payment reported by a client",
+"Aviso: pagamento informado por um cliente"
 ]
 ]

@@ -31,6 +31,24 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.80 · 25 de noviembre de 2026 (Claude) — Todos los correos editables
+
+**Por qué:** el dueño preguntó qué correos envía el sistema y pidió que todos se puedan editar: textos, activar/desactivar, copias y destinatarios, y diseño y color.
+
+**Qué se hizo:**
+- `servidor/lib/correos_editables.php` (nuevo): catálogo de 24 correos con grupo, a quién le llega, si se puede apagar o copiar, variables y textos originales es/en/pt (sacados de `av_t` y `cod_motivo`, una sola fuente); `ce_txt`, `ce_activo`, `ce_copias`, `ce_enviar`, `ce_html`, `ce_vista`, `ce_dis`, `ce_color`, `ce_empresa`.
+- Envíos conectados: inicio de sesión, equipo nuevo, coordinador desde equipo nuevo, alerta de ataque, avisos críticos (`av_enviar` con `$clave` y `$vars`), botón de pánico, 13 códigos (`cod_correo` en `mensajeria.php` y `tg_mas.php`), respaldo (idioma del primer coordinador; si está apagado lo dice), prueba del correo de salida, reportes y cumplidos (asunto editable en `crep_armar`; apagado y copias en la cola, con las copias calculadas en el servidor).
+- `correo_plantilla`: diseños Tarjetas, Franja de color y Minimalista y color de acento propio.
+- API `correos_catalogo`, `correos_vista`, `correos_prueba` (solo coordinador) en `api/extra.php`.
+- App: pantalla «Correos del sistema» (menú Sistema y buscador de Administración; enlace desde «Diseño de correos y documentos»): grupos en acordeón, interruptor, copias, idioma, campos con el original en gris, variables que se insertan con un toque, vista previa (Celular/PC, Claro/Oscuro) con el borrador y envío de prueba, guardar/descartar.
+- Panel de licencias: `lic_ce_cat` (9 correos), `lic_ce`, `lic_ce_on`, `lic_ce_cc`, `lic_mail_ce`, `lic_ce_vista`; módulo «Correos» (Comunicación) con formulario por correo e idioma, restaurar, vista previa en página propia (CSP sin scripts) y diseño/color; `lic_correo_html` con los 3 diseños.
+- i18n: unos 70 textos nuevos en es/en/pt; los textos del catálogo que ya están en inglés o portugués van a `herramientas/i18n_ignorar.txt`.
+- Pruebas: `v1980_correos_editables.php` (16), `v1980_correos_ui.js` (15), `v1980_lic_correos.sh` (13).
+
+**Problemas encontrados:** `config/general.correos` ya existía (lista de correos de destino); los textos se guardan en `correosTx`. Al escribir en «Copias» el valor quedaba como texto y el redibujado fallaba (`join` de un texto): corregido. Un clic mientras se escribe no redibujaba (la app espera a que termine de teclear): las acciones de esta pantalla redibujan al momento. En la prueba del panel, guardar sin la casilla «Enviar este correo» lo apaga (es lo esperado; se ajustó la prueba).
+
+**Pendiente:** los correos de difusión se escriben en cada mensaje (solo diseño). El contacto con el proveedor y «Pago reportado» que salen de la instalación del cliente van al proveedor y no se editan desde la empresa (se editan en el panel de licencias). Probar en un correo real.
+
 ## 1.9.79 · 25 de noviembre de 2026 (Claude) — Todas las notificaciones con el diseño nuevo
 
 **Por qué:** el dueño mandó capturas de correos de notificación (inicio de sesión, código de acceso, error del sistema, «Se actualizó el sistema 1.9.78») con el diseño viejo.

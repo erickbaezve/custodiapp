@@ -222,11 +222,12 @@ function lic_enviar_codigo(array $d, string $metodo, string $destino, string $co
     if ($metodo === 'correo') {
         if (!filter_var($destino, FILTER_VALIDATE_EMAIL)) throw new RuntimeException('Correo no válido.');
         $host = preg_replace('/[^a-z0-9.\-]/i', '', $_SERVER['HTTP_HOST'] ?? 'localhost');
-        $html = lic_correo_html($d, lic_t('Código para ingresar al panel de licencias'), '<p style="margin:0">' . htmlspecialchars(lic_t('Hola. Este es su código para ingresar al panel de licencias:')) . '</p>', htmlspecialchars(lic_t('Mensaje automático. No responda este correo.')), 560,
-          ['tono' => 'info', 'etiqueta' => lic_t('CÓDIGO DE SEGURIDAD'), 'codigo' => $codigo, 'vence' => lic_t('Vence en 5 minutos'), 'filas' => [[lic_t('Fecha y hora'), date('d/m/Y h:i a')], [lic_t('Dirección IP'), (string) ($_SERVER['REMOTE_ADDR'] ?? '')]]])
+        $vC = ['codigo' => $codigo, 'fecha' => date('d/m/Y h:i a'), 'ip' => (string) ($_SERVER['REMOTE_ADDR'] ?? ''), 'sistema' => (string) (($d['proveedor'] ?? [])['sistema'] ?? 'Custodiapp')]; // 1.9.80: textos editables
+        $html = lic_correo_html($d, lic_ce($d, 'codigo', 'titulo', $vC), lic_ce_html(lic_ce($d, 'codigo', 'texto', $vC)), htmlspecialchars(lic_t('Mensaje automático. No responda este correo.')), 560,
+          ['tono' => 'info', 'etiqueta' => lic_ce($d, 'codigo', 'etiqueta', $vC), 'codigo' => $codigo, 'vence' => lic_t('Vence en 5 minutos'), 'filas' => [[lic_t('Fecha y hora'), date('d/m/Y h:i a')], [lic_t('Dirección IP'), (string) ($_SERVER['REMOTE_ADDR'] ?? '')]]])
           . '';
         $html = str_replace('</td></tr><tr><td class="ep" style="background-color', '<div style="margin-top:14px;background-color:#fdf0d6;border-left:4px solid #8a5a00;border-radius:8px;padding:10px 14px;font-size:13px;color:#6b4600">' . htmlspecialchars(lic_t('Si usted no intentó ingresar, no escriba el código y cambie su clave de inmediato.')) . '</div></td></tr><tr><td class="ep" style="background-color', $html);
-        lic_mail($d, $destino, lic_t('Código de acceso · Panel de licencias'), $html, '', 'Licencias RCC');
+        lic_mail($d, $destino, lic_ce($d, 'codigo', 'asunto', $vC), $html, '', 'Licencias RCC');
         return;
     }
     if ($metodo === 'sms') {

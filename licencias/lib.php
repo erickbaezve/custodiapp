@@ -8,7 +8,7 @@ if (!function_exists('str_contains')) { function str_contains($h, $n) { return $
 date_default_timezone_set(getenv('LIC_ZONA') ?: 'America/Caracas');
 const LIC_DATOS = __DIR__ . '/datos/licencias.php'; // con prefijo <?php exit: no se puede descargar aunque el servidor no lea .htaccess
 const LIC_PREF = "<?php exit; ?>\n";
-const LIC_VERSION = '1.9.79';
+const LIC_VERSION = '1.9.80';
 const FUNCIONES = [
   'telegram' => 'Telegram', 'whatsapp' => 'WhatsApp (compartir y API)', 'correo' => 'Envío de correos', 'estadisticas' => 'Analítica',
   'excel' => 'Descarga de Excel', 'chat' => 'Chat con custodios', 'fotos' => 'Fotos', 'archivo' => 'Archivo mensual',
@@ -241,20 +241,25 @@ function lic_contraste_claro(string $hex): bool { $c = ltrim($hex, '#'); if (str
 function lic_correo_html(array $d, string $titulo, string $cuerpo, string $pie = '', int $ancho = 560, array $o = []): string {
   $P = (array) ($d['proveedor'] ?? []) + ['sistema' => 'Custodiapp']; $pn = (array) ($P['panel'] ?? []);
   $bar = lic_hex($pn['bar'] ?? '', '#16202b'); $ac = lic_hex($pn['a'] ?? '', '#f5a524'); $tx = lic_tinta($bar); $e = fn($x) => htmlspecialchars((string) $x, ENT_QUOTES, 'UTF-8');
+  $DS = (array) ($d['correosDis'] ?? []); $dis = in_array($DS['dis'] ?? '', ['tarjetas', 'franja', 'minimal'], true) ? $DS['dis'] : 'tarjetas'; $ac = lic_hex($DS['color'] ?? '', $ac); // 1.9.80: diseño y color («Correos»)
   $nm = $e($P['sistema']); $lema = $e($P['lema'] ?? '');
   $T = ['alerta' => ['#fbe4e2', '#b3261e', lic_t('AVISO IMPORTANTE'), '!'], 'ok' => ['#e3f3ea', '#1f7a4d', lic_t('LISTO'), '&#10003;'], 'info' => ['#e5eefa', '#1d5fa8', lic_t('NOTIFICACIÓN'), 'i']];
   [$cbg, $cfg, $etq, $ico] = $T[$o['tono'] ?? 'info'] ?? $T['info']; if (isset($o['etiqueta'])) $etq = (string) $o['etiqueta'];
   $logo = !empty($P['logo']) && ($P['modo'] ?? 'ambos') !== 'texto' ? '<td class="lgc" width="1" style="padding-right:12px;vertical-align:middle"><img class="lgm lg" src="' . $e(lic_url_base() . 'logo.php' . (!empty($P['logo_claro']) ? '?c=1' : '')) . '" alt="" style="max-height:40px;max-width:130px;display:block;border:0;background-color:#ffffff;border-radius:6px"></td>' : '';
   $nombre = ($P['modo'] ?? 'ambos') === 'logo' && $logo ? '' : '<td style="vertical-align:middle"><div style="font-size:17px;font-weight:bold;line-height:1.2;color:#16202b">' . $nm . '</div>' . ($lema !== '' ? '<div style="font-size:12px;color:#5b6876;margin-top:2px">' . $lema . '</div>' : '') . '</td>';
   $der = '<td align="right" style="vertical-align:middle;color:#5b6876;font-size:11px;white-space:nowrap">' . $e(lic_t('Panel de licencias')) . '</td>';
-  $hero = '<tr><td class="ep" style="padding:22px 24px 6px"><table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr><td width="56" valign="middle" style="padding-right:14px"><div style="width:44px;height:44px;line-height:44px;border-radius:22px;background-color:' . $cbg . ';color:' . $cfg . ';text-align:center;font:bold 22px Arial,Helvetica,sans-serif">' . $ico . '</div></td>'
+  $fu = ['alerta' => '#b3261e', 'ok' => '#1f7a4d', 'info' => '#1d5fa8'][$o['tono'] ?? 'info'] ?? '#1d5fa8';
+  if ($dis === 'franja') $hero = '<tr><td style="padding:0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr><td class="ep" style="background-color:' . $fu . ';padding:18px 24px"><div style="font-size:11px;font-weight:bold;letter-spacing:1.2px;color:#ffffff">' . $e($etq) . '</div><div class="eh" style="font-size:22px;font-weight:bold;line-height:1.25;color:#ffffff;padding-top:3px">' . $e($titulo) . '</div></td></tr></table></td></tr><tr><td style="height:10px;font-size:0;line-height:0">&nbsp;</td></tr>';
+  elseif ($dis === 'minimal') $hero = '<tr><td class="ep" style="padding:22px 24px 4px"><div style="font-size:11px;font-weight:bold;letter-spacing:1.2px;color:' . $cfg . '">' . $e($etq) . '</div><div class="eh" style="font-size:22px;font-weight:bold;line-height:1.25;color:#16202b;padding-top:4px">' . $e($titulo) . '</div><div style="width:40px;height:3px;background-color:' . $ac . ';margin-top:10px;font-size:0;line-height:0">&nbsp;</div></td></tr>';
+  else $hero = '<tr><td class="ep" style="padding:22px 24px 6px"><table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr><td width="56" valign="middle" style="padding-right:14px"><div style="width:44px;height:44px;line-height:44px;border-radius:22px;background-color:' . $cbg . ';color:' . $cfg . ';text-align:center;font:bold 22px Arial,Helvetica,sans-serif">' . $ico . '</div></td>'
     . '<td valign="middle"><div style="font-size:11px;font-weight:bold;letter-spacing:1.2px;color:' . $cfg . '">' . $e($etq) . '</div><div class="eh" style="font-size:22px;font-weight:bold;line-height:1.25;color:#16202b;padding-top:2px">' . $e($titulo) . '</div></td></tr></table></td></tr>';
   $cod = '';
   if (isset($o['codigo']) && (string) $o['codigo'] !== '') { $dg = '';
     foreach (preg_split('//u', (string) $o['codigo'], -1, PREG_SPLIT_NO_EMPTY) as $c) $dg .= '<td style="padding:0 3px"><div style="width:40px;height:52px;line-height:52px;border:2px solid #16202b;border-radius:10px;text-align:center;font:bold 26px Arial,Helvetica,sans-serif;color:#16202b;background-color:#ffffff">' . $e($c) . '</div></td>';
     $cod = '<div style="margin:16px 0 4px;background-color:#f3f5f8;border-radius:12px;padding:16px 8px;text-align:center"><div style="font-size:11px;font-weight:bold;letter-spacing:1.2px;color:#5b6876;padding-bottom:10px">' . $e(lic_t('SU CÓDIGO')) . '</div><table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto;border-collapse:collapse"><tr>' . $dg . '</tr></table>'
       . (!empty($o['vence']) ? '<div style="margin-top:12px"><span style="display:inline-block;background-color:#fdf0d6;color:#8a5a00;font-size:12px;font-weight:bold;padding:5px 12px;border-radius:999px">' . $e($o['vence']) . '</span></div>' : '') . '</div>'; }
-  $tab = ''; foreach (array_chunk((array) ($o['filas'] ?? []), 2) as $par) { $tab .= '<tr>'; foreach ($par as $f) $tab .= '<td class="ec" width="50%" valign="top" style="padding:4px"><div style="background-color:#f3f5f8;border-radius:10px;padding:10px 12px"><div style="font-size:11px;letter-spacing:.5px;color:#5b6876;text-transform:uppercase">' . $e($f[0]) . '</div><div style="font-size:15px;font-weight:bold;color:#16202b;padding-top:2px;word-break:break-word">' . $e($f[1]) . '</div></div></td>'; if (count($par) < 2) $tab .= '<td class="ec" width="50%"></td>'; $tab .= '</tr>'; }
+  $tab = ''; if ($dis === 'minimal') foreach ((array) ($o['filas'] ?? []) as $f) $tab .= '<tr><td style="padding:9px 0;border-bottom:1px solid #e6eaef;font-size:13px;color:#5b6876;width:40%;vertical-align:top">' . $e($f[0]) . '</td><td style="padding:9px 0;border-bottom:1px solid #e6eaef;font-size:14px;font-weight:bold;color:#16202b;word-break:break-word">' . $e($f[1]) . '</td></tr>';
+  else foreach (array_chunk((array) ($o['filas'] ?? []), 2) as $par) { $tab .= '<tr>'; foreach ($par as $f) $tab .= '<td class="ec" width="50%" valign="top" style="padding:4px"><div style="background-color:#f3f5f8;border-radius:10px;padding:10px 12px"><div style="font-size:11px;letter-spacing:.5px;color:#5b6876;text-transform:uppercase">' . $e($f[0]) . '</div><div style="font-size:15px;font-weight:bold;color:#16202b;padding-top:2px;word-break:break-word">' . $e($f[1]) . '</div></div></td>'; if (count($par) < 2) $tab .= '<td class="ec" width="50%"></td>'; $tab .= '</tr>'; }
   if ($tab !== '') $tab = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:14px;border-collapse:collapse;table-layout:fixed">' . $tab . '</table>';
   return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><style>@media only screen and (max-width:560px){.lgm{max-height:30px!important;max-width:80px!important}.cw{padding:10px 4px!important}.ep{padding-left:16px!important;padding-right:16px!important}.ec{display:block!important;width:100%!important;box-sizing:border-box}.eh{font-size:20px!important}}</style></head>'
     . '<body style="margin:0;background-color:#eef1f5;font-family:Arial,Helvetica,sans-serif"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#eef1f5"><tr><td class="cw" align="center" style="padding:20px 8px">'
@@ -264,6 +269,68 @@ function lic_correo_html(array $d, string $titulo, string $cuerpo, string $pie =
     . '<tr><td class="ep" style="padding:8px 24px 22px;font-size:15px;line-height:1.55;color:#16202b">' . $cuerpo . $cod . $tab . '</td></tr>'
     . '<tr><td class="ep" style="background-color:' . $bar . ';color:' . $tx . ';padding:16px 24px;font-size:12px;line-height:1.6"><b style="color:' . $tx . ';font-size:14px">' . $nm . '</b>' . ($pie !== '' ? '<div style="margin-top:6px;color:' . $tx . ';opacity:.85">' . $pie . '</div>' : '') . '</td></tr>'
     . '</table></td></tr></table></body></html>';
+}
+
+/* ---------- 1.9.80: correos editables del panel («Correos»): textos es/en/pt, activar/desactivar, copias y diseño ----------
+   $d['correosTx'][clave] = {on, cc[], es:{asunto,etiqueta,titulo,texto}, en:{…}, pt:{…}}; $d['correosDis'] = {dis, color}.
+   Solo texto (se escapa al armar el correo) con largo máximo. El código para ingresar no se apaga ni lleva copias. */
+const LIC_CE_LARGO = ['asunto' => 150, 'etiqueta' => 40, 'titulo' => 120, 'texto' => 1500];
+function lic_ce_cat(): array {
+  $avi = fn($n) => ['nombre' => $n, 'apagar' => true, 'copias' => true, 'vars' => ['asunto', 'detalle', 'sistema'], 'asunto' => ['{asunto}', '{asunto}', '{asunto}'], 'etiqueta' => ['NOTIFICACIÓN', 'NOTIFICATION', 'NOTIFICAÇÃO'], 'titulo' => ['{asunto}', '{asunto}', '{asunto}'], 'texto' => ['{detalle}', '{detalle}', '{detalle}']];
+  return [
+    'codigo' => ['nombre' => ['Código para ingresar al panel', 'Code to sign in to the panel', 'Código para entrar no painel'], 'apagar' => false, 'copias' => false, 'vars' => ['codigo', 'fecha', 'ip', 'sistema'],
+      'asunto' => ['Código para ingresar al panel de licencias', 'Code to sign in to the license panel', 'Código para entrar no painel de licenças'], 'etiqueta' => ['CÓDIGO DE SEGURIDAD', 'SECURITY CODE', 'CÓDIGO DE SEGURANÇA'],
+      'titulo' => ['Código para ingresar al panel de licencias', 'Code to sign in to the license panel', 'Código para entrar no painel de licenças'], 'texto' => ['Hola. Este es su código para ingresar al panel de licencias:', 'Hello. This is your code to sign in to the license panel:', 'Olá. Este é seu código para entrar no painel de licenças:']],
+    'ingreso' => ['nombre' => ['Ingreso al panel', 'Panel sign-in', 'Acesso ao painel'], 'apagar' => true, 'copias' => true, 'vars' => ['fecha', 'ip', 'equipo', 'sistema'],
+      'asunto' => ['Ingreso al panel de licencias', 'Sign-in to the license panel', 'Acesso ao painel de licenças'], 'etiqueta' => ['AVISO DE SEGURIDAD', 'SECURITY NOTICE', 'AVISO DE SEGURANÇA'], 'titulo' => ['Ingreso al panel de licencias', 'Sign-in to the license panel', 'Acesso ao painel de licenças'],
+      'texto' => ['Alguien ingresó a su panel de licencias. Si no fue usted, cambie su clave de inmediato.', 'Someone signed in to your license panel. If it was not you, change your password right away.', 'Alguém entrou no seu painel de licenças. Se não foi você, troque sua senha imediatamente.']],
+    'aviso_vence' => $avi(['Aviso: cliente por vencer', 'Notice: client about to expire', 'Aviso: cliente perto de vencer']),
+    'aviso_mora' => $avi(['Aviso: cliente sin pago o bloqueado', 'Notice: unpaid or blocked client', 'Aviso: cliente sem pagamento ou bloqueado']),
+    'aviso_pago' => $avi(['Aviso: pago registrado', 'Notice: payment recorded', 'Aviso: pagamento registrado']),
+    'aviso_reporte' => $avi(['Aviso: pago reportado por un cliente', 'Notice: payment reported by a client', 'Aviso: pagamento informado por um cliente']),
+    'contacto' => ['nombre' => ['Solicitud de contacto', 'Contact request', 'Solicitação de contato'], 'apagar' => true, 'copias' => true, 'vars' => ['motivo', 'nombre', 'empresa', 'sistema'],
+      'asunto' => ['Contacto: {motivo} · {empresa}', 'Contact: {motivo} · {empresa}', 'Contato: {motivo} · {empresa}'], 'etiqueta' => ['CONTACTO', 'CONTACT', 'CONTATO'], 'titulo' => ['Nueva solicitud de contacto · {sistema}', 'New contact request · {sistema}', 'Nova solicitação de contato · {sistema}'], 'texto' => ['', '', '']],
+    'factura' => ['nombre' => ['Factura o proforma al cliente', 'Invoice or proforma to the client', 'Fatura ou proforma ao cliente'], 'apagar' => false, 'copias' => true, 'vars' => ['numero', 'cliente', 'sistema'],
+      'asunto' => ['{numero} · {sistema}', '{numero} · {sistema}', '{numero} · {sistema}'], 'etiqueta' => ['DOCUMENTO', 'DOCUMENT', 'DOCUMENTO'], 'titulo' => ['{numero}', '{numero}', '{numero}'], 'texto' => ['', '', '']],
+    'prueba' => ['nombre' => ['Prueba de correo del panel', 'Panel email test', 'Teste de e-mail do painel'], 'apagar' => false, 'copias' => false, 'vars' => ['sistema'],
+      'asunto' => ['Prueba de correo · Panel de licencias', 'Email test · License panel', 'Teste de e-mail · Painel de licenças'], 'etiqueta' => ['LISTO', 'DONE', 'PRONTO'], 'titulo' => ['Prueba de correo', 'Email test', 'Teste de e-mail'],
+      'texto' => ['Si usted lee esto, el correo de salida del panel funciona correctamente.', 'If you can read this, the panel outgoing email works correctly.', 'Se você está lendo isto, o e-mail de saída do painel funciona corretamente.']],
+  ];
+}
+function lic_ce_ix(): int { return ['en' => 1, 'pt' => 2][lic_idioma()] ?? 0; }
+function lic_ce_item(array $d, string $k): array { $x = $d['correosTx'][$k] ?? []; return is_array($x) ? $x : []; }
+function lic_ce_on(array $d, string $k): bool { $C = lic_ce_cat(); if (isset($C[$k]) && empty($C[$k]['apagar'])) return true; return (lic_ce_item($d, $k)['on'] ?? true) !== false; }
+function lic_ce_cc(array $d, string $k): array { $C = lic_ce_cat(); if (isset($C[$k]) && empty($C[$k]['copias'])) return []; $o = []; foreach ((array) (lic_ce_item($d, $k)['cc'] ?? []) as $m) { $m = strtolower(trim((string) $m)); if (filter_var($m, FILTER_VALIDATE_EMAIL) && !in_array($m, $o, true)) $o[] = $m; if (count($o) >= 5) break; } return $o; }
+/* texto de un campo: el escrito por usted o el original (o $def si se da), con las variables reemplazadas */
+function lic_ce(array $d, string $k, string $campo, array $vars = [], ?string $def = null): string {
+  $C = lic_ce_cat(); $ix = lic_ce_ix(); $L = ['es', 'en', 'pt'][$ix]; $x = lic_ce_item($d, $k);
+  $v = is_array($x[$L] ?? null) ? trim((string) ($x[$L][$campo] ?? '')) : '';
+  $v = $v !== '' ? mb_substr(str_replace(["\r\n", "\r"], "\n", $v), 0, LIC_CE_LARGO[$campo] ?? 300) : ($def ?? (string) ($C[$k][$campo][$ix] ?? ''));
+  if ($campo !== 'texto') $v = str_replace("\n", ' ', $v);
+  $r = []; foreach ($vars as $a => $b) $r['{' . $a . '}'] = (string) $b; return strtr($v, $r);
+}
+function lic_ce_html(string $t): string { $o = ''; foreach (preg_split("/\n{2,}/", trim($t)) as $p) if (trim($p) !== '') $o .= '<p style="margin:0 0 8px">' . nl2br(htmlspecialchars(trim($p), ENT_QUOTES, 'UTF-8')) . '</p>'; return $o; }
+/* envía si está activo y manda las copias aparte */
+function lic_mail_ce(array $d, string $k, string $para, string $asunto, string $html, string $responder = '', string $nombre = ''): bool {
+  if (!lic_ce_on($d, $k)) return false;
+  lic_mail($d, $para, $asunto, $html, $responder, $nombre);
+  foreach (lic_ce_cc($d, $k) as $cc) if (strcasecmp($cc, $para) !== 0) { try { lic_mail($d, $cc, $asunto, $html, $responder, $nombre); } catch (Throwable $e) { error_log('[licencias] copia: ' . $e->getMessage()); } }
+  return true;
+}
+
+/* vista previa de un correo del panel con datos de ejemplo y los textos guardados */
+function lic_ce_vista(array $d, string $k): string {
+  $sis = (string) (($d['proveedor'] ?? [])['sistema'] ?? 'Custodiapp'); $v = ['codigo' => '481920', 'fecha' => date('d/m/Y h:i a'), 'ip' => '181.55.10.4', 'equipo' => 'Android · Chrome', 'sistema' => $sis, 'asunto' => lic_t('Por vencer: %s', 'Transportes Ejemplo'),
+    'detalle' => lic_t("La membresía de %s vence el %s (%s).\nMonto mensual: %s.\nContacto: %s", 'Transportes Ejemplo', date('d/m/Y', time() + 3 * 86400), lic_t('en %d día(s)', 3), '50 USD', 'contacto@ejemplo.com'), 'motivo' => 'Cotización', 'nombre' => 'Ana Ejemplo', 'empresa' => 'Transportes Ejemplo', 'numero' => lic_t('Factura %s', 'F-0001'), 'cliente' => 'Transportes Ejemplo'];
+  $tono = ['codigo' => 'info', 'ingreso' => 'alerta', 'aviso_mora' => 'alerta', 'aviso_pago' => 'ok', 'prueba' => 'ok'][$k] ?? 'info';
+  $o = ['tono' => $tono]; $et = lic_ce($d, $k, 'etiqueta', $v); if ($et !== '') $o['etiqueta'] = $et;
+  if ($k === 'codigo') $o += ['codigo' => '481920', 'vence' => lic_t('Vence en 5 minutos'), 'filas' => [[lic_t('Fecha y hora'), $v['fecha']], [lic_t('Dirección IP'), $v['ip']]]];
+  elseif ($k === 'ingreso') $o['filas'] = [[lic_t('Fecha y hora'), $v['fecha']], [lic_t('Dirección IP'), $v['ip']], [lic_t('Equipo'), $v['equipo']]];
+  elseif ($k === 'contacto') $o['filas'] = [[lic_t('Nombre'), $v['nombre']], [lic_t('Empresa'), $v['empresa']], [lic_t('Motivo'), $v['motivo']]];
+  elseif ($k === 'factura') $o['filas'] = [[lic_t('Cliente'), $v['cliente']], [lic_t('Total'), '50,00 USD']];
+  $tx = lic_ce($d, $k, 'texto', $v);
+  $cu = strpos($k, 'aviso_') === 0 ? '<div style="white-space:pre-wrap">' . htmlspecialchars($tx) . '</div>' : lic_ce_html($tx);
+  return lic_correo_html($d, lic_ce($d, $k, 'titulo', $v), $cu, '', 560, $o);
 }
 
 /* ---------- Avisos al superadministrador (correo y Telegram) ---------- */
@@ -283,8 +350,10 @@ function lic_aviso(array $d, string $evento, string $asunto, string $texto): boo
   $sis = ($P['sistema'] ?? 'Custodiapp');
   if (!empty($N['correo_on']) && $para !== '') {
     $tono = ['mora' => 'alerta', 'pago' => 'ok'][$evento] ?? 'info';
-    $html = lic_correo_html($d, $asunto, '<div style="white-space:pre-wrap">' . htmlspecialchars($texto) . '</div>', htmlspecialchars(lic_t('Aviso automático. Puede cambiar qué avisos recibe en el panel de licencias → Avisos.')), 560, ['tono' => $tono]);
-    try { lic_mail($d, $para, $asunto, $html); $ok = true; } catch (Throwable $e) { error_log('[licencias] ' . $e->getMessage()); }
+    $ck = 'aviso_' . $evento; $vA = ['asunto' => $asunto, 'detalle' => $texto, 'sistema' => (string) $sis]; // 1.9.80: textos editables («Correos»)
+    $asunto = lic_ce($d, $ck, 'asunto', $vA); $et = lic_ce($d, $ck, 'etiqueta', $vA);
+    $html = lic_correo_html($d, lic_ce($d, $ck, 'titulo', $vA), '<div style="white-space:pre-wrap">' . htmlspecialchars(lic_ce($d, $ck, 'texto', $vA)) . '</div>', htmlspecialchars(lic_t('Aviso automático. Puede cambiar qué avisos recibe en el panel de licencias → Avisos.')), 560, ['tono' => $tono] + ($et !== '' ? ['etiqueta' => $et] : []));
+    try { $ok = lic_mail_ce($d, $ck, $para, $asunto, $html); } catch (Throwable $e) { error_log('[licencias] ' . $e->getMessage()); }
   }
   $G = $d['msj']['tg'] ?? [];
   if (!empty($N['tg_on']) && !empty($G['token']) && !empty($G['chat']) && function_exists('lic_post')) {
@@ -383,8 +452,9 @@ function lic_ingreso_fin(array $d, string $ip): void {
   if (!filter_var($dest, FILTER_VALIDATE_EMAIL)) { header('Location: ./'); exit; }
   $ua = mb_substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 120);
   lic_diferir(function () use ($d, $dest, $ip, $ua) {
-    lic_mail($d, $dest, lic_t('Ingreso al panel de licencias'), lic_correo_html($d, lic_t('Ingreso al panel de licencias'), '<p style="margin:0">' . htmlspecialchars(lic_t('Alguien ingresó a su panel de licencias.')) . ' ' . htmlspecialchars(lic_t('Si no fue usted, cambie su clave de inmediato.')) . '</p>', '', 560,
-      ['tono' => 'alerta', 'etiqueta' => lic_t('AVISO DE SEGURIDAD'), 'filas' => [[lic_t('Fecha y hora'), date('d/m/Y h:i a')], [lic_t('Dirección IP'), (string) $ip], [lic_t('Equipo'), (string) $ua]]]));
+    $vI = ['fecha' => date('d/m/Y h:i a'), 'ip' => (string) $ip, 'equipo' => (string) $ua, 'sistema' => (string) (($d['proveedor'] ?? [])['sistema'] ?? 'Custodiapp')]; // 1.9.80: textos editables
+    lic_mail_ce($d, 'ingreso', $dest, lic_ce($d, 'ingreso', 'asunto', $vI), lic_correo_html($d, lic_ce($d, 'ingreso', 'titulo', $vI), lic_ce_html(lic_ce($d, 'ingreso', 'texto', $vI)), '', 560,
+      ['tono' => 'alerta', 'etiqueta' => lic_ce($d, 'ingreso', 'etiqueta', $vI), 'filas' => [[lic_t('Fecha y hora'), $vI['fecha']], [lic_t('Dirección IP'), (string) $ip], [lic_t('Equipo'), (string) $ua]]]));
   }, './');
 }
 
@@ -438,10 +508,11 @@ function lic_fac_enviar(array &$d, string $cid, string $n): bool {
   if ($idx === null) return false; $f = $c['facturas'][$idx]; $para = trim((string) ($c['correo'] ?? ''));
   if (!filter_var($para, FILTER_VALIDATE_EMAIL)) { $c['facturas'][$idx]['err'] = 'Este cliente no tiene un correo válido registrado.'; return false; }
   $P = (array) ($d['proveedor'] ?? []) + ['sistema' => 'Custodiapp']; $prev = $f['tipo'] === 'proforma';
-  $tit = ($prev ? lic_t('Proforma %s', $f['n']) : lic_t('Factura %s', $f['n'])) . ' · ' . $P['sistema'];
-  $html = lic_correo_html($d, $prev ? lic_t('Proforma %s', $f['n']) : lic_t('Factura %s', $f['n']), lic_fac_cuerpo($d, $cid, $f), lic_t('Documento generado por el sistema de %s.', (string) ($P['nombre'] ?: $P['sistema'])), 640);
+  $vF = ['numero' => $prev ? lic_t('Proforma %s', $f['n']) : lic_t('Factura %s', $f['n']), 'cliente' => (string) ($c['nombre'] ?? ''), 'sistema' => (string) $P['sistema']]; // 1.9.80: textos editables y copias
+  $tit = lic_ce($d, 'factura', 'asunto', $vF);
+  $html = lic_correo_html($d, lic_ce($d, 'factura', 'titulo', $vF), (($tx0 = lic_ce($d, 'factura', 'texto', $vF)) !== '' ? lic_ce_html($tx0) : '') . lic_fac_cuerpo($d, $cid, $f), lic_t('Documento generado por el sistema de %s.', (string) ($P['nombre'] ?: $P['sistema'])), 640, ['etiqueta' => lic_ce($d, 'factura', 'etiqueta', $vF)]);
   try {
-    lic_mail($d, $para, $tit, $html, (string) ($P['correo'] ?? ''));
+    lic_mail_ce($d, 'factura', $para, $tit, $html, (string) ($P['correo'] ?? ''));
     $c['facturas'][$idx]['enviada'] = date('c'); $c['facturas'][$idx]['a'] = $para; $c['facturas'][$idx]['err'] = '';
     $F = lic_fac_cfg($d); $cp = trim((string) (lic_notif_cfg($d)['correo'] ?? '')) ?: (string) ($P['correo'] ?? '');
     if (!empty($F['copia']) && filter_var($cp, FILTER_VALIDATE_EMAIL) && strcasecmp($cp, $para) !== 0) { try { lic_mail($d, $cp, lic_t('Copia') . ' · ' . $tit, $html); } catch (Throwable $e) {} }

@@ -197,6 +197,21 @@ case 'docs_ejemplo': { // 1.9.74: «Ver ejemplo» del correo de novedad o de cum
     if (!in_array($t, ['nov', 'cum'], true) || !in_array($p, ['clasico', 'A', 'B', 'C', 'D', 'E'], true)) err('Ejemplo no válido');
     require_once __DIR__ . '/../lib/docs_ejemplo.php'; $x = docs_ejemplo_correo($t, $p); responder(['asunto' => $x['asunto'], 'html' => $x['html']]);
 }
+case 'correos_catalogo': { // 1.9.80: «Correos del sistema»: lista de correos con sus textos originales (es, en, pt)
+    solo_admin(); require_once __DIR__ . '/../lib/correos_editables.php'; responder(['correos' => ce_catalogo_publico()]);
+}
+case 'correos_vista': { // 1.9.80: vista previa de un correo con el borrador (sin guardarlo)
+    solo_admin(); $b = entrada(); require_once __DIR__ . '/../lib/correos_editables.php'; require_once __DIR__ . '/../lib/correo.php';
+    ce_borrador(is_array($b['correos'] ?? null) ? $b['correos'] : null, is_array($b['dis'] ?? null) ? $b['dis'] : null);
+    try { [$as, $h] = ce_vista((string) ($b['clave'] ?? ''), (string) ($b['idioma'] ?? 'es')); } catch (RuntimeException $e) { err($e->getMessage()); }
+    responder(['asunto' => $as, 'html' => $h]);
+}
+case 'correos_prueba': { // 1.9.80: envía el ejemplo de un correo (con los textos guardados) a un correo de prueba
+    solo_admin(); $b = entrada(); $para = trim((string) ($b['correo'] ?? '')); if (!filter_var($para, FILTER_VALIDATE_EMAIL)) err('Escriba un correo válido para la prueba.');
+    require_once __DIR__ . '/../lib/correos_editables.php'; require_once __DIR__ . '/../lib/correo.php';
+    try { [$as, $h] = ce_vista((string) ($b['clave'] ?? ''), (string) ($b['idioma'] ?? 'es')); enviar_correo([$para], '[Prueba] ' . $as, strip_tags($as), $h); } catch (RuntimeException $e) { err($e->getMessage()); } catch (Throwable $e) { err('No se pudo enviar la prueba: ' . $e->getMessage()); }
+    responder(['ok' => true]);
+}
 case 'docs_prueba': { // 1.9.74: «Enviar un correo de prueba»: el de novedad y el de cumplido con las plantillas guardadas
     solo_admin(); $b = entrada(); $para = trim((string) ($b['correo'] ?? ''));
     if (!filter_var($para, FILTER_VALIDATE_EMAIL)) err('Escriba un correo válido para la prueba.');

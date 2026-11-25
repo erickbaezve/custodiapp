@@ -185,7 +185,8 @@ function dos_enviar($canal, $c, $correo, $tel, $perfil = [], $motivo = 'ingreso'
         if ($canal === 'sms') return (bool) sms_enviar_ahora($tel, $corto);
         if ($canal === 'whatsapp') return (bool) wa_enviar_codigo($tel, $c);
         if ($canal === 'telegram') { require_once __DIR__ . '/telegram.php'; $ch = ($tel ? tg_chat_de($tel) : null) ?: (!empty($perfil['telegram']) ? tg_chat_de($perfil['telegram']) : null); if (!$ch) return false; tg_enviar([$ch], '🔐 <b>' . htmlspecialchars($M['titulo']) . "</b>\n<code>$c</code>\n" . htmlspecialchars($venc)); return true; }
-        enviar_correo([$correo], $M['titulo'] . ': ' . $c, $M['texto'] . "\n\n" . $c . "\n\n" . $venc, correo_codigo_html($M['titulo'], $c, htmlspecialchars($M['texto']), ['tono' => $M['tono'], 'idioma' => $L, 'accion' => $M['titulo'], 'usuario' => (string) ($perfil['nombre'] ?? ''), 'equipo' => av_equipo(), 'ip' => function_exists('ip_cliente') ? ip_cliente() : '']));
+        [$as, $tx, $ht] = cod_correo($motivo, $c, $L, ['usuario' => (string) ($perfil['nombre'] ?? ''), 'equipo' => av_equipo(), 'ip' => function_exists('ip_cliente') ? ip_cliente() : '']); // 1.9.80: textos editables
+        enviar_correo([$correo], $as, $tx . "\n\n" . $venc, $ht);
         return true;
     } catch (Throwable $e) { error_log('[rcc] 2fa: ' . $e->getMessage()); return false; }
 }

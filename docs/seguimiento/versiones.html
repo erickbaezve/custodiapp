@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.79",
+  actual: "1.9.80",
   fechaActual: "24 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.80", fecha: "25 nov 2026", titulo: "Todos los correos editables",
+      chips: [["ok","PRUEBAS"],["ok","24 correos del sistema"],["ok","9 del panel de licencias"]],
+      hecho: ["Pantalla «Correos del sistema»: activar/desactivar, copias y textos en es/en/pt con variables.","Vista previa en claro y oscuro y envío de prueba.","Diseño Tarjetas, Franja de color o Minimalista con color propio.","Panel de licencias: módulo «Correos» con lo mismo."],
+      problemas: ["config/general.correos ya era la lista de correos de destino: los textos se guardan en correosTx.","Al escribir en «Copias» la lista quedaba como texto y la pantalla fallaba al redibujar: corregido."],
+      archivos: ["servidor/lib/correos_editables.php","servidor/lib/correo.php","servidor/lib/avisos.php","servidor/lib/panico.php","servidor/lib/respaldo.php","servidor/lib/mensajeria.php","servidor/api/extra.php","app/rastreo.html","licencias/lib.php","licencias/index.php"]
+    },
     {
       v: "1.9.79", fecha: "25 nov 2026", titulo: "Todas las notificaciones con el diseño nuevo",
       chips: [["ok","3091/3091 pruebas"],["ok","Panel de licencias"],["ok","Aviso de actualización"]],

@@ -31,14 +31,19 @@ function av_t($es, $i) {
         'Coordinador que entró desde un equipo nuevo' => ['Administrator who signed in from a new device', 'Coordenador que acessou de um dispositivo novo'],
         'El coordinador {n} inició sesión desde un equipo o una red que no había usado. Si no lo esperaba, revise la bitácora y, si hace falta, desactive su usuario.' => ['The administrator {n} signed in from a device or network not used before. If you did not expect it, check the activity log and, if needed, deactivate the user.', 'O coordenador {n} acessou de um dispositivo ou rede que não tinha usado. Se não esperava, revise o registro de atividades e, se necessário, desative o usuário.'],
         'Equipo nuevo' => ['New device', 'Dispositivo novo'],
+        'SEGURIDAD DE SU CUENTA' => ['ACCOUNT SECURITY', 'SEGURANÇA DA CONTA'], 'AVISO DE SEGURIDAD' => ['SECURITY NOTICE', 'AVISO DE SEGURANÇA'], 'ALERTA DE SEGURIDAD' => ['SECURITY ALERT', 'ALERTA DE SEGURANÇA'],
         'Si no fue usted, cierre las demás sesiones y avise al coordinador principal.' => ['If it was not you, close the other sessions and tell the main administrator.', 'Se não foi você, encerre as outras sessões e avise o coordenador principal.'],
     ];
     if ($i === 'es' || !isset($D[$es])) return $es; return $D[$es][$i === 'en' ? 0 : 1];
 }
-function av_enviar($perfil, $asunto, $titulo, $cuerpo, $filas, $tono, $tg, $etiqueta = null) {
+/* 1.9.80: $clave = correo editable en «Correos del sistema» (textos, activar/desactivar y copias); $vars = variables de los textos */
+function av_enviar($perfil, $asunto, $titulo, $cuerpo, $filas, $tono, $tg, $etiqueta = null, $clave = null, $vars = []) {
     $correo = trim((string) ($perfil['correo'] ?? ''));
+    if ($clave) { require_once __DIR__ . '/correos_editables.php'; $L = av_idioma($perfil); $vars += ['empresa' => ce_empresa()];
+        $asunto = ce_txt($clave, 'asunto', $L, $asunto, $vars); $titulo = ce_txt($clave, 'titulo', $L, $titulo, $vars); $cuerpo = ce_txt($clave, 'texto', $L, $cuerpo, $vars); $etiqueta = ce_txt($clave, 'etiqueta', $L, (string) $etiqueta, $vars) ?: null; }
     if ($correo !== '' && filter_var($correo, FILTER_VALIDATE_EMAIL)) {
-        try { enviar_correo([$correo], $asunto, $cuerpo . "\n" . implode("\n", array_map(fn($f) => $f[0] . ': ' . $f[1], $filas)), correo_plantilla($titulo, '<p style="margin:0 0 6px">' . htmlspecialchars($cuerpo) . '</p>', $tono, $filas, null, '', $etiqueta)); } catch (Throwable $e) { error_log('[rcc] aviso correo: ' . $e->getMessage()); }
+        try { $html = correo_plantilla($titulo, $clave ? ce_html($cuerpo) : '<p style="margin:0 0 6px">' . htmlspecialchars($cuerpo) . '</p>', $tono, $filas, null, '', $etiqueta); $txt = $cuerpo . "\n" . implode("\n", array_map(fn($f) => $f[0] . ': ' . $f[1], $filas));
+            if ($clave) ce_enviar($clave, [$correo], $asunto, $txt, $html); else enviar_correo([$correo], $asunto, $txt, $html); } catch (Throwable $e) { error_log('[rcc] aviso correo: ' . $e->getMessage()); }
     }
     $t = trim((string) ($perfil['telegram'] ?? ''));
     if ($t !== '') { try { require_once __DIR__ . '/telegram.php'; tg_enviar([$t], $tg, [], $tg); } catch (Throwable $e) {} }
@@ -63,13 +68,14 @@ function aviso_ingreso($u, $perfil) {
     $jefe = null; if ($nuevo && ($u['rol'] ?? '') === 'admin' && ($pid = primer_admin_id()) && $pid !== (string) $u['id']) $jefe = doc_get('perfiles/' . $pid) ?: null;
     av_diferir(function () use ($u, $perfil, $ip, $eq, $hora, $L, $nuevo, $jefe) {
         $t = fn($x) => av_t($x, $L); $nom = (string) ($u['nombre'] ?? $u['usuario']);
+        $vI = ['nombre' => $nom, 'usuario' => (string) ($u['usuario'] ?? ''), 'fecha' => $hora, 'equipo' => $eq, 'ip' => $ip]; // 1.9.80: variables de los textos editables
         $filas = [[$t('Usuario'), $u['usuario']], [$t('Fecha y hora'), $hora], [$t('Equipo'), $eq . ($nuevo ? ' · ' . $t('Equipo nuevo') : '')], [$t('Dirección IP'), $ip]];
         $tgTxt = fn($tt, $tit) => ($nuevo ? '⚠️ ' : '🔐 ') . '<b>' . $tit . "</b>\n" . $tt('Usuario') . ': ' . htmlspecialchars((string) $u['usuario']) . "\n" . $tt('Fecha') . ": $hora\n" . $tt('Equipo') . ': ' . htmlspecialchars($eq) . ($nuevo ? ' · ' . $tt('Equipo nuevo') : '') . "\nIP: $ip\n" . $tt('Si no fue usted, cierre las demás sesiones y avise al coordinador principal.');
-        if ($nuevo) av_enviar($perfil, $t('Ingreso desde un equipo nuevo'), $t('Ingreso desde un equipo nuevo'), str_replace('{n}', $nom, $t('Hola {n}, se inició sesión en su cuenta desde un equipo o una red que no había usado. Si fue usted, no tiene que hacer nada. Si no lo reconoce, cierre las demás sesiones en Seguridad de mi cuenta y avise al coordinador principal.')), $filas, 'alerta', $tgTxt($t, $t('Ingreso desde un equipo nuevo')));
+        if ($nuevo) av_enviar($perfil, $t('Ingreso desde un equipo nuevo'), $t('Ingreso desde un equipo nuevo'), str_replace('{n}', $nom, $t('Hola {n}, se inició sesión en su cuenta desde un equipo o una red que no había usado. Si fue usted, no tiene que hacer nada. Si no lo reconoce, cierre las demás sesiones en Seguridad de mi cuenta y avise al coordinador principal.')), $filas, 'alerta', $tgTxt($t, $t('Ingreso desde un equipo nuevo')), $t('SEGURIDAD DE SU CUENTA'), 'equipo_nuevo', $vI);
         else av_enviar($perfil, $t('Nuevo inicio de sesión en su cuenta'), $t('Inicio de sesión en su cuenta'),
-            str_replace('{n}', $nom, $t('Hola {n}, se inició sesión en su cuenta. Si fue usted, no tiene que hacer nada. Si no reconoce este ingreso, cambie su clave de inmediato y avise al coordinador.')), $filas, 'info', $tgTxt($t, $t('Inicio de sesión')), $t('SEGURIDAD DE SU CUENTA'));
+            str_replace('{n}', $nom, $t('Hola {n}, se inició sesión en su cuenta. Si fue usted, no tiene que hacer nada. Si no reconoce este ingreso, cambie su clave de inmediato y avise al coordinador.')), $filas, 'info', $tgTxt($t, $t('Inicio de sesión')), $t('SEGURIDAD DE SU CUENTA'), 'inicio', $vI);
         if ($jefe) { $Lj = av_idioma($jefe); $tj = fn($x) => av_t($x, $Lj);
-            av_enviar($jefe, $tj('Coordinador que entró desde un equipo nuevo'), $tj('Coordinador que entró desde un equipo nuevo'), str_replace('{n}', $nom, $tj('El coordinador {n} inició sesión desde un equipo o una red que no había usado. Si no lo esperaba, revise la bitácora y, si hace falta, desactive su usuario.')), $filas, 'alerta', $tgTxt($tj, $tj('Coordinador que entró desde un equipo nuevo'))); }
+            av_enviar($jefe, $tj('Coordinador que entró desde un equipo nuevo'), $tj('Coordinador que entró desde un equipo nuevo'), str_replace('{n}', $nom, $tj('El coordinador {n} inició sesión desde un equipo o una red que no había usado. Si no lo esperaba, revise la bitácora y, si hace falta, desactive su usuario.')), $filas, 'alerta', $tgTxt($tj, $tj('Coordinador que entró desde un equipo nuevo')), $tj('AVISO DE SEGURIDAD'), 'coord_equipo', $vI); }
     });
 }
 /* $tipo: texto corto (ej. «Cuenta bloqueada por intentos fallidos»); $detalle: usuario o clave afectada. Máx. 1 aviso cada 30 min por tipo+IP. */
@@ -85,7 +91,7 @@ function aviso_ataque($tipo, $detalle = '') {
             av_enviar($perfil, $t('ALERTA de seguridad') . ': ' . $tipoT, $t('Alerta de seguridad'),
                 str_replace('{t}', $tipoT, $t('Se detectó un posible intento de acceso no autorizado: {t}. El sistema ya aplicó el bloqueo temporal. Revise la bitácora.')),
                 [[$t('Evento'), $tipoT], [$t('Cuenta o dato'), $det !== '' ? $det : '—'], [$t('Fecha y hora'), $hora], [$t('Dirección IP'), $ip], [$t('Equipo'), $eq]], 'alerta', 
-                "🚨 <b>" . $t('ALERTA de seguridad') . "</b>\n" . htmlspecialchars($tipoT) . "\n" . $t('Cuenta') . ": " . htmlspecialchars($det !== '' ? $det : '—') . "\n" . $t('Fecha') . ": $hora\nIP: $ip\n" . $t('Equipo') . ": " . htmlspecialchars($eq), $t('ALERTA DE SEGURIDAD'));
+                "🚨 <b>" . $t('ALERTA de seguridad') . "</b>\n" . htmlspecialchars($tipoT) . "\n" . $t('Cuenta') . ": " . htmlspecialchars($det !== '' ? $det : '—') . "\n" . $t('Fecha') . ": $hora\nIP: $ip\n" . $t('Equipo') . ": " . htmlspecialchars($eq), $t('ALERTA DE SEGURIDAD'), 'ataque', ['evento' => $tipoT, 'usuario' => $det, 'fecha' => $hora, 'ip' => $ip, 'equipo' => $eq]);
         } });
         auditar('alerta_seguridad', $tipo . ' · ' . $ip, null, 'aviso');
     } catch (Throwable $e) {}
@@ -136,7 +142,7 @@ function aviso_critico($accion, $detalle = '', $uid = null, $pend = null) {
         $admins = av_admins(); if (!$admins) return; $ip = $pend['ip'] ?? ip_cliente(); $hora = $pend['h'] ?? hora_local(); $det = mb_substr((string) $detalle, 0, 120);
         av_diferir(function () use ($admins, $tit, $det, $quien, $ip, $hora) { require_once __DIR__ . '/correo.php'; foreach ($admins as $p) {
             av_enviar($p, 'Aviso de seguridad: ' . $tit, $tit, av_critico_texto($tit), [['Evento', $tit], ['Detalle', $det !== '' ? $det : '—'], ['Hecho por', $quien !== '' ? $quien : '—'], ['Fecha y hora', $hora], ['Dirección IP', $ip]], 'alerta',
-                "🛡 <b>Aviso de seguridad</b>\n" . htmlspecialchars($tit) . ($det !== '' ? "\n" . htmlspecialchars($det) : '') . ($quien !== '' ? "\nPor: " . htmlspecialchars($quien) : '') . "\nFecha: $hora\nIP: $ip", 'AVISO DE SEGURIDAD');
+                "🛡 <b>Aviso de seguridad</b>\n" . htmlspecialchars($tit) . ($det !== '' ? "\n" . htmlspecialchars($det) : '') . ($quien !== '' ? "\nPor: " . htmlspecialchars($quien) : '') . "\nFecha: $hora\nIP: $ip", 'AVISO DE SEGURIDAD', 'critico', ['evento' => $tit, 'explicacion' => av_critico_texto($tit), 'detalle' => $det, 'usuario' => $quien, 'fecha' => $hora, 'ip' => $ip]);
         } });
     } catch (Throwable $e) {}
 }

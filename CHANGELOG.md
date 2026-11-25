@@ -2,6 +2,12 @@
 
 El detalle de cada versión, con los problemas encontrados y los pendientes, está en `docs/BITACORA.md`. Los informes de auditoría están en `docs/auditoria/`.
 
+## 1.9.80 (25-nov-2026)
+
+- Todos los correos se pueden editar: pantalla «Correos del sistema» con activar/desactivar, copias y textos es/en/pt con variables, vista previa claro/oscuro y prueba.
+- Diseño de los correos del sistema: Tarjetas, Franja de color o Minimalista, con color propio.
+- Panel de licencias: módulo «Correos» con lo mismo para sus 9 correos.
+
 ## 1.9.79 (25-nov-2026)
 
 - Contacto y «Pago reportado» con la plantilla nueva.

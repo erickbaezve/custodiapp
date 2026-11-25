@@ -148,7 +148,9 @@ function correo_procesar_cola($max = 5) {
             /* 1.9.19: un reporte puede ir a 20 o más personas. Se limpia la lista (sin repetidos ni direcciones inválidas), se envía en
                grupos de hasta CORREO_GRUPO con copia oculta y se anota cada grupo enviado: si un grupo falla, el reintento solo manda los que
                faltan (nadie recibe el mismo reporte dos veces). */
-            $L = correo_lista(explode(',', $c['para'])); $ya = array_flip((array) ($a['_ok'] ?? [])); $pend = array_values(array_filter($L, fn($x) => !isset($ya[strtolower($x)])));
+            // 1.9.80: reporte o cumplido desactivado en «Correos del sistema» (Telegram sí sale); copias en copia oculta
+            if (in_array($a['clave'] ?? '', ['reporte', 'cumplido'], true)) { require_once __DIR__ . '/correos_editables.php'; if (!ce_activo((string) $a['clave'])) { q("UPDATE correos SET estado='enviado', enviado=?, carga='{}' WHERE id=?", [ahora_ms(), $c['id']]); $res[$c['op_id']] = 'correo desactivado' . ($tg ? ' · ' . $tg : ''); continue; } }
+            $L = correo_lista(array_merge(explode(',', $c['para']), in_array($a['clave'] ?? '', ['reporte', 'cumplido'], true) ? ce_copias((string) $a['clave']) : [])); $ya = array_flip((array) ($a['_ok'] ?? [])); $pend = array_values(array_filter($L, fn($x) => !isset($ya[strtolower($x)])));
             foreach (array_chunk($pend, CORREO_GRUPO) as $g) {
                 enviar_correo($g, $a['subject'] ?? '', $a['body'] ?? '', $a['htmlBody'] ?? '', $a['attachments'] ?? [], count($L) > 1);
                 $a['_ok'] = array_values(array_merge((array) ($a['_ok'] ?? []), array_map('strtolower', $g))); q('UPDATE correos SET carga=? WHERE id=?', [json_encode($a, JSON_UNESCAPED_UNICODE), $c['id']]);
@@ -206,13 +208,23 @@ function correo_plantilla($titulo, $cuerpo, $tono = 'info', $filas = [], $boton 
     $m = []; try { if (function_exists('doc_get')) $m = (doc_get('config/general') ?: [])['marca'] ?? []; } catch (Throwable $x) { $m = []; }
     if (!empty($GLOBALS['correo_marca']) && is_array($GLOBALS['correo_marca'])) $m = $GLOBALS['correo_marca'];
     $e = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
-    [$bc, $bar] = marca_paleta($m); $barI = correo_tinta($bar); $bcI = correo_tinta($bc);
+    [$bc, $bar] = marca_paleta($m);
+    // 1.9.80: diseño de los correos del sistema (Tarjetas, Franja de color, Minimalista) y color de acento propio («Correos del sistema»)
+    $dis = 'tarjetas'; try { require_once __DIR__ . '/correos_editables.php'; $dis = ce_dis(); if (($cc = ce_color()) !== '') $bc = $cc; } catch (Throwable $x) {}
+    $barI = correo_tinta($bar); $bcI = correo_tinta($bc);
     $T = ['alerta' => ['#fbe4e2', '#b3261e', 'AVISO IMPORTANTE', '!'], 'ok' => ['#e3f3ea', '#1f7a4d', 'LISTO', '&#10003;'], 'info' => ['#e5eefa', '#1d5fa8', 'NOTIFICACIÓN', 'i']][$tono] ?? ['#e5eefa', '#1d5fa8', 'NOTIFICACIÓN', 'i'];
     [$cbg, $cfg, $etq0, $ico] = $T; $etq = $etiqueta ?? $etq0;
     $nom = trim((string) ($m['nombre'] ?? '')); if ($nom === '') { try { require_once __DIR__ . '/licencia.php'; $nom = trim((string) (licencia_estado()['empresa'] ?? '')); } catch (Throwable $x) {} } if ($nom === '') $nom = 'Sala de control';
     $ini = strtoupper(implode('', array_map(fn($w) => mb_substr($w, 0, 1), array_slice(preg_split('/\s+/', trim($nom)), 0, 2))));
+    if ($dis === 'minimal') { // datos en líneas, sin tarjetas
+        $tab = ''; foreach ($filas as $f) $tab .= '<tr><td style="padding:9px 0;border-bottom:1px solid #e6eaef;font-size:13px;color:#5b6876;width:40%;vertical-align:top">' . $e($f[0]) . '</td><td style="padding:9px 0;border-bottom:1px solid #e6eaef;font-size:14px;font-weight:bold;color:#16202b;word-break:break-word">' . $e($f[1]) . '</td></tr>';
+    } else {
     $tab = ''; foreach (array_chunk($filas, 2) as $par) { $tab .= '<tr>'; foreach ($par as $f) $tab .= '<td class="ec" width="50%" valign="top" style="padding:4px"><div style="background-color:#f3f5f8;border-radius:10px;padding:10px 12px"><div style="font-size:11px;letter-spacing:.5px;color:#5b6876;text-transform:uppercase">' . $e($f[0]) . '</div><div style="font-size:15px;font-weight:bold;color:#16202b;padding-top:2px;word-break:break-word">' . $e($f[1]) . '</div></div></td>'; if (count($par) < 2) $tab .= '<td class="ec" width="50%"></td>'; $tab .= '</tr>'; }
-    $hero = '<tr><td style="padding:22px 24px 6px"><table cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr><td width="56" valign="middle" style="padding-right:14px"><div style="width:44px;height:44px;line-height:44px;border-radius:22px;background-color:' . $cbg . ';color:' . $cfg . ';text-align:center;font:bold 22px Arial,Helvetica,sans-serif">' . $ico . '</div></td>'
+    }
+    $fuerte = ['alerta' => '#b3261e', 'ok' => '#1f7a4d', 'info' => '#1d5fa8'][$tono] ?? '#1d5fa8';
+    if ($dis === 'franja') $hero = '<tr><td style="padding:0"><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr><td class="ep" style="background-color:' . $fuerte . ';padding:18px 24px"><div style="font-size:11px;font-weight:bold;letter-spacing:1.2px;color:#ffffff">' . $e($etq) . '</div><div class="eh" style="font-size:22px;font-weight:bold;line-height:1.25;color:#ffffff;padding-top:3px">' . $e($titulo) . '</div></td></tr></table></td></tr><tr><td style="height:10px;font-size:0;line-height:0">&nbsp;</td></tr>';
+    elseif ($dis === 'minimal') $hero = '<tr><td class="ep" style="padding:22px 24px 4px"><div style="font-size:11px;font-weight:bold;letter-spacing:1.2px;color:' . $cfg . '">' . $e($etq) . '</div><div class="eh" style="font-size:22px;font-weight:bold;line-height:1.25;color:#16202b;padding-top:4px">' . $e($titulo) . '</div><div style="width:40px;height:3px;background-color:' . $bc . ';margin-top:10px;font-size:0;line-height:0">&nbsp;</div></td></tr>';
+    else $hero = '<tr><td style="padding:22px 24px 6px"><table cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr><td width="56" valign="middle" style="padding-right:14px"><div style="width:44px;height:44px;line-height:44px;border-radius:22px;background-color:' . $cbg . ';color:' . $cfg . ';text-align:center;font:bold 22px Arial,Helvetica,sans-serif">' . $ico . '</div></td>'
         . '<td valign="middle"><div style="font-size:11px;font-weight:bold;letter-spacing:1.2px;color:' . $cfg . '">' . $e($etq) . '</div><div class="eh" style="font-size:22px;font-weight:bold;line-height:1.25;color:#16202b;padding-top:2px">' . $e($titulo) . '</div></td></tr></table></td></tr>';
     $btn = $boton ? '<div style="margin-top:18px"><a href="' . $e($boton[1]) . '" style="display:inline-block;background-color:' . ($tono === 'alerta' ? '#b3261e' : $bc) . ';color:' . ($tono === 'alerta' ? '#ffffff' : $bcI) . ';text-decoration:none;font-weight:bold;font-size:15px;padding:13px 22px;border-radius:10px">' . $e($boton[0]) . '</a></div>' : '';
     return '<meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><style>:root{color-scheme:light only;supported-color-schemes:light only}@media only screen and (max-width:620px){.ew{padding:8px 4px!important}.ec{display:block!important;width:100%!important;box-sizing:border-box}.ep{padding-left:16px!important;padding-right:16px!important}.eh{font-size:20px!important}}</style>'
@@ -246,6 +258,15 @@ function cod_t($es, $i) { static $D = ['Vence en' => ['Expires in', 'Vence em'],
     'Si usted no lo pidió, no escriba el código, cambie su acceso y avise al coordinador. Nadie de la empresa le pedirá este código.' => ['If you did not request it, do not enter the code, change your access and tell your administrator. Nobody from the company will ask you for this code.', 'Se você não pediu, não digite o código, altere seu acesso e avise o coordenador. Ninguém da empresa vai pedir este código.'],
     'CÓDIGO DE SEGURIDAD' => ['SECURITY CODE', 'CÓDIGO DE SEGURANÇA'], 'CONFIRME UNA ACCIÓN DELICADA' => ['CONFIRM A SENSITIVE ACTION', 'CONFIRME UMA AÇÃO SENSÍVEL']];
     if ($i === 'es' || !isset($D[$es])) return $es; return $D[$es][$i === 'en' ? 0 : 1]; }
+/* 1.9.80: asunto, texto plano y HTML del correo de un código, con los textos editables («Correos del sistema» → Códigos) */
+function cod_correo($motivo, $codigo, $L = 'es', $o = []) {
+    require_once __DIR__ . '/correos_editables.php'; $M = cod_motivo($motivo, $L); $k = 'cod_' . $M['clave'];
+    $v = ['codigo' => (string) $codigo, 'nombre' => (string) ($o['usuario'] ?? ''), 'fecha' => function_exists('hora_local') ? hora_local() : date('d/m/Y h:i a'), 'ip' => (string) ($o['ip'] ?? ''), 'equipo' => (string) ($o['equipo'] ?? ''), 'empresa' => ce_empresa()];
+    $tit = ce_txt($k, 'titulo', $L, $M['titulo'], $v); $tx = ce_txt($k, 'texto', $L, $M['texto'], $v);
+    $et = ce_txt($k, 'etiqueta', $L, '', $v);
+    $html = correo_codigo_html($tit, $codigo, nl2br(htmlspecialchars($tx)), $o + ['tono' => $M['tono'], 'idioma' => $L, 'accion' => $M['titulo'], 'etiqueta' => $et !== '' ? $et : null]);
+    return [ce_txt($k, 'asunto', $L, $M['titulo'] . ': ' . $codigo, $v), $tx . "\n\n" . $codigo, $html];
+}
 /* correo del código: título según el motivo, el código en grande (dígito por dígito), vencimiento, datos de la solicitud y aviso de seguridad */
 function correo_codigo_html($titulo, $codigo, $texto, $o = []) {
     $L = $o['idioma'] ?? 'es'; $t = fn($x) => cod_t($x, $L); $e = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); $tono = $o['tono'] ?? 'info';
@@ -256,7 +277,7 @@ function correo_codigo_html($titulo, $codigo, $texto, $o = []) {
         . '<div style="padding-top:12px"><span style="display:inline-block;background-color:#fdf0d6;color:#8a5a00;font-size:12px;font-weight:bold;padding:5px 12px;border-radius:999px">' . $e($t('Vence en')) . ' ' . $e($t('10 minutos')) . '</span></div></td></tr></table>';
     $filas = array_values(array_filter([isset($o['accion']) ? [$t('Acción'), $o['accion']] : null, !empty($o['usuario']) ? [$t('Usuario'), $o['usuario']] : null, [$t('Fecha y hora'), function_exists('hora_local') ? hora_local() : date('d/m/Y h:i a')], !empty($o['equipo']) ? [$t('Equipo'), $o['equipo']] : null, !empty($o['ip']) ? [$t('Dirección IP'), $o['ip']] : null]));
     $aviso = '<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;margin-top:14px;background-color:' . ($tono === 'alerta' ? '#fbe4e2' : '#fdf0d6') . ';border-radius:10px"><tr><td style="padding:12px 14px;border-left:4px solid ' . ($tono === 'alerta' ? '#b3261e' : '#8a5a00') . ';font-size:13px;color:' . ($tono === 'alerta' ? '#8c1d17' : '#6b4600') . '">' . $e($t('Si usted no lo pidió, no escriba el código, cambie su acceso y avise al coordinador. Nadie de la empresa le pedirá este código.')) . '</td></tr></table>';
-    return correo_plantilla($titulo, $cuerpo, $tono, $filas, null, $aviso, $tono === 'alerta' ? $t('CONFIRME UNA ACCIÓN DELICADA') : $t('CÓDIGO DE SEGURIDAD'));
+    return correo_plantilla($titulo, $cuerpo, $tono, $filas, null, $aviso, $o['etiqueta'] ?? ($tono === 'alerta' ? $t('CONFIRME UNA ACCIÓN DELICADA') : $t('CÓDIGO DE SEGURIDAD')));
 }
 
 /* Documento HTML completo: los estilos van en <head> (Gmail y Apple Mail los respetan ahí) y el celular no reescala el correo */

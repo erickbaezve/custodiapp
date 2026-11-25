@@ -637,7 +637,7 @@ case 'sync': {
                 $pim = null; if (is_array($pl['IM'] ?? null)) { $pim = ['tk' => preg_match('/^[a-f0-9]{8,64}$/', (string) ($pl['IM']['tk'] ?? '')) ? $pl['IM']['tk'] : ''];
                     foreach (['mapa', 'qr', 'firma', 'foto'] as $kk) { $vv = (string) ($pl['IM'][$kk] ?? ''); $pim[$kk] = preg_match('#^https?://[^\s"<>]+/api/index\.php\?r=pub_img&t=[a-f0-9]{8,64}&id=[a-f0-9]{32}$#', $vv) ? $vv : ''; } }
                 $arm = crep_armar($psid, $psv, (array) $pl['rep'], ['reenvio' => mb_substr(trim((string) ($pl['reenvio'] ?? '')), 0, 80), 'IM' => $pim, 'att' => array_values(array_filter((array) ($cdata['attachments'] ?? []), 'is_array'))]);
-                unset($cdata['plantilla']); $cdata = array_merge($cdata, ['subject' => $arm['subject'], 'body' => $arm['body'], 'htmlBody' => $arm['htmlBody'], 'attachments' => $arm['attachments']]);
+                unset($cdata['plantilla']); $cdata = array_merge($cdata, ['subject' => $arm['subject'], 'body' => $arm['body'], 'htmlBody' => $arm['htmlBody'], 'attachments' => $arm['attachments'], 'clave' => $arm['clave'], 'cc' => $arm['cc']]);
             }
             try { $e = correo_encolar($id, $cdata, $u['id']); }
             catch (Throwable $e3) { try { q('DELETE FROM ops WHERE op_id=?', [$id]); } catch (Throwable $e4) {} error_log('[rcc] correo ' . $id . ': ' . $e3->getMessage()); $resultados[] = ['id' => $id, 'ok' => false, 'retry' => true, 'error' => 'servidor ocupado; se reintentará']; continue; } // se libera para que el reintento lo encole
@@ -1129,7 +1129,8 @@ case 'correo_config': {
     $para = trim((string) ($in['prueba'] ?? '')); if (!filter_var($para, FILTER_VALIDATE_EMAIL)) err('Escriba un correo válido para enviar la prueba.');
     if (!filter_var($de, FILTER_VALIDATE_EMAIL)) err('Escriba el correo remitente.');
     require_once __DIR__ . '/../lib/correo.php';
-    try { correo_transporte($modo, $o, $de, $nom, [$para], 'Prueba de correo', "Si recibe este mensaje, el correo de salida funciona.\n\nRemitente: $de", correo_plantilla('Correo de salida conectado', '<p>Si recibe este mensaje, el <b>correo de salida funciona</b> correctamente.</p>', 'ok', [['Remitente', $de], ['Fecha', hora_local()]])); }
+    try { require_once __DIR__ . '/../lib/correos_editables.php'; $Lp = av_idioma(doc_get('perfiles/' . $u['id']) ?: []); $CK = ce_catalogo()['prueba_salida']; $ix = ['es' => 0, 'en' => 1, 'pt' => 2][$Lp]; $vS = ['remitente' => $de, 'fecha' => hora_local(), 'empresa' => ce_empresa()]; $tS = ce_txt('prueba_salida', 'texto', $Lp, $CK['texto'][$ix], $vS); // 1.9.80: textos editables
+        correo_transporte($modo, $o, $de, $nom, [$para], ce_txt('prueba_salida', 'asunto', $Lp, $CK['asunto'][$ix], $vS), $tS . "\n\nRemitente: $de", correo_plantilla(ce_txt('prueba_salida', 'titulo', $Lp, $CK['titulo'][$ix], $vS), ce_html($tS), 'ok', [['Remitente', $de], ['Fecha', hora_local()]], null, '', ce_txt('prueba_salida', 'etiqueta', $Lp, $CK['etiqueta'][$ix], $vS))); }
     catch (Throwable $e) { err('No se pudo enviar la prueba: ' . $e->getMessage() . ' — No se guardó ningún cambio.'); }
     if (!cfg_guardar(['correo_modo' => $modo, 'smtp_host' => $o['host'], 'smtp_puerto' => (string) $o['puerto'], 'smtp_seguridad' => $o['seg'], 'smtp_usuario' => $o['usuario'], 'smtp_clave' => $o['clave'],
         'api_proveedor' => $o['api_proveedor'], 'api_clave' => $o['api_clave'], 'correo_remitente' => $de, 'nombre_remitente' => $nom])) err('La prueba funcionó, pero no se pudo guardar config.local.php (sin permiso de escritura).');

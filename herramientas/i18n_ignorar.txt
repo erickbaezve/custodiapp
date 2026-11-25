@@ -101,3 +101,29 @@ The system update could not be completed. The system is still on the previous ve
 Uma nova versão do sistema foi instalada. Antes de atualizar foi salva uma cópia de segurança.
 Use este código para concluir a entrada no sistema.
 Use this code to finish signing in.
+
+# 1.9.80: textos en inglés o portugués del catálogo de correos (ya son traducciones)
+Avisos críticos (atualização, restauração, mudança de função, erro…)
+Destinatários automáticos
+Destinatários do serviço
+E-mail de saída conectado
+O design é escolhido em «Design de e-mails e documentos». Deixe o assunto vazio para usar o automático.
+O usuário que entrou
+Quem pediu o código
+Relatório de ocorrência
+Se você recebeu esta mensagem, o e-mail de saída funciona corretamente.
+Teste do e-mail de saída
+Cali → Bogotá
+# 1.9.80: textos en portugués del catálogo de correos del panel de licencias
+AVISO DE SEGURANÇA
+Acesso ao painel de licenças
+Alguém entrou no seu painel de licenças. Se não foi você, troque sua senha imediatamente.
+CÓDIGO DE SEGURANÇA
+Código para entrar no painel
+Código para entrar no painel de licenças
+Olá. Este é seu código para entrar no painel de licenças:
+Se você está lendo isto, o e-mail de saída do painel funciona corretamente.
+Solicitação de contato
+Teste de e-mail
+Teste de e-mail do painel
+Teste de e-mail · Painel de licenças
