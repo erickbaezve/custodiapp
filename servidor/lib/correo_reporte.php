@@ -286,6 +286,10 @@ function crep_armar($sid, $s, $r, $o = []) {
     /* adjuntos: los de la app o las fotos del reporte que guarda el servidor */
     $att = isset($o['att']) && is_array($o['att']) ? $o['att'] : [];
     // 1.9.82: si la app no pudo bajar las fotos (lista vacía), se adjuntan las que guardó el servidor
+    /* 1.9.85: si las fotos ya están en el servidor se adjuntan esas (con el sello de lugar, hora y quién); las de la app vienen sin sello */
+    $guard = []; if (!function_exists('tgs_foto_bytes')) require_once __DIR__ . '/tg_sala.php';
+    foreach (array_slice((array) ($r['fotos'] ?? []), 0, 6) as $i => $f) { if (!preg_match('/^[a-f0-9]{32}$/', (string) $f) || $f === ($r['firma'] ?? '')) continue; $bb = tgs_foto_bytes($f); if ($bb) $guard[] = ['filename' => preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($s['placa'] ?? 'foto')) . '_' . crep_fecha($r['t'] ?? '', 'YmdHis') . '_foto' . ($i + 1) . '.jpg', 'mimeType' => 'image/jpeg', 'content' => base64_encode($bb)]; }
+    if ($guard) $att = $guard;
     if (!$att) { if (!function_exists('tgs_foto_bytes')) require_once __DIR__ . '/tg_sala.php'; foreach (array_slice((array) ($r['fotos'] ?? []), 0, 6) as $i => $f) { $bb = tgs_foto_bytes($f); if ($bb) $att[] = ['filename' => preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($s['placa'] ?? 'foto')) . '_' . crep_fecha($r['t'] ?? '', 'YmdHis') . '_foto' . ($i + 1) . '.jpg', 'mimeType' => 'image/jpeg', 'content' => base64_encode($bb)]; } }
     $nA = count($att);
     /* 1.9.85: por Telegram la firma de quien recibe va como foto (en el correo ya va dentro del mensaje) */

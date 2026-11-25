@@ -238,7 +238,10 @@ try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = n
           return photoBlob(o.fid).then(function (b) {
             if (!b) return tx("outbox", "readwrite", function (s) { s.delete(o.seq); });
             var fd = new FormData(); fd.append("id", o.fid); fd.append("carpeta", o.carpeta || ""); fd.append("archivo", b, o.fid + ".jpg"); if (o.meta) fd.append("sello", JSON.stringify(o.meta));
-            return api("foto_subir", fd, { timeout: 120000 }).then(function () { return tx("outbox", "readwrite", function (s) { s.delete(o.seq); }); }, function (e) {
+            return api("foto_subir", fd, { timeout: 120000 }).then(function () {
+              // 1.9.85: la copia local no tiene el sello (lugar, hora, quién) que pone el servidor: se borra y se ve la sellada
+              caches.open(FOTOS).then(function (c) { return c.delete(BLOB + o.fid); }).catch(function () {});
+              return tx("outbox", "readwrite", function (s) { s.delete(o.seq); }); }, function (e) {
               // Rechazo definitivo del servidor (tamaño, formato, plan): sale de la cola y se avisa; nunca bloquea lo demás
               if (e && e.status && e.status >= 400 && e.status < 500 && [401, 408, 429].indexOf(e.status) < 0) {
                 fallido("Foto, firma o nota de voz", e.message);

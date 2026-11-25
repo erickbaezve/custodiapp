@@ -26,6 +26,8 @@ try {
   $T('la firma va solo por Telegram: el correo la lleva dentro del mensaje, no repetida como adjunto', count($a['attachments']) === 1 && count($a['tgAdjuntos']) === 2 && $a['tgAdjuntos'][1]['filename'] === 'firma.png');
   $api = file_get_contents('api/index.php'); $co = file_get_contents('lib/correo.php');
   $T('reportes de la app y reenvío por Telegram también llevan la firma', strpos($api, "'tgAdjuntos' => \$arm['tgAdjuntos']") !== false && strpos($api, "\$fot[] = \$in['firma']") !== false && strpos($co, "\$a['tgAdjuntos'] ?? (\$a['attachments'] ?? [])") !== false);
+  $a2 = crep_armar('tgx', $s, $rep, ['att' => [['content' => base64_encode('LOCAL-SIN-SELLO'), 'filename' => 'x.jpg', 'mimeType' => 'image/jpeg']]]);
+  $T('el correo adjunta la foto guardada en el servidor (con su sello), no la copia sin sello que manda la app', count($a2['attachments']) === 1 && base64_decode($a2['attachments'][0]['content']) !== 'LOCAL-SIN-SELLO');
 } catch (Throwable $e) { $T('error inesperado: ' . $e->getMessage(), false); }
 proc_terminate($pr); @array_map('unlink', glob($dir . '/*')); @rmdir($dir);
 echo "

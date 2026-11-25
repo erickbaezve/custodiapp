@@ -8,6 +8,8 @@ El detalle de cada versión, con los problemas encontrados y los pendientes, est
 - Botones con nombre concreto: Nuevo reporte, Editar servicio, Duplicar servicio, Descargar informe, Descargar cumplido, Escanear precinto.
 - Telegram: la firma de quien recibe llega con la entrega (también al reenviar).
 - Enlace «Descargar cumplido (PDF)» del correo: solo pantalla de descarga, sin mostrar el documento.
+- PDF nuevo (5 diseños): «Fotos de los reportes» con fecha, lugar y quién; fotos con sello en el teléfono y en el correo.
+- Formulario: «Enviar reporte» (nuevo) y «Guardar reporte» (al editar).
 
 ## 1.9.84 (25-nov-2026)
 
