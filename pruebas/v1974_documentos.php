@@ -17,7 +17,7 @@ $marca = function ($docs, $extra = []) use ($cfg0) { $c = $cfg0 ?: []; $c['marca
 do { $P = random_int(20000, 40000); $s0 = @fsockopen('127.0.0.1', $P); if ($s0) fclose($s0); } while ($s0);
 try {
   $tx = tx_ini();
-  doc_put('servicios/' . $sid, ['numero' => 'GUIA-74', 'cliente' => 'Cliente Setenta', 'origen' => 'Cali', 'destino' => 'Bogotá', 'origenCoords' => '3.45,-76.53', 'destExacto' => true, 'destCoords' => '4.71,-74.07', 'placa' => 'TRK744', 'precintos' => ['P-74'], 'estado' => 'ruta', 'inicioRuta' => $iso(10), 'tokenPublico' => $tk,
+  doc_put('servicios/' . $sid, ['numero' => 'GUIA-74', 'cliente' => 'Cliente Setenta', 'origen' => 'Cali', 'destino' => 'Bogotá', 'origenCoords' => '3.45,-76.53', 'destExacto' => true, 'destCoords' => '4.71,-74.07', 'placa' => 'TRK744', 'precintos' => ['P-74'], 'estado' => 'ruta', 'inicioRuta' => $iso(10), 'coords' => '4.4,-75.0', 'tokenPublico' => $tk,
     'conductor' => ['nombre' => 'Chofer Setenta', 'cedula' => 'CC-1111', 'tel' => '+57 3001110001'], 'escolta' => ['nombre' => 'Custodio Uno', 'cedula' => 'CC-2222', 'tel' => '+57 3001110002', 'armado' => true, 'tipoVeh' => 'moto', 'vehiculo' => 'MOT22A'],
     'escolta2' => ['nombre' => 'Custodio Dos', 'cedula' => 'CC-3333', 'armado' => false]], 'prueba');
   foreach ([[10, 'Bodega Setenta', 'Inicio de ruta', '3.5,-76.5', 'ruta'], [5, 'Alto Setenta', 'Congestión vehicular', '', 'detenido']] as $k => $h)
@@ -44,6 +44,12 @@ try {
   require_once 'lib/docs_ejemplo.php'; $antes = (int) q1("SELECT COUNT(*) c FROM docs")['c'];
   $x1 = docs_ejemplo_correo('nov', 'B'); $x2 = docs_ejemplo_correo('cum', 'C'); $x3 = docs_ejemplo_correo('cum', 'clasico');
   $T('«Ver ejemplo»: arma el correo con la plantilla pedida (B, C y clásico) y datos de demostración', strpos($x1['html'], 'QUIÉN LLEVA SU CARGA') !== false && strpos($x2['html'], 'COMENTARIO') === false && strpos($x2['html'], 'GUÍA EJ-261124-001') !== false && strpos($x3['html'], 'CHOFER Y CUSTODIOS DEL SERVICIO') === false && strpos($x1['asunto'], '[Ejemplo]') === 0);
+  $env = []; $nEnv = docs_prueba_enviar('prueba74@ejemplo.test', function ($para, $as, $tx, $ht) use (&$env) { $env[] = [$para, $as, strlen($ht)]; });
+  $T('1.9.75 «Enviar un correo de prueba»: dos correos con el destinatario en una lista (antes: TypeError de array_map)', $nEnv === 2 && count($env) === 2 && $env[0][0] === ['prueba74@ejemplo.test'] && $env[1][2] > 1000);
+  $s5 = ['inicioRuta' => gmdate('c', time() - 30 * 3600), 'origenCoords' => '7.83,-72.47', 'destExacto' => true, 'destCoords' => '7.81,-72.44', 'origen' => 'Villa', 'destino' => 'San Antonio'];
+  $T('1.9.75 llegada estimada: sin posición y con la hora planificada ya vencida no se muestra una hora pasada', crep_eta_ts($s5) === null);
+  $s5['coords'] = '7.82,-72.46'; $e5 = crep_eta_ts($s5);
+  $T('1.9.75 llegada estimada: con la posición actual = ahora + lo que falta (en el futuro) y avance por km', $e5 !== null && $e5 > time() && $e5 < time() + 3600 && is_int(crep_avance($s5)));
   $T('«Ver ejemplo» no guarda nada en la base de datos', (int) q1("SELECT COUNT(*) c FROM docs")['c'] === $antes && !doc_get('servicios/ejemplo'));
   // API pública y endpoints
   $tx = tx_ini(); $s = doc_get('servicios/' . $sid); $s['estado'] = 'ruta'; doc_put('servicios/' . $sid, $s, 'prueba'); if ($tx) tx_ok();

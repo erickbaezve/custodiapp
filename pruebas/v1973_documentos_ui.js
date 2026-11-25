@@ -17,10 +17,10 @@ const srv=http.createServer((q,s)=>{s.writeHead(q.url==='/'?200:404,{'Content-Ty
   const sel=await p.evaluate(()=>({card:!!document.querySelector('[data-docsel="nov|B"]'),opts:[...document.querySelectorAll('[data-docsel^="nov|"]')].map(x=>x.dataset.docsel),pdf:[...document.querySelectorAll('[data-docsel^="pdfr|"]')].map(x=>x.textContent),pub:document.querySelectorAll('[data-docsel^="pub|"]').length,chk:document.querySelectorAll('[data-docopc]').length,on:document.querySelector('[data-docsel="nov|A"]').getAttribute('aria-pressed')}));
   T('Personalización muestra el diseño de cada documento: correo de novedad con Clásico, A, B y C ('+sel.opts.join(' ')+')',sel.card&&sel.opts.length===4);
   T('PDF del reporte con Clásico, A, B y C; link público con Clásico y A; 4 opciones de qué mostrar; por defecto A',sel.pdf.length===4&&sel.pub===2&&sel.chk===4&&sel.on==='true');
-  await p.click('[data-docsel="nov|B"]');await p.click('[data-docsel="cum|C"]');await p.waitForTimeout(100);
+  await p.click('[data-docsel="nov|B"]');await p.click('[data-docsel="cum|C"]');await p.click('[data-docguardar]');await p.waitForTimeout(100);
   const g1=await p.evaluate(()=>{const u=window.__set.filter(x=>x[0]==='config/general').pop();return u&&u[1].marca});
   T('elegir B para la novedad y C para el cumplido queda guardado para toda la empresa',g1&&g1.docs&&g1.docs.nov==='B'&&g1.docs.cum==='C'&&g1.nombre==='Empresa Prueba');
-  await p.evaluate(()=>{__ev('render')(true)});await p.uncheck('[data-docopc="rutas"]');await p.waitForTimeout(100);
+  await p.evaluate(()=>{__ev('render')(true)});await p.uncheck('[data-docopc="rutas"]');await p.click('[data-docguardar]');await p.waitForTimeout(100);
   const g2=await p.evaluate(()=>{const u=window.__set.filter(x=>x[0]==='config/general').pop();return u&&u[1].marca});
   T('apagar «Mapa con la ruta planificada…» guarda docsOpc.rutas = false y conserva lo demás',g2&&g2.docsOpc&&g2.docsOpc.rutas===false&&g2.docs.nov==='B');
   // PDF nuevo

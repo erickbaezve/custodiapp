@@ -255,7 +255,7 @@ if ($r === 'seguimiento') {
     /* 1.9.74: llegada estimada, avance, km planificados y recorridos; firma y foto de la entrega (solo las ya publicadas para el enlace) */
     $rec = crep_doc_opc('rutas') ? (function () use ($row) { require_once __DIR__ . '/../lib/gps.php'; return gps_recorrido_servicio(substr($row['path'], 10), 300); })() : [];
     $rinf = crep_ruta_info($s); $etaT = crep_eta_ts($s); $iniT = strtotime((string) ($s['inicioRuta'] ?? '')) ?: 0;
-    $avance = !empty($s['entregadoEn']) ? 100 : ($etaT && $iniT && $etaT > $iniT ? max(1, min(99, (int) round((time() - $iniT) * 100 / ($etaT - $iniT)))) : null);
+    $avance = crep_avance($s);
     $pubI = (array) ($s['pubImgs'] ?? []); $uI = fn($id) => 'api/index.php?r=pub_img&t=' . $tk . '&id=' . $id; $fI = ''; $pI = '';
     if (!empty($s['entregadoEn']) && isset($entR)) { if (preg_match('/^[a-f0-9]{32}$/', (string) ($entR['firma'] ?? '')) && in_array($entR['firma'], $pubI, true)) $fI = $uI($entR['firma']); foreach ((array) ($entR['fotos'] ?? []) as $x) if (preg_match('/^[a-f0-9]{32}$/', (string) $x) && in_array($x, $pubI, true)) { $pI = $uI($x); break; } }
     $c = $s['conductor'] ?? []; $es = $s['escolta'] ?? []; $mostrar = ($s['contactoVisitante'] ?? ($m['contactoVisitante'] ?? true)) !== false;

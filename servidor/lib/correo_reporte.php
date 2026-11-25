@@ -282,7 +282,7 @@ function crep_armar($sid, $s, $r, $o = []) {
             'datos' => array_values(array_filter([['Camión', $placa], ['Precintos', $P ? implode(', ', $P) : 'Sin precinto'], ['Cliente', (string) ($s['cliente'] ?? '')], $tipoE !== 'fin' && ($eta = crep_eta_ts($s)) ? ['Llegada estimada', crep_fcorta(gmdate('c', $eta))] : ['Inicio de ruta', $ini ? crep_fcorta($ini) : '']], fn($d) => trim((string) $d[1]) !== '')),
             'kpis' => array_values(array_filter([['Duración', $dur], $kmReal ? ['Recorrido', $kmReal . ' km'] : null, ['Reportes', (string) $nH], ['Precintos', $npre ? ($precRoto ? 'Con novedad' : 'Intactos') : 'Sin precintos']])),
             'kmPlan' => $rinfo['km'], 'kmReal' => $kmReal, 'personas' => crep_personas_contacto($personas, crep_doc_opc('tel')), 'placa' => (string) ($s['placa'] ?? ''),
-            'iniTxt' => $ini ? crep_fcorta($ini) : '', 'etaTxt' => ($eta2 = crep_eta_ts($s)) ? crep_fcorta(gmdate('c', $eta2)) : '', 'avance' => ($eta2 && $ini && ($i0 = strtotime((string) $ini)) && $eta2 > $i0) ? max(1, min(99, (int) round((strtotime((string) ($r['t'] ?? 'now')) - $i0) * 100 / ($eta2 - $i0)))) : null,
+            'iniTxt' => $ini ? crep_fcorta($ini) : '', 'etaTxt' => ($eta2 = crep_eta_ts($s)) ? crep_fcorta(gmdate('c', $eta2)) : '', 'avance' => crep_avance($s),
             'kmTxt' => $rinfo['km'] ? $rinfo['km'] . ' km' : '',
             'eslogan' => (string) (($BM['eslogan'] ?? '') ?: 'Sala de control 24 h'), 'fechaDia' => crep_fdia($r['t'] ?? ''), 'fechaHora' => crep_fhora($r['t'] ?? ''),
             'pdfCum' => ($lic && !empty($IM['tk']) && $tipoE === 'fin') ? url_base() . 'seguimiento.html?t=' . $IM['tk'] . '&imprimir=cumplido' : '',

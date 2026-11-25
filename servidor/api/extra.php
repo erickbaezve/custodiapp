@@ -201,7 +201,7 @@ case 'docs_prueba': { // 1.9.74: «Enviar un correo de prueba»: el de novedad y
     solo_admin(); $b = entrada(); $para = trim((string) ($b['correo'] ?? ''));
     if (!filter_var($para, FILTER_VALIDATE_EMAIL)) err('Escriba un correo válido para la prueba.');
     require_once __DIR__ . '/../lib/docs_ejemplo.php'; require_once __DIR__ . '/../lib/correo.php';
-    foreach (['nov', 'cum'] as $t) { $x = docs_ejemplo_correo($t); enviar_correo($para, $x['asunto'], $x['texto'], $x['html']); }
+    docs_prueba_enviar($para);
     auditar('docs_prueba', 'Correo de prueba de los diseños a ' . $para); responder(['ok' => true, 'enviados' => 2]);
 }
 case 'servicio_recorrido': { // 1.9.73: recorrido real del servicio (mapa del correo y del PDF)

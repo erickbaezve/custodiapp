@@ -31,6 +31,21 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.75 · 25 de noviembre de 2026 (Claude) — Pedidos del dueño sobre la 1.9.74
+
+**Por qué:** el dueño probó la 1.9.74 en producción y reportó: (1) «Enviar un correo de prueba» daba error interno; (2) el mapa del link público era una línea recta; (3) llegada estimada vencida (23 nov 4:47 p. m. con el servicio aún en ruta, «99 %») y «En vivo · hace 9 h»; (4) pidió los datos del servicio primero en el link público; (5) el correo B se veía raro (modo oscuro de Gmail en iPhone, «NOVEDAD NORMAL» con «!»); (6) no había botón para guardar la configuración; (7) un selector más visual; (8) «Ver ejemplo» corría los márgenes: pidió ventana emergente.
+
+**Qué se hizo:**
+- `api/extra.php` + `lib/docs_ejemplo.php`: `docs_prueba_enviar()` pasa el destinatario en una lista (`enviar_correo` espera un arreglo: TypeError en `array_map`).
+- `seguimiento.js`: `rutaVial()` pide la ruta por carretera a OSRM (permitido en la CSP) y reemplaza la línea recta; si OSRM no responde queda la línea entre puntos. «En vivo» solo con posición de menos de 15 min; si no, «Última posición hace …». Orden: estado → su carga → ubicación y mapa → etapas → reportes → contacto.
+- `correo_plantillas.php`: `crep_km_falta`, `crep_eta_ts` (con posición: ahora + km que faltan a 50 km/h, nunca antes de lo planificado; sin posición: solo si no está vencida) y `crep_avance` (por km si hay posición). Mismo criterio en la app (`docRuta`).
+- Correo B: franja «Reporte en ruta» con ✓ para reportes sin novedad; logo de imagen sobre recuadro blanco en la cabecera oscura; botones de contacto con `background-image` del mismo color (Gmail en modo oscuro no aclara las imágenes de fondo; el ícono blanco quedaba invisible); `color-scheme: light only` en todos los correos.
+- Panel: borrador (`st.docsBorr`) hasta **Guardar**/«Descartar», barra fija «Hay cambios sin guardar»; miniaturas SVG por diseño (`docsMini`); «Ver ejemplo» en ventana emergente directamente en `<body>` (`docsModalPintar`, pantalla completa en el celular, Escape y clic afuera cierran; el PDF se escala a tamaño carta). El ejemplo del PDF trae coordenadas para mostrar avance y llegada estimada.
+
+**Problemas encontrados:** el modo oscuro de Gmail en iPhone invierte todos los colores del correo (no respeta `color-scheme`); el ajuste evita lo que se rompía (íconos y logo), pero el correo se verá con colores invertidos en ese modo. El link público en el navegador de pruebas no llega a OSRM (sin red): se verificó el respaldo.
+
+**Pruebas:** `v1974_documentos` (22: correo de prueba con lista, llegada estimada vencida/actual) y `v1974_documentos_ui` / `v1973_documentos_ui` actualizadas a «Guardar» y a la ventana emergente.
+
 ## 1.9.74 · 24 de noviembre de 2026 (Claude) — Diseños iguales a la propuesta, pantalla «Diseño de correos y documentos», cumplido con chofer y custodios
 
 **Por qué:** el dueño revisó la 1.9.73 y pidió que todo quedara igual a la propuesta aprobada («no quiero volver a repetir»), que el PDF de trazabilidad GPS tuviera el formato nuevo, que el cumplido llevara los datos del chofer y los custodios después del cliente y antes del mapa (con ese cumplido cobran), que el equipo del servicio fuera en 2 columnas en PC (3 → 2 + 1) con la guía arriba a la derecha, y preguntó dónde se elige el formato (debía estar visible en el panel).

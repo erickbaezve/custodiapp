@@ -28,3 +28,8 @@ function docs_ejemplo_correo($tipo, $tpl = null) {
     finally { unset($GLOBALS['CREP_HIST_DEMO'], $GLOBALS['CREP_TPL_FORZADO']); }
     return ['asunto' => '[Ejemplo] ' . $x['subject'], 'texto' => $x['body'], 'html' => $x['htmlBody']];
 }
+/* «Enviar un correo de prueba»: el de novedad y el de cumplido con los diseños guardados. $enviar se cambia en las pruebas. */
+function docs_prueba_enviar($para, $enviar = 'enviar_correo') {
+    foreach (['nov', 'cum'] as $t) { $x = docs_ejemplo_correo($t); $enviar([$para], $x['asunto'], $x['texto'], $x['html']); } // 1.9.75: el destinatario va en una lista (antes: TypeError en array_map)
+    return 2;
+}

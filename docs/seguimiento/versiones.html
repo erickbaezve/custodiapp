@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.74",
+  actual: "1.9.75",
   fechaActual: "24 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.75", fecha: "25 nov 2026", titulo: "Correo de prueba, Guardar, mapa por carretera y llegada estimada",
+      chips: [["ok","PRUEBAS"],["ok","Botón Guardar"],["ok","Mapa por carretera"]],
+      hecho: ["«Enviar un correo de prueba» funciona.","Botón Guardar, miniaturas de cada diseño y ejemplo en ventana emergente.","Mapa del link público por carretera y datos del servicio primero.","Llegada estimada con la posición actual, sin horas vencidas; «En vivo» solo si es reciente.","Correo B: «Reporte en ruta», logo legible y botones visibles en el modo oscuro de Gmail."],
+      problemas: ["El correo de prueba fallaba porque el destinatario iba como texto y no en lista.","El modo oscuro de Gmail en iPhone invierte los colores de cualquier correo."],
+      archivos: ["servidor/lib/docs_ejemplo.php","servidor/lib/correo_plantillas.php","servidor/seguimiento.js","app/rastreo.html"]
+    },
     {
       v: "1.9.74", fecha: "24 nov 2026", titulo: "Diseños iguales a la propuesta y cumplido para cobrar",
       chips: [["ok","3003/3003 pruebas"],["ok","Pantalla propia de diseño"],["ok","Cumplido con chofer y custodios"]],

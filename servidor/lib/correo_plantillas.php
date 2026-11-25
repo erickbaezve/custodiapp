@@ -84,7 +84,7 @@ function ct_paradas($M) {
 function ct_ico($href, $ico, $txt, $bg, $forma) {
     $IB = url_base() . 'icons/correo/';
     if ($forma === 'borde') return '<a href="' . crep_e($href) . '" title="' . $txt . '" style="display:inline-block;border:1px solid #d5dbe2;border-radius:10px;padding:10px;line-height:0;margin-left:6px;text-decoration:none"><img src="' . $IB . $ico . '-k.png" width="18" height="18" alt="' . $txt . '" style="display:block;width:18px;height:18px;border:0"></a>';
-    return '<a href="' . crep_e($href) . '" title="' . $txt . '" style="display:inline-block;background:' . $bg . ';border-radius:' . ($forma === 'circ' ? '20px' : '10px') . ';padding:11px;line-height:0;margin-left:6px;text-decoration:none"><img src="' . $IB . $ico . '-w.png" width="18" height="18" alt="' . $txt . '" style="display:block;width:18px;height:18px;border:0"></a>';
+    return '<a href="' . crep_e($href) . '" title="' . $txt . '" style="display:inline-block;background:' . $bg . ';background-image:linear-gradient(' . $bg . ',' . $bg . ');border-radius:' . ($forma === 'circ' ? '20px' : '10px') . ';padding:11px;line-height:0;margin-left:6px;text-decoration:none"><img src="' . $IB . $ico . '-w.png" width="18" height="18" alt="' . $txt . '" style="display:block;width:18px;height:18px;border:0"></a>';
 }
 function ct_equipo($M, $forma = 'cuad') {
     if (!crep_doc_opc('equipo') || !$M['personas']) return '';
@@ -166,7 +166,7 @@ function ct_fotos($M) { return $M['nAdj'] ? '<div style="font-size:14px;color:#1
 
 /* envoltorio: estilos para el celular (Gmail y Apple Mail respetan @media) */
 function ct_doc($fondo, $ancho, $cuerpo) {
-    return '<style>@media only screen and (max-width:620px){.eq{padding:0!important}.cs{display:block!important;width:100%!important;box-sizing:border-box}.pd{padding-left:14px!important;padding-right:14px!important}.big{font-size:26px!important}}</style>'
+    return '<meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><style>:root{color-scheme:light only;supported-color-schemes:light only}@media only screen and (max-width:620px){.eq{padding:0!important}.cs{display:block!important;width:100%!important;box-sizing:border-box}.pd{padding-left:14px!important;padding-right:14px!important}.big{font-size:26px!important}}</style>'
         . '<div style="background:' . $fondo . ';padding:16px 6px;font-family:Arial,Helvetica,sans-serif;color:#16202b;width:100%;box-sizing:border-box;overflow-wrap:anywhere;word-break:break-word">'
         . '<table width="100%" cellpadding="0" cellspacing="0" style="width:100%;max-width:' . $ancho . 'px;margin:0 auto;border-collapse:collapse">' . $cuerpo . '</table></div>';
 }
@@ -254,12 +254,13 @@ function crep_tpl_A_fin($M) {
 /* ---------- B · Línea de tiempo ---------- */
 function crep_tpl_B($M) {
     $fin = $M['tipo'] === 'fin'; $BK = $M['BK']; $I = $M['BKI'];
-    $h = '<tr><td class="pd" style="background:' . $BK . ';padding:20px 22px;border-radius:14px 14px 0 0"><table width="100%" cellpadding="0" cellspacing="0"><tr><td width="56" valign="middle" style="padding-right:12px">' . ct_logo($M, 44, $M['BC'], $M['BCi']) . '</td><td valign="middle"><div style="font-size:16px;font-weight:bold;color:' . $I . '">' . crep_e($M['empresa']) . '</div><div style="font-size:12px;color:' . crep_ajusta('#c4ccd6', $BK, 4.5) . '">' . crep_e($M['fecha']) . '</div></td></tr></table>'
+    $h = '<tr><td class="pd" style="background:' . $BK . ';padding:20px 22px;border-radius:14px 14px 0 0"><table width="100%" cellpadding="0" cellspacing="0"><tr><td width="56" valign="middle" style="padding-right:12px">' . ($M['logo'] !== '' ? '<div style="display:inline-block;background:#ffffff;border-radius:8px;padding:5px 8px">' . ct_logo($M, 40, $M['BC'], $M['BCi']) . '</div>' : ct_logo($M, 44, $M['BC'], $M['BCi'])) . '</td><td valign="middle"><div style="font-size:16px;font-weight:bold;color:' . $I . '">' . crep_e($M['empresa']) . '</div><div style="font-size:12px;color:' . crep_ajusta('#c4ccd6', $BK, 4.5) . '">' . crep_e($M['fecha']) . '</div></td></tr></table>'
         . '<div style="padding-top:14px">' . ct_barras($M, 38, false) . '</div>'
         . '<div style="padding-top:12px">' . ct_ruta($M, 30, $I, $M['BCt']) . '</div><div style="font-size:13px;color:' . crep_ajusta('#c4ccd6', $BK, 4.5) . ';padding-top:4px">' . crep_e(implode(' · ', array_filter([$M['rutaTxt'], $M['placa']]))) . '</div></td></tr>';
     [$bg, $fg, $lab] = CREP_NIV_COL[$fin ? 'fin' : ($M['tipo'] === 'ini' ? 'ini' : $M['nivel'])];
-    $ban = $fin ? 'CARGA ENTREGADA' : ($M['tipo'] === 'ini' ? 'INICIO DEL SERVICIO' : 'NOVEDAD ' . mb_strtoupper($lab));
-    $h .= '<tr><td class="pd" style="background:' . $fg . ';padding:14px 22px;color:#ffffff"><table cellpadding="0" cellspacing="0"><tr><td width="40" valign="middle" style="padding-right:12px"><div style="width:26px;height:26px;line-height:24px;border:2px solid #ffffff;border-radius:15px;text-align:center;font-weight:bold;font-size:15px;color:#ffffff">' . ($fin ? '&#10003;' : ($M['tipo'] === 'ini' ? '&#8594;' : '!')) . '</div></td><td valign="middle" style="color:#ffffff"><div style="font-size:12px;font-weight:bold;letter-spacing:1.2px">' . $ban . '</div><div style="font-size:19px;font-weight:bold;padding-top:2px">' . crep_e($fin ? $M['fecha'] : ($M['novTipo'] ?: 'Sin novedad')) . '</div></td></tr></table></td></tr>';
+    $ok = !$fin && $M['tipo'] !== 'ini' && $M['nivel'] === 'ok';
+    $ban = $fin ? 'CARGA ENTREGADA' : ($M['tipo'] === 'ini' ? 'INICIO DEL SERVICIO' : ($ok ? 'REPORTE EN RUTA' : 'NOVEDAD ' . mb_strtoupper($lab)));
+    $h .= '<tr><td class="pd" style="background:' . $fg . ';padding:14px 22px;color:#ffffff"><table cellpadding="0" cellspacing="0"><tr><td width="40" valign="middle" style="padding-right:12px"><div style="width:26px;height:26px;line-height:24px;border:2px solid #ffffff;border-radius:15px;text-align:center;font-weight:bold;font-size:15px;color:#ffffff">' . ($fin || $ok ? '&#10003;' : ($M['tipo'] === 'ini' ? '&#8594;' : '!')) . '</div></td><td valign="middle" style="color:#ffffff"><div style="font-size:12px;font-weight:bold;letter-spacing:1.2px">' . $ban . '</div><div style="font-size:19px;font-weight:bold;padding-top:2px">' . crep_e($fin ? $M['fecha'] : ($M['novTipo'] ?: 'Sin novedad')) . '</div></td></tr></table></td></tr>';
     $cuerpo = ct_reenvio($M) . ($fin ? ct_ubic($M, 'LUGAR DE ENTREGA') : preg_replace('#^<div[^>]*>DÓNDE ESTÁ</div>#u', '', ct_ubic($M, 'DÓNDE ESTÁ'))) . ($M['novDet'] !== '' && !$fin ? '<div style="font-size:15px;line-height:1.45;padding-top:10px">' . crep_e($M['novDet']) . '</div>' : '')
         . ($fin ? '<div style="padding-top:14px">' . ct_datos($M['kpis']) . '</div><div style="padding-top:14px">' . ct_entrega($M) . '</div>' : '')
         . ($fin && ct_equipo_cum($M) !== '' ? '<div style="padding-top:16px">' . ct_equipo_cum($M) . '</div>' : '') . (ct_mapa($M) !== '' ? '<div style="padding-top:14px">' . ct_mapa($M) . '</div>' : '') . (ct_fotos($M) !== '' ? '<div style="padding-top:10px">' . ct_fotos($M) . '</div>' : '');
@@ -334,7 +335,20 @@ function crep_ruta_info($s) {
     if (!$a || !$b) return ['h' => null, 'km' => null];
     $km = crep_dist_km($a, $b) * 1.3; return ['h' => round(($km / 50 + 0.5) * 10) / 10, 'km' => (int) round($km)];
 }
-function crep_eta_ts($s) { $ini = strtotime((string) ($s['inicioRuta'] ?? '')); if (!$ini || !empty($s['entregadoEn'])) return null; $i = crep_ruta_info($s); return $i['h'] ? (int) ($ini + $i['h'] * 3600) : null; }
+/* 1.9.75: km que faltan (posición más reciente → destino, por carretera ≈ línea recta × 1,3) */
+function crep_km_falta($s) {
+    $d = (!empty($s['destExacto']) ? crep_ll($s['destCoords'] ?? '') : null) ?: crep_ciudad_ll($s['destino'] ?? ''); if (!$d) return null;
+    $p = crep_ll($s['gpsVivo']['coords'] ?? '') ?: crep_ll($s['coords'] ?? ''); return $p ? crep_dist_km($p, $d) * 1.3 : null;
+}
+/* llegada estimada: con la posición actual, ahora + lo que falta a 50 km/h (nunca antes de lo planificado); sin posición, lo planificado
+   (inicio + horas de la ruta) solo si todavía no pasó: no se muestra una hora vencida */
+function crep_eta_ts($s) { $ini = strtotime((string) ($s['inicioRuta'] ?? '')); if (!$ini || !empty($s['entregadoEn'])) return null; $i = crep_ruta_info($s);
+    $plan = $i['h'] ? (int) ($ini + $i['h'] * 3600) : null; $kf = crep_km_falta($s);
+    if ($kf !== null) { $alt = (int) (time() + ($kf / 50 + 0.15) * 3600); return $plan ? max($plan, $alt) : $alt; }
+    return $plan && $plan > time() ? $plan : null; }
+function crep_avance($s) { if (!empty($s['entregadoEn'])) return 100; $ini = strtotime((string) ($s['inicioRuta'] ?? '')); if (!$ini) return null; $i = crep_ruta_info($s); $kf = crep_km_falta($s);
+    if ($kf !== null && $i['km']) return max(1, min(99, (int) round((1 - $kf / $i['km']) * 100)));
+    $eta = crep_eta_ts($s); return $eta && $eta > $ini ? max(1, min(99, (int) round((time() - $ini) * 100 / ($eta - $ini)))) : null; }
 function crep_km_real($P) { $t = 0; for ($i = 1; $i < count($P); $i++) $t += crep_dist_km($P[$i - 1], $P[$i]); return $t > 0 ? (int) round($t) : null; }
 /* personas del servicio con sus canales: teléfono (llamar y WhatsApp) y Telegram de su ficha; $contacto = false los quita */
 function crep_personas_contacto($P, $contacto = true) {

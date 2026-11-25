@@ -17,12 +17,12 @@ const srv=http.createServer((q,s)=>{s.writeHead(q.url==='/'?200:404,{'Content-Ty
     st.view='documentos';__ev('render')(true)});
   const pan=await p.evaluate(()=>({menu:/Diseño de correos y documentos/.test(document.body.innerHTML),k:['nov','cum','pdfr','pdfc','pub'].map(k=>document.querySelectorAll('[data-docsel^="'+k+'|"]').length),ver:document.querySelectorAll('[data-docver]').length,pr:document.querySelector('[data-docsel="pdfr|A"]').getAttribute('aria-pressed')}));
   T('pantalla propia con los 5 documentos (4·4·4·4·2 opciones: '+pan.k.join('·')+') y «Ver ejemplo» en cada uno; el PDF viejo «A» se respeta',pan.menu&&pan.k.join()==='4,4,4,4,2'&&pan.ver===5&&pan.pr==='true');
-  await p.click('[data-docsel="pdfc|C"]');await p.waitForTimeout(100);
+  await p.click('[data-docsel="pdfc|C"]');await p.waitForTimeout(50);const sinG=await p.evaluate(()=>(window.__set||[]).length);await p.click('[data-docguardar]');await p.waitForTimeout(100);
   const g=await p.evaluate(()=>{const u=window.__set.filter(x=>x[0]==='config/general').pop();return u&&u[1].marca.docs});
-  T('elegir C para el PDF del cumplido lo guarda y conserva el del reporte',g&&g.pdfc==='C'&&g.pdfr==='A'&&!('pdf' in g));
+  T('elegir C para el PDF del cumplido no guarda hasta «Guardar»; luego lo guarda y conserva el del reporte',sinG===0&&g&&g.pdfc==='C'&&g.pdfr==='A'&&!('pdf' in g));
   await p.evaluate(()=>{__ev('render')(true)});await p.click('[data-docver="pdfc"]');await p.waitForTimeout(400);
-  const ej=await p.evaluate(()=>{const f=document.querySelector('.docvista-f');return{f:!!f,w:f&&f.style.width,h:f?f.getAttribute('srcdoc')||'':''}});
-  T('«Ver ejemplo» del PDF del cumplido: tamaño carta con chofer y custodios de demostración',ej.f&&ej.w==='816px'&&/CUMPLIDO DE ENTREGA/.test(ej.h)&&/Chofer de Ejemplo/.test(ej.h)&&/12\.345\.678/.test(ej.h));
+  const ej=await p.evaluate(()=>{const f=document.querySelector('.docmodal .docvista-f');return{f:!!f,w:f&&f.style.width,h:f?f.getAttribute('srcdoc')||'':'',sx:document.documentElement.scrollWidth<=window.innerWidth+1}});
+  T('«Ver ejemplo» del PDF del cumplido en ventana emergente (sin correr el margen): tamaño carta con chofer y custodios de demostración',ej.f&&ej.sx&&ej.w==='816px'&&/CUMPLIDO DE ENTREGA/.test(ej.h)&&/Chofer de Ejemplo/.test(ej.h)&&/12\.345\.678/.test(ej.h));
   const pdf=await p.evaluate(()=>{const st=__ev('st');st.config.marca.docsOpc={};st.catalog={rutas:[{origen:'Cali (Valle)',destino:'Bogotá (Cundinamarca)',km:'462',horas:'40'}]};st._rutaKm={sid:'s74',plan:462,real:471};
     const H=h=>new Date(Date.now()-h*36e5).toISOString();
     const s={id:'s74',numero:'GUIA-74',cliente:'Cliente Setenta',origen:'Cali (Valle)',destino:'Bogotá (Cundinamarca)',placa:'TRK744',marca:'Ford',precintos:['P-74'],inicioRuta:H(10),entregadoEn:H(0),conductor:{nombre:'Chofer Setenta',cedula:'CC-1111',tel:'+57 3001110001'},escolta:{nombre:'Custodio Uno',cedula:'CC-2222',armado:true,tipoVeh:'moto',vehiculo:'MOT22A'},escolta2:{nombre:'Custodio Dos',cedula:'CC-3333'}};

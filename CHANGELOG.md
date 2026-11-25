@@ -2,6 +2,14 @@
 
 El detalle de cada versión, con los problemas encontrados y los pendientes, está en `docs/BITACORA.md`. Los informes de auditoría están en `docs/auditoria/`.
 
+## 1.9.75 (25-nov-2026)
+
+- «Enviar un correo de prueba» funciona (antes: error interno).
+- Diseño de correos y documentos: botón **Guardar** (y «Descartar»), selector con miniaturas y «Ver ejemplo» en ventana emergente.
+- Link público: mapa por carretera, datos del servicio primero, «En vivo» solo con posición reciente.
+- Llegada estimada con la posición actual; nunca una hora vencida.
+- Correo B: «Reporte en ruta» para reportes sin novedad, logo legible en la cabecera oscura, botones visibles en el modo oscuro de Gmail.
+
 ## 1.9.74 (24-nov-2026)
 
 - **Diseños iguales a la propuesta aprobada** en los correos A, B y C (novedad y cumplido), los PDF y el link público.
