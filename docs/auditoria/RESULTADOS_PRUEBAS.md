@@ -105,6 +105,10 @@ No ejecutables aquí (pendientes, no aprobadas): apps Android/iOS/escritorio, `d
 - El VPS de staging.
 - El bucket de producción.
 
+## 1.9.89 (26-nov-2026, incluye la 1.9.88)
+
+**Suite completa: 3276/3276 comprobaciones**, versión 1.9.89, con MariaDB y S3 reales (incluye `v1989_telegram_paradas` 8/8, `v1989_fotos_diag` 5/5, `v1988_paradas_espera` 9/9 y `v1925_paradas_ui` actualizada 9/9). En una corrida anterior falló 1 vez la prueba intermitente conocida de rotación simultánea de sesión en MariaDB (AUTH-05, diagnosticada en 1.9.69/1.9.70); la corrida completa siguiente pasó entera.
+
 ## 1.9.87 (26-nov-2026)
 
 **Suite completa: 3254/3254 comprobaciones**, versión 1.9.87, con MariaDB y S3 reales (incluye `v1987_seguridad` 9/9: 140 rutas sin sesión y por rol, datos ajenos, fotos sin EXIF y búsqueda de claves; y `v1987_reportes_enviados` 4/4).

@@ -1,6 +1,6 @@
-# Custodiapp 1.9.87 — huellas SHA-256. Comprobar: sha256sum -c SHA256SUMS.txt (en la carpeta de entregas, con los zip internos en Custodiapp-v1.9.87/)
-aab934a1567bb63724bb4d714e4126d7e559a6b7f36f99483b47c9880ae1751c  Custodiapp-v1.9.87.zip
-6cda2999d5f91cba21db480d6076121a9cba0ed432c0316edb0ed2eee6da147b  Custodiapp-v1.9.87/custodiapp-proyecto.zip
-5889f07466f6caa8776b47af9adf91be0e5afa47a29d62aa1bc0d53c56db68fd  Custodiapp-v1.9.87/rastreo-apps.zip
-b1e117b5a9a896b8f2cd841c4a2348827393bcd34c0304c3a3ec4cbcf20e117c  Custodiapp-v1.9.87/rastreo-instalador.zip
-1d21fb355cf87d8b2c17c302b665e03915eba4fb3435f72b9d9ca994b051772f  Custodiapp-v1.9.87/rastreo-licencias.zip
+# Custodiapp 1.9.89 — huellas SHA-256. Comprobar: sha256sum -c SHA256SUMS.txt (en la carpeta de entregas, con los zip internos en Custodiapp-v1.9.89/)
+afe31d8b8cd20569d5691fed4dfb3b68366514151b4e06f2531ccc01b4d43a0c  Custodiapp-v1.9.89.zip
+5d3f2e0897adfd404c9ebe3faf0d7b872c2544b4303ea800bd2e65632880e4e7  Custodiapp-v1.9.89/custodiapp-proyecto.zip
+5889f07466f6caa8776b47af9adf91be0e5afa47a29d62aa1bc0d53c56db68fd  Custodiapp-v1.9.89/rastreo-apps.zip
+8b5ecb2e1396bb157b5188c2345272708e4345ae53e68ecd8e9e4cb14f62bd8b  Custodiapp-v1.9.89/rastreo-instalador.zip
+479c617180e0cd9c92720f9c0dc7acae35630b62cc978979b6709e60ef7caaef  Custodiapp-v1.9.89/rastreo-licencias.zip
