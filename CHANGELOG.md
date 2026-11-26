@@ -8,6 +8,7 @@ El detalle de cada versión, con los problemas encontrados y los pendientes, est
 - Corregido: `primer_admin` y `telegram_estado` solo para coordinadores y operadores.
 - Fotos siempre sin datos ocultos (EXIF/XMP: ubicación GPS, modelo), con la orientación aplicada.
 - `herramientas/buscar_secretos.py`: el empaquetador se niega si hay claves pegadas en el código.
+- Panel del custodio y chofer: «Reportes enviados» solo de servicios activos.
 
 ## 1.9.86 (25-nov-2026)
 

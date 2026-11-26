@@ -4134,7 +4134,7 @@ function vEscolta(){permIniciar();return permModalHtml()+permHtml()+gtChip()+vEs
 function vEscolta0(){
   if(!st.srvOk)return salaCard(true,true)+'<div class="empty">Cargando servicios…</div>';
   var fq="",srvMatch=function(x){return !fq||[x.numero,x.placa,x.marca,x.cliente,x.origen,x.destino,(x.conductor||{}).nombre,(x.escolta||{}).nombre,(x.escolta2||{}).nombre,(x.precintos||[]).join(" ")].some(function(v){return norm(v).indexOf(fq)>=0})};
-  var L=misServicios().filter(srvMatch),P=(st.misProp||[]).filter(function(p){var sv=srvById(p.servicioId);return !(sv&&sv.estado==="entregado")}).filter(function(p){return !fq||[p.ubicacion,p.placa,p.numero,novTxt(p),p.rev].some(function(v){return norm(v).indexOf(fq)>=0})}),open=st.eacc||{};
+  var L=misServicios().filter(srvMatch),P=(st.misProp||[]).filter(function(p){var sv=srvById(p.servicioId);return !!(sv&&sv.estado!=="entregado")}) /* 1.9.87: solo los de servicios activos; al terminar el servicio desaparecen (antes quedaban si el servicio ya no estaba en su lista) */.filter(function(p){return !fq||[p.ubicacion,p.placa,p.numero,novTxt(p),p.rev].some(function(v){return norm(v).indexOf(fq)>=0})}),open=st.eacc||{};
   var cards=L.map(function(x){var last=P.filter(function(p){return p.servicioId===x.id})[0],a=abr(x.origen),b=abr(x.destino);
     /* 1.9.55: tarjeta ordenada: ruta y cliente al mismo nivel; guía con código de barras y precintos; datos; botones por orden de importancia
        según el momento: antes de llegar al origen «Navegar a la salida» y «Ya estoy en el punto de salida»; en el origen, el reporte de inicio;
