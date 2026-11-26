@@ -847,7 +847,7 @@ case 'foto_subir': {
     /* 1.9.87: los datos ocultos de la foto (EXIF/XMP: ubicación GPS del teléfono, modelo, fecha) se quitan siempre, también en fotos pequeñas */
     $meta = strpos($tipo, 'image/') === 0 && (strpos($bytes, 'Exif') !== false || strpos($bytes, 'http://ns.adobe.com/xap') !== false || strpos($bytes, 'eXIf') !== false || strpos($bytes, 'iTXt') !== false || strpos($bytes, 'tEXt') !== false);
     if (strpos($tipo, 'image/') === 0 && $tipo !== 'image/gif' && (strlen($bytes) > 100 * 1024 || $meta) && function_exists('imagecreatefromstring')) {
-        $cc = (doc_get('config/general')['marca']['fotoCalidad'] ?? 'media'); $Q = ['alta' => [1600, 80], 'media' => [1280, 72], 'ahorro' => [1024, 65]][$cc] ?? [1280, 72];
+        require_once __DIR__ . '/../lib/lugar.php'; $Q = foto_calidad(); // 1.9.91: una sola tabla de calidad (también la usa el sello)
         $im = @imagecreatefromstring($bytes);
         if ($im) {
             /* 1.9.87: al quitar los datos ocultos se pierde la orientación: se aplica antes para que la foto no quede girada */

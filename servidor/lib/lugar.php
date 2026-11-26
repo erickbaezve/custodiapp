@@ -75,11 +75,18 @@ function foto_mapa($lat, $lon, $z = 16) {
     $m = imagecreatetruecolor(256, 256); imagecopy($m, $c, 0, 0, (int) round($px - 128 - $x0 * 256), (int) round($py - 128 - $y0 * 256), 256, 256); img_libera($c);
     return $m;
 }
+/* 1.9.91: tamaño y calidad de las fotos según «Calidad de las fotos nuevas» (Configuración). El sello guardaba siempre al 85 %: la foto
+   sellada pesaba ~35 % más que la que mandó el teléfono, y esa es la que va en el correo y en Telegram. */
+function foto_calidad() {
+    static $Q = null; if ($Q !== null) return $Q;
+    $cc = 'media'; try { if (function_exists('doc_get')) $cc = (string) ((doc_get('config/general')['marca']['fotoCalidad'] ?? 'media') ?: 'media'); } catch (Throwable $e) {}
+    return $Q = (['alta' => [1600, 80], 'media' => [1280, 72], 'ahorro' => [1024, 65]][$cc] ?? [1280, 72]);
+}
 function foto_sello($bytes, array $d) {
     if (!function_exists('imagecreatefromstring') || !function_exists('imagettftext')) return $bytes;
     $fR = __DIR__ . '/fuentes/DejaVuSans.ttf'; $fB = __DIR__ . '/fuentes/DejaVuSans-Bold.ttf'; if (!is_file($fR) || !is_file($fB)) return $bytes;
     $im = @imagecreatefromstring($bytes); if (!$im) return $bytes;
-    $W = imagesx($im); $H = imagesy($im); $k = min(1, 1600 / max($W, $H));
+    $W = imagesx($im); $H = imagesy($im); $k = min(1, foto_calidad()[0] / max($W, $H));
     if ($k < 1) { $nn = imagecreatetruecolor((int) round($W * $k), (int) round($H * $k)); imagecopyresampled($nn, $im, 0, 0, 0, 0, imagesx($nn), imagesy($nn), $W, $H); img_libera($im); $im = $nn; $W = imagesx($im); $H = imagesy($im); }
     if (!imageistruecolor($im)) { $t = imagecreatetruecolor($W, $H); imagecopy($t, $im, 0, 0, 0, 0, $W, $H); img_libera($im); $im = $t; }
     $u = min($W, $H); $fs = max(10, (int) round($u * 0.02)); $fs2 = max(9, (int) round($fs * 0.82)); $pad = (int) round($u * 0.025); $lh = (int) round($fs * 1.45); $lh2 = (int) round($fs2 * 1.45);
@@ -130,7 +137,7 @@ function foto_sello($bytes, array $d) {
         }
         img_libera($sc);
     }
-    ob_start(); imagejpeg($im, null, 85); $o = ob_get_clean(); img_libera($im);
+    ob_start(); imagejpeg($im, null, foto_calidad()[1]); $o = ob_get_clean(); img_libera($im);
     return $o ?: $bytes;
 }
 /* datos del sello de una foto subida por la app o la web: quién (de su sesión), servicio, lugar y hora (de los datos que envía) */

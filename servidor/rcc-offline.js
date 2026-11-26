@@ -233,8 +233,8 @@ try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = n
       // 1) fotos primero
       var fotos = box.filter(function (o) { return o.k === "foto"; }), pend = {};
       // 1.9.83: si una foto no alcanzó a subir (señal débil, error temporal), el reporte que la usa espera en la cola: así la sala nunca lo recibe sin su foto
-      return fotos.reduce(function (p, o) {
-        return p.then(function () {
+      // 1.9.91: hasta 3 fotos suben a la vez (antes una por una: con señal móvil cada foto esperaba a la anterior)
+      var subir1 = function (o) {
           return photoBlob(o.fid).then(function (b) {
             if (!b) return tx("outbox", "readwrite", function (s) { s.delete(o.seq); });
             var fd = new FormData(); fd.append("id", o.fid); fd.append("carpeta", o.carpeta || ""); fd.append("archivo", b, o.fid + ".jpg"); if (o.meta) fd.append("sello", JSON.stringify(o.meta));
@@ -252,8 +252,9 @@ try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = n
               // sin conexión o error temporal: se reintenta en la próxima sincronización, sin frenar los reportes
             });
           });
-        });
-      }, Promise.resolve()).then(function () { var ids = Object.keys(pend), esp = {}; return box.filter(function (o) { if (o.k === "foto") return false; if (!ids.length) return true; var j = JSON.stringify(o.data || ""); if (esp[o.path] || ids.some(function (id) { return j.indexOf(id) >= 0; })) { esp[o.path] = 1; return false; } return true; }); });
+      };
+      var colaF = fotos.slice(), hilo = function () { var o = colaF.shift(); return o ? subir1(o).then(hilo) : Promise.resolve(); };
+      return Promise.all([hilo(), hilo(), hilo()]).then(function () { var ids = Object.keys(pend), esp = {}; return box.filter(function (o) { if (o.k === "foto") return false; if (!ids.length) return true; var j = JSON.stringify(o.data || ""); if (esp[o.path] || ids.some(function (id) { return j.indexOf(id) >= 0; })) { esp[o.path] = 1; return false; } return true; }); });
     }).then(function (ops) {
       // 2) cambios y 3) descarga
       function ronda(ops) {

@@ -31,6 +31,20 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.91 · 26 de noviembre de 2026 (Claude) — Fotos más livianas
+
+**Pedido:** «optimízame esos tiempos… ¿hay que reducirle más el tamaño a las fotos o comprimirlas?»
+
+**Medición:** el teléfono ya reduce a 1280 px al 72 % (Configuración «media»; 3–5 MB → 150–400 KB). El problema estaba después: `foto_sello` (lib/lugar.php) volvía a guardar al **85 %** y con tope de 1600 px → la foto sellada (la del correo, Telegram y el PDF) pesaba ~35 % más. Las fotos de la cola subían una por una.
+
+**Cambios:**
+- `lib/lugar.php`: `foto_calidad()` (alta 1600/80, media 1280/72, ahorro 1024/65, según `config/general.marca.fotoCalidad`); `foto_sello` usa ese tope y esa calidad.
+- `api/index.php` (`foto_subir`): usa `foto_calidad()` (antes tenía su propia tabla).
+- `servidor/rcc-offline.js`: la cola sube hasta 3 fotos a la vez (`hilo()` ×3); el límite del servidor (240 cada 10 min) sobra.
+- Prueba nueva `pruebas/v1991_fotos_livianas.php` (5).
+
+**No se cambió:** el tamaño por defecto (1280 px): más chico haría ilegibles placas y precintos en algunas fotos; quien tenga mala señal puede elegir «Ahorro». No se usa WebP: algunos programas de correo no lo muestran.
+
 ## 1.9.90 · 26 de noviembre de 2026 (Claude) — Correos de reportes más rápidos
 
 **Pedido:** «los reportes a los correos se están demorando mucho… solo tengo 2 destinatarios, si pongo 20 ¿se amplía más ese tiempo?»

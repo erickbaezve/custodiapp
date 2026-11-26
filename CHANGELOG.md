@@ -2,6 +2,12 @@
 
 El detalle de cada versión, con los problemas encontrados y los pendientes, está en `docs/BITACORA.md`. Los informes de auditoría están en `docs/auditoria/`.
 
+## 1.9.91 (26-nov-2026)
+
+- El sello de las fotos (`foto_sello`) guarda con la calidad de Configuración (`foto_calidad()`: alta 1600/80, media 1280/72, ahorro 1024/65) en vez de 85 %: la foto sellada ya no pesa ~35 % más.
+- Una sola tabla de calidad para la subida y el sello.
+- La cola de la app sube hasta 3 fotos a la vez.
+
 ## 1.9.90 (26-nov-2026)
 
 - Correo antes que Telegram en la cola (`correo_procesar_cola`); en la sincronización Telegram sale después de responder al teléfono (`fastcgi_finish_request` / `litespeed_finish_request`).
