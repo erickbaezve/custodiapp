@@ -42,6 +42,16 @@ function crep_nov_estado($tipo) {
 function crep_es_ini($r) { return ($r['novedadTipo'] ?? '') === 'Inicio de ruta'; }
 /* 1.9.83: un reporte antes de salir (en el punto de salida esperando la carga, cargando, programado) nunca es «Su carga salió» */
 function crep_antes_salida($r) { return in_array($r['estado'] ?? '', ['cargue', 'programado'], true) || in_array($r['novedadTipo'] ?? '', ['En el punto de salida, esperando la carga', 'Cargando en origen', 'Recogiendo mercancía'], true); }
+/* 1.9.88: «En el punto de salida, esperando la carga» se cuenta como lo que es: el custodio (o chofer) llegó al origen y espera la carga */
+function crep_espera($r, $s) {
+    if (($r['novedadTipo'] ?? '') !== 'En el punto de salida, esperando la carga') return null;
+    $esc = ($r['fuente'] ?? '') === 'escolta'; $nom = trim((string) ($esc ? (($r['escoltaNombre'] ?? '') ?: ($r['porNombre'] ?? '')) : ($r['porNombre'] ?? '')));
+    $pf = !empty($r['porId']) ? (doc_get('perfiles/' . preg_replace('/[^A-Za-z0-9_-]/', '', (string) $r['porId'])) ?: []) : [];
+    $rol = !empty($pf['chofer']) ? 'El chofer' : (($esc || ($pf['rol'] ?? '') === 'escolta') ? 'El custodio' : '');
+    $orig = crep_ciudad($s['origen'] ?? ''); $lug = trim((string) ($r['ubicacion'] ?? ''));
+    $quien = $rol !== '' ? $rol . ($nom !== '' && $nom !== 'Custodio' ? ' ' . $nom : '') : ($nom !== '' && $nom !== 'Custodio' && $nom !== 'Sala de control' ? $nom : 'El equipo de custodia');
+    return ['tit' => 'Llegó al punto de salida y espera la carga', 'det' => $quien . ' llegó al punto de salida' . ($orig !== '' ? ' en ' . $orig : '') . ($lug !== '' && stripos($lug, $orig) === false ? ' (' . $lug . ')' : '') . ' y está esperando que carguen el camión.'];
+}
 function crep_es_fin($r) { return ($r['estado'] ?? '') === 'entregado' || ($r['novedadTipo'] ?? '') === 'Llegada a destino'; }
 function crep_nivel($r) {
     if (($r['estado'] ?? '') === 'novedad' || crep_nov_estado($r['novedadTipo'] ?? '') === 'novedad') return 'crit';
@@ -315,7 +325,7 @@ function crep_armar($sid, $s, $r, $o = []) {
         $M = ['BM' => $BM, 'empresa' => $nomE, 'razon' => (string) ($BM['razon'] ?? ''), 'conf' => (string) ($BM['conf'] ?? ''), 'logo' => preg_match('/^[a-f0-9]{32}$/', $lgId) ? url_base() . 'api/index.php?r=logo&v=' . $lgId : '',
             'ini2' => strtoupper(implode('', array_map(fn($w) => mb_substr($w, 0, 1), array_slice(preg_split('/\s+/', trim($nomE)), 0, 2)))),
             'BC' => $BC, 'BK' => $BK, 'BKI' => $BKI, 'BCt' => $BCt, 'BCi' => crep_tinta($BC), 'guia' => (string) ($s['numero'] ?? ''), 't' => (string) ($r['t'] ?? ''), 'fecha' => crep_fcorta($r['t'] ?? ''),
-            'tipo' => $tipoE, 'nivel' => crep_nivel($r), 'tagAct' => crep_tag($r), 'crit' => $crit, 'novTipo' => (string) ($r['novedadTipo'] ?? ''), 'novDet' => (string) ($r['novedad'] ?? ''), 'novTxt' => crep_nov_txt($r),
+            'tipo' => $tipoE, 'nivel' => crep_nivel($r), 'tagAct' => crep_tag($r), 'crit' => $crit, 'novTipo' => ($ESP = crep_espera($r, $s)) ? $ESP['tit'] : (string) ($r['novedadTipo'] ?? ''), 'novDet' => $ESP ? $ESP['det'] . (trim((string) ($r['novedad'] ?? '')) !== '' ? ' ' . $r['novedad'] : '') : (string) ($r['novedad'] ?? ''), 'novTxt' => crep_nov_txt($r),
             'abrO' => $a, 'abrD' => $b, 'oCorta' => $A0 ?: '—', 'dCorta' => $B0 ?: '—', 'rutaTxt' => implode(' · ', array_filter([($a || $b) ? ($A0 ?: '—') . ' → ' . ($B0 ?: '—') : '', (string) ($s['cliente'] ?? '')])), // sin abreviaturas la ruta grande ya muestra las ciudades
             'paso' => (crep_es_fin($r) || ($s['estado'] ?? '') === 'entregado') ? 3 : ((crep_es_ini($r) || empty($s['inicioRuta'])) ? 1 : 2),
             'ubic' => (string) ($r['ubicacion'] ?? ''), 'fuente' => crep_fuente($r), 'mapLink' => $m,
@@ -360,7 +370,7 @@ function crep_armar($sid, $s, $r, $o = []) {
     $html = str_replace('background:', 'background-color:', $html);
     $subject = $tipoE === 'fin' ? '✅ ¡Tu carga llegó a destino! · Guía ' . ($s['numero'] ?? '') . ' · ' . (!empty($s['cliente']) ? $s['cliente'] . ' · ' : '') . $B0
         : ($tipoE === 'ini' ? 'Vamos en camino con tu carga 🚛 · Guía ' . ($s['numero'] ?? '') . ' · ' . $A0 . ' → ' . $B0 . (!empty($s['cliente']) ? ' · ' . $s['cliente'] : '')
-        : '[Guía ' . ($s['numero'] ?? '') . '] ' . ($reenvio !== '' ? 'REENVÍO · ' : '') . ($crit ? '⚠ ALERTA · ' : '') . '[' . $est . '] ' . (!empty($s['cliente']) ? $s['cliente'] . ' · ' : '') . ($s['placa'] ?? '') . ' · ' . (!empty($r['novedadTipo']) ? $r['novedadTipo'] . ' · ' : '') . ($r['ubicacion'] ?? ''));
+        : '[Guía ' . ($s['numero'] ?? '') . '] ' . ($reenvio !== '' ? 'REENVÍO · ' : '') . ($crit ? '⚠ ALERTA · ' : '') . '[' . $est . '] ' . (!empty($s['cliente']) ? $s['cliente'] . ' · ' : '') . ($s['placa'] ?? '') . ' · ' . (!empty($r['novedadTipo']) ? (($e2 = crep_espera($r, $s)) ? $e2['tit'] : $r['novedadTipo']) . ' · ' : '') . ($r['ubicacion'] ?? ''));
     // 1.9.80: asunto editable en «Correos del sistema» (vacío = el automático) y copias
     require_once __DIR__ . '/correos_editables.php'; $ck = $tipoE === 'fin' ? 'cumplido' : 'reporte';
     $subject = ce_txt($ck, 'asunto', 'es', $subject, ['guia' => (string) ($s['numero'] ?? ''), 'cliente' => (string) ($s['cliente'] ?? ''), 'evento' => (string) ($r['novedadTipo'] ?? $est), 'ruta' => $A0 . ' → ' . $B0, 'placa' => (string) ($s['placa'] ?? ''), 'empresa' => (string) ($BM['nombre'] ?? '')]);

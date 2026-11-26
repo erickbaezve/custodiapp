@@ -26713,5 +26713,90 @@
 "FOTOS DE LOS REPORTES (",
 "REPORT PHOTOS (",
 "FOTOS DOS RELATÓRIOS ("
+],
+[
+"Nombre: punto de control, peaje, ciudad…",
+"Name: checkpoint, toll, city…",
+"Nome: ponto de controle, pedágio, cidade…"
+],
+[
+"Ubicación del punto guardado ✓",
+"Saved point location ✓",
+"Localização do ponto salvo ✓"
+],
+[
+"Ubicación: enlace de Maps o lat, lng",
+"Location: Maps link or lat, lng",
+"Localização: link do Maps ou lat, lng"
+],
+[
+"Ubicación de la parada",
+"Stop location",
+"Localização da parada"
+],
+[
+"min",
+"min",
+"min"
+],
+[
+"Ubicación del punto guardado",
+"Saved point location",
+"Localização do ponto salvo"
+],
+[
+"Ubicación lista",
+"Location set",
+"Localização pronta"
+],
+[
+"el GPS marca la llegada y la salida solo",
+"GPS marks arrival and departure automatically",
+"o GPS marca a chegada e a saída sozinho"
+],
+[
+"Sin ubicación: el custodio la marca con «Registrar parada»",
+"No location: the escort marks it with «Record stop»",
+"Sem localização: a escolta marca com «Registrar parada»"
+],
+[
+"La ubicación y los minutos permitidos son opcionales. Pegue el enlace de Google Maps o WhatsApp, o escriba latitud, longitud. Con ubicación, el GPS marca solo la llegada y la salida; si pasa del tiempo permitido, se avisa.",
+"Location and allowed minutes are optional. Paste the Google Maps or WhatsApp link, or type latitude, longitude. With a location, GPS marks arrival and departure automatically; if the allowed time is exceeded, an alert is sent.",
+"A localização e os minutos permitidos são opcionais. Cole o link do Google Maps ou do WhatsApp, ou digite latitude, longitude. Com localização, o GPS marca sozinho a chegada e a saída; se passar do tempo permitido, avisa."
+],
+[
+"Llegó al punto de salida y espera la carga",
+"Arrived at the departure point and is waiting for the load",
+"Chegou ao ponto de saída e aguarda a carga"
+],
+[
+"El custodio",
+"The escort",
+"A escolta"
+],
+[
+"El equipo de custodia",
+"The escort team",
+"A equipe de escolta"
+],
+[
+"llegó al punto de salida",
+"arrived at the departure point",
+"chegou ao ponto de saída"
+],
+[
+"y está esperando que carguen el camión.",
+"and is waiting for the truck to be loaded.",
+"e está aguardando o carregamento do caminhão."
+],
+[
+"📍 Punto guardado ✓",
+"📍 Saved point ✓",
+"📍 Ponto salvo ✓"
+],
+[
+"📍 Enlace de Maps o lat, lng",
+"📍 Maps link or lat, lng",
+"📍 Link do Maps ou lat, lng"
 ]
 ]

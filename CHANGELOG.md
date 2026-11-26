@@ -2,6 +2,11 @@
 
 El detalle de cada versión, con los problemas encontrados y los pendientes, está en `docs/BITACORA.md`. Los informes de auditoría están en `docs/auditoria/`.
 
+## 1.9.88 (26-nov-2026)
+
+- Paradas del servicio sin hora estimada; con ubicación (enlace de Maps/WhatsApp, lat, lng o la del punto guardado) para que el GPS las marque solo.
+- «En el punto de salida, esperando la carga» se anuncia como «Llegó al punto de salida y espera la carga» con quién y dónde (correo, asunto, link público, Telegram).
+
 ## 1.9.87 (26-nov-2026)
 
 - Auditoría de seguridad de las 140 rutas (sin sesión y por rol), de los datos ajenos y del rol: prueba permanente `v1987_seguridad.js`.

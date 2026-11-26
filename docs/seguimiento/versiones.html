@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.87",
+  actual: "1.9.88",
   fechaActual: "24 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.88", fecha: "26 nov 2026", titulo: "Paradas con ubicación y llegada al origen",
+      chips: [["ok","PRUEBAS"],["ok","Paradas sin hora, con ubicación"],["ok","Llegó al punto de salida"]],
+      hecho: ["Cada parada con su ubicación (enlace de Maps, lat, lng o punto guardado) en lugar de la hora.","El GPS marca sola la parada con ubicación.","«Llegó al punto de salida y espera la carga» con quién y dónde en correo, link y Telegram."],
+      problemas: ["La hora estimada de la parada no servía: el tráfico la cambia."],
+      archivos: ["app/rastreo.html","servidor/lib/correo_reporte.php","servidor/lib/tg_sala.php","servidor/api/index.php"]
+    },
     {
       v: "1.9.87", fecha: "26 nov 2026", titulo: "Más seguridad: auditoría completa",
       chips: [["ok","3254/3254 pruebas"],["ok","140 rutas auditadas"],["ok","Fotos sin ubicación oculta"]],

@@ -31,6 +31,12 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.88 · 26 de noviembre de 2026 (Claude) — Paradas con ubicación y llegada al origen
+
+**Por qué (pedido del dueño con captura del editor de paradas):** «La hora de una parada no debería colocarse porque el camión puede llegar a otra hora por tráfico; más bien colocaría algo para poner la ubicación donde se hará la parada» y «el reporte de en punto de salida debería decir que el custodio acaba de llegar al origen y está esperando por la carga».
+
+**Qué se hizo:** `parEditor`: cada parada tiene nombre, **ubicación** (`data-parc`: enlace de Maps/WhatsApp o lat, lng, leído con `parseCoords`; si es un punto guardado, `parCoords`) y minutos permitidos; sin hora. Aviso bajo cada parada: «Ubicación lista · el GPS marca la llegada y la salida solo» o «Sin ubicación: el custodio la marca con «Registrar parada»». Al guardar, `paradasP[i].coords = parseCoords(ub) || parCoords(n)` (lo usa `gps_paradas_aplicar`). `crep_espera($r, $s)`: título «Llegó al punto de salida y espera la carga» y detalle «El custodio X llegó al punto de salida en ORIGEN (lugar) y está esperando que carguen el camión» en el correo (`novTipo`/`novDet`), el asunto, la tarjeta de Telegram de la sala (`tgs_tg_html`) y el link público (API `seguimiento`); en la app, `esperaTxt` para el Telegram que arma la app. El tipo de evento no cambia de nombre (filtros, estadísticas y el estado «en cargue» siguen igual). Prueba `v1988_paradas_espera.js` (9).
+
 ## 1.9.87 · 26 de noviembre de 2026 (Claude) — Auditoría de seguridad (método «buscar → explotar → confirmar»)
 
 **Por qué:** el dueño compartió 8 videos de seguridad para apps hechas con IA (claves fuera del código, RLS, límites, cabeceras, CORS, errores, subida de archivos, webhooks, dependencias, la herramienta «Security Audit» de Cloudflare) y pidió «implementa lo que sea necesario para que mi sistema sea más seguro».

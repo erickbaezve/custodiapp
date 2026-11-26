@@ -254,7 +254,9 @@ function tgs_tg_html($s, $rep, $filas, $mapa) {
     $crit = ($rep['estado'] ?? '') === 'novedad'; $fin = ($rep['estado'] ?? '') === 'entregado';
     $ico = ['Chofer' => '🧑‍✈️', 'Custodio' => '🛡', 'Custodios' => '🛡', 'Hora exacta' => '🕒', 'Estado' => '🚦', 'Ubicación' => '📍', 'Novedad' => '📌', 'Reportado por' => '👤', 'Empresa' => '🏢', 'Servicio' => '🧾', 'Ruta' => '🛣', 'Placa' => '🚛', 'Recibe' => '🧑', 'Choferes' => '🧑‍✈️', 'Datos reportados' => '📋', 'Precintos' => '🔒'];
     $marca = trim((string) (((doc_get('config/general') ?: [])['marca']['nombre'] ?? '')));
-    $t = tgr_tarjeta(($crit ? '⚠️ ALERTA · Novedad crítica' : ($fin ? '✅ Carga entregada' : '📍 Reporte de ubicación')) . ' · Guía ' . tgh($s['numero'] ?? ''), array_map(fn($f) => [$ico[$f[0]] ?? '🔹', $f[0], $f[1]], $filas), $marca !== '' ? tgh($marca) : '');
+    if (!function_exists('crep_espera')) require_once __DIR__ . '/correo_reporte.php'; $esp = crep_espera($rep, $s); // 1.9.88
+    if ($esp) $filas = array_merge([['Novedad', $esp['det']]], array_values(array_filter($filas, fn($f) => $f[0] !== 'Novedad')));
+    $t = tgr_tarjeta(($crit ? '⚠️ ALERTA · Novedad crítica' : ($fin ? '✅ Carga entregada' : ($esp ? '🕓 ' . $esp['tit'] : '📍 Reporte de ubicación'))) . ' · Guía ' . tgh($s['numero'] ?? ''), array_map(fn($f) => [$ico[$f[0]] ?? '🔹', $f[0], $f[1]], $filas), $marca !== '' ? tgh($marca) : '');
     return $t . ($mapa ? "\n" . '🗺 <a href="' . htmlspecialchars($mapa, ENT_QUOTES, 'UTF-8') . '">Ver en el mapa</a>' : '');
 }
 function tgs_aprobar($path, $d, $u, $canal = 'Telegram') { $suf = $canal !== '' ? ' (' . $canal . ')' : '';
