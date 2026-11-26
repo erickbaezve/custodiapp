@@ -1,5 +1,9 @@
 [
 {
+"v": "v405 · 1.9.87",
+"t": "**Más seguridad (auditoría completa).** Se revisaron las 140 rutas del sistema como lo haría un atacante: sin sesión, como custodio o chofer, como visitante y como cliente. Ninguna entrega datos sin sesión (salvo las públicas a propósito: ingreso, contacto, webhooks firmados y la baja de difusión) y los roles sin permiso reciben «sin permiso» en todo lo de la sala y la configuración. Nadie ve ni cambia servicios ajenos, ni la configuración, ni puede subirse el rol. Se corrigieron dos detalles: un usuario sin cargo de sala podía ver el identificador del primer coordinador y los datos del bot de Telegram. **Fotos:** se guardan siempre sin los datos ocultos del teléfono (ubicación GPS, modelo, fecha), también las pequeñas, y sin quedar giradas. **Entregas:** el empaquetador revisa que no haya ninguna clave (Telegram, Resend, Brevo, Mercado Pago, AWS, Google, claves privadas) pegada en el código y se niega a generar el zip si la encuentra (`herramientas/buscar_secretos.py`). **Panel del custodio y del chofer:** «Reportes enviados» muestra solo los reportes de sus servicios activos; cuando el servicio termina, sus reportes desaparecen de la lista."
+},
+{
 "v": "v404 · 1.9.86",
 "t": "**Fotos en el PDF y con su sello; «Enviar reporte».** **Fotos:** el PDF del reporte y del cumplido con los diseños nuevos muestra «Fotos de los reportes» (cada foto con fecha, lugar y quién la tomó), como hacía el PDF clásico; quien sube una foto ya la ve con su sello (lugar, hora, quién) apenas se sube, y el correo adjunta la foto sellada. **Formulario:** el botón dice «Enviar reporte» en un reporte nuevo y «Guardar reporte» al editar uno ya enviado."
 },
