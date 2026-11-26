@@ -185,7 +185,7 @@ var DATOS = {
   versiones: [
     {
       v: "1.9.90", fecha: "26 nov 2026", titulo: "Correos de reportes más rápidos",
-      chips: [["ok","PRUEBAS"],["ok","Correo primero"],["ok","Telegram después de responder"]],
+      chips: [["ok","3292/3292 pruebas"],["ok","Correo primero"],["ok","Telegram después de responder"]],
       hecho: ["El correo sale antes que Telegram; el teléfono no espera a Telegram.","2 o 20 destinatarios: un solo envío con copia oculta.","Fotos de Telegram en un álbum, subidas una sola vez.","La app ya no sube las fotos dos veces.","Un correo con error ya no frena a los nuevos (reintento con espera)."],
       problemas: ["Telegram (mensaje + una llamada por foto y por destinatario) se enviaba antes del correo y dentro de la petición del teléfono.","La app mandaba otra vez las fotos dentro del correo aunque ya estaban en el servidor.","Un correo viejo con error se reintentaba en cada sincronización y ocupaba el turno del nuevo."],
       archivos: ["servidor/lib/correo.php","servidor/lib/telegram.php","servidor/api/index.php","app/rastreo.html","pruebas/v1990_correo_rapido.php"]

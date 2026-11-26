@@ -199,3 +199,7 @@ No ejecutables aquí (pendientes, no aprobadas): apps Android/iOS/escritorio, `d
 - el ancho de la página pública en el computador.
 
 **No probado aquí:** la vista en clientes de correo reales (Gmail, Outlook, Apple Mail). Los correos usan tablas con estilos en línea, pero conviene enviar un correo de prueba a cada uno.
+
+## 1.9.90 (26-nov-2026)
+
+**Suite completa: 3292/3292 comprobaciones**, versión 1.9.90, con MariaDB y S3 reales (incluye `v1990_correo_rapido` 16/16 y las ajustadas `v1919_correos_muchos` 8/8 y `v1985_telegram_fotos` 5/5).
