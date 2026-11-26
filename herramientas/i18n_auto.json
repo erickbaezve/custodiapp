@@ -26838,5 +26838,80 @@
 "Telegram en camino",
 "Telegram on its way",
 "Telegram a caminho"
+],
+[
+"Nombre de la parada",
+"Stop name",
+"Nome da parada"
+],
+[
+"Toque el mapa sobre la ruta para agregar la primera parada.",
+"Tap the map on the route to add the first stop.",
+"Toque o mapa sobre a rota para adicionar a primeira parada."
+],
+[
+"Paradas en el mapa",
+"Stops on the map",
+"Paradas no mapa"
+],
+[
+"Toque el mapa para agregar una parada · arrastre un punto para moverlo · × para quitarlo",
+"Tap the map to add a stop · drag a point to move it · × to remove it",
+"Toque o mapa para adicionar uma parada · arraste um ponto para movê-lo · × para removê-lo"
+],
+[
+"Escriba primero el origen y el destino del servicio para ver la ruta. Igual puede marcar las paradas en el mapa.",
+"First enter the service origin and destination to see the route. You can still mark the stops on the map.",
+"Informe primeiro a origem e o destino do serviço para ver a rota. Mesmo assim pode marcar as paradas no mapa."
+],
+[
+"Guardar paradas",
+"Save stops",
+"Salvar paradas"
+],
+[
+"No se pudo leer 1 foto. Pruebe con otra o tómela con la cámara.",
+"1 photo could not be read. Try another one or take it with the camera.",
+"Não foi possível ler 1 foto. Tente outra ou tire com a câmera."
+],
+[
+"Activo en este servicio",
+"Active on this service",
+"Ativo neste serviço"
+],
+[
+"Quitar destinatario",
+"Remove recipient",
+"Remover destinatário"
+],
+[
+"Quitar del servicio",
+"Remove from the service",
+"Remover do serviço"
+],
+[
+"Revise el correo.",
+"Check the email.",
+"Verifique o e-mail."
+],
+[
+"Escriba al menos un correo, Telegram o número.",
+"Enter at least an email, Telegram or number.",
+"Informe pelo menos um e-mail, Telegram ou número."
+],
+[
+"Destinatario quitado del servicio.",
+"Recipient removed from the service.",
+"Destinatário removido do serviço."
+],
+[
+"No se pudieron leer",
+"Could not read",
+"Não foi possível ler"
+],
+[
+"fotos. Pruebe con otras o tómelas con la cámara.",
+"photos. Try others or take them with the camera.",
+"fotos. Tente outras ou tire com a câmera."
 ]
 ]

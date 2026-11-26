@@ -1,0 +1,160 @@
+package com.custodiapp.campo.ui.pantallas
+
+import android.graphics.BitmapFactory
+import android.util.Base64
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.toShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import com.custodiapp.campo.R
+import com.custodiapp.campo.data.Campo
+import com.custodiapp.campo.data.ErrorApi
+import kotlinx.coroutines.launch
+import org.json.JSONObject
+
+/** Botón principal con el indicador de carga expresivo (forma que cambia) mientras trabaja. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun BotonGrande(texto: String, ocupado: Boolean, modifier: Modifier = Modifier, alTocar: () -> Unit) {
+    Button(onClick = { if (!ocupado) alTocar() }, modifier = modifier.fillMaxWidth().height(64.dp), shape = MaterialTheme.shapes.extraLarge,
+        contentPadding = ButtonDefaults.ContentPadding) {
+        if (ocupado) LoadingIndicator(Modifier.size(36.dp), color = MaterialTheme.colorScheme.onPrimary) else Text(texto, style = MaterialTheme.typography.titleMedium)
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun Marco(titulo: String, ayuda: String?, contenido: @Composable () -> Unit) {
+    Column(Modifier.fillMaxSize().systemBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Spacer(Modifier.height(24.dp))
+        Box(Modifier.size(88.dp).background(MaterialTheme.colorScheme.primaryContainer, MaterialShapes.Cookie12Sided.toShape()), contentAlignment = Alignment.Center) {
+            Icon(Icons.Rounded.Shield, null, Modifier.size(44.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
+        }
+        Text(titulo, style = MaterialTheme.typography.displaySmall)
+        ayuda?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        contenido()
+    }
+}
+
+@Composable
+private fun Error(e: String?) { e?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) } }
+
+@Composable
+fun PantallaServidor(listo: () -> Unit) {
+    var dir by remember { mutableStateOf("") }; var ocupado by remember { mutableStateOf(false) }; var err by remember { mutableStateOf<String?>(null) }
+    val alc = rememberCoroutineScope(); val msgErr = stringResource(R.string.servidor_error)
+    Marco(stringResource(R.string.servidor_titulo), stringResource(R.string.servidor_ayuda)) {
+        OutlinedTextField(dir, { dir = it.trim() }, label = { Text(stringResource(R.string.servidor_campo)) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+            placeholder = { Text("rastreo.suempresa.com") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go))
+        Error(err)
+        BotonGrande(stringResource(R.string.conectar), ocupado) { ocupado = true; err = null; alc.launch { if (Campo.probarServidor(dir)) listo() else err = msgErr; ocupado = false } }
+    }
+}
+
+@Composable
+fun PantallaIngreso(abrirWeb: () -> Unit) {
+    var doc by remember { mutableStateOf("") }; var tipo by remember { mutableStateOf("V") }
+    var cap by remember { mutableStateOf<JSONObject?>(null) }; var capTxt by remember { mutableStateOf("") }
+    var paso by remember { mutableStateOf("") }; var pide by remember { mutableStateOf<JSONObject?>(null) }; var cod by remember { mutableStateOf("") }
+    var ocupado by remember { mutableStateOf(false) }; var err by remember { mutableStateOf<String?>(null) }
+    val alc = rememberCoroutineScope(); val sinRed = stringResource(R.string.error_red)
+    suspend fun nuevaImagen() { try { cap = Campo.captcha(); capTxt = "" } catch (e: ErrorApi) { err = if (e.sinRed) sinRed else e.message } }
+    LaunchedEffect(Unit) { nuevaImagen() }
+    fun fallo(e: ErrorApi) { err = if (e.sinRed) sinRed else e.message; if (e.codigo == "captcha") { paso = ""; alc.launch { nuevaImagen() } } }
+
+    if (pide == null) Marco(stringResource(R.string.ingreso_titulo), null) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(tipo, { tipo = it.uppercase().take(3) }, label = { Text(stringResource(R.string.ingreso_tipo)) }, singleLine = true, modifier = Modifier.weight(0.3f))
+            OutlinedTextField(doc, { doc = it }, label = { Text(stringResource(R.string.ingreso_doc)) }, singleLine = true, modifier = Modifier.weight(0.7f),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+        }
+        val c = cap
+        if (c?.has("recaptcha") == true) Text(stringResource(R.string.recaptcha_web), style = MaterialTheme.typography.bodyMedium)
+        else if (c != null && c.optString("id").isNotEmpty()) Card(shape = MaterialTheme.shapes.large) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    val img = c.optString("img").substringAfter("base64,", "")
+                    if (img.isNotEmpty()) { val b = Base64.decode(img, Base64.DEFAULT); BitmapFactory.decodeByteArray(b, 0, b.size)?.let { Image(it.asImageBitmap(), null, Modifier.height(56.dp).weight(1f)) } }
+                    else Text(c.optString("texto"), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+                    IconButton({ alc.launch { nuevaImagen() } }) { Icon(Icons.Rounded.Refresh, stringResource(R.string.captcha_otro)) }
+                }
+                OutlinedTextField(capTxt, { capTxt = it.uppercase() }, label = { Text(stringResource(R.string.captcha_campo)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            }
+        }
+        Error(err)
+        BotonGrande(stringResource(R.string.continuar), ocupado) {
+            if (cap?.has("recaptcha") == true) { abrirWeb(); return@BotonGrande }
+            ocupado = true; err = null
+            alc.launch {
+                try {
+                    if (paso.isEmpty()) paso = Campo.pasoIngreso(doc.trim(), cap?.optString("id")?.takeIf { it.isNotEmpty() }?.let { "propio:$it:$capTxt" } ?: "")
+                    pide = Campo.ingresar(doc.trim(), tipo, paso)
+                } catch (e: ErrorApi) { fallo(e) }
+                ocupado = false
+            }
+        }
+    } else Marco(stringResource(R.string.codigo_titulo), stringResource(R.string.codigo_enviado, canal(pide!!.optString("metodo")))) {
+        OutlinedTextField(cod, { cod = it.filter(Char::isDigit).take(6) }, label = { Text(stringResource(R.string.codigo_campo)) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), textStyle = MaterialTheme.typography.headlineMedium)
+        Error(err)
+        BotonGrande(stringResource(R.string.ingresar), ocupado) {
+            ocupado = true; err = null
+            alc.launch { try { Campo.ingresar(doc.trim(), tipo, paso, cod, pide!!.optString("metodo")) } catch (e: ErrorApi) { fallo(e) }; ocupado = false }
+        }
+        val alt = pide!!.optJSONArray("alternos")
+        if (alt != null) for (i in 0 until alt.length()) {
+            val m = alt.getString(i)
+            FilledTonalButton({ alc.launch { try { pide = Campo.ingresar(doc.trim(), tipo, paso, metodo = m) } catch (e: ErrorApi) { fallo(e) } } }, Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.codigo_por, canal(m)))
+            }
+        }
+        TextButton({ pide = null; paso = ""; cod = ""; alc.launch { nuevaImagen() } }) { Text(stringResource(R.string.atras)) }
+    }
+}
+
+@Composable
+private fun canal(m: String) = stringResource(when (m) { "sms" -> R.string.canal_sms; "whatsapp" -> R.string.canal_whatsapp; "telegram" -> R.string.canal_telegram; else -> R.string.canal_correo })

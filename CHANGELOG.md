@@ -2,6 +2,12 @@
 
 El detalle de cada versión, con los problemas encontrados y los pendientes, está en `docs/BITACORA.md`. Los informes de auditoría están en `docs/auditoria/`.
 
+## 1.9.92 (26-nov-2026)
+
+- Paradas en el mapa (`pmAbrir`, `pmPintar`, `pmOrdenar`, `pmGuardar`): Leaflet a pantalla completa, ruta OSRM por las paradas, tocar = agregar (nombre por `puntoCercano`/`viaCercana`), arrastrar = mover, × = quitar; se guardan en el orden del recorrido con `ub` = lat, lng.
+- Fotos de soporte: miniatura inmediata; `resizeImg` usa la foto original si el navegador no puede reducirla y avisa si no se puede leer.
+- Destinatarios del servicio: fila compacta (nombre + canales), ventana `dstEdHtml` para editar y × para quitar.
+
 ## 1.9.91 (26-nov-2026)
 
 - El sello de las fotos (`foto_sello`) guarda con la calidad de Configuración (`foto_calidad()`: alta 1600/80, media 1280/72, ahorro 1024/65) en vez de 85 %: la foto sellada ya no pesa ~35 % más.

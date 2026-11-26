@@ -1,0 +1,75 @@
+package com.custodiapp.campo
+
+import android.Manifest
+import android.app.Application
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.custodiapp.campo.data.Campo
+import com.custodiapp.campo.data.misServicios
+import com.custodiapp.campo.gps.GpsServicio
+import com.custodiapp.campo.ui.pantallas.Modo
+import com.custodiapp.campo.ui.pantallas.PantallaIngreso
+import com.custodiapp.campo.ui.pantallas.PantallaInicio
+import com.custodiapp.campo.ui.pantallas.PantallaReporte
+import com.custodiapp.campo.ui.pantallas.PantallaServicio
+import com.custodiapp.campo.ui.pantallas.PantallaServidor
+import com.custodiapp.campo.ui.theme.TemaCampo
+import org.json.JSONObject
+
+class CampoApp : Application() { override fun onCreate() { super.onCreate(); Campo.iniciar(this) } }
+
+class MainActivity : ComponentActivity() {
+    private val permisos = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
+        if (r[Manifest.permission.ACCESS_FINE_LOCATION] == true) GpsServicio.encender(this)
+    }
+
+    override fun onCreate(b: Bundle?) {
+        super.onCreate(b); enableEdgeToEdge(); Campo.iniciar(this)
+        setContent {
+            TemaCampo {
+                val e by Campo.estado.collectAsStateWithLifecycle()
+                var servidor by remember { mutableStateOf(Campo.almacen.servidor) }
+                val nav = rememberNavController()
+                // con un servicio en curso, el GPS se enciende solo (y el servidor lo apaga cuando ya no hay servicio)
+                val activos = misServicios(e.docs, e.docs.optJSONObject("perfiles/" + Campo.almacen.uid) ?: JSONObject()).any { it.enRuta }
+                LaunchedEffect(e.sesion, activos) {
+                    if (e.sesion && activos) {
+                        val faltan = listOfNotNull(Manifest.permission.ACCESS_FINE_LOCATION, if (Build.VERSION.SDK_INT >= 33) Manifest.permission.POST_NOTIFICATIONS else null)
+                        permisos.launch(faltan.toTypedArray())
+                    }
+                }
+                when {
+                    servidor.isEmpty() -> PantallaServidor { servidor = Campo.almacen.servidor }
+                    !e.sesion -> PantallaIngreso { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Campo.almacen.servidor))) }
+                    else -> NavHost(nav, startDestination = "inicio") {
+                        composable("inicio") { PantallaInicio(e) { nav.navigate("servicio/$it") } }
+                        composable("servicio/{id}") { be ->
+                            val id = be.arguments?.getString("id").orEmpty()
+                            PantallaServicio(e, id, volver = { nav.popBackStack() }) { m -> nav.navigate("reporte/$id/${m.name}") }
+                        }
+                        composable("reporte/{id}/{modo}") { be ->
+                            PantallaReporte(e, be.arguments?.getString("id").orEmpty(), Modo.valueOf(be.arguments?.getString("modo") ?: "REPORTE")) { nav.popBackStack() }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    override fun onResume() { super.onResume(); Campo.pronto() }
+}

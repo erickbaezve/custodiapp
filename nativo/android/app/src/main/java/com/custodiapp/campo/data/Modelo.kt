@@ -1,0 +1,136 @@
+package com.custodiapp.campo.data
+
+import org.json.JSONArray
+import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
+
+/*
+ * Reglas del custodio y del chofer, iguales a las de la app web (app/rastreo.html): qué servicios son suyos, qué parada toca,
+ * qué exige cada reporte y cómo se arma la propuesta que aprueba la sala. Sin dependencias de Android: se prueban en la JVM.
+ */
+
+data class Parada(val i: Int, val nombre: String, val llego: String?, val salio: String?)
+
+data class Servicio(val id: String, val d: JSONObject) {
+    val numero get() = d.optString("numero")
+    val placa get() = d.optString("placa")
+    val cliente get() = d.optString("cliente")
+    val origen get() = d.optString("origen")
+    val destino get() = d.optString("destino")
+    val estado get() = d.optString("estado", "programado").ifEmpty { "programado" }
+    val ubicacion get() = d.optString("ubicacion")
+    val actualizado get() = d.optString("actualizado")
+    val enRuta get() = d.optString("inicioRuta").isNotEmpty() && estado != "entregado"
+    val precintos: List<String> get() = lista(d.opt("precintos"))
+    fun persona(k: String): String = d.optJSONObject(k)?.optString("nombre").orEmpty()
+    fun telefono(k: String): String = d.optJSONObject(k)?.optString("tel").orEmpty()
+    val paradas: List<Parada> get() {
+        val P = d.optJSONArray("paradasP") ?: JSONArray(); val E = d.optJSONArray("paradasEst") ?: JSONArray()
+        return (0 until P.length()).map { i ->
+            val p = P.opt(i); val e = E.optJSONObject(i) ?: JSONObject()
+            Parada(i, if (p is JSONObject) p.optString("nombre", p.optString("n")) else p?.toString().orEmpty(), e.optString("llego").ifEmpty { null }, e.optString("salio").ifEmpty { null })
+        }
+    }
+}
+
+fun lista(v: Any?): List<String> = when (v) {
+    is JSONArray -> (0 until v.length()).map { v.opt(it)?.toString().orEmpty() }.filter { it.isNotBlank() }
+    is String -> v.split(',', ';', '\n').map { it.trim() }.filter { it.isNotEmpty() }
+    else -> emptyList()
+}
+
+fun cedN(c: String) = c.uppercase().replace(Regex("[^0-9A-Z]"), "").replace(Regex("^[A-Z]{1,3}(?=\\d)"), "")
+
+/** Servicios del custodio o chofer (por su escoltaId o su cédula), activos primero. Igual que misServicios() de la web. */
+fun misServicios(docs: JSONObject, perfil: JSONObject, todos: Boolean = false): List<Servicio> {
+    val id = perfil.optString("escoltaId"); val ced = cedN(perfil.optString("documento")); val ch = perfil.optBoolean("chofer")
+    fun es(o: JSONObject?, k: String): Boolean { o ?: return false; return (id.isNotEmpty() && o.optString(k) == id) || (ced.isNotEmpty() && o.optString("cedula").isNotEmpty() && cedN(o.optString("cedula")) == ced) }
+    val out = mutableListOf<Servicio>()
+    for (p in docs.keys()) {
+        val m = Regex("^servicios/([^/]+)$").find(p) ?: continue
+        val s = Servicio(m.groupValues[1], docs.optJSONObject(p) ?: continue)
+        if (!todos && s.estado == "entregado") continue
+        val d = s.d
+        if (es(d.optJSONObject("escolta"), "escId") || es(d.optJSONObject("escolta2"), "escId") || (ch && (es(d.optJSONObject("conductor"), "conId") || es(d.optJSONObject("conductor2"), "conId")))) out += s
+    }
+    val orden = listOf("ruta", "novedad", "detenido", "cargue", "programado", "entregado")
+    return out.sortedWith(compareBy({ orden.indexOf(it.estado).let { i -> if (i < 0) 9 else i } }, { it.numero }))
+}
+
+fun reportesDe(docs: JSONObject, sid: String): List<JSONObject> =
+    docs.keys().asSequence().filter { it.startsWith("servicios/$sid/reportes/") }.mapNotNull { docs.optJSONObject(it) }.sortedByDescending { it.optString("t") }.toList()
+
+fun propuestas(docs: JSONObject, uid: String): List<Pair<String, JSONObject>> =
+    docs.keys().asSequence().filter { it.startsWith("propuestas/$uid/items/") }.mapNotNull { p -> docs.optJSONObject(p)?.let { p.substringAfterLast('/') to it } }
+        .sortedByDescending { it.second.optString("t") }.toList()
+
+/* ---------- paradas (1.9.83–1.9.89 de la web) ---------- */
+const val NOV_LLEGA = "Parada autorizada (programada)"
+const val NOV_SALE = "Reanuda la marcha tras parada"
+val PAR_LL = listOf(NOV_LLEGA, "Parada para descanso", "Parada para comer", "Abastecimiento de combustible", "Pernocta", "Espera de cargue / descargue")
+
+/** La acción que toca: «salio» si están en una parada (llegaron y no salieron); si no, «llego» a la próxima. */
+fun paradaProx(s: Servicio): Pair<Int, String>? {
+    for (p in s.paradas) { if (p.llego != null && p.salio == null) return p.i to "salio"; if (p.llego == null) return p.i to "llego" }
+    return null
+}
+data class OpcionParada(val valor: String, val accion: String, val i: Int, val nombre: String, val deshabilitada: Boolean = false)
+fun paradaOpciones(s: Servicio): List<OpcionParada> = s.paradas.map { p ->
+    when {
+        p.llego == null -> OpcionParada("llego|${p.i}", "llego", p.i, p.nombre)
+        p.salio == null -> OpcionParada("salio|${p.i}", "salio", p.i, p.nombre)
+        else -> OpcionParada("", "", p.i, p.nombre, true)
+    }
+} + OpcionParada("llego|-1", "llego", -1, "")
+
+/* ---------- reporte ---------- */
+data class Borrador(
+    var ubicacion: String = "", var coords: String = "", var novedadTipo: String = "", var novedad: String = "", var estado: String = "",
+    var fotos: MutableList<String> = mutableListOf(), var vel: Int? = null, var parada: OpcionParada? = null, var precintosNuevos: String = "",
+    // entrega
+    var recibeNombre: String = "", var recibeDocTipo: String = "V", var recibeDoc: String = "", var entregaTipo: String = "completa", var entregaDet: String = "", var firma: String = "",
+)
+
+fun estadoDe(novedad: String): String = NOVEDADES.flatMap { it.items }.firstOrNull { it.es == novedad }?.estado.orEmpty()
+
+/** Devuelve la clave del texto de error (nativo/textos.json) o null si el reporte está completo. */
+fun validar(b: Borrador, entrega: Boolean): String? {
+    if (b.ubicacion.isBlank()) return "err_ubicacion"
+    if (!entrega && b.novedadTipo.isBlank()) return "err_novedad"
+    if (b.novedadTipo == "Otra novedad" && b.novedad.isBlank()) return "err_otra"
+    if (entrega && (b.recibeNombre.isBlank() || b.recibeDoc.isBlank())) return "err_recibe"
+    if (entrega && b.firma.isEmpty() && b.fotos.isEmpty()) return "err_firma"
+    return null
+}
+
+fun ahoraIso(): String = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }.format(Date())
+
+/** La propuesta que guarda la web (saveProp + repExtras): mismos campos y mismos nombres. */
+fun armarPropuesta(s: Servicio, b: Borrador, entrega: Boolean, uid: String, nombre: String, t: String = ahoraIso()): JSONObject {
+    val nov = if (entrega) b.novedadTipo.ifBlank { "Llegada a destino" } else b.novedadTipo
+    val o = JSONObject()
+        .put("servicioId", s.id).put("placa", s.placa).put("numero", s.numero).put("cliente", s.cliente).put("t", t)
+        .put("ubicacion", b.ubicacion.trim()).put("coords", b.coords).put("novedadTipo", nov).put("novedad", b.novedad.trim())
+        .put("estado", if (entrega) "entregado" else b.estado.ifBlank { estadoDe(nov).ifBlank { s.estado } })
+        .put("porId", uid).put("porNombre", nombre).put("rev", "pendiente").put("prueba", false)
+    if (b.fotos.isNotEmpty()) o.put("fotos", JSONArray(b.fotos))
+    if (b.coords.isNotEmpty()) o.put("fuenteGps", "app")
+    b.vel?.takeIf { it in 0..299 }?.let { o.put("vel", it) }
+    b.parada?.takeIf { it.valor.isNotEmpty() }?.let { p -> o.put("parada", JSONObject().put("i", p.i).put("a", p.accion).put("n", if (p.i >= 0) p.nombre else b.ubicacion.trim())) }
+    val pn = b.precintosNuevos.split(',', ';', '\n').map { it.trim().uppercase() }.filter { it.isNotEmpty() }
+    if (pn.isNotEmpty()) o.put("precintosNuevos", JSONArray(pn))
+    if (entrega) {
+        o.put("recibeNombre", b.recibeNombre.trim()).put("recibeDocTipo", b.recibeDocTipo).put("recibeDoc", b.recibeDoc.trim())
+            .put("recibe", b.recibeNombre.trim() + if (b.recibeDoc.isNotBlank()) " · ${b.recibeDocTipo} ${b.recibeDoc.trim()}" else "")
+            .put("entregaTipo", if (b.entregaTipo in listOf("parcial", "danos")) b.entregaTipo else "completa")
+        if (b.entregaTipo != "completa") o.put("entregaDet", b.entregaDet.trim().take(400))
+        if (b.firma.isNotEmpty()) o.put("firma", b.firma)
+    }
+    return o
+}
+
+/** Identificador de foto o de documento: 32 hex (como st.assets.upload y doc() de la web). */
+fun nuevoId(): String = java.util.UUID.randomUUID().toString().replace("-", "")

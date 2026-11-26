@@ -1,0 +1,6 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- escudo con camión: custodia de carga -->
+    <path android:fillColor="#FFFFFF" android:pathData="M54,26 L76,34 L76,52 C76,66 66,76 54,82 C42,76 32,66 32,52 L32,34 Z" />
+    <path android:fillColor="#1D5FA8" android:pathData="M42,50 h16 v10 h-16 z M58,53 h6 l4,4 v3 h-10 z" />
+    <path android:fillColor="#1D5FA8" android:pathData="M46,62 m-2.5,0 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0 M63,62 m-2.5,0 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0" />
+</vector>

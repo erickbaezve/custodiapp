@@ -31,6 +31,18 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.92 · 26 de noviembre de 2026 (Claude) — Paradas en el mapa, fotos visibles y destinatarios claros
+
+**Pedidos (con capturas del formulario de servicio en el teléfono):** elegir las paradas en un mapa con la ruta trazada (agregar, quitar, intuitivo); «al agregar una foto no se ve la foto que seleccioné»; destinatarios: «que se vea solo el nombre… botón de editar con un popup con toda la información y una x para quitar».
+
+**Cambios (app/rastreo.html):**
+- Paradas: botón «🗺 Elegir en el mapa» → `pmAbrir` (estado `st.pm`), capa `.pmov` a pantalla completa, `pmPintar` (Leaflet sin animaciones: con animación quedaba un error `_leaflet_pos` al cerrar), `pmDibujar` (A/B, paradas numeradas arrastrables, ruta OSRM por las paradas o línea punteada sin internet), `pmOrdenar` (posición sobre la línea de la ruta), `pmNombre` (punto guardado a ≤200 m o la vía por Nominatim/LocationIQ), `pmGuardar` → `r.parL` con `ub` «lat, lng» y `parSync`.
+- Fotos de soporte: miniatura inmediata con la original; `resizeImg` = `resizeImg0` + respaldo a la original (JPEG/PNG/WebP ≤ 12 MB); aviso si no se puede leer. Causa: en el teléfono `resizeImg` fallaba (foto enorme/de la nube) y el `catch` la descartaba sin aviso.
+- Destinatarios: `.dst` (nombre + canales), ✎ `data-ced` → ventana `dstEdHtml`/`dstEdGuardar` (estado `st.ce`), × `data-crm`. Primero se llamó `ceHtml` y pisaba la de «Correos del sistema» (mismo nombre global): renombrada.
+- Prueba nueva `pruebas/v1992_paradas_mapa.js` (16) con capturas.
+
+**Pendiente:** el «check-in» del custodio en el punto de salida confirmado por operador/coordinador (propuesta enviada al dueño).
+
 ## 1.9.91 · 26 de noviembre de 2026 (Claude) — Fotos más livianas
 
 **Pedido:** «optimízame esos tiempos… ¿hay que reducirle más el tamaño a las fotos o comprimirlas?»

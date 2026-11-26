@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.91",
+  actual: "1.9.92",
   fechaActual: "24 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.92", fecha: "26 nov 2026", titulo: "Paradas en el mapa, fotos visibles y destinatarios claros",
+      chips: [["ok","PRUEBAS"],["ok","Paradas en el mapa"],["ok","Miniatura de fotos"],["ok","Destinatarios con ✎"]],
+      hecho: ["Paradas: «Elegir en el mapa» con la ruta trazada; tocar agrega, arrastrar mueve, × quita; orden del recorrido.","Fotos de soporte: miniatura inmediata; la original de respaldo si no se puede reducir.","Destinatarios: solo nombre y canales; ✎ abre ventana con todos los datos; × quita."],
+      problemas: ["En el teléfono, una foto que el navegador no podía reducir se descartaba sin avisar (no se veía la miniatura).","Dos funciones con el mismo nombre (ceHtml) se pisaban: la nueva se renombró."],
+      archivos: ["app/rastreo.html","pruebas/v1992_paradas_mapa.js"]
+    },
     {
       v: "1.9.91", fecha: "26 nov 2026", titulo: "Fotos más livianas y subida más rápida",
       chips: [["ok","3297/3297 pruebas"],["ok","Sello sin engordar la foto"],["ok","3 fotos a la vez"]],
