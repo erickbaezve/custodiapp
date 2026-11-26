@@ -203,3 +203,7 @@ No ejecutables aquí (pendientes, no aprobadas): apps Android/iOS/escritorio, `d
 ## 1.9.90 (26-nov-2026)
 
 **Suite completa: 3292/3292 comprobaciones**, versión 1.9.90, con MariaDB y S3 reales (incluye `v1990_correo_rapido` 16/16 y las ajustadas `v1919_correos_muchos` 8/8 y `v1985_telegram_fotos` 5/5).
+
+## 1.9.91 (26-nov-2026)
+
+**Suite completa: 3297/3297 comprobaciones**, versión 1.9.91, con MariaDB y S3 reales (incluye `v1991_fotos_livianas` 5/5).
