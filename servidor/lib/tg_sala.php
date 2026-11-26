@@ -211,6 +211,31 @@ function tgs_nov_txt($r) {
     return $t;
 }
 /* publica el reporte en el servicio, actualiza su resumen, dispara los avisos de salida/entrega y envía el correo. Devuelve [id, correo] */
+/* 1.9.89: la marca manual de una parada (llegó / salió), igual que extraServicio() de la app, para reportes aprobados o publicados por Telegram */
+function tgs_pnom($p) { return (string) (($p['nombre'] ?? '') ?: ($p['n'] ?? '')); }
+function tgs_parada_marcar($s, $rep) {
+    $pa = $rep['parada'] ?? null; if (!is_array($pa) || !in_array($pa['a'] ?? '', ['llego', 'salio'], true)) return [];
+    $P = array_values((array) ($s['paradasP'] ?? [])); $E = array_values((array) ($s['paradasEst'] ?? [])); $pi = (int) ($pa['i'] ?? -1); $n = (string) ($pa['n'] ?? '');
+    $ts = ($t = strtotime((string) ($rep['t'] ?? ''))) ? $t * 1000 : (int) (microtime(true) * 1000); $qn = (string) (($rep['escoltaNombre'] ?? '') ?: ($rep['porNombre'] ?? ''));
+    if ($pi >= 0 && tgs_pnom($P[$pi] ?? []) !== $n) { $pi = -1; foreach ($P as $k => $x) if (tgs_pnom($x) === $n) { $pi = $k; break; } }
+    if ($pi < 0 && $pa['a'] === 'llego' && $n !== '') { $P[] = ['nombre' => $n, 'n' => $n, 'min' => '', 'extra' => true]; $pi = count($P) - 1; }
+    if ($pi < 0 || !isset($P[$pi])) return [];
+    for ($k = 0; $k <= $pi; $k++) if (!isset($E[$k]) || !is_array($E[$k])) $E[$k] = [];
+    $e = $E[$pi];
+    if ($pa['a'] === 'llego') { if (empty($e['llego']) || !empty($e['salio'])) { $e['llego'] = $ts; unset($e['salio']); } $e['por'] = $qn; $e['manual'] = true; }
+    else { if (empty($e['llego'])) $e['llego'] = $ts; $e['salio'] = max($ts, (int) $e['llego']); $e['porS'] = $qn; $e['manual'] = true; }
+    $E[$pi] = $e; if (!empty($rep['coords']) && empty($P[$pi]['coords'])) $P[$pi]['coords'] = (string) $rep['coords'];
+    return ['paradasEst' => $E, 'paradasP' => $P];
+}
+/* opciones de parada del servicio: lo que falta en cada una (llegada o salida) y «otra parada» */
+function tgs_parada_opciones($s) {
+    $P = array_values((array) ($s['paradasP'] ?? [])); $E = array_values((array) ($s['paradasEst'] ?? [])); $o = [];
+    foreach ($P as $i => $p) { $e = (array) ($E[$i] ?? []); $nm = 'Parada ' . ($i + 1) . ' · ' . tgs_pnom($p);
+        if (empty($e['llego'])) $o[] = ['a' => 'llego', 'i' => $i, 'n' => tgs_pnom($p), 't' => '🅿️ Llegada · ' . $nm];
+        elseif (empty($e['salio'])) $o[] = ['a' => 'salio', 'i' => $i, 'n' => tgs_pnom($p), 't' => '▶️ Salida · ' . $nm]; }
+    $o[] = ['a' => 'llego', 'i' => -1, 'n' => '', 't' => '🅿️ Llegada a otra parada (no programada)'];
+    return $o;
+}
 function tgs_publicar($sid, $s, $rep, $actor) {
     if (($rep['novedadTipo'] ?? '') === 'Inicio de ruta' && empty($s['inicioRuta']) && ($ven = fichas_vencidas($s, 'es'))) throw new DomainException('No se puede iniciar el servicio: documentos vencidos — ' . implode('; ', $ven) . '. Actualice la ficha antes de salir.');
     $cfg = doc_get('config/general') ?: []; $umbral = (int) (($cfg['marca']['demoraMin'] ?? 0) ?: 45);
@@ -218,6 +243,7 @@ function tgs_publicar($sid, $s, $rep, $actor) {
     if ($det && !$era) { $x['detenidoDesde'] = $rep['t']; $x['detenidoEn'] = $rep['ubicacion']; }
     if ($era && $desde) { $min = max(0, (int) round((strtotime((string) $rep['t']) - strtotime((string) $desde)) / 60)); $rep['permanencia'] = ['min' => $min, 'lugar' => ($s['detenidoEn'] ?? '') ?: ($s['ubicacion'] ?? ''), 'desde' => $desde, 'enCurso' => $det]; if ($min > $umbral) $rep['demora'] = true; if (!$det) { $x['detenidoDesde'] = null; $x['detenidoEn'] = null; } }
     if (!empty($rep['precintosNuevos'])) { $x['precintos'] = array_values((array) $rep['precintosNuevos']); $x['precintosN'] = array_map(fn($p) => preg_replace('/\s+/u', '', mb_strtoupper(trim((string) $p))), $x['precintos']); $x['sinPrecinto'] = false; } // 1.9.38 (precintosN igual que norm() de la app)
+    $x = array_merge($x, tgs_parada_marcar($s, $rep)); // 1.9.89
     if (!empty($rep['recibe'])) $x['recibe'] = $rep['recibe']; if (!empty($rep['entregaTipo'])) { $x['entregaTipo'] = $rep['entregaTipo']; $x['entregaDet'] = (string) ($rep['entregaDet'] ?? ''); }
     $ahora = gmdate('Y-m-d\TH:i:s.v\Z'); $rid = 'tg' . bin2hex(random_bytes(8));
     $s2 = array_merge($s, ['ubicacion' => $rep['ubicacion'], 'coords' => $rep['coords'], 'estado' => $rep['estado'], 'ultimaNovedad' => tgs_nov_txt($rep), 'ultimoNivel' => tgs_nivel($rep), 'actualizado' => $ahora, 'ultimoRep' => $rep['t'],
@@ -265,7 +291,7 @@ function tgs_aprobar($path, $d, $u, $canal = 'Telegram') { $suf = $canal !== '' 
     $rep = ['t' => (string) ($d['t'] ?? gmdate('c')), 'ubicacion' => (string) ($d['ubicacion'] ?? ''), 'coords' => (string) ($d['coords'] ?? ''), 'estado' => (string) (($d['estado'] ?? '') ?: ($s['estado'] ?? 'ruta')), 'novedadTipo' => (string) ($d['novedadTipo'] ?? ''), 'novedad' => (string) ($d['novedad'] ?? ''),
         'porId' => (string) ($d['porId'] ?? ''), 'porNombre' => 'Custodio', 'escoltaNombre' => (string) ($d['porNombre'] ?? ''), 'fotos' => array_values((array) ($d['fotos'] ?? [])), 'fuente' => 'escolta', 'aprobadoPor' => $u['uid'], 'aprobadoNombre' => $u['nombre'] . $suf];
     if (!empty($rep['coords']) && preg_match('/^Ubicación GPS( \(Telegram\)| de |$)/u', $rep['ubicacion'])) { $ll = array_map('floatval', explode(',', str_replace(' ', '', $rep['coords']))); if (count($ll) === 2) { require_once __DIR__ . '/lugar.php'; $nm = lugar_nombre($ll[0], $ll[1]); if ($nm !== '') $rep['ubicacion'] = $nm; } } // 1.9.34
-    foreach (['vel', 'km', 'precision', 'fuenteGps', 'gpsQuien', 'precintosNuevos', 'recibe', 'recibeNombre', 'recibeDoc', 'recibeDocTipo', 'entregaTipo', 'entregaDet', 'firma'] as $k) if (isset($d[$k]) && $d[$k] !== '' && $d[$k] !== null) $rep[$k] = $d[$k];
+    foreach (['vel', 'km', 'precision', 'fuenteGps', 'gpsQuien', 'precintosNuevos', 'recibe', 'recibeNombre', 'recibeDoc', 'recibeDocTipo', 'entregaTipo', 'entregaDet', 'firma', 'parada'] as $k) if (isset($d[$k]) && $d[$k] !== '' && $d[$k] !== null) $rep[$k] = $d[$k];
     if ($rep['ubicacion'] === '') return [false, 'El reporte no tiene ubicación: revíselo en la app.'];
     try { [$rid, $co] = tgs_publicar($sid, $s, $rep, $u['uid']); } catch (DomainException $e) { return [false, $e->getMessage()]; }
     doc_put($path, array_merge($d, ['rev' => 'aprobado', 'revisadoPor' => $u['uid'], 'revisadoNombre' => $u['nombre'] . $suf, 'revisadoEn' => gmdate('Y-m-d\TH:i:s.v\Z'), 'reporteId' => $rid, 'editadoAlAprobar' => false]), $u['uid']);

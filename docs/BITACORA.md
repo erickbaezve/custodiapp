@@ -31,7 +31,15 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
-## 1.9.88 · 26 de noviembre de 2026 (Claude) — Paradas con ubicación y llegada al origen
+## 1.9.89 · 26 de noviembre de 2026 (Claude) — Lo pendiente: paradas por Telegram y diagnóstico del mapa de las fotos
+
+**Por qué:** el dueño pidió «Termina todo lo pendiente». Pendientes: (1) botón de paradas en el bot de Telegram del custodio; (2) el diagnóstico ofrecido para saber por qué una foto sale sin mini mapa; (3) la propuesta de cifrar cédulas y teléfonos en la base. La 1.9.88 no se entregó por separado: su suite estaba corriendo cuando empezaron estos cambios, así que va dentro de la 1.9.89.
+
+**Qué se hizo:** `tg_reporte.php`: `TGR_EVENTOS` agrega «Reanuda la marcha tras parada» (al final: no cambia los índices de los demás botones); al elegir «Parada autorizada» o «Reanuda…», `tgr_pedir_parada` muestra las opciones de `tgs_parada_opciones` (llegada a las que faltan + «otra parada» / salida de las que tienen llegada) con `r:pa:N` y «No marcar ninguna parada» (`r:psn`); «otra parada» usa como nombre el lugar de la ubicación compartida; la propuesta lleva `parada {i, a, n}`; `tgr_estado_de`: parada → detenido, reanudar → en ruta; el resumen muestra la parada; «Atrás» vuelve al evento. `tg_sala.php`: `tgs_parada_marcar` (misma lógica que `extraServicio` de la app) en `tgs_publicar`, y `tgs_aprobar` copia `parada`: antes, una parada aprobada por Telegram no quedaba anotada en el servicio. `api/extra.php`: `fotos_diagnostico` (solo coordinador): GD con fuentes, cURL, descarga de un mosaico de OpenStreetMap y `lugar_nombre`; en la app, botón «Probar mapa de las fotos» en el Centro de seguridad con la explicación de cada caso. Pruebas `v1989_telegram_paradas.php` (8) y `v1989_fotos_diag.js` (5).
+
+**No se hizo (con motivo):** cifrar cédulas y teléfonos dentro de la base de datos. No era un pendiente sino una propuesta: los respaldos ya van cifrados (AES-256-GCM) y la base no es accesible desde afuera; cifrar campo por campo obliga a cambiar el ingreso por cédula, la búsqueda de custodios por teléfono en Telegram/WhatsApp, la validación de cédulas únicas y los buscadores de la app. Queda documentado en `docs/SEGURIDAD.md` para decidirlo con el dueño.
+
+## 1.9.88 · 26 de noviembre de 2026 (Claude) — incluida en la 1.9.89 — Paradas con ubicación y llegada al origen
 
 **Por qué (pedido del dueño con captura del editor de paradas):** «La hora de una parada no debería colocarse porque el camión puede llegar a otra hora por tráfico; más bien colocaría algo para poner la ubicación donde se hará la parada» y «el reporte de en punto de salida debería decir que el custodio acaba de llegar al origen y está esperando por la carga».
 

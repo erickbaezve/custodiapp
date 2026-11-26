@@ -687,6 +687,20 @@ case 'respaldo_probar': case 'respaldo_externo_ahora': {
     $x = respaldo_externo(basename($L[0])); if (!$x || !$x['ok']) err('No se pudo copiar: ' . ($x['error'] ?? 'error desconocido'));
     auditar('respaldo_externo', $x['archivo'], $a['id']); responder($x);
 }
+case 'fotos_diagnostico': {
+    // 1.9.89: por qué una foto puede salir sin el mini mapa del sello: falta GD, cURL, no se descarga el mapa de OpenStreetMap o el nombre del lugar
+    solo_post(); $a = solo_admin(); require_once __DIR__ . '/../lib/lugar.php';
+    $o = ['gd' => function_exists('imagecreatetruecolor') && function_exists('imagettftext'), 'curl' => function_exists('curl_init'), 'mapa' => false, 'lugar' => false, 'detalle' => ''];
+    if ($o['curl']) {
+        $base = getenv('RCC_TILE_BASE') ?: 'https://tile.openstreetmap.org'; $ch = curl_init(rtrim($base, '/') . '/3/2/3.png');
+        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 8, CURLOPT_CONNECTTIMEOUT => 4, CURLOPT_USERAGENT => 'Custodiapp/1.0 (sala de control)']);
+        $b = curl_exec($ch); $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE); $er = curl_error($ch); if (PHP_VERSION_ID < 80000) curl_close($ch);
+        $o['mapa'] = $b && $code === 200 && @imagecreatefromstring($b); if (!$o['mapa']) $o['detalle'] = $er !== '' ? $er : ('respuesta ' . $code);
+        try { $o['lugar'] = lugar_nombre(10.4806, -66.9036) !== ''; } catch (Throwable $e) {}
+    }
+    auditar('fotos_diagnostico', ($o['mapa'] ? 'mapa OK' : 'mapa FALLA') . ' · ' . ($o['lugar'] ? 'lugar OK' : 'lugar FALLA'), $a['id']);
+    responder($o);
+}
 case 'centro_integridad': {
     solo_post(); $a = solo_admin(); require_once __DIR__ . '/../lib/centro.php';
     $r = centro_integridad(true); auditar('integridad_revisada', $r['ok'] ? 'Sin cambios (' . $r['revisados'] . ' archivos)' : 'Cambiados: ' . count($r['cambiados']) . ' · faltan: ' . count($r['faltan']) . ' · manifiesto: ' . $r['manifiesto'], $a['id'] ?? null, $r['ok'] ? 'info' : 'aviso');

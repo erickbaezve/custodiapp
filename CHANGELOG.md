@@ -2,7 +2,14 @@
 
 El detalle de cada versión, con los problemas encontrados y los pendientes, está en `docs/BITACORA.md`. Los informes de auditoría están en `docs/auditoria/`.
 
-## 1.9.88 (26-nov-2026)
+## 1.9.89 (26-nov-2026)
+
+- Incluye lo de la 1.9.88 (no se entregó por separado).
+- Bot de Telegram del custodio: «Parada» pregunta a qué parada llegaron (o «otra parada»); nuevo «Reanuda la marcha» pregunta de cuál salen.
+- La marca de la parada se anota también al aprobar o publicar por Telegram (`tgs_parada_marcar`, igual que la app).
+- Centro de seguridad: «Probar mapa de las fotos» (GD, cURL, OpenStreetMap, nombre del lugar).
+
+## 1.9.88 (26-nov-2026, incluida en la 1.9.89)
 
 - Paradas del servicio sin hora estimada; con ubicación (enlace de Maps/WhatsApp, lat, lng o la del punto guardado) para que el GPS las marque solo.
 - «En el punto de salida, esperando la carga» se anuncia como «Llegó al punto de salida y espera la carga» con quién y dónde (correo, asunto, link público, Telegram).

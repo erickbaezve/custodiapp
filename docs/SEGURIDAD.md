@@ -57,3 +57,7 @@ Alcance: Centro de seguridad, Difusión (sistema y panel), listas automáticas, 
 - **Fotos**: `foto_subir` quita siempre los metadatos (EXIF/XMP/tEXt: ubicación GPS del teléfono, modelo, fecha) y aplica la orientación.
 - **Claves**: `python3 herramientas/buscar_secretos.py` (también lo corre `empaquetar.py`) busca tokens de Telegram, Resend, Brevo, Mercado Pago, AWS, Google y claves privadas en el código.
 - **Pendiente propuesto**: cifrado de cédulas y teléfonos dentro de la base de datos (los respaldos ya van cifrados con AES-256-GCM).
+
+### Cifrado de cédulas y teléfonos (propuesta, no implementada — 1.9.89)
+
+Los respaldos ya se cifran (AES-256-GCM) y la base de datos no es accesible desde afuera. Cifrar estos campos dentro de la base obligaría a cambiar: el ingreso de custodios y choferes por cédula, la búsqueda por teléfono en Telegram y WhatsApp, la validación de cédulas únicas y los buscadores de la app. Se deja para decidirlo con el dueño.

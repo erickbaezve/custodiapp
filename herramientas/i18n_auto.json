@@ -26798,5 +26798,40 @@
 "📍 Enlace de Maps o lat, lng",
 "📍 Maps link or lat, lng",
 "📍 Link do Maps ou lat, lng"
+],
+[
+"El nombre del lugar (dirección) tampoco se pudo obtener: el sello mostrará solo las coordenadas.",
+"The place name (address) could not be obtained either: the stamp will show only the coordinates.",
+"O nome do local (endereço) também não pôde ser obtido: o selo mostrará só as coordenadas."
+],
+[
+"El sello de las fotos puede dibujar el mini mapa: el servidor descarga el mapa de OpenStreetMap.",
+"The photo stamp can draw the mini map: the server downloads the OpenStreetMap map.",
+"O selo das fotos pode desenhar o minimapa: o servidor baixa o mapa do OpenStreetMap."
+],
+[
+"El servidor no puede descargar el mapa de OpenStreetMap (",
+"The server cannot download the OpenStreetMap map (",
+"O servidor não consegue baixar o mapa do OpenStreetMap ("
+],
+[
+"El servidor no tiene cURL: no puede descargar el mapa. Pida al hosting activar la extensión cURL de PHP.",
+"The server has no cURL: it cannot download the map. Ask your hosting to enable the PHP cURL extension.",
+"O servidor não tem cURL: não consegue baixar o mapa. Peça à hospedagem para ativar a extensão cURL do PHP."
+],
+[
+"El servidor no tiene la librería de imágenes GD con fuentes: las fotos no se pueden sellar. Pida al hosting activar la extensión GD de PHP.",
+"The server lacks the GD image library with fonts: photos cannot be stamped. Ask your hosting to enable the PHP GD extension.",
+"O servidor não tem a biblioteca de imagens GD com fontes: as fotos não podem ser seladas. Peça à hospedagem para ativar a extensão GD do PHP."
+],
+[
+"Probar mapa de las fotos",
+"Test photo map",
+"Testar mapa das fotos"
+],
+[
+"Si una foto sale sin mapa, es porque el teléfono no dio la ubicación (GPS apagado o sin permiso).",
+"If a photo comes out without a map, the phone did not provide its location (GPS off or no permission).",
+"Se uma foto sair sem mapa, o telefone não forneceu a localização (GPS desligado ou sem permissão)."
 ]
 ]

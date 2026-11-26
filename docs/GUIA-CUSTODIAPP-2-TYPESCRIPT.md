@@ -233,6 +233,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 **1.9.86**: los PDF nuevos listan las fotos de todos los reportes (fecha · lugar · quién); la copia local de una foto se borra al subirla para que se vea la sellada; el correo adjunta las fotos guardadas en el servidor.
 **1.9.87**: auditoría de todas las rutas sin sesión y por rol (prueba que recorre los `case` de la API); fotos siempre sin EXIF/XMP con la orientación aplicada; búsqueda de claves antes de empaquetar.
 **1.9.88**: paradas del servicio con ubicación (no hora); «en el punto de salida» se muestra como «llegó al punto de salida y espera la carga» con quién y dónde, sin renombrar el tipo de evento.
+**1.9.89**: paradas por el bot de Telegram (mismas opciones que la app) y la marca de parada aplicada también en el servidor al aprobar/publicar (`tgs_parada_marcar`); diagnóstico «Probar mapa de las fotos».
 
 **Iconos**: favicon (.ico + PNG 192) también en la página pública de seguimiento; ícono de iPhone 180 px sin transparencia; ícono «maskable» con 10 % de margen; favicon por defecto en el panel.
 
@@ -464,7 +465,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 18. **Ids que solo difieren en mayúsculas** (`navx` y `navX`) chocan en páginas sin doctype (modo quirks). Use nombres distintos y siempre `<!doctype html>`.
 19. **Pantallas con mapa que se actualizan solas** (navegación): créelas fuera del render general para que el mapa no se destruya en cada actualización de datos.
 
-## 11. Estado al 26-nov-2026 (versión PHP 1.9.88)
+## 11. Estado al 26-nov-2026 (versión PHP 1.9.89)
 
 - Hecho y probado: todo lo de las secciones 5, 5.1 y 5.2. Detalle versión por versión en `docs/BITACORA.md` y `docs/seguimiento/versiones.html`.
 - Pendiente del dueño (no es código): revocar el token del bot de Telegram que se compartió en un chat; endurecer el VPS (llave SSH, firewall, fail2ban, MySQL cerrado); reglas de Nginx si se usa; SPF/DKIM/DMARC; almacenamiento S3 para respaldos; correr las pruebas en el VPS con MySQL.
@@ -541,6 +542,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 82. **Textos editables sin riesgo** (1.9.80): guarde solo texto plano con largo máximo, reemplace variables con una lista blanca, escape todo al armar el correo y deje los textos originales como valor por omisión (campo vacío = original). Nunca permita apagar o copiar los códigos de verificación. Revise antes el nombre de la clave en la configuración: `correos` ya existía con otro significado.
 83. **Un diseño distinto es otra composición, no otro color** (1.9.81): si dos opciones del selector solo cambian la cabecera, el usuario las ve iguales. Mida la diferencia en una prueba (por ejemplo, estilos compartidos entre diseños).
 84. **No confíe en que el cliente adjunte los archivos** (1.9.82): si la app manda la lista de adjuntos vacía (no pudo bajar la foto), el servidor debe usar los archivos que ya tiene. Las imágenes dentro del correo, con enlace firmado o incrustadas, no solo como adjunto.
+93. **Una regla de negocio, un solo lugar** (1.9.89): la marca de la parada vivía solo en la app (`extraServicio`); lo aprobado por Telegram no la anotaba. En TypeScript ponga estas reglas en el servidor y que todos los canales (app, bot, API) pasen por ahí.
 92. **Audite por enumeración, no por memoria** (1.9.87): una prueba que lee la lista de rutas del código y llama a cada una sin sesión y con cada rol encuentra la ruta olvidada que la revisión manual no ve (así aparecieron `primer_admin` y `telegram_estado`). Quite siempre los metadatos de las fotos (EXIF trae la ubicación del teléfono).
 91. **Una foto procesada en el servidor reemplaza la copia local** (1.9.86): si el servidor modifica el archivo (sello, compresión), borre la copia en caché al confirmarse la subida; si no, quien la subió ve una versión distinta a la de todos.
 90. **El formulario no pregunta lo que ya sabe** (1.9.85): si se abre desde una acción concreta (parada), oculte los campos que esa acción determina y cambie el texto del botón de enviar a la acción.
