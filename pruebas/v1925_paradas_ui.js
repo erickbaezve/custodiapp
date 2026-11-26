@@ -8,11 +8,11 @@ const srv=http.createServer((q,s)=>{const u=q.url.split('?')[0];if(u==='/'){s.wr
 (async()=>{const {chromium}=require('playwright');await new Promise(r=>srv.listen(8070,'127.0.0.1',r));const b=await chromium.launch();
  try{const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto('http://127.0.0.1:8070/');await p.waitForFunction(()=>typeof window.__ev==='function');
   await p.evaluate(()=>{const st=__ev('st');st.catalog={puntos:[{nombre:'Peaje La Victoria',coords:'10.227000, -67.333000'}]};st.d.srv={paradasTxt:'Peaje La Victoria',precList:[],correos:[]};st.fsa={srv_Paradas:true};st.modal='srv';__ev('render')()});
-  T('el formulario muestra una fila por parada con hora y minutos',await p.$$eval('.parrow',L=>L.length)===1&&!!await p.$('[data-parh="0"]'));
-  if(!(await p.isVisible('#parAdd')))await p.click('[data-fsa="srv_Paradas"]');await p.click('#parAdd');await p.fill('[data-parn="1"]','Valencia (Carabobo)');await p.fill('[data-parh="0"]','13:30');await p.fill('[data-parm="0"]','20');
+  T('el formulario muestra una fila por parada con ubicación y minutos (1.9.88: sin hora)',await p.$$eval('.parrow',L=>L.length)===1&&!!await p.$('[data-parc="0"]')&&!await p.$('[data-parh="0"]'));
+  if(!(await p.isVisible('#parAdd')))await p.click('[data-fsa="srv_Paradas"]');await p.click('#parAdd');await p.fill('[data-parn="1"]','Valencia (Carabobo)');await p.fill('[data-parc="0"]','10.25, -67.35');await p.fill('[data-parm="0"]','20');
   const r=await p.evaluate(()=>{const st=__ev('st'),r=st.d.srv,L=__ev('parLista')(r);return {txt:r.paradasTxt,L:JSON.parse(JSON.stringify(L)),c:__ev('parCoords')('Peaje La Victoria')}});
   T('agregar una parada la suma a la lista ('+r.txt.replace('\n',' | ')+')',r.txt==='Peaje La Victoria\nValencia (Carabobo)');
-  T('hora estimada y minutos permitidos quedan guardados en el borrador',r.L[0].hora==='13:30'&&r.L[0].min==='20');
+  T('ubicación y minutos permitidos quedan guardados en el borrador',r.L[0].ub==='10.25, -67.35'&&r.L[0].min==='20');
   T('la parada del catálogo trae sus coordenadas',r.c==='10.227000,-67.333000');
   await p.click('[data-pardel="1"]');T('quitar una parada la saca de la lista',await p.evaluate(()=>__ev('st').d.srv.paradasTxt)==='Peaje La Victoria');
   const h=await p.evaluate(()=>{const now=Date.now();const s={paradas:['A','B','C'],paradasP:[{n:'A',coords:'1,1',min:'20'},{n:'B',coords:'2,2',min:'60'},{n:'C',coords:''}],paradasEst:[{llego:now-45*6e4,salio:now-5*6e4},{llego:now-10*6e4}]};document.body.innerHTML=__ev('parEstadoHtml')(s);return [...document.querySelectorAll('.parst li')].map(x=>x.className+'|'+x.textContent)});
