@@ -1,5 +1,9 @@
 [
 {
+"v": "v410 · 1.9.92",
+"t": "**Paradas en el mapa, fotos que se ven y destinatarios más claros.** En el formulario del servicio, **Paradas → «🗺 Elegir en el mapa»** abre un mapa a pantalla completa con la ruta trazada de origen a destino: toque el mapa donde van a parar para agregar una parada (el nombre se pone solo: el punto guardado más cercano o la vía), arrastre un punto para moverlo y quítelo con ×. Puede escribir el nombre y los minutos permitidos; al guardar, las paradas quedan en el orden del recorrido y con su ubicación, así el GPS marca solo la llegada y la salida. **Fotos de soporte:** la miniatura aparece apenas elige la foto; si el teléfono no puede reducirla se usa la original (el servidor la comprime) y, si un archivo no se puede leer, se avisa (antes se descartaba sin avisar). **Destinatarios del servicio:** cada uno en una fila con solo su nombre y sus canales (Correo, Telegram, WhatsApp, SMS); **✎** abre una ventana con todos sus datos para editarlos y **×** lo quita."
+},
+{
 "v": "v409 · 1.9.91",
 "t": "**Fotos más livianas y subida más rápida.** El teléfono ya reducía cada foto de la cámara (3 a 5 MB) a unos 150–400 KB (1280 px). Pero al ponerle el sello (quién, lugar, hora y mini mapa) el servidor la guardaba con más calidad de la elegida y pesaba **un 35 % más**; esa era la que iba en el correo y en Telegram. Ahora el sello usa la misma calidad de **Configuración → «Calidad de las fotos nuevas»**, y la foto sellada pesa lo mismo que la que mandó el teléfono. Además las fotos pendientes **suben de a 3 a la vez** en vez de una por una. Si la señal en ruta es muy mala, elija **«Ahorro · 1024 px»**: cada foto pesa cerca de la mitad y la placa y los precintos siguen leyéndose."
 },

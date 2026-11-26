@@ -207,3 +207,7 @@ No ejecutables aquí (pendientes, no aprobadas): apps Android/iOS/escritorio, `d
 ## 1.9.91 (26-nov-2026)
 
 **Suite completa: 3297/3297 comprobaciones**, versión 1.9.91, con MariaDB y S3 reales (incluye `v1991_fotos_livianas` 5/5).
+
+## 1.9.92 (26-nov-2026)
+
+**Suite completa: 3313/3313 comprobaciones**, versión 1.9.92, con MariaDB y S3 reales (incluye `v1992_paradas_mapa` 16/16). La app nativa Android (`nativo/android`) aún no entra en la suite: se compila y prueba aparte.
