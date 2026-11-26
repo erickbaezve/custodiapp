@@ -41,6 +41,12 @@ man = (R / "docs/MANUAL.md").read_text(encoding="utf-8")
 if f"· {ver}**" not in man:
     sys.exit(f"docs/MANUAL.md (§23 Historial) no tiene la fila de la versión {ver}.")
 
+# 1.9.87: ninguna entrega sale con una clave pegada en el código (Telegram, Resend, Brevo, Mercado Pago, AWS, Google, claves privadas)
+import subprocess as _sp2
+_sec = _sp2.run([sys.executable, str(R / "herramientas/buscar_secretos.py")], capture_output=True, text=True)
+if _sec.returncode != 0:
+    sys.exit("Se encontraron posibles claves en el código; quítelas (van en config.local.php o en la configuración del sistema):\n" + _sec.stdout[-1500:])
+
 EXCLUIR_DIR = {"node_modules", "__pycache__", ".git", "dist"}
 EXCLUIR_ARCH = {".DS_Store"}
 

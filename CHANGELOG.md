@@ -2,6 +2,13 @@
 
 El detalle de cada versión, con los problemas encontrados y los pendientes, está en `docs/BITACORA.md`. Los informes de auditoría están en `docs/auditoria/`.
 
+## 1.9.87 (26-nov-2026)
+
+- Auditoría de seguridad de las 140 rutas (sin sesión y por rol), de los datos ajenos y del rol: prueba permanente `v1987_seguridad.js`.
+- Corregido: `primer_admin` y `telegram_estado` solo para coordinadores y operadores.
+- Fotos siempre sin datos ocultos (EXIF/XMP: ubicación GPS, modelo), con la orientación aplicada.
+- `herramientas/buscar_secretos.py`: el empaquetador se niega si hay claves pegadas en el código.
+
 ## 1.9.86 (25-nov-2026)
 
 - PDF nuevo (5 diseños): «Fotos de los reportes» con fecha, lugar y quién; fotos con sello en el teléfono y en el correo.

@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.86",
+  actual: "1.9.87",
   fechaActual: "24 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.87", fecha: "26 nov 2026", titulo: "Más seguridad: auditoría completa",
+      chips: [["ok","PRUEBAS"],["ok","140 rutas auditadas"],["ok","Fotos sin ubicación oculta"]],
+      hecho: ["Auditoría de las 140 rutas: sin sesión y por rol (custodio, visitante, cliente).","Nadie ve ni cambia datos ajenos ni se sube el rol.","Corregidos 2 detalles: datos del primer coordinador y del bot visibles para roles sin cargo.","Fotos siempre sin datos ocultos del teléfono (GPS, modelo).","El empaquetador se niega si hay claves en el código."],
+      problemas: ["primer_admin y telegram_estado respondían a roles sin cargo de sala."],
+      archivos: ["servidor/api/index.php","herramientas/buscar_secretos.py","herramientas/empaquetar.py","pruebas/v1987_seguridad.js"]
+    },
     {
       v: "1.9.86", fecha: "25 nov 2026", titulo: "Fotos en el PDF y con su sello; «Enviar reporte»",
       chips: [["ok","3241/3241 pruebas"],["ok","Fotos en el PDF nuevo"],["ok","Fotos con sello"]],

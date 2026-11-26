@@ -843,16 +843,21 @@ case 'foto_subir': {
     } elseif (!licencia_funcion('fotos')) err('Las fotos no están incluidas en el plan contratado.', 402);
     // Compresión automática en el servidor (por si el equipo envía la foto sin comprimir: app vieja, API, iPhone antiguo)
     $carpPre = strtolower(trim((string) ($_POST['carpeta'] ?? '')));
-    if (strpos($tipo, 'image/') === 0 && $tipo !== 'image/gif' && strlen($bytes) > 100 * 1024 && function_exists('imagecreatefromstring')) {
+    /* 1.9.87: los datos ocultos de la foto (EXIF/XMP: ubicación GPS del teléfono, modelo, fecha) se quitan siempre, también en fotos pequeñas */
+    $meta = strpos($tipo, 'image/') === 0 && (strpos($bytes, 'Exif') !== false || strpos($bytes, 'http://ns.adobe.com/xap') !== false || strpos($bytes, 'eXIf') !== false || strpos($bytes, 'iTXt') !== false || strpos($bytes, 'tEXt') !== false);
+    if (strpos($tipo, 'image/') === 0 && $tipo !== 'image/gif' && (strlen($bytes) > 100 * 1024 || $meta) && function_exists('imagecreatefromstring')) {
         $cc = (doc_get('config/general')['marca']['fotoCalidad'] ?? 'media'); $Q = ['alta' => [1600, 80], 'media' => [1280, 72], 'ahorro' => [1024, 65]][$cc] ?? [1280, 72];
         $im = @imagecreatefromstring($bytes);
         if ($im) {
+            /* 1.9.87: al quitar los datos ocultos se pierde la orientación: se aplica antes para que la foto no quede girada */
+            if ($meta && $tipo === 'image/jpeg' && function_exists('exif_read_data')) { $ex = @exif_read_data('data://image/jpeg;base64,' . base64_encode($bytes)); $or = (int) ($ex['Orientation'] ?? 1);
+                $rot = [3 => 180, 6 => -90, 8 => 90][$or] ?? 0; if ($rot) { $r2 = imagerotate($im, $rot, 0); if ($r2) { img_libera($im); $im = $r2; } } }
             $w = imagesx($im); $h = imagesy($im); $k = min(1, $Q[0] / max($w, $h));
             if ($k < 1) { $nw = (int) round($w * $k); $nh = (int) round($h * $k); $r = imagecreatetruecolor($nw, $nh); imagealphablending($r, false); imagesavealpha($r, true); imagecopyresampled($r, $im, 0, 0, 0, 0, $nw, $nh, $w, $h); img_libera($im); $im = $r; }
             $png = $tipo === 'image/png' && in_array($carpPre, ['logos', 'firmas'], true);
             if (!$png && $tipo !== 'image/jpeg') { $bg = imagecreatetruecolor(imagesx($im), imagesy($im)); imagefill($bg, 0, 0, imagecolorallocate($bg, 255, 255, 255)); imagecopy($bg, $im, 0, 0, 0, 0, imagesx($im), imagesy($im)); img_libera($im); $im = $bg; }
             ob_start(); if ($png) { imagesavealpha($im, true); imagepng($im, null, 9); $nt = 'image/png'; } else { imagejpeg($im, null, $Q[1]); $nt = 'image/jpeg'; } $nb = ob_get_clean(); img_libera($im);
-            if ($nb !== '' && strlen($nb) < strlen($bytes) * 0.95) { $bytes = $nb; $tipo = $nt; }
+            if ($nb !== '' && ($meta || strlen($nb) < strlen($bytes) * 0.95)) { $bytes = $nb; $tipo = $nt; }
         }
     }
     // 1.6.37: cada foto va a la carpeta de la sección donde se subió (custodios, choferes, camiones, reportes…)
@@ -1046,7 +1051,7 @@ case 'usuario_editar': {
     db()->commit(); auditar('usuario_editado', $uid !== '' ? $uid : $iid, $a['id']);
     responder(['ok' => true]);
 }
-case 'primer_admin': { usuario_actual(); responder(['id' => primer_admin_id()]); }
+case 'primer_admin': { $u = usuario_actual(); if (!in_array($u['rol'], ['admin', 'operador'], true)) err('Sin permiso.', 403); responder(['id' => primer_admin_id()]); } // 1.9.87: antes respondía a cualquier usuario con sesión
 case 'usuario_desactivar': {
     solo_post(); $a = usuario_actual(); if ($a['rol'] !== 'admin') err('Solo el coordinador.', 403);
     $uid = (string) (entrada()['uid'] ?? ''); if ($uid === $a['id']) err('No puede quitarse el acceso a sí mismo.');
@@ -1405,7 +1410,7 @@ case 'bot_config': {
         'tg_listo' => (bool) cfg('telegram_token'), 'tg_webhook' => !empty($wh['result']['url']), 'tg_usuario' => (string) (cfg('telegram_token') ? ((tg_api('getMe')['result']['username'] ?? '')) : ''), 'https' => es_https()]);
 }
 case 'telegram_estado': {
-    $u = usuario_actual(); if ($u['rol'] === 'escolta') err('Sin permiso', 403);
+    $u = usuario_actual(); if (!in_array($u['rol'], ['admin', 'operador'], true)) err('Sin permiso', 403); // 1.9.87: visitantes y clientes no ven el bot ni cuántos contactos tiene
     if (!tg_token()) responder(['activo' => false]);
     $me = tg_api('getMe'); tg_actualizar();
     responder(['activo' => !empty($me['ok']), 'bot' => $me['result']['username'] ?? '', 'contactos' => (int) q1('SELECT COUNT(*) n FROM telegram_chats')['n']]);

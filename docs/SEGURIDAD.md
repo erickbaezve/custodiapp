@@ -49,3 +49,11 @@ Alcance: Centro de seguridad, Difusión (sistema y panel), listas automáticas, 
 - **Panel:** sin sesión no se crean listas ni campañas.
 
 **Limitaciones conocidas:** «solo cámara» y el GPS del sello dependen del teléfono (se pueden falsificar con conocimientos técnicos).
+
+## Auditoría 1.9.87 (método «buscar → explotar → confirmar»)
+
+- **Prueba permanente** `pruebas/v1987_seguridad.js`: recorre todas las rutas de la API (las lee del código) y las llama sin sesión y como custodio, visitante y cliente; prueba la sincronización con un servicio ajeno (leer y escribir) y la subida de rol por el perfil.
+- **Rutas públicas a propósito** (sin sesión): `login_paso`, `login`, `login_escolta`, `activar`, `contacto`, `gps` (equipos GPS, con su clave), `telegram` y `sms_entrante` (webhooks con firma), `difusion_baja` (enlace de baja). Toda ruta nueva sin sesión debe agregarse a esa lista y justificarse.
+- **Fotos**: `foto_subir` quita siempre los metadatos (EXIF/XMP/tEXt: ubicación GPS del teléfono, modelo, fecha) y aplica la orientación.
+- **Claves**: `python3 herramientas/buscar_secretos.py` (también lo corre `empaquetar.py`) busca tokens de Telegram, Resend, Brevo, Mercado Pago, AWS, Google y claves privadas en el código.
+- **Pendiente propuesto**: cifrado de cédulas y teléfonos dentro de la base de datos (los respaldos ya van cifrados con AES-256-GCM).
