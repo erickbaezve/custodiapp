@@ -2,7 +2,7 @@
 "archivos": {
 ".htaccess": "3a38f71e1d3c8ef4da6adbaadafb3d7de50023d0237c504f9ad5883ddcb3022e",
 "api/extra.php": "c5dee08cfa4852d0222388868d7ba87fe784b8be4de9e8e365973ba489e6c4be",
-"api/index.php": "96ab82de081071a2f0fafc1f47f3684d2e625a21f18a444e6031c2f88be39679",
+"api/index.php": "ed41ec38aa83f33b055ac0fbb6078ec3f91827ef605aa389aac3080662663a04",
 "app.css": "cae14382e10291f361da35914d28455c3124f55b806dff88b377330d9c31a5c5",
 "app.js": "6d5e44c0bfa6fad72285cf5079b4bea4d8cfaa4dc9afdc03fc4b9cd36ce20454",
 "cli/.htaccess": "c9cd4050a1fb2bb25c68870928ba650643e01e04cec297fbd230599b8838afb3",
@@ -65,10 +65,10 @@
 "seguimiento.css": "7cb3f919f85bf2b7f4007d91b3507ee465bfd7d4980be12f612d7d9c91b05a7f",
 "seguimiento.html": "786c5594916bd65c622970e03f477e3b6fa891911faaa1c269330c5ab7836442",
 "seguimiento.js": "bfac59649632ea13a50a0f79a77b7ca85f6881a54475b7849f9e026c780c5fd9",
-"sw.js": "e396537cf8c4e405fc023367ce322474e8d0a4e8ca4afea800c7975e636561c6",
+"sw.js": "8d9ccbaa05c22152b5c026450c6a39a67ca9535eea0d8c287aa3ffc89c75f3eb",
 "vendor/leaflet-1.9.4/leaflet.css": "a7837102824184820dfa198d1ebcd109ff6d0ff9a2672a074b9a1b4d147d04c6",
 "vendor/leaflet-1.9.4/leaflet.js": "db49d009c841f5ca34a888c96511ae936fd9f5533e90d8b2c4d57596f4e5641a",
 "vendor/xlsx-0.18.5/xlsx.full.min.js": "c9506197caf809a075b6dee1da0d36fb19da7158ffe8a88e7b0c96c5d8623c99"
 },
-"version": "1.9.86"
+"version": "1.9.87"
 }
