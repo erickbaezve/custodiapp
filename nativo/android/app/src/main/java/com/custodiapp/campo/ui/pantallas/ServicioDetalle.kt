@@ -97,6 +97,7 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, reportar: (Modo
                         }
                     }
                 }
+                item { BotonPanico { alc.launch { val m = try { Campo.panico(sid); msgOk } catch (x: ErrorApi) { msgMal }; aviso.showSnackbar(m) } } }
                 item {
                     Seccion {
                         Dato(stringResource(R.string.cliente), s.cliente)
@@ -117,7 +118,6 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, reportar: (Modo
                         Text(listOf(R0.optString("ubicacion"), R0.optString("t").take(16).replace('T', ' ')).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                item { BotonPanico { alc.launch { val m = try { Campo.panico(sid); msgOk } catch (x: ErrorApi) { msgMal }; aviso.showSnackbar(m) } } }
                 Campo.marca().optString("tel").takeIf { it.isNotBlank() }?.let { tel ->
                     item { androidx.compose.material3.OutlinedButton({ ctx.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$tel"))) }, Modifier.fillMaxWidth().height(56.dp)) {
                         Icon(Icons.Rounded.Call, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.llamar_sala)) } }
@@ -133,19 +133,18 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, reportar: (Modo
             ) {
                 if (s.enRuta) {
                     val sale = paradaProx(s)?.second == "salio"
-                    AccionBarra(if (sale) Icons.Rounded.PlayArrow else Icons.Rounded.LocalParking, stringResource(if (sale) R.string.reanudar_marcha else R.string.registrar_parada)) { reportar(Modo.PARADA) }
+                    AccionBarra(if (sale) Icons.Rounded.PlayArrow else Icons.Rounded.LocalParking, stringResource(if (sale) R.string.accion_reanudar else R.string.accion_parada)) { reportar(Modo.PARADA) }
                 }
-                AccionBarra(Icons.Rounded.Draw, stringResource(R.string.registrar_entrega)) { reportar(Modo.ENTREGA) }
+                AccionBarra(Icons.Rounded.Draw, stringResource(R.string.accion_entrega)) { reportar(Modo.ENTREGA) }
             }
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AccionBarra(ic: androidx.compose.ui.graphics.vector.ImageVector, txt: String, alTocar: () -> Unit) {
-    TooltipBox(positionProvider = androidx.compose.material3.TooltipDefaults.rememberTooltipPositionProvider(androidx.compose.material3.TooltipAnchorPosition.Above), tooltip = { androidx.compose.material3.PlainTooltip { Text(txt) } }, state = androidx.compose.material3.rememberTooltipState()) {
-        IconButton(alTocar) { Icon(ic, txt) }
+    androidx.compose.material3.TextButton(alTocar, colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = androidx.compose.material3.LocalContentColor.current)) {
+        Icon(ic, null, Modifier.size(20.dp)); Spacer(Modifier.width(6.dp)); Text(txt, maxLines = 1)
     }
 }
 

@@ -31,6 +31,21 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## En curso · Apps nativas del custodio y del chofer (Claude)
+
+**Pedido:** «Reescríbela con el diseño real de cada sistema» (Android: Material 3 Expressive; iPhone: Liquid Glass). Alcance elegido por el dueño: **solo custodio y chofer**.
+
+**Hecho (Android, `nativo/android`, app «Custodiapp Ruta», id `com.custodiapp.campo`, convive con la app actual):**
+- Kotlin + Jetpack Compose, `MaterialExpressiveTheme` + `MotionScheme.expressive()`, colores dinámicos (Material You) o los de la marca; `LargeFlexibleTopAppBar`, `MediumFlexibleTopAppBar`, `HorizontalFloatingToolbar` con FAB, `LoadingIndicator`, `CircularWavyProgressIndicator` (pánico manteniendo presionado), formas `MaterialShapes` (galleta) para el estado.
+- Pantallas: servidor (una vez), ingreso (documento + captcha propio + código por correo/SMS/WhatsApp/Telegram con métodos alternos; reCAPTCHA de Google abre la web), mis servicios / reportes enviados, detalle del servicio, reporte, parada (llegada/salida, no programada), entrega (recibe, tipo, firma dibujada, fotos), escaneo de precintos (Google code scanner).
+- Datos: misma API que la web (`docs/NATIVO-API.md`), token rotado (`X-RCC-Token`), sincronización cada 20 s, cola sin internet (fotos primero, de a 3; el reporte espera a sus fotos), fotos comprimidas según «Calidad de las fotos nuevas» con sello del servidor, GPS en servicio en primer plano (`r=gps_app`, `X-RCC-Detener`, `X-RCC-Cfg`).
+- Textos: una sola fuente `nativo/textos.json` (es/en/pt) → `herramientas/gen_textos_nativos.py` genera strings.xml, Localizable.xcstrings y la tabla de novedades (traducciones de la web).
+- Compilación: AGP 9.5.3, Gradle 9.9.2, compileSdk 37.1 (Compose 1.13 lo exige), Kotlin 2.4.21. APK de depuración compila. Pruebas: `ModeloTest` (5, reglas iguales a la web) y `CapturasTest` (Robolectric + Roborazzi: capturas de 5 pantallas, sin emulador porque no hay KVM). `pruebas/nativo_textos.py` en la suite.
+
+**Problemas:** Maven Central devolvía 429 (se reintenta con pausas y `--max-workers=2`); `compileSdk 36`/AGP 8.13 no sirven con Compose 1.13; un `PlainTooltip` dentro de la barra flotante no compila fuera de `TooltipScope` (se usaron botones con texto, que además se entienden mejor).
+
+**Pendiente:** iPhone (SwiftUI + Liquid Glass, compilar en GitHub Actions macOS); chat con la sala; SMS sin señal en Android (existe en la app actual); firma de la APK de producción (llave del dueño); probar en teléfonos reales.
+
 ## 1.9.92 · 26 de noviembre de 2026 (Claude) — Paradas en el mapa, fotos visibles y destinatarios claros
 
 **Pedidos (con capturas del formulario de servicio en el teléfono):** elegir las paradas en un mapa con la ruta trazada (agregar, quitar, intuitivo); «al agregar una foto no se ve la foto que seleccioné»; destinatarios: «que se vea solo el nombre… botón de editar con un popup con toda la información y una x para quitar».

@@ -13,6 +13,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -140,7 +141,7 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
                 val l = LocationServices.getFusedLocationProviderClient(ctx).getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null).await()
                 if (l != null) {
                     coords = "%.6f,%.6f".format(java.util.Locale.US, l.latitude, l.longitude); Campo.almacen.ultimaPos = coords
-                    if (l.hasSpeed()) b.vel = Math.round(l.speed * 3.6f)
+                    if (l.hasSpeed()) b.vel = (l.speed * 3.6f).toInt()
                     @Suppress("DEPRECATION")
                     val dir = withContext(Dispatchers.IO) { try { Geocoder(ctx).getFromLocation(l.latitude, l.longitude, 1)?.firstOrNull() } catch (x: Exception) { null } }
                     if (ubic.isBlank() || modo != Modo.PARADA) ubic = dir?.let { listOfNotNull(it.thoroughfare, it.subLocality, it.locality ?: it.subAdminArea).distinct().joinToString(", ") }?.ifBlank { null } ?: coords
@@ -264,11 +265,9 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
             NOVEDADES.forEach { g ->
                 item { Text(when (idioma()) { "en" -> g.en; "pt" -> g.pt; else -> g.es }, Modifier.padding(start = 24.dp, top = 16.dp, bottom = 4.dp), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary) }
                 items(g.items) { n -> ListItem(headlineContent = { Text(nombreNovedad(n.es)) }, supportingContent = { Text(nombreEstado(n.estado)) },
-                    modifier = Modifier.padding(horizontal = 8.dp).clip(MaterialTheme.shapes.medium).then(Modifier.pointerInput(n) { detectTapGestures2 { nov = n.es; estado = n.estado; verNov = false } })) }
+                    modifier = Modifier.padding(horizontal = 8.dp).clip(MaterialTheme.shapes.medium).clickable { nov = n.es; estado = n.estado; verNov = false }) }
             }
         }
     }
 }
 
-/** Toque simple sin efecto de onda extra (el ListItem ya lo muestra). */
-suspend fun androidx.compose.ui.input.pointer.PointerInputScope.detectTapGestures2(alTocar: () -> Unit) = androidx.compose.foundation.gestures.detectTapGestures(onTap = { alTocar() })

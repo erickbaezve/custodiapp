@@ -1,0 +1,45 @@
+package com.custodiapp.campo
+
+import androidx.compose.runtime.Composable
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.custodiapp.campo.data.Campo
+import com.custodiapp.campo.data.Estado
+import com.custodiapp.campo.ui.pantallas.Modo
+import com.custodiapp.campo.ui.pantallas.PantallaInicio
+import com.custodiapp.campo.ui.pantallas.PantallaReporte
+import com.custodiapp.campo.ui.pantallas.PantallaServicio
+import com.custodiapp.campo.ui.theme.TemaCampo
+import com.github.takahirom.roborazzi.captureRoboImage
+import org.json.JSONObject
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** Capturas de las pantallas principales (teléfono de 411×891 dp) para revisar el diseño Material 3 Expressive sin emulador. */
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [36], qualifiers = "es-rES-w411dp-h891dp-xxhdpi", application = android.app.Application::class)
+class CapturasTest {
+    private fun estado(): Estado {
+        Campo.iniciar(ApplicationProvider.getApplicationContext())
+        Campo.almacen.uid = "u1"; Campo.almacen.nombre = "Billy Loaiza"
+        val d = JSONObject()
+            .put("perfiles/u1", JSONObject("""{"nombre":"Billy Loaiza Ceballos","escoltaId":"e1","documento":"12345678"}"""))
+            .put("config/general", JSONObject("""{"marca":{"nombre":"Custodias del Llano","tel":"+584120000000"}}"""))
+            .put("servicios/s1", JSONObject("""{"numero":"261126-001","placa":"SFZ01G","cliente":"Agroindustrial Llanos C.A.","origen":"Villa del Rosario","destino":"San Antonio del Táchira","estado":"ruta","ubicacion":"Peaje La Parada","inicioRuta":"2026-11-26T15:00:00Z",
+                "escolta":{"escId":"e1","nombre":"Billy Loaiza Ceballos"},"conductor":{"nombre":"Erick Baez"},"precintos":["2047489520","1967699220"],"paradasP":[{"nombre":"La Parada"},{"nombre":"Bomba Ureña"}],"paradasEst":[{"llego":"2026-11-26T15:40:00Z"}]}"""))
+            .put("servicios/s2", JSONObject("""{"numero":"261126-002","placa":"AB123CD","cliente":"Distribuidora El Sol","origen":"Cúcuta","destino":"Barinas","estado":"programado","escolta":{"escId":"e1"}}"""))
+            .put("servicios/s1/reportes/r1", JSONObject("""{"t":"2026-11-26T15:40:00Z","ubicacion":"Peaje La Parada","novedadTipo":"Parada autorizada (programada)","estado":"detenido"}"""))
+            .put("propuestas/u1/items/p1", JSONObject("""{"t":"2026-11-26T15:40:00Z","numero":"261126-001","ubicacion":"Peaje La Parada","novedadTipo":"Parada autorizada (programada)","estado":"detenido","rev":"aprobado"}"""))
+        return Estado(docs = d, enLinea = true, pendientes = 1, sesion = true)
+    }
+    private fun foto(nombre: String, contenido: @Composable () -> Unit) = captureRoboImage("build/capturas/$nombre.png") { TemaCampo { contenido() } }
+
+    @Test fun inicio() { val e = estado(); foto("1_inicio") { PantallaInicio(e) {} } }
+    @Test fun servicio() { val e = estado(); foto("2_servicio") { PantallaServicio(e, "s1", {}) {} } }
+    @Test fun parada() { val e = estado(); foto("3_parada") { PantallaReporte(e, "s1", Modo.PARADA) {} } }
+    @Test fun entrega() { val e = estado(); foto("4_entrega") { PantallaReporte(e, "s1", Modo.ENTREGA) {} } }
+    @Config(qualifiers = "+night") @Test fun servicioOscuro() { val e = estado(); foto("5_servicio_oscuro") { PantallaServicio(e, "s1", {}) {} } }
+}
