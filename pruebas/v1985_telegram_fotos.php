@@ -20,7 +20,8 @@ $ll = function () use ($dir) { $o = []; foreach (@file($dir . '/ll.txt') ?: [] a
 try {
   $x = tgs_correo('tgx', $s, $rep, 'u1'); $L = $ll(); $F = array_values(array_filter($L, fn($j) => $j['f'] === 'sendPhoto'));
   $T('reporte con foto: el mensaje y la foto llegan por Telegram (' . $x . ')', count(array_filter($L, fn($j) => $j['f'] === 'sendMessage')) === 1 && count($F) === 1);
-  $x = tgs_correo('tgx', $s + ['estado' => 'entregado'], $ent, 'u1'); $L = $ll(); $F = array_values(array_filter($L, fn($j) => $j['f'] === 'sendPhoto'));
+  // 1.9.90: varias fotos van en un álbum (sendMediaGroup): se cuentan las fotos de cada llamada
+  $x = tgs_correo('tgx', $s + ['estado' => 'entregado'], $ent, 'u1'); $L = $ll(); $F = []; foreach ($L as $j) { if ($j['f'] === 'sendPhoto') $F[] = 1; if ($j['f'] === 'sendMediaGroup') foreach (json_decode($j['p']['media'] ?? '[]', true) as $m) $F[] = 1; }
   $T('entrega: llegan la foto de la entrega y la firma de quien recibe (' . count($F) . ' fotos)', count($F) === 2);
   $a = crep_armar('tgx', $s + ['estado' => 'entregado'], $ent, ['att' => []]);
   $T('la firma va solo por Telegram: el correo la lleva dentro del mensaje, no repetida como adjunto', count($a['attachments']) === 1 && count($a['tgAdjuntos']) === 2 && $a['tgAdjuntos'][1]['filename'] === 'firma.png');

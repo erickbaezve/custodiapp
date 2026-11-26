@@ -43,6 +43,8 @@ try {
   $p3 = []; for ($i = 1; $i <= 60; $i++) $p3[] = "e$i@cliente.test";
   touch($dir . '/fallar_6'); correo_encolar('m1919c', ['to' => $p3, 'subject' => 'Reporte G-3', 'body' => 'x'], 'test'); correo_procesar_cola(5); $M1 = $msgs();
   $T('si un grupo falla, el correo queda pendiente para reintentar', q1("SELECT estado FROM correos WHERE op_id='m1919c'")['estado'] === 'pendiente' && count($M1) === 1);
+  // 1.9.90: el reintento espera unos minutos (_prox); aquí se simula que ya pasó la espera
+  $cg = json_decode(q1("SELECT carga FROM correos WHERE op_id='m1919c'")['carga'], true); unset($cg['_prox']); q("UPDATE correos SET carga=? WHERE op_id='m1919c'", [json_encode($cg)]);
   correo_procesar_cola(5); $M2 = $msgs(); $env = array_merge(...array_map(fn($m) => $m['rcpt'], array_merge($M1, $M2)));
   $T('el reintento manda solo a los que faltaban: los 60 lo reciben una sola vez (' . count($env) . ')', count($env) === 60 && count(array_unique($env)) === 60);
   $T('un solo destinatario: se envía normal, con su dirección en el «Para»', (function () use ($msgs) { correo_encolar('m1919d', ['to' => ['solo@cliente.test'], 'subject' => 'Uno', 'body' => 'x'], 'test'); correo_procesar_cola(5); $M = $msgs(); return count($M) === 1 && preg_match('/^To: solo@cliente\.test/m', $M[0]['data']); })());

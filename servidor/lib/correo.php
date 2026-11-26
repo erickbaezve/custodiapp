@@ -141,33 +141,72 @@ function correo_encolar($opId, $args, $autor) {
 const CORREO_GRUPO = 40; // destinatarios por envío (Resend admite 50, Brevo 99, Gmail 100, Microsoft 365 500)
 const CORREO_MAX = 200;  // tope de destinatarios por reporte
 function correo_lista($L) { $o = []; foreach ($L as $x) { $x = trim(sin_saltos((string) $x)); if ($x !== '' && filter_var($x, FILTER_VALIDATE_EMAIL)) $o[strtolower($x)] = $x; } return array_slice(array_values($o), 0, CORREO_MAX); }
-function correo_procesar_cola($max = 5) {
-    $res = [];
-    foreach (q("SELECT * FROM correos WHERE estado='pendiente' AND intentos < 6 ORDER BY id LIMIT " . (int)$max)->fetchAll() as $c) {
-        $a = json_decode($c['carga'], true); $tg = null;
-        if (!empty($a['telegram']) && empty($a['_tg'])) {
-            try { $tg = tg_enviar((array)$a['telegram'], $a['body'] ?? '', $a['tgAdjuntos'] ?? ($a['attachments'] ?? []), $a['telegramHtml'] ?? '', $a['coords'] ?? ''); } catch (Throwable $e) { $tg = 'Telegram: ' . $e->getMessage(); }
-            $a['_tg'] = 1; q('UPDATE correos SET carga=? WHERE id=?', [json_encode($a, JSON_UNESCAPED_UNICODE), $c['id']]);
-        }
+/* 1.9.90: orden de envío. Antes salía primero Telegram (una llamada por destinatario y otra por cada foto) y el correo esperaba detrás.
+   Ahora sale primero el correo (una sola llamada aunque sean 20 o 40 destinatarios: van en copia oculta) y Telegram después.
+   Con $tgDespues (la sincronización de la app) Telegram se envía cuando el teléfono ya recibió la respuesta (fastcgi_finish_request):
+   el reporte por correo no espera a Telegram. Mientras Telegram está en curso el correo queda «pendiente» con todos sus destinatarios
+   anotados (_ok) y un turno (_tgl): si el proceso se corta, el cron termina solo lo de Telegram, sin repetir el correo. */
+/* 1.9.90: entrega ya la respuesta al teléfono y sigue trabajando (PHP-FPM, LiteSpeed; en Apache con mod_php vacía la salida, que ya lleva Content-Length) */
+function correo_soltar_respuesta() {
+    if (function_exists('fastcgi_finish_request')) { @fastcgi_finish_request(); return; }
+    if (function_exists('litespeed_finish_request')) { @litespeed_finish_request(); return; }
+    if (PHP_SAPI !== 'cli') { while (ob_get_level() > 0) @ob_end_flush(); @flush(); }
+}
+/* 1.9.90: $ops = correos de esta misma sincronización: salen primero, aunque haya correos viejos con error en la cola (antes un
+   correo que fallaba ocupaba el turno y, en cada sincronización, hacía esperar al reporte nuevo hasta agotar el tiempo del servidor).
+   Un correo que falla espera cada vez más antes del siguiente intento (_prox: 1, 2, 4, 8... minutos). */
+function correo_procesar_cola($max = 5, $tgDespues = false, $ops = []) {
+    $res = []; $tgCola = []; $hechos = 0;
+    $ops = array_values(array_filter(array_map('strval', (array) $ops), fn($x) => $x !== '')); $pri = $ops ? 'CASE WHEN op_id IN (' . implode(',', array_fill(0, count($ops), '?')) . ') THEN 0 ELSE 1 END, ' : '';
+    foreach (q("SELECT * FROM correos WHERE estado='pendiente' AND intentos < 6 ORDER BY " . $pri . "id LIMIT " . ((int) $max + 20), $ops)->fetchAll() as $c) {
+        if ($hechos >= (int) $max) break;
+        $a = json_decode($c['carga'], true) ?: []; $tgPend = !empty($a['telegram']) && empty($a['_tg']);
+        if ($tgPend && (int) ($a['_tgl'] ?? 0) > time() - 120) continue; // otro proceso está enviando su Telegram
+        if ((int) ($a['_prox'] ?? 0) > time() && !in_array((string) $c['op_id'], $ops, true)) continue; // aún no le toca el reintento
+        $hechos++;
+        $txt = '';
         try {
-            if (!$c['para']) { q("UPDATE correos SET estado='enviado', enviado=?, carga='{}' WHERE id=?", [ahora_ms(), $c['id']]); $res[$c['op_id']] = $tg ?: 'enviado'; continue; }
-            /* 1.9.19: un reporte puede ir a 20 o más personas. Se limpia la lista (sin repetidos ni direcciones inválidas), se envía en
-               grupos de hasta CORREO_GRUPO con copia oculta y se anota cada grupo enviado: si un grupo falla, el reintento solo manda los que
-               faltan (nadie recibe el mismo reporte dos veces). */
-            // 1.9.80: reporte o cumplido desactivado en «Correos del sistema» (Telegram sí sale); copias en copia oculta
-            if (in_array($a['clave'] ?? '', ['reporte', 'cumplido'], true)) { require_once __DIR__ . '/correos_editables.php'; if (!ce_activo((string) $a['clave'])) { q("UPDATE correos SET estado='enviado', enviado=?, carga='{}' WHERE id=?", [ahora_ms(), $c['id']]); $res[$c['op_id']] = 'correo desactivado' . ($tg ? ' · ' . $tg : ''); continue; } }
-            $L = correo_lista(array_merge(explode(',', $c['para']), in_array($a['clave'] ?? '', ['reporte', 'cumplido'], true) ? ce_copias((string) $a['clave']) : [])); $ya = array_flip((array) ($a['_ok'] ?? [])); $pend = array_values(array_filter($L, fn($x) => !isset($ya[strtolower($x)])));
-            foreach (array_chunk($pend, CORREO_GRUPO) as $g) {
-                enviar_correo($g, $a['subject'] ?? '', $a['body'] ?? '', $a['htmlBody'] ?? '', $a['attachments'] ?? [], count($L) > 1);
-                $a['_ok'] = array_values(array_merge((array) ($a['_ok'] ?? []), array_map('strtolower', $g))); q('UPDATE correos SET carga=? WHERE id=?', [json_encode($a, JSON_UNESCAPED_UNICODE), $c['id']]);
+            $desact = false;
+            if ($c['para'] && in_array($a['clave'] ?? '', ['reporte', 'cumplido'], true)) { require_once __DIR__ . '/correos_editables.php'; $desact = !ce_activo((string) $a['clave']); }
+            if (!$c['para']) $txt = '';
+            elseif ($desact) $txt = 'correo desactivado'; // 1.9.80: reporte o cumplido desactivado en «Correos del sistema» (Telegram sí sale)
+            else {
+                /* 1.9.19: un reporte puede ir a 20 o más personas. Se limpia la lista (sin repetidos ni direcciones inválidas), se envía en
+                   grupos de hasta CORREO_GRUPO con copia oculta y se anota cada grupo enviado: si un grupo falla, el reintento solo manda los que
+                   faltan (nadie recibe el mismo reporte dos veces). */
+                $L = correo_lista(array_merge(explode(',', $c['para']), in_array($a['clave'] ?? '', ['reporte', 'cumplido'], true) ? ce_copias((string) $a['clave']) : [])); $ya = array_flip((array) ($a['_ok'] ?? [])); $pend = array_values(array_filter($L, fn($x) => !isset($ya[strtolower($x)])));
+                foreach (array_chunk($pend, CORREO_GRUPO) as $g) {
+                    enviar_correo($g, $a['subject'] ?? '', $a['body'] ?? '', $a['htmlBody'] ?? '', $a['attachments'] ?? [], count($L) > 1);
+                    $a['_ok'] = array_values(array_merge((array) ($a['_ok'] ?? []), array_map('strtolower', $g))); q('UPDATE correos SET carga=? WHERE id=?', [json_encode($a, JSON_UNESCAPED_UNICODE), $c['id']]);
+                }
+                $txt = 'enviado' . (count($L) > 1 ? ' (' . count($L) . ')' : '');
             }
-            q("UPDATE correos SET estado='enviado', enviado=?, carga='{}', intentos=intentos+1 WHERE id=?", [ahora_ms(), $c['id']]);
-            $res[$c['op_id']] = 'enviado' . (count($L) > 1 ? ' (' . count($L) . ')' : '') . ($tg ? ' · ' . $tg : '');
         } catch (Throwable $e) {
-            q('UPDATE correos SET intentos=intentos+1, error=?, estado=CASE WHEN intentos+1>=6 THEN \'fallido\' ELSE estado END WHERE id=?', [mb_substr($e->getMessage(), 0, 250), $c['id']]);
+            $a['_prox'] = time() + 60 * (2 ** min(6, (int) $c['intentos']));
+            q('UPDATE correos SET intentos=intentos+1, error=?, carga=?, estado=CASE WHEN intentos+1>=6 THEN \'fallido\' ELSE estado END WHERE id=?', [mb_substr($e->getMessage(), 0, 250), json_encode($a, JSON_UNESCAPED_UNICODE), $c['id']]);
             $res[$c['op_id']] = 'error: ' . $e->getMessage();
+            if (!$tgPend) continue;
+            $txt = null; // el correo se reintenta luego; Telegram sale igual (como antes)
+        }
+        if ($tgPend) {
+            $a['_tgl'] = time(); q('UPDATE correos SET carga=? WHERE id=?', [json_encode($a, JSON_UNESCAPED_UNICODE), $c['id']]);
+            $tgCola[] = [$c, $a, $txt];
+            if ($txt !== null) $res[$c['op_id']] = ($txt !== '' ? $txt . ' · ' : '') . ($tgDespues ? 'Telegram en camino' : '');
+        } elseif ($txt !== null) {
+            q("UPDATE correos SET estado='enviado', enviado=?, carga='{}', intentos=intentos+1 WHERE id=?", [ahora_ms(), $c['id']]);
+            $res[$c['op_id']] = $txt !== '' ? $txt : 'enviado';
         }
     }
+    $tgFn = function () use ($tgCola, &$res) {
+        foreach ($tgCola as [$c, $a, $txt]) {
+            try { $tg = tg_enviar((array) $a['telegram'], $a['body'] ?? '', $a['tgAdjuntos'] ?? ($a['attachments'] ?? []), $a['telegramHtml'] ?? '', $a['coords'] ?? ''); } catch (Throwable $e) { $tg = 'Telegram: ' . $e->getMessage(); }
+            if ($txt === null) { $a['_tg'] = 1; unset($a['_tgl']); q('UPDATE correos SET carga=? WHERE id=?', [json_encode($a, JSON_UNESCAPED_UNICODE), $c['id']]); $res[$c['op_id']] .= $tg ? ' · ' . $tg : ''; continue; }
+            q("UPDATE correos SET estado='enviado', enviado=?, carga='{}', intentos=intentos+1 WHERE id=?", [ahora_ms(), $c['id']]);
+            $res[$c['op_id']] = ($txt !== '' ? $txt : '') . ($tg ? ($txt !== '' ? ' · ' : '') . $tg : '') ?: 'enviado';
+        }
+    };
+    if ($tgCola && $tgDespues) register_shutdown_function(function () use ($tgFn) { ignore_user_abort(true); @set_time_limit(120); correo_soltar_respuesta(); try { $tgFn(); } catch (Throwable $e) { error_log('[rcc] telegram: ' . $e->getMessage()); } });
+    elseif ($tgCola) $tgFn();
     return $res;
 }
 

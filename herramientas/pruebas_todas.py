@@ -219,6 +219,7 @@ P = [
     ("1.9.81: los 5 diseños del PDF del reporte y del cumplido son distintos (tabla, línea de tiempo, ejecutivo, tarjetas, minimalista)", ["node", "pruebas/v1981_pdf_disenos.js"]),
     ("1.9.82: fotos del reporte dentro del correo (también si la app no las adjuntó), firma y foto en el cumplido, quién reportó y «solo el logo»", ["php", "pruebas/v1982_fotos_correo.php", str(srv)]),
     ("1.9.83: paradas marcadas a mano (sin coordenadas), precintos del panel de custodios como En Ruta, el reporte espera su foto en la cola; sala de control a cargo en los PDF", ["node", "pruebas/v1983_paradas.js"]),
+    ("1.9.90: correo más rápido: sale antes que Telegram, 20 destinatarios en un envío, fotos de Telegram en álbum subido una vez, correos con error no frenan los nuevos, Telegram después de responder", ["php", "pruebas/v1990_correo_rapido.php", str(srv)]),
     ("1.9.89: paradas por el bot de Telegram del custodio (llegada, salida, otra parada) y anotadas al aprobar por Telegram", ["php", "pruebas/v1989_telegram_paradas.php", str(srv)]),
     ("1.9.89: Centro de seguridad → «Probar mapa de las fotos»", ["node", "pruebas/v1989_fotos_diag.js"]),
     ("1.9.88: paradas con ubicación (sin hora) y «llegó al punto de salida y espera la carga»", ["node", "pruebas/v1988_paradas_espera.js"]),

@@ -31,6 +31,25 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.90 · 26 de noviembre de 2026 (Claude) — Correos de reportes más rápidos
+
+**Pedido:** «los reportes a los correos se están demorando mucho… solo tengo 2 destinatarios, si pongo 20 ¿se amplía más ese tiempo?»
+
+**Causas encontradas:**
+1. `correo_procesar_cola` mandaba **primero Telegram** (getUpdates + getWebhookInfo, un sendMessage, un sendLocation y **un sendPhoto por foto y por destinatario**, subiendo la foto cada vez) y recién después el correo; todo dentro de la petición `sync` del teléfono.
+2. La app mandaba otra vez las fotos en base64 dentro de la operación del correo, aunque ya las había subido y el servidor usa las suyas (con sello) desde la 1.9.85: el teléfono subía cada foto **dos veces**.
+3. La sincronización procesaba los 3 correos pendientes **más viejos**: un correo con error ocupaba el turno y se reintentaba en cada sincronización (con su tiempo de espera del SMTP/API).
+4. Los destinatarios de correo **no** eran el problema: desde la 1.9.19 van en grupos de 40 con copia oculta (2 o 20 = un envío).
+
+**Cambios:**
+- `lib/correo.php`: `correo_procesar_cola($max, $tgDespues, $ops)`: correo primero, Telegram después; con `$tgDespues` Telegram va en `register_shutdown_function` tras `correo_soltar_respuesta()` (FPM, LiteSpeed o vaciado de salida). Mientras Telegram está en curso la fila queda `pendiente` con `_ok` completo y turno `_tgl` (120 s): si el proceso se corta, el cron termina solo Telegram sin repetir el correo. Los `$ops` de la sincronización van primero (`ORDER BY CASE WHEN op_id IN …`); un error guarda `_prox` = ahora + 60·2^intentos.
+- `lib/telegram.php`: `tg_enviar` lee getUpdates como máximo cada 60 s (`tg_act_t`) salvo que un destinatario no aparezca; `tg_enviar_fotos`: álbum `sendMediaGroup` (o `sendPhoto` si es una), `file_id` reutilizado para los demás destinatarios, respaldo una por una.
+- `api/index.php` (sync): `$opsCorreo` con los correos encolados en esa petición → `correo_procesar_cola(min(10,max(3,n)), true, $opsCorreo)`.
+- `app/rastreo.html`: `srvF` → si todas las fotos son ids del servidor no se adjuntan en base64.
+- Pruebas: nueva `pruebas/v1990_correo_rapido.php` (16); ajustadas `v1919_correos_muchos.php` (simula que pasó la espera del reintento) y `v1985_telegram_fotos.php` (cuenta las fotos del álbum).
+
+**Pendiente:** medir en el VPS real el tiempo de `sync` con un reporte con fotos (antes/después).
+
 ## 1.9.89 · 26 de noviembre de 2026 (Claude) — Lo pendiente: paradas por Telegram y diagnóstico del mapa de las fotos
 
 **Por qué:** el dueño pidió «Termina todo lo pendiente». Pendientes: (1) botón de paradas en el bot de Telegram del custodio; (2) el diagnóstico ofrecido para saber por qué una foto sale sin mini mapa; (3) la propuesta de cifrar cédulas y teléfonos en la base. La 1.9.88 no se entregó por separado: su suite estaba corriendo cuando empezaron estos cambios, así que va dentro de la 1.9.89.

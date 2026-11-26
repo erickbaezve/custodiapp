@@ -2,6 +2,14 @@
 
 El detalle de cada versión, con los problemas encontrados y los pendientes, está en `docs/BITACORA.md`. Los informes de auditoría están en `docs/auditoria/`.
 
+## 1.9.90 (26-nov-2026)
+
+- Correo antes que Telegram en la cola (`correo_procesar_cola`); en la sincronización Telegram sale después de responder al teléfono (`fastcgi_finish_request` / `litespeed_finish_request`).
+- Los correos de la sincronización salen primero (`$opsCorreo`); un correo con error espera 1, 2, 4… minutos (`_prox`) y ya no frena cada sincronización.
+- Telegram: fotos en álbum (`sendMediaGroup`) subidas una vez y reenviadas por `file_id`; `getUpdates` como máximo una vez por minuto.
+- La app ya no manda las fotos en base64 dentro del correo cuando ya están en el servidor.
+- Turno `_tgl`: un Telegram en curso no se envía dos veces.
+
 ## 1.9.89 (26-nov-2026)
 
 - Incluye lo de la 1.9.88 (no se entregó por separado).

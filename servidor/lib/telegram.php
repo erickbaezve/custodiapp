@@ -120,22 +120,44 @@ function tg_chat_de($dest) {
 function tg_enviar($destinos, $texto, $adjuntos = [], $html = '', $coords = '') {
     if (!tg_token() || !$destinos) return null;
     if (function_exists('licencia_funcion') && !licencia_funcion('telegram')) return null; // apagado por el plan
-    tg_actualizar();
-    $ok = 0; $pend = []; $err = '';
+    /* 1.9.90: leer los mensajes del bot (getUpdates) antes de cada envío sumaba una o dos llamadas a Telegram por reporte. Con el
+       webhook activo los chats nuevos ya llegan solos: se lee como máximo una vez por minuto. */
+    $leido = false; if ((int) ajuste('tg_act_t', 0) < time() - 60) { ajuste_guardar('tg_act_t', (string) time()); tg_actualizar(); $leido = true; } else tg_esquema();
+    $ok = 0; $pend = []; $err = ''; $fid = []; // 1.9.90: la foto se sube una sola vez; a los demás destinatarios va por su file_id
+    $fotos = array_values(array_filter(array_slice((array) $adjuntos, 0, 7), fn($a) => is_array($a) && !empty($a['content'])));
     foreach (array_unique($destinos) as $d) {
-        $chat = tg_chat_de($d); if (!$chat) { $pend[] = $d; continue; }
+        $chat = tg_chat_de($d);
+        if (!$chat && !$leido) { $leido = true; ajuste_guardar('tg_act_t', (string) time()); tg_actualizar(); $chat = tg_chat_de($d); } // alguien que recién tocó «Iniciar»
+        if (!$chat) { $pend[] = $d; continue; }
         $p = ['chat_id' => $chat, 'disable_web_page_preview' => 'true'];
         $r = $html ? tg_api('sendMessage', $p + ['text' => mb_substr($html, 0, 4000), 'parse_mode' => 'HTML']) : ['ok' => false];
         if (empty($r['ok'])) $r = tg_api('sendMessage', $p + ['text' => mb_substr($texto, 0, 4000)]); // respaldo en texto simple
         if (!empty($r['ok'])) $ok++; else { $pend[] = $d; $err = $r['description'] ?? ''; continue; }
         if (preg_match('/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/', (string) $coords, $m)) tg_api('sendLocation', ['chat_id' => $chat, 'latitude' => $m[1], 'longitude' => $m[2]]);
-        foreach (array_slice($adjuntos, 0, 7) as $a) { // 1.9.85: hasta 6 fotos y la firma
-            $tmp = tempnam(sys_get_temp_dir(), 'tg'); file_put_contents($tmp, base64_decode($a['content'] ?? ''));
-            tg_api('sendPhoto', ['chat_id' => $chat, 'photo' => new CURLFile($tmp, $a['mimeType'] ?? 'image/jpeg', $a['filename'] ?? 'foto.jpg')], true);
-            @unlink($tmp);
-        }
+        if ($fotos) $fid = tg_enviar_fotos($chat, $fotos, $fid); // 1.9.85: hasta 6 fotos y la firma
+
     }
     return $ok . ' por Telegram' . ($pend ? ' · ' . count($pend) . ' sin iniciar el bot (' . implode(', ', $pend) . ')' : '') . ($err ? ' · ' . $err : '');
+}
+/* 1.9.90: fotos del reporte. Varias van en un solo álbum (sendMediaGroup, una llamada en vez de una por foto). La primera vez se suben
+   los archivos; Telegram devuelve su file_id y a los siguientes destinatarios se envía ese file_id, sin volver a subir las fotos. */
+function tg_file_id($m) { $p = (array) ($m['photo'] ?? []); $u = end($p); return is_array($u) ? (string) ($u['file_id'] ?? '') : ''; }
+function tg_enviar_fotos($chat, $fotos, $fid) {
+    $reusar = count($fid) === count($fotos) && !in_array('', $fid, true);
+    $tmps = []; $arch = function ($i) use ($fotos, &$tmps) { $a = $fotos[$i]; $t = tempnam(sys_get_temp_dir(), 'tg'); file_put_contents($t, base64_decode($a['content'])); $tmps[] = $t; return new CURLFile($t, $a['mimeType'] ?? 'image/jpeg', $a['filename'] ?? 'foto.jpg'); };
+    try {
+        if (count($fotos) === 1) {
+            $r = tg_api('sendPhoto', ['chat_id' => $chat, 'photo' => $reusar ? $fid[0] : $arch(0)], !$reusar);
+            if ($reusar && empty($r['ok'])) $r = tg_api('sendPhoto', ['chat_id' => $chat, 'photo' => $arch(0)], true);
+            return [tg_file_id($r['result'] ?? [])];
+        }
+        $med = []; $p = ['chat_id' => $chat];
+        foreach ($fotos as $i => $a) { if ($reusar) $med[] = ['type' => 'photo', 'media' => $fid[$i]]; else { $med[] = ['type' => 'photo', 'media' => 'attach://f' . $i]; $p['f' . $i] = $arch($i); } }
+        $r = tg_api('sendMediaGroup', $p + ['media' => json_encode($med)], true);
+        if ($reusar && empty($r['ok'])) return tg_enviar_fotos($chat, $fotos, []);
+        if (empty($r['ok'])) { $o = []; foreach ($fotos as $i => $a) { $x = tg_api('sendPhoto', ['chat_id' => $chat, 'photo' => $arch($i)], true); $o[] = tg_file_id($x['result'] ?? []); } return $o; } // respaldo: una por una
+        return array_map('tg_file_id', array_values((array) ($r['result'] ?? [])));
+    } finally { foreach ($tmps as $t) @unlink($t); }
 }
 /* Diagnóstico completo para el botón «Probar Telegram» de Configuración */
 function tg_diagnostico($destino = '') {
