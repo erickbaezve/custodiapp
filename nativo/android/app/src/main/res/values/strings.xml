@@ -241,7 +241,7 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="parada_llegue">Llegué</string>
     <string name="parada_sali">Salí</string>
     <string name="paradas_ayuda">La sala programa las paradas. Márquelas al llegar y al salir; la sala lo ve en el mapa.</string>
-    <string name="ubicacion_activa">Ubicación activa</string>
+    <string name="ubicacion_activa">Ubicación</string>
     <string name="ubicacion_hace">Última señal %1$s</string>
     <string name="ubicacion_inactiva">Ubicación en pausa</string>
     <string name="ubicacion_consejos_t">Para que la sala siempre sepa dónde va</string>
@@ -275,4 +275,13 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="doc_tipo">Tipo de documento</string>
     <string name="licencia_titulo">Servicio de la empresa suspendido</string>
     <string name="licencia_texto">La membresía de su empresa venció. Siga trabajando: sus reportes, fotos y ubicación quedan guardados en el teléfono y se envían solos cuando la empresa la renueve. Para una urgencia, llame a la sala.</string>
+    <string name="servidor_viejo">Su servidor todavía no tiene esta función. Pida a la sala que actualice Custodiapp a la versión 1.9.94 o posterior.</string>
+    <string name="bloqueo">Bloquear con huella o PIN</string>
+    <string name="bloqueo_ayuda">La sesión queda abierta: así nadie más entra a la app si toma su teléfono. Se pide al abrirla y al volver después de 1 minuto.</string>
+    <string name="bloqueo_sin">Primero configure una huella, el rostro o un PIN en el teléfono (Ajustes → Seguridad).</string>
+    <string name="bloqueada">Custodiapp Ruta está bloqueada</string>
+    <string name="desbloquear">Desbloquear</string>
+    <string name="desbloquear_ayuda">Use su huella, su rostro o el PIN del teléfono. La ubicación se sigue enviando a la sala.</string>
+    <string name="panico_bloqueo">Pánico (sin desbloquear)</string>
+    <string name="sin_conexion_corto">Sin conexión</string>
 </resources>

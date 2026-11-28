@@ -241,7 +241,7 @@ App do escolta e do motorista. Seus relatórios, fotos e localização chegam à
     <string name="parada_llegue">Cheguei</string>
     <string name="parada_sali">Saí</string>
     <string name="paradas_ayuda">A central programa as paradas. Marque-as ao chegar e ao sair; a central vê no mapa.</string>
-    <string name="ubicacion_activa">Localização ativa</string>
+    <string name="ubicacion_activa">Localização</string>
     <string name="ubicacion_hace">Último sinal %1$s</string>
     <string name="ubicacion_inactiva">Localização pausada</string>
     <string name="ubicacion_consejos_t">Para a central sempre saber onde você está</string>
@@ -275,4 +275,13 @@ App do escolta e do motorista. Seus relatórios, fotos e localização chegam à
     <string name="doc_tipo">Tipo de documento</string>
     <string name="licencia_titulo">Serviço da empresa suspenso</string>
     <string name="licencia_texto">A assinatura da sua empresa venceu. Continue trabalhando: seus relatórios, fotos e localização ficam guardados no telefone e são enviados sozinhos quando a empresa renovar. Em uma urgência, ligue para a central.</string>
+    <string name="servidor_viejo">Seu servidor ainda não tem esta função. Peça à central que atualize o Custodiapp para a versão 1.9.94 ou posterior.</string>
+    <string name="bloqueo">Bloquear com digital ou PIN</string>
+    <string name="bloqueo_ayuda">A sessão fica aberta: assim ninguém mais entra no app se pegar seu telefone. É pedido ao abrir e ao voltar depois de 1 minuto.</string>
+    <string name="bloqueo_sin">Primeiro configure uma digital, o rosto ou um PIN no telefone (Configurações → Segurança).</string>
+    <string name="bloqueada">Custodiapp Rota está bloqueado</string>
+    <string name="desbloquear">Desbloquear</string>
+    <string name="desbloquear_ayuda">Use sua digital, seu rosto ou o PIN do telefone. A localização continua sendo enviada à central.</string>
+    <string name="panico_bloqueo">Pânico (sem desbloquear)</string>
+    <string name="sin_conexion_corto">Sem conexão</string>
 </resources>

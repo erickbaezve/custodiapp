@@ -100,6 +100,17 @@ fun MenuLateral(e: Estado, cerrar: () -> Unit, misDatos: () -> Unit, chat: () ->
             Preferencia(stringResource(R.string.formato_hora)) { BotonesConectados(listOf("auto" to stringResource(R.string.automatico), "12" to stringResource(R.string.hora_12), "24" to stringResource(R.string.hora_24)), Pref.hora) { Pref.ponerHora(it) } }
             Preferencia(stringResource(R.string.apariencia)) { BotonesConectados(listOf("auto" to stringResource(R.string.automatico), "claro" to stringResource(R.string.tema_claro), "oscuro" to stringResource(R.string.tema_oscuro)), Pref.tema) { Pref.ponerTema(it) } }
             Preferencia(stringResource(R.string.idioma)) { BotonesConectados(listOf("es" to "Español", "en" to "English", "pt" to "Português"), Pref.idioma.ifEmpty { com.custodiapp.campo.ui.idioma() }) { cambiarIdioma(it) } }
+            // 1.3.1: bloqueo con huella o PIN (la sesión queda abierta)
+            val act = LocalContext.current as? androidx.fragment.app.FragmentActivity; val sinMetodo = stringResource(R.string.bloqueo_sin)
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) { Text(stringResource(R.string.bloqueo), style = MaterialTheme.typography.titleSmall); Text(stringResource(R.string.bloqueo_ayuda), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                Spacer(Modifier.width(10.dp))
+                androidx.compose.material3.Switch(Pref.bloqueo, { on ->
+                    if (!on || act == null) Pref.ponerBloqueo(false)
+                    else if (!com.custodiapp.campo.ui.Bloqueo.disponible(act)) android.widget.Toast.makeText(act, sinMetodo, android.widget.Toast.LENGTH_LONG).show()
+                    else com.custodiapp.campo.ui.Bloqueo.pedir(act, act.getString(R.string.bloqueo)) { Pref.ponerBloqueo(true) }
+                })
+            }
             HorizontalDivider(Modifier.padding(vertical = 10.dp))
             Item(Icons.AutoMirrored.Rounded.Help, stringResource(R.string.ayuda)) { ayuda = true }
             Item(Icons.Rounded.Info, stringResource(R.string.acerca)) { acerca = true }
@@ -128,7 +139,7 @@ private fun Preferencia(t: String, c: @Composable () -> Unit) {
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun IndicadorUbicacion(enServicio: Boolean) {
+fun IndicadorUbicacion(enServicio: Boolean, compacto: Boolean = false) {
     if (!enServicio) return
     val ctx = LocalContext.current; var hoja by remember { mutableStateOf(false) }; var reloj by remember { mutableStateOf(0) }
     LaunchedEffect(Unit) { while (com.custodiapp.campo.ui.Movimiento.continuo) { delay(30_000); reloj++ } } // las capturas apagan el reloj (si no, la prueba no termina)
@@ -136,11 +147,11 @@ fun IndicadorUbicacion(enServicio: Boolean) {
     val min = if (ultimo > 0) ((System.currentTimeMillis() - ultimo) / 60000).toInt() else -1
     val bien = activo && min in 0..15
     val color = if (bien) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary
-    Surface(onClick = { hoja = true }, shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-        Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+    Surface(onClick = { hoja = true }, shape = MaterialTheme.shapes.extraLarge, color = if (compacto) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh) {
+        Row(Modifier.padding(horizontal = if (compacto) 0.dp else 10.dp, vertical = if (compacto) 0.dp else 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(8.dp).background(color, androidx.compose.foundation.shape.CircleShape)); Spacer(Modifier.width(6.dp))
             Text(stringResource(if (activo) R.string.ubicacion_activa else R.string.ubicacion_inactiva) + (if (min >= 0) " · " + (if (min == 0) stringResource(R.string.ahora_mismo) else stringResource(R.string.hace_min, min)) else "") + (if (sms) " · SMS" else ""),
-                style = MaterialTheme.typography.labelMedium)
+                style = if (compacto) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium, color = if (compacto) MaterialTheme.colorScheme.onSurfaceVariant else androidx.compose.ui.graphics.Color.Unspecified)
         }
     }
     if (hoja) ModalBottomSheet(onDismissRequest = { hoja = false }) {

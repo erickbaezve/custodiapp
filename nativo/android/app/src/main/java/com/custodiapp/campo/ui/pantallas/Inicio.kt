@@ -83,6 +83,9 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.material.icons.rounded.AddComment
 import androidx.compose.material.icons.rounded.Chat
 import androidx.compose.material.icons.rounded.Menu
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.CloudUpload
+import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.ViewAgenda
 import androidx.compose.material.icons.automirrored.rounded.ViewList
 import com.custodiapp.campo.data.Pref
@@ -121,6 +124,8 @@ fun PantallaInicio(e: Estado, abrirChat: () -> Unit = {}, reportar: (String) -> 
             MediumFlexibleTopAppBar(
                 title = { Text(stringResource(R.string.hola, nombre), style = MaterialTheme.typography.headlineLargeEmphasized, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 subtitle = { Text(stringResource(R.string.app_nombre), style = MaterialTheme.typography.titleSmallEmphasized, color = MaterialTheme.colorScheme.primary) },
+                // 1.3.1 (pedido del dueño): «Al día», la última ubicación y la versión, arriba a la derecha y en pequeño
+                actions = { EstadoArriba(e, servicios.any { it.enRuta }) },
                 navigationIcon = { IconButton({ alc.launch { cajon.open() } }, shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(Icons.Rounded.Menu, stringResource(R.string.menu)) } },
                 scrollBehavior = desp,
             )
@@ -132,7 +137,7 @@ fun PantallaInicio(e: Estado, abrirChat: () -> Unit = {}, reportar: (String) -> 
             indicator = { PullToRefreshDefaults.LoadingIndicator(state = tirar, isRefreshing = actualizando, modifier = Modifier.align(Alignment.TopCenter)) },
         ) {
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = pad.calculateBottomPadding() + 120.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                item { Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { ChipConexion(e); IndicadorUbicacion(servicios.any { it.enRuta }); Spacer(Modifier.weight(1f)); BotonesVista() }; Spacer(Modifier.height(6.dp)) }
+                item { Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Text(stringResource(R.string.mis_servicios), style = MaterialTheme.typography.titleMediumEmphasized, modifier = Modifier.weight(1f)); BotonesVista() }; Spacer(Modifier.height(6.dp)) }
                 if (e.licencia.isNotEmpty()) item(key = "lic") {
                     androidx.compose.material3.Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer, contentColor = MaterialTheme.colorScheme.onErrorContainer), shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
                         Column(Modifier.padding(14.dp)) { Text(stringResource(R.string.licencia_titulo), style = MaterialTheme.typography.titleMediumEmphasized); Text(stringResource(R.string.licencia_texto), style = MaterialTheme.typography.bodyMedium) }
@@ -209,7 +214,8 @@ fun TarjetaServicio(s: Servicio, corta: String, alTocar: () -> Unit) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // la forma del estado gira despacio mientras el servicio va en ruta (movimiento sutil, como los íconos de Material 3 Expressive)
-                val giro = androidx.compose.animation.core.rememberInfiniteTransition(label = "giro").animateFloat(0f, if (s.estado == "ruta" && com.custodiapp.campo.ui.Movimiento.continuo) 360f else 0f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(14000, easing = androidx.compose.animation.core.LinearEasing)), label = "g")
+                // sin animación infinita cuando no hace falta (no va en ruta, o en las capturas): una transición infinita nunca deja la pantalla quieta
+                val giro: androidx.compose.runtime.State<Float> = if (s.estado == "ruta" && com.custodiapp.campo.ui.Movimiento.continuo) androidx.compose.animation.core.rememberInfiniteTransition(label = "giro").animateFloat(0f, 360f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(14000, easing = androidx.compose.animation.core.LinearEasing)), label = "g") else androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
                 Box(Modifier.size(42.dp), contentAlignment = Alignment.Center) {
                     Box(Modifier.size(42.dp).graphicsLayer { rotationZ = giro.value }.background(tinta, MaterialShapes.SoftBurst.toShape()))
                     Icon(iconoEstado(s.estado), null, tint = fondo, modifier = Modifier.size(22.dp))
@@ -295,5 +301,20 @@ private fun BarraFlotante(pestana: Int, elegir: (Int) -> Unit, barra: androidx.c
                 }
             }
         }
+    }
+}
+
+/** Arriba a la derecha: conexión («Al día» / «3 por enviar» / «Sin conexión»), ubicación y versión de la app, en letra pequeña. */
+@Composable
+private fun EstadoArriba(e: Estado, enServicio: Boolean) {
+    val (ic, txt, col) = when {
+        !e.enLinea -> Triple(Icons.Rounded.CloudOff, stringResource(R.string.sin_conexion_corto), MaterialTheme.colorScheme.error)
+        e.pendientes > 0 -> Triple(Icons.Rounded.CloudUpload, stringResource(R.string.por_enviar, e.pendientes), MaterialTheme.colorScheme.tertiary)
+        else -> Triple(Icons.Rounded.CheckCircle, stringResource(R.string.al_dia), MaterialTheme.colorScheme.primary)
+    }
+    Column(Modifier.padding(end = 12.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) { Icon(ic, null, Modifier.size(14.dp), tint = col); Spacer(Modifier.width(4.dp)); Text(txt, style = MaterialTheme.typography.labelMedium, color = col) }
+        IndicadorUbicacion(enServicio, compacto = true)
+        Text("v" + com.custodiapp.campo.BuildConfig.VERSION_NAME, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

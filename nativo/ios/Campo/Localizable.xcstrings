@@ -484,6 +484,98 @@
         }
       }
     },
+    "bloqueada": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custodiapp Route is locked"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custodiapp Ruta está bloqueada"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custodiapp Rota está bloqueado"
+          }
+        }
+      }
+    },
+    "bloqueo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lock with fingerprint or PIN"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloquear con huella o PIN"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloquear com digital ou PIN"
+          }
+        }
+      }
+    },
+    "bloqueo_ayuda": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your session stays open: this way no one else can get into the app if they take your phone. It is asked when opening it and when returning after 1 minute."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sesión queda abierta: así nadie más entra a la app si toma su teléfono. Se pide al abrirla y al volver después de 1 minuto."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A sessão fica aberta: assim ninguém mais entra no app se pegar seu telefone. É pedido ao abrir e ao voltar depois de 1 minuto."
+          }
+        }
+      }
+    },
+    "bloqueo_sin": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First set up a fingerprint, face or PIN on the phone (Settings → Security)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primero configure una huella, el rostro o un PIN en el teléfono (Ajustes → Seguridad)."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primeiro configure uma digital, o rosto ou um PIN no telefone (Configurações → Segurança)."
+          }
+        }
+      }
+    },
     "buscando_ubicacion": {
       "extractionState": "manual",
       "localizations": {
@@ -1285,6 +1377,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Escolta armado"
+          }
+        }
+      }
+    },
+    "desbloquear": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquear"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquear"
+          }
+        }
+      }
+    },
+    "desbloquear_ayuda": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use your fingerprint, face or the phone PIN. Your location keeps being sent to the control room."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use su huella, su rostro o el PIN del teléfono. La ubicación se sigue enviando a la sala."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use sua digital, seu rosto ou o PIN do telefone. A localização continua sendo enviada à central."
           }
         }
       }
@@ -3773,6 +3911,29 @@
         }
       }
     },
+    "panico_bloqueo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Panic (without unlocking)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pánico (sin desbloquear)"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pânico (sem desbloquear)"
+          }
+        }
+      }
+    },
     "panico_enviado": {
       "extractionState": "manual",
       "localizations": {
@@ -5061,6 +5222,29 @@
         }
       }
     },
+    "servidor_viejo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your server does not have this feature yet. Ask the control room to update Custodiapp to version 1.9.94 or later."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su servidor todavía no tiene esta función. Pida a la sala que actualice Custodiapp a la versión 1.9.94 o posterior."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu servidor ainda não tem esta função. Peça à central que atualize o Custodiapp para a versão 1.9.94 ou posterior."
+          }
+        }
+      }
+    },
     "sesion_vencida": {
       "extractionState": "manual",
       "localizations": {
@@ -5126,6 +5310,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sem conexão: o que você fizer é salvo e enviado quando o sinal voltar."
+          }
+        }
+      }
+    },
+    "sin_conexion_corto": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offline"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin conexión"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem conexão"
           }
         }
       }
@@ -5596,19 +5803,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Location on"
+            "value": "Location"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ubicación activa"
+            "value": "Ubicación"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Localização ativa"
+            "value": "Localização"
           }
         }
       }

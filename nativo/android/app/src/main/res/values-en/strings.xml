@@ -241,7 +241,7 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="parada_llegue">I\'ve arrived</string>
     <string name="parada_sali">I\'ve left</string>
     <string name="paradas_ayuda">The control room schedules the stops. Mark them when you arrive and leave; the control room sees it on the map.</string>
-    <string name="ubicacion_activa">Location on</string>
+    <string name="ubicacion_activa">Location</string>
     <string name="ubicacion_hace">Last signal %1$s</string>
     <string name="ubicacion_inactiva">Location paused</string>
     <string name="ubicacion_consejos_t">So the control room always knows where you are</string>
@@ -275,4 +275,13 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="doc_tipo">Document type</string>
     <string name="licencia_titulo">Company service suspended</string>
     <string name="licencia_texto">Your company\'s membership has expired. Keep working: your reports, photos and location are kept on the phone and sent automatically once the company renews. For an emergency, call the control room.</string>
+    <string name="servidor_viejo">Your server does not have this feature yet. Ask the control room to update Custodiapp to version 1.9.94 or later.</string>
+    <string name="bloqueo">Lock with fingerprint or PIN</string>
+    <string name="bloqueo_ayuda">Your session stays open: this way no one else can get into the app if they take your phone. It is asked when opening it and when returning after 1 minute.</string>
+    <string name="bloqueo_sin">First set up a fingerprint, face or PIN on the phone (Settings → Security).</string>
+    <string name="bloqueada">Custodiapp Route is locked</string>
+    <string name="desbloquear">Unlock</string>
+    <string name="desbloquear_ayuda">Use your fingerprint, face or the phone PIN. Your location keeps being sent to the control room.</string>
+    <string name="panico_bloqueo">Panic (without unlocking)</string>
+    <string name="sin_conexion_corto">Offline</string>
 </resources>

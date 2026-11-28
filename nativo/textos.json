@@ -1175,9 +1175,9 @@
 "A central programa as paradas. Marque-as ao chegar e ao sair; a central vê no mapa."
 ],
 "ubicacion_activa": [
-"Ubicación activa",
-"Location on",
-"Localização ativa"
+"Ubicación",
+"Location",
+"Localização"
 ],
 "ubicacion_hace": [
 "Última señal %1$s",
@@ -1328,5 +1328,50 @@
 "La membresía de su empresa venció. Siga trabajando: sus reportes, fotos y ubicación quedan guardados en el teléfono y se envían solos cuando la empresa la renueve. Para una urgencia, llame a la sala.",
 "Your company's membership has expired. Keep working: your reports, photos and location are kept on the phone and sent automatically once the company renews. For an emergency, call the control room.",
 "A assinatura da sua empresa venceu. Continue trabalhando: seus relatórios, fotos e localização ficam guardados no telefone e são enviados sozinhos quando a empresa renovar. Em uma urgência, ligue para a central."
+],
+"servidor_viejo": [
+"Su servidor todavía no tiene esta función. Pida a la sala que actualice Custodiapp a la versión 1.9.94 o posterior.",
+"Your server does not have this feature yet. Ask the control room to update Custodiapp to version 1.9.94 or later.",
+"Seu servidor ainda não tem esta função. Peça à central que atualize o Custodiapp para a versão 1.9.94 ou posterior."
+],
+"bloqueo": [
+"Bloquear con huella o PIN",
+"Lock with fingerprint or PIN",
+"Bloquear com digital ou PIN"
+],
+"bloqueo_ayuda": [
+"La sesión queda abierta: así nadie más entra a la app si toma su teléfono. Se pide al abrirla y al volver después de 1 minuto.",
+"Your session stays open: this way no one else can get into the app if they take your phone. It is asked when opening it and when returning after 1 minute.",
+"A sessão fica aberta: assim ninguém mais entra no app se pegar seu telefone. É pedido ao abrir e ao voltar depois de 1 minuto."
+],
+"bloqueo_sin": [
+"Primero configure una huella, el rostro o un PIN en el teléfono (Ajustes → Seguridad).",
+"First set up a fingerprint, face or PIN on the phone (Settings → Security).",
+"Primeiro configure uma digital, o rosto ou um PIN no telefone (Configurações → Segurança)."
+],
+"bloqueada": [
+"Custodiapp Ruta está bloqueada",
+"Custodiapp Route is locked",
+"Custodiapp Rota está bloqueado"
+],
+"desbloquear": [
+"Desbloquear",
+"Unlock",
+"Desbloquear"
+],
+"desbloquear_ayuda": [
+"Use su huella, su rostro o el PIN del teléfono. La ubicación se sigue enviando a la sala.",
+"Use your fingerprint, face or the phone PIN. Your location keeps being sent to the control room.",
+"Use sua digital, seu rosto ou o PIN do telefone. A localização continua sendo enviada à central."
+],
+"panico_bloqueo": [
+"Pánico (sin desbloquear)",
+"Panic (without unlocking)",
+"Pânico (sem desbloquear)"
+],
+"sin_conexion_corto": [
+"Sin conexión",
+"Offline",
+"Sem conexão"
 ]
 }

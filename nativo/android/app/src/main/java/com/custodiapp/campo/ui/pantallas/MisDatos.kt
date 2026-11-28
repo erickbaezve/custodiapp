@@ -118,7 +118,7 @@ fun PantallaMisDatos(e: Estado, inicial: JSONObject? = null, volver: () -> Unit)
     val msgSin = stringResource(R.string.mis_datos_sin_cambios); val msgOk = stringResource(R.string.mis_datos_enviado)
     LaunchedEffect(Unit) {
         try { val r = inicial ?: Campo.fichaMia(); if (r.optBoolean("ok")) { ficha = r; val c = r.optJSONObject("campos") ?: JSONObject(); c.keys().forEach { k -> ed[k] = c.get(k) } } else error = r.optString("mensaje") }
-        catch (x: ErrorApi) { error = if (x.sinRed) ctx.getString(R.string.error_red) else x.message.orEmpty() }
+        catch (x: ErrorApi) { error = when { x.sinRed -> ctx.getString(R.string.error_red); x.status == 404 -> ctx.getString(R.string.servidor_viejo); else -> x.message.orEmpty() } } // 404: servidor anterior a 1.9.94 (sin r=ficha_*)
     }
     val sol = e.docs.optJSONObject("fichacambios/" + Campo.almacen.uid) ?: ficha?.optJSONObject("solicitud")
     val desp = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -138,7 +138,7 @@ fun PantallaMisDatos(e: Estado, inicial: JSONObject? = null, volver: () -> Unit)
         snackbarHost = { SnackbarHost(aviso) },
     ) { pad ->
         val f = ficha
-        if (f == null) { Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { if (error.isNotEmpty()) Text(error, Modifier.padding(24.dp), color = MaterialTheme.colorScheme.error) else LoadingIndicator() }; return@Scaffold }
+        if (f == null) { Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { if (error.isNotEmpty()) Text(error, Modifier.padding(24.dp), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyLarge, textAlign = androidx.compose.ui.text.style.TextAlign.Center) else LoadingIndicator() }; return@Scaffold }
         val esC = f.optString("tipo") == "custodio"
         LazyColumn(Modifier.fillMaxSize().padding(top = pad.calculateTopPadding()), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 120.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             item { Text(stringResource(R.string.mis_datos_ayuda) + " " + stringResource(R.string.mis_datos_identidad), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }

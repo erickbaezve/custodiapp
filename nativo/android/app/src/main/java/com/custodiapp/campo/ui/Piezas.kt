@@ -228,7 +228,7 @@ fun NotaVoz(id: String, tinta: Color, ancho: Dp = 220.dp) {
         Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f)) {
             if (suena || prog > 0f) LinearWavyProgressIndicator(progress = { prog }, modifier = Modifier.fillMaxWidth(), color = tinta)
-            else LinearWavyProgressIndicator(progress = { 0f }, modifier = Modifier.fillMaxWidth(), color = tinta, trackColor = tinta.copy(alpha = .25f), amplitude = { 0f })
+            else Box(Modifier.fillMaxWidth().height(4.dp).background(tinta.copy(alpha = .25f), RoundedCornerShape(2.dp))) // quieta hasta que suene (la ondulada se mueve sin fin)
             Text(when { error -> stringResource(R.string.nota_error); bajando -> stringResource(R.string.cargando); dur > 0 -> "%d:%02d".format(dur / 60000, dur / 1000 % 60); else -> "🎤 " + stringResource(R.string.nota_voz) },
                 style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }

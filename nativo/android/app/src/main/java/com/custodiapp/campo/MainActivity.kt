@@ -48,7 +48,7 @@ fun aplicarIdioma(a: android.app.Activity, idioma: String) {
     else a.recreate()
 }
 
-class MainActivity : ComponentActivity() {
+class MainActivity : androidx.fragment.app.FragmentActivity() {
     private val permisos = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
         if (r[Manifest.permission.ACCESS_FINE_LOCATION] == true) GpsServicio.encender(this)
     }
@@ -78,6 +78,7 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 when {
+                    bloqueada && com.custodiapp.campo.data.Pref.bloqueo && e.sesion -> com.custodiapp.campo.ui.PantallaBloqueo { desbloquear() }
                     servidor.isEmpty() -> PantallaServidor { servidor = Campo.almacen.servidor }
                     !e.sesion -> PantallaIngreso { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Campo.almacen.servidor))) }
                     else -> NavHost(nav, startDestination = "inicio",
@@ -106,4 +107,10 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onResume() { super.onResume(); Campo.pronto() }
+
+    /* 1.3.1: bloqueo con huella o PIN al abrir la app y al volver después de 1 minuto */
+    private var bloqueada by mutableStateOf(true); private var salioEn = 0L
+    override fun onStop() { super.onStop(); salioEn = System.currentTimeMillis() }
+    override fun onStart() { super.onStart(); if (salioEn > 0 && System.currentTimeMillis() - salioEn > 60_000) bloqueada = true }
+    private fun desbloquear() { com.custodiapp.campo.ui.Bloqueo.pedir(this, getString(R.string.desbloquear)) { bloqueada = false } }
 }
