@@ -211,3 +211,7 @@ No ejecutables aquí (pendientes, no aprobadas): apps Android/iOS/escritorio, `d
 ## 1.9.92 (26-nov-2026)
 
 **Suite completa: 3313/3313 comprobaciones**, versión 1.9.92, con MariaDB y S3 reales (incluye `v1992_paradas_mapa` 16/16). La app nativa Android (`nativo/android`) aún no entra en la suite: se compila y prueba aparte.
+
+## 1.9.93 (28-nov-2026)
+
+**Suite completa: 3321/3321 comprobaciones**, versión 1.9.93, con MariaDB y S3 reales (incluye `v1992_paradas_mapa` 17/17 con el mapa a pantalla completa y `nativo_textos` 7/7). App nativa Android: `ModeloTest` 5/5 y `CapturasTest` 5/5 (Gradle), APK de depuración `com.custodiapp.campo` 1.0.0 compilada.

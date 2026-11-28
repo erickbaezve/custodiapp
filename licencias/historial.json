@@ -1,5 +1,9 @@
 [
 {
+"v": "v411 · 1.9.93",
+"t": "**El mapa de paradas ocupa toda la pantalla.** En el teléfono, «Elegir en el mapa» se abría pegado arriba del formulario y se veía el formulario debajo; ahora el mapa y la ventana para editar un destinatario se abren encima de todo, a pantalla completa. **App nativa para custodios y choferes (Android, prueba):** «Custodiapp Ruta», con el diseño de Android (Material 3 Expressive): mis servicios, reportes, paradas, entrega con firma, fotos, escaneo de precintos, pánico y GPS. Convive con la app actual; se instala aparte."
+},
+{
 "v": "v410 · 1.9.92",
 "t": "**Paradas en el mapa, fotos que se ven y destinatarios más claros.** En el formulario del servicio, **Paradas → «🗺 Elegir en el mapa»** abre un mapa a pantalla completa con la ruta trazada de origen a destino: toque el mapa donde van a parar para agregar una parada (el nombre se pone solo: el punto guardado más cercano o la vía), arrastre un punto para moverlo y quítelo con ×. Puede escribir el nombre y los minutos permitidos; al guardar, las paradas quedan en el orden del recorrido y con su ubicación, así el GPS marca solo la llegada y la salida. **Fotos de soporte:** la miniatura aparece apenas elige la foto; si el teléfono no puede reducirla se usa la original (el servidor la comprime) y, si un archivo no se puede leer, se avisa (antes se descartaba sin avisar). **Destinatarios del servicio:** cada uno en una fila con solo su nombre y sus canales (Correo, Telegram, WhatsApp, SMS); **✎** abre una ventana con todos sus datos para editarlos y **×** lo quita."
 },
