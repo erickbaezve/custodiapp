@@ -13,3 +13,4 @@ __pycache__/
 !servidor/**/*.zip
 .tmp-*
 docker/.env
+nativo/android/.kotlin/
