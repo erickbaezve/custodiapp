@@ -216,6 +216,8 @@ object Campo {
         encolarDoc("set", "chats/$cid", JSONObject(cur.toString()).put("ultimo", t).put("ultimoTexto", txt.ifEmpty { "Nota de voz" }.take(80)).put("de", "sala")
             .put("operador", almacen.nombre).put("noLeidoEsc", cur.optInt("noLeidoEsc", 0) + 1))
     }
+    /** 1.5.3: nota de voz de la sala (igual que la del custodio: el audio sube primero). */
+    fun enviarNotaSala(cid: String, bytes: ByteArray) { if (bytes.size < 800) return; enviarChatSala(cid, "", encolarFoto(bytes, "chat", "audio/mp4", null)) }
     fun chatLeidoSala(cid: String) {
         val cur = almacen.docs().optJSONObject("chats/$cid") ?: return
         if (cur.optInt("noLeidoSala", 0) > 0) encolarDoc("set", "chats/$cid", JSONObject(cur.toString()).put("noLeidoSala", 0))
@@ -232,6 +234,20 @@ object Campo {
         val nid = id ?: nuevoId()
         if (id == null) encolarDoc("set", "$col/$nid", cuerpo.put("creado", t).put("creadoPor", almacen.uid)) else encolarDoc("update", "$col/$nid", cuerpo)
         pronto(); return nid
+    }
+    /** 1.5.3: cambios de la sala al servicio (datos, destinatarios, contacto para visitantes); van por la cola como en la web. */
+    fun actualizarServicio(sid: String, cambios: JSONObject) { encolarDoc("update", "servicios/$sid", cambios); pronto() }
+    /** 1.5.3: aviso de vía (igual que saveAviso de la web): queda en el servicio y le llega al custodio por el chat. */
+    fun avisoVia(L: List<Servicio>, texto: String, lugar: String, nivel: String): Int {
+        val av = JSONObject().put("t", ahoraIso()).put("texto", texto.trim().take(500)).put("lugar", lugar.trim()).put("nivel", nivel).put("por", almacen.nombre)
+        L.forEach { x ->
+            val A = org.json.JSONArray(); val v = x.d.optJSONArray("avisos") ?: org.json.JSONArray()
+            (maxOf(0, v.length() - 19) until v.length()).forEach { A.put(v.opt(it)) }; A.put(av)
+            encolarDoc("update", "servicios/${x.id}", JSONObject().put("avisos", A))
+            val e = x.d.optJSONObject("escolta"); val cid = e?.optString("escId").orEmpty()
+            if (cid.isNotEmpty() && !x.d.optBoolean("sinEscolta")) enviarChatSala(cid, "⚠ AVISO DE VÍA" + (if (lugar.isNotBlank()) " (" + lugar.trim() + ")" else "") + ": " + texto.trim())
+        }
+        pronto(); return L.size
     }
     /** Acceso a la app para un custodio o chofer (entra con su documento): r=escolta_habilitar, el mismo de la web. */
     suspend fun habilitarAcceso(escoltaId: String, x: JSONObject, chofer: Boolean): JSONObject = api.post("escolta_habilitar", JSONObject().put("rol", "escolta").put("escoltaId", escoltaId)

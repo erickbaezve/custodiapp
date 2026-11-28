@@ -312,3 +312,85 @@ fun convoyDe(docs: JSONObject, perfil: JSONObject, s: Servicio): List<Servicio> 
 
 /** Tipos de documento de quien recibe (los mismos de la web: TIPOS_DOC). */
 val TIPOS_DOC = listOf("V", "E", "CC", "CE", "PA", "PPT", "TI", "RIF", "OT")
+
+/* ---------------- 1.5.3: la sala edita el servicio, sus destinatarios y manda avisos de vía (igual que la web) ---------------- */
+
+/** Destinatarios generales (config/general.destinatarios; los viejos solo tenían «correos»). */
+fun destinatariosGenerales(docs: JSONObject): List<JSONObject> {
+    val g = docs.optJSONObject("config/general") ?: return emptyList()
+    val d = g.optJSONArray("destinatarios")
+    if (d != null && d.length() > 0) return (0 until d.length()).mapNotNull { d.optJSONObject(it) }.filter { it.optString("correo").isNotBlank() }
+    return lista(g.opt("correos")).map { JSONObject().put("nombre", "").put("correo", it).put("auto", true) }
+}
+/** Un destinatario general pasado a la lista del servicio (aServicio de la web): canales activos si tiene el dato. */
+fun aServicio(x: JSONObject): JSONObject {
+    val tg = x.optString("telegram"); val tel = x.optString("tel")
+    return JSONObject().put("correo", x.optString("correo").trim().lowercase()).put("nombre", x.optString("nombre")).put("telegram", tg).put("tel", tel)
+        .put("activo", !x.optBoolean("baja")).put("mail", x.opt("mail") != false).put("tg", tg.isNotBlank() && x.opt("tg") != false)
+        .put("wa", tel.isNotBlank() && x.opt("wa") != false).put("sms", tel.isNotBlank() && x.opt("sms") != false)
+}
+/** Lista de destinatarios del servicio: la propia (correos) o, si no tiene, los generales automáticos. Segundo valor: true si es propia. */
+fun destinatariosServicio(docs: JSONObject, s: Servicio): Pair<List<JSONObject>, Boolean> {
+    val a = s.d.optJSONArray("correos")
+    if (a != null) return (0 until a.length()).mapNotNull { a.optJSONObject(it) }.filter { it.optString("correo").isNotBlank() } to true
+    return destinatariosGenerales(docs).filter { it.optBoolean("auto") }.map { aServicio(it) } to false
+}
+/** Sugerencias: destinatarios registrados que aún no están en el servicio. */
+fun destinatariosSugeridos(docs: JSONObject, L: List<JSONObject>): List<JSONObject> {
+    val ya = L.map { it.optString("correo").lowercase() }.toSet()
+    return destinatariosGenerales(docs).filter { it.optString("correo").lowercase() !in ya }
+}
+fun correoValido(c: String) = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$").matches(c.trim())
+/** Agrega un destinatario (si el correo ya está registrado, completa con sus datos). null si el correo no vale o ya está. */
+fun agregarDestinatario(docs: JSONObject, L: List<JSONObject>, correo: String, nombre: String, tg: String, tel: String): List<JSONObject>? {
+    val c = correo.trim().lowercase(); if (!correoValido(c) || L.any { it.optString("correo").lowercase() == c }) return null
+    val reg = destinatariosGenerales(docs).firstOrNull { it.optString("correo").lowercase() == c } ?: JSONObject()
+    val x = JSONObject(reg.toString()).put("correo", c).put("nombre", nombre.trim().ifBlank { reg.optString("nombre") })
+        .put("telegram", tg.trim().ifBlank { reg.optString("telegram") }).put("tel", tel.trim().ifBlank { reg.optString("tel") })
+    return L + aServicio(x)
+}
+/** Avisos de vía: el aviso nuevo va al servicio y, si se pide, a los demás en curso con la misma ruta. Devuelve los servicios a avisar. */
+fun serviciosParaAviso(docs: JSONObject, s: Servicio, todos: Boolean): List<Servicio> = docs.keys().asSequence()
+    .mapNotNull { k -> Regex("^servicios/([^/]+)$").find(k)?.let { Servicio(it.groupValues[1], docs.optJSONObject(k) ?: JSONObject()) } }
+    .filter { x -> x.id == s.id || (todos && x.estado != "entregado" && x.origen == s.origen && x.destino == s.destino) }.toList()
+
+/* ---------------- 1.5.3: chat al estilo Telegram ---------------- */
+
+/** Con quién se habla en un chat de la sala: su servicio (el activo más reciente), su papel, teléfono y última ubicación conocida. */
+data class InfoChat(val servicio: Servicio?, val rol: String, val tel: String, val coords: String, val ubicacion: String, val t: String)
+fun infoChat(docs: JSONObject, cid: String): InfoChat {
+    val claves = listOf("escolta" to "escId", "escolta2" to "escId", "conductor" to "conId", "conductor2" to "conId")
+    val S = docs.keys().asSequence().mapNotNull { k -> Regex("^servicios/([^/]+)$").find(k)?.let { Servicio(it.groupValues[1], docs.optJSONObject(k) ?: JSONObject()) } }
+        .mapNotNull { s -> claves.firstOrNull { (k, id) -> s.d.optJSONObject(k)?.optString(id) == cid }?.let { s to it.first } }.toList()
+    val orden = listOf("ruta", "novedad", "detenido", "cargue", "programado", "entregado")
+    val (s, k) = S.sortedWith(compareBy<Pair<Servicio, String>> { orden.indexOf(it.first.estado).let { i -> if (i < 0) 9 else i } }.thenByDescending { it.first.actualizado }).firstOrNull()
+        ?: return InfoChat(null, "", "", "", "", "")
+    val x = s.d.optJSONObject(k) ?: JSONObject()
+    return InfoChat(s, if (k.startsWith("escolta")) "custodio" else "chofer", x.optString("tel"), s.d.optString("coords"), s.ubicacion, s.actualizado)
+}
+/** Cuántos de mis últimos mensajes aún no leyó el otro lado (contador del índice del chat): para las palomitas ✓ / ✓✓. */
+fun sinLeerDelOtro(docs: JSONObject, cid: String, soySala: Boolean) = docs.optJSONObject("chats/$cid")?.optInt(if (soySala) "noLeidoEsc" else "noLeidoSala", 0) ?: 0
+/** Mensajes con su separador de día (como Telegram): null = el mensaje va sin separador antes. */
+fun conSeparadores(M: List<Mensaje>, zona: java.time.ZoneId = java.time.ZoneId.systemDefault()): List<Pair<java.time.LocalDate?, Mensaje>> {
+    var antes: java.time.LocalDate? = null
+    return M.map { m ->
+        val d = try { java.time.Instant.parse(m.t).atZone(zona).toLocalDate() } catch (x: Exception) { null }
+        val sep = if (d != null && d != antes) d else null; if (d != null) antes = d; sep to m
+    }
+}
+/** Partes de un mensaje que se pueden tocar: enlaces y coordenadas (abren el mapa). Devuelve (inicio, fin, url). */
+fun enlacesDe(t: String): List<Triple<Int, Int, String>> {
+    val L = mutableListOf<Triple<Int, Int, String>>()
+    Regex("https?://\\S+").findAll(t).forEach { L += Triple(it.range.first, it.range.last + 1, it.value.trimEnd('.', ',', ')')) }
+    Regex("(-?\\d{1,2}\\.\\d{3,}),\\s?(-?\\d{1,3}\\.\\d{3,})").findAll(t).forEach { m ->
+        if (L.none { m.range.first in it.first until it.second }) L += Triple(m.range.first, m.range.last + 1, "https://www.google.com/maps/search/?api=1&query=" + m.groupValues[1] + "," + m.groupValues[2])
+    }
+    return L.sortedBy { it.first }
+}
+
+/** 1.5.3: paso de la secuencia para la sala (igual que el custodio): mira los reportes de cualquiera del equipo y los ya publicados. */
+fun pasoSala(docs: JSONObject, s: Servicio): String {
+    val props = docs.keys().asSequence().filter { it.startsWith("propuestas/") && it.contains("/items/") }.mapNotNull { docs.optJSONObject(it) }
+        .filter { it.optString("servicioId") == s.id }.toList() + reportesDe(docs, s.id).map { JSONObject(it.toString()).put("servicioId", s.id) }
+    return modoReporte(s, props)
+}

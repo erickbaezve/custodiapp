@@ -2223,5 +2223,240 @@
 "Ver en el mapa",
 "See on the map",
 "Ver no mapa"
+],
+"editar_servicio": [
+"Editar servicio",
+"Edit service",
+"Editar serviço"
+],
+"servicio_guardado": [
+"Servicio actualizado",
+"Service updated",
+"Serviço atualizado"
+],
+"destinatarios": [
+"Destinatarios del servicio",
+"Service recipients",
+"Destinatários do serviço"
+],
+"destinatarios_activos": [
+"%1$d con envío activo",
+"%1$d with sending on",
+"%1$d com envio ativo"
+],
+"destinatarios_generales": [
+"Usa los destinatarios generales. Al agregar o quitar, el servicio tendrá su propia lista.",
+"Uses the general recipients. When you add or remove, the service gets its own list.",
+"Usa os destinatários gerais. Ao adicionar ou remover, o serviço terá sua própria lista."
+],
+"agregar_destinatario": [
+"Agregar destinatario",
+"Add recipient",
+"Adicionar destinatário"
+],
+"editar_destinatario": [
+"Editar destinatario",
+"Edit recipient",
+"Editar destinatário"
+],
+"desde_registrados": [
+"Agregar desde destinatarios registrados",
+"Add from registered recipients",
+"Adicionar dos destinatários registrados"
+],
+"envio_activo": [
+"Envío activo",
+"Sending on",
+"Envio ativo"
+],
+"envio_pausado": [
+"Pausado",
+"Paused",
+"Pausado"
+],
+"sin_destinatarios": [
+"Sin destinatarios. Agregue al menos uno para que el cliente reciba los reportes.",
+"No recipients. Add at least one so the client gets the reports.",
+"Sem destinatários. Adicione pelo menos um para que o cliente receba os relatórios."
+],
+"correo_invalido": [
+"Correo no válido.",
+"Invalid email.",
+"E-mail inválido."
+],
+"correo_repetido": [
+"Ese correo ya está en la lista.",
+"That email is already on the list.",
+"Esse e-mail já está na lista."
+],
+"nombre_opcional": [
+"Nombre (opcional)",
+"Name (optional)",
+"Nome (opcional)"
+],
+"tg_opcional": [
+"Telegram: @usuario o número (opcional)",
+"Telegram: @user or number (optional)",
+"Telegram: @usuário ou número (opcional)"
+],
+"wa_opcional": [
+"WhatsApp / SMS (opcional)",
+"WhatsApp / SMS (optional)",
+"WhatsApp / SMS (opcional)"
+],
+"compartir_servicio": [
+"Compartir servicio",
+"Share service",
+"Compartilhar serviço"
+],
+"copiar_enlace": [
+"Copiar enlace",
+"Copy link",
+"Copiar link"
+],
+"enlace_copiado": [
+"Enlace copiado",
+"Link copied",
+"Link copiado"
+],
+"contacto_visitantes": [
+"Contacto para visitantes",
+"Contact for visitors",
+"Contato para visitantes"
+],
+"contacto_visitantes_si": [
+"Los visitantes ven llamar, WhatsApp, Telegram y copiar",
+"Visitors see call, WhatsApp, Telegram and copy",
+"Os visitantes veem ligar, WhatsApp, Telegram e copiar"
+],
+"contacto_visitantes_no": [
+"Oculto: los visitantes no ven los botones de contacto",
+"Hidden: visitors don't see the contact buttons",
+"Oculto: os visitantes não veem os botões de contato"
+],
+"aviso_texto": [
+"Aviso",
+"Notice",
+"Aviso"
+],
+"aviso_ej": [
+"Ej. Protesta en el peaje, tomar la vía alterna",
+"E.g. Protest at the toll, take the alternate road",
+"Ex. Protesto no pedágio, pegar a via alternativa"
+],
+"aviso_lugar": [
+"A la altura de (opcional)",
+"Near (optional)",
+"Na altura de (opcional)"
+],
+"importancia": [
+"Importancia",
+"Importance",
+"Importância"
+],
+"nivel_info": [
+"Informativo",
+"Informative",
+"Informativo"
+],
+"nivel_prec": [
+"Precaución",
+"Caution",
+"Precaução"
+],
+"nivel_crit": [
+"Peligro",
+"Danger",
+"Perigo"
+],
+"aviso_todos": [
+"Enviar también a todos los servicios en curso por la misma ruta",
+"Also send to every ongoing service on the same route",
+"Enviar também a todos os serviços em curso pela mesma rota"
+],
+"aviso_enviado": [
+"Aviso enviado a %1$d servicio(s).",
+"Notice sent to %1$d service(s).",
+"Aviso enviado a %1$d serviço(s)."
+],
+"enviar": [
+"Enviar",
+"Send",
+"Enviar"
+],
+"descargar_informe": [
+"Descargar informe",
+"Download report",
+"Baixar relatório"
+],
+"marca_modelo": [
+"Marca y modelo",
+"Make and model",
+"Marca e modelo"
+],
+"salida_programada": [
+"Salida programada",
+"Scheduled departure",
+"Saída programada"
+],
+"fecha_aaaa": [
+"Fecha (AAAA-MM-DD)",
+"Date (YYYY-MM-DD)",
+"Data (AAAA-MM-DD)"
+],
+"hora_hhmm": [
+"Hora (HH:MM)",
+"Time (HH:MM)",
+"Hora (HH:MM)"
+],
+"precintos_coma": [
+"Precintos (separados por coma)",
+"Seals (comma separated)",
+"Lacres (separados por vírgula)"
+],
+"ruta_en_web": [
+"La ruta (salida, destino y paradas) se cambia en el panel web para mantener el mapa.",
+"The route (departure, destination and stops) is changed in the web panel to keep the map.",
+"A rota (saída, destino e paradas) é alterada no painel web para manter o mapa."
+],
+"hoy": [
+"Hoy",
+"Today",
+"Hoje"
+],
+"ayer": [
+"Ayer",
+"Yesterday",
+"Ontem"
+],
+"sin_servicio_activo": [
+"Sin servicio activo",
+"No active service",
+"Sem serviço ativo"
+],
+"chat_mensaje": [
+"Mensaje",
+"Message",
+"Mensagem"
+],
+"chat_leido": [
+"Leído",
+"Read",
+"Lido"
+],
+"chat_entregado": [
+"Entregado",
+"Delivered",
+"Entregue"
+],
+"chat_ubicacion": [
+"📍 Ubicación",
+"📍 Location",
+"📍 Localização"
+],
+"sala_en_salida": [
+"Ya llegó al punto de salida",
+"Arrived at the departure point",
+"Chegou ao ponto de saída"
 ]
 }

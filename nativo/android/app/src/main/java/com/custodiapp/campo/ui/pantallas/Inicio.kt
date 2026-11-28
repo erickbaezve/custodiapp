@@ -290,7 +290,7 @@ fun TarjetaServicio(s: Servicio, corta: String, alTocar: () -> Unit) {
 /** Botones de vista de las listas (como en el panel web): tarjetas o lista compacta. Se recuerda la elección. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun BotonesVista() {
+internal fun BotonesVista() {
     Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
         listOf("tarjetas" to Icons.Rounded.ViewAgenda, "lista" to Icons.AutoMirrored.Rounded.ViewList).forEach { (k, ic) ->
             com.custodiapp.campo.ui.ConAyuda(stringResource(if (k == "lista") R.string.vista_lista else R.string.vista_tarjetas)) {
@@ -431,3 +431,16 @@ private fun ColaEnvios(cerrar: () -> Unit) {
     }
 }
 
+
+/** 1.5.3: fila de la vista de lista (custodio y sala): estado con su color, cliente, ruta. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun FilaServicioLista(s: Servicio, docs: org.json.JSONObject, i: Int, n: Int, pendiente: Boolean = false, abrir: () -> Unit) {
+    ListItem(
+        onClick = abrir, shapes = ListItemDefaults.segmentedShapes(i, n), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp), colors = com.custodiapp.campo.ui.coloresSegmentoEstado(s.estado),
+        leadingContent = { FormaEstado(s.estado, 40) },
+        overlineContent = { Text(nombreEstado(s.estado) + (if (s.cliente.isNotBlank()) " · " + s.cliente else ""), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        supportingContent = { Text(listOf(s.placa, s.persona("escolta"), s.ubicacion).filter { it.isNotBlank() }.joinToString(" · ").ifBlank { s.rutaLarga() }, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        trailingContent = { if (pendiente) androidx.compose.material3.Badge(containerColor = com.custodiapp.campo.ui.Tono.naranja, contentColor = androidx.compose.ui.graphics.Color.White) { Text("!") } else Icon(Icons.AutoMirrored.Rounded.ArrowForward, null) },
+    ) { Text(s.rutaCorta(docs), style = MaterialTheme.typography.titleLargeEmphasized, maxLines = 1) }
+}

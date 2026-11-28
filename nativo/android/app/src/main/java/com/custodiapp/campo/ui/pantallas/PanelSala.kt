@@ -95,6 +95,10 @@ import com.custodiapp.campo.data.fichasPendientes
 import com.custodiapp.campo.data.inicioRuta
 import com.custodiapp.campo.data.mensajes
 import com.custodiapp.campo.data.parCoords
+import androidx.compose.material.icons.rounded.HourglassTop
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.foundation.lazy.itemsIndexed
 import com.custodiapp.campo.data.manifiesto
 import com.custodiapp.campo.data.destinoDir
 import com.custodiapp.campo.data.origenDir
@@ -152,7 +156,7 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
             when (sec) {
                 "aprobar" -> ListaPorAprobar(e, pend, aviso)
                 "mapa" -> MapaSala(e, abrir)
-                "chat" -> ListaChats(chats, abrirChat)
+                "chat" -> ListaChats(chats, abrirChat, e.docs)
                 "mas" -> MasSala(e, fichas, aviso, registros, salir)
                 else -> ListaServicios(e, pend, abrir)
             }
@@ -174,9 +178,10 @@ private fun ListaServicios(e: Estado, pend: List<Pair<String, JSONObject>>, abri
             serviciosSala(e.docs, if (tab == 0) "ruta" else "programados").filter { s -> q.isEmpty() || listOf(s.numero, s.placa, s.cliente, s.origen, s.destino, s.persona("escolta"), s.persona("conductor")).any { it.lowercase().contains(q) } }
         }
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            item { OutlinedTextField(busca, { busca = it }, placeholder = { Text(stringResource(R.string.buscar_servicio)) }, leadingIcon = { Icon(Icons.Rounded.Search, null) }, singleLine = true, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge) }
+            item { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { OutlinedTextField(busca, { busca = it }, placeholder = { Text(stringResource(R.string.buscar_servicio)) }, leadingIcon = { Icon(Icons.Rounded.Search, null) }, singleLine = true, modifier = Modifier.weight(1f), shape = MaterialTheme.shapes.extraLarge); BotonesVista() } }
             if (L.isEmpty()) item { Text(stringResource(R.string.sin_servicios), Modifier.padding(24.dp), style = MaterialTheme.typography.bodyLarge) }
-            items(L, key = { it.id }) { s ->
+            if (com.custodiapp.campo.data.Pref.vista == "lista") itemsIndexed(L, key = { _, s -> s.id }) { i, s -> FilaServicioLista(s, e.docs, i, L.size, s.id in conPend) { abrir(s.id) } }
+            else items(L, key = { it.id }) { s ->
                 Box {
                     TarjetaServicio(s, s.rutaCorta(e.docs)) { abrir(s.id) }
                     if (s.id in conPend) Badge(Modifier.align(Alignment.BottomEnd).padding(18.dp), containerColor = Tono.naranja, contentColor = Color.White) { Text(stringResource(R.string.tab_por_aprobar)) }
@@ -262,17 +267,21 @@ private fun MapaSala(e: Estado, abrir: (String) -> Unit) {
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun ListaChats(chats: List<com.custodiapp.campo.data.ChatSala>, abrirChat: (String) -> Unit) {
+private fun ListaChats(chats: List<com.custodiapp.campo.data.ChatSala>, abrirChat: (String) -> Unit, docs: JSONObject = JSONObject()) {
     val ctx = LocalContext.current
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 32.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         if (chats.isEmpty()) item { Text(stringResource(R.string.sin_chats), Modifier.padding(24.dp), style = MaterialTheme.typography.bodyLarge) }
         items(chats, key = { it.cid }) { c ->
-            val i = chats.indexOf(c)
+            val i = chats.indexOf(c); val info = remember(docs, c.cid) { com.custodiapp.campo.data.infoChat(docs, c.cid) }
             ListItem(onClick = { abrirChat(c.cid) }, shapes = androidx.compose.material3.ListItemDefaults.segmentedShapes(i, chats.size), colors = com.custodiapp.campo.ui.coloresSegmento(),
-                leadingContent = { Box(Modifier.size(44.dp).padding(2.dp), contentAlignment = Alignment.Center) { Text(c.nombre.split(" ").filter { it.isNotBlank() }.take(2).joinToString("") { it.take(1).uppercase() }, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary) } },
-                supportingContent = { Text(c.texto, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                trailingContent = { Column(horizontalAlignment = Alignment.End) { Text(fechaHora(c.ultimo, ctx), style = MaterialTheme.typography.labelSmall); if (c.noLeido > 0) Badge { Text(c.noLeido.toString()) } } }) {
-                Text(c.nombre, style = if (c.noLeido > 0) MaterialTheme.typography.titleMediumEmphasized else MaterialTheme.typography.titleMedium)
+                leadingContent = { com.custodiapp.campo.ui.Avatar(c.nombre, 48) },
+                overlineContent = info.servicio?.let { s -> { Text(listOf(s.numero, s.rutaCorta(docs), nombreEstado(s.estado)).filter { it.isNotBlank() }.joinToString(" · "), maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.primary) } },
+                supportingContent = { Column {
+                    Text(c.texto.ifBlank { "🎤" }, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    info.ubicacion.ifBlank { info.coords }.takeIf { it.isNotBlank() }?.let { Text("📍 " + it, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                } },
+                trailingContent = { Column(horizontalAlignment = Alignment.End) { Text(fechaHora(c.ultimo, ctx), style = MaterialTheme.typography.labelSmall); if (c.noLeido > 0) Badge(containerColor = Tono.azul, contentColor = Color.White) { Text(c.noLeido.toString()) } } }) {
+                Text(c.nombre, style = if (c.noLeido > 0) MaterialTheme.typography.titleMediumEmphasized else MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -349,7 +358,15 @@ fun PantallaServicioSala(e: Estado, sid: String, volver: () -> Unit, historial: 
                 Spacer(Modifier.width(10.dp))
                 Column { if (s.cliente.isNotBlank()) Text(s.cliente, style = MaterialTheme.typography.labelLargeEmphasized, color = MaterialTheme.colorScheme.primary, maxLines = 1); Text(s.rutaCorta(e.docs), style = MaterialTheme.typography.titleLargeEmphasized, maxLines = 1) } } },
             navigationIcon = { com.custodiapp.campo.ui.BotonAtras(volver) }) },
-        floatingActionButton = { if (activo) androidx.compose.material3.MediumExtendedFloatingActionButton(text = { Text(stringResource(R.string.nuevo_reporte_sala), style = MaterialTheme.typography.titleMediumEmphasized) }, icon = { Icon(Icons.Rounded.EditNote, null) }, onClick = { reportar = "" }, containerColor = Tono.morado, contentColor = Color.White) },
+        floatingActionButton = { if (activo) {
+            // 1.5.3: la misma secuencia del custodio: «Ya llegó al punto de salida» (naranja) → «Iniciar ruta» (azul) → «Nuevo reporte» (morado)
+            val paso = remember(e.docs) { com.custodiapp.campo.data.pasoSala(e.docs, s) }
+            androidx.compose.material3.MediumExtendedFloatingActionButton(
+                text = { Text(stringResource(when (paso) { "ESPERA" -> R.string.sala_en_salida; "INICIO" -> R.string.iniciar_ruta; else -> R.string.nuevo_reporte_sala }), maxLines = 1, style = MaterialTheme.typography.titleMediumEmphasized) },
+                icon = { Icon(when (paso) { "ESPERA" -> Icons.Rounded.HourglassTop; "INICIO" -> Icons.Rounded.PlayArrow; else -> Icons.Rounded.EditNote }, null) },
+                onClick = { reportar = when (paso) { "ESPERA" -> com.custodiapp.campo.data.NOV_ESPERA; "INICIO" -> "Inicio de ruta"; else -> "" } },
+                containerColor = when (paso) { "ESPERA" -> Tono.naranja; "INICIO" -> Tono.azul; else -> Tono.morado }, contentColor = Color.White)
+        } },
         snackbarHost = { SnackbarHost(aviso) }) { pad ->
         LazyColumn(Modifier.fillMaxSize().padding(top = pad.calculateTopPadding()), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 120.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             item { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { com.custodiapp.campo.ui.GuiaBarras(s.numero); com.custodiapp.campo.ui.Sellos(s.precintos, stringResource(R.string.sin_precinto), stringResource(R.string.precinto)) } }
@@ -374,9 +391,11 @@ fun PantallaServicioSala(e: Estado, sid: String, volver: () -> Unit, historial: 
                     if (parCoords(d.optString("coords")) != null) Accion(Icons.Rounded.Map, stringResource(R.string.ver_en_mapa), color = "destino") { mapa() }
                     if (activo && s.enRuta) Accion(Icons.Rounded.Check, stringResource(R.string.registrar_entrega), color = "entrega") { reportar = "Llegada a destino" }
                     if (activo && s.enRuta) Accion(androidx.compose.material.icons.Icons.Rounded.LocalParking, stringResource(R.string.registrar_parada), color = "ruta") { reportar = "Parada autorizada (programada)" }
+                    if (activo && !s.enRuta) Accion(Icons.Rounded.Warning, stringResource(R.string.reportar_novedad), color = "novedad") { reportar = "" }
                     Accion(Icons.Rounded.History, stringResource(R.string.ver_historial)) { historial() }
                 }
             }
+            if (!visitante) item { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { AccionesSalaServicio(e, s, aviso) } }
             item { com.custodiapp.campo.ui.TarjetaCamion(s.placa, s.marca, d.optString("carga")) }
             item {
                 Seccion(stringResource(R.string.equipo)) {
@@ -384,7 +403,7 @@ fun PantallaServicioSala(e: Estado, sid: String, volver: () -> Unit, historial: 
                         val x = d.optJSONObject(k) ?: return@forEach; if (x.optString("nombre").isBlank() || (k == "escolta" && d.optBoolean("sinEscolta"))) return@forEach
                         val cid = x.optString("escId").ifBlank { x.optString("conId") }
                         Persona(stringResource(r) + (if (k.endsWith("2")) " 2" else ""), x.optString("nombre"), x.optString("tel"), x.optString("telegram")) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 if (k.startsWith("escolta")) com.custodiapp.campo.ui.VehiculoCustodio(x.optString("vehiculo"), x.optString("tipoVeh"), if (x.has("armado")) x.optBoolean("armado") else null)
                                 if (!visitante && cid.isNotBlank()) androidx.compose.material3.FilledTonalButton({ chat(cid) }, contentPadding = PaddingValues(horizontal = 12.dp)) { Icon(Icons.AutoMirrored.Rounded.Chat, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.escribir)) }
                             }
@@ -448,34 +467,26 @@ private fun FormReporteSala(s: Servicio, aviso: SnackbarHostState, pre: String =
     }
 }
 
-/** Chat de la sala con un custodio o chofer. */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+/** Chat de la sala con un custodio o chofer (1.5.3: al estilo Telegram, con su servicio y su última ubicación fijados arriba). */
 @Composable
-fun PantallaChatSala(e: Estado, cid: String, volver: () -> Unit) {
-    val ctx = LocalContext.current; val M = remember(e.docs) { mensajes(e.docs, cid) }; var txt by remember { mutableStateOf("") }
+fun PantallaChatSala(e: Estado, cid: String, volver: () -> Unit, abrirServicio: (String) -> Unit = {}) {
+    val ctx = LocalContext.current; val M = remember(e.docs) { mensajes(e.docs, cid) }
     val nombre = e.docs.optJSONObject("chats/$cid")?.optString("nombre").orEmpty().ifBlank { cid }
-    val lista = rememberLazyListState()
-    LaunchedEffect(M.size) { Campo.chatLeidoSala(cid); if (M.isNotEmpty()) lista.animateScrollToItem(M.size - 1) }
-    Scaffold(topBar = { TopAppBar(title = { Text(nombre, style = MaterialTheme.typography.titleLargeEmphasized) }, navigationIcon = { com.custodiapp.campo.ui.BotonAtras(volver) }) },
-        bottomBar = {
-            Row(Modifier.fillMaxWidth().imePadding().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(txt, { txt = it }, placeholder = { Text(stringResource(R.string.chat_escribir)) }, modifier = Modifier.weight(1f), shape = MaterialTheme.shapes.extraLarge, maxLines = 4)
-                Spacer(Modifier.width(8.dp))
-                androidx.compose.material3.FilledIconButton({ Campo.enviarChatSala(cid, txt); txt = ""; Campo.pronto() }, enabled = txt.isNotBlank(), modifier = Modifier.size(52.dp)) { Icon(Icons.AutoMirrored.Rounded.Send, stringResource(R.string.chat_enviar)) }
-            }
-        }) { pad ->
-        LazyColumn(Modifier.fillMaxSize().padding(pad), state = lista, contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            items(M, key = { it.id }) { m ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = if (m.deSala) Arrangement.End else Arrangement.Start) {
-                    Card(shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = if (m.deSala) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh), modifier = Modifier.fillMaxWidth(0.82f)) {
-                        Column(Modifier.padding(12.dp)) {
-                            if (m.deSala && m.nombre.isNotBlank()) Text(m.nombre, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                            if (m.audio.isNotBlank()) com.custodiapp.campo.ui.NotaVoz(m.audio, MaterialTheme.colorScheme.onSurface) else Text(m.texto, style = MaterialTheme.typography.bodyLarge)
-                            Text(fechaHora(m.t, ctx), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                }
-            }
+    val info = remember(e.docs) { com.custodiapp.campo.data.infoChat(e.docs, cid) }
+    LaunchedEffect(M.size) { Campo.chatLeidoSala(cid) }
+    val s = info.servicio
+    val rol = when (info.rol) { "custodio" -> stringResource(R.string.custodio); "chofer" -> stringResource(R.string.chofer); else -> "" }
+    com.custodiapp.campo.ui.FondoChat {
+        Column(Modifier.fillMaxSize()) {
+            com.custodiapp.campo.ui.CabeceraChat(nombre, listOf(rol, s?.let { nombreEstado(it.estado) }.orEmpty()).filter { it.isNotBlank() }.joinToString(" · "), volver,
+                info.tel.takeIf { it.isNotBlank() }?.let { t -> { com.custodiapp.campo.ui.abrirUrl(ctx, "tel:" + t) } })
+            if (s != null) com.custodiapp.campo.ui.FijadoServicio(listOf(s.numero, s.rutaCorta(e.docs)).filter { it.isNotBlank() }.joinToString(" · "),
+                (info.ubicacion.ifBlank { info.coords }).let { u -> if (u.isBlank()) "" else u + (if (info.t.isNotBlank()) " · " + fechaHora(info.t, ctx) else "") },
+                { abrirServicio(s.id) }, info.coords.takeIf { parCoords(it) != null }?.let { c -> { com.custodiapp.campo.ui.abrirUrl(ctx, com.custodiapp.campo.ui.mapaDe(c)) } })
+            else com.custodiapp.campo.ui.FijadoServicio(stringResource(R.string.sin_servicio_activo), "", null, null)
+            com.custodiapp.campo.ui.MensajesChat(M, { it.deSala }, com.custodiapp.campo.data.sinLeerDelOtro(e.docs, cid, true),
+                { m -> if (m.deSala && m.nombre.isNotBlank() && m.nombre != Campo.almacen.nombre) m.nombre else "" }, stringResource(R.string.chat_vacio), Modifier.weight(1f))
+            com.custodiapp.campo.ui.BarraChat({ Campo.enviarChatSala(cid, it); Campo.pronto() }) { Campo.enviarNotaSala(cid, it) }
         }
     }
 }

@@ -74,6 +74,6 @@ class CapturasTest {
     @Config(qualifiers = "es-rES-w411dp-h1700dp-xxhdpi") @Test fun registroCustodio() { val e = estado(); Campo.almacen.rol = "admin"
         e.docs.put("escoltas/e1", JSONObject("""{"nombre":"Billy Loaiza Ceballos","cedula":"12345678","docTipo":"CC","tel":"+573000000000","vehiculo":"XTZ15E","vehModelo":"Yamaha XTZ 150","tipoVeh":"moto","armado":true,"licVence":"2027-05-01","empresa":"Custodias del Llano"}"""))
         foto("21_registro_custodio") { com.custodiapp.campo.ui.pantallas.PantallaRegistro(e, "custodios", "e1") {} }; Campo.almacen.rol = "" }
-    @Test fun salaChat() { val e = estado(); Campo.almacen.rol = "operador"; foto("20_sala_chat") { com.custodiapp.campo.ui.pantallas.PantallaChatSala(e, "e1") {} }; Campo.almacen.rol = "" }
+    @Test fun salaChat() { val e = estado(); Campo.almacen.rol = "operador"; foto("20_sala_chat") { com.custodiapp.campo.ui.pantallas.PantallaChatSala(e, "e1", {}) {} }; Campo.almacen.rol = "" }
     @Config(qualifiers = "+night") @Test fun servicioOscuro() { val e = estado(); foto("5_servicio_oscuro") { PantallaServicio(e, "s1", {}) {} } }
 }

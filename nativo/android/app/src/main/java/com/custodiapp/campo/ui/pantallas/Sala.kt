@@ -1,5 +1,7 @@
 package com.custodiapp.campo.ui.pantallas
 
+import com.custodiapp.campo.data.operador
+import com.custodiapp.campo.data.rutaCorta
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -125,32 +127,24 @@ fun TarjetaSala(e: Estado, operador: Pair<String, String>?, abrirChat: () -> Uni
     }
 }
 
-/** Chat con la sala: mensajes propios a la derecha, los de la sala a la izquierda con el nombre del operador. */
-@OptIn(ExperimentalMaterial3Api::class)
+/** Chat con la sala (1.5.3: al estilo Telegram): el operador de su servicio con llamada, el servicio fijado arriba, burbujas con hora y palomitas. */
 @Composable
 fun PantallaChat(e: Estado, volver: () -> Unit) {
-    val cid = chatId(e.docs.optJSONObject("perfiles/" + Campo.almacen.uid) ?: org.json.JSONObject(), Campo.almacen.uid)
-    val L = mensajes(e.docs, cid); var txt by remember { mutableStateOf("") }; val lista = rememberLazyListState(); val ctx = LocalContext.current
-    LaunchedEffect(L.size) { if (L.isNotEmpty()) lista.animateScrollToItem(L.lastIndex); Campo.chatLeido() }
-    Scaffold(topBar = { androidx.compose.material3.TopAppBar(title = { Text(stringResource(R.string.chat_sala), style = MaterialTheme.typography.titleLargeEmphasized) }, navigationIcon = { com.custodiapp.campo.ui.BotonAtras(volver) }) }) { pad ->
-        Column(Modifier.fillMaxSize().padding(pad).imePadding()) {
-            LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = lista, contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (L.isEmpty()) item { Text(stringResource(R.string.chat_vacio), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                items(L, key = { it.id }) { m ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = if (m.deSala) Arrangement.Start else Arrangement.End) {
-                        Surface(color = if (m.deSala) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.primaryContainer,
-                            shape = RoundedCornerShape(20.dp, 20.dp, if (m.deSala) 20.dp else 6.dp, if (m.deSala) 6.dp else 20.dp), modifier = Modifier.widthIn(max = 300.dp)) {
-                            Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-                                Text(if (m.deSala) m.nombre.ifEmpty { stringResource(R.string.sala_nombre) } else stringResource(R.string.chat_usted), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                                if (m.audio.isNotEmpty()) com.custodiapp.campo.ui.NotaVoz(m.audio, MaterialTheme.colorScheme.primary)
-                                if (m.texto.isNotEmpty()) Text(m.texto, style = MaterialTheme.typography.bodyLarge)
-                                Text(com.custodiapp.campo.data.fechaHora(m.t, ctx), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                        }
-                    }
-                }
-            }
-            BarraEscribir(txt, { txt = it }) { Campo.enviarChat(txt); txt = "" }
+    val perfil = e.docs.optJSONObject("perfiles/" + Campo.almacen.uid) ?: org.json.JSONObject()
+    val cid = chatId(perfil, Campo.almacen.uid); val ctx = LocalContext.current
+    val L = remember(e.docs) { mensajes(e.docs, cid) }
+    LaunchedEffect(L.size) { Campo.chatLeido() }
+    val s = remember(e.docs) { com.custodiapp.campo.data.misServicios(e.docs, perfil).firstOrNull() }
+    val op = s?.operador
+    val sala = stringResource(R.string.sala_nombre)
+    com.custodiapp.campo.ui.FondoChat {
+        Column(Modifier.fillMaxSize()) {
+            com.custodiapp.campo.ui.CabeceraChat(stringResource(R.string.chat_sala), op?.first.orEmpty(), volver, op?.second?.takeIf { it.isNotBlank() }?.let { t -> { com.custodiapp.campo.ui.abrirUrl(ctx, "tel:" + t) } })
+            if (s != null) com.custodiapp.campo.ui.FijadoServicio(listOf(s.numero, s.rutaCorta(e.docs)).filter { it.isNotBlank() }.joinToString(" · "),
+                Campo.almacen.ultimaPos.ifBlank { s.ubicacion }, null, Campo.almacen.ultimaPos.ifBlank { s.d.optString("coords") }.takeIf { it.contains(",") }?.let { c -> { com.custodiapp.campo.ui.abrirUrl(ctx, com.custodiapp.campo.ui.mapaDe(c)) } })
+            com.custodiapp.campo.ui.MensajesChat(L, { !it.deSala }, com.custodiapp.campo.data.sinLeerDelOtro(e.docs, cid, false), { m -> if (m.deSala) m.nombre.ifEmpty { sala } else "" },
+                stringResource(R.string.chat_vacio), Modifier.weight(1f))
+            com.custodiapp.campo.ui.BarraChat({ Campo.enviarChat(it) }) { Campo.enviarNota(it) }
         }
     }
 }
@@ -181,39 +175,4 @@ fun PantallaHistorial(e: Estado, sid: String, volver: () -> Unit) {
     }
 }
 
-/**
- * Barra de escribir del chat: con texto, «Enviar»; vacía, el micrófono para una nota de voz (como la web).
- * Al grabar se ve el tiempo con un punto rojo que late; tocar de nuevo la envía y la ✕ la descarta.
- */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun BarraEscribir(txt: String, cambiar: (String) -> Unit, enviar: () -> Unit) {
-    val ctx = LocalContext.current; var grab by remember { mutableStateOf<com.custodiapp.campo.ui.Grabadora?>(null) }; var seg by remember { mutableStateOf(0) }
-    val sinPermiso = stringResource(R.string.nota_permiso)
-    val pedir = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { ok ->
-        if (ok) grab = com.custodiapp.campo.ui.Grabadora.iniciar(ctx) else android.widget.Toast.makeText(ctx, sinPermiso, android.widget.Toast.LENGTH_LONG).show() }
-    LaunchedEffect(grab) { seg = 0; while (grab != null) { kotlinx.coroutines.delay(1000); seg++; if (seg >= 180) { grab?.terminar()?.let { Campo.enviarNota(it) }; grab = null } } }
-    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { grab?.descartar() } }
-    Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (grab != null) {
-            IconButton({ grab?.descartar(); grab = null }, shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(androidx.compose.material.icons.Icons.Rounded.Close, stringResource(R.string.nota_cancelar)) }
-            val pulso by androidx.compose.animation.core.rememberInfiniteTransition(label = "rec").animateFloat(1f, if (com.custodiapp.campo.ui.Movimiento.continuo) .3f else 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(700), androidx.compose.animation.core.RepeatMode.Reverse), label = "p")
-            Box(Modifier.size(12.dp).background(MaterialTheme.colorScheme.error.copy(alpha = pulso), androidx.compose.foundation.shape.CircleShape))
-            Spacer(Modifier.width(8.dp))
-            Text("%d:%02d · ".format(seg / 60, seg % 60) + stringResource(R.string.nota_grabando), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-        } else {
-            OutlinedTextField(txt, cambiar, placeholder = { Text(stringResource(R.string.chat_escribir)) }, modifier = Modifier.weight(1f), shape = MaterialTheme.shapes.extraLarge, maxLines = 4)
-        }
-        Spacer(Modifier.width(6.dp))
-        val (fB, eB) = com.custodiapp.campo.ui.rememberRebote()
-        when {
-            grab != null -> FilledIconButton({ grab?.terminar()?.let { Campo.enviarNota(it) }; grab = null }, modifier = Modifier.size(52.dp).then(eB), interactionSource = fB, shapes = androidx.compose.material3.IconButtonDefaults.shapes(),
-                colors = androidx.compose.material3.IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.error)) { Icon(Icons.AutoMirrored.Rounded.Send, stringResource(R.string.chat_enviar)) }
-            txt.isNotBlank() -> FilledIconButton(enviar, modifier = Modifier.size(52.dp).then(eB), interactionSource = fB, shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(Icons.AutoMirrored.Rounded.Send, stringResource(R.string.chat_enviar)) }
-            else -> FilledIconButton({
-                if (androidx.core.content.ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) grab = com.custodiapp.campo.ui.Grabadora.iniciar(ctx)
-                else pedir.launch(android.Manifest.permission.RECORD_AUDIO)
-            }, modifier = Modifier.size(52.dp).then(eB), interactionSource = fB, shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(androidx.compose.material.icons.Icons.Rounded.Mic, stringResource(R.string.nota_voz)) }
-        }
-    }
-}
+

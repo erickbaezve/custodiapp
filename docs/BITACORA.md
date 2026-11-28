@@ -7,6 +7,14 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 
 
 
+## App 1.5.3 · 28 de noviembre de 2026 (Claude) — Servicio de la sala completo y chat estilo Telegram
+
+- **Pedidos**: botones de vista en la lista de la sala; editar el servicio y sus destinatarios; la sala sigue la misma secuencia de reportes del custodio (llegó a la salida → iniciar ruta → reportes; novedad antes de iniciar); chat mejorado al estilo Telegram, con el servicio que lleva cada custodio o chofer y su última ubicación; el botón «Escribir» del custodio salía aplastado.
+- **Servicio en la sala** (`SalaServicio.kt`, `PanelSala.kt`): botón de abajo según el paso (`pasoSala`: naranja / azul / morado), «Reportar una novedad» en rojo antes de iniciar, aviso de vía (`Campo.avisoVia`, igual que `saveAviso` de la web, con chat al custodio), editar servicio (guía, cliente, placa, marca, carga, precintos, salida programada, observaciones; la ruta sigue en la web), descargar informe, compartir (copiar enlace, correo, WhatsApp, Telegram, más), contacto para visitantes y destinatarios (activar/pausar, editar, quitar, agregar y agregar desde registrados).
+- **Chat** (`ui/Chat.kt`): fondo de color, cabecera en píldora con iniciales, papel y estado, llamar; fijado con el servicio y la última ubicación (abre el mapa); separadores Hoy/Ayer/fecha; burbujas con hora y ✓/✓✓ (contadores noLeidoEsc/noLeidoSala); coordenadas y enlaces que se tocan; barra en píldora con nota de voz (también la sala: `enviarNotaSala`). La lista de chats muestra el servicio y la ubicación de cada persona.
+- **Pruebas**: `SalaServicioChatTest` (5).
+- **Pendiente** (pedido del dueño): chats solo activos + botón «Nuevo chat» con buscador; revisar y editar el reporte antes de aprobar; fotos de vehículos en registros; plan de menús para la app.
+
 ## App 1.5.2 · 28 de noviembre de 2026 (Claude) — Mapa según la vía y servicio de la sala igual al del custodio
 
 - **Pedidos**: «los mapas de la app siempre tienen que orientarse según la vía» y «en el panel de operador y coordinador faltan cosas, te lo voy a comparar con el de custodio».
