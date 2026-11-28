@@ -13,6 +13,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.LocalShipping
+import androidx.compose.material.icons.rounded.TripOrigin
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LinearWavyProgressIndicator
@@ -75,14 +81,34 @@ fun Sellos(precintos: List<String>, sinTxt: String, etiqueta: String) {
     }
 }
 
-/** Progreso del servicio con la barra ondulada de Material 3 Expressive (sin iniciar → paradas → destino). */
+/**
+ * Progreso del servicio (como la web): ícono de salida a la izquierda, bandera de entrega a la derecha y, sobre la barra ondulada
+ * de Material 3 Expressive, el camión que avanza hacia el destino según el avance (inicio → paradas → entrega).
+ */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ProgresoServicio(fraccion: Float, inicio: String, fin: String) {
     val p by animateFloatAsState(fraccion.coerceIn(0f, 1f), spring(stiffness = 60f), label = "progreso")
+    val c = MaterialTheme.colorScheme
     Column {
-        LinearWavyProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth().height(14.dp))
-        Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            androidx.compose.foundation.layout.Box(Modifier.size(30.dp).background(c.primary.copy(alpha = .16f), androidx.compose.foundation.shape.CircleShape), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.TripOrigin, null, Modifier.size(18.dp), tint = c.primary)
+            }
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).height(40.dp).padding(horizontal = 6.dp), contentAlignment = androidx.compose.ui.Alignment.CenterStart) {
+                LinearWavyProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth().height(14.dp))
+                // el camión va encima de la barra, en el punto del avance
+                val camion = 32.dp
+                androidx.compose.material3.Surface(shape = androidx.compose.foundation.shape.CircleShape, color = c.primary, contentColor = c.onPrimary, shadowElevation = 3.dp,
+                    modifier = Modifier.offset(x = (maxWidth - camion) * p).size(camion)) {
+                    androidx.compose.foundation.layout.Box(contentAlignment = androidx.compose.ui.Alignment.Center) { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.LocalShipping, null, Modifier.size(18.dp)) }
+                }
+            }
+            androidx.compose.foundation.layout.Box(Modifier.size(30.dp).background((if (p >= 1f) c.primary else c.error).copy(alpha = .16f), androidx.compose.foundation.shape.CircleShape), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                androidx.compose.material3.Icon(if (p >= 1f) androidx.compose.material.icons.Icons.Rounded.CheckCircle else androidx.compose.material.icons.Icons.Rounded.Flag, null, Modifier.size(18.dp), tint = if (p >= 1f) c.primary else c.error)
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 2.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(inicio, style = MaterialTheme.typography.labelMedium); Text(fin, style = MaterialTheme.typography.labelMedium)
         }
     }
