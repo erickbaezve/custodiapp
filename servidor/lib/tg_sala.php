@@ -299,9 +299,9 @@ function tgs_aprobar($path, $d, $u, $canal = 'Telegram') { $suf = $canal !== '' 
     try { auditar('reporte_aprobado_tg', ($d['numero'] ?? '') . ' · ' . ($d['novedadTipo'] ?? ''), $u['uid']); } catch (Throwable $e) {}
     return [true, $co];
 }
-function tgs_rechazar($path, $d, $u, $motivo) {
+function tgs_rechazar($path, $d, $u, $motivo, $canal = 'Telegram') { $suf = $canal !== '' ? ' (' . $canal . ')' : ''; // 1.9.96: también desde la app
     $pfa = doc_get('perfiles/' . ($u['uid'] ?? '')) ?: []; if (($pfa['rol'] ?? '') === 'operador' && (($pfa['permisos']['aprobar'] ?? true) === false)) return false; // 1.9.62
-    doc_put($path, array_merge($d, ['rev' => 'rechazado', 'motivo' => $motivo, 'revisadoPor' => $u['uid'], 'revisadoNombre' => $u['nombre'] . ' (Telegram)', 'revisadoEn' => gmdate('Y-m-d\TH:i:s.v\Z')]), $u['uid']);
+    doc_put($path, array_merge($d, ['rev' => 'rechazado', 'motivo' => $motivo, 'revisadoPor' => $u['uid'], 'revisadoNombre' => $u['nombre'] . $suf, 'revisadoEn' => gmdate('Y-m-d\TH:i:s.v\Z')]), $u['uid']);
     try { require_once __DIR__ . '/tg_mas.php'; tgm_avisar_revision(doc_get($path) ?: []); } catch (Throwable $e) {} // 1.9.35
     try { auditar('reporte_rechazado_tg', ($d['numero'] ?? '') . ' · ' . $motivo, $u['uid']); } catch (Throwable $e) {}
 }

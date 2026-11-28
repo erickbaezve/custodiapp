@@ -63,6 +63,20 @@ fun misServicios(docs: JSONObject, perfil: JSONObject, todos: Boolean = false): 
 fun reportesDe(docs: JSONObject, sid: String): List<JSONObject> =
     docs.keys().asSequence().filter { it.startsWith("servicios/$sid/reportes/") }.mapNotNull { docs.optJSONObject(it) }.sortedByDescending { it.optString("t") }.toList()
 
+/** 1.4.0 (sala): todos los reportes por aprobar de todos los custodios y choferes, el que más espera primero (ruta del documento, datos). */
+fun porAprobar(docs: JSONObject): List<Pair<String, JSONObject>> =
+    docs.keys().asSequence().filter { it.startsWith("propuestas/") && it.contains("/items/") }.mapNotNull { p -> docs.optJSONObject(p)?.takeIf { it.optString("rev") == "pendiente" }?.let { p to it } }
+        .sortedBy { it.second.optString("t") }.toList()
+
+/** 1.4.0 (sala): servicios de la empresa por pestaña: «ruta» = iniciados o en cargue sin entregar; «programados» = sin iniciar. Los que tienen reportes por aprobar, primero. */
+fun serviciosSala(docs: JSONObject, pestana: String): List<Servicio> {
+    val pend = porAprobar(docs).map { it.second.optString("servicioId") }.toSet()
+    return docs.keys().asSequence().filter { it.startsWith("servicios/") && it.count { c -> c == '/' } == 1 }
+        .mapNotNull { k -> docs.optJSONObject(k)?.let { Servicio(k.substringAfter('/'), it) } }
+        .filter { s -> s.estado != "entregado" && (if (pestana == "programados") s.inicioRuta.isEmpty() && s.estado == "programado" else s.inicioRuta.isNotEmpty() || s.estado != "programado") }
+        .sortedWith(compareBy<Servicio>({ it.id !in pend }, { it.numero })).toList()
+}
+
 fun propuestas(docs: JSONObject, uid: String): List<Pair<String, JSONObject>> =
     docs.keys().asSequence().filter { it.startsWith("propuestas/$uid/items/") }.mapNotNull { p -> docs.optJSONObject(p)?.let { p.substringAfterLast('/') to it } }
         .sortedByDescending { it.second.optString("t") }.toList()

@@ -66,5 +66,8 @@ class CapturasTest {
         val f = JSONObject("""{"ok":true,"tipo":"custodio","nombre":"Billy Loaiza Ceballos","cedula":"12345678","campos":{"tel":"+573000000000","correo":"billy@example.com","telegram":"","empresa":"Custodias del Llano","foto":"","licVence":"2027-05-10","vehiculo":"XTZ15E","vehModelo":"Yamaha XTZ 150 · 2022","tipoVeh":"moto","armado":true,"permVence":"2026-12-31","soatVence":"2027-01-15","tecnoVence":"2027-03-01","licF":"","licT":"","vehF":"","vehA":"","vehI":"","vehD":"","tarjF":"","tarjT":"","soatF":"","tecnoF":""}}""")
         foto("13_mis_datos") { com.custodiapp.campo.ui.pantallas.PantallaMisDatos(e, f) {} } }
     @Config(qualifiers = "en-rUS-w411dp-h891dp-xxhdpi") @Test fun inicioIngles() { val e = estado(); foto("14_inicio_ingles") { PantallaInicio(e) {} } }
+    @Test fun sala() { val e = estado(); Campo.almacen.rol = "operador"; Campo.almacen.nombre = "Laura Operadora"
+        e.docs.put("propuestas/u9/items/p1", JSONObject("""{"servicioId":"s1","numero":"261126-001","t":"2026-11-28T10:00:00Z","rev":"pendiente","ubicacion":"Peaje La Parada","estado":"detenido","novedadTipo":"Parada para comer","porNombre":"Billy Loaiza"}"""))
+        foto("18_sala") { com.custodiapp.campo.ui.pantallas.PantallaSala(e, {}) {} }; Campo.almacen.rol = "" }
     @Config(qualifiers = "+night") @Test fun servicioOscuro() { val e = estado(); foto("5_servicio_oscuro") { PantallaServicio(e, "s1", {}) {} } }
 }

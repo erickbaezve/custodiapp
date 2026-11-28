@@ -1,0 +1,37 @@
+<?php
+/* 1.9.96 (app 1.4.0): la sala aprueba o no envía desde la app un reporte por aprobar del custodio (mismo camino que Telegram).
+   Uso: php pruebas/v1996_propuesta_app.php <srv> */
+chdir($argv[1]); require 'lib/auth.php'; require_once 'lib/docs.php'; require_once 'lib/propuesta.php';
+$ok = 0; $n = 0; $T = function ($m, $c) use (&$ok, &$n) { $n++; if ($c) $ok++; echo ($c ? 'OK    ' : 'FALLA ') . $m . "\n"; };
+$X = 'p' . getmypid(); $S = 's' . $X; $U = 'u' . $X;
+$falla = function ($f) { try { $f(); return ''; } catch (DomainException $e) { return $e->getMessage(); } };
+try {
+  doc_put('servicios/' . $S, ['numero' => 'PA-' . $X, 'estado' => 'cargue', 'escolta' => ['escId' => 'e' . $X, 'nombre' => 'Ana Prueba']], 't');
+  $P1 = 'propuestas/' . $U . '/items/a' . $X; $P2 = 'propuestas/' . $U . '/items/b' . $X;
+  doc_put($P1, ['servicioId' => $S, 'numero' => 'PA-' . $X, 't' => gmdate('c'), 'ubicacion' => 'Patio de carga', 'estado' => 'ruta', 'novedadTipo' => 'Inicio de ruta', 'porId' => $U, 'porNombre' => 'Ana Prueba', 'rev' => 'pendiente'], 't');
+  doc_put($P2, ['servicioId' => $S, 'numero' => 'PA-' . $X, 't' => gmdate('c'), 'ubicacion' => 'Peaje', 'estado' => 'detenido', 'novedadTipo' => 'Parada para comer', 'porId' => $U, 'porNombre' => 'Ana Prueba', 'rev' => 'pendiente'], 't');
+  $cA = ['id' => 'adm' . $X, 'rol' => 'admin', 'perfil' => ['nombre' => 'Coordinadora']];
+  $cV = ['id' => 'vis' . $X, 'rol' => 'visitante', 'perfil' => []];
+  $cO = ['id' => 'op' . $X, 'rol' => 'operador', 'perfil' => ['nombre' => 'Op', 'permisos' => ['aprobar' => false]]];
+  doc_put('perfiles/op' . $X, ['rol' => 'operador', 'nombre' => 'Op', 'permisos' => ['aprobar' => false]], 't');
+
+  $T('el visitante no puede aprobar', $falla(fn() => propuesta_resolver($cV, ['path' => $P1, 'aprobar' => true])) === 'Sin permiso.');
+  $T('el operador sin permiso «aprobar» no puede', $falla(fn() => propuesta_resolver($cO, ['path' => $P1, 'aprobar' => true])) === 'No tiene permiso para aprobar reportes.');
+  $T('una ruta que no es de un reporte se rechaza', $falla(fn() => propuesta_resolver($cA, ['path' => 'servicios/' . $S, 'aprobar' => true])) === 'Reporte no válido.');
+  $T('un reporte que no existe se avisa', $falla(fn() => propuesta_resolver($cA, ['path' => 'propuestas/' . $U . '/items/nada', 'aprobar' => true])) === 'El reporte ya no existe.');
+
+  $r = propuesta_resolver($cA, ['path' => $P1, 'aprobar' => true]);
+  $d = doc_get($P1); $s = doc_get('servicios/' . $S);
+  $T('al aprobar, el reporte queda aprobado y dice que fue desde la app', $r['rev'] === 'aprobado' && $d['rev'] === 'aprobado' && str_contains($d['revisadoNombre'] ?? '', '(app)'));
+  $T('el reporte se copia al servicio (inicio de ruta, estado y ubicación)', !empty($d['reporteId']) && !empty(doc_get('servicios/' . $S . '/reportes/' . $d['reporteId'])) && ($s['estado'] ?? '') === 'ruta' && !empty($s['inicioRuta']) && ($s['ubicacion'] ?? '') === 'Patio de carga');
+  $T('un reporte ya revisado no se vuelve a resolver', $falla(fn() => propuesta_resolver($cA, ['path' => $P1, 'aprobar' => true])) === 'Ese reporte ya fue revisado.');
+
+  $T('no enviar sin motivo no se permite', $falla(fn() => propuesta_resolver($cA, ['path' => $P2, 'aprobar' => false])) === 'Indique el motivo por el que no se envía.');
+  $r2 = propuesta_resolver($cA, ['path' => $P2, 'aprobar' => false, 'motivo' => 'Foto borrosa']);
+  $d2 = doc_get($P2);
+  $T('no enviar deja el motivo para el custodio y no toca el servicio', $r2['rev'] === 'rechazado' && $d2['rev'] === 'rechazado' && $d2['motivo'] === 'Foto borrosa' && str_contains($d2['revisadoNombre'] ?? '', '(app)') && (doc_get('servicios/' . $S)['estado'] ?? '') === 'ruta');
+} catch (Throwable $e) { $T('error: ' . $e->getMessage() . ' @' . basename($e->getFile()) . ':' . $e->getLine(), false); }
+finally {
+  foreach (['servicios/' . $S, 'propuestas/' . $U . '/items/a' . $X, 'propuestas/' . $U . '/items/b' . $X, 'perfiles/op' . $X] as $k) try { doc_put($k, null, 't'); } catch (Throwable $e) {}
+  echo "\n$ok/$n\n"; exit($ok === $n ? 0 : 1);
+}

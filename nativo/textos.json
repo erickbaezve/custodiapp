@@ -30,14 +30,14 @@
 "Conectar"
 ],
 "ingreso_titulo": [
-"Ingreso de custodio o chofer",
-"Escort or driver sign-in",
-"Acesso de escolta ou motorista"
+"Ingresar a Custodiapp",
+"Sign in to Custodiapp",
+"Entrar no Custodiapp"
 ],
 "ingreso_doc": [
-"Número de documento",
-"ID number",
-"Número do documento"
+"Usuario o número de documento",
+"Username or ID number",
+"Usuário ou número do documento"
 ],
 "ingreso_tipo": [
 "Tipo",
@@ -565,9 +565,9 @@
 "Não foi possível carregar a verificação do Google. Verifique a conexão e toque em «Tentar de novo»."
 ],
 "sala_titulo": [
-"Sala de control · atención 24 h",
-"Control room · 24 h service",
-"Sala de controle · atendimento 24 h"
+"Sala de control",
+"Control room",
+"Sala de controle"
 ],
 "sala_nombre": [
 "Sala de control",
@@ -1578,5 +1578,100 @@
 "Sugeridas ahora",
 "Suggested now",
 "Sugeridas agora"
+],
+"ingreso_ayuda_univ": [
+"Custodios y choferes: su número de documento. Coordinadores, operadores y visitantes: su usuario.",
+"Escorts and drivers: your ID number. Coordinators, operators and visitors: your username.",
+"Escoltas e motoristas: seu número de documento. Coordenadores, operadores e visitantes: seu usuário."
+],
+"canal_app": [
+"su app de códigos",
+"your authenticator app",
+"seu app de códigos"
+],
+"passkey_no_app": [
+"Su cuenta usa passkey: entre desde la web o pida al coordinador otro método de verificación.",
+"Your account uses a passkey: sign in on the web or ask the coordinator for another verification method.",
+"Sua conta usa passkey: entre pela web ou peça ao coordenador outro método de verificação."
+],
+"codigo_app": [
+"Escriba el código que muestra ahora su app de códigos.",
+"Type the code your authenticator app shows now.",
+"Digite o código que seu app de códigos mostra agora."
+],
+"rol_admin": [
+"Coordinador",
+"Coordinator",
+"Coordenador"
+],
+"rol_operador": [
+"Operador",
+"Operator",
+"Operador"
+],
+"rol_visitante": [
+"Visitante",
+"Visitor",
+"Visitante"
+],
+"tab_en_ruta": [
+"En ruta",
+"On route",
+"Em rota"
+],
+"tab_por_aprobar": [
+"Por aprobar",
+"To approve",
+"Para aprovar"
+],
+"tab_programados": [
+"Programados",
+"Scheduled",
+"Programados"
+],
+"aprobar": [
+"Aprobar",
+"Approve",
+"Aprovar"
+],
+"no_enviar": [
+"No enviar",
+"Don't send",
+"Não enviar"
+],
+"motivo_no_envio": [
+"Motivo por el que no se envía",
+"Reason it is not sent",
+"Motivo pelo qual não é enviado"
+],
+"aprobado_ok": [
+"Reporte aprobado y notificado.",
+"Report approved and notified.",
+"Relatório aprovado e notificado."
+],
+"rechazado_ok": [
+"Reporte no enviado. El custodio recibe el motivo.",
+"Report not sent. The escort receives the reason.",
+"Relatório não enviado. O escolta recebe o motivo."
+],
+"sin_por_aprobar": [
+"No hay reportes por aprobar.",
+"There are no reports to approve.",
+"Não há relatórios para aprovar."
+],
+"solo_lectura": [
+"Solo lectura",
+"Read only",
+"Somente leitura"
+],
+"enviado_por": [
+"Enviado por %1$s",
+"Sent by %1$s",
+"Enviado por %1$s"
+],
+"sin_permiso_aprobar": [
+"Su usuario no tiene permiso para aprobar reportes.",
+"Your user is not allowed to approve reports.",
+"Seu usuário não tem permissão para aprovar relatórios."
 ]
 }

@@ -300,6 +300,29 @@
         }
       }
     },
+    "aprobado_ok": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Report approved and notified."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reporte aprobado y notificado."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relatório aprovado e notificado."
+          }
+        }
+      }
+    },
     "aprobado_por": {
       "extractionState": "manual",
       "localizations": {
@@ -319,6 +342,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aprovado por %1$@"
+          }
+        }
+      }
+    },
+    "aprobar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approve"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprobar"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprovar"
           }
         }
       }
@@ -687,6 +733,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Caminhão"
+          }
+        }
+      }
+    },
+    "canal_app": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your authenticator app"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "su app de códigos"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "seu app de códigos"
           }
         }
       }
@@ -1078,6 +1147,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cliente"
+          }
+        }
+      }
+    },
+    "codigo_app": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type the code your authenticator app shows now."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escriba el código que muestra ahora su app de códigos."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Digite o código que seu app de códigos mostra agora."
           }
         }
       }
@@ -1975,6 +2067,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Entregues"
+          }
+        }
+      }
+    },
+    "enviado_por": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sent by %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviado por %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviado por %1$@"
           }
         }
       }
@@ -3014,25 +3129,48 @@
         }
       }
     },
+    "ingreso_ayuda_univ": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escorts and drivers: your ID number. Coordinators, operators and visitors: your username."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custodios y choferes: su número de documento. Coordinadores, operadores y visitantes: su usuario."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escoltas e motoristas: seu número de documento. Coordenadores, operadores e visitantes: seu usuário."
+          }
+        }
+      }
+    },
     "ingreso_doc": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "ID number"
+            "value": "Username or ID number"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Número de documento"
+            "value": "Usuario o número de documento"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Número do documento"
+            "value": "Usuário ou número do documento"
           }
         }
       }
@@ -3066,19 +3204,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escort or driver sign-in"
+            "value": "Sign in to Custodiapp"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ingreso de custodio o chofer"
+            "value": "Ingresar a Custodiapp"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Acesso de escolta ou motorista"
+            "value": "Entrar no Custodiapp"
           }
         }
       }
@@ -3700,6 +3838,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Motivo: %1$@"
+          }
+        }
+      }
+    },
+    "motivo_no_envio": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reason it is not sent"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Motivo por el que no se envía"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Motivo pelo qual não é enviado"
           }
         }
       }
@@ -4601,6 +4762,29 @@
         }
       }
     },
+    "no_enviar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don't send"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No enviar"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não enviar"
+          }
+        }
+      }
+    },
     "nota_cancelar": {
       "extractionState": "manual",
       "localizations": {
@@ -5245,6 +5429,29 @@
         }
       }
     },
+    "passkey_no_app": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account uses a passkey: sign in on the web or ask the coordinator for another verification method."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su cuenta usa passkey: entre desde la web o pida al coordinador otro método de verificación."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua conta usa passkey: entre pela web ou peça ao coordenador outro método de verificação."
+          }
+        }
+      }
+    },
     "permitir": {
       "extractionState": "manual",
       "localizations": {
@@ -5590,6 +5797,29 @@
         }
       }
     },
+    "rechazado_ok": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Report not sent. The escort receives the reason."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reporte no enviado. El custodio recibe el motivo."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relatório não enviado. O escolta recebe o motivo."
+          }
+        }
+      }
+    },
     "recibe_doc": {
       "extractionState": "manual",
       "localizations": {
@@ -5889,6 +6119,75 @@
         }
       }
     },
+    "rol_admin": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coordinator"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coordinador"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coordenador"
+          }
+        }
+      }
+    },
+    "rol_operador": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Operator"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Operador"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Operador"
+          }
+        }
+      }
+    },
+    "rol_visitante": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visitor"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visitante"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visitante"
+          }
+        }
+      }
+    },
     "ruta": {
       "extractionState": "manual",
       "localizations": {
@@ -5941,19 +6240,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Control room · 24 h service"
+            "value": "Control room"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sala de control · atención 24 h"
+            "value": "Sala de control"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sala de controle · atendimento 24 h"
+            "value": "Sala de controle"
           }
         }
       }
@@ -6349,6 +6648,52 @@
         }
       }
     },
+    "sin_permiso_aprobar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your user is not allowed to approve reports."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su usuario no tiene permiso para aprobar reportes."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu usuário não tem permissão para aprovar relatórios."
+          }
+        }
+      }
+    },
+    "sin_por_aprobar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are no reports to approve."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay reportes por aprobar."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não há relatórios para aprovar."
+          }
+        }
+      }
+    },
     "sin_precinto": {
       "extractionState": "manual",
       "localizations": {
@@ -6506,6 +6851,98 @@
           "stringUnit": {
             "state": "translated",
             "value": "Seguro"
+          }
+        }
+      }
+    },
+    "solo_lectura": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read only"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo lectura"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Somente leitura"
+          }
+        }
+      }
+    },
+    "tab_en_ruta": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On route"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En ruta"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em rota"
+          }
+        }
+      }
+    },
+    "tab_por_aprobar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To approve"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por aprobar"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para aprovar"
+          }
+        }
+      }
+    },
+    "tab_programados": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scheduled"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Programados"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Programados"
           }
         }
       }

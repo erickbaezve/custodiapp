@@ -20,6 +20,10 @@ class Almacen(ctx: Context) {
     var nombre: String get() = p.getString("nombre", "") ?: ""; set(v) { p.edit().putString("nombre", v).apply() }
     var cursor: Long get() = p.getLong("cursor", 0); set(v) { p.edit().putLong("cursor", v).apply() }
     var gps: String get() = p.getString("gps", "") ?: ""; set(v) { p.edit().putString("gps", v).apply() } // {imei, clave, url, segundos}
+    /** 1.4.0: rol de la sesión (escolta = custodio o chofer; admin = coordinador; operador; visitante). Vacío = escolta (sesiones viejas). */
+    var rol: String get() = p.getString("rol", "") ?: ""; set(v) { p.edit().putString("rol", v).apply() }
+    /** 1.4.0: equipo de confianza del usuario (lo da el servidor tras verificar el código): la próxima vez no pide código. Sobrevive al cerrar sesión. */
+    var dispositivo: String get() = p.getString("disp", "") ?: ""; set(v) { p.edit().putString("disp", v).apply() }
     var ultimaPos: String get() = p.getString("ult_pos", "") ?: ""; set(v) { p.edit().putString("ult_pos", v).apply() }
 
     @Synchronized fun docs(): JSONObject = leerJson("docs.json")
@@ -38,7 +42,7 @@ class Almacen(ctx: Context) {
 
     /** Cerrar sesión: se borra todo menos el servidor (se pide una sola vez). */
     fun cerrarSesion() {
-        val srv = servidor; p.edit().clear().apply(); servidor = srv
+        val srv = servidor; val disp = dispositivo; p.edit().clear().apply(); servidor = srv; dispositivo = disp
         File(dir, "docs.json").delete(); File(dir, "cola.json").delete(); fotosDir.listFiles()?.forEach { it.delete() }
     }
 }

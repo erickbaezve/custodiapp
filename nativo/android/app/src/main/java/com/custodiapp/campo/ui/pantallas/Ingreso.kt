@@ -104,16 +104,23 @@ fun PantallaIngreso(abrirWeb: () -> Unit) {
     var paso by remember { mutableStateOf("") }; var pide by remember { mutableStateOf<JSONObject?>(null) }; var cod by remember { mutableStateOf("") }
     var ocupado by remember { mutableStateOf(false) }; var err by remember { mutableStateOf<String?>(null) }
     var gTok by remember { mutableStateOf("") }; var capVez by remember { mutableStateOf(0) }
+    var esEsc by remember { mutableStateOf(true) } // 1.4.0: lo decide el servidor en el paso 1 (documento → custodio/chofer; usuario → sala)
+    val msgPk = stringResource(R.string.passkey_no_app)
     val alc = rememberCoroutineScope(); val sinRed = stringResource(R.string.error_red); val errG = stringResource(R.string.recaptcha_error)
     suspend fun nuevaImagen() { try { cap = Campo.captcha(); capTxt = ""; gTok = ""; capVez++ } catch (e: ErrorApi) { err = if (e.sinRed) sinRed else e.message } }
     LaunchedEffect(Unit) { nuevaImagen() }
     fun fallo(e: ErrorApi) { err = if (e.sinRed) sinRed else e.message; if (e.codigo == "captcha") { paso = ""; alc.launch { nuevaImagen() } } }
 
     if (pide == null) Marco(stringResource(R.string.ingreso_titulo), null) {
+        // 1.4.0: ingreso universal: un solo campo. El tipo de documento aparece solo cuando lo escrito parece un número de documento.
+        val pareceDoc = doc.isNotBlank() && doc.trim().count(Char::isDigit) >= 5 && doc.trim().none(Char::isWhitespace) && doc.trim().count(Char::isLetter) <= 2
+        Text(stringResource(R.string.ingreso_ayuda_univ), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(tipo, { tipo = it.uppercase().take(3) }, label = { Text(stringResource(R.string.ingreso_tipo)) }, singleLine = true, modifier = Modifier.weight(0.3f))
-            OutlinedTextField(doc, { doc = it }, label = { Text(stringResource(R.string.ingreso_doc)) }, singleLine = true, modifier = Modifier.weight(0.7f),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+            androidx.compose.animation.AnimatedVisibility(pareceDoc, modifier = Modifier.weight(0.3f, fill = false)) {
+                OutlinedTextField(tipo, { tipo = it.uppercase().take(3) }, label = { Text(stringResource(R.string.ingreso_tipo)) }, singleLine = true, modifier = Modifier.width(96.dp))
+            }
+            OutlinedTextField(doc, { doc = it }, label = { Text(stringResource(R.string.ingreso_doc)) }, singleLine = true, modifier = Modifier.weight(1f),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, autoCorrectEnabled = false, capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.None))
         }
         val c = cap
         if (c?.has("recaptcha") == true) {
@@ -140,24 +147,32 @@ fun PantallaIngreso(abrirWeb: () -> Unit) {
             ocupado = true; err = null
             alc.launch {
                 try {
-                    if (paso.isEmpty()) paso = Campo.pasoIngreso(doc.trim(), if (cap?.has("recaptcha") == true) gTok else cap?.optString("id")?.takeIf { it.isNotEmpty() }?.let { "propio:$it:$capTxt" } ?: "")
-                    pide = Campo.ingresar(doc.trim(), tipo, paso)
+                    if (paso.isEmpty()) { val r = Campo.pasoIngreso(doc.trim(), if (cap?.has("recaptcha") == true) gTok else cap?.optString("id")?.takeIf { it.isNotEmpty() }?.let { "propio:$it:$capTxt" } ?: "")
+                        paso = r.optString("paso"); esEsc = r.optBoolean("escolta"); r.optString("tipo").takeIf { it.isNotBlank() }?.let { tipo = it } }
+                    var r = if (esEsc) Campo.ingresar(doc.trim(), tipo, paso) else Campo.ingresarUsuario(doc.trim(), paso)
+                    // la passkey no se puede usar dentro de la app: si hay otro método, se pide ese; si no, se explica
+                    if (r.optString("metodo") == "passkey") {
+                        val alt = r.optJSONArray("alternos")
+                        if (alt != null && alt.length() > 0) r = Campo.ingresarUsuario(doc.trim(), paso, metodo = alt.getString(0))
+                        if (r.optString("metodo") == "passkey") { err = msgPk; r = JSONObject() }
+                    }
+                    pide = r.takeIf { it.has("requiere_codigo") }
                 } catch (e: ErrorApi) { fallo(e) }
                 ocupado = false
             }
         }
-    } else Marco(stringResource(R.string.codigo_titulo), stringResource(R.string.codigo_enviado, canal(pide!!.optString("metodo")))) {
+    } else Marco(stringResource(R.string.codigo_titulo), if (pide!!.optString("metodo") == "app") stringResource(R.string.codigo_app) else stringResource(R.string.codigo_enviado, canal(pide!!.optString("metodo")))) {
         OutlinedTextField(cod, { cod = it.filter(Char::isDigit).take(6) }, label = { Text(stringResource(R.string.codigo_campo)) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), textStyle = MaterialTheme.typography.headlineMedium)
         Error(err)
         BotonGrande(stringResource(R.string.ingresar), ocupado) {
             ocupado = true; err = null
-            alc.launch { try { Campo.ingresar(doc.trim(), tipo, paso, cod, pide!!.optString("metodo")) } catch (e: ErrorApi) { fallo(e) }; ocupado = false }
+            alc.launch { try { if (esEsc) Campo.ingresar(doc.trim(), tipo, paso, cod, pide!!.optString("metodo")) else Campo.ingresarUsuario(doc.trim(), paso, cod, pide!!.optString("metodo")) } catch (e: ErrorApi) { fallo(e) }; ocupado = false }
         }
         val alt = pide!!.optJSONArray("alternos")
         if (alt != null) for (i in 0 until alt.length()) {
             val m = alt.getString(i)
-            FilledTonalButton({ alc.launch { try { pide = Campo.ingresar(doc.trim(), tipo, paso, metodo = m) } catch (e: ErrorApi) { fallo(e) } } }, Modifier.fillMaxWidth()) {
+            if (m != "passkey") FilledTonalButton({ alc.launch { try { pide = if (esEsc) Campo.ingresar(doc.trim(), tipo, paso, metodo = m) else Campo.ingresarUsuario(doc.trim(), paso, metodo = m) } catch (e: ErrorApi) { fallo(e) } } }, Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.codigo_por, canal(m)))
             }
         }
@@ -166,4 +181,4 @@ fun PantallaIngreso(abrirWeb: () -> Unit) {
 }
 
 @Composable
-private fun canal(m: String) = stringResource(when (m) { "sms" -> R.string.canal_sms; "whatsapp" -> R.string.canal_whatsapp; "telegram" -> R.string.canal_telegram; else -> R.string.canal_correo })
+private fun canal(m: String) = stringResource(when (m) { "sms" -> R.string.canal_sms; "whatsapp" -> R.string.canal_whatsapp; "telegram" -> R.string.canal_telegram; "app" -> R.string.canal_app; else -> R.string.canal_correo })

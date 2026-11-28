@@ -76,16 +76,38 @@ object Campo {
     }
 
     /** Paso 1 (usuario + captcha): devuelve el «paso» de un solo uso. */
-    suspend fun pasoIngreso(doc: String, captcha: String): String = api.post("login_paso", JSONObject().put("usuario", doc).put("captcha", captcha)).optString("paso")
+    suspend fun pasoIngreso(doc: String, captcha: String): JSONObject = api.post("login_paso", JSONObject().put("usuario", doc).put("captcha", captcha))
+
+    /** 1.4.0: ingreso universal. El servidor decide en el paso 1: con «escolta» sigue el custodio o chofer (documento); si no, es un usuario
+     *  (coordinador, operador o visitante) que entra con su código de verificación (correo, SMS, WhatsApp, Telegram o app de códigos). */
+    /** 1.4.0: la sala aprueba o no envía un reporte del custodio (mismo camino que Telegram en el servidor: copia al servicio, correo y aviso). */
+    suspend fun resolverPropuesta(path: String, aprobar: Boolean, motivo: String = ""): JSONObject {
+        val r = api.post("propuesta_resolver", JSONObject().put("path", path).put("aprobar", aprobar).put("motivo", motivo)); pronto(); return r
+    }
+    fun esSala(): Boolean = almacen.rol in setOf("admin", "operador", "visitante")
 
     /** Paso 2: sin código pide que se envíe uno; con código entra. Devuelve la respuesta (requiere_codigo o token). */
     suspend fun ingresar(doc: String, tipo: String, paso: String, codigo: String = "", metodo: String = ""): JSONObject {
         val b = JSONObject().put("cedula", doc).put("tipo", tipo).put("usuario", doc).put("paso", paso)
         if (codigo.isNotEmpty()) b.put("codigo", codigo); if (metodo.isNotEmpty()) b.put("metodo", metodo)
         val r = api.post("login_escolta", b)
+        return tomarSesion(r)
+    }
+
+    /** 1.4.0: ingreso de un usuario de la sala (coordinador, operador o visitante): mismo paso 1, después `login` con su código. */
+    suspend fun ingresarUsuario(usuario: String, paso: String, codigo: String = "", metodo: String = ""): JSONObject {
+        val b = JSONObject().put("usuario", usuario).put("paso", paso)
+        if (codigo.isNotEmpty()) b.put("codigo", codigo); if (metodo.isNotEmpty()) b.put("metodo", metodo)
+        if (almacen.dispositivo.isNotEmpty()) b.put("dispositivo", almacen.dispositivo)
+        val r = api.post("login", b)
+        r.optString("dispositivo").takeIf { it.isNotEmpty() }?.let { almacen.dispositivo = it }
+        return tomarSesion(r)
+    }
+
+    private fun tomarSesion(r: JSONObject): JSONObject {
         if (r.optString("token").isNotEmpty()) {
             almacen.token = r.getString("token")
-            r.optJSONObject("usuario")?.let { almacen.uid = it.optString("id"); almacen.nombre = it.optString("nombre") }
+            r.optJSONObject("usuario")?.let { almacen.uid = it.optString("id"); almacen.nombre = it.optString("nombre"); almacen.rol = it.optString("rol", "escolta") }
             almacen.cursor = 0; publicar(); arrancar()
         }
         return r

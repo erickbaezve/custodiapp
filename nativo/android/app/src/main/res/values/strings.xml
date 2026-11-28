@@ -7,8 +7,8 @@
     <string name="servidor_campo">Dirección del servidor</string>
     <string name="servidor_error">No se pudo conectar con ese servidor. Revise la dirección y su conexión.</string>
     <string name="conectar">Conectar</string>
-    <string name="ingreso_titulo">Ingreso de custodio o chofer</string>
-    <string name="ingreso_doc">Número de documento</string>
+    <string name="ingreso_titulo">Ingresar a Custodiapp</string>
+    <string name="ingreso_doc">Usuario o número de documento</string>
     <string name="ingreso_tipo">Tipo</string>
     <string name="captcha_campo">Código de la imagen</string>
     <string name="captcha_otro">Otra imagen</string>
@@ -114,7 +114,7 @@
     <string name="firma_ayuda">Firme con el dedo dentro del cuadro</string>
     <string name="recaptcha_listo">Verificación lista ✓</string>
     <string name="recaptcha_error">No se pudo cargar la verificación de Google. Revise la conexión y toque «Reintentar».</string>
-    <string name="sala_titulo">Sala de control · atención 24 h</string>
+    <string name="sala_titulo">Sala de control</string>
     <string name="sala_nombre">Sala de control</string>
     <string name="llamar">Llamar</string>
     <string name="whatsapp">WhatsApp</string>
@@ -325,4 +325,23 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="foto_no_sube">No se pudo cargar la foto. Intente de nuevo.</string>
     <string name="iniciar_ruta">Iniciar ruta</string>
     <string name="nov_sugeridas">Sugeridas ahora</string>
+    <string name="ingreso_ayuda_univ">Custodios y choferes: su número de documento. Coordinadores, operadores y visitantes: su usuario.</string>
+    <string name="canal_app">su app de códigos</string>
+    <string name="passkey_no_app">Su cuenta usa passkey: entre desde la web o pida al coordinador otro método de verificación.</string>
+    <string name="codigo_app">Escriba el código que muestra ahora su app de códigos.</string>
+    <string name="rol_admin">Coordinador</string>
+    <string name="rol_operador">Operador</string>
+    <string name="rol_visitante">Visitante</string>
+    <string name="tab_en_ruta">En ruta</string>
+    <string name="tab_por_aprobar">Por aprobar</string>
+    <string name="tab_programados">Programados</string>
+    <string name="aprobar">Aprobar</string>
+    <string name="no_enviar">No enviar</string>
+    <string name="motivo_no_envio">Motivo por el que no se envía</string>
+    <string name="aprobado_ok">Reporte aprobado y notificado.</string>
+    <string name="rechazado_ok">Reporte no enviado. El custodio recibe el motivo.</string>
+    <string name="sin_por_aprobar">No hay reportes por aprobar.</string>
+    <string name="solo_lectura">Solo lectura</string>
+    <string name="enviado_por">Enviado por %1$s</string>
+    <string name="sin_permiso_aprobar">Su usuario no tiene permiso para aprobar reportes.</string>
 </resources>

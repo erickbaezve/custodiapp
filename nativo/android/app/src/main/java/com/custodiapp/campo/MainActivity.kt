@@ -1,5 +1,7 @@
 package com.custodiapp.campo
 
+import kotlinx.coroutines.launch
+import androidx.lifecycle.lifecycleScope
 import android.Manifest
 import android.app.Application
 import android.content.Intent
@@ -87,7 +89,8 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                         exitTransition = { scaleOut(tween(220), targetScale = 0.96f) + fadeOut(tween(200)) },
                         popEnterTransition = { scaleIn(spring(stiffness = 380f), initialScale = 0.96f) + fadeIn(tween(220)) },
                         popExitTransition = { slideOutHorizontally(spring(dampingRatio = 0.9f, stiffness = 380f)) { it / 3 } + fadeOut(tween(200)) }) {
-                        composable("inicio") { PantallaInicio(e, abrirChat = { nav.navigate("chat") }, reportar = { id ->
+                        // 1.4.0: ingreso universal: coordinador, operador y visitante ven el panel de la sala; el custodio y el chofer, sus servicios
+                        composable("inicio") { if (Campo.esSala()) com.custodiapp.campo.ui.pantallas.PantallaSala(e, abrir = { nav.navigate("historial/$it") }) { lifecycleScope.launch { Campo.salir() } } else PantallaInicio(e, abrirChat = { nav.navigate("chat") }, reportar = { id ->
                             val sv = e.docs.optJSONObject("servicios/$id")?.let { com.custodiapp.campo.data.Servicio(id, it) }
                             nav.navigate("reporte/$id/" + (sv?.let { com.custodiapp.campo.data.modoReporte(it, com.custodiapp.campo.data.propuestas(e.docs, Campo.almacen.uid).map { p -> p.second }) } ?: "REPORTE")) }, misDatos = { nav.navigate("misdatos") }, cambiarIdioma = { aplicarIdioma(this@MainActivity, it) }) { nav.navigate("servicio/$it") } }
                         composable("misdatos") { com.custodiapp.campo.ui.pantallas.PantallaMisDatos(e) { nav.popBackStack() } }

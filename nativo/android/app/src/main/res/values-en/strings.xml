@@ -7,8 +7,8 @@
     <string name="servidor_campo">Server address</string>
     <string name="servidor_error">Could not connect to that server. Check the address and your connection.</string>
     <string name="conectar">Connect</string>
-    <string name="ingreso_titulo">Escort or driver sign-in</string>
-    <string name="ingreso_doc">ID number</string>
+    <string name="ingreso_titulo">Sign in to Custodiapp</string>
+    <string name="ingreso_doc">Username or ID number</string>
     <string name="ingreso_tipo">Type</string>
     <string name="captcha_campo">Code in the image</string>
     <string name="captcha_otro">Another image</string>
@@ -114,7 +114,7 @@
     <string name="firma_ayuda">Sign with your finger inside the box</string>
     <string name="recaptcha_listo">Verification done ✓</string>
     <string name="recaptcha_error">Google verification could not load. Check the connection and tap «Retry».</string>
-    <string name="sala_titulo">Control room · 24 h service</string>
+    <string name="sala_titulo">Control room</string>
     <string name="sala_nombre">Control room</string>
     <string name="llamar">Call</string>
     <string name="whatsapp">WhatsApp</string>
@@ -325,4 +325,23 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="foto_no_sube">Could not load the photo. Try again.</string>
     <string name="iniciar_ruta">Start route</string>
     <string name="nov_sugeridas">Suggested now</string>
+    <string name="ingreso_ayuda_univ">Escorts and drivers: your ID number. Coordinators, operators and visitors: your username.</string>
+    <string name="canal_app">your authenticator app</string>
+    <string name="passkey_no_app">Your account uses a passkey: sign in on the web or ask the coordinator for another verification method.</string>
+    <string name="codigo_app">Type the code your authenticator app shows now.</string>
+    <string name="rol_admin">Coordinator</string>
+    <string name="rol_operador">Operator</string>
+    <string name="rol_visitante">Visitor</string>
+    <string name="tab_en_ruta">On route</string>
+    <string name="tab_por_aprobar">To approve</string>
+    <string name="tab_programados">Scheduled</string>
+    <string name="aprobar">Approve</string>
+    <string name="no_enviar">Don\'t send</string>
+    <string name="motivo_no_envio">Reason it is not sent</string>
+    <string name="aprobado_ok">Report approved and notified.</string>
+    <string name="rechazado_ok">Report not sent. The escort receives the reason.</string>
+    <string name="sin_por_aprobar">There are no reports to approve.</string>
+    <string name="solo_lectura">Read only</string>
+    <string name="enviado_por">Sent by %1$s</string>
+    <string name="sin_permiso_aprobar">Your user is not allowed to approve reports.</string>
 </resources>

@@ -1094,6 +1094,10 @@ case 'ficha_resolver': { solo_post(); $u = usuario_actual(); if (!in_array($u['r
     $ctx = ctx_usuario($u); if (!permiso_op($ctx, 'registros')) err('Sin permiso para cambiar registros.', 403); require_once __DIR__ . '/../lib/ficha_cambio.php';
     try { $s = ficha_resolver($ctx, entrada()); } catch (DomainException $e) { err($e->getMessage()); }
     responder(['ok' => true, 'solicitud' => $s]); }
+case 'propuesta_resolver': { // 1.9.96 (app 1.4.0): la sala aprueba o no envía desde la app un reporte del custodio (mismo camino que Telegram)
+    solo_post(); $u = usuario_actual(); if (!in_array($u['rol'], ['admin', 'operador'], true)) err('Sin permiso.', 403); limite('prop:' . $u['id'], 120, 15);
+    require_once __DIR__ . '/../lib/propuesta.php';
+    try { responder(propuesta_resolver(ctx_usuario($u) + ['nombre' => $u['nombre']], entrada())); } catch (DomainException $e) { err($e->getMessage()); } }
 case 'escolta_habilitar': {
     solo_post(); $a = usuario_actual(); if (!in_array($a['rol'], ['admin', 'operador'], true)) err('Sin permiso.', 403);
     $in = entrada(); $ced = doc_norm($in['documento'] ?? '', $in['docTipo'] ?? '');

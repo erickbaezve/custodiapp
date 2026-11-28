@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.95",
+  actual: "1.9.96",
   fechaActual: "24 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.96", fecha: "28 nov 2026", titulo: "Orden de los reportes, aprobar desde la app + app 1.4.0",
+      chips: [["ok","Pruebas completas"],["ok","Punto de salida → Inicio de ruta"],["ok","App 1.3.3"]],
+      hecho: ["Web del custodio o chofer: el 1.º reporte es «En el punto de salida», el 2.º «Inicio de ruta», después los normales.","Servidor: aprobar o no enviar desde la app con el mismo camino que Telegram.","App 1.4.0: ingreso universal y panel de la sala (En ruta, Por aprobar, Programados).","App 1.3.3: la misma regla, cámara y galería corregidas, botones con color según su importancia, reporte por bloques, novedades en acordeón, camión según el recorrido real, guía y precintos arriba."],
+      problemas: ["La cámara no abría en la app desde 1.3.1: la pantalla con huella usaba fragment 1.2; se actualizó a 1.8.9 y la prueba ahora usa la misma pantalla."],
+      archivos: ["app/rastreo.html","servidor/lib/propuesta.php","servidor/lib/tg_sala.php","servidor/api/index.php","pruebas/v1996_orden_reportes.js","pruebas/v1996_propuesta_app.php","nativo/android (1.4.0)"]
+    },
     {
       v: "1.9.95", fecha: "28 nov 2026", titulo: "En Ruta: primero lo que espera aprobación + app 1.3.2",
       chips: [["ok","3369/3369 pruebas"],["ok","Por aprobar primero"],["ok","App 1.3.2"]],

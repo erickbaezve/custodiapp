@@ -2,6 +2,12 @@
 
 El detalle de cada versión, con los problemas encontrados y los pendientes, está en `docs/BITACORA.md`. Los informes de auditoría están en `docs/auditoria/`.
 
+## 1.9.96 (28-nov-2026)
+
+- Web: orden de los reportes del custodio o chofer (`repToca`, `yaEnOrigen`): 1.º «En el punto de salida», 2.º «Inicio de ruta». Prueba `pruebas/v1996_orden_reportes.js` (7).
+- Servidor: `r=propuesta_resolver` (aprobar o no enviar desde la app, mismo camino que Telegram). Prueba `pruebas/v1996_propuesta_app.php` (9).
+- App nativa 1.4.0: ingreso universal (custodio, chofer, coordinador, operador y visitante) y panel de la sala (En ruta, Por aprobar, Programados).
+
 ## 1.9.95 (28-nov-2026)
 
 - «En Ruta» (`vServicios`): `srvPendPrimero` pone primero los servicios con un reporte por aprobar (el más antiguo antes), y `srvTienePend` muestra la marca «Por aprobar».

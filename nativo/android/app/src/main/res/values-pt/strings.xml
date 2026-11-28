@@ -7,8 +7,8 @@
     <string name="servidor_campo">Endereço do servidor</string>
     <string name="servidor_error">Não foi possível conectar a esse servidor. Verifique o endereço e sua conexão.</string>
     <string name="conectar">Conectar</string>
-    <string name="ingreso_titulo">Acesso de escolta ou motorista</string>
-    <string name="ingreso_doc">Número do documento</string>
+    <string name="ingreso_titulo">Entrar no Custodiapp</string>
+    <string name="ingreso_doc">Usuário ou número do documento</string>
     <string name="ingreso_tipo">Tipo</string>
     <string name="captcha_campo">Código da imagem</string>
     <string name="captcha_otro">Outra imagem</string>
@@ -114,7 +114,7 @@
     <string name="firma_ayuda">Assine com o dedo dentro do quadro</string>
     <string name="recaptcha_listo">Verificação pronta ✓</string>
     <string name="recaptcha_error">Não foi possível carregar a verificação do Google. Verifique a conexão e toque em «Tentar de novo».</string>
-    <string name="sala_titulo">Sala de controle · atendimento 24 h</string>
+    <string name="sala_titulo">Sala de controle</string>
     <string name="sala_nombre">Sala de controle</string>
     <string name="llamar">Ligar</string>
     <string name="whatsapp">WhatsApp</string>
@@ -325,4 +325,23 @@ App do escolta e do motorista. Seus relatórios, fotos e localização chegam à
     <string name="foto_no_sube">Não foi possível carregar a foto. Tente novamente.</string>
     <string name="iniciar_ruta">Iniciar rota</string>
     <string name="nov_sugeridas">Sugeridas agora</string>
+    <string name="ingreso_ayuda_univ">Escoltas e motoristas: seu número de documento. Coordenadores, operadores e visitantes: seu usuário.</string>
+    <string name="canal_app">seu app de códigos</string>
+    <string name="passkey_no_app">Sua conta usa passkey: entre pela web ou peça ao coordenador outro método de verificação.</string>
+    <string name="codigo_app">Digite o código que seu app de códigos mostra agora.</string>
+    <string name="rol_admin">Coordenador</string>
+    <string name="rol_operador">Operador</string>
+    <string name="rol_visitante">Visitante</string>
+    <string name="tab_en_ruta">Em rota</string>
+    <string name="tab_por_aprobar">Para aprovar</string>
+    <string name="tab_programados">Programados</string>
+    <string name="aprobar">Aprovar</string>
+    <string name="no_enviar">Não enviar</string>
+    <string name="motivo_no_envio">Motivo pelo qual não é enviado</string>
+    <string name="aprobado_ok">Relatório aprovado e notificado.</string>
+    <string name="rechazado_ok">Relatório não enviado. O escolta recebe o motivo.</string>
+    <string name="sin_por_aprobar">Não há relatórios para aprovar.</string>
+    <string name="solo_lectura">Somente leitura</string>
+    <string name="enviado_por">Enviado por %1$s</string>
+    <string name="sin_permiso_aprobar">Seu usuário não tem permissão para aprovar relatórios.</string>
 </resources>

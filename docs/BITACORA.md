@@ -4,6 +4,30 @@ Registro para quien edite el proyecto después (otra IA o una persona): qué se 
 por qué, qué problemas aparecieron y qué quedó pendiente. **Cada cambio se registra aquí antes de entregar.**
 El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácora es la versión técnica.
 
+
+## 1.9.96 · 28 de noviembre de 2026 (Claude) — Orden de los reportes en la web
+
+- **Qué**: en la web del custodio o chofer, el primer reporte propuesto es «En el punto de salida, esperando la carga» (estado en cargue); el segundo, «Inicio de ruta»; después, los normales. Si la sala rechazó el aviso de salida, se vuelve a proponer. La sala (operadores) sigue proponiendo «Inicio de ruta».
+- **Archivos**: `app/rastreo.html` (`yaEnOrigen`, `repToca`; usados al abrir el reporte desde la tarjeta, desde el menú y como valor inicial del formulario), `pruebas/v1996_orden_reportes.js` (7), `herramientas/pruebas_todas.py`.
+- **Problema**: la prueba simulaba al custodio con `st.perfil`, pero `isEsc()` también exige la invitación; se usa `st.preview='escolta'`, como las demás pruebas.
+- **Versiones**: `RCC_VERSION`/`LIC_VERSION` 1.9.96, `sw.js` v414, MANUAL §23.
+- **Servidor, aprobar desde la app** (`servidor/lib/propuesta.php`, ruta `r=propuesta_resolver`):
+  - La sala aprueba o no envía un reporte por aprobar con el mismo camino que Telegram: `tgs_aprobar` copia el reporte al servicio, manda el correo y avisa al custodio; `tgs_rechazar` guarda el motivo.
+  - Permisos: solo coordinador u operador con permiso «aprobar»; el visitante no puede.
+  - El reporte queda marcado «(app)». `tgs_rechazar` recibe el canal (por defecto Telegram, así WhatsApp y Telegram siguen igual).
+  - Prueba `pruebas/v1996_propuesta_app.php` (9).
+- **App 1.4.0** (`versionCode 15`). Ingreso universal y panel de la sala:
+  - Un solo campo, «Usuario o número de documento». El paso 1 (`login_paso`) decide el camino: con `escolta` sigue el custodio o chofer; si no, el usuario entra con `login` y su código (correo, SMS, WhatsApp, Telegram o app de códigos).
+  - La passkey no se puede usar dentro de la app: se pide otro método o se explica.
+  - Equipo de confianza (`dispositivo`) guardado: la próxima vez no pide código. Rol guardado en `Almacen.rol`.
+  - `PantallaSala` (`PanelSala.kt`), con pestañas:
+    - «En ruta»: los que esperan aprobación van primero, con marca naranja.
+    - «Por aprobar»: con contador; Aprobar en verde, No enviar en rojo con motivo.
+    - «Programados».
+  - El visitante solo mira (sin «Por aprobar»). Tocar un servicio abre su historial.
+- **Problema del entorno**: la prueba de S3 falló por un archivo de claves del simulador viejo (las claves se escriben en la salida del script). Se regeneró; S3 8/8. No era del código.
+- **Pendiente** (siguientes etapas del módulo): chat de la sala con los custodios, «Cambios de datos por aprobar» para el coordinador, mapa con GPS en vivo, crear y editar servicios, y avisos de reportes nuevos.
+
 ## Reglas de trabajo (pedidas por el dueño del proyecto, Erick Baez)
 
 1. **Todo se registra aquí**: cambios, archivos tocados, problemas encontrados y pendientes.
