@@ -2,6 +2,25 @@
 
 El detalle de cada versión, con los problemas encontrados y los pendientes, está en `docs/BITACORA.md`. Los informes de auditoría están en `docs/auditoria/`.
 
+## 1.9.94 (28-nov-2026)
+
+- Mis datos con aprobación: `servidor/lib/ficha_cambio.php` y las rutas `ficha_mia`, `ficha_solicitar` y `ficha_resolver`.
+  - La solicitud se guarda en `fichacambios/<usuario>`. Solo se aceptan campos permitidos por tipo; nombre y documento quedan fuera.
+  - Al aprobar, el cambio se copia a la ficha, `fichas_propagar` lo lleva a los servicios, y el teléfono, el correo o el Telegram nuevos se copian a la invitación.
+  - Vistas web: «Mis datos» (custodio y chofer) y «Cambios de datos por aprobar» (sala).
+- `chofer_ocupado()`: el servidor rechaza asignar un chofer que ya tiene otro servicio sin entregar. En el formulario también se avisa (`conOcupado`).
+- Servicio:
+  - Paradas en un `<details>` «Ver paradas (N)».
+  - Salida y entrega como ubicaciones (`.dptos2`).
+  - Destinatarios en el servicio en ruta (`destVer`).
+  - «En el punto de salida» con quién está (`presentes`).
+- Destinatarios en el celular: casilla de 20 px y nombre a la izquierda.
+  - Al abrirse el teclado ya no se redibuja la vista; antes el teclado se cerraba.
+  - La ventana de editar queda centrada.
+- App nativa 1.3.0, que usa estas rutas:
+  - notas de voz, menú lateral, preferencias, Mis datos y convoy;
+  - formulario de entrega por partes, horas locales y aviso de membresía vencida.
+
 ## 1.9.93 (28-nov-2026)
 
 - El mapa de paradas y la ventana del destinatario se dibujan fuera de `.mbg`: su `backdrop-filter` convertía a `position:fixed` en relativo a la ventana del formulario (en el teléfono el mapa quedaba arriba, sin cubrir la pantalla).

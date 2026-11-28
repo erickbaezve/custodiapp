@@ -82,6 +82,11 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.material.icons.rounded.AddComment
 import androidx.compose.material.icons.rounded.Chat
+import androidx.compose.material.icons.rounded.Menu
+import androidx.compose.material.icons.rounded.ViewAgenda
+import androidx.compose.material.icons.automirrored.rounded.ViewList
+import com.custodiapp.campo.data.Pref
+import com.custodiapp.campo.data.convoy
 import com.custodiapp.campo.ui.FormaEstado
 import com.custodiapp.campo.ui.colorEstado
 import com.custodiapp.campo.ui.iconoEstado
@@ -97,7 +102,7 @@ import org.json.JSONObject
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun PantallaInicio(e: Estado, abrirChat: () -> Unit = {}, reportar: (String) -> Unit = {}, abrir: (String) -> Unit) {
+fun PantallaInicio(e: Estado, abrirChat: () -> Unit = {}, reportar: (String) -> Unit = {}, misDatos: () -> Unit = {}, cambiarIdioma: (String) -> Unit = {}, menuAbierto: Boolean = false, abrir: (String) -> Unit) {
     val perfil = e.docs.optJSONObject("perfiles/" + Campo.almacen.uid) ?: JSONObject()
     val nombre = perfil.optString("nombre").ifEmpty { Campo.almacen.nombre }.substringBefore(' ')
     val servicios = misServicios(e.docs, perfil)
@@ -105,13 +110,18 @@ fun PantallaInicio(e: Estado, abrirChat: () -> Unit = {}, reportar: (String) -> 
     val desp = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(); val alc = rememberCoroutineScope(); val tirar = rememberPullToRefreshState()
     // barra flotante (Material 3 Expressive): se esconde al bajar por la lista y vuelve al subir
     val barra = androidx.compose.material3.FloatingToolbarDefaults.exitAlwaysScrollBehavior(exitDirection = androidx.compose.material3.FloatingToolbarExitDirection.Bottom)
+    // 1.3.0: menú lateral (el «menú hamburguesa» del panel web)
+    val cajon = androidx.compose.material3.rememberDrawerState(if (menuAbierto) androidx.compose.material3.DrawerValue.Open else androidx.compose.material3.DrawerValue.Closed)
+    androidx.compose.material3.ModalNavigationDrawer(drawerState = cajon, drawerContent = {
+        MenuLateral(e, cerrar = { alc.launch { cajon.close() } }, misDatos = misDatos, chat = abrirChat, sincronizar = { alc.launch { Campo.sincronizar() } }, salir = { salir = true }, cambiarIdioma = cambiarIdioma)
+    }) {
     Scaffold(
         modifier = Modifier.nestedScroll(desp.nestedScrollConnection).nestedScroll(barra),
         topBar = {
             MediumFlexibleTopAppBar(
                 title = { Text(stringResource(R.string.hola, nombre), style = MaterialTheme.typography.headlineLargeEmphasized, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 subtitle = { Text(stringResource(R.string.app_nombre), style = MaterialTheme.typography.titleSmallEmphasized, color = MaterialTheme.colorScheme.primary) },
-                actions = { IconButton({ salir = true }) { Icon(Icons.AutoMirrored.Rounded.Logout, stringResource(R.string.salir)) } },
+                navigationIcon = { IconButton({ alc.launch { cajon.open() } }, shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(Icons.Rounded.Menu, stringResource(R.string.menu)) } },
                 scrollBehavior = desp,
             )
         },
@@ -122,20 +132,28 @@ fun PantallaInicio(e: Estado, abrirChat: () -> Unit = {}, reportar: (String) -> 
             indicator = { PullToRefreshDefaults.LoadingIndicator(state = tirar, isRefreshing = actualizando, modifier = Modifier.align(Alignment.TopCenter)) },
         ) {
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = pad.calculateBottomPadding() + 120.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                item { ChipConexion(e); Spacer(Modifier.height(4.dp)) }
+                item { Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { ChipConexion(e); IndicadorUbicacion(servicios.any { it.enRuta }); Spacer(Modifier.weight(1f)); BotonesVista() }; Spacer(Modifier.height(6.dp)) }
+                if (e.licencia.isNotEmpty()) item(key = "lic") {
+                    androidx.compose.material3.Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer, contentColor = MaterialTheme.colorScheme.onErrorContainer), shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
+                        Column(Modifier.padding(14.dp)) { Text(stringResource(R.string.licencia_titulo), style = MaterialTheme.typography.titleMediumEmphasized); Text(stringResource(R.string.licencia_texto), style = MaterialTheme.typography.bodyMedium) }
+                    }
+                }
                 if (pestana == 0) {
-                    item(key = "sala") { Box(Modifier.animateItem().aparecer(0)) { TarjetaSala(e, servicios.firstNotNullOfOrNull { it.operador }, abrirChat) }; Spacer(Modifier.height(8.dp)) }
+                    item(key = "sala") { Box(Modifier.animateItem().aparecer(0)) { TarjetaSala(e, servicios.firstNotNullOfOrNull { it.operador }, abrirChat) }; Spacer(Modifier.height(12.dp)) }
                     if (servicios.isEmpty()) item { Vacio(stringResource(R.string.sin_servicios)) }
-                    val (hero, resto) = servicios.firstOrNull() to servicios.drop(1)
-                    hero?.let { s -> item(key = "hero") { Box(Modifier.animateItem().aparecer(1)) { Protagonista(s, s.rutaCorta(e.docs)) { abrir(s.id) } }; Spacer(Modifier.height(8.dp)) } }
-                    itemsIndexed(resto, key = { _, s -> s.id }) { i, s ->
+                    // 1.3.0: todos los servicios con el mismo tamaño (ninguno pesa más que otro); el color y la forma dicen el estado.
+                    // Botones de vista: tarjetas (con ruta y ubicación) o lista compacta.
+                    if (Pref.vista == "lista") itemsIndexed(servicios, key = { _, s -> s.id }) { i, s ->
                         ListItem(
-                            modifier = Modifier.animateItem().aparecer(i + 2),
-                            onClick = { abrir(s.id) }, shapes = ListItemDefaults.segmentedShapes(i, resto.size), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp), colors = com.custodiapp.campo.ui.coloresSegmento(),
-                            leadingContent = { FormaEstado(s.estado, 38) },
-                            supportingContent = { Column { Text(s.rutaLarga(), maxLines = 1, overflow = TextOverflow.Ellipsis); Text(listOf(stringResource(R.string.guia) + " " + s.numero, s.placa, nombreEstado(s.estado)).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodySmall) } },
-                            trailingContent = { Icon(Icons.AutoMirrored.Rounded.ArrowForward, null) },
-                        ) { Text(s.rutaCorta(e.docs), style = MaterialTheme.typography.headlineSmallEmphasized, maxLines = 1) }
+                            modifier = Modifier.animateItem().aparecer(i + 1),
+                            onClick = { abrir(s.id) }, shapes = ListItemDefaults.segmentedShapes(i, servicios.size), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp), colors = com.custodiapp.campo.ui.coloresSegmento(),
+                            leadingContent = { FormaEstado(s.estado, 40) },
+                            overlineContent = { Text(nombreEstado(s.estado) + " · " + stringResource(R.string.guia) + " " + s.numero, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            supportingContent = { Text(s.rutaLarga(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            trailingContent = { com.custodiapp.campo.ui.Placa(s.placa) },
+                        ) { Text(s.rutaCorta(e.docs), style = MaterialTheme.typography.titleLargeEmphasized, maxLines = 1) }
+                    } else itemsIndexed(servicios, key = { _, s -> s.id }) { i, s ->
+                        Box(Modifier.animateItem().aparecer(i + 1).padding(bottom = 10.dp)) { TarjetaServicio(s, s.rutaCorta(e.docs)) { abrir(s.id) } }
                     }
                 } else if (pestana == 2) {
                     item(key = "busca") { OutlinedTextField(busca, { busca = it }, placeholder = { Text(stringResource(R.string.buscar_entregados)) }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp), shape = MaterialTheme.shapes.extraLarge, leadingIcon = { Icon(Icons.Rounded.Search, null) }) }
@@ -152,10 +170,10 @@ fun PantallaInicio(e: Estado, abrirChat: () -> Unit = {}, reportar: (String) -> 
                             modifier = Modifier.animateItem().aparecer(i),
                             onClick = {}, shapes = ListItemDefaults.segmentedShapes(i, P.size), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp), colors = com.custodiapp.campo.ui.coloresSegmento(),
                             leadingContent = { FormaEstado(p.optString("estado"), 38) },
-                            overlineContent = { Text(listOf(stringResource(R.string.guia) + " " + p.optString("numero"), p.optString("t").take(16).replace('T', ' ')).joinToString(" · ")) },
+                            overlineContent = { Text(listOf(stringResource(R.string.guia) + " " + p.optString("numero"), com.custodiapp.campo.data.fechaHora(p.optString("t"), LocalContext.current)).joinToString(" · ")) },
                             supportingContent = {
                                 Column {
-                                    if (p.optString("ubicacion").isNotBlank()) Text(p.optString("ubicacion"), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    if (Pref.vista != "lista" && p.optString("ubicacion").isNotBlank()) Text(p.optString("ubicacion"), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     Text(when (rev) { "aprobado" -> stringResource(R.string.rev_aprobado); "rechazado" -> stringResource(R.string.rev_rechazado); else -> stringResource(R.string.rev_pendiente) },
                                         style = MaterialTheme.typography.labelLargeEmphasized, color = if (rev == "rechazado") MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
                                     if (rev == "rechazado" && p.optString("motivo").isNotBlank()) Text(stringResource(R.string.motivo, p.optString("motivo")))
@@ -168,6 +186,7 @@ fun PantallaInicio(e: Estado, abrirChat: () -> Unit = {}, reportar: (String) -> 
             BarraFlotante(pestana, { pestana = it }, barra, servicios.firstOrNull()?.let { s -> { reportar(s.id) } }, abrirChat, Modifier.align(Alignment.BottomCenter).padding(bottom = pad.calculateBottomPadding() + 16.dp))
         }
     }
+    }
     if (salir) AlertDialog(onDismissRequest = { salir = false },
         title = { Text(stringResource(R.string.salir)) },
         text = { if (e.pendientes > 0) Text(stringResource(R.string.salir_pend, e.pendientes)) },
@@ -178,37 +197,53 @@ fun PantallaInicio(e: Estado, abrirChat: () -> Unit = {}, reportar: (String) -> 
 @Composable
 private fun Vacio(t: String) { Text(t, Modifier.padding(24.dp), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
 
-/** El servicio en curso, protagonista: gran contenedor de color, forma de estado grande y un botón que se deforma al tocarlo. */
+/**
+ * Tarjeta de un servicio (1.3.0: todas iguales; antes el primero era más grande). El color y la forma dicen el estado,
+ * la ruta abreviada va en grande y la completa debajo; toda la tarjeta se toca para abrirla.
+ */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun Protagonista(s: Servicio, corta: String, alTocar: () -> Unit) {
-    val (fondo, tinta) = colorEstado(s.estado)
-    Card(onClick = alTocar, shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = fondo, contentColor = tinta), modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(horizontal = 18.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+fun TarjetaServicio(s: Servicio, corta: String, alTocar: () -> Unit) {
+    val (fondo, tinta) = colorEstado(s.estado); val (fT, eT) = com.custodiapp.campo.ui.rememberRebote()
+    Card(onClick = alTocar, shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = fondo, contentColor = tinta), interactionSource = fT, modifier = Modifier.fillMaxWidth().then(eT)) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // la forma del estado gira despacio mientras el servicio va en ruta (movimiento sutil, como los íconos de Material 3 Expressive)
                 val giro = androidx.compose.animation.core.rememberInfiniteTransition(label = "giro").animateFloat(0f, if (s.estado == "ruta" && com.custodiapp.campo.ui.Movimiento.continuo) 360f else 0f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(14000, easing = androidx.compose.animation.core.LinearEasing)), label = "g")
-                Box(Modifier.size(52.dp), contentAlignment = Alignment.Center) {
-                    Box(Modifier.size(52.dp).graphicsLayer { rotationZ = giro.value }.background(tinta, MaterialShapes.SoftBurst.toShape()))
-                    Icon(iconoEstado(s.estado), null, tint = fondo, modifier = Modifier.size(26.dp))
+                Box(Modifier.size(42.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(42.dp).graphicsLayer { rotationZ = giro.value }.background(tinta, MaterialShapes.SoftBurst.toShape()))
+                    Icon(iconoEstado(s.estado), null, tint = fondo, modifier = Modifier.size(22.dp))
                 }
-                Spacer(Modifier.width(14.dp))
-                Column {
-                    Text(nombreEstado(s.estado), style = MaterialTheme.typography.titleLargeEmphasized)
-                    Text(stringResource(R.string.guia) + " " + s.numero + " · " + s.placa, style = MaterialTheme.typography.bodyMedium)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(nombreEstado(s.estado), style = MaterialTheme.typography.titleMediumEmphasized)
+                    Text(stringResource(R.string.guia) + " " + s.numero, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
+                com.custodiapp.campo.ui.Placa(s.placa)
             }
+            Spacer(Modifier.height(2.dp))
             // ruta abreviada en grande (VRS → SAT) y la completa debajo, más pequeña
-            Text(corta, style = MaterialTheme.typography.displaySmallEmphasized, maxLines = 1)
-            Text(s.rutaLarga(), style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(corta, style = MaterialTheme.typography.headlineMediumEmphasized, maxLines = 1, modifier = Modifier.weight(1f))
+                Icon(Icons.AutoMirrored.Rounded.ArrowForward, stringResource(R.string.ver_servicio))
+            }
+            Text(s.rutaLarga(), style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (s.convoy.isNotEmpty()) Text("🚚 " + s.convoy, style = MaterialTheme.typography.labelLarge)
             if (s.ubicacion.isNotBlank()) Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.Place, null, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text(s.ubicacion, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Icon(Icons.Rounded.Place, null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text(s.ubicacion, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            val (fR, eR) = com.custodiapp.campo.ui.rememberRebote()
-            Button(onClick = alTocar, shapes = ButtonDefaults.shapes(), interactionSource = fR, modifier = Modifier.fillMaxWidth().padding(top = 4.dp).then(eR), colors = ButtonDefaults.buttonColors(containerColor = tinta, contentColor = fondo)) {
-                Text(stringResource(R.string.ver_servicio), style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.width(8.dp)); Icon(Icons.AutoMirrored.Rounded.ArrowForward, null)
-            }
+        }
+    }
+}
+
+/** Botones de vista de las listas (como en el panel web): tarjetas o lista compacta. Se recuerda la elección. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun BotonesVista() {
+    Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        listOf("tarjetas" to Icons.Rounded.ViewAgenda, "lista" to Icons.AutoMirrored.Rounded.ViewList).forEach { (k, ic) ->
+            androidx.compose.material3.IconToggleButton(checked = Pref.vista == k, onCheckedChange = { Pref.ponerVista(k) }, shapes = androidx.compose.material3.IconButtonDefaults.toggleableShapes(), modifier = Modifier.size(40.dp),
+                colors = androidx.compose.material3.IconButtonDefaults.filledTonalIconToggleButtonColors()) { Icon(ic, stringResource(if (k == "lista") R.string.vista_lista else R.string.vista_tarjetas)) }
         }
     }
 }
@@ -221,11 +256,11 @@ private fun FilaEntregado(s: Servicio, i: Int, n: Int) {
     ListItem(onClick = { abrir(ctx, enlaceSeguimiento(Campo.almacen.servidor, s)) }, enabled = true, shapes = ListItemDefaults.segmentedShapes(i, n), colors = com.custodiapp.campo.ui.coloresSegmento(),
         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
         leadingContent = { FormaEstado("entregado", 38) },
-        overlineContent = { Text(s.entregadoEn.take(16).replace('T', ' ')) },
+        overlineContent = { Text(com.custodiapp.campo.data.fechaHora(s.entregadoEn, ctx)) },
         supportingContent = {
             Column {
                 Text(listOf(stringResource(R.string.guia) + " " + s.numero, s.placa, s.cliente).filter { it.isNotBlank() }.joinToString(" · "), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                if (cum.isNotEmpty()) FilledTonalButton({ abrir(ctx, cum) }, shapes = ButtonDefaults.shapes(), modifier = Modifier.padding(top = 4.dp)) { Icon(Icons.Rounded.Download, null, Modifier.size(18.dp)); Text(" " + stringResource(R.string.descargar_cumplido)) }
+                if (Pref.vista == "lista") {} else if (cum.isNotEmpty()) FilledTonalButton({ abrir(ctx, cum) }, shapes = ButtonDefaults.shapes(), modifier = Modifier.padding(top = 4.dp)) { Icon(Icons.Rounded.Download, null, Modifier.size(18.dp)); Text(" " + stringResource(R.string.descargar_cumplido)) }
                 else Text(stringResource(R.string.sin_cumplido), style = MaterialTheme.typography.bodySmall)
             }
         },

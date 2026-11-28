@@ -788,5 +788,545 @@
 "Manifiesto de carga",
 "Cargo manifest",
 "Manifesto de carga"
+],
+"menu": [
+"Menú",
+"Menu",
+"Menu"
+],
+"mi_perfil": [
+"Mi perfil",
+"My profile",
+"Meu perfil"
+],
+"mis_datos": [
+"Mis datos",
+"My details",
+"Meus dados"
+],
+"mis_datos_ayuda": [
+"Corrija o actualice sus datos. La sala de control los revisa y los aplica cuando los apruebe.",
+"Correct or update your details. The control room reviews them and applies them once approved.",
+"Corrija ou atualize seus dados. A central de controle os revisa e aplica quando aprovar."
+],
+"mis_datos_identidad": [
+"El nombre y el documento solo los cambia la sala.",
+"Only the control room can change the name and ID document.",
+"Somente a central pode alterar o nome e o documento."
+],
+"mis_datos_enviar": [
+"Enviar a aprobación",
+"Send for approval",
+"Enviar para aprovação"
+],
+"mis_datos_sin_cambios": [
+"No hay cambios para enviar.",
+"There are no changes to send.",
+"Não há alterações para enviar."
+],
+"mis_datos_enviado": [
+"Enviado a la sala para su aprobación.",
+"Sent to the control room for approval.",
+"Enviado à central para aprovação."
+],
+"mis_datos_pendiente": [
+"Su solicitud del %1$s está esperando la aprobación de la sala. Si envía otra, reemplaza a la anterior.",
+"Your request from %1$s is waiting for the control room's approval. If you send another, it replaces the previous one.",
+"Sua solicitação de %1$s está aguardando a aprovação da central. Se enviar outra, ela substitui a anterior."
+],
+"mis_datos_aprobado": [
+"La sala aprobó su última solicitud.",
+"The control room approved your last request.",
+"A central aprovou sua última solicitação."
+],
+"mis_datos_rechazado": [
+"La sala rechazó su última solicitud. Motivo: %1$s",
+"The control room rejected your last request. Reason: %1$s",
+"A central recusou sua última solicitação. Motivo: %1$s"
+],
+"mis_datos_nota": [
+"Nota para la sala (opcional)",
+"Note for the control room (optional)",
+"Nota para a central (opcional)"
+],
+"cargando": [
+"Cargando…",
+"Loading…",
+"Carregando…"
+],
+"contacto": [
+"Contacto",
+"Contact",
+"Contato"
+],
+"telefono": [
+"Teléfono",
+"Phone",
+"Telefone"
+],
+"correo": [
+"Correo electrónico",
+"Email",
+"E-mail"
+],
+"telegram": [
+"Telegram",
+"Telegram",
+"Telegram"
+],
+"empresa": [
+"Empresa",
+"Company",
+"Empresa"
+],
+"foto_perfil": [
+"Foto de perfil",
+"Profile photo",
+"Foto de perfil"
+],
+"vehiculo_armamento": [
+"Vehículo y armamento",
+"Vehicle and weapon",
+"Veículo e arma"
+],
+"placa_vehiculo": [
+"Placa del vehículo",
+"Vehicle plate",
+"Placa do veículo"
+],
+"modelo_vehiculo": [
+"Marca y modelo del vehículo",
+"Vehicle make and model",
+"Marca e modelo do veículo"
+],
+"tipo_vehiculo": [
+"Tipo de vehículo",
+"Vehicle type",
+"Tipo de veículo"
+],
+"moto": [
+"Moto",
+"Motorcycle",
+"Moto"
+],
+"carro": [
+"Carro",
+"Car",
+"Carro"
+],
+"armado": [
+"Armado",
+"Armed",
+"Armado"
+],
+"no_armado": [
+"No armado",
+"Unarmed",
+"Não armado"
+],
+"custodio_armado": [
+"Custodio armado",
+"Armed escort",
+"Escolta armado"
+],
+"si": [
+"Sí",
+"Yes",
+"Sim"
+],
+"no": [
+"No",
+"No",
+"Não"
+],
+"licencia_docs": [
+"Licencia y documentos",
+"License and documents",
+"Carteira e documentos"
+],
+"licencia_num": [
+"N.º de licencia",
+"License number",
+"N.º da carteira"
+],
+"vence_licencia": [
+"Vence la licencia",
+"License expires",
+"Vencimento da carteira"
+],
+"vence_permiso": [
+"Vence el permiso / porte",
+"Weapon permit expires",
+"Vencimento do porte"
+],
+"vence_soat": [
+"Vence el SOAT / seguro",
+"Insurance expires",
+"Vencimento do seguro"
+],
+"vence_tecno": [
+"Vence la revisión tecnomecánica",
+"Vehicle inspection expires",
+"Vencimento da vistoria"
+],
+"vence_medico": [
+"Vence el certificado médico",
+"Medical certificate expires",
+"Vencimento do atestado médico"
+],
+"fotos_licencia": [
+"Licencia de conducción",
+"Driver's license",
+"Carteira de motorista"
+],
+"fotos_docs_vehiculo": [
+"Documentos del vehículo",
+"Vehicle documents",
+"Documentos do veículo"
+],
+"fotos_vehiculo": [
+"Fotos del vehículo",
+"Vehicle photos",
+"Fotos do veículo"
+],
+"adelante": [
+"Adelante",
+"Front",
+"Frente"
+],
+"atras_lado": [
+"Atrás",
+"Back",
+"Traseira"
+],
+"lado_izq": [
+"Lado izquierdo",
+"Left side",
+"Lado esquerdo"
+],
+"lado_der": [
+"Lado derecho",
+"Right side",
+"Lado direito"
+],
+"tarjeta_adelante": [
+"Tarjeta de propiedad · adelante",
+"Registration card · front",
+"Documento do veículo · frente"
+],
+"tarjeta_atras": [
+"Tarjeta de propiedad · atrás",
+"Registration card · back",
+"Documento do veículo · verso"
+],
+"soat_foto": [
+"SOAT / seguro",
+"Insurance",
+"Seguro"
+],
+"tecno_foto": [
+"Revisión tecnomecánica",
+"Vehicle inspection",
+"Vistoria"
+],
+"agregar_foto": [
+"Agregar foto",
+"Add photo",
+"Adicionar foto"
+],
+"cambiar": [
+"Cambiar",
+"Change",
+"Trocar"
+],
+"preferencias": [
+"Preferencias",
+"Preferences",
+"Preferências"
+],
+"formato_hora": [
+"Formato de hora",
+"Time format",
+"Formato de hora"
+],
+"automatico": [
+"Automático",
+"Automatic",
+"Automático"
+],
+"hora_12": [
+"12 horas",
+"12 hours",
+"12 horas"
+],
+"hora_24": [
+"24 horas",
+"24 hours",
+"24 horas"
+],
+"apariencia": [
+"Apariencia",
+"Appearance",
+"Aparência"
+],
+"tema_claro": [
+"Claro",
+"Light",
+"Claro"
+],
+"tema_oscuro": [
+"Oscuro",
+"Dark",
+"Escuro"
+],
+"idioma": [
+"Idioma",
+"Language",
+"Idioma"
+],
+"ayuda": [
+"Ayuda",
+"Help",
+"Ajuda"
+],
+"ayuda_texto": [
+"• Enviar reporte: el botón flotante de abajo, siempre a mano.\n• Paradas: «Registrar parada» al llegar y «Reanudar marcha» al salir.\n• Entrega: nombre, documento y firma de quien recibe.\n• Pánico: manténgalo presionado hasta que se llene el anillo.\n• Sin señal: todo se guarda en el teléfono y sale al volver la conexión.",
+"• Send report: the floating button at the bottom, always at hand.\n• Stops: «Register stop» on arrival and «Resume trip» when leaving.\n• Delivery: name, ID and signature of the recipient.\n• Panic: hold it until the ring fills.\n• No signal: everything is kept on the phone and sent when the connection returns.",
+"• Enviar relatório: o botão flutuante embaixo, sempre à mão.\n• Paradas: «Registrar parada» ao chegar e «Retomar viagem» ao sair.\n• Entrega: nome, documento e assinatura de quem recebe.\n• Pânico: mantenha pressionado até o anel encher.\n• Sem sinal: tudo fica no telefone e é enviado quando a conexão voltar."
+],
+"acerca": [
+"Acerca de",
+"About",
+"Sobre"
+],
+"acerca_texto": [
+"Custodiapp Ruta %1$s\nApp del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala de control de su empresa.",
+"Custodiapp Route %1$s\nApp for escorts and drivers. Your reports, photos and location reach your company's control room.",
+"Custodiapp Rota %1$s\nApp do escolta e do motorista. Seus relatórios, fotos e localização chegam à central da sua empresa."
+],
+"sincronizar": [
+"Sincronizar ahora",
+"Sync now",
+"Sincronizar agora"
+],
+"nota_voz": [
+"Nota de voz",
+"Voice note",
+"Mensagem de voz"
+],
+"nota_grabando": [
+"Grabando… toque para enviar",
+"Recording… tap to send",
+"Gravando… toque para enviar"
+],
+"nota_cancelar": [
+"Cancelar nota de voz",
+"Cancel voice note",
+"Cancelar mensagem de voz"
+],
+"nota_permiso": [
+"Permita el micrófono para grabar notas de voz.",
+"Allow the microphone to record voice notes.",
+"Permita o microfone para gravar mensagens de voz."
+],
+"nota_error": [
+"No se pudo reproducir la nota de voz.",
+"Could not play the voice note.",
+"Não foi possível reproduzir a mensagem de voz."
+],
+"recorrido": [
+"Recorrido",
+"Route",
+"Percurso"
+],
+"parada_proxima": [
+"Próxima",
+"Next",
+"Próxima"
+],
+"parada_en": [
+"En parada",
+"Stopped",
+"Em parada"
+],
+"parada_hecha": [
+"Hecha",
+"Done",
+"Feita"
+],
+"parada_pendiente": [
+"Pendiente",
+"Pending",
+"Pendente"
+],
+"parada_llegue": [
+"Llegué",
+"I've arrived",
+"Cheguei"
+],
+"parada_sali": [
+"Salí",
+"I've left",
+"Saí"
+],
+"paradas_ayuda": [
+"La sala programa las paradas. Márquelas al llegar y al salir; la sala lo ve en el mapa.",
+"The control room schedules the stops. Mark them when you arrive and leave; the control room sees it on the map.",
+"A central programa as paradas. Marque-as ao chegar e ao sair; a central vê no mapa."
+],
+"ubicacion_activa": [
+"Ubicación activa",
+"Location on",
+"Localização ativa"
+],
+"ubicacion_hace": [
+"Última señal %1$s",
+"Last signal %1$s",
+"Último sinal %1$s"
+],
+"ubicacion_inactiva": [
+"Ubicación en pausa",
+"Location paused",
+"Localização pausada"
+],
+"ubicacion_consejos_t": [
+"Para que la sala siempre sepa dónde va",
+"So the control room always knows where you are",
+"Para a central sempre saber onde você está"
+],
+"ubicacion_consejos": [
+"• Deje la ubicación del teléfono encendida y en «Permitir siempre».\n• Quite el ahorro de batería para Custodiapp Ruta.\n• Lleve el teléfono cargado; en el carro, conectado.\n• Sin datos, la app manda su ubicación por SMS a la sala.",
+"• Keep the phone's location on and set to «Allow all the time».\n• Turn off battery saving for Custodiapp Route.\n• Keep the phone charged; plugged in while driving.\n• Without data, the app sends your location to the control room by SMS.",
+"• Deixe a localização do telefone ligada e em «Permitir sempre».\n• Desative a economia de bateria para Custodiapp Rota.\n• Mantenha o telefone carregado; no carro, conectado.\n• Sem dados, o app envia sua localização à central por SMS."
+],
+"bateria_ajustes": [
+"Quitar ahorro de batería",
+"Turn off battery saving",
+"Desativar economia de bateria"
+],
+"hace_min": [
+"hace %1$d min",
+"%1$d min ago",
+"há %1$d min"
+],
+"ahora_mismo": [
+"ahora mismo",
+"just now",
+"agora mesmo"
+],
+"carga": [
+"Carga",
+"Cargo",
+"Carga"
+],
+"vehiculo": [
+"Vehículo",
+"Vehicle",
+"Veículo"
+],
+"equipo": [
+"Equipo del servicio",
+"Trip team",
+"Equipe do serviço"
+],
+"vista_lista": [
+"Vista de lista",
+"List view",
+"Visualização em lista"
+],
+"vista_tarjetas": [
+"Vista de tarjetas",
+"Card view",
+"Visualização em cartões"
+],
+"convoy_todo": [
+"Reporte para todo el convoy",
+"Report for the whole convoy",
+"Relatório para todo o comboio"
+],
+"convoy_detalle": [
+"El mismo reporte se envía a los %1$d camiones (%2$s). La entrega se registra en cada camión.",
+"The same report is sent to the %1$d trucks (%2$s). Delivery is recorded for each truck.",
+"O mesmo relatório é enviado aos %1$d caminhões (%2$s). A entrega é registrada em cada caminhão."
+],
+"convoy": [
+"Convoy",
+"Convoy",
+"Comboio"
+],
+"convoy_camiones": [
+"%1$d camiones",
+"%1$d trucks",
+"%1$d caminhões"
+],
+"ent_llegada": [
+"Llegada al destino",
+"Arrival at destination",
+"Chegada ao destino"
+],
+"ent_quien": [
+"Quién recibe",
+"Who receives",
+"Quem recebe"
+],
+"ent_carga": [
+"Estado de la carga",
+"Cargo condition",
+"Estado da carga"
+],
+"ent_det_parcial": [
+"¿Qué faltó? (producto y cantidad)",
+"What was missing? (product and quantity)",
+"O que faltou? (produto e quantidade)"
+],
+"ent_det_danos": [
+"¿Qué se dañó? (producto, cantidad y cómo)",
+"What was damaged? (product, quantity and how)",
+"O que foi danificado? (produto, quantidade e como)"
+],
+"ent_precintos": [
+"Precintos al llegar",
+"Seals on arrival",
+"Lacres na chegada"
+],
+"ent_precintos_ayuda": [
+"Escanee cada precinto antes de abrir el camión: si alguno no coincide, la sala recibe el aviso.",
+"Scan each seal before opening the truck: if one does not match, the control room is alerted.",
+"Escaneie cada lacre antes de abrir o caminhão: se algum não coincidir, a central é avisada."
+],
+"ent_verificar": [
+"Verificar precinto",
+"Verify seal",
+"Verificar lacre"
+],
+"ent_fotos_ayuda": [
+"Tome la foto de la remisión o el cumplido firmado y de la carga entregada (máx. 6).",
+"Take a photo of the signed delivery note and of the delivered cargo (max. 6).",
+"Fotografe a nota de entrega assinada e a carga entregue (máx. 6)."
+],
+"observaciones": [
+"Observaciones (opcional)",
+"Notes (optional)",
+"Observações (opcional)"
+],
+"err_ent_det": [
+"Describa qué faltó o qué se dañó.",
+"Describe what was missing or damaged.",
+"Descreva o que faltou ou foi danificado."
+],
+"doc_tipo": [
+"Tipo de documento",
+"Document type",
+"Tipo de documento"
+],
+"licencia_titulo": [
+"Servicio de la empresa suspendido",
+"Company service suspended",
+"Serviço da empresa suspenso"
+],
+"licencia_texto": [
+"La membresía de su empresa venció. Siga trabajando: sus reportes, fotos y ubicación quedan guardados en el teléfono y se envían solos cuando la empresa la renueve. Para una urgencia, llame a la sala.",
+"Your company's membership has expired. Keep working: your reports, photos and location are kept on the phone and sent automatically once the company renews. For an emergency, call the control room.",
+"A assinatura da sua empresa venceu. Continue trabalhando: seus relatórios, fotos e localização ficam guardados no telefone e são enviados sozinhos quando a empresa renovar. Em uma urgência, ligue para a central."
 ]
 }

@@ -704,6 +704,8 @@ case 'sync': {
             if (!puede_escribir($ctx, $path, a_arr($old), a_arr($new))) throw new DomainException('sin permiso');
             if ($k === 'delete' && strpos($path, 'invitaciones/') === 0 && ((a_arr($old)['rol'] ?? '') === 'admin') && $u['id'] !== primer_admin_id()) throw new DomainException('solo el primer coordinador puede quitar coordinadores');
             if (strpos($path, 'perfiles/') === 0) $new = proteger_perfil($ctx, $path, $old, $new);
+            // 1.9.94: un chofer maneja un solo camión: no se le asigna un servicio si ya tiene otro sin entregar (el custodio sí puede llevar dos)
+            if ($new !== null && preg_match('#^servicios/[A-Za-z0-9_-]+$#', $path) && ($chM = chofer_ocupado($path, a_arr($old), a_arr($new)))) throw new DomainException($chM);
             // 1.9.38: la cédula de un custodio no se repite entre custodios, ni la de un chofer entre choferes (sí puede ser custodio y chofer)
             if ($new !== null && preg_match('#^(escoltas|conductores)/([A-Za-z0-9_-]+)$#', $path, $mC)) {
                 $cedC = preg_replace('/\D/', '', (string) (a_arr($new)['cedula'] ?? '')); $cedV = preg_replace('/\D/', '', (string) (a_arr($old)['cedula'] ?? ''));
@@ -787,7 +789,7 @@ case 'sync': {
             $colls[] = 'chats';
             foreach (array_unique(array_filter([$u['id'], (string) ($ctx['perfil']['escoltaId'] ?? '')])) as $cid) $colls[] = 'chats/' . $cid . '/msgs';
             $marcas = implode(',', array_fill(0, count($colls), '?'));
-            foreach (q("SELECT path, data FROM docs WHERE eliminado=0 AND (coll IN ($marcas) OR path LIKE ?)", array_merge($colls, ['propuestas/' . $u['id'] . '/%'])) as $d) {
+            foreach (q("SELECT path, data FROM docs WHERE eliminado=0 AND (coll IN ($marcas) OR path LIKE ? OR path = ?)", array_merge($colls, ['propuestas/' . $u['id'] . '/%', 'fichacambios/' . $u['id']])) as $d) {
                 $data = json_decode($d['data'], false);
                 if (puede_leer($ctx, $d['path'], a_arr($data))) $docs[] = ['p' => $d['path'], 'd' => $data];
             }
@@ -884,6 +886,7 @@ case 'foto': {
             $dd = json_decode($dF['data'], true); if (is_array($dd) && puede_leer($ctxF, $dF['path'], $dd)) { $okF = true; break; }
         }
         if (!$okF) $okF = (bool) q1("SELECT 1 FROM ajustes WHERE valor LIKE ? LIMIT 1", ['%' . $f['id'] . '%']); // logos y marca
+        if (!$okF && $u['rol'] === 'escolta') { require_once __DIR__ . '/../lib/ficha_cambio.php'; $fm = ficha_de_usuario($ctxF); $okF = $fm && in_array($f['id'], array_values(array_filter($fm[2], 'is_string')), true); } // 1.9.94: las fotos de su propia ficha
         if (!$okF) { http_response_code(404); header('Content-Type: text/plain'); echo 'no'; exit; }
     }
     $bytes = $f ? almacen_leer($f['almacen'], $f['clave']) : null;
@@ -1076,6 +1079,16 @@ case 'usuario_eliminar': {
     if ($iid !== '') { $iv = doc_get('invitaciones/' . $iid); if ($iv && ($iv['rol'] ?? '') === 'admin' && $a['id'] !== primer_admin_id()) err('Solo el primer coordinador puede eliminar a otros coordinadores.', 403); if ($iv) { if (!empty($iv['escoltaId']) && ($iv['rol'] ?? '') === 'escolta') purgar_persona((!empty($iv['chofer']) ? 'conductores/' : 'escoltas/') . $iv['escoltaId'], $a['id']); doc_put('invitaciones/' . $iid, null, $a['id']); } }
     auditar('usuario_eliminado', $uid !== '' ? $uid : $iid, $a['id'], 'aviso'); responder(['ok' => true]);
 }
+/* 1.9.94: el custodio o chofer pide cambios en su ficha; la sala (coordinador u operador con permiso de registros) los aprueba */
+case 'ficha_mia': { solo_post(); $u = usuario_actual(); if ($u['rol'] !== 'escolta') err('Sin permiso.', 403); require_once __DIR__ . '/../lib/ficha_cambio.php';
+    responder(ficha_mia(ctx_usuario($u))); }
+case 'ficha_solicitar': { solo_post(); $u = usuario_actual(); if ($u['rol'] !== 'escolta') err('Sin permiso.', 403); require_once __DIR__ . '/../lib/ficha_cambio.php';
+    try { $s = ficha_solicitar(ctx_usuario($u), entrada()); } catch (DomainException $e) { err($e->getMessage()); }
+    responder(['ok' => true, 'solicitud' => $s]); }
+case 'ficha_resolver': { solo_post(); $u = usuario_actual(); if (!in_array($u['rol'], ['admin', 'operador'], true)) err('Sin permiso.', 403);
+    $ctx = ctx_usuario($u); if (!permiso_op($ctx, 'registros')) err('Sin permiso para cambiar registros.', 403); require_once __DIR__ . '/../lib/ficha_cambio.php';
+    try { $s = ficha_resolver($ctx, entrada()); } catch (DomainException $e) { err($e->getMessage()); }
+    responder(['ok' => true, 'solicitud' => $s]); }
 case 'escolta_habilitar': {
     solo_post(); $a = usuario_actual(); if (!in_array($a['rol'], ['admin', 'operador'], true)) err('Sin permiso.', 403);
     $in = entrada(); $ced = doc_norm($in['documento'] ?? '', $in['docTipo'] ?? '');

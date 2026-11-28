@@ -31,7 +31,7 @@ fun rememberRebote(): Pair<MutableInteractionSource, Modifier> {
 }
 
 fun Modifier.aparecer(indice: Int = 0): Modifier = composed {
-    val a = remember { Animatable(0f) }
+    val a = remember { Animatable(if (Movimiento.continuo) 0f else 1f) } // en las capturas, quieta y visible
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(40L * indice.coerceAtMost(8)); a.animateTo(1f, spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessLow)) }
     graphicsLayer { alpha = a.value.coerceIn(0f, 1f); translationY = (1f - a.value) * 60f; scaleX = 0.96f + 0.04f * a.value; scaleY = 0.96f + 0.04f * a.value }
 }

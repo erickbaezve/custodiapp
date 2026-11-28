@@ -38,7 +38,8 @@ private val Formas = Shapes(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun TemaCampo(content: @Composable () -> Unit) {
-    val oscuro = isSystemInDarkTheme(); val ctx = LocalContext.current
+    // 1.3.0: «Apariencia» del menú: automático (el del teléfono), claro u oscuro
+    val oscuro = when (com.custodiapp.campo.data.Pref.tema) { "claro" -> false; "oscuro" -> true; else -> isSystemInDarkTheme() }; val ctx = LocalContext.current
     val esquema = when {
         Build.VERSION.SDK_INT >= 31 -> if (oscuro) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
         oscuro -> Oscuro

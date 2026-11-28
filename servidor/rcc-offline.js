@@ -656,6 +656,9 @@ try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = n
     respaldoEnvio: function (o) { return api("respaldo_envio", o || {}); },
     respaldoDescargar: function (n) { return fetch(API + "?r=respaldo_descargar&nombre=" + encodeURIComponent(n), { headers: { Authorization: "Bearer " + S.token } }).then(function (r) { if (!r.ok) throw new Error("No se pudo descargar."); return r.blob(); }).then(function (b) { var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = n; document.body.appendChild(a); a.click(); try { window.dispatchEvent(new Event("rcc-descarga")); } catch (x) {} setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }); },
     respaldoRestaurar: function (clave, nombre, archivo) { var f = new FormData(); f.append("clave", clave); if (nombre) f.append("nombre", nombre); if (archivo) f.append("archivo", archivo); return api("respaldo_restaurar", f).then(function (r) { soon(50); return r; }); },
+    fichaMia: function () { return api("ficha_mia", {}); }, // 1.9.94
+    fichaSolicitar: function (x) { return api("ficha_solicitar", x).then(function (r) { soon(50); return r; }); },
+    fichaResolver: function (x) { return api("ficha_resolver", x).then(function (r) { soon(50); return r; }); },
     habilitarEscolta: function (x) { return api("escolta_habilitar", x).then(function (r) { soon(50); return r; }); },
     logout: function salir() {
       var cerrar = function () { return api("logout", {}).catch(function () {}).then(borrarLocal).then(function () { location.reload(); }); };

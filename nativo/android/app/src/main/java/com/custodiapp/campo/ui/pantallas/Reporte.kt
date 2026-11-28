@@ -44,6 +44,9 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Card
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
@@ -85,8 +88,10 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import com.custodiapp.campo.R
+import androidx.compose.material.icons.rounded.ArrowDropDown
 import com.custodiapp.campo.data.Borrador
 import com.custodiapp.campo.data.Campo
+import com.custodiapp.campo.data.convoy
 import com.custodiapp.campo.data.Estado
 import com.custodiapp.campo.data.Fotos
 import com.custodiapp.campo.data.NOVEDADES
@@ -128,9 +133,13 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
     var parada by remember { mutableStateOf(if (modo == Modo.PARADA) paradaProx(s)?.let { (i, a) -> opPar.firstOrNull { it.i == i && it.accion == a } } ?: opPar.lastOrNull() else null) }
     LaunchedEffect(parada) { parada?.let { p -> nov = if (p.accion == "salio") NOV_SALE else NOV_LLEGA; estado = estadoDe(nov); if (p.i >= 0 && (ubic.isEmpty() || ubic in opPar.map { it.nombre })) ubic = p.nombre } }
     // entrega
-    var recNom by remember { mutableStateOf("") }; var recTipo by remember { mutableStateOf("V") }; var recDoc by remember { mutableStateOf("") }
+    var recNom by remember { mutableStateOf("") }; var recTipo by remember { mutableStateOf(if (Campo.marca().optString("cc") == "57") "CC" else "V") }; var recDoc by remember { mutableStateOf("") }
     var entTipo by remember { mutableStateOf("completa") }; var entDet by remember { mutableStateOf("") }; var precN by remember { mutableStateOf("") }
     val trazos = remember { mutableStateListOf<List<Offset>>() }
+    var verif by remember { mutableStateOf("") }
+    val precOk = stringResource(R.string.precinto_ok, "%s"); val precMal = stringResource(R.string.precinto_mal, "%s")
+    val convoy = remember(sid, e.version) { com.custodiapp.campo.data.convoyDe(e.docs, e.docs.optJSONObject("perfiles/" + Campo.almacen.uid) ?: JSONObject(), s) }
+    var aTodo by remember { mutableStateOf(true) }
 
     // ubicación actual (GPS del teléfono) + dirección del Geocoder de Android
     val permUbic = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { }
@@ -177,7 +186,7 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
     fun escanear() { GmsBarcodeScanning.getClient(ctx).startScan().addOnSuccessListener { c -> c.rawValue?.let { v -> precN = listOf(precN, v.trim().uppercase()).filter { it.isNotBlank() }.joinToString(", ") } } }
 
     val msgs = mapOf("err_ubicacion" to stringResource(R.string.err_ubicacion), "err_novedad" to stringResource(R.string.err_novedad), "err_otra" to stringResource(R.string.err_otra),
-        "err_recibe" to stringResource(R.string.err_recibe), "err_firma" to stringResource(R.string.err_firma))
+        "err_recibe" to stringResource(R.string.err_recibe), "err_firma" to stringResource(R.string.err_firma), "err_ent_det" to stringResource(R.string.err_ent_det))
     val titulo = stringResource(when (modo) { Modo.ENTREGA -> R.string.registrar_entrega; Modo.PARADA -> if (parada?.accion == "salio") R.string.reanudar_marcha else R.string.registrar_parada; Modo.ESPERA -> R.string.ya_en_salida; Modo.INICIO -> R.string.reporte_inicio; else -> R.string.nuevo_reporte })
 
     Scaffold(topBar = {
@@ -208,22 +217,58 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
                 com.custodiapp.campo.ui.BotonesConectados(listOf("cargue", "ruta", "detenido", "novedad").map { it to nombreEstado(it) }, estado) { estado = it }
             }
             if (modo == Modo.ENTREGA) {
-                OutlinedTextField(recNom, { recNom = it }, label = { Text(stringResource(R.string.recibe_nombre)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(recTipo, { recTipo = it.uppercase().take(3) }, label = { Text(stringResource(R.string.ingreso_tipo)) }, modifier = Modifier.weight(0.3f), singleLine = true)
-                    OutlinedTextField(recDoc, { recDoc = it }, label = { Text(stringResource(R.string.recibe_doc)) }, modifier = Modifier.weight(0.7f), singleLine = true)
+                // 1.3.0: la entrega por partes, como un acta: quién recibe, cómo llegó la carga, precintos, firma y fotos
+                Bloque(stringResource(R.string.ent_quien)) {
+                    OutlinedTextField(recNom, { recNom = it }, label = { Text(stringResource(R.string.recibe_nombre)) }, modifier = Modifier.fillMaxWidth(), singleLine = true,
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Words))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        var abierto by remember { mutableStateOf(false) }
+                        Box(Modifier.weight(0.38f)) {
+                            OutlinedTextField(recTipo, {}, readOnly = true, label = { Text(stringResource(R.string.ingreso_tipo)) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                                trailingIcon = { Icon(Icons.Rounded.ArrowDropDown, stringResource(R.string.doc_tipo)) })
+                            Box(Modifier.matchParentSize().clickable { abierto = true })
+                            androidx.compose.material3.DropdownMenu(abierto, { abierto = false }) { com.custodiapp.campo.data.TIPOS_DOC.forEach { k -> androidx.compose.material3.DropdownMenuItem(text = { Text(k) }, onClick = { recTipo = k; abierto = false }) } }
+                        }
+                        OutlinedTextField(recDoc, { recDoc = it }, label = { Text(stringResource(R.string.recibe_doc)) }, modifier = Modifier.weight(0.62f), singleLine = true,
+                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number))
+                    }
                 }
-                Text(stringResource(R.string.entrega_tipo), style = MaterialTheme.typography.titleSmall)
-                com.custodiapp.campo.ui.BotonesConectados(listOf("completa" to stringResource(R.string.entrega_completa), "parcial" to stringResource(R.string.entrega_parcial), "danos" to stringResource(R.string.entrega_danos)), entTipo) { entTipo = it }
-                if (entTipo != "completa") OutlinedTextField(entDet, { entDet = it }, label = { Text(stringResource(R.string.entrega_det)) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
-                Text(stringResource(R.string.firma), style = MaterialTheme.typography.titleSmall)
-                BloqueFirma(trazos)
+                Bloque(stringResource(R.string.ent_carga)) {
+                    com.custodiapp.campo.ui.BotonesConectados(listOf("completa" to stringResource(R.string.entrega_completa), "parcial" to stringResource(R.string.entrega_parcial), "danos" to stringResource(R.string.entrega_danos)), entTipo) { entTipo = it }
+                    androidx.compose.animation.AnimatedVisibility(entTipo != "completa") {
+                        OutlinedTextField(entDet, { entDet = it }, label = { Text(stringResource(if (entTipo == "danos") R.string.ent_det_danos else R.string.ent_det_parcial)) }, modifier = Modifier.fillMaxWidth(), minLines = 2, isError = entDet.isBlank())
+                    }
+                }
+                Bloque(stringResource(R.string.ent_precintos)) {
+                    com.custodiapp.campo.ui.Sellos(s.precintos, stringResource(R.string.sin_precinto), stringResource(R.string.precinto))
+                    Text(stringResource(R.string.ent_precintos_ayuda), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (verif.isNotEmpty()) Text(verif, style = MaterialTheme.typography.bodyMedium)
+                    androidx.compose.material3.FilledTonalButton({ GmsBarcodeScanning.getClient(ctx).startScan().addOnSuccessListener { c -> c.rawValue?.trim()?.takeIf { it.isNotEmpty() }?.let { v ->
+                        verif = (if (Campo.verificarPrecinto(s, v)) precOk else precMal).replace("%s", v) } } }, shapes = ButtonDefaults.shapes()) {
+                        Icon(Icons.Rounded.QrCodeScanner, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.ent_verificar))
+                    }
+                    OutlinedTextField(precN, { precN = it }, label = { Text(stringResource(R.string.precintos_nuevos)) }, modifier = Modifier.fillMaxWidth(),
+                        trailingIcon = { IconButton(::escanear) { Icon(Icons.Rounded.QrCodeScanner, stringResource(R.string.escanear)) } })
+                }
+                Bloque(stringResource(R.string.firma)) { BloqueFirma(trazos) }
+            } else {
+                // 1.3.0: convoy (como «Reporte para todo el convoy» de la web): el mismo reporte para cada camión del convoy
+                if (convoy.isNotEmpty()) Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer), shape = MaterialTheme.shapes.large) {
+                    Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("🚚 " + stringResource(R.string.convoy_todo) + " · " + s.convoy, style = MaterialTheme.typography.titleSmallEmphasized)
+                            Text(stringResource(R.string.convoy_detalle, convoy.size, convoy.joinToString(", ") { it.placa.ifBlank { it.numero } }), style = MaterialTheme.typography.bodySmall)
+                        }
+                        androidx.compose.material3.Switch(aTodo, { aTodo = it })
+                    }
+                }
             }
-            OutlinedTextField(det, { det = it }, label = { Text(stringResource(R.string.detalle)) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
-            OutlinedTextField(precN, { precN = it }, label = { Text(stringResource(R.string.precintos_nuevos)) }, modifier = Modifier.fillMaxWidth(),
+            if (modo != Modo.ENTREGA) OutlinedTextField(precN, { precN = it }, label = { Text(stringResource(R.string.precintos_nuevos)) }, modifier = Modifier.fillMaxWidth(),
                 trailingIcon = { IconButton(::escanear) { Icon(Icons.Rounded.QrCodeScanner, stringResource(R.string.escanear)) } })
+            OutlinedTextField(det, { det = it }, label = { Text(stringResource(if (modo == Modo.ENTREGA) R.string.observaciones else R.string.detalle)) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
             // fotos: la miniatura se ve en el acto, antes de enviar
             Text(stringResource(R.string.fotos), style = MaterialTheme.typography.titleSmall)
+            if (modo == Modo.ENTREGA) Text(stringResource(R.string.ent_fotos_ayuda), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(fotos.toList()) { id ->
                     Box {
@@ -244,7 +289,7 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
                     b.recibeNombre = recNom; b.recibeDocTipo = recTipo; b.recibeDoc = recDoc; b.entregaTipo = entTipo; b.entregaDet = entDet
                     val v = validar(b, modo == Modo.ENTREGA)
                     if (v != null) { err = msgs[v]; ocupado = false; return@launch }
-                    Campo.enviarReporte(s, b, modo == Modo.ENTREGA); ocupado = false; volver()
+                    Campo.enviarReporte(s, b, modo == Modo.ENTREGA, if (aTodo) convoy else emptyList()); ocupado = false; volver()
                 }
             }
             Spacer(Modifier.height(12.dp))
@@ -263,3 +308,12 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
     }
 }
 
+
+/** Bloque del formulario (tarjeta con título), para que la entrega se lea por partes y no como una lista de campos sueltos. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun Bloque(titulo: String, contenido: @Composable () -> Unit) {
+    Card(shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { Text(titulo, style = MaterialTheme.typography.titleSmallEmphasized, color = MaterialTheme.colorScheme.primary); contenido() }
+    }
+}

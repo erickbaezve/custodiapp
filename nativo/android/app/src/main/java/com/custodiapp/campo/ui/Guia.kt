@@ -63,10 +63,11 @@ fun GuiaBarras(numero: String, modifier: Modifier = Modifier) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun Sellos(precintos: List<String>, sinTxt: String, etiqueta: String) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    // 1.3.0: los precintos (máx. 2 por camión) ocupan todo el ancho, repartido entre ellos: sin hueco a la derecha
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), maxItemsInEachRow = 2) {
         if (precintos.isEmpty()) Text(sinTxt, Modifier.border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(10.dp)).padding(horizontal = 10.dp, vertical = 6.dp), style = MaterialTheme.typography.labelLarge)
         precintos.forEachIndexed { i, p ->
-            Column(Modifier.clip(RoundedCornerShape(10.dp)).background(Color(0xFFF2C94C)).padding(horizontal = 10.dp, vertical = 4.dp)) {
+            Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(Color(0xFFF2C94C)).padding(horizontal = 12.dp, vertical = 6.dp)) {
                 Text(if (precintos.size > 1) etiqueta + " " + (i + 1) else etiqueta, color = Color(0xFF5A4300), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 Text(p, color = Color(0xFF1F1700), fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = 15.sp)
             }

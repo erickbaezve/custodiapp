@@ -28,6 +28,8 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.Chat
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.HeadsetMic
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -57,6 +59,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -106,7 +109,8 @@ fun TarjetaSala(e: Estado, operador: Pair<String, String>?, abrirChat: () -> Uni
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.operador_turno) + ": ", style = MaterialTheme.typography.bodyMedium)
                     Text(n, style = MaterialTheme.typography.bodyMediumEmphasized, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (t.isNotBlank()) com.custodiapp.campo.ui.BotonesContacto(t, tam = 36.dp)
+                    // un solo botón de llamar para el operador (los de WhatsApp y Telegram ya están en la fila de la sala)
+                    if (t.isNotBlank()) androidx.compose.material3.FilledTonalIconButton({ llamar(ctx, t) }, modifier = Modifier.size(36.dp), shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(Icons.Rounded.Call, stringResource(R.string.llamar), Modifier.size(18.dp)) }
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -125,7 +129,7 @@ fun TarjetaSala(e: Estado, operador: Pair<String, String>?, abrirChat: () -> Uni
 @Composable
 fun PantallaChat(e: Estado, volver: () -> Unit) {
     val cid = chatId(e.docs.optJSONObject("perfiles/" + Campo.almacen.uid) ?: org.json.JSONObject(), Campo.almacen.uid)
-    val L = mensajes(e.docs, cid); var txt by remember { mutableStateOf("") }; val lista = rememberLazyListState()
+    val L = mensajes(e.docs, cid); var txt by remember { mutableStateOf("") }; val lista = rememberLazyListState(); val ctx = LocalContext.current
     LaunchedEffect(L.size) { if (L.isNotEmpty()) lista.animateScrollToItem(L.lastIndex); Campo.chatLeido() }
     Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.chat_sala), style = MaterialTheme.typography.titleLargeEmphasized) }, navigationIcon = { IconButton(volver) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.atras)) } }) }) { pad ->
         Column(Modifier.fillMaxSize().padding(pad).imePadding()) {
@@ -137,18 +141,15 @@ fun PantallaChat(e: Estado, volver: () -> Unit) {
                             shape = RoundedCornerShape(20.dp, 20.dp, if (m.deSala) 20.dp else 6.dp, if (m.deSala) 6.dp else 20.dp), modifier = Modifier.widthIn(max = 300.dp)) {
                             Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
                                 Text(if (m.deSala) m.nombre.ifEmpty { stringResource(R.string.sala_nombre) } else stringResource(R.string.chat_usted), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                                Text(m.texto, style = MaterialTheme.typography.bodyLarge)
-                                Text(m.t.take(16).replace('T', ' '), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                if (m.audio.isNotEmpty()) com.custodiapp.campo.ui.NotaVoz(m.audio, MaterialTheme.colorScheme.primary)
+                                if (m.texto.isNotEmpty()) Text(m.texto, style = MaterialTheme.typography.bodyLarge)
+                                Text(com.custodiapp.campo.data.fechaHora(m.t, ctx), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     }
                 }
             }
-            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(txt, { txt = it }, placeholder = { Text(stringResource(R.string.chat_escribir)) }, modifier = Modifier.weight(1f), shape = MaterialTheme.shapes.extraLarge, maxLines = 4)
-                Spacer(Modifier.width(6.dp))
-                FilledIconButton({ Campo.enviarChat(txt); txt = "" }, enabled = txt.isNotBlank(), modifier = Modifier.size(52.dp)) { Icon(Icons.AutoMirrored.Rounded.Send, stringResource(R.string.chat_enviar)) }
-            }
+            BarraEscribir(txt, { txt = it }) { Campo.enviarChat(txt); txt = "" }
         }
     }
 }
@@ -165,7 +166,7 @@ fun PantallaHistorial(e: Estado, sid: String, volver: () -> Unit) {
             itemsIndexed(R0) { i, r ->
                 ListItem(onClick = {}, shapes = ListItemDefaults.segmentedShapes(i, R0.size), colors = coloresSegmento(), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                     leadingContent = { FormaEstado(r.optString("estado"), 36) },
-                    overlineContent = { Text(r.optString("t").take(16).replace('T', ' ') + " · " + nombreEstado(r.optString("estado"))) },
+                    overlineContent = { Text(com.custodiapp.campo.data.fechaHora(r.optString("t"), LocalContext.current) + " · " + nombreEstado(r.optString("estado"))) },
                     supportingContent = {
                         Column {
                             if (r.optString("ubicacion").isNotBlank()) Text(r.optString("ubicacion"))
@@ -175,6 +176,43 @@ fun PantallaHistorial(e: Estado, sid: String, volver: () -> Unit) {
                         }
                     }) { Text(nombreNovedad(r.optString("novedadTipo")), style = MaterialTheme.typography.titleMedium) }
             }
+        }
+    }
+}
+
+/**
+ * Barra de escribir del chat: con texto, «Enviar»; vacía, el micrófono para una nota de voz (como la web).
+ * Al grabar se ve el tiempo con un punto rojo que late; tocar de nuevo la envía y la ✕ la descarta.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun BarraEscribir(txt: String, cambiar: (String) -> Unit, enviar: () -> Unit) {
+    val ctx = LocalContext.current; var grab by remember { mutableStateOf<com.custodiapp.campo.ui.Grabadora?>(null) }; var seg by remember { mutableStateOf(0) }
+    val sinPermiso = stringResource(R.string.nota_permiso)
+    val pedir = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) grab = com.custodiapp.campo.ui.Grabadora.iniciar(ctx) else android.widget.Toast.makeText(ctx, sinPermiso, android.widget.Toast.LENGTH_LONG).show() }
+    LaunchedEffect(grab) { seg = 0; while (grab != null) { kotlinx.coroutines.delay(1000); seg++; if (seg >= 180) { grab?.terminar()?.let { Campo.enviarNota(it) }; grab = null } } }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { grab?.descartar() } }
+    Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (grab != null) {
+            IconButton({ grab?.descartar(); grab = null }) { Icon(androidx.compose.material.icons.Icons.Rounded.Close, stringResource(R.string.nota_cancelar)) }
+            val pulso by androidx.compose.animation.core.rememberInfiniteTransition(label = "rec").animateFloat(1f, if (com.custodiapp.campo.ui.Movimiento.continuo) .3f else 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(700), androidx.compose.animation.core.RepeatMode.Reverse), label = "p")
+            Box(Modifier.size(12.dp).background(MaterialTheme.colorScheme.error.copy(alpha = pulso), androidx.compose.foundation.shape.CircleShape))
+            Spacer(Modifier.width(8.dp))
+            Text("%d:%02d · ".format(seg / 60, seg % 60) + stringResource(R.string.nota_grabando), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+        } else {
+            OutlinedTextField(txt, cambiar, placeholder = { Text(stringResource(R.string.chat_escribir)) }, modifier = Modifier.weight(1f), shape = MaterialTheme.shapes.extraLarge, maxLines = 4)
+        }
+        Spacer(Modifier.width(6.dp))
+        val (fB, eB) = com.custodiapp.campo.ui.rememberRebote()
+        when {
+            grab != null -> FilledIconButton({ grab?.terminar()?.let { Campo.enviarNota(it) }; grab = null }, modifier = Modifier.size(52.dp).then(eB), interactionSource = fB, shapes = androidx.compose.material3.IconButtonDefaults.shapes(),
+                colors = androidx.compose.material3.IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.error)) { Icon(Icons.AutoMirrored.Rounded.Send, stringResource(R.string.chat_enviar)) }
+            txt.isNotBlank() -> FilledIconButton(enviar, modifier = Modifier.size(52.dp).then(eB), interactionSource = fB, shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(Icons.AutoMirrored.Rounded.Send, stringResource(R.string.chat_enviar)) }
+            else -> FilledIconButton({
+                if (androidx.core.content.ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) grab = com.custodiapp.campo.ui.Grabadora.iniciar(ctx)
+                else pedir.launch(android.Manifest.permission.RECORD_AUDIO)
+            }, modifier = Modifier.size(52.dp).then(eB), interactionSource = fB, shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(androidx.compose.material.icons.Icons.Rounded.Mic, stringResource(R.string.nota_voz)) }
         }
     }
 }

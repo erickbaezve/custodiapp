@@ -61,6 +61,7 @@ class GpsServicio : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         Campo.iniciar(this)
         if (intent?.action == DETENER) { apagar(); return START_NOT_STICKY }
+        prefs().edit().putBoolean("activo", true).apply() // 1.3.0: para el indicador discreto del inicio
         val n = notificacion()
         if (Build.VERSION.SDK_INT >= 29) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION) else startForeground(1, n)
         alcance.launch {
@@ -129,7 +130,7 @@ class GpsServicio : Service() {
         nc != null && nc.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) && nc.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED)
     } catch (e: Exception) { false }
 
-    private fun apagar() { cliente.removeLocationUpdates(cb); stopForeground(STOP_FOREGROUND_REMOVE); stopSelf() }
+    private fun apagar() { prefs().edit().putBoolean("activo", false).apply(); cliente.removeLocationUpdates(cb); stopForeground(STOP_FOREGROUND_REMOVE); stopSelf() }
 
     private fun notificacion(): Notification {
         val nm = getSystemService(NotificationManager::class.java)
@@ -154,6 +155,8 @@ class GpsServicio : Service() {
             if (ContextCompat.checkSelfPermission(c, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return
             ContextCompat.startForegroundService(c, Intent(c, GpsServicio::class.java))
         }
+        /** Indicador del inicio: ¿encendido?, última vez que el servidor recibió un punto (ms) y si va por SMS. */
+        fun estado(c: Context): Triple<Boolean, Long, Boolean> = c.getSharedPreferences("gps", Context.MODE_PRIVATE).let { p -> Triple(p.getBoolean("activo", false), p.getLong("ultimo_ok", 0), p.getInt("sms_n", 0) > 0) }
         fun apagar(c: Context) { c.startService(Intent(c, GpsServicio::class.java).setAction(DETENER)) }
     }
 }

@@ -114,6 +114,10 @@ FILAS2 = [
 ]
 # Plantillas: «%» = texto/número variable. «{n}» en la traducción = grupo n traducido; «$n» = grupo n tal cual.
 REGLAS = [
+("% llegaron al punto de salida en % y están esperando que carguen el camión.","$1 arrived at the departure point in $2 and are waiting for the truck to be loaded.","$1 chegaram ao ponto de saída em $2 e estão esperando o caminhão ser carregado."),
+("% llegó al punto de salida en % y está esperando que carguen el camión.","$1 arrived at the departure point in $2 and is waiting for the truck to be loaded.","$1 chegou ao ponto de saída em $2 e está esperando o caminhão ser carregado."),
+("El chofer % ya tiene el servicio % sin entregar. Un chofer no puede manejar dos camiones a la vez: entregue o cambie ese servicio primero.","Driver $1 already has trip $2 not yet delivered. A driver cannot drive two trucks at once: deliver or change that trip first.","O motorista $1 já tem o serviço $2 não entregue. Um motorista não pode dirigir dois caminhões ao mesmo tempo: entregue ou altere esse serviço primeiro."),
+("Su solicitud del % está esperando la aprobación de la sala.","Your request from $1 is waiting for the control room's approval.","Sua solicitação de $1 está aguardando a aprovação da central."),
 ("En la rotonda, tome la salida #","At the roundabout, take exit $1","Na rotatória, pegue a saída $1"),
 ("Desde ahora este servicio lo monitorea %, de la sala de control.","From now on this service is monitored by $1, from the control room.","A partir de agora este serviço é monitorado por $1, da sala de controle."),
 ("Monitoreo asumido: # servicio(s). Avisos enviados: #.","Monitoring taken over: $1 service(s). Notices sent: $2.","Monitoramento assumido: $1 serviço(s). Avisos enviados: $2."),

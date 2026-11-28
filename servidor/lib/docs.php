@@ -155,6 +155,7 @@ function puede_leer(&$ctx, $path, $data = null) {
         if ($c === 'turno') return true;
         if ($c === 'chats') return in_array($p[1] ?? '', [$uid, $ctx['perfil']['escoltaId'] ?? '-'], true);
         if ($c === 'propuestas' || $c === 'bitacora') return ($p[1] ?? '') === $uid;
+        if ($c === 'fichacambios') return ($p[1] ?? '') === $uid; // 1.9.94: su solicitud de cambio de datos
         if ($c === 'servicios') {
             $ids = servicios_de_escolta($ctx);
             if (count($p) === 2 && $data && ((($data['escolta']['escId'] ?? '') === ($ctx['perfil']['escoltaId'] ?? '-')) || (($data['escolta2']['escId'] ?? '') === ($ctx['perfil']['escoltaId'] ?? '-')) || (!empty($ctx['perfil']['chofer']) && (($data['conductor']['conId'] ?? '') === ($ctx['perfil']['escoltaId'] ?? '-') || ($data['conductor2']['conId'] ?? '') === ($ctx['perfil']['escoltaId'] ?? '-'))))) return true; /* 1.9.55: segundo chofer */
@@ -174,7 +175,7 @@ function puede_escribir(&$ctx, $path, $old, $new) {
         return ($p[1] ?? '') === $uid && $new !== null; // su propio perfil (campos protegidos se conservan aparte)
     }
     if ($rol === 'admin') return true;
-    if (in_array($c, ['config', 'invitaciones', 'aprobaciones'], true)) return false;
+    if (in_array($c, ['config', 'invitaciones', 'aprobaciones', 'fichacambios'], true)) return false; // 1.9.94: las solicitudes de ficha solo por r=ficha_*
     if ($c === 'chatsadm') return $rol === 'operador' && cad_propio($ctx, $p[1] ?? '');
     if ($c === 'directorio' && ($p[1] ?? '') === 'admins') return false; // lista de coordinadores: solo la escribe un coordinador
     if ($rol === 'operador') {
@@ -275,4 +276,23 @@ function fichas_vencidas($s, $idioma = 'es') {
     if (!$cam && $pl !== '') foreach (q("SELECT data FROM docs WHERE coll='camiones' AND eliminado=0 AND data LIKE ?", ['%' . $pl . '%'])->fetchAll() as $r) { $x = json_decode((string) $r['data'], true); if (strtoupper(preg_replace('/\s+/', '', (string) ($x['placa'] ?? ''))) === $pl) { $cam = $x; break; } }
     if ($cam) $rev($cam, [['soatVence', 'SOAT'], ['tecnoVence', 'Tecnomecánica']], ['del camión', (string) ($cam['placa'] ?? '')]);
     return $out;
+}
+
+/* 1.9.94: ¿el chofer que se asigna ya tiene otro servicio sin entregar? Devuelve el mensaje o ''. Solo se revisa al asignar
+   (cambia el chofer o se crea el servicio): un servicio que ya existía así no queda bloqueado. Se identifica por id o por cédula. */
+function chofer_ocupado($path, $old, $new) {
+    if (($new['estado'] ?? '') === 'entregado' || !empty($new['ejemplo'])) return '';
+    $id = fn($c) => trim((string) ($c['conId'] ?? '')); $ced = fn($c) => preg_replace('/\D/', '', (string) ($c['cedula'] ?? ''));
+    $nuevos = [];
+    foreach (['conductor', 'conductor2'] as $k) { $c = (array) ($new[$k] ?? []); if ($id($c) === '' && strlen($ced($c)) < 5) continue;
+        $antes = false; foreach (['conductor', 'conductor2'] as $k2) { $o = (array) ($old[$k2] ?? []); if (($id($c) !== '' && $id($o) === $id($c)) || (strlen($ced($c)) >= 5 && $ced($o) === $ced($c))) $antes = true; }
+        if (!$antes) $nuevos[] = $c; }
+    if (!$nuevos) return '';
+    foreach (q("SELECT path, data FROM docs WHERE coll='servicios' AND eliminado=0 AND path<>?", [$path])->fetchAll() as $r) {
+        $d = json_decode((string) $r['data'], true); if (!is_array($d) || ($d['estado'] ?? '') === 'entregado' || !empty($d['ejemplo']) || !empty($d['archivado'])) continue;
+        foreach ($nuevos as $c) foreach (['conductor', 'conductor2'] as $k) { $o = (array) ($d[$k] ?? []);
+            if (($id($c) !== '' && $id($o) === $id($c)) || (strlen($ced($c)) >= 5 && $ced($o) === $ced($c)))
+                return 'El chofer ' . trim((string) ($c['nombre'] ?? $o['nombre'] ?? '')) . ' ya tiene el servicio ' . ($d['numero'] ?? '') . ' sin entregar. Un chofer no puede manejar dos camiones a la vez: entregue o cambie ese servicio primero.'; }
+    }
+    return '';
 }

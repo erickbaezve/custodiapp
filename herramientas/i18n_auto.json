@@ -26913,5 +26913,155 @@
 "fotos. Pruebe con otras o tómelas con la cámara.",
 "photos. Try others or take them with the camera.",
 "fotos. Tente outras ou tire com a câmera."
+],
+[
+"Aprobar y aplicar",
+"Approve and apply",
+"Aprovar e aplicar"
+],
+[
+"Cambios aprobados y aplicados a la ficha.",
+"Changes approved and applied to the record.",
+"Alterações aprovadas e aplicadas ao cadastro."
+],
+[
+"Cambios de datos por aprobar",
+"Data changes to approve",
+"Alterações de dados para aprovar"
+],
+[
+"Corrija o actualice sus datos. Los cambios llegan a la sala de control y se aplican cuando los apruebe.",
+"Correct or update your data. The changes go to the control room and are applied once approved.",
+"Corrija ou atualize seus dados. As alterações chegam à central de controle e são aplicadas quando aprovadas."
+],
+[
+"El nombre y el documento solo los cambia la sala.",
+"Only the control room can change the name and ID document.",
+"Somente a central pode alterar o nome e o documento."
+],
+[
+"Enviado a la sala para su aprobación.",
+"Sent to the control room for approval.",
+"Enviado à central para aprovação."
+],
+[
+"Enviar a aprobación",
+"Send for approval",
+"Enviar para aprovação"
+],
+[
+"Escriba el motivo del rechazo.",
+"Write the reason for the rejection.",
+"Escreva o motivo da recusa."
+],
+[
+"La sala aprobó su última solicitud.",
+"The control room approved your last request.",
+"A central aprovou sua última solicitação."
+],
+[
+"La sala rechazó su última solicitud.",
+"The control room rejected your last request.",
+"A central recusou sua última solicitação."
+],
+[
+"Los custodios y choferes piden corregir sus datos (vehículo, placa, licencia, vencimientos, fotos) desde su panel. Al aprobar, los cambios pasan a su ficha y a sus servicios.",
+"Escorts and drivers request corrections to their data (vehicle, plate, license, expiry dates, photos) from their panel. When approved, the changes go to their record and their trips.",
+"Escoltas e motoristas pedem correções dos seus dados (veículo, placa, carteira, vencimentos, fotos) pelo seu painel. Ao aprovar, as alterações vão para o cadastro e para os serviços."
+],
+[
+"Marca y modelo del vehículo",
+"Vehicle make and model",
+"Marca e modelo do veículo"
+],
+[
+"Motivo del rechazo (lo verá el custodio o chofer):",
+"Reason for rejection (the escort or driver will see it):",
+"Motivo da recusa (o escolta ou motorista verá):"
+],
+[
+"No hay cambios para enviar.",
+"There are no changes to send.",
+"Não há alterações para enviar."
+],
+[
+"No se encontró la solicitud.",
+"The request was not found.",
+"A solicitação não foi encontrada."
+],
+[
+"Su solicitud del",
+"Your request from",
+"Sua solicitação de"
+],
+[
+"Su usuario no está ligado a una ficha de custodio o chofer.",
+"Your user is not linked to an escort or driver record.",
+"Seu usuário não está vinculado a um cadastro de escolta ou motorista."
+],
+[
+"está esperando la aprobación de la sala. Si envía otra, reemplaza a la anterior.",
+"is waiting for the control room's approval. If you send another, it replaces the previous one.",
+"está aguardando a aprovação da central. Se enviar outra, ela substitui a anterior."
+],
+[
+"El chofer",
+"The driver",
+"O motorista"
+],
+[
+"Marque quién está en el punto de salida.",
+"Mark who is at the departure point.",
+"Marque quem está no ponto de saída."
+],
+[
+"Marque solo a quienes llegaron. Si el servicio va sin custodio, marque solo al chofer.",
+"Mark only those who arrived. If the trip has no escort, mark only the driver.",
+"Marque apenas quem chegou. Se o serviço vai sem escolta, marque apenas o motorista."
+],
+[
+"Ver paradas",
+"View stops",
+"Ver paradas"
+],
+[
+"sin entregar. Un chofer no puede manejar dos camiones a la vez: entregue o cambie ese servicio primero.",
+"not yet delivered. A driver cannot drive two trucks at once: deliver or change that trip first.",
+"não entregue. Um motorista não pode dirigir dois caminhões ao mesmo tempo: entregue ou altere esse serviço primeiro."
+],
+[
+"¿Quién está en el punto de salida?",
+"Who is at the departure point?",
+"Quem está no ponto de saída?"
+],
+[
+"llegaron al punto de salida",
+"arrived at the departure point",
+"chegaram ao ponto de saída"
+],
+[
+"y están esperando que carguen el camión.",
+"and are waiting for the truck to be loaded.",
+"e estão esperando o caminhão ser carregado."
+],
+[
+"Editar destinatarios",
+"Edit recipients",
+"Editar destinatários"
+],
+[
+"hecha",
+"done",
+"feita"
+],
+[
+"hechas",
+"done",
+"feitas"
+],
+[
+"Mapa",
+"Map",
+"Mapa"
 ]
 ]

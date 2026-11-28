@@ -58,11 +58,20 @@ class Api(private val store: Almacen) {
             val o = ByteArrayOutputStream()
             fun campo(n: String, v: String) { o.write("--$b\r\nContent-Disposition: form-data; name=\"$n\"\r\n\r\n$v\r\n".toByteArray()) }
             campo("id", id); campo("carpeta", carpeta); sello?.let { campo("sello", it.toString()) }
-            o.write("--$b\r\nContent-Disposition: form-data; name=\"archivo\"; filename=\"$id.${if (mime == "image/png") "png" else "jpg"}\"\r\nContent-Type: $mime\r\n\r\n".toByteArray())
+            o.write("--$b\r\nContent-Disposition: form-data; name=\"archivo\"; filename=\"$id.${when { mime == "image/png" -> "png"; mime.startsWith("audio/") -> "m4a"; else -> "jpg" }}\"\r\nContent-Type: $mime\r\n\r\n".toByteArray())
             o.write(bytes); o.write("\r\n--$b--\r\n".toByteArray())
             c.setFixedLengthStreamingMode(o.size())
             c.outputStream.use { o.writeTo(it) }
             leer(c)
+        } catch (e: IOException) { throw ErrorApi(-1, null, "sin red", sinRed = true) }
+    }
+
+    /** Descarga una foto o nota de voz del servidor (r=foto, con la sesión). */
+    suspend fun bajar(id: String): ByteArray = withContext(Dispatchers.IO) {
+        try {
+            val c = abrir(url("foto&id=") + java.net.URLEncoder.encode(id, "UTF-8"), "GET", 60000); c.setRequestProperty("Accept", "*/*")
+            if (c.responseCode != 200) throw ErrorApi(c.responseCode, null, "Error " + c.responseCode)
+            c.inputStream.use { it.readBytes() }
         } catch (e: IOException) { throw ErrorApi(-1, null, "sin red", sinRed = true) }
     }
 

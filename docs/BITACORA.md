@@ -31,6 +31,50 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.94 · 28 de noviembre de 2026 (Claude) — Mis datos con aprobación, un chofer por camión y el servicio más claro
+
+**Pedidos del dueño**
+- «El custodio puede editar los datos de su carro… toda la información del formulario de custodios o choferes; la sala debe aprobar, en todo el sistema.»
+- Destinatarios mal ajustados en el celular, y la ventana de editar cerraba el teclado.
+- Muchas paradas: un desplegable.
+- Salida y entrega como ubicación.
+- «¿Quién es el custodio o el chofer en el punto de salida? A veces va solo el chofer.»
+- Destinatarios también en el servicio en ruta.
+- «Los choferes no deben manejar 2 camiones al mismo tiempo; el custodio sí.»
+
+**Qué se hizo**
+- `servidor/lib/ficha_cambio.php` (nuevo) y las rutas `ficha_mia`, `ficha_solicitar` y `ficha_resolver` en `api/index.php`.
+  - Lista blanca de campos:
+    - custodio: contacto, vehículo, placa, tipo, armado, vencimientos y fotos;
+    - chofer: contacto, licencia, vencimientos y fotos de la licencia.
+  - Nombre y documento no se piden: son la identidad de ingreso.
+  - Hay una solicitud por usuario, en `fichacambios/<uid>`. El custodio la lee en la sincronización; nadie la escribe directo, ni siquiera el operador.
+  - Para resolverla hace falta ser coordinador, u operador con el permiso «registros».
+  - Al aprobar, en una transacción: se actualiza la ficha, `fichas_propagar` lo lleva a los servicios, y el teléfono, el correo o el Telegram nuevos pasan a la invitación.
+  - Las fotos de su propia ficha se pueden ver (`r=foto`).
+- `docs.php`: `chofer_ocupado()`. `sync` rechaza el servicio si el chofer asignado ya tiene otro sin entregar.
+  - Compara por id y por cédula.
+  - Solo revisa cuando cambia el chofer, así que los servicios viejos no se bloquean.
+- `rastreo.html`:
+  - Menú → «Mis datos» (custodio/chofer): `misDatosHtml`, `fmEnviar`.
+  - Menú y «Más» → «Cambios de datos por aprobar» (`vFichaCambios`, `fcResolver`), con su ícono.
+  - `parPlegable` (paradas en `<details>`), `ptVer` con `.dptos2` (salida/entrega como ubicación) y `destVer` (destinatarios en ruta).
+  - `presentesOpc`/`presentesHtml`: en «En el punto de salida», la sala marca quién está. El custodio o chofer se marca solo. `esperaTxt` dice «Chofer X y Custodio Y llegaron…».
+  - `conOcupado` en `selCon`/`selCon2`.
+  - Destinatarios en el celular: casilla de 20 px y el nombre a la izquierda.
+  - El `resize` ya no redibuja mientras hay un campo con foco ni con la ventana del destinatario abierta.
+  - `.dlgov` centrada, con 100dvh.
+- `docs/INSTRUCTIVO-CONVOY.md` (nuevo).
+- Pruebas: `v1994_ficha_cambio.php` (20), `v1994_chofer_unico.php` (7) y `v1994_web_sala.js` (12).
+- `v1987_seguridad.js`: `ficha_mia` y `ficha_solicitar` pasan a ser rutas «propias».
+
+**Problemas encontrados**
+- El teclado se cerraba al editar un destinatario. Causa: el listener de `resize` (7476) redibujaba la vista «servicios/detalle», y el foco no se devolvía porque la ventana no está dentro de `.modal`.
+- En la app nativa las horas se mostraban en UTC: `t.take(16)` mostraba 03:06 en vez de 22:06 del día anterior. Corregido en la app 1.3.0.
+
+**Pendiente**
+- Avisar por Telegram a la sala cuando llega una solicitud de «Mis datos». Hoy se ve en el menú, con contador.
+
 ## 1.9.93 · 28 de noviembre de 2026 (Claude) — Mapa de paradas a pantalla completa + APK nativa de prueba
 
 **Pedido (con capturas):** «Al darle elegir en el mapa el formulario o mapa sale mal, sale es arriba». «Continúa y dame la app también».
@@ -69,6 +113,43 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 **App 1.2.3 (28-nov):** «WhatsApp, llamar y Telegram con sus iconos, sin texto» → `ui/Contacto.kt` `BotonesContacto`: botones de solo icono (trazos SVG de la web como `ImageVector`, colores de marca #25D366 y #229ED9), con descripción accesible traducida.
 
 **App 1.2.4 (28-nov, pedido: «el botón de crear reporte flotante, la barra inferior flotante, que se vea más dinámica»):** inicio sin barra de navegación fija: `HorizontalFloatingToolbar` vibrante (Expressive) que se esconde al bajar y vuelve al subir (`exitAlwaysScrollBehavior`), con pestañas que se estiran mostrando el nombre de la seleccionada y botón flotante integrado «Crear reporte» (abre el reporte del servicio en curso, o el de inicio si aún no sale) o «Chat» si no hay servicio. En el servicio: `MediumExtendedFloatingActionButton` «Enviar reporte» que se encoge a icono mientras se desplaza, y encabezado que se colapsa con el desplazamiento; se quitó el botón de reporte dentro de la lista. La forma del estado gira despacio mientras el servicio va en ruta. Las capturas apagan las animaciones infinitas (`Movimiento.continuo=false`). Archivos: `Inicio.kt`, `ServicioDetalle.kt`, `MainActivity.kt`, `Animaciones.kt`, `CapturasTest.kt`. Problema: faltaba `import animateFloat` (extensión de `InfiniteTransition`).
+
+**App 1.3.0 (28-nov, pedidos del dueño: «¿qué le falta frente a la PWA? Notas de voz, menú hamburguesa, el custodio edita su carro con aprobación, placas, camión resaltado, salida y entrega, paradas, GPS discreto, espacios y letras, tarjetas iguales, botones de vista, precintos, convoy, formulario de entrega, membresía vencida»)**
+
+Hecho:
+- **Notas de voz** en el chat. `Grabadora`: AAC en MP4, 24 kb/s, máximo 3 min. El audio sube por la cola y el mensaje sale con `audio:<id>`. `NotaVoz` reproduce con avance ondulado; `Api.bajar` descarga el archivo y lo guarda en caché.
+- **Menú lateral** (`Menu.kt`) con:
+  - Mis datos, chat y sincronizar;
+  - Preferencias: formato de hora, apariencia e idioma (Android 13+ usa `LocaleManager`; antes, `attachBaseContext`);
+  - Ayuda, Acerca de y cerrar sesión.
+- **Mis datos** (`MisDatos.kt`): formulario por bloques, calendario de Material 3, fotos con cámara o galería que suben enseguida, y el estado de la solicitud. Usa `r=ficha_*` de 1.9.94.
+- **Horas locales** (`fechaHora`): antes se mostraba UTC (03:06 en vez de 22:06). Respetan el formato de 12 o 24 h.
+- **Placa como placa** (`Placa`).
+- **Camión resaltado** (`TarjetaCamion`, con ícono en forma expresiva).
+- **Equipo del servicio**: placa, moto o carro, y armado o no armado del custodio.
+- **Salida y entrega** unidas por una línea (`TarjetaRecorrido`).
+- **Paradas** en línea de tiempo, con «Llegué» o «Salí» en la próxima (`LineaParadas`).
+- **Ubicación discreta**: un punto con «Ubicación activa · hace N min». Al tocarlo se abren consejos y el atajo para quitar el ahorro de batería (`IndicadorUbicacion`, a partir de `GpsServicio.estado`).
+- **Tarjetas iguales** para todos los servicios (`TarjetaServicio`; ya no hay una «protagonista» más grande).
+- **Botones de vista** (tarjetas o lista), que se recuerdan.
+- **Precintos** a todo el ancho, máximo 2 por fila.
+- **Contacto del operador**: un solo botón de llamar.
+- **Convoy**:
+  - `convoyDe`, que no cuenta los entregados;
+  - tarjeta del convoy en el servicio;
+  - en el reporte, el interruptor «Reporte para todo el convoy»: el mismo reporte por camión con `convoyGrupo`; la entrega nunca va al convoy.
+- **Entrega por bloques**: quién recibe (tipo de documento en lista), estado de la carga (si es parcial o con daños, exige el detalle), precintos al llegar (verificación con la cámara), firma, y fotos con la indicación de la remisión.
+- **Membresía vencida**: el servidor responde 402 «licencia». La app no cierra la sesión, muestra el aviso y guarda todo en la cola.
+- Pruebas:
+  - `Version130Test`: hora local, 12/24 h, Mis datos, nota de voz, convoy y entrega parcial.
+  - Capturas nuevas: menú, mis datos, inglés, membresía vencida y vista de lista.
+
+Problemas encontrados:
+- Una prueba de capturas no terminaba: el reloj de `IndicadorUbicacion` (`while(true) delay`) hacía avanzar sin fin el reloj virtual de Robolectric. Ahora depende de `Movimiento.continuo`.
+- `aparecer()` dejaba invisibles las tarjetas en las capturas: ahora arranca en 1 cuando no hay movimiento.
+- `ExposedDropdownMenu` no resolvía con material3 1.5: se usa `DropdownMenu`.
+
+**iPhone, iPad y Mac**: maquetas con las mismas funciones, estilo Liquid Glass, en `docs/nativo/ios-maquetas/` (HTML + PNG). No son la app compilada: esa se compila en GitHub Actions con macOS.
 
 **Pendiente:** iPhone (SwiftUI + Liquid Glass, compilar en GitHub Actions macOS); chat con la sala; SMS sin señal en Android (existe en la app actual); firma de la APK de producción (llave del dueño); probar en teléfonos reales.
 

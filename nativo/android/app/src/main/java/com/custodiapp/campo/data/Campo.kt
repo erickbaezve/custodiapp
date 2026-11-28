@@ -22,6 +22,8 @@ import java.io.File
 data class Estado(
     val docs: JSONObject = JSONObject(), val enLinea: Boolean = true, val pendientes: Int = 0,
     val sesion: Boolean = false, val vencida: Boolean = false, val version: Long = 0,
+    /** 1.3.0: membresía de la empresa vencida o suspendida (el servidor responde 402 «licencia»): el aviso para mostrar. */
+    val licencia: String = "",
 )
 
 /**
@@ -42,8 +44,8 @@ object Campo {
         if (almacen.token.isNotEmpty()) arrancar()
     }
 
-    private fun publicar(enLinea: Boolean = _estado.value.enLinea, vencida: Boolean = false) {
-        _estado.value = Estado(almacen.docs(), enLinea, almacen.cola().length(), almacen.token.isNotEmpty(), vencida, System.nanoTime())
+    private fun publicar(enLinea: Boolean = _estado.value.enLinea, vencida: Boolean = false, licencia: String = "") {
+        _estado.value = Estado(almacen.docs(), enLinea, almacen.cola().length(), almacen.token.isNotEmpty(), vencida, System.nanoTime(), licencia)
     }
 
     fun perfil(): JSONObject = almacen.docs().optJSONObject("perfiles/" + almacen.uid) ?: JSONObject()
@@ -112,10 +114,16 @@ object Campo {
     fun fotoLocal(id: String): File? = File(almacen.fotosDir, "$id.img").takeIf { it.exists() }
 
     /** Envía un reporte: propuesta para la sala (la aprueba un operador o el bot). */
-    fun enviarReporte(s: Servicio, b: Borrador, entrega: Boolean) {
-        val uid = almacen.uid; val nom = perfil().optString("nombre").ifEmpty { almacen.nombre }
-        encolarDoc("set", "propuestas/$uid", JSONObject().put("nombre", nom).put("escoltaId", perfil().optString("escoltaId")).put("t", ahoraIso()))
-        encolarDoc("set", "propuestas/$uid/items/" + nuevoId(), armarPropuesta(s, b, entrega, uid, nom))
+    fun enviarReporte(s: Servicio, b: Borrador, entrega: Boolean, convoy: List<Servicio> = emptyList()) {
+        val uid = almacen.uid; val nom = perfil().optString("nombre").ifEmpty { almacen.nombre }; val t = ahoraIso()
+        encolarDoc("set", "propuestas/$uid", JSONObject().put("nombre", nom).put("escoltaId", perfil().optString("escoltaId")).put("t", t))
+        // 1.3.0: «Reporte para todo el convoy»: el mismo reporte para cada camión, con el mismo grupo (la sala lo aprueba de una vez).
+        // La entrega nunca va al convoy: cada camión tiene su firma y sus precintos.
+        val otros = if (entrega) emptyList() else convoy.filter { it.id != s.id }
+        val grupo = if (otros.isNotEmpty()) "cv" + System.currentTimeMillis().toString(36) else ""
+        (listOf(s) + otros).forEach { x -> val o = armarPropuesta(x, b, entrega, uid, nom, t)
+            if (grupo.isNotEmpty()) o.put("convoyGrupo", grupo).put("convoy", s.convoy)
+            encolarDoc("set", "propuestas/$uid/items/" + nuevoId(), o) }
     }
 
     /* ---------------- sincronización ---------------- */
@@ -156,18 +164,35 @@ object Campo {
             almacen.cursor = r.optLong("cursor", almacen.cursor)
             publicar(enLinea = true)
         } catch (e: ErrorApi) {
-            if (e.status == 401) { lazo?.cancel(); almacen.cerrarSesion(); publicar(enLinea = true, vencida = true) } else publicar(enLinea = !e.sinRed)
+            if (e.status == 401) { lazo?.cancel(); almacen.cerrarSesion(); publicar(enLinea = true, vencida = true) }
+            // membresía vencida: no se cierra la sesión ni se borra nada; lo registrado queda en el teléfono hasta que la empresa renueve
+            else if (e.status == 402 && e.codigo == "licencia") publicar(enLinea = true, licencia = e.message.orEmpty())
+            else publicar(enLinea = !e.sinRed)
         }
     }
 
     /* ---------------- chat con la sala (mismo formato que la web) ---------------- */
-    fun enviarChat(texto: String) {
-        val uid = almacen.uid; val cid = chatId(perfil(), uid); val t = ahoraIso(); val txt = texto.trim(); if (txt.isEmpty()) return
-        encolarDoc("set", "chats/$cid/msgs/" + nuevoId(), JSONObject().put("t", t).put("de", "escolta").put("nombre", "").put("texto", txt).put("audio", ""))
+    fun enviarChat(texto: String, audio: String = "") {
+        val uid = almacen.uid; val cid = chatId(perfil(), uid); val t = ahoraIso(); val txt = texto.trim(); if (txt.isEmpty() && audio.isEmpty()) return
+        encolarDoc("set", "chats/$cid/msgs/" + nuevoId(), JSONObject().put("t", t).put("de", "escolta").put("nombre", "").put("texto", txt).put("audio", audio))
         val cur = almacen.docs().optJSONObject("chats/$cid") ?: JSONObject()
-        encolarDoc("set", "chats/$cid", JSONObject(cur.toString()).put("ultimo", t).put("ultimoTexto", txt.take(80)).put("de", "escolta")
+        encolarDoc("set", "chats/$cid", JSONObject(cur.toString()).put("ultimo", t).put("ultimoTexto", txt.ifEmpty { "Nota de voz" }.take(80)).put("de", "escolta")
             .put("nombre", perfil().optString("nombre").ifEmpty { almacen.nombre }).put("noLeidoSala", cur.optInt("noLeidoSala", 0) + 1))
     }
+    /** 1.3.0: nota de voz (AAC en MP4, como la web en iPhone): el audio sube primero y el mensaje sale cuando ya está en el servidor. */
+    fun enviarNota(bytes: ByteArray) { if (bytes.size < 800) return; enviarChat("", encolarFoto(bytes, "chat", "audio/mp4", null)) }
+    /** Archivo del servidor (foto o nota de voz) para verlo o escucharlo; queda en caché. */
+    suspend fun archivo(id: String, cache: java.io.File): java.io.File {
+        fotoLocal(id)?.let { return it }
+        val f = java.io.File(cache, "a_$id"); if (f.exists() && f.length() > 0) return f
+        f.writeBytes(api.bajar(id)); return f
+    }
+
+    /* ---------------- 1.3.0: mis datos (la sala aprueba los cambios de la ficha) ---------------- */
+    suspend fun fichaMia(): JSONObject = api.post("ficha_mia")
+    suspend fun fichaSolicitar(campos: JSONObject, nota: String): JSONObject = api.post("ficha_solicitar", JSONObject().put("campos", campos).put("nota", nota))
+    /** Foto de la ficha: sube enseguida (la solicitud la nombra). Devuelve su id. */
+    suspend fun subirFotoFicha(bytes: ByteArray, carpeta: String): String { val id = nuevoId(); api.subirFoto(id, carpeta, bytes, "image/jpeg", null); return id }
     fun chatLeido() {
         val cid = chatId(perfil(), almacen.uid); val cur = almacen.docs().optJSONObject("chats/$cid") ?: return
         if (cur.optInt("noLeidoEsc", 0) > 0) encolarDoc("set", "chats/$cid", JSONObject(cur.toString()).put("noLeidoEsc", 0))

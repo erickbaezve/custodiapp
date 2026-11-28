@@ -39,11 +39,24 @@ import com.custodiapp.campo.ui.pantallas.PantallaServidor
 import com.custodiapp.campo.ui.theme.TemaCampo
 import org.json.JSONObject
 
-class CampoApp : Application() { override fun onCreate() { super.onCreate(); Campo.iniciar(this) } }
+class CampoApp : Application() { override fun onCreate() { super.onCreate(); com.custodiapp.campo.data.Pref.iniciar(this); Campo.iniciar(this) } }
+
+/** 1.3.0: idioma elegido en el menú. Android 13+ lo guarda el sistema (por app); antes, se aplica al crear la pantalla. */
+fun aplicarIdioma(a: android.app.Activity, idioma: String) {
+    com.custodiapp.campo.data.Pref.ponerIdioma(idioma)
+    if (Build.VERSION.SDK_INT >= 33) a.getSystemService(android.app.LocaleManager::class.java).applicationLocales = android.os.LocaleList.forLanguageTags(idioma)
+    else a.recreate()
+}
 
 class MainActivity : ComponentActivity() {
     private val permisos = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
         if (r[Manifest.permission.ACCESS_FINE_LOCATION] == true) GpsServicio.encender(this)
+    }
+
+    override fun attachBaseContext(base: android.content.Context) {
+        com.custodiapp.campo.data.Pref.iniciar(base); val i = com.custodiapp.campo.data.Pref.idioma
+        if (Build.VERSION.SDK_INT < 33 && i.isNotEmpty()) { val c = android.content.res.Configuration(base.resources.configuration); c.setLocale(java.util.Locale.forLanguageTag(i)); java.util.Locale.setDefault(java.util.Locale.forLanguageTag(i)); super.attachBaseContext(base.createConfigurationContext(c)) }
+        else super.attachBaseContext(base)
     }
 
     override fun onCreate(b: Bundle?) {
@@ -51,6 +64,9 @@ class MainActivity : ComponentActivity() {
         setContent {
             TemaCampo { androidx.compose.material3.Surface(color = androidx.compose.material3.MaterialTheme.colorScheme.background) {
                 val e by Campo.estado.collectAsStateWithLifecycle()
+                // barras del sistema con el color de la apariencia elegida (claro u oscuro aunque el teléfono esté en otro)
+                val oscuro = when (com.custodiapp.campo.data.Pref.tema) { "claro" -> false; "oscuro" -> true; else -> androidx.compose.foundation.isSystemInDarkTheme() }
+                LaunchedEffect(oscuro) { val st = if (oscuro) androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT) else androidx.activity.SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT); enableEdgeToEdge(st, st) }
                 var servidor by remember { mutableStateOf(Campo.almacen.servidor) }
                 val nav = rememberNavController()
                 // con un servicio en curso, el GPS se enciende solo (y el servidor lo apaga cuando ya no hay servicio)
@@ -72,7 +88,8 @@ class MainActivity : ComponentActivity() {
                         popExitTransition = { slideOutHorizontally(spring(dampingRatio = 0.9f, stiffness = 380f)) { it / 3 } + fadeOut(tween(200)) }) {
                         composable("inicio") { PantallaInicio(e, abrirChat = { nav.navigate("chat") }, reportar = { id ->
                             val enRuta = e.docs.optJSONObject("servicios/$id")?.optString("inicioRuta").orEmpty().isNotEmpty()
-                            nav.navigate("reporte/$id/" + if (enRuta) "REPORTE" else "INICIO") }) { nav.navigate("servicio/$it") } }
+                            nav.navigate("reporte/$id/" + if (enRuta) "REPORTE" else "INICIO") }, misDatos = { nav.navigate("misdatos") }, cambiarIdioma = { aplicarIdioma(this@MainActivity, it) }) { nav.navigate("servicio/$it") } }
+                        composable("misdatos") { com.custodiapp.campo.ui.pantallas.PantallaMisDatos(e) { nav.popBackStack() } }
                         composable("chat") { com.custodiapp.campo.ui.pantallas.PantallaChat(e) { nav.popBackStack() } }
                         composable("historial/{id}") { be -> com.custodiapp.campo.ui.pantallas.PantallaHistorial(e, be.arguments?.getString("id").orEmpty()) { nav.popBackStack() } }
                         composable("servicio/{id}") { be ->

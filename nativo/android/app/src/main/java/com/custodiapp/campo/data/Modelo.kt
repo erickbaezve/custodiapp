@@ -102,6 +102,7 @@ fun validar(b: Borrador, entrega: Boolean): String? {
     if (!entrega && b.novedadTipo.isBlank()) return "err_novedad"
     if (b.novedadTipo == "Otra novedad" && b.novedad.isBlank()) return "err_otra"
     if (entrega && (b.recibeNombre.isBlank() || b.recibeDoc.isBlank())) return "err_recibe"
+    if (entrega && b.entregaTipo in listOf("parcial", "danos") && b.entregaDet.isBlank()) return "err_ent_det" // 1.3.0: sin detalle la sala no sabe qué pasó
     if (entrega && b.firma.isEmpty() && b.fotos.isEmpty()) return "err_firma"
     return null
 }
@@ -181,10 +182,10 @@ fun enlaceNavegar(coords: String, lugar: String): String {
 }
 
 /* ---------- chat con la sala ---------- */
-data class Mensaje(val id: String, val t: String, val deSala: Boolean, val nombre: String, val texto: String)
+data class Mensaje(val id: String, val t: String, val deSala: Boolean, val nombre: String, val texto: String, val audio: String = "")
 fun chatId(perfil: JSONObject, uid: String) = perfil.optString("escoltaId").ifEmpty { uid }
 fun mensajes(docs: JSONObject, cid: String): List<Mensaje> = docs.keys().asSequence().filter { it.startsWith("chats/$cid/msgs/") }.mapNotNull { p ->
-    docs.optJSONObject(p)?.let { m -> Mensaje(p.substringAfterLast('/'), m.optString("t"), m.optString("de") != "escolta", m.optString("nombre"), m.optString("texto").ifEmpty { if (m.optString("audio").isNotEmpty()) "🎤" else "" }) }
+    docs.optJSONObject(p)?.let { m -> Mensaje(p.substringAfterLast('/'), m.optString("t"), m.optString("de") != "escolta", m.optString("nombre"), m.optString("texto"), m.optString("audio")) }
 }.sortedBy { it.t }.toList()
 fun noLeidos(docs: JSONObject, cid: String) = docs.optJSONObject("chats/$cid")?.optInt("noLeidoEsc", 0) ?: 0
 
@@ -229,3 +230,15 @@ fun abrevCiudad(c: String, docs: JSONObject): String {
 }
 fun Servicio.rutaCorta(docs: JSONObject) = abrevCiudad(origen, docs).ifEmpty { "—" } + " → " + abrevCiudad(destino, docs).ifEmpty { "—" }
 fun Servicio.rutaLarga() = origen.substringBefore(" (") + " → " + destino.substringBefore(" (")
+
+/* ---------- 1.3.0: convoy (1.9.59 de la web) ---------- */
+/** Nombre del convoy del servicio («Convoy Valencia 24-nov»); vacío si sale solo. */
+val Servicio.convoy get() = d.optString("convoy").trim()
+/** Los camiones del mismo convoy que tiene esta persona y aún no se entregan (incluye el propio), en el orden de la guía. */
+fun convoyDe(docs: JSONObject, perfil: JSONObject, s: Servicio): List<Servicio> {
+    val c = s.convoy.lowercase(); if (c.isEmpty()) return emptyList()
+    return misServicios(docs, perfil).filter { it.convoy.lowercase() == c && it.estado != "entregado" }.sortedBy { it.numero }.takeIf { it.size > 1 } ?: emptyList()
+}
+
+/** Tipos de documento de quien recibe (los mismos de la web: TIPOS_DOC). */
+val TIPOS_DOC = listOf("V", "E", "CC", "CE", "PA", "PPT", "TI", "RIF", "OT")

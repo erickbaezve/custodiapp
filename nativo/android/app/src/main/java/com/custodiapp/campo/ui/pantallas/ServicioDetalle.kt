@@ -90,6 +90,10 @@ import com.custodiapp.campo.data.destinoDir
 import com.custodiapp.campo.data.destinoExactoCoords
 import com.custodiapp.campo.data.manifiesto
 import com.custodiapp.campo.ui.aparecer
+import com.custodiapp.campo.ui.TarjetaCamion
+import com.custodiapp.campo.ui.TarjetaRecorrido
+import com.custodiapp.campo.ui.LineaParadas
+import com.custodiapp.campo.ui.VehiculoCustodio
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.runtime.getValue
@@ -150,7 +154,7 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
                         Column(Modifier.weight(1f)) {
                             Text(nombreEstado(s.estado), style = MaterialTheme.typography.titleLargeEmphasized)
                             Text(stringResource(R.string.ultima_ubicacion) + ": " + s.ubicacion.ifBlank { stringResource(R.string.sin_reportar) }, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            if (s.actualizado.isNotBlank()) Text(s.actualizado.take(16).replace('T', ' '), style = MaterialTheme.typography.labelSmall)
+                            if (s.actualizado.isNotBlank()) Text(com.custodiapp.campo.data.fechaHora(s.actualizado, ctx), style = MaterialTheme.typography.labelSmall)
                         }
                     }
                 }
@@ -161,7 +165,7 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
                     com.custodiapp.campo.ui.GuiaBarras(s.numero)
                     com.custodiapp.campo.ui.Sellos(s.precintos, stringResource(R.string.sin_precinto), stringResource(R.string.precinto))
                     com.custodiapp.campo.ui.ProgresoServicio(s.avance(), if (s.inicioRuta.isEmpty()) stringResource(R.string.sin_iniciar) else s.origen.substringBefore(" ("), s.destino.substringBefore(" ("))
-                    ultimaProp?.let { p -> Text(stringResource(R.string.ultimo_enviado, p.optString("t").take(16).replace('T', ' '), revTxt(p.optString("rev"))), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    ultimaProp?.let { p -> Text(stringResource(R.string.ultimo_enviado, com.custodiapp.campo.data.fechaHora(p.optString("t"), ctx), revTxt(p.optString("rev"))), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
             }
             // avisos de vía de la sala
@@ -173,7 +177,7 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
                             Icon(Icons.Rounded.Warning, null); Spacer(Modifier.width(8.dp))
                             Column { Text(stringResource(R.string.aviso_via) + (a.optString("lugar").takeIf { it.isNotBlank() }?.let { " · $it" } ?: ""), style = MaterialTheme.typography.titleSmallEmphasized)
                                 Text(a.optString("texto"), style = MaterialTheme.typography.bodyMedium)
-                                Text(a.optString("por").ifBlank { stringResource(R.string.sala_nombre) } + " · " + a.optString("t").take(16).replace('T', ' '), style = MaterialTheme.typography.labelSmall) }
+                                Text(a.optString("por").ifBlank { stringResource(R.string.sala_nombre) } + " · " + com.custodiapp.campo.data.fechaHora(a.optString("t"), ctx), style = MaterialTheme.typography.labelSmall) }
                         }
                     }
                 }
@@ -205,29 +209,39 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
                     Accion(Icons.Rounded.History, stringResource(R.string.ver_historial)) { historial() }
                 }
             }
-            // datos del servicio
+            // 1.3.0: el camión resaltado, el equipo con la placa y el vehículo del custodio, la salida y la entrega con sus íconos, y las paradas
+            item { TarjetaCamion(s.placa, s.marca, s.d.optString("carga")) }
+            // convoy: los demás camiones que salen con este (el reporte puede ir a todos; la entrega, a cada uno)
+            val cv = com.custodiapp.campo.data.convoyDe(e.docs, e.docs.optJSONObject("perfiles/" + Campo.almacen.uid) ?: org.json.JSONObject(), s)
+            if (cv.isNotEmpty()) item {
+                Card(shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer), modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("🚚 " + stringResource(R.string.convoy) + " · " + s.d.optString("convoy") + " · " + stringResource(R.string.convoy_camiones, cv.size), style = MaterialTheme.typography.titleSmallEmphasized)
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { cv.forEach { com.custodiapp.campo.ui.Placa(it.placa.ifBlank { it.numero }) } }
+                    }
+                }
+            }
             item {
-                Seccion {
-                    Dato(stringResource(R.string.camion), listOf(s.placa, s.marca).filter { it.isNotBlank() }.joinToString(" · "))
+                Seccion(stringResource(R.string.equipo)) {
                     Persona(stringResource(R.string.chofer), s.persona("conductor"), s.telefono("conductor"), s.d.optJSONObject("conductor")?.optString("telegram").orEmpty())
-                    Persona(stringResource(R.string.custodio), s.persona("escolta"), s.telefono("escolta"), s.d.optJSONObject("escolta")?.optString("telegram").orEmpty())
-                    if (s.persona("escolta2").isNotBlank()) Persona(stringResource(R.string.custodio) + " 2", s.persona("escolta2"), s.telefono("escolta2"))
-                    Lugar(stringResource(R.string.salida), s.origenDir, s.origenCoords)
-                    Lugar(stringResource(R.string.entrega), s.destinoDir, s.destinoExactoCoords)
+                    if (s.persona("conductor2").isNotBlank()) Persona(stringResource(R.string.chofer) + " 2", s.persona("conductor2"), s.telefono("conductor2"))
+                    listOf("escolta", "escolta2").forEachIndexed { n, k -> val x = s.d.optJSONObject(k)
+                        if (x != null && x.optString("nombre").isNotBlank() && !(k == "escolta" && s.d.optBoolean("sinEscolta")))
+                            Persona(stringResource(R.string.custodio) + (if (n == 1) " 2" else ""), x.optString("nombre"), x.optString("tel"), x.optString("telegram")) {
+                                VehiculoCustodio(x.optString("vehiculo"), x.optString("tipoVeh"), if (x.has("armado")) x.optBoolean("armado") else null)
+                            }
+                    }
                     s.operador?.let { (n, t) -> Persona(stringResource(R.string.le_monitorea), n, t) }
                 }
             }
+            item { TarjetaRecorrido(s.origenDir.ifBlank { s.origen }, s.destinoDir.ifBlank { s.destino }, { abrir(ctx, enlaceNavegar(s.origenCoords, s.origenDir.ifBlank { s.origen })) }, { abrir(ctx, enlaceNavegar(s.destinoExactoCoords.ifBlank { s.destinoCoords }, s.destinoDir.ifBlank { s.destino })) }) }
             if (s.manifiesto.isNotEmpty()) item { Manifiesto(s.manifiesto) }
-            if (s.paradas.isNotEmpty()) item {
-                Seccion(stringResource(R.string.paradas)) {
-                    s.paradas.forEach { p -> Dato(stringResource(R.string.parada_n, p.i + 1, p.nombre), listOfNotNull(p.llego?.let { "🅿 " + it.drop(11).take(5) }, p.salio?.let { "▶ " + it.drop(11).take(5) }).joinToString("  ")) }
-                }
-            }
+            if (s.paradas.isNotEmpty()) item { LineaParadas(s.paradas, enRuta && s.estado != "entregado") { reportar(Modo.PARADA) } }
             val R0 = reportesDe(e.docs, sid).firstOrNull()
             if (R0 != null) item {
                 Seccion(stringResource(R.string.ultimo_reporte)) {
                     Text(nombreNovedad(R0.optString("novedadTipo")), style = MaterialTheme.typography.titleMedium)
-                    Text(listOf(R0.optString("ubicacion"), R0.optString("t").take(16).replace('T', ' ')).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(listOf(R0.optString("ubicacion"), com.custodiapp.campo.data.fechaHora(R0.optString("t"), ctx)).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             item { TarjetaSala(e, s.operador, chat) }
@@ -263,11 +277,10 @@ private fun Dato(k: String, v: String) {
 
 /** Persona del servicio con botones de llamar y WhatsApp (como la fila de contacto de la web). */
 @Composable
-private fun Persona(k: String, nombre: String, tel: String, tg: String = "") {
+private fun Persona(k: String, nombre: String, tel: String, tg: String = "", extra: (@Composable () -> Unit)? = null) {
     if (nombre.isBlank()) return
-    val ctx = LocalContext.current
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) { Text(k, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant); Text(nombre, style = MaterialTheme.typography.bodyLarge) }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) { Text(k, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant); Text(nombre, style = MaterialTheme.typography.bodyLarge); extra?.invoke() }
         if (tel.isNotBlank()) com.custodiapp.campo.ui.BotonesContacto(tel, telegram = tg, tam = 40.dp)
     }
 }
