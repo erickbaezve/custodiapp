@@ -164,6 +164,7 @@ P = [
     ("1.9.95: logo del cliente en los servicios de la app del custodio (solo el id), sin abrir la ficha del cliente", ["php", "pruebas/v1995_logo_cliente.php", str(srv)]),
     ("1.9.95: en «En Ruta» el servicio con reporte por aprobar sube al primer lugar", ["node", "pruebas/v1995_pend_primero.js"]),
     ("1.9.96: orden de reportes del custodio: punto de salida, inicio de ruta, normales", ["node", "pruebas/v1996_orden_reportes.js"]),
+    ("1.9.98: novedades antes de iniciar en la web (el servicio sigue en el itinerario)", ["node", "pruebas/v1998_novedad_antes.js"]),
     ("1.9.94: paradas plegables, salida/entrega como ubicación, destinatarios en ruta, quién está en la salida, chofer ocupado, Mis datos", ["node", "pruebas/v1994_web_sala.js"]),
     ("Navegación del custodio y chofer: API, permisos y OSRM propio (1.9.51)", ["node", "pruebas/v1951_navegar.js"]),
     ("Navegación del custodio y chofer: pantalla (1.9.51)", ["node", "pruebas/v1951_navegar_ui.js"]),

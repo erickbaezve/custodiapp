@@ -45,12 +45,18 @@ try {
     $T('convoy: el aviso dice cuántos camiones y sus placas', tgs_convoy_txt(doc_get($C1)) === '2 camiones · AB123CD, XY987ZW');
   }
   $T('un reporte sin convoy siempre avisa', tgs_aviso_toca($P3, ['rev' => 'pendiente']));
+  // 1.9.98: novedad antes de iniciar aprobada: el servicio sigue en el itinerario
+  $S2 = 's2' . $X; doc_put('servicios/' . $S2, ['numero' => 'PB-' . $X, 'estado' => 'programado'], 't');
+  $P4 = 'propuestas/' . $U . '/items/d' . $X;
+  doc_put($P4, ['servicioId' => $S2, 'numero' => 'PB-' . $X, 't' => gmdate('c'), 'ubicacion' => 'Patio', 'estado' => 'novedad', 'novedadTipo' => 'Vehículo varado antes de salir', 'porId' => $U, 'porNombre' => 'Ana', 'rev' => 'pendiente'], 't');
+  propuesta_resolver($cA, ['path' => $P4, 'aprobar' => true]); $s2 = doc_get('servicios/' . $S2);
+  $T('novedad antes de iniciar: el servicio sigue programado y sin inicio de ruta', ($s2['estado'] ?? '') === 'programado' && empty($s2['inicioRuta']) && ($s2['ultimaNovedad'] ?? '') !== '');
   $T('no enviar sin motivo no se permite', $falla(fn() => propuesta_resolver($cA, ['path' => $P2, 'aprobar' => false])) === 'Indique el motivo por el que no se envía.');
   $r2 = propuesta_resolver($cA, ['path' => $P2, 'aprobar' => false, 'motivo' => 'Foto borrosa']);
   $d2 = doc_get($P2);
   $T('no enviar deja el motivo para el custodio y no toca el servicio', $r2['rev'] === 'rechazado' && $d2['rev'] === 'rechazado' && $d2['motivo'] === 'Foto borrosa' && str_contains($d2['revisadoNombre'] ?? '', '(app)') && (doc_get('servicios/' . $S)['estado'] ?? '') === 'ruta');
 } catch (Throwable $e) { $T('error: ' . $e->getMessage() . ' @' . basename($e->getFile()) . ':' . $e->getLine(), false); }
 finally {
-  foreach (['servicios/' . $S, 'propuestas/' . $U . '/items/k1' . $X, 'propuestas/' . $U . '/items/k2' . $X, 'propuestas/' . $U . '/items/c' . $X, 'propuestas/' . $U . '/items/a' . $X, 'propuestas/' . $U . '/items/b' . $X, 'perfiles/op' . $X] as $k) try { doc_put($k, null, 't'); } catch (Throwable $e) {}
+  foreach (['servicios/' . $S, 'servicios/s2' . $X, 'propuestas/' . $U . '/items/d' . $X, 'propuestas/' . $U . '/items/k1' . $X, 'propuestas/' . $U . '/items/k2' . $X, 'propuestas/' . $U . '/items/c' . $X, 'propuestas/' . $U . '/items/a' . $X, 'propuestas/' . $U . '/items/b' . $X, 'perfiles/op' . $X] as $k) try { doc_put($k, null, 't'); } catch (Throwable $e) {}
   echo "\n$ok/$n\n"; exit($ok === $n ? 0 : 1);
 }

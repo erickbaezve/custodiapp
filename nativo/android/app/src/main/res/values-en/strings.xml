@@ -381,4 +381,5 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="chk_combustible">Enough fuel</string>
     <string name="chk_falta">Complete the check before leaving.</string>
     <string name="chk_detalle">Pre-departure check complete</string>
+    <string name="recaptcha_boton">I\'m not a robot</string>
 </resources>

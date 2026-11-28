@@ -240,6 +240,11 @@ function tgs_parada_opciones($s) {
     $o[] = ['a' => 'llego', 'i' => -1, 'n' => '', 't' => '🅿️ Llegada a otra parada (no programada)'];
     return $o;
 }
+/* 1.9.98: una novedad ANTES de iniciar (en espera, varado, carga no lista, suspendido…) no saca el servicio del itinerario: el servicio
+   sigue «programado» o pasa a «en cargue»; el reporte conserva su estado (y su alerta). Solo «Inicio de ruta» o un estado «en ruta» lo inician. */
+function tgs_estado_tras($s, $rep) { $se = (string) ($s['estado'] ?? 'programado'); $re = (string) ($rep['estado'] ?? '');
+    if (empty($s['inicioRuta']) && in_array($se, ['programado', 'cargue'], true) && ($rep['novedadTipo'] ?? '') !== 'Inicio de ruta' && !in_array($re, ['ruta', 'entregado'], true)) return $re === 'cargue' ? 'cargue' : $se;
+    return $re; }
 function tgs_publicar($sid, $s, $rep, $actor) {
     if (($rep['novedadTipo'] ?? '') === 'Inicio de ruta' && empty($s['inicioRuta']) && ($ven = fichas_vencidas($s, 'es'))) throw new DomainException('No se puede iniciar el servicio: documentos vencidos — ' . implode('; ', $ven) . '. Actualice la ficha antes de salir.');
     $cfg = doc_get('config/general') ?: []; $umbral = (int) (($cfg['marca']['demoraMin'] ?? 0) ?: 45);
@@ -250,7 +255,7 @@ function tgs_publicar($sid, $s, $rep, $actor) {
     $x = array_merge($x, tgs_parada_marcar($s, $rep)); // 1.9.89
     if (!empty($rep['recibe'])) $x['recibe'] = $rep['recibe']; if (!empty($rep['entregaTipo'])) { $x['entregaTipo'] = $rep['entregaTipo']; $x['entregaDet'] = (string) ($rep['entregaDet'] ?? ''); }
     $ahora = gmdate('Y-m-d\TH:i:s.v\Z'); $rid = 'tg' . bin2hex(random_bytes(8));
-    $s2 = array_merge($s, ['ubicacion' => $rep['ubicacion'], 'coords' => $rep['coords'], 'estado' => $rep['estado'], 'ultimaNovedad' => tgs_nov_txt($rep), 'ultimoNivel' => tgs_nivel($rep), 'actualizado' => $ahora, 'ultimoRep' => $rep['t'],
+    $s2 = array_merge($s, ['ubicacion' => $rep['ubicacion'], 'coords' => $rep['coords'], 'estado' => tgs_estado_tras($s, $rep), 'ultimaNovedad' => tgs_nov_txt($rep), 'ultimoNivel' => tgs_nivel($rep), 'actualizado' => $ahora, 'ultimoRep' => $rep['t'],
         'ultimoEnvio' => !empty($s['ultimoEnvio']) && $s['ultimoEnvio'] > $rep['t'] ? $s['ultimoEnvio'] : $rep['t'],
         'inicioRuta' => ($s['inicioRuta'] ?? null) ?: ((($rep['novedadTipo'] ?? '') === 'Inicio de ruta' || $rep['estado'] === 'ruta') ? $rep['t'] : null),
         'entregadoEn' => $rep['estado'] === 'entregado' ? (($s['entregadoEn'] ?? null) ?: $rep['t']) : null], $x);

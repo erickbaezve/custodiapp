@@ -6510,6 +6510,29 @@
         }
       }
     },
+    "recaptcha_boton": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I'm not a robot"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No soy un robot"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não sou um robô"
+          }
+        }
+      }
+    },
     "recaptcha_error": {
       "extractionState": "manual",
       "localizations": {

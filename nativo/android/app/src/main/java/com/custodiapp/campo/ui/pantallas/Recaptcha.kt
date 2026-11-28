@@ -1,5 +1,6 @@
 package com.custodiapp.campo.ui.pantallas
 
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import android.annotation.SuppressLint
@@ -24,10 +25,10 @@ import org.json.JSONObject
  */
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
-fun RecaptchaWeb(servidor: String, clave: String, v3: Boolean, oscuro: Boolean, idioma: String, alToken: (String) -> Unit, alError: () -> Unit) {
+fun RecaptchaWeb(servidor: String, clave: String, v3: Boolean, oscuro: Boolean, idioma: String, alToken: (String) -> Unit, pantalla: Boolean = false, alError: () -> Unit) {
     val k = JSONObject.quote(clave)
     val html = """<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
-<style>html,body{margin:0;background:transparent;display:flex;justify-content:center}</style>
+<style>html,body{margin:0;background:transparent;display:flex;justify-content:center}body{padding-top:16px;min-height:100vh}</style>
 <script>
 function ini(){try{${if (v3) "grecaptcha.ready(function(){grecaptcha.execute($k,{action:'login'}).then(function(t){RCC.token(t)})})" else "grecaptcha.render('c',{sitekey:$k,theme:'${if (oscuro) "dark" else "light"}',callback:function(t){RCC.token(t)},'expired-callback':function(){RCC.token('')}})"}}catch(e){RCC.error()}}
 // 1.4.1: cuando Google abre el desafío de imágenes, el cuadro crece para que se vea completo; al cerrarse vuelve a la casilla
@@ -38,7 +39,7 @@ setInterval(function(){try{var f=document.querySelector('iframe[src*="bframe"]')
     val principal = Handler(Looper.getMainLooper())
     var desafio by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     // 1.4.1 (captura del dueño: «el captcha no se ve»): el desafío de imágenes necesita ~600 dp; el cuadro fijo de 90 dp lo cortaba
-    AndroidView(modifier = Modifier.fillMaxWidth().height(if (v3) 1.dp else if (desafio) 620.dp else 90.dp), factory = { ctx ->
+    AndroidView(modifier = if (pantalla) Modifier.fillMaxSize() else Modifier.fillMaxWidth().height(if (v3) 1.dp else if (desafio) 620.dp else 90.dp), factory = { ctx ->
         WebView(ctx).apply {
             settings.javaScriptEnabled = true; settings.domStorageEnabled = true
             setBackgroundColor(0)

@@ -27118,5 +27118,25 @@
 "Ese reporte ya se está aprobando.",
 "That report is already being approved.",
 "Esse relatório já está sendo aprovado."
+],
+[
+"Reporta una novedad antes de iniciar (en espera, varado, carga no lista, suspendido…). El servicio sigue en el itinerario.",
+"Report an incident before starting (on hold, broken down, cargo not ready, suspended…). The service stays in the schedule.",
+"Relata uma ocorrência antes de iniciar (em espera, quebrado, carga não pronta, suspenso…). O serviço continua no itinerário."
+],
+[
+"Reportar una novedad",
+"Report an incident",
+"Relatar uma ocorrência"
+],
+[
+"Novedad",
+"Incident",
+"Ocorrência"
+],
+[
+"Iniciar ruta",
+"Start route",
+"Iniciar rota"
 ]
 ]

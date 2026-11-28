@@ -6,6 +6,19 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 
 
 
+
+## 1.9.98 · 28 de noviembre de 2026 (Claude) — Novedades antes de iniciar (web) y captcha en pantalla completa (app 1.4.2)
+
+- **Pedidos**: «el captcha sigue sin poderse ver» (captura) y «¿cómo hacemos para que a los servicios programados del itinerario se les pueda reportar antes de iniciar, como en la app?».
+- **Captcha (app 1.4.2)**: hacer crecer el cuadro no bastó, porque Google dibuja el desafío para el tamaño del marco y no lo redibuja. Ahora un botón «No soy un robot» abre una ventana a pantalla completa con la casilla y el desafío; al resolverlo se cierra sola y el botón queda «Verificación lista ✓».
+- **Novedades antes de iniciar (web)**:
+  - Itinerario: botón «Novedad» por salida (`data-repnov`). Abre el reporte sin «Inicio de ruta» ni datos obligatorios (`ubi.libre`).
+  - Web del custodio: «Ya estoy en el punto de salida» → «Iniciar ruta» → «Enviar reporte» (con `repToca`), y «Reportar una novedad» antes de iniciar.
+  - `estadoTras(s, rep)` (web) y `tgs_estado_tras` (servidor, aprobaciones por Telegram y la app): una novedad antes de iniciar deja el servicio «programado» o «en cargue», así sigue en el itinerario. El reporte guarda su estado y su alerta. Solo «Inicio de ruta» o un estado «en ruta» lo inician.
+- **Pruebas**: `v1998_novedad_antes.js` (8), `v1996_propuesta_app.php` (15).
+- **Versiones**: 1.9.98, `sw.js` v416, app 1.4.2 (`versionCode 17`).
+- **Pendiente**: botón «Suspender o cancelar»; módulo de la sala en la app.
+
 ## 1.9.97 · 28 de noviembre de 2026 (Claude) — Telegram sin reportes repetidos; app 1.4.1
 
 - **Pedido**: «los reportes en Telegram, ¿por qué los tengo que confirmar 2 veces o me llegan 2 veces?» y «el botón de enviar reporte se ve muy pequeño».

@@ -1,5 +1,7 @@
 package com.custodiapp.campo.ui.pantallas
 
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.foundation.layout.width
 import android.graphics.BitmapFactory
 import android.util.Base64
@@ -125,9 +127,30 @@ fun PantallaIngreso(abrirWeb: () -> Unit) {
         val c = cap
         if (c?.has("recaptcha") == true) {
             val v3 = c.optString("v") == "v3"
-            if (!v3) Text(if (gTok.isNotEmpty()) stringResource(R.string.recaptcha_listo) else stringResource(R.string.recaptcha_web), style = MaterialTheme.typography.bodyMedium)
-            androidx.compose.runtime.key(capVez) {
-                RecaptchaWeb(Campo.almacen.servidor, c.optString("recaptcha"), v3, androidx.compose.foundation.isSystemInDarkTheme(), com.custodiapp.campo.ui.idioma(), { gTok = it }) { err = errG }
+            // 1.4.2 (captura del dueño: «el captcha sigue sin verse»): la casilla y el desafío de imágenes van en una ventana a pantalla
+            // completa; dentro del formulario, Google dibujaba el desafío para el cuadro chico y no lo volvía a dibujar al crecer.
+            if (v3) androidx.compose.runtime.key(capVez) {
+                RecaptchaWeb(Campo.almacen.servidor, c.optString("recaptcha"), true, androidx.compose.foundation.isSystemInDarkTheme(), com.custodiapp.campo.ui.idioma(), { gTok = it }) { err = errG }
+            } else {
+                var abrirCap by remember { mutableStateOf(false) }
+                val listo = gTok.isNotEmpty()
+                androidx.compose.material3.OutlinedButton(onClick = { if (!listo) abrirCap = true }, modifier = Modifier.fillMaxWidth().height(56.dp), shapes = androidx.compose.material3.ButtonDefaults.shapes()) {
+                    androidx.compose.material3.Icon(if (listo) Icons.Rounded.CheckCircle else Icons.Rounded.Shield, null, tint = if (listo) com.custodiapp.campo.ui.Tono.verde else MaterialTheme.colorScheme.primary)
+                    androidx.compose.foundation.layout.Spacer(Modifier.width(10.dp)); Text(stringResource(if (listo) R.string.recaptcha_listo else R.string.recaptcha_boton), style = MaterialTheme.typography.titleMedium)
+                }
+                if (abrirCap) androidx.compose.ui.window.Dialog(onDismissRequest = { abrirCap = false }, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+                    androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+                        Column(Modifier.fillMaxSize().systemBarsPadding()) {
+                            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                IconButton({ abrirCap = false }) { androidx.compose.material3.Icon(Icons.Rounded.Close, stringResource(R.string.atras)) }
+                                Text(stringResource(R.string.recaptcha_web), style = MaterialTheme.typography.titleMedium)
+                            }
+                            androidx.compose.runtime.key(capVez) {
+                                RecaptchaWeb(Campo.almacen.servidor, c.optString("recaptcha"), false, androidx.compose.foundation.isSystemInDarkTheme(), com.custodiapp.campo.ui.idioma(), { gTok = it; if (it.isNotEmpty()) abrirCap = false }, pantalla = true) { err = errG; abrirCap = false }
+                            }
+                        }
+                    }
+                }
             }
             if (err == errG) TextButton({ err = null; alc.launch { nuevaImagen() } }, shapes = androidx.compose.material3.ButtonDefaults.shapes()) { Text(stringResource(R.string.reintentar)) }
         }

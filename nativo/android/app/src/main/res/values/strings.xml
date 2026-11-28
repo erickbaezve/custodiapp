@@ -381,4 +381,5 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="chk_combustible">Combustible suficiente</string>
     <string name="chk_falta">Complete la revisión antes de salir.</string>
     <string name="chk_detalle">Revisión de salida completa</string>
+    <string name="recaptcha_boton">No soy un robot</string>
 </resources>

@@ -2,6 +2,12 @@
 
 El detalle de cada versión, con los problemas encontrados y los pendientes, está en `docs/BITACORA.md`. Los informes de auditoría están en `docs/auditoria/`.
 
+## 1.9.98 (28-nov-2026)
+
+- Web: novedades antes de iniciar (`data-repnov`, botón «Novedad» del itinerario y «Reportar una novedad» del custodio); `estadoTras` / `tgs_estado_tras`: una novedad antes de iniciar no saca el servicio del itinerario. Pruebas `v1998_novedad_antes.js` (8) y `v1996_propuesta_app.php` (15).
+- Web del custodio: misma secuencia de botones que la app.
+- App 1.4.2: reCAPTCHA en pantalla completa.
+
 ## 1.9.97 (28-nov-2026)
 
 - Telegram: un solo aviso por convoy (`tgs_aviso_toca`, `tgs_convoy_txt`) y aprobación una sola vez con doble toque. Prueba `v1996_propuesta_app.php` (14).

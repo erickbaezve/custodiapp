@@ -381,4 +381,5 @@ App do escolta e do motorista. Seus relatórios, fotos e localização chegam à
     <string name="chk_combustible">Combustível suficiente</string>
     <string name="chk_falta">Complete a revisão antes de sair.</string>
     <string name="chk_detalle">Revisão de saída completa</string>
+    <string name="recaptcha_boton">Não sou um robô</string>
 </resources>
