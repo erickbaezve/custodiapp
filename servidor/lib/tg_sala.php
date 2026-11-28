@@ -285,8 +285,20 @@ function tgs_tg_html($s, $rep, $filas, $mapa) {
     $t = tgr_tarjeta(($crit ? '⚠️ ALERTA · Novedad crítica' : ($fin ? '✅ Carga entregada' : ($esp ? '🕓 ' . $esp['tit'] : '📍 Reporte de ubicación'))) . ' · Guía ' . tgh($s['numero'] ?? ''), array_map(fn($f) => [$ico[$f[0]] ?? '🔹', $f[0], $f[1]], $filas), $marca !== '' ? tgh($marca) : '');
     return $t . ($mapa ? "\n" . '🗺 <a href="' . htmlspecialchars($mapa, ENT_QUOTES, 'UTF-8') . '">Ver en el mapa</a>' : '');
 }
+/* 1.9.96: un reporte se aprueba UNA vez. Al tocar «Aprobar» el servidor publica y manda el correo (varios segundos) antes de marcarlo;
+   un segundo toque en ese rato lo veía aún pendiente y lo publicaba otra vez («tengo que aprobar 2 veces»). Ahora el primero lo
+   reclama con una fila única en la base (atómico); si el proceso se cae, el reclamo vence a los 2 minutos. */
+function tgs_reclamar($path) { $k = 'apr:' . sha1($path);
+    try { q('INSERT INTO ajustes (clave, valor) VALUES (?,?)', [$k, (string) time()]); return true; }
+    catch (Throwable $e) { if (time() - (int) ajuste($k, '0') > 120) { ajuste_guardar($k, (string) time()); return true; } return false; } }
+function tgs_soltar($path) { try { q('DELETE FROM ajustes WHERE clave=?', ['apr:' . sha1($path)]); } catch (Throwable $e) {} }
 function tgs_aprobar($path, $d, $u, $canal = 'Telegram') { $suf = $canal !== '' ? ' (' . $canal . ')' : '';
     $pfa = doc_get('perfiles/' . ($u['uid'] ?? '')) ?: []; if (($pfa['rol'] ?? '') === 'operador' && (($pfa['permisos']['aprobar'] ?? true) === false)) return [false, 'No tiene permiso para aprobar reportes.']; // 1.9.62
+    if (!tgs_reclamar($path)) return [false, 'Ese reporte ya se está aprobando.'];
+    $d = doc_get($path) ?: $d; if (($d['rev'] ?? '') !== 'pendiente') { tgs_soltar($path); return [false, 'Ese reporte ya fue revisado.']; }
+    try { return tgs_aprobar_1($path, $d, $u, $suf); } finally { tgs_soltar($path); }
+}
+function tgs_aprobar_1($path, $d, $u, $suf) {
     $sid = (string) ($d['servicioId'] ?? ''); $s = $sid !== '' ? doc_get('servicios/' . $sid) : null; if (!$s) return [false, 'El servicio ya no existe.'];
     $rep = ['t' => (string) ($d['t'] ?? gmdate('c')), 'ubicacion' => (string) ($d['ubicacion'] ?? ''), 'coords' => (string) ($d['coords'] ?? ''), 'estado' => (string) (($d['estado'] ?? '') ?: ($s['estado'] ?? 'ruta')), 'novedadTipo' => (string) ($d['novedadTipo'] ?? ''), 'novedad' => (string) ($d['novedad'] ?? ''),
         'porId' => (string) ($d['porId'] ?? ''), 'porNombre' => 'Custodio', 'escoltaNombre' => (string) ($d['porNombre'] ?? ''), 'fotos' => array_values((array) ($d['fotos'] ?? [])), 'fuente' => 'escolta', 'aprobadoPor' => $u['uid'], 'aprobadoNombre' => $u['nombre'] . $suf];

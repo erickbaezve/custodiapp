@@ -50,6 +50,12 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
   - Pánico: tras la alerta, el GPS manda la ubicación cada 5 s durante 10 min.
   - Control de inactividad: en ruta sin reportar 60 min, aviso «¿Todo bien?». 15 min después sin reportar, mensaje automático a la sala con la última ubicación.
   - Pruebas: `VigiaTest` (4) y `PanelTest` con el avance por tramos.
+- **Telegram: «tengo que aprobar 2 veces el reporte»**:
+  - Causa: `tgs_aprobar` publica el reporte y manda el correo (varios segundos) antes de marcarlo aprobado. Un segundo toque en ese rato lo veía pendiente y lo publicaba otra vez.
+  - Arreglo: `tgs_reclamar` toma el reporte con una fila única en `ajustes` (atómico; vence a los 2 min si el proceso se cae), vuelve a leerlo y lo suelta al terminar.
+  - Vale para Telegram, WhatsApp y la app.
+  - Pruebas en `v1996_propuesta_app.php` (11).
+- **Pedido nuevo (siguiente bloque)**: botón «Suspender o cancelar» en el servicio (web). Manda un último reporte con el motivo al cliente por todos los medios; el servicio pasa al historial como Suspendido o Cancelado, sin cumplido.
 - **Pendiente** (siguientes etapas del módulo): chat de la sala con los custodios, «Cambios de datos por aprobar» para el coordinador, mapa con GPS en vivo, crear y editar servicios, y avisos de reportes nuevos.
 
 ## Reglas de trabajo (pedidas por el dueño del proyecto, Erick Baez)
