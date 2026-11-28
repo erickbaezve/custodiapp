@@ -84,7 +84,7 @@ fun ChipConexion(e: Estado) {
         e.pendientes > 0 -> Icons.Rounded.CloudUpload to stringResource(R.string.por_enviar, e.pendientes)
         else -> Icons.Rounded.CheckCircle to stringResource(R.string.al_dia)
     }
-    Row(Modifier.padding(horizontal = 16.dp)) {
+    Row {
         AssistChip(onClick = {}, label = { Text(txt, maxLines = 2) }, leadingIcon = { Icon(ic, null, Modifier.size(AssistChipDefaults.IconSize)) })
     }
 }

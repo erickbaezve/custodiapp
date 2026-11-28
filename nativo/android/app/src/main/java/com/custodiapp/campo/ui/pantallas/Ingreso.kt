@@ -60,7 +60,7 @@ import org.json.JSONObject
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun BotonGrande(texto: String, ocupado: Boolean, modifier: Modifier = Modifier, alTocar: () -> Unit) {
-    Button(onClick = { if (!ocupado) alTocar() }, modifier = modifier.fillMaxWidth().height(ButtonDefaults.MediumContainerHeight + 8.dp), shapes = ButtonDefaults.shapes(),
+    Button(onClick = { if (!ocupado) alTocar() }, modifier = modifier.fillMaxWidth().height(ButtonDefaults.MediumContainerHeight), shapes = ButtonDefaults.shapes(),
         contentPadding = ButtonDefaults.MediumContentPadding) {
         if (ocupado) LoadingIndicator(Modifier.size(36.dp), color = MaterialTheme.colorScheme.onPrimary) else Text(texto, style = MaterialTheme.typography.titleMedium)
     }
@@ -69,12 +69,12 @@ fun BotonGrande(texto: String, ocupado: Boolean, modifier: Modifier = Modifier, 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun Marco(titulo: String, ayuda: String?, contenido: @Composable () -> Unit) {
-    Column(Modifier.fillMaxSize().systemBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Spacer(Modifier.height(24.dp))
-        Box(Modifier.size(88.dp).background(MaterialTheme.colorScheme.primaryContainer, MaterialShapes.Cookie12Sided.toShape()), contentAlignment = Alignment.Center) {
-            Icon(Icons.Rounded.Shield, null, Modifier.size(44.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
+    Column(Modifier.fillMaxSize().systemBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Spacer(Modifier.height(8.dp))
+        Box(Modifier.size(72.dp).background(MaterialTheme.colorScheme.primaryContainer, MaterialShapes.Cookie12Sided.toShape()), contentAlignment = Alignment.Center) {
+            Icon(Icons.Rounded.Shield, null, Modifier.size(36.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
         }
-        Text(titulo, style = MaterialTheme.typography.displaySmallEmphasized)
+        Text(titulo, style = MaterialTheme.typography.headlineLargeEmphasized)
         ayuda?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         contenido()
     }

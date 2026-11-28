@@ -179,17 +179,17 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
     val titulo = stringResource(when (modo) { Modo.ENTREGA -> R.string.registrar_entrega; Modo.PARADA -> if (parada?.accion == "salio") R.string.reanudar_marcha else R.string.registrar_parada; else -> R.string.nuevo_reporte })
 
     Scaffold(topBar = {
-        MediumFlexibleTopAppBar(title = { Text(titulo, style = MaterialTheme.typography.headlineMediumEmphasized) }, subtitle = { Text("${s.origen} → ${s.destino} · ${s.placa}") },
+        MediumFlexibleTopAppBar(title = { Text(titulo, style = MaterialTheme.typography.headlineSmallEmphasized) }, subtitle = { Text("${s.origen} → ${s.destino} · ${s.placa}") },
             navigationIcon = { IconButton(volver) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.atras)) } })
     }) { pad ->
-        Column(Modifier.fillMaxSize().padding(pad).imePadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(Modifier.fillMaxSize().padding(pad).imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (modo == Modo.PARADA) {
                 Text(stringResource(R.string.parada_cual), style = MaterialTheme.typography.titleMedium)
                 opPar.forEachIndexed { i, o ->
                     val txt = when { o.deshabilitada -> "✓ " + stringResource(R.string.parada_n, o.i + 1, o.nombre); o.i < 0 -> stringResource(R.string.parada_otra)
                         o.accion == "salio" -> stringResource(R.string.parada_salida, stringResource(R.string.parada_n, o.i + 1, o.nombre)); else -> stringResource(R.string.parada_llegada, stringResource(R.string.parada_n, o.i + 1, o.nombre)) }
                     // lista segmentada (Expressive): cada opción es un elemento con esquinas que se juntan; la elegida se marca
-                    ListItem(onClick = { if (!o.deshabilitada) parada = o }, enabled = !o.deshabilitada, shapes = ListItemDefaults.segmentedShapes(i, opPar.size), colors = com.custodiapp.campo.ui.coloresSegmento(),
+                    ListItem(onClick = { if (!o.deshabilitada) parada = o }, enabled = !o.deshabilitada, shapes = ListItemDefaults.segmentedShapes(i, opPar.size), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 6.dp), colors = com.custodiapp.campo.ui.coloresSegmento(),
                         leadingContent = { RadioButton(parada == o, null, enabled = !o.deshabilitada) },
                         trailingContent = { com.custodiapp.campo.ui.FormaEstado(if (o.accion == "salio") "ruta" else if (o.deshabilitada) "entregado" else "detenido", 36) },
                     ) { Text(txt, style = MaterialTheme.typography.titleMedium) }
@@ -215,7 +215,7 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
                 com.custodiapp.campo.ui.BotonesConectados(listOf("completa" to stringResource(R.string.entrega_completa), "parcial" to stringResource(R.string.entrega_parcial), "danos" to stringResource(R.string.entrega_danos)), entTipo) { entTipo = it }
                 if (entTipo != "completa") OutlinedTextField(entDet, { entDet = it }, label = { Text(stringResource(R.string.entrega_det)) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
                 Text(stringResource(R.string.firma), style = MaterialTheme.typography.titleSmall)
-                Box(Modifier.fillMaxWidth().height(200.dp).clip(MaterialTheme.shapes.large).background(Color.White).border(1.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.large)
+                Box(Modifier.fillMaxWidth().height(170.dp).clip(MaterialTheme.shapes.large).background(Color.White).border(1.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.large)
                     .onSizeChanged { lienzo = it }
                     .pointerInput(Unit) { detectDragGestures(onDragStart = { trazos += listOf(it) }, onDrag = { c, _ -> trazos[trazos.lastIndex] = trazos.last() + c.position }) }) {
                     androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
@@ -233,11 +233,11 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
                 items(fotos.toList()) { id ->
                     Box {
                         val bm = remember(id) { Campo.fotoLocal(id)?.let { BitmapFactory.decodeFile(it.path, BitmapFactory.Options().apply { inSampleSize = 4 }) } }
-                        bm?.let { Image(it.asImageBitmap(), null, Modifier.size(96.dp).clip(MaterialTheme.shapes.medium), contentScale = ContentScale.Crop) }
+                        bm?.let { Image(it.asImageBitmap(), null, Modifier.size(80.dp).clip(MaterialTheme.shapes.medium), contentScale = ContentScale.Crop) }
                         IconButton({ fotos.remove(id) }, Modifier.align(Alignment.TopEnd).size(32.dp).background(MaterialTheme.colorScheme.surface.copy(alpha = .8f), MaterialTheme.shapes.small)) { Icon(Icons.Rounded.Close, stringResource(R.string.quitar)) }
                     }
                 }
-                item { FilledTonalButton(::tomarFoto, Modifier.size(96.dp), shape = MaterialTheme.shapes.medium) { Icon(Icons.Rounded.AddAPhoto, stringResource(R.string.tomar_foto)) } }
+                item { FilledTonalButton(::tomarFoto, Modifier.size(80.dp), shape = MaterialTheme.shapes.medium) { Icon(Icons.Rounded.AddAPhoto, stringResource(R.string.tomar_foto)) } }
             }
             err?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             BotonGrande(stringResource(R.string.enviar_reporte), ocupado) {
@@ -256,7 +256,7 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
                     Campo.enviarReporte(s, b, modo == Modo.ENTREGA); ocupado = false; volver()
                 }
             }
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(12.dp))
         }
     }
     // novedades por grupo, en una hoja inferior

@@ -30,7 +30,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeFlexibleTopAppBar
+import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialShapes
@@ -89,9 +89,9 @@ fun PantallaInicio(e: Estado, abrir: (String) -> Unit) {
     Scaffold(
         modifier = Modifier.nestedScroll(desp.nestedScrollConnection),
         topBar = {
-            LargeFlexibleTopAppBar(
-                title = { Text(stringResource(R.string.hola, nombre), style = MaterialTheme.typography.displaySmallEmphasized, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                subtitle = { Text(Campo.marca().optString("nombre").ifEmpty { stringResource(R.string.app_nombre) }, style = MaterialTheme.typography.titleMediumEmphasized, color = MaterialTheme.colorScheme.primary) },
+            MediumFlexibleTopAppBar(
+                title = { Text(stringResource(R.string.hola, nombre), style = MaterialTheme.typography.headlineLargeEmphasized, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                subtitle = { Text(stringResource(R.string.app_nombre), style = MaterialTheme.typography.titleSmallEmphasized, color = MaterialTheme.colorScheme.primary) },
                 actions = { IconButton({ salir = true }) { Icon(Icons.AutoMirrored.Rounded.Logout, stringResource(R.string.salir)) } },
                 scrollBehavior = desp,
             )
@@ -109,15 +109,15 @@ fun PantallaInicio(e: Estado, abrir: (String) -> Unit) {
             indicator = { PullToRefreshDefaults.LoadingIndicator(state = tirar, isRefreshing = actualizando, modifier = Modifier.align(Alignment.TopCenter)) },
         ) {
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = pad.calculateBottomPadding() + 16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                item { ChipConexion(e); Spacer(Modifier.height(10.dp)) }
+                item { ChipConexion(e); Spacer(Modifier.height(4.dp)) }
                 if (pestana == 0) {
                     if (servicios.isEmpty()) item { Vacio(stringResource(R.string.sin_servicios)) }
                     val (hero, resto) = servicios.firstOrNull() to servicios.drop(1)
-                    hero?.let { s -> item(key = "hero") { Protagonista(s) { abrir(s.id) }; Spacer(Modifier.height(14.dp)) } }
+                    hero?.let { s -> item(key = "hero") { Protagonista(s) { abrir(s.id) }; Spacer(Modifier.height(8.dp)) } }
                     itemsIndexed(resto, key = { _, s -> s.id }) { i, s ->
                         ListItem(
-                            onClick = { abrir(s.id) }, shapes = ListItemDefaults.segmentedShapes(i, resto.size), colors = com.custodiapp.campo.ui.coloresSegmento(),
-                            leadingContent = { FormaEstado(s.estado, 44) },
+                            onClick = { abrir(s.id) }, shapes = ListItemDefaults.segmentedShapes(i, resto.size), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp), colors = com.custodiapp.campo.ui.coloresSegmento(),
+                            leadingContent = { FormaEstado(s.estado, 38) },
                             supportingContent = { Text(listOf(stringResource(R.string.guia) + " " + s.numero, s.placa, nombreEstado(s.estado)).filter { it.isNotBlank() }.joinToString(" · ")) },
                             trailingContent = { Icon(Icons.AutoMirrored.Rounded.ArrowForward, null) },
                         ) { Text("${s.origen} → ${s.destino}", style = MaterialTheme.typography.titleMediumEmphasized, maxLines = 1, overflow = TextOverflow.Ellipsis) }
@@ -128,8 +128,8 @@ fun PantallaInicio(e: Estado, abrir: (String) -> Unit) {
                     itemsIndexed(P, key = { _, p -> p.first }) { i, (_, p) ->
                         val rev = p.optString("rev")
                         ListItem(
-                            onClick = {}, shapes = ListItemDefaults.segmentedShapes(i, P.size), colors = com.custodiapp.campo.ui.coloresSegmento(),
-                            leadingContent = { FormaEstado(p.optString("estado"), 44) },
+                            onClick = {}, shapes = ListItemDefaults.segmentedShapes(i, P.size), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp), colors = com.custodiapp.campo.ui.coloresSegmento(),
+                            leadingContent = { FormaEstado(p.optString("estado"), 38) },
                             overlineContent = { Text(listOf(stringResource(R.string.guia) + " " + p.optString("numero"), p.optString("t").take(16).replace('T', ' ')).joinToString(" · ")) },
                             supportingContent = {
                                 Column {
@@ -161,10 +161,10 @@ private fun Vacio(t: String) { Text(t, Modifier.padding(24.dp), style = Material
 fun Protagonista(s: Servicio, alTocar: () -> Unit) {
     val (fondo, tinta) = colorEstado(s.estado)
     Card(onClick = alTocar, shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = fondo, contentColor = tinta), modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.padding(horizontal = 18.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(64.dp).background(tinta, MaterialShapes.SoftBurst.toShape()), contentAlignment = Alignment.Center) {
-                    Icon(iconoEstado(s.estado), null, tint = fondo, modifier = Modifier.size(32.dp))
+                Box(Modifier.size(48.dp).background(tinta, MaterialShapes.SoftBurst.toShape()), contentAlignment = Alignment.Center) {
+                    Icon(iconoEstado(s.estado), null, tint = fondo, modifier = Modifier.size(24.dp))
                 }
                 Spacer(Modifier.width(14.dp))
                 Column {
@@ -172,13 +172,12 @@ fun Protagonista(s: Servicio, alTocar: () -> Unit) {
                     Text(stringResource(R.string.guia) + " " + s.numero + " · " + s.placa, style = MaterialTheme.typography.bodyMedium)
                 }
             }
-            Text(s.origen, style = MaterialTheme.typography.headlineMediumEmphasized, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text("→ " + s.destino, style = MaterialTheme.typography.headlineMediumEmphasized, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(s.origen, style = MaterialTheme.typography.headlineSmallEmphasized, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("→ " + s.destino, style = MaterialTheme.typography.headlineSmallEmphasized, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (s.ubicacion.isNotBlank()) Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.Place, null, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text(s.ubicacion, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Button(onClick = alTocar, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth().height(ButtonDefaults.MediumContainerHeight),
-                contentPadding = ButtonDefaults.MediumContentPadding, colors = ButtonDefaults.buttonColors(containerColor = tinta, contentColor = fondo)) {
+            Button(onClick = alTocar, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth().padding(top = 4.dp), colors = ButtonDefaults.buttonColors(containerColor = tinta, contentColor = fondo)) {
                 Text(stringResource(R.string.ver_servicio), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.width(8.dp)); Icon(Icons.AutoMirrored.Rounded.ArrowForward, null)
             }

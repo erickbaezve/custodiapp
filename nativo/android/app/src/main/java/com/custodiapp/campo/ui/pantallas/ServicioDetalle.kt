@@ -79,19 +79,19 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, reportar: (Modo
     val msgOk = stringResource(R.string.panico_enviado); val msgMal = stringResource(R.string.panico_error)
     Scaffold(
         topBar = {
-            MediumFlexibleTopAppBar(title = { Text("${s.origen} → ${s.destino}", style = MaterialTheme.typography.headlineMediumEmphasized) }, subtitle = { Text(stringResource(R.string.guia) + " " + s.numero + " · " + s.placa) },
+            MediumFlexibleTopAppBar(title = { Text("${s.origen} → ${s.destino}", style = MaterialTheme.typography.headlineSmallEmphasized, maxLines = 2) }, subtitle = { Text(stringResource(R.string.guia) + " " + s.numero + " · " + s.placa) },
                 navigationIcon = { IconButton(volver) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.atras)) } })
         },
         snackbarHost = { SnackbarHost(aviso) },
     ) { pad ->
         Box(Modifier.fillMaxSize().padding(top = pad.calculateTopPadding())) {
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 140.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 120.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 item {
                     Card(shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
-                        Row(Modifier.padding(20.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            FormaEstado(s.estado, 64); Spacer(Modifier.width(16.dp))
+                        Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            FormaEstado(s.estado, 48); Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(nombreEstado(s.estado), style = MaterialTheme.typography.headlineMediumEmphasized)
+                                Text(nombreEstado(s.estado), style = MaterialTheme.typography.titleLargeEmphasized)
                                 if (s.ubicacion.isNotBlank()) Text(s.ubicacion, style = MaterialTheme.typography.bodyLarge)
                             }
                         }
@@ -151,8 +151,8 @@ private fun AccionBarra(ic: androidx.compose.ui.graphics.vector.ImageVector, txt
 @Composable
 private fun Seccion(titulo: String? = null, contenido: @Composable () -> Unit) {
     Card(shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
-        Column(Modifier.padding(20.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            titulo?.let { Text(it, style = MaterialTheme.typography.titleLargeEmphasized, color = MaterialTheme.colorScheme.primary) }
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            titulo?.let { Text(it, style = MaterialTheme.typography.titleMediumEmphasized, color = MaterialTheme.colorScheme.primary) }
             contenido()
         }
     }
@@ -175,10 +175,10 @@ private fun BotonPanico(enviar: () -> Unit) {
             tryAwaitRelease(); if (prog.value < 1f) { j.cancel(); alc.launch { prog.animateTo(0f) } }
         })
     }) {
-        Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(contentAlignment = Alignment.Center) {
-                CircularWavyProgressIndicator(progress = { prog.value }, modifier = Modifier.size(64.dp), color = MaterialTheme.colorScheme.error)
-                FilledIconButton(onClick = {}, modifier = Modifier.size(44.dp), colors = androidx.compose.material3.IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.error)) { Icon(Icons.Rounded.Sos, null) }
+                CircularWavyProgressIndicator(progress = { prog.value }, modifier = Modifier.size(54.dp), color = MaterialTheme.colorScheme.error)
+                FilledIconButton(onClick = {}, modifier = Modifier.size(38.dp), colors = androidx.compose.material3.IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.error)) { Icon(Icons.Rounded.Sos, null) }
             }
             Spacer(Modifier.width(16.dp))
             Column { Text(stringResource(R.string.panico), style = MaterialTheme.typography.titleLargeEmphasized, color = MaterialTheme.colorScheme.onErrorContainer)

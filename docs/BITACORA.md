@@ -54,6 +54,8 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 **App 1.1.0 (28-nov, pedido del dueño: «¿la app no está con la interfaz Material Expressive?»):** la 1.0.0 usaba el tema y algunos componentes, pero se veía como Material normal. Ahora: tarjeta protagonista del servicio en curso (contenedor de color, forma `SoftBurst`, tipografía *Emphasized*), listas segmentadas (`ListItem` con `segmentedShapes` y fondo `surfaceContainerHigh`: el color por defecto se confundía con el fondo), botones conectados (`ToggleButton` + `ButtonGroupDefaults.connected*ButtonShapes`) para estado y tipo de entrega, botones que se deforman al tocarlos (`ButtonDefaults.shapes()`), `ShortNavigationBar` y deslizar para actualizar con `PullToRefreshDefaults.LoadingIndicator`. Firmas tomadas de los fuentes de material3 1.5.0 (no de memoria).
 
+**App 1.1.1 (28-nov, pedidos del dueño):** «las capturas no se ven compactas, mucho espacio entre todo» → encabezados medianos en vez de grandes, márgenes de 24→16 dp, separación de bloques 12–14→6–8 dp, tarjeta protagonista y pánico más bajos, listas segmentadas con relleno de 8 dp, foto 80 dp, firma 170 dp. «Al iniciar sesión con cédula aparece RCC» → el subtítulo del inicio mostraba `config/general.marca.nombre` (el nombre de empresa guardado en el servidor); ahora dice siempre «Custodiapp Ruta». Queda por confirmar con el dueño si «RCC» salía en otro lugar.
+
 **Pendiente:** iPhone (SwiftUI + Liquid Glass, compilar en GitHub Actions macOS); chat con la sala; SMS sin señal en Android (existe en la app actual); firma de la APK de producción (llave del dueño); probar en teléfonos reales.
 
 ## 1.9.92 · 26 de noviembre de 2026 (Claude) — Paradas en el mapa, fotos visibles y destinatarios claros
