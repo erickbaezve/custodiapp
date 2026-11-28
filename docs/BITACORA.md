@@ -151,7 +151,14 @@ Problemas encontrados:
 - `aparecer()` dejaba invisibles las tarjetas en las capturas: ahora arranca en 1 cuando no hay movimiento.
 - `ExposedDropdownMenu` no resolvía con material3 1.5: se usa `DropdownMenu`.
 
-**iPhone, iPad y Mac**: maquetas con las mismas funciones, estilo Liquid Glass, en `docs/nativo/ios-maquetas/` (HTML + PNG). No son la app compilada: esa se compila en GitHub Actions con macOS.
+**iPhone, iPad y Mac** (rehechas por pedido del dueño: «debe ser SwiftUI / UIKit HIG Liquid Glass»): maquetas fieles a la HIG con:
+- NavigationStack con título grande y botones de vidrio en la barra;
+- List `.insetGrouped` con íconos estilo Ajustes y colores del sistema;
+- TabView flotante de vidrio con la acción aparte;
+- `.glassProminent` para «Enviar reporte», chat estilo Mensajes y la entrega como formulario agrupado;
+- iPad con NavigationSplitView y barra lateral flotante; Mac con barra lateral, lista y detalle, y barra de herramientas unificada.
+
+Mismas funciones que Android, en `docs/nativo/ios-maquetas/` (HTML + PNG). No son la app compilada: esa se compila en GitHub Actions con macOS.
 
 **Pendiente:** iPhone (SwiftUI + Liquid Glass, compilar en GitHub Actions macOS); chat con la sala; SMS sin señal en Android (existe en la app actual); firma de la APK de producción (llave del dueño); probar en teléfonos reales.
 

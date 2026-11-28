@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Custodiapp Ruta HIG</title>
+<style>
+/* Colores del sistema (HIG): systemBlue, systemGreen… y fondos agrupados */
+:root{--bg:#f2f2f7;--cell:#fff;--ink:#000;--sec:rgba(60,60,67,.6);--ter:rgba(60,60,67,.3);--sep:rgba(60,60,67,.18);--blue:#007aff;--green:#34c759;--orange:#ff9500;--red:#ff3b30;--indigo:#5856d6;--teal:#30b0c7;--yellow:#ffcc00;--gray:#8e8e93;
+ --glass:rgba(255,255,255,.62);--glassB:rgba(255,255,255,.9);--glassSh:0 8px 24px rgba(0,0,0,.10),0 1px 2px rgba(0,0,0,.06);--fill:rgba(120,120,128,.12)}
+.dark{--bg:#000;--cell:#1c1c1e;--ink:#fff;--sec:rgba(235,235,245,.6);--ter:rgba(235,235,245,.3);--sep:rgba(84,84,88,.6);--blue:#0a84ff;--green:#30d158;--orange:#ff9f0a;--red:#ff453a;--indigo:#5e5ce6;--teal:#40c8e0;--gray:#8e8e93;
+ --glass:rgba(40,40,44,.6);--glassB:rgba(255,255,255,.14);--glassSh:0 8px 24px rgba(0,0,0,.5);--fill:rgba(120,120,128,.24)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"SF Pro Text","SF Pro Display","Inter",system-ui,sans-serif;background:#d9dde5;color:var(--ink);-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+.scr{background:var(--bg);color:var(--ink);position:relative;overflow:hidden}
+/* Liquid Glass: material translúcido con borde especular y sombra suave */
+.lg{background:var(--glass);backdrop-filter:blur(24px) saturate(190%);-webkit-backdrop-filter:blur(24px) saturate(190%);box-shadow:var(--glassSh),inset 0 0 0 .6px var(--glassB),inset 0 1px 0 rgba(255,255,255,.55)}
+.dark .lg{box-shadow:var(--glassSh),inset 0 0 0 .6px var(--glassB),inset 0 1px 0 rgba(255,255,255,.12)}
+svg{display:block}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.icf{fill:currentColor;stroke:none}
+/* barra de navegación con título grande (NavigationStack + .navigationTitle + toolbar) */
+.nav{position:relative;padding:0 16px}
+.tb{display:flex;justify-content:space-between;align-items:center;height:44px}
+.gbtn{height:44px;min-width:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:2px;color:var(--ink);padding:0 11px}
+.gbtn.grp{padding:0 4px}.gbtn.grp span{width:36px;height:44px;display:grid;place-items:center}
+.lt{font:700 34px/41px -apple-system,"SF Pro Display","Inter";letter-spacing:.01em;margin:2px 0 6px}
+.sub{font-size:15px;color:var(--sec);margin:-4px 0 8px}
+/* List .insetGrouped */
+.sec{margin:0 16px 20px}.sech{font-size:13px;color:var(--sec);text-transform:uppercase;padding:0 16px 6px;letter-spacing:0}.secf{font-size:13px;color:var(--sec);padding:6px 16px 0}
+.grp2{background:var(--cell);border-radius:26px;overflow:hidden}
+.row{display:flex;align-items:center;min-height:52px;padding:10px 16px;gap:12px;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;right:0;left:var(--sepx,60px);border-top:.5px solid var(--sep)}
+.row.nosep+.row::before{left:16px}
+.app{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#fff;flex:none}
+.app svg{width:18px;height:18px}
+.tt{flex:1;min-width:0}.tt b{display:block;font-weight:400;font-size:17px;line-height:22px}.tt small{display:block;font-size:15px;color:var(--sec);line-height:20px}
+.tt b.s{font-weight:600}
+.chev{color:var(--ter);width:12px;height:12px}
+.val{color:var(--sec);font-size:17px}
+.plate{display:inline-block;background:#ffcc00;color:#000;border:1.5px solid #1c1c1e;border-radius:5px;padding:0 6px;font:700 13px ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.06em;line-height:19px}
+.plate.l{font-size:19px;padding:2px 9px;line-height:24px;border-width:2px;border-radius:7px}
+.cap{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--fill)}
+.cir{width:36px;height:36px;border-radius:50%;display:grid;place-items:center}
+.cir svg{width:17px;height:17px}
+/* tarjeta de servicio en la lista (fila alta) */
+.srv{padding:14px 16px;gap:12px;align-items:flex-start}
+.ruta{font:700 22px/28px -apple-system,"SF Pro Display","Inter";letter-spacing:.01em}
+/* TabView iOS 26: barra flotante de vidrio + botón aparte (Tab role .search / acción) */
+.tab{position:absolute;left:20px;bottom:30px;height:62px;border-radius:31px;display:flex;align-items:center;padding:4px}
+.tab div{width:92px;height:54px;border-radius:27px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:10.5px;font-weight:600;color:var(--ink)}
+.tab div.on{background:var(--fill);color:var(--blue)}
+.tab svg{width:24px;height:24px}
+.tact{position:absolute;right:20px;bottom:30px;width:62px;height:62px;border-radius:31px;display:grid;place-items:center;color:var(--blue)}
+.tact svg{width:26px;height:26px}
+.home{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:140px;height:5px;border-radius:3px;background:var(--ink);opacity:.85}
+.sbar{height:54px;display:flex;justify-content:space-between;align-items:center;padding:0 34px 0 40px;font:600 17px -apple-system,"SF Pro Text","Inter"}
+.isl{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:124px;height:36px;border-radius:20px;background:#000}
+.phone{width:402px;height:874px;border-radius:58px;border:12px solid #1d1d1f;box-shadow:0 30px 70px rgba(0,0,0,.3);flex:none}
+/* botón prominente de vidrio (.buttonStyle(.glassProminent)) */
+.gp{background:var(--blue);color:#fff;border-radius:26px;height:52px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:17px;box-shadow:0 8px 22px rgba(0,122,255,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+.bubble{max-width:74%;padding:8px 13px;border-radius:19px;font-size:17px;line-height:22px}
+.bin{background:var(--cell);border-bottom-left-radius:6px}.bout{background:var(--blue);color:#fff;margin-left:auto;border-bottom-right-radius:6px}
+.lbl{font-size:12px;color:var(--sec)}
+.seg{display:flex;background:var(--fill);border-radius:10px;padding:2px}.seg span{flex:1;text-align:center;padding:6px 0;border-radius:8px;font-size:13px;font-weight:600}.seg span.on{background:var(--cell);box-shadow:0 2px 6px rgba(0,0,0,.12)}
+</style></head><body><div id="r"></div>
+<script>
+var Q=new URLSearchParams(location.search),V=Q.get("v")||"iphone";if(Q.get("t")==="dark")document.body.classList.add("dark");
+/* íconos al estilo SF Symbols (trazo) */
+var I={
+truck:'<path d="M2 6h11v10H2zM13 9h4l4 4v3h-8z"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+tray:'<path d="M3 13l2.5-8h13L21 13v6H3z"/><path d="M3 13h5l1 2h6l1-2h5"/>',
+check:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+phone:'<path d="M5 4h4l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+msg:'<path d="M4 5h16v11H9l-5 4z"/>',
+send:'<path d="M3 11l18-8-7 18-2.5-7.5z"/><path d="M11.5 13.5L21 3"/>',
+pin:'<path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+chevr:'<path d="M9 5l7 7-7 7"/>',chevl:'<path d="M15 5l-7 7 7 7"/>',
+dots:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+person:'<circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/>',
+shield:'<path d="M12 3l8 3v6c0 5-3.6 8-8 9-4.4-1-8-4-8-9V6z"/>',
+moto:'<circle cx="5.5" cy="16" r="3"/><circle cx="18.5" cy="16" r="3"/><path d="M5.5 16l4-6h5l4 6M13 6h3l1 4"/>',
+sos:'<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.2v.1"/>',
+mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+play:'<path d="M7 4l13 8-13 8z"/>',
+headset:'<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
+parking:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9.5 17V7h3.5a3 3 0 0 1 0 6H9.5"/>',
+barcode:'<path d="M4 6v12M7 6v12M10 6v12M14 6v12M16 6v12M20 6v12"/>',
+seal:'<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+grid:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+sidebar:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/>',
+gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
+idc:'<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.7-1.6 1.8-2.3 3-2.3s2.3.7 3 2.3M15 10h3M15 14h3"/>'};
+function ic(k,c,f){return '<svg class="ic'+(f?" icf":"")+'" viewBox="0 0 24 24"'+(c?' style="color:'+c+'"':"")+'>'+I[k]+'</svg>'}
+function appI(k,col){return '<span class="app" style="background:'+col+'">'+ic(k,"#fff")+'</span>'}
+function sbar(){return '<div class="sbar"><span>9:41</span><span style="display:flex;gap:6px;align-items:center">􀙇 <span style="width:27px;height:13px;border:1.5px solid var(--ink);border-radius:4px;display:inline-block;position:relative"><i style="position:absolute;inset:1.5px;background:var(--ink);border-radius:2px"></i></span></span></div>'}
+function chev(){return '<svg class="ic chev" viewBox="0 0 24 24" style="stroke-width:3">'+I.chevr+'</svg>'}
+/* ---------- Pantallas ---------- */
+function servicios(conTab,sinTb){return '<div class="nav"><div class="tb"'+(sinTb?' style="display:none"':'')+'><span class="gbtn lg">'+ic("person")+'</span><span class="gbtn lg grp"><span>'+ic("headset")+'</span><span>'+ic("msg")+'</span></span></div><div class="lt">Servicios</div></div>'+
+ '<div class="sec"><div class="grp2" style="--sepx:16px"><div class="row" style="gap:10px"><span class="cap" style="color:var(--green)">'+ic("check")+' Al día</span><span class="cap"><i style="width:8px;height:8px;border-radius:50%;background:var(--green)"></i> Ubicación · hace 2 min</span></div></div></div>'+
+ '<div class="sech" style="margin:0 16px">En curso</div><div class="sec"><div class="grp2">'+fila("truck","var(--blue)","En ruta","VRS → SAT","Villa del Rosario → San Antonio del Táchira","SFZ01G","Peaje La Parada · 10:20 a. m.")+fila("clock","var(--indigo)","Programado","CCT → BRN","Cúcuta → Barinas","AB123CD","Salida mañana 6:00 a. m.")+'</div></div>'+
+ '<div class="sech" style="margin:0 16px">Sala de control</div><div class="sec"><div class="grp2"><div class="row">'+appI("headset","var(--indigo)")+'<div class="tt"><b class="s">Custodias del Llano</b><small>Atención 24 h · Operador de turno: María Gómez</small></div></div><div class="row" style="--sepx:16px;gap:8px">'+
+ '<span class="cir" style="background:var(--fill);color:var(--blue)">'+ic("phone")+'</span><span class="cir" style="background:#25d366;color:#fff">'+ic("msg")+'</span><span class="cir" style="background:#229ed9;color:#fff">'+ic("send")+'</span><span style="flex:1"></span><span class="cap" style="background:var(--blue);color:#fff;padding:8px 14px;font-size:15px">'+ic("msg")+' Chat · 1</span></div></div></div>'+
+ (conTab?tabBar():"")}
+function fila(i,c,est,rc,rl,pl,ub){return '<div class="row srv" style="--sepx:16px">'+appI(i,c)+'<div class="tt"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:13px;font-weight:600;color:'+c+'">'+est.toUpperCase()+'</span><span class="plate" style="margin-left:auto">'+pl+'</span></div><div class="ruta">'+rc+'</div><small>'+rl+'</small><small style="display:flex;gap:4px;align-items:center">'+ic("pin")+ub+'</small></div>'+chev()+'</div>'}
+function tabBar(){return '<div class="tab lg">'+[["truck","Servicios",1],["tray","Reportes"],["check","Entregados"]].map(function(x){return '<div class="'+(x[2]?"on":"")+'">'+ic(x[0])+x[1]+'</div>'}).join("")+'</div><div class="tact lg">'+ic("plus")+'</div>'}
+function detalle(nav){return '<div class="nav"><div class="tb">'+(nav?'<span class="gbtn lg">'+ic("chevl")+'</span>':'<span></span>')+'<span class="gbtn lg grp"><span>'+ic("barcode")+'</span><span>'+ic("dots")+'</span></span></div><div class="lt">VRS → SAT</div><div class="sub">Villa del Rosario → San Antonio del Táchira</div></div>'+
+ '<div class="sec"><div class="grp2"><div class="row">'+appI("truck","var(--blue)")+'<div class="tt"><b class="s">En ruta</b><small>Peaje La Parada · hace 3 min</small></div></div><div class="row" style="--sepx:60px">'+appI("barcode","var(--gray)")+'<div class="tt"><small>Guía</small><b style="font:600 17px ui-monospace,"SF Mono",Menlo,"DejaVu Sans Mono",monospace;white-space:nowrap">261126-001</b></div></div><div class="row" style="--sepx:60px">'+appI("seal","#c9a400")+'<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="lbl" style="width:100%">Precintos</span><span class="cap" style="background:#ffd60a33;color:var(--ink)">'+ic("seal")+' 2047489520</span><span class="cap" style="background:#ffd60a33;color:var(--ink)">'+ic("seal")+' 1967699220</span></div></div></div></div>'+
+ '<div class="sech" style="margin:0 16px">Camión</div><div class="sec"><div class="grp2"><div class="row" style="padding:14px 16px">'+appI("truck","var(--orange)")+'<div class="tt"><span class="plate l">SFZ01G</span><small style="margin-top:4px">Chevrolet NPR · Café y azúcar · 4.400 kg</small></div></div></div></div>'+
+ '<div class="sech" style="margin:0 16px">Equipo</div><div class="sec"><div class="grp2">'+
+ '<div class="row">'+appI("person","var(--gray)")+'<div class="tt"><small>Chofer</small><b>Erick Baez</b></div><span class="cir lg" style="color:var(--blue)">'+ic("phone")+'</span><span class="cir lg" style="color:var(--green)">'+ic("msg")+'</span></div>'+
+ '<div class="row">'+appI("shield","var(--red)")+'<div class="tt"><small>Custodio</small><b>Billy Loaiza</b><span style="display:flex;gap:6px;margin-top:4px;align-items:center"><span class="plate">XTZ15E</span><span class="cap">'+ic("moto")+' Moto</span><span class="cap" style="color:var(--red)">'+ic("shield")+' Armado</span></span></div><span class="cir lg" style="color:var(--blue)">'+ic("phone")+'</span></div>'+
+ '<div class="row">'+appI("headset","var(--indigo)")+'<div class="tt"><small>Le monitorea</small><b>María Gómez</b></div></div></div></div>'+
+ '<div class="sech" style="margin:0 16px">Recorrido</div><div class="sec"><div class="grp2"><div class="row">'+appI("pin","var(--green)")+'<div class="tt"><small>Salida</small><b>Calle 1 N, Turbay Ayala</b></div>'+chev()+'</div><div class="row">'+appI("flag","var(--red)")+'<div class="tt"><small>Entrega</small><b>Carretera San Antonio – Ureña</b></div>'+chev()+'</div></div></div>'+
+ '<div class="sech" style="margin:0 16px">Paradas · 1 de 3</div><div class="sec"><div class="grp2"><div class="row">'+appI("check","var(--green)")+'<div class="tt"><b>Peaje Los Patios</b><small>10:10 – 10:25 a. m.</small></div></div><div class="row">'+appI("parking","var(--orange)")+'<div class="tt"><b class="s">La Parada</b><small>En parada desde 10:40 a. m.</small></div><span class="cap" style="background:var(--blue);color:#fff;padding:7px 14px;font-size:15px">Salí</span></div><div class="row">'+appI("clock","var(--gray)")+'<div class="tt"><b>Bomba Ureña</b><small>Pendiente</small></div></div></div></div>'+
+ '<div class="sec"><div class="grp2"><div class="row">'+appI("sos","var(--red)")+'<div class="tt"><b style="color:var(--red)" class="s">Pánico</b><small>Mantenga presionado para enviar la alerta</small></div></div></div></div>'}
+function conBoton(){return '<div style="position:absolute;left:16px;right:16px;bottom:30px" class="gp">'+ic("send","#fff")+' Enviar reporte</div>'}
+function chat(){return '<div class="nav"><div class="tb"><span class="gbtn lg">'+ic("chevl")+'</span><span class="gbtn lg" style="font-weight:600;font-size:17px;padding:0 18px">Sala de control</span><span class="gbtn lg">'+ic("phone")+'</span></div></div>'+
+ '<div style="padding:18px 16px;display:grid;gap:8px"><div class="lbl" style="text-align:center">Hoy 10:00 a. m.</div><div class="bubble bout">Ya salimos del patio</div><div class="lbl" style="margin-left:4px">María Gómez</div><div class="bubble bin">Confirme cuando pasen el peaje.</div>'+
+ '<div class="bubble bout" style="display:flex;align-items:center;gap:10px;width:230px">'+ic("play","#fff",1)+'<svg width="120" height="22" viewBox="0 0 120 22">'+Array.from({length:30},function(_,i){var h=4+Math.round(Math.abs(Math.sin(i*1.7))*14);return '<rect x="'+(i*4)+'" y="'+(11-h/2)+'" width="2.2" height="'+h+'" rx="1.1" fill="#fff" opacity="'+(i<11?1:.55)+'"/>'}).join("")+'</svg><span style="font-size:13px">0:12</span></div><div class="lbl" style="text-align:right">Entregado</div></div>'+
+ '<div style="position:absolute;left:12px;right:12px;bottom:30px;display:flex;gap:8px;align-items:center"><span class="cir lg" style="width:48px;height:48px">'+ic("plus")+'</span><div class="lg" style="flex:1;height:48px;border-radius:24px;display:flex;align-items:center;padding:0 16px;color:var(--sec);font-size:17px">Mensaje</div><span class="cir lg" style="width:48px;height:48px;color:var(--blue)">'+ic("mic")+'</span></div>'}
+function entrega(){return '<div class="nav"><div class="tb"><span class="gbtn lg">Cancelar</span><span class="gbtn" style="font-weight:600">Registrar entrega</span><span class="gbtn" style="background:var(--blue);color:#fff;font-weight:600">Enviar</span></div></div>'+
+ '<div style="height:14px"></div><div class="sech" style="margin:0 16px">Quién recibe</div><div class="sec"><div class="grp2" style="--sepx:16px"><div class="row"><span class="val" style="color:var(--ink)">Ana Pérez</span></div><div class="row"><span style="color:var(--blue);font-weight:600;width:52px">CC ⌄</span><span class="val">1.098.765.432</span></div></div></div>'+
+ '<div class="sech" style="margin:0 16px">Estado de la carga</div><div class="sec"><div class="grp2" style="padding:10px 12px"><div class="seg"><span class="on">Completa</span><span>Parcial</span><span>Con daños</span></div></div></div>'+
+ '<div class="sech" style="margin:0 16px">Precintos al llegar</div><div class="sec"><div class="grp2"><div class="row">'+appI("seal","var(--green)")+'<div class="tt"><b>2047489520</b><small>Coincide ✓</small></div></div><div class="row">'+appI("barcode","var(--blue)")+'<div class="tt"><b style="color:var(--blue)">Verificar precinto</b></div></div></div></div>'+
+ '<div class="sech" style="margin:0 16px">Firma de quien recibe</div><div class="sec"><div class="grp2" style="height:150px;display:grid;place-items:center"><svg width="230" height="80" viewBox="0 0 230 80"><path d="M10 55c20-40 35 20 55-10s25-30 35 5 30 10 45-15 25 20 40 5 20-10 35-5" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/></svg></div><div class="secf">Toque para ampliar a pantalla completa (horizontal).</div></div>'}
+var R=document.getElementById("r");
+function phone(c,extra){return '<div class="phone scr" style="position:relative"><div class="isl"></div>'+sbar()+'<div style="height:calc(100% - 54px);overflow:hidden">'+c+'</div>'+(extra||"")+'<div class="home"></div></div>'}
+if(V==="iphone"){R.style.cssText="display:flex;gap:36px;padding:36px";R.innerHTML=phone(servicios(true))+phone(detalle(true),conBoton())+phone(chat())+phone(entrega())}
+else if(V==="ipad"){ /* NavigationSplitView: barra lateral flotante de vidrio + detalle */
+ R.style.cssText="padding:36px";R.innerHTML='<div class="scr" style="width:1210px;height:860px;border-radius:40px;border:14px solid #1d1d1f;box-shadow:0 30px 70px rgba(0,0,0,.3);position:relative"><div class="sbar" style="height:30px;font-size:14px;padding:0 26px"><span>9:41 a. m. Sáb 28 nov</span><span>100 %</span></div>'+
+ '<div class="lg" style="position:absolute;left:10px;top:38px;bottom:10px;width:400px;border-radius:30px;overflow:hidden;background:var(--glass)"><div style="padding-top:6px">'+servicios(false).replace('<div class="lt">Servicios</div>','<div class="lt" style="font-size:30px">Servicios</div>')+'</div>'+
+ '<div style="position:absolute;bottom:12px;left:12px;right:12px" class="seg"><span class="on">Servicios</span><span>Reportes</span><span>Entregados</span></div></div>'+
+ '<div style="position:absolute;left:426px;right:0;top:38px;bottom:0;overflow:hidden">'+detalle(false)+'</div><div style="position:absolute;right:24px;bottom:24px;width:260px" class="gp">'+ic("send","#fff")+' Enviar reporte</div></div>'}
+else{ /* Mac: ventana con barra lateral de vidrio, lista y detalle; barra de herramientas unificada */
+ R.style.cssText="padding:36px";R.innerHTML='<div class="scr" style="width:1400px;height:860px;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.35),0 0 0 .5px rgba(0,0,0,.3);position:relative">'+
+ '<div class="lg" style="position:absolute;left:8px;top:8px;bottom:8px;width:230px;border-radius:18px;padding:14px 10px"><div style="display:flex;gap:8px;margin:2px 6px 20px"><i style="width:12px;height:12px;border-radius:50%;background:#ff5f57"></i><i style="width:12px;height:12px;border-radius:50%;background:#febc2e"></i><i style="width:12px;height:12px;border-radius:50%;background:#28c840"></i></div>'+
+ [["truck","Servicios",1],["tray","Reportes"],["check","Entregados"],["msg","Chat con la sala"],["idc","Mis datos"],["gear","Preferencias"]].map(function(x){return '<div style="display:flex;gap:9px;align-items:center;padding:7px 9px;border-radius:9px;font-size:14px;'+(x[2]?"background:var(--fill);font-weight:600":"")+'">'+ic(x[0],x[2]?"var(--blue)":"")+x[1]+'</div>'}).join("")+'</div>'+
+ '<div style="position:absolute;left:246px;top:0;width:420px;bottom:0;border-right:.5px solid var(--sep)"><div style="height:52px;display:flex;align-items:center;justify-content:flex-end;padding:0 14px;gap:8px"><span class="gbtn lg" style="height:34px">'+ic("sidebar")+'</span></div>'+servicios(false,true).replace('<div class="lt">Servicios</div>','<div class="lt" style="font-size:26px">Servicios</div>')+'</div>'+
+ '<div style="position:absolute;left:666px;right:0;top:0;bottom:0;overflow:hidden"><div style="height:52px;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:0 16px"><span class="gbtn lg grp" style="height:34px"><span style="height:34px">'+ic("barcode")+'</span><span style="height:34px">'+ic("msg")+'</span></span><span class="gbtn" style="height:34px;background:var(--blue);color:#fff;font-weight:600;font-size:14px">'+ic("send","#fff")+' Enviar reporte</span></div>'+detalle(false).replace('<div class="tb">','<div class="tb" style="display:none">')+'</div></div>'}
+</script></body></html>
