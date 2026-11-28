@@ -138,8 +138,8 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
         floatingActionButton = {
             if (s.estado != "entregado") {
                 val (fF, eF) = com.custodiapp.campo.ui.rememberRebote()
-                androidx.compose.material3.MediumExtendedFloatingActionButton(
-                    text = { Text(stringResource(when (com.custodiapp.campo.data.modoReporte(s, props)) { "REPORTE" -> R.string.enviar_reporte_btn; "INICIO" -> R.string.reporte_inicio; else -> R.string.ya_en_salida }), style = MaterialTheme.typography.titleMediumEmphasized) },
+                androidx.compose.material3.SmallExtendedFloatingActionButton(
+                    text = { Text(stringResource(when (com.custodiapp.campo.data.modoReporte(s, props)) { "REPORTE" -> R.string.enviar_reporte_btn; "INICIO" -> R.string.reporte_inicio; else -> R.string.enviar_reporte_btn }), maxLines = 1, style = MaterialTheme.typography.titleSmallEmphasized) },
                     icon = { Icon(Icons.Rounded.Send, null) }, onClick = { reportar(Modo.valueOf(com.custodiapp.campo.data.modoReporte(s, props))) }, expanded = fabAbierto,
                     containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary,
                     modifier = eF, interactionSource = fF)
@@ -202,16 +202,16 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
                 Column(Modifier.aparecer(2), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     if (s.estado != "entregado") {
                         if (antes) {
-                            if (s.origenCoords.isNotBlank() || s.origen.isNotBlank()) Accion(Icons.Rounded.Navigation, stringResource(R.string.navegar_salida), tono = true) { navegar("salida") }
-                            Accion(Icons.Rounded.HourglassTop, stringResource(R.string.ya_en_salida), tono = true) { reportar(Modo.ESPERA) }
+                            if (s.origenCoords.isNotBlank() || s.origen.isNotBlank()) Accion(Icons.Rounded.Navigation, stringResource(R.string.navegar_salida), color = "salida") { navegar("salida") }
+                            Accion(Icons.Rounded.HourglassTop, stringResource(R.string.ya_en_salida), color = "salida_ya") { reportar(Modo.ESPERA) }
                         }
                         // 1.3.2: ya en la salida → el siguiente reporte es «Inicio de ruta»
-                        if (!enRuta && origen) Accion(Icons.Rounded.PlayArrow, stringResource(R.string.iniciar_ruta), tono = true) { reportar(Modo.INICIO) }
+                        if (!enRuta && origen) Accion(Icons.Rounded.PlayArrow, stringResource(R.string.iniciar_ruta), color = "ruta") { reportar(Modo.INICIO) }
                         // «Enviar reporte» es el botón flotante de abajo (siempre a mano)
                         if (enRuta) {
                             NavegarDividido(s, navegar)
                             val pend = entregaPendiente(s, props)
-                            Accion(Icons.Rounded.CheckCircle, stringResource(if (pend) R.string.entrega_pendiente else R.string.registrar_entrega), tono = true, activo = !pend) { reportar(Modo.ENTREGA) }
+                            Accion(Icons.Rounded.CheckCircle, stringResource(if (pend) R.string.entrega_pendiente else R.string.registrar_entrega), activo = !pend, color = "entrega") { reportar(Modo.ENTREGA) }
                             // 1.3.1: con paradas programadas, un botón «Paradas · n/N» abre la hoja con todas y sus botones; sin paradas, «Registrar parada»
                             if (s.paradas.isNotEmpty()) BotonParadas(s, enRuta) { reportar(Modo.PARADA) }
                             else Accion(Icons.Rounded.LocalParking, stringResource(R.string.registrar_parada)) { reportar(Modo.PARADA) }
@@ -264,11 +264,13 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
 /** Botón de acción con ícono y texto a todo el ancho (los secundarios, en tono suave o con borde). */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun Accion(ic: ImageVector, txt: String, tono: Boolean = false, activo: Boolean = true, alTocar: () -> Unit) {
+private fun Accion(ic: ImageVector, txt: String, tono: Boolean = false, activo: Boolean = true, color: String? = null, alTocar: () -> Unit) {
     val (fuente, escala) = com.custodiapp.campo.ui.rememberRebote()
     val m = Modifier.fillMaxWidth().height(52.dp).then(escala)
     val c: @Composable () -> Unit = { Icon(ic, null, Modifier.size(20.dp)); Spacer(Modifier.width(10.dp)); Text(txt, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis) }
-    if (tono) FilledTonalButton(onClick = alTocar, modifier = m, enabled = activo, shapes = ButtonDefaults.shapes(), interactionSource = fuente) { c() } else OutlinedButton(onClick = alTocar, modifier = m, enabled = activo, shapes = ButtonDefaults.shapes(), interactionSource = fuente) { c() }
+    if (color != null) com.custodiapp.campo.ui.colorFuerte(color).let { (cf, ct) -> androidx.compose.material3.Button(onClick = alTocar, modifier = m, enabled = activo, shapes = ButtonDefaults.shapes(), interactionSource = fuente,
+        colors = ButtonDefaults.buttonColors(containerColor = cf, contentColor = ct)) { c() } }
+    else if (tono) FilledTonalButton(onClick = alTocar, modifier = m, enabled = activo, shapes = ButtonDefaults.shapes(), interactionSource = fuente) { c() } else OutlinedButton(onClick = alTocar, modifier = m, enabled = activo, shapes = ButtonDefaults.shapes(), interactionSource = fuente) { c() }
 }
 
 @Composable
@@ -382,7 +384,7 @@ private fun NavegarDividido(s: Servicio, navegar: (String) -> Unit) {
     val destino = s.destinoExactoCoords.ifBlank { s.destinoCoords }
     // 1.3.2: ya en ruta la salida quedó atrás (pedido del dueño: «navegar a la salida desaparece»), así que el menú
     // del botón dividido sobraba: un solo botón lleno, a todo el ancho, con el color principal (la acción más usada en ruta).
-    androidx.compose.material3.Button(onClick = { navegar("destino") }, modifier = Modifier.fillMaxWidth().height(56.dp), shapes = androidx.compose.material3.ButtonDefaults.shapes()) {
+    androidx.compose.material3.Button(onClick = { navegar("destino") }, modifier = Modifier.fillMaxWidth().height(56.dp), shapes = androidx.compose.material3.ButtonDefaults.shapes(), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = com.custodiapp.campo.ui.Tono.naranja, contentColor = androidx.compose.ui.graphics.Color.White)) {
         Icon(Icons.Rounded.Navigation, null, Modifier.size(22.dp)); Spacer(Modifier.width(10.dp)); Text(stringResource(R.string.navegar_destino), style = MaterialTheme.typography.titleMedium)
     }
 }

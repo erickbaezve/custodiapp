@@ -1,5 +1,6 @@
 package com.custodiapp.campo.ui
 
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -95,15 +96,35 @@ fun ChipConexion(e: Estado) {
 /** Grupo de botones conectados (Material 3 Expressive): uno elegido a la vez; el elegido se redondea por completo. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun BotonesConectados(opciones: List<Pair<String, String>>, elegido: String, alElegir: (String) -> Unit) {
+fun BotonesConectados(opciones: List<Pair<String, String>>, elegido: String, colores: Boolean = false, alElegir: (String) -> Unit) {
     androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(androidx.compose.material3.ButtonGroupDefaults.ConnectedSpaceBetween)) {
         opciones.forEachIndexed { i, (k, txt) ->
             androidx.compose.material3.ToggleButton(
                 checked = elegido == k, onCheckedChange = { alElegir(k) }, modifier = Modifier.weight(1f).semantics { role = androidx.compose.ui.semantics.Role.RadioButton },
                 shapes = when (i) { 0 -> androidx.compose.material3.ButtonGroupDefaults.connectedLeadingButtonShapes(); opciones.lastIndex -> androidx.compose.material3.ButtonGroupDefaults.connectedTrailingButtonShapes(); else -> androidx.compose.material3.ButtonGroupDefaults.connectedMiddleButtonShapes() },
-            ) { Text(txt, maxLines = 1, softWrap = false, style = MaterialTheme.typography.labelLarge) }
+                colors = if (colores) colorFuerte(k).let { (c, t) -> androidx.compose.material3.ToggleButtonDefaults.colors().copy(
+                    containerColor = c.copy(alpha = 0.14f), contentColor = MaterialTheme.colorScheme.onSurface, checkedContainerColor = c, checkedContentColor = t) }
+                    else androidx.compose.material3.ToggleButtonDefaults.colors(),
+            ) { Text(txt, maxLines = 1, softWrap = false, style = MaterialTheme.typography.labelLarge, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = MaterialTheme.typography.labelLarge.fontSize)) }
         }
     }
+}
+
+/**
+ * 1.3.2 (pedido del dueño): cada botón con un color característico según su importancia y significado.
+ * Verde = entregar / completa; naranja = navegar al destino, ya en la salida, detenido; azul = navegar a la salida, en ruta;
+ * ámbar = en cargue, parcial; rojo = novedad, con daños, pánico. Devuelve (fondo, texto).
+ */
+object Tono {
+    val verde = Color(0xFF2E7D32); val naranja = Color(0xFFE65100); val azul = Color(0xFF1565C0); val ambar = Color(0xFFF9A825); val rojo = Color(0xFFC62828)
+}
+fun colorFuerte(k: String): Pair<Color, Color> = when (k) {
+    "entregado", "completa", "entrega" -> Tono.verde to Color.White
+    "detenido", "destino", "salida_ya" -> Tono.naranja to Color.White
+    "ruta", "salida" -> Tono.azul to Color.White
+    "cargue", "parcial" -> Tono.ambar to Color(0xFF231A00)
+    "novedad", "danos" -> Tono.rojo to Color.White
+    else -> Tono.azul to Color.White
 }
 
 /** Fondo de las listas segmentadas: un tono de superficie que se distinga del fondo de la pantalla. */

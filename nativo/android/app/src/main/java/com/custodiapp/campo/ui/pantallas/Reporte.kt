@@ -223,11 +223,17 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
                 trailingIcon = { IconButton(::ubicar, shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(Icons.Rounded.MyLocation, stringResource(R.string.usar_mi_ubicacion)) } },
                 supportingText = { if (buscando) Text(stringResource(R.string.buscando_ubicacion)) else if (coords.isNotEmpty()) Text("📍 $coords") })
             if (modo == Modo.REPORTE || modo == Modo.ESPERA || modo == Modo.INICIO) {
-                OutlinedButton({ verNov = true }, Modifier.fillMaxWidth().height(56.dp), shape = MaterialTheme.shapes.medium) {
-                    Text(if (nov.isEmpty()) stringResource(R.string.novedad) else nombreNovedad(nov), style = MaterialTheme.typography.titleMedium)
+                // 1.3.2: la novedad elegida toma el color de su estado (verde, naranja, azul, ámbar o rojo); sin elegir, borde
+                if (nov.isEmpty()) OutlinedButton({ verNov = true }, Modifier.fillMaxWidth().height(56.dp), shape = MaterialTheme.shapes.medium) {
+                    Text(stringResource(R.string.novedad), style = MaterialTheme.typography.titleMedium)
+                } else com.custodiapp.campo.ui.colorFuerte(estadoDe(nov)).let { (c, t) ->
+                    androidx.compose.material3.Button({ verNov = true }, Modifier.fillMaxWidth().height(56.dp), shape = MaterialTheme.shapes.medium,
+                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = c, contentColor = t)) {
+                        Text(nombreNovedad(nov), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    }
                 }
                 Text(stringResource(R.string.estado), style = MaterialTheme.typography.titleSmall)
-                com.custodiapp.campo.ui.BotonesConectados(listOf("cargue", "ruta", "detenido", "novedad").map { it to nombreEstado(it) }, estado) { estado = it }
+                com.custodiapp.campo.ui.BotonesConectados(listOf("cargue", "ruta", "detenido", "novedad").map { it to nombreEstado(it) }, estado, colores = true) { estado = it }
             }
             if (modo == Modo.ENTREGA) {
                 // 1.3.0: la entrega por partes, como un acta: quién recibe, cómo llegó la carga, precintos, firma y fotos
@@ -248,7 +254,7 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
                     }
                 }
                 Bloque(stringResource(R.string.ent_carga)) {
-                    com.custodiapp.campo.ui.BotonesConectados(listOf("completa" to stringResource(R.string.entrega_completa), "parcial" to stringResource(R.string.entrega_parcial), "danos" to stringResource(R.string.entrega_danos)), entTipo) { entTipo = it }
+                    com.custodiapp.campo.ui.BotonesConectados(listOf("completa" to stringResource(R.string.entrega_completa), "parcial" to stringResource(R.string.entrega_parcial), "danos" to stringResource(R.string.entrega_danos)), entTipo, colores = true) { entTipo = it }
                     androidx.compose.animation.AnimatedVisibility(entTipo != "completa") {
                         OutlinedTextField(entDet, { entDet = it }, label = { Text(stringResource(if (entTipo == "danos") R.string.ent_det_danos else R.string.ent_det_parcial)) }, modifier = Modifier.fillMaxWidth(), minLines = 2, isError = entDet.isBlank())
                     }

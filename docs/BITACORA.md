@@ -237,6 +237,12 @@ Mismas funciones que Android, en `docs/nativo/ios-maquetas/` (HTML + PNG). No so
   - «Enviar reporte» en el color principal, y su texto sigue el orden de los reportes.
   - Ya en ruta, «Navegar al destino» es un solo botón lleno: el menú solo tenía «Navegar a la salida», que ya no corresponde.
 - **Lista de servicios con un tinte sutil del color de su estado** (`coloresSegmentoEstado`, 40 % del color del estado).
+- **Colores característicos** (`Tono`/`colorFuerte` en `Comun.kt`):
+  - Botones: Registrar entrega verde; Navegar al destino y «Ya estoy en el punto de salida» naranja; Navegar a la salida e Iniciar ruta azul.
+  - Estado del reporte: en cargue ámbar, en ruta azul, detenido naranja, con novedad rojo.
+  - Estado de la carga: completa verde, parcial ámbar, con daños rojo.
+  - La novedad elegida toma el color de su estado. Los textos se achican solos para no cortarse («Con noveda…»).
+- **Botón flotante de abajo más pequeño** (Small, una línea): «Enviar reporte» o «Inicio de ruta».
 - **Fotos a todo el ancho** (pedido: «ajusta al borde, no quiero espacios a la derecha»): miniaturas de 2 en 2 que llenan la fila, título de hasta 2 líneas («Tarjeta de propiedad · …» ya no se corta). Tocar la miniatura abre la cámara.
 
 **Pendiente:** iPhone (SwiftUI + Liquid Glass, compilar en GitHub Actions macOS); chat con la sala; SMS sin señal en Android (existe en la app actual); firma de la APK de producción (llave del dueño); probar en teléfonos reales.
