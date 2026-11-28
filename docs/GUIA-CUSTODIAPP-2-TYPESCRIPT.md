@@ -233,6 +233,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 **1.9.86**: los PDF nuevos listan las fotos de todos los reportes (fecha · lugar · quién); la copia local de una foto se borra al subirla para que se vea la sellada; el correo adjunta las fotos guardadas en el servidor.
 **1.9.87**: auditoría de todas las rutas sin sesión y por rol (prueba que recorre los `case` de la API); fotos siempre sin EXIF/XMP con la orientación aplicada; búsqueda de claves antes de empaquetar.
 **1.9.88**: paradas del servicio con ubicación (no hora); «en el punto de salida» se muestra como «llegó al punto de salida y espera la carga» con quién y dónde, sin renombrar el tipo de evento.
+**1.9.93**: capas de pantalla completa fuera de las ventanas con `backdrop-filter`; app nativa Android de campo (Compose, Material 3 Expressive) con la misma API.
 **1.9.92**: paradas elegidas en un mapa con la ruta trazada (agregar, mover, quitar, ordenar por recorrido); miniatura inmediata de fotos con la original como respaldo; destinatarios compactos con ventana de edición.
 **1.9.91**: sello de fotos con la calidad configurada (no 85 %), tabla de calidad única `foto_calidad()`, subida de 3 fotos en paralelo.
 **1.9.90**: cola de correos: primero el correo (un envío con copia oculta para todos), Telegram después de responder; fotos de Telegram en álbum con `file_id` reutilizado; reintentos con espera creciente y prioridad para los correos de la sincronización; la app no reenvía fotos ya subidas.
@@ -468,7 +469,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 18. **Ids que solo difieren en mayúsculas** (`navx` y `navX`) chocan en páginas sin doctype (modo quirks). Use nombres distintos y siempre `<!doctype html>`.
 19. **Pantallas con mapa que se actualizan solas** (navegación): créelas fuera del render general para que el mapa no se destruya en cada actualización de datos.
 
-## 11. Estado al 26-nov-2026 (versión PHP 1.9.92)
+## 11. Estado al 28-nov-2026 (versión PHP 1.9.93)
 
 - Hecho y probado: todo lo de las secciones 5, 5.1 y 5.2. Detalle versión por versión en `docs/BITACORA.md` y `docs/seguimiento/versiones.html`.
 - Pendiente del dueño (no es código): revocar el token del bot de Telegram que se compartió en un chat; endurecer el VPS (llave SSH, firewall, fail2ban, MySQL cerrado); reglas de Nginx si se usa; SPF/DKIM/DMARC; almacenamiento S3 para respaldos; correr las pruebas en el VPS con MySQL.
@@ -549,6 +550,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 94. **Lo lento, después de responder** (1.9.90): el reporte esperaba a Telegram (una llamada por destinatario y por foto) antes de mandar el correo, y todo dentro de la petición del teléfono. En TypeScript use una cola de trabajos (BullMQ o similar): responda en cuanto el reporte quede guardado, mande primero el canal más rápido, suba cada archivo una sola vez (reutilice el `file_id` de Telegram) y dé a los reintentos una espera creciente para que un envío roto no frene a los nuevos.
 95. **Cada recompresión decide el peso final** (1.9.91): el teléfono comprimía bien, pero el paso siguiente (el sello) volvía a guardar con más calidad y la foto crecía. Use una sola configuración de tamaño y calidad para todos los pasos que tocan la imagen (con sharp: `resize` + `jpeg({quality})` una sola vez, sello incluido).
 96. **Nunca descartar en silencio lo que eligió el usuario** (1.9.92): si una foto no se podía reducir en el navegador, se perdía sin aviso. Muestre la miniatura al instante, use el original como respaldo y avise solo cuando de verdad no se puede leer. Y en un archivo de 1,6 MB con funciones globales, dos `function ceHtml` se pisan sin error: en TypeScript use módulos.
+97. **`backdrop-filter`, `transform` o `filter` en un ancestro rompen `position: fixed`** (1.9.93): el hijo queda fijo a ese ancestro, no a la pantalla. Monte las capas de pantalla completa en un portal (React `createPortal` al `body`), nunca dentro de una ventana modal con desenfoque. Pruébelo con el formulario desplazado.
 92. **Audite por enumeración, no por memoria** (1.9.87): una prueba que lee la lista de rutas del código y llama a cada una sin sesión y con cada rol encuentra la ruta olvidada que la revisión manual no ve (así aparecieron `primer_admin` y `telegram_estado`). Quite siempre los metadatos de las fotos (EXIF trae la ubicación del teléfono).
 91. **Una foto procesada en el servidor reemplaza la copia local** (1.9.86): si el servidor modifica el archivo (sello, compresión), borre la copia en caché al confirmarse la subida; si no, quien la subió ve una versión distinta a la de todos.
 90. **El formulario no pregunta lo que ya sabe** (1.9.85): si se abre desde una acción concreta (parada), oculte los campos que esa acción determina y cambie el texto del botón de enviar a la acción.

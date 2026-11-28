@@ -2,6 +2,11 @@
 
 El detalle de cada versión, con los problemas encontrados y los pendientes, está en `docs/BITACORA.md`. Los informes de auditoría están en `docs/auditoria/`.
 
+## 1.9.93 (28-nov-2026)
+
+- El mapa de paradas y la ventana del destinatario se dibujan fuera de `.mbg`: su `backdrop-filter` convertía a `position:fixed` en relativo a la ventana del formulario (en el teléfono el mapa quedaba arriba, sin cubrir la pantalla).
+- App nativa Android «Custodiapp Ruta» (`nativo/android`) para prueba: APK de depuración en la entrega.
+
 ## 1.9.92 (26-nov-2026)
 
 - Paradas en el mapa (`pmAbrir`, `pmPintar`, `pmOrdenar`, `pmGuardar`): Leaflet a pantalla completa, ruta OSRM por las paradas, tocar = agregar (nombre por `puntoCercano`/`viaCercana`), arrastrar = mover, × = quitar; se guardan en el orden del recorrido con `ub` = lat, lng.

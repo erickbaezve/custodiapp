@@ -31,6 +31,14 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.93 · 28 de noviembre de 2026 (Claude) — Mapa de paradas a pantalla completa + APK nativa de prueba
+
+**Pedido (con capturas):** «Al darle elegir en el mapa el formulario o mapa sale mal, sale es arriba». «Continúa y dame la app también».
+
+**Causa:** `.mbg` (fondo de las ventanas) tiene `backdrop-filter: blur(6px)`; un ancestro con `backdrop-filter` (o `transform`/`filter`) es el bloque contenedor de los `position: fixed` de adentro. El mapa (`.pmov`) y la ventana del destinatario (`.dlgov`) quedaban fijos al área desplazable del formulario, no a la pantalla.
+**Cambio:** el render del modal agrega esas capas como hermanas de `.mbg` (`capas`), no dentro de `.modal`; mapa con alto mínimo 45vh. La prueba `v1992_paradas_mapa.js` desplaza el formulario y comprueba que la capa empiece en 0 y mida toda la pantalla (17/17).
+**Entrega:** APK de depuración de «Custodiapp Ruta» (`nativo/android`, ver la entrada siguiente) para probar en teléfonos; la de producción necesita la llave de firma del dueño.
+
 ## En curso · Apps nativas del custodio y del chofer (Claude)
 
 **Pedido:** «Reescríbela con el diseño real de cada sistema» (Android: Material 3 Expressive; iPhone: Liquid Glass). Alcance elegido por el dueño: **solo custodio y chofer**.

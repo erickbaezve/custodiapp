@@ -18,7 +18,8 @@ const srv=http.createServer((q,s)=>{const u=q.url.split('?')[0];if(u==='/app/'){
   // (1) paradas en el mapa
   T('el editor de paradas tiene «Elegir en el mapa»',await p.$('#parMapa')!==null);
   await p.evaluate(()=>__ev('pmAbrir')());await p.waitForFunction(()=>{const st=__ev('st');return !!(st._pmm&&document.querySelector('.pmov'))},null,{timeout:8000});
-  const a=await p.evaluate(()=>({ov:getComputedStyle(document.querySelector('.pmov')).position,mk:document.querySelectorAll('.pmk').length,P:__ev('st').pm.P.map(x=>x.ll)}));
+  await p.evaluate(()=>{const m=document.querySelector('.mbg');if(m)m.scrollTop=600});const a=await p.evaluate(()=>({fuera:!document.querySelector('.pmov').closest('.mbg'),rect:(r=>[r.top,r.height])(document.querySelector('.pmov').getBoundingClientRect()),ov:getComputedStyle(document.querySelector('.pmov')).position,mk:document.querySelectorAll('.pmk').length,P:__ev('st').pm.P.map(x=>x.ll)}));
+  T('1.9.93: el mapa cubre toda la pantalla aunque el formulario esté desplazado (fuera de la ventana con desenfoque) '+JSON.stringify(a.rect),a.fuera&&a.rect[0]===0&&a.rect[1]===900);
   T('se abre a pantalla completa con origen, destino y la parada guardada en el mapa ('+a.mk+' puntos)',a.ov==='fixed'&&a.mk===3&&a.P[0]&&a.P[0][0]===7.5);
   await p.evaluate(()=>{const m=__ev('st')._pmm;m.fire('click',{latlng:window.L.latLng(7.75,-72.45)});m.fire('click',{latlng:window.L.latLng(7.3,-72.2)})});
   const b2=await p.evaluate(()=>({n:__ev('st').pm.P.length,ll:__ev('st').pm.P.map(x=>x.ll[0]),filas:document.querySelectorAll('[data-pmrow]').length,mk:document.querySelectorAll('.pmk').length,linea:document.querySelectorAll('.leaflet-overlay-pane path').length}));
@@ -48,8 +49,8 @@ const srv=http.createServer((q,s)=>{const u=q.url.split('?')[0];if(u==='/app/'){
   await p.locator('.fsa-h',{hasText:'Destinatarios del servicio'}).first().click();await p.waitForSelector('[data-ced="1"]',{state:'visible'});
   if(CAP)await p.screenshot({path:path.join(CAP,'v1992_destinatarios.png'),fullPage:false});
   await p.click('[data-ced="1"]');
-  const d2=await p.evaluate(()=>({dlg:!!document.querySelector('.dlgov'),c:document.getElementById('ce_c').value,t:document.getElementById('ce_t').value,w:document.getElementById('ce_w').value}));
-  T('✎ abre una ventana con todos los datos del destinatario',d2.dlg&&d2.c==='visit@ejemplo.com'&&d2.t==='@vis'&&d2.w==='573000000000');
+  const d2=await p.evaluate(()=>({fuera:!document.querySelector('.dlgov').closest('.mbg'),dlg:!!document.querySelector('.dlgov'),c:document.getElementById('ce_c').value,t:document.getElementById('ce_t').value,w:document.getElementById('ce_w').value}));
+  T('✎ abre una ventana con todos los datos del destinatario (encima del formulario)',d2.fuera&&d2.dlg&&d2.c==='visit@ejemplo.com'&&d2.t==='@vis'&&d2.w==='573000000000');
   if(CAP)await p.screenshot({path:path.join(CAP,'v1992_destinatario.png')});
   await p.fill('#ce_n','Gerente de operaciones');await p.fill('#ce_c','mal');await p.click('#ceGuardar');
   T('un correo mal escrito no se guarda',await p.evaluate(()=>!!document.querySelector('.dlgov')&&/Revise el correo/.test(document.querySelector('.dlgov').innerText)));

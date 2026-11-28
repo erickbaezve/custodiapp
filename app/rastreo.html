@@ -570,7 +570,7 @@ body.noscroll .tabs,body.noscroll .notif,body.noscroll #rcc-lic{display:none!imp
 .menu{max-height:calc(100vh - 150px);overflow-y:auto;overscroll-behavior:contain}@media(min-width:641px){.fids .fr,.fids.fcomp .fr{grid-template-columns:1fr auto}.fids .fact .fgo{min-width:120px}}@media(max-width:540px){.fids.fcomp .fact{grid-area:g;width:auto}.fids.fcomp .fact .fdel{height:42px;min-height:42px;padding:0 10px}}
 @media(max-width:640px){.mintbl td,.mbtn{font-size:12px!important;line-height:1.3}.mbtn b,.mbtn strong{font-size:12.5px!important}.mbtn .muted,.mbtn small,.mt3{font-size:11.5px!important}.mres{font-size:12px!important;line-height:1.3}.mop b{font-size:14px}.mop .small{font-size:11.5px}.mcell:before{font-size:9px}}
 .pmov{position:fixed;inset:0;z-index:4000;background:var(--bg,#f3f5f8);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 10px)}.pmhd{display:flex;flex-direction:column;gap:2px;padding:4px 2px 8px}.pmhd b{font-size:17px}
-.pmmap{flex:1 1 55%;min-height:220px;border-radius:14px;border:1px solid var(--line);overflow:hidden}.pmlist{flex:0 1 auto;max-height:32vh;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:8px 0}
+.pmmap{flex:1 1 55%;min-height:45vh;border-radius:14px;border:1px solid var(--line);overflow:hidden}.pmlist{flex:0 1 auto;max-height:28vh;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:8px 0}
 .pmrow{display:grid;grid-template-columns:28px 1fr 58px 22px 40px;gap:6px;align-items:center;padding:4px;border-radius:10px}.pmrow.on{background:var(--panel2,#e8eef7)}.pmrow input{min-width:0}.pmnum{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#1d5fa8;color:#fff;font-weight:700;font-size:13px}
 .pmact{display:flex;gap:10px;justify-content:flex-end}.pmact .btn{flex:1;min-height:46px}.pmk{display:grid!important;place-items:center;border-radius:50%;background:#1d5fa8;color:#fff;font-weight:700;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}.pmk.on{background:#d9822b}.pmk.pmo{background:#2e7d32}.pmk.pmd{background:#c62828}
 .parbtns{display:flex;gap:8px;flex-wrap:wrap}
@@ -5979,7 +5979,7 @@ function destForm(){
 /* ---------- render ---------- */
 function modalHtml(){
   var s=srvById(st.selId),c="";
-  if(st.modal==="srv"&&st.d.srv)c=vSrvForm()+(st.parMapa&&st.pm?pmHtml():"")+(st.ce?dstEdHtml():"");
+  if(st.modal==="srv"&&st.d.srv)c=vSrvForm();
   else if(st.modal==="dest")c=destForm();
   else if(st.modal==="more"){var mt=[];document.querySelectorAll(".tabs .tab.sec").forEach(function(b){mt.push([b.dataset.go,b.querySelector(".tl").textContent])});var GR={solicitudes:"Operación",gpsmapa:"Operación",estadisticas:"Operación",mapa:"Operación",aprobar:"Operación",entregados:"Operación",entlista:"Operación",tv:"Operación",clientes:"Registros",conductores:"Registros",camiones:"Registros",escoltas:"Registros",destinatarios:"Registros",rutas:"Registros",minutas:"Administración",usuarios:"Administración"};if(isOper()&&!isEsc())mt.push(["tv","Modo TV"]);
     /* 1.9.50: también lo que solo estaba en el menú ☰ (mismas condiciones de rol y plan) */
@@ -6052,7 +6052,10 @@ function modalHtml(){
   else if(st.editRep&&s){var r=st.selRep.filter(function(x){return x._id===st.editRep})[0];if(r)c='<div><span class="lbl">'+esc(s.placa)+' · reporte del '+esc(fecha(r.t))+'</span><h2 class="mt">Editar reporte</h2></div>'+repEditForm(r)}
   else if(st.confirmDel&&s)c='<div><span class="lbl">Confirmar</span><h2 class="mt">¿Eliminar el servicio '+esc(s.numero||s.placa)+'?</h2></div><p>Se eliminarán el servicio y sus reportes. Esta acción es irreversible.</p><div class="actions"><button class="btn" id="noDel">Cancelar</button><button class="btn danger" id="siDel"'+(st.busy?" disabled":"")+'>Sí, eliminar</button></div>';
   if(!c)return"";
-  return '<div class="mbg"><div class="modal" role="dialog" aria-modal="true"><button type="button" class="mx" id="mclose" aria-label="Cerrar">×</button>'+c+'</div></div>';
+  /* 1.9.93: el mapa de paradas y la ventana del destinatario van FUERA de la ventana del formulario: el fondo con desenfoque
+     (backdrop-filter) de .mbg hace que un position:fixed de adentro quede pegado al formulario y no cubra la pantalla (pasaba en el teléfono) */
+  var capas=st.modal==="srv"&&st.d.srv?(st.parMapa&&st.pm?pmHtml():"")+(st.ce?dstEdHtml():""):"";
+  return '<div class="mbg"><div class="modal" role="dialog" aria-modal="true"><button type="button" class="mx" id="mclose" aria-label="Cerrar">×</button>'+c+'</div></div>'+capas;
 }
 function closeModal(){st.modal=null;st.showUbi=false;st.showRe=false;st.editRep=null;st.confirmDel=false;st.err="";
   if(st.d.ubi&&st.d.ubi.fotos)st.d.ubi.fotos.forEach(function(f){URL.revokeObjectURL(f.prev)});st.d.ubi={};render()}
