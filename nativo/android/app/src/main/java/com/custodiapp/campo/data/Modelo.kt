@@ -187,3 +187,21 @@ fun mensajes(docs: JSONObject, cid: String): List<Mensaje> = docs.keys().asSeque
     docs.optJSONObject(p)?.let { m -> Mensaje(p.substringAfterLast('/'), m.optString("t"), m.optString("de") != "escolta", m.optString("nombre"), m.optString("texto").ifEmpty { if (m.optString("audio").isNotEmpty()) "🎤" else "" }) }
 }.sortedBy { it.t }.toList()
 fun noLeidos(docs: JSONObject, cid: String) = docs.optJSONObject("chats/$cid")?.optInt("noLeidoEsc", 0) ?: 0
+
+/* ---------- 1.2.1: el resto de la tarjeta del servicio de la web ---------- */
+val Servicio.origenDir get() = d.optString("origenDir")
+val Servicio.destinoDir get() = d.optString("destDir")
+val Servicio.destinoExactoCoords get() = if (d.optBoolean("destExacto") || d.optString("destExacto") == "1") d.optString("destCoords") else ""
+/** Manifiesto de carga: [descripción, cantidad, unidad, kg]. */
+val Servicio.manifiesto: List<List<String>> get() {
+    val a = d.optJSONArray("manifiesto") ?: return emptyList()
+    return (0 until a.length()).mapNotNull { a.optJSONObject(it) }.map { x -> listOf(x.optString("desc"), x.opt("cant")?.toString().orEmpty().removeSuffix(".0"), x.optString("unidad"), x.opt("peso")?.toString().orEmpty().removeSuffix(".0")) }
+}
+/** Avance del servicio (0–1): sin iniciar casi vacío; en ruta, inicio + paradas completadas; entregado lleno. */
+fun Servicio.avance(): Float {
+    if (estado == "entregado") return 1f
+    if (inicioRuta.isEmpty()) return 0.03f
+    val P = paradas; val pasos = P.size + 2
+    val hechos = 1f + P.sumOf { (if (it.salio != null) 1.0 else if (it.llego != null) 0.5 else 0.0) }.toFloat()
+    return (hechos / pasos).coerceIn(0.05f, 0.95f)
+}

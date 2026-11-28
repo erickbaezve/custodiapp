@@ -829,6 +829,29 @@
         }
       }
     },
+    "entrega": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delivery"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrega"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrega"
+          }
+        }
+      }
+    },
     "entrega_completa": {
       "extractionState": "manual",
       "localizations": {
@@ -1864,6 +1887,29 @@
         }
       }
     },
+    "manifiesto": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargo manifest"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manifiesto de carga"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manifesto de carga"
+          }
+        }
+      }
+    },
     "mis_servicios": {
       "extractionState": "manual",
       "localizations": {
@@ -2320,6 +2366,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$lld para enviar"
+          }
+        }
+      }
+    },
+    "precinto": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seal"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Precinto"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lacre"
           }
         }
       }
@@ -2876,6 +2945,29 @@
         }
       }
     },
+    "salida": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Departure"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salida"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saída"
+          }
+        }
+      }
+    },
     "salir": {
       "extractionState": "manual",
       "localizations": {
@@ -3152,6 +3244,29 @@
         }
       }
     },
+    "sin_iniciar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not started"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin iniciar"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não iniciado"
+          }
+        }
+      }
+    },
     "sin_precinto": {
       "extractionState": "manual",
       "localizations": {
@@ -3332,6 +3447,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Última localização"
+          }
+        }
+      }
+    },
+    "ultimo_enviado": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last report sent: %1$@ · %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Último reporte enviado: %1$@ · %2$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Último relatório enviado: %1$@ · %2$@"
           }
         }
       }

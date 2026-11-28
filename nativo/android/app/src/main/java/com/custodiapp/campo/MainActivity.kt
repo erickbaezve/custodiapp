@@ -17,6 +17,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.custodiapp.campo.data.Campo
@@ -56,7 +64,12 @@ class MainActivity : ComponentActivity() {
                 when {
                     servidor.isEmpty() -> PantallaServidor { servidor = Campo.almacen.servidor }
                     !e.sesion -> PantallaIngreso { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Campo.almacen.servidor))) }
-                    else -> NavHost(nav, startDestination = "inicio") {
+                    else -> NavHost(nav, startDestination = "inicio",
+                        // transiciones con resorte (Material 3 Expressive): la pantalla nueva entra deslizándose; al volver, sale hacia la derecha
+                        enterTransition = { slideInHorizontally(spring(dampingRatio = 0.85f, stiffness = 380f)) { it / 3 } + fadeIn(tween(220)) },
+                        exitTransition = { scaleOut(tween(220), targetScale = 0.96f) + fadeOut(tween(200)) },
+                        popEnterTransition = { scaleIn(spring(stiffness = 380f), initialScale = 0.96f) + fadeIn(tween(220)) },
+                        popExitTransition = { slideOutHorizontally(spring(dampingRatio = 0.9f, stiffness = 380f)) { it / 3 } + fadeOut(tween(200)) }) {
                         composable("inicio") { PantallaInicio(e, abrirChat = { nav.navigate("chat") }) { nav.navigate("servicio/$it") } }
                         composable("chat") { com.custodiapp.campo.ui.pantallas.PantallaChat(e) { nav.popBackStack() } }
                         composable("historial/{id}") { be -> com.custodiapp.campo.ui.pantallas.PantallaHistorial(e, be.arguments?.getString("id").orEmpty()) { nav.popBackStack() } }

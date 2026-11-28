@@ -76,6 +76,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.ui.platform.LocalContext
 import com.custodiapp.campo.ui.ChipConexion
+import com.custodiapp.campo.ui.aparecer
 import com.custodiapp.campo.ui.FormaEstado
 import com.custodiapp.campo.ui.colorEstado
 import com.custodiapp.campo.ui.iconoEstado
@@ -123,12 +124,13 @@ fun PantallaInicio(e: Estado, abrirChat: () -> Unit = {}, abrir: (String) -> Uni
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = pad.calculateBottomPadding() + 16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 item { ChipConexion(e); Spacer(Modifier.height(4.dp)) }
                 if (pestana == 0) {
-                    item(key = "sala") { TarjetaSala(e, servicios.firstNotNullOfOrNull { it.operador }, abrirChat); Spacer(Modifier.height(8.dp)) }
+                    item(key = "sala") { Box(Modifier.animateItem().aparecer(0)) { TarjetaSala(e, servicios.firstNotNullOfOrNull { it.operador }, abrirChat) }; Spacer(Modifier.height(8.dp)) }
                     if (servicios.isEmpty()) item { Vacio(stringResource(R.string.sin_servicios)) }
                     val (hero, resto) = servicios.firstOrNull() to servicios.drop(1)
-                    hero?.let { s -> item(key = "hero") { Protagonista(s) { abrir(s.id) }; Spacer(Modifier.height(8.dp)) } }
+                    hero?.let { s -> item(key = "hero") { Box(Modifier.animateItem().aparecer(1)) { Protagonista(s) { abrir(s.id) } }; Spacer(Modifier.height(8.dp)) } }
                     itemsIndexed(resto, key = { _, s -> s.id }) { i, s ->
                         ListItem(
+                            modifier = Modifier.animateItem().aparecer(i + 2),
                             onClick = { abrir(s.id) }, shapes = ListItemDefaults.segmentedShapes(i, resto.size), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp), colors = com.custodiapp.campo.ui.coloresSegmento(),
                             leadingContent = { FormaEstado(s.estado, 38) },
                             supportingContent = { Text(listOf(stringResource(R.string.guia) + " " + s.numero, s.placa, nombreEstado(s.estado)).filter { it.isNotBlank() }.joinToString(" · ")) },
@@ -139,7 +141,7 @@ fun PantallaInicio(e: Estado, abrirChat: () -> Unit = {}, abrir: (String) -> Uni
                     item(key = "busca") { OutlinedTextField(busca, { busca = it }, placeholder = { Text(stringResource(R.string.buscar_entregados)) }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp), shape = MaterialTheme.shapes.extraLarge, leadingIcon = { Icon(Icons.Rounded.Search, null) }) }
                     val E = entregados(e.docs, perfil, busca)
                     if (E.isEmpty()) item { Vacio(stringResource(R.string.sin_entregados)) }
-                    itemsIndexed(E, key = { _, s -> "e" + s.id }) { i, s -> FilaEntregado(s, i, E.size) }
+                    itemsIndexed(E, key = { _, s -> "e" + s.id }) { i, s -> Box(Modifier.animateItem().aparecer(i)) { FilaEntregado(s, i, E.size) } }
                 } else {
                     val activos = servicios.map { it.id }.toSet()
                     val P = propuestas(e.docs, Campo.almacen.uid).filter { it.second.optString("servicioId") in activos }
@@ -147,6 +149,7 @@ fun PantallaInicio(e: Estado, abrirChat: () -> Unit = {}, abrir: (String) -> Uni
                     itemsIndexed(P, key = { _, p -> p.first }) { i, (_, p) ->
                         val rev = p.optString("rev")
                         ListItem(
+                            modifier = Modifier.animateItem().aparecer(i),
                             onClick = {}, shapes = ListItemDefaults.segmentedShapes(i, P.size), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp), colors = com.custodiapp.campo.ui.coloresSegmento(),
                             leadingContent = { FormaEstado(p.optString("estado"), 38) },
                             overlineContent = { Text(listOf(stringResource(R.string.guia) + " " + p.optString("numero"), p.optString("t").take(16).replace('T', ' ')).joinToString(" · ")) },
@@ -196,7 +199,8 @@ fun Protagonista(s: Servicio, alTocar: () -> Unit) {
             if (s.ubicacion.isNotBlank()) Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.Place, null, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text(s.ubicacion, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Button(onClick = alTocar, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth().padding(top = 4.dp), colors = ButtonDefaults.buttonColors(containerColor = tinta, contentColor = fondo)) {
+            val (fR, eR) = com.custodiapp.campo.ui.rememberRebote()
+            Button(onClick = alTocar, shapes = ButtonDefaults.shapes(), interactionSource = fR, modifier = Modifier.fillMaxWidth().padding(top = 4.dp).then(eR), colors = ButtonDefaults.buttonColors(containerColor = tinta, contentColor = fondo)) {
                 Text(stringResource(R.string.ver_servicio), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.width(8.dp)); Icon(Icons.AutoMirrored.Rounded.ArrowForward, null)
             }

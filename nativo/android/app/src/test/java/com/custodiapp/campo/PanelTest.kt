@@ -2,6 +2,7 @@ package com.custodiapp.campo
 
 import com.custodiapp.campo.data.Servicio
 import com.custodiapp.campo.data.avisos
+import com.custodiapp.campo.data.avance
 import com.custodiapp.campo.data.chatId
 import com.custodiapp.campo.data.enOrigen
 import com.custodiapp.campo.data.enlaceCumplido
@@ -40,6 +41,18 @@ class PanelTest {
         assertEquals(listOf("a"), entregados(d, JSONObject("""{"escoltaId":"e1"}"""), "g-9").map { it.id })
         assertEquals("https://srv.test/seguimiento.html?t=abc123&imprimir=cumplido", enlaceCumplido("https://srv.test/", L[1])); assertEquals("", enlaceCumplido("https://srv.test", L[0]))
         assertTrue(enlaceNavegar("7.81, -72.45", "x").endsWith("destination=7.81,-72.45&travelmode=driving"))
+    }
+    @Test fun codigoDeBarrasIgualALaWeb() {
+        // Code 128-B: inicio 104, datos, control (suma ponderada mod 103) y fin 106; cada símbolo = 11 módulos, el fin 13
+        val a = com.custodiapp.campo.ui.code128("261126-001")
+        assertEquals(11 * (1 + 10 + 1) + 13, a.sum())
+        assertEquals(listOf(2, 1, 1, 2, 1, 4), a.take(6)) // símbolo 104 (Start B) = "211214"
+    }
+    @Test fun avanceDelServicio() {
+        assertEquals(0.03f, Servicio("a", JSONObject("""{"estado":"programado"}""")).avance(), 0.001f)
+        assertEquals(1f, Servicio("a", JSONObject("""{"estado":"entregado"}""")).avance(), 0.001f)
+        val s = Servicio("a", JSONObject("""{"estado":"ruta","inicioRuta":"x","paradasP":[{"nombre":"P1"},{"nombre":"P2"}],"paradasEst":[{"llego":"1","salio":"2"}]}"""))
+        assertEquals(0.5f, s.avance(), 0.001f)
     }
     @Test fun chatYAvisos() {
         val d = JSONObject().put("chats/e1", JSONObject("""{"noLeidoEsc":2}"""))

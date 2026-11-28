@@ -81,6 +81,17 @@ import com.custodiapp.campo.data.destinoCoords
 import com.custodiapp.campo.data.paradaProx
 import com.custodiapp.campo.data.propuestas
 import com.custodiapp.campo.data.reportesDe
+import com.custodiapp.campo.data.avance
+import com.custodiapp.campo.data.origenDir
+import com.custodiapp.campo.data.destinoDir
+import com.custodiapp.campo.data.destinoExactoCoords
+import com.custodiapp.campo.data.manifiesto
+import com.custodiapp.campo.ui.aparecer
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.clickable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.custodiapp.campo.ui.FormaEstado
 import com.custodiapp.campo.ui.nombreEstado
 import com.custodiapp.campo.ui.nombreNovedad
@@ -102,6 +113,7 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
     val s = Servicio(sid, d); val ctx = LocalContext.current
     val aviso = remember { SnackbarHostState() }; val alc = rememberCoroutineScope()
     val props = propuestas(e.docs, Campo.almacen.uid).map { it.second }
+    val ultimaProp = propuestas(e.docs, Campo.almacen.uid).firstOrNull { it.second.optString("servicioId") == sid }?.second
     val enRuta = s.inicioRuta.isNotEmpty(); val origen = enOrigen(s, props); val antes = !enRuta && !origen
     val msgOk = stringResource(R.string.panico_enviado); val msgMal = stringResource(R.string.panico_error)
     val precOk = stringResource(R.string.precinto_ok, "%s"); val precMal = stringResource(R.string.precinto_mal, "%s")
@@ -116,7 +128,7 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
         LazyColumn(Modifier.fillMaxSize().padding(top = pad.calculateTopPadding()), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             // estado actual
             item {
-                Card(shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+                Card(shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer), modifier = Modifier.aparecer(0)) {
                     Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         FormaEstado(s.estado, 48); Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
@@ -125,6 +137,15 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
                             if (s.actualizado.isNotBlank()) Text(s.actualizado.take(16).replace('T', ' '), style = MaterialTheme.typography.labelSmall)
                         }
                     }
+                }
+            }
+            // guía con código de barras, precintos como sellos y avance del servicio (como la tarjeta de la web)
+            item {
+                Column(Modifier.aparecer(1), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    com.custodiapp.campo.ui.GuiaBarras(s.numero)
+                    com.custodiapp.campo.ui.Sellos(s.precintos, stringResource(R.string.sin_precinto), stringResource(R.string.precinto))
+                    com.custodiapp.campo.ui.ProgresoServicio(s.avance(), if (s.inicioRuta.isEmpty()) stringResource(R.string.sin_iniciar) else s.origen.substringBefore(" ("), s.destino.substringBefore(" ("))
+                    ultimaProp?.let { p -> Text(stringResource(R.string.ultimo_enviado, p.optString("t").take(16).replace('T', ' '), revTxt(p.optString("rev"))), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
             }
             // avisos de vía de la sala
@@ -143,14 +164,15 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
             }
             // ACCIONES, en el orden del panel web
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(Modifier.aparecer(2), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     if (s.estado != "entregado") {
                         if (antes) {
                             if (s.origenCoords.isNotBlank() || s.origen.isNotBlank()) Accion(Icons.Rounded.Navigation, stringResource(R.string.navegar_salida), tono = true) { abrir(ctx, enlaceNavegar(s.origenCoords, s.origen)) }
                             Accion(Icons.Rounded.HourglassTop, stringResource(R.string.ya_en_salida), tono = true) { reportar(Modo.ESPERA) }
                         }
                         // el principal: el más grande y de primero entre los reportes
-                        Button({ reportar(if (enRuta) Modo.REPORTE else Modo.INICIO) }, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth().height(ButtonDefaults.MediumContainerHeight + 6.dp), contentPadding = ButtonDefaults.MediumContentPadding) {
+                        val (fP, eP) = com.custodiapp.campo.ui.rememberRebote()
+                        Button({ reportar(if (enRuta) Modo.REPORTE else Modo.INICIO) }, shapes = ButtonDefaults.shapes(), interactionSource = fP, modifier = Modifier.fillMaxWidth().height(ButtonDefaults.MediumContainerHeight + 6.dp).then(eP), contentPadding = ButtonDefaults.MediumContentPadding) {
                             Icon(Icons.Rounded.Send, null, Modifier.size(ButtonDefaults.MediumIconSize)); Spacer(Modifier.width(10.dp))
                             Text(stringResource(if (enRuta) R.string.enviar_reporte_btn else R.string.reporte_inicio), style = MaterialTheme.typography.titleMediumEmphasized)
                         }
@@ -179,10 +201,12 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
                     Persona(stringResource(R.string.chofer), s.persona("conductor"), s.telefono("conductor"))
                     Persona(stringResource(R.string.custodio), s.persona("escolta"), s.telefono("escolta"))
                     if (s.persona("escolta2").isNotBlank()) Persona(stringResource(R.string.custodio) + " 2", s.persona("escolta2"), s.telefono("escolta2"))
-                    Dato(stringResource(R.string.precintos), s.precintos.joinToString(", ").ifBlank { stringResource(R.string.sin_precinto) })
+                    Lugar(stringResource(R.string.salida), s.origenDir, s.origenCoords)
+                    Lugar(stringResource(R.string.entrega), s.destinoDir, s.destinoExactoCoords)
                     s.operador?.let { (n, t) -> Persona(stringResource(R.string.le_monitorea), n, t) }
                 }
             }
+            if (s.manifiesto.isNotEmpty()) item { Manifiesto(s.manifiesto) }
             if (s.paradas.isNotEmpty()) item {
                 Seccion(stringResource(R.string.paradas)) {
                     s.paradas.forEach { p -> Dato(stringResource(R.string.parada_n, p.i + 1, p.nombre), listOfNotNull(p.llego?.let { "🅿 " + it.drop(11).take(5) }, p.salio?.let { "▶ " + it.drop(11).take(5) }).joinToString("  ")) }
@@ -204,14 +228,15 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun Accion(ic: ImageVector, txt: String, tono: Boolean = false, activo: Boolean = true, alTocar: () -> Unit) {
-    val m = Modifier.fillMaxWidth().height(52.dp)
+    val (fuente, escala) = com.custodiapp.campo.ui.rememberRebote()
+    val m = Modifier.fillMaxWidth().height(52.dp).then(escala)
     val c: @Composable () -> Unit = { Icon(ic, null, Modifier.size(20.dp)); Spacer(Modifier.width(10.dp)); Text(txt, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis) }
-    if (tono) FilledTonalButton(onClick = alTocar, modifier = m, enabled = activo, shapes = ButtonDefaults.shapes()) { c() } else OutlinedButton(onClick = alTocar, modifier = m, enabled = activo, shapes = ButtonDefaults.shapes()) { c() }
+    if (tono) FilledTonalButton(onClick = alTocar, modifier = m, enabled = activo, shapes = ButtonDefaults.shapes(), interactionSource = fuente) { c() } else OutlinedButton(onClick = alTocar, modifier = m, enabled = activo, shapes = ButtonDefaults.shapes(), interactionSource = fuente) { c() }
 }
 
 @Composable
 private fun Seccion(titulo: String? = null, contenido: @Composable () -> Unit) {
-    Card(shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+    Card(shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), modifier = Modifier.aparecer(3).animateContentSize()) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             titulo?.let { Text(it, style = MaterialTheme.typography.titleMediumEmphasized, color = MaterialTheme.colorScheme.primary) }
             contenido()
@@ -258,6 +283,38 @@ private fun BotonPanico(enviar: () -> Unit) {
             Spacer(Modifier.width(14.dp))
             Column { Text(stringResource(R.string.panico), style = MaterialTheme.typography.titleMediumEmphasized, color = MaterialTheme.colorScheme.onErrorContainer)
                 Text(stringResource(R.string.panico_mantener), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onErrorContainer) }
+        }
+    }
+}
+
+@Composable
+private fun revTxt(r: String) = stringResource(when (r) { "aprobado" -> R.string.rev_aprobado; "rechazado" -> R.string.rev_rechazado; else -> R.string.rev_pendiente })
+
+/** Punto exacto de salida o de entrega: toca para abrirlo en el mapa. */
+@Composable
+private fun Lugar(k: String, dir: String, coords: String) {
+    if (dir.isBlank() && coords.isBlank()) return
+    val ctx = LocalContext.current
+    Column(Modifier.fillMaxWidth().clickable { abrir(ctx, enlaceNavegar(coords, dir)) }) {
+        Text(k, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(dir.ifBlank { coords }, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)
+    }
+}
+
+/** Manifiesto de carga plegable (se abre con animación). */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun Manifiesto(L: List<List<String>>) {
+    var abierto by remember { mutableStateOf(false) }
+    val kg = L.sumOf { it[3].replace(",", ".").toDoubleOrNull() ?: 0.0 }
+    Card(onClick = { abierto = !abierto }, shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), modifier = Modifier.fillMaxWidth().animateContentSize()) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text("📦 " + stringResource(R.string.manifiesto) + " · " + L.size + (if (kg > 0) " · " + (if (kg % 1.0 == 0.0) kg.toLong().toString() else kg.toString()) + " kg" else ""), style = MaterialTheme.typography.titleMediumEmphasized, color = MaterialTheme.colorScheme.primary)
+            if (abierto) L.forEach { r -> Row(Modifier.fillMaxWidth()) {
+                Text(r[0], Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                Text(listOf(r[1], r[2]).filter { it.isNotBlank() }.joinToString(" "), style = MaterialTheme.typography.bodyMedium)
+                if (r[3].isNotBlank()) Text("  " + r[3] + " kg", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } }
         }
     }
 }

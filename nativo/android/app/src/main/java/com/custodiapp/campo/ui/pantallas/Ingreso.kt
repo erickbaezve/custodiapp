@@ -60,7 +60,8 @@ import org.json.JSONObject
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun BotonGrande(texto: String, ocupado: Boolean, modifier: Modifier = Modifier, alTocar: () -> Unit) {
-    Button(onClick = { if (!ocupado) alTocar() }, modifier = modifier.fillMaxWidth().height(ButtonDefaults.MediumContainerHeight), shapes = ButtonDefaults.shapes(),
+    val (fuente, escala) = com.custodiapp.campo.ui.rememberRebote()
+    Button(onClick = { if (!ocupado) alTocar() }, modifier = modifier.fillMaxWidth().height(ButtonDefaults.MediumContainerHeight).then(escala), shapes = ButtonDefaults.shapes(), interactionSource = fuente,
         contentPadding = ButtonDefaults.MediumContentPadding) {
         if (ocupado) LoadingIndicator(Modifier.size(36.dp), color = MaterialTheme.colorScheme.onPrimary) else Text(texto, style = MaterialTheme.typography.titleMedium)
     }

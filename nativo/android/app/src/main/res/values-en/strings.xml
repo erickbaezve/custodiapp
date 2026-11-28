@@ -153,4 +153,10 @@
     <string name="sms_activo">No signal: your location is sent by SMS every %1$d min.</string>
     <string name="reportes_tab">Reports</string>
     <string name="servicios_tab">Services</string>
+    <string name="precinto">Seal</string>
+    <string name="sin_iniciar">Not started</string>
+    <string name="ultimo_enviado">Last report sent: %1$s · %2$s</string>
+    <string name="salida">Departure</string>
+    <string name="entrega">Delivery</string>
+    <string name="manifiesto">Cargo manifest</string>
 </resources>

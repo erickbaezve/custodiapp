@@ -153,4 +153,10 @@
     <string name="sms_activo">Sem sinal: sua localização é enviada por SMS a cada %1$d min.</string>
     <string name="reportes_tab">Relatórios</string>
     <string name="servicios_tab">Serviços</string>
+    <string name="precinto">Lacre</string>
+    <string name="sin_iniciar">Não iniciado</string>
+    <string name="ultimo_enviado">Último relatório enviado: %1$s · %2$s</string>
+    <string name="salida">Saída</string>
+    <string name="entrega">Entrega</string>
+    <string name="manifiesto">Manifesto de carga</string>
 </resources>

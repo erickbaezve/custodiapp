@@ -758,5 +758,35 @@
 "Servicios",
 "Services",
 "Serviços"
+],
+"precinto": [
+"Precinto",
+"Seal",
+"Lacre"
+],
+"sin_iniciar": [
+"Sin iniciar",
+"Not started",
+"Não iniciado"
+],
+"ultimo_enviado": [
+"Último reporte enviado: %1$s · %2$s",
+"Last report sent: %1$s · %2$s",
+"Último relatório enviado: %1$s · %2$s"
+],
+"salida": [
+"Salida",
+"Departure",
+"Saída"
+],
+"entrega": [
+"Entrega",
+"Delivery",
+"Entrega"
+],
+"manifiesto": [
+"Manifiesto de carga",
+"Cargo manifest",
+"Manifesto de carga"
 ]
 }
