@@ -1,5 +1,16 @@
 package com.custodiapp.campo.ui.pantallas
 
+import androidx.compose.material3.toShape
+import androidx.compose.material.icons.rounded.LocalShipping
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.PhotoCamera
+import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.CreditCard
+import androidx.compose.material.icons.rounded.Badge
+import androidx.compose.material.icons.rounded.ContactPhone
+import androidx.compose.material.icons.rounded.Business
+import androidx.compose.material.icons.rounded.Email
+import androidx.compose.material.icons.rounded.Phone
 import android.Manifest
 import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
@@ -129,7 +140,6 @@ fun PantallaMisDatos(e: Estado, inicial: JSONObject? = null, volver: () -> Unit)
     Scaffold(
         modifier = Modifier.nestedScroll(desp.nestedScrollConnection),
         topBar = { MediumFlexibleTopAppBar(title = { Text(stringResource(R.string.mis_datos), style = MaterialTheme.typography.headlineMediumEmphasized) },
-            subtitle = { ficha?.let { Text(it.optString("nombre") + " · " + it.optString("cedula")) } },
             navigationIcon = { com.custodiapp.campo.ui.BotonAtras(volver) }, scrollBehavior = desp) },
         floatingActionButton = {
             if (ficha != null) MediumExtendedFloatingActionButton(text = { Text(stringResource(R.string.mis_datos_enviar)) }, icon = { if (enviando) CircularWavyProgressIndicator(Modifier.size(24.dp)) else Icon(Icons.AutoMirrored.Rounded.Send, null) }, onClick = {
@@ -145,17 +155,17 @@ fun PantallaMisDatos(e: Estado, inicial: JSONObject? = null, volver: () -> Unit)
         if (f == null) { Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) { if (error.isNotEmpty()) Text(error, Modifier.padding(24.dp), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyLarge, textAlign = androidx.compose.ui.text.style.TextAlign.Center) else LoadingIndicator() }; return@Scaffold }
         val esC = f.optString("tipo") == "custodio"
         LazyColumn(Modifier.fillMaxSize().padding(top = pad.calculateTopPadding()), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 120.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            item { Text(stringResource(R.string.mis_datos_ayuda) + " " + stringResource(R.string.mis_datos_identidad), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            sol?.let { s -> item { EstadoSolicitud(s) } }
-            item { Bloque(stringResource(R.string.foto_perfil), 0) { FilaFotos(listOf("foto" to R.string.foto_perfil), ed, if (esC) "custodios" else "choferes", sel) } }
+            // 1.4.3 (pedido del dueño: «la pantalla de perfil debe verse como una pantalla de perfil»): cabecera con la foto grande, el nombre y el estado
+            item { CabeceraPerfil(f, esC, ed, sel, sol) }
+            item { Text(stringResource(R.string.mis_datos_ayuda) + " " + stringResource(R.string.mis_datos_identidad), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp)) }
             item {
-                Bloque(stringResource(R.string.contacto), 1) {
-                    CampoTexto(ed, "tel", R.string.telefono, KeyboardType.Phone); CampoTexto(ed, "correo", R.string.correo, KeyboardType.Email)
-                    CampoTexto(ed, "telegram", R.string.telegram); CampoTexto(ed, "empresa", R.string.empresa)
+                Bloque(stringResource(R.string.contacto), 1, Icons.Rounded.ContactPhone) {
+                    CampoTexto(ed, "tel", R.string.telefono, KeyboardType.Phone, icono = Icons.Rounded.Phone); CampoTexto(ed, "correo", R.string.correo, KeyboardType.Email, icono = Icons.Rounded.Email)
+                    CampoTexto(ed, "telegram", R.string.telegram, icono = Icons.AutoMirrored.Rounded.Send); CampoTexto(ed, "empresa", R.string.empresa, icono = Icons.Rounded.Business)
                 }
             }
             if (esC) item {
-                Bloque(stringResource(R.string.vehiculo_armamento), 2) {
+                Bloque(stringResource(R.string.vehiculo_armamento), 2, Icons.Rounded.TwoWheeler) {
                     Row(verticalAlignment = Alignment.CenterVertically) { CampoTexto(ed, "vehiculo", R.string.placa_vehiculo, mayus = true, modifier = Modifier.weight(1f)); Spacer(Modifier.width(10.dp)); Placa(ed["vehiculo"]?.toString().orEmpty()) }
                     CampoTexto(ed, "vehModelo", R.string.modelo_vehiculo)
                     Etiq(R.string.tipo_vehiculo); BotonesConectados(listOf("moto" to stringResource(R.string.moto), "carro" to stringResource(R.string.carro)), ed["tipoVeh"]?.toString() ?: "moto") { ed["tipoVeh"] = it }
@@ -164,16 +174,16 @@ fun PantallaMisDatos(e: Estado, inicial: JSONObject? = null, volver: () -> Unit)
                 }
             }
             item {
-                Bloque(stringResource(R.string.licencia_docs), 3) {
+                Bloque(stringResource(R.string.licencia_docs), 3, Icons.Rounded.Badge) {
                     if (!esC) CampoTexto(ed, "licencia", R.string.licencia_num)
                     Fecha(ed, "licVence", R.string.vence_licencia)
                     if (esC) { Fecha(ed, "soatVence", R.string.vence_soat); Fecha(ed, "tecnoVence", R.string.vence_tecno) } else Fecha(ed, "medVence", R.string.vence_medico)
                 }
             }
-            item { Bloque(stringResource(R.string.fotos_licencia), 4) { FilaFotos(FOTOS_LIC, ed, if (esC) "custodios" else "choferes", sel) } }
+            item { Bloque(stringResource(R.string.fotos_licencia), 4, Icons.Rounded.CreditCard) { FilaFotos(FOTOS_LIC, ed, if (esC) "custodios" else "choferes", sel) } }
             if (esC) {
-                item { Bloque(stringResource(R.string.fotos_docs_vehiculo), 5) { FilaFotos(FOTOS_DOCS, ed, "custodios", sel) } }
-                item { Bloque(stringResource(R.string.fotos_vehiculo), 6) { FilaFotos(FOTOS_VEH, ed, "custodios", sel) } }
+                item { Bloque(stringResource(R.string.fotos_docs_vehiculo), 5, Icons.Rounded.Description) { FilaFotos(FOTOS_DOCS, ed, "custodios", sel) } }
+                item { Bloque(stringResource(R.string.fotos_vehiculo), 6, Icons.Rounded.PhotoCamera) { FilaFotos(FOTOS_VEH, ed, "custodios", sel) } }
             }
             item { OutlinedTextField(nota, { nota = it }, label = { Text(stringResource(R.string.mis_datos_nota)) }, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, minLines = 2) }
         }
@@ -196,17 +206,23 @@ private fun EstadoSolicitud(s: JSONObject) {
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun Bloque(t: String, i: Int, c: @Composable () -> Unit) {
+private fun Bloque(t: String, i: Int, icono: androidx.compose.ui.graphics.vector.ImageVector? = null, c: @Composable () -> Unit) {
     Card(shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), modifier = Modifier.fillMaxWidth().aparecer(i)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { Text(t, style = MaterialTheme.typography.titleMediumEmphasized, color = MaterialTheme.colorScheme.primary); c() }
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                icono?.let { Box(Modifier.size(36.dp).background(MaterialTheme.colorScheme.primaryContainer, androidx.compose.material3.MaterialShapes.Cookie6Sided.toShape()), contentAlignment = Alignment.Center) { Icon(it, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer) }; Spacer(Modifier.width(10.dp)) }
+                Text(t, style = MaterialTheme.typography.titleMediumEmphasized, color = MaterialTheme.colorScheme.primary)
+            }
+            c() }
     }
 }
 
 @Composable private fun Etiq(r: Int) { Text(stringResource(r), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
 
 @Composable
-private fun CampoTexto(ed: MutableMap<String, Any>, k: String, r: Int, tipo: KeyboardType = KeyboardType.Text, mayus: Boolean = false, modifier: Modifier = Modifier.fillMaxWidth()) {
-    OutlinedTextField(ed[k]?.toString().orEmpty(), { ed[k] = if (mayus) it.uppercase() else it }, label = { Text(stringResource(r)) }, singleLine = true, modifier = modifier, shape = MaterialTheme.shapes.medium,
+private fun CampoTexto(ed: MutableMap<String, Any>, k: String, r: Int, tipo: KeyboardType = KeyboardType.Text, mayus: Boolean = false, modifier: Modifier = Modifier.fillMaxWidth(), icono: androidx.compose.ui.graphics.vector.ImageVector? = null) {
+    OutlinedTextField(ed[k]?.toString().orEmpty(), { ed[k] = if (mayus) it.uppercase() else it }, label = { Text(stringResource(r)) }, singleLine = true, modifier = modifier, shape = MaterialTheme.shapes.large,
+        leadingIcon = icono?.let { { Icon(it, null, tint = MaterialTheme.colorScheme.primary) } },
         keyboardOptions = KeyboardOptions(keyboardType = tipo, capitalization = if (mayus) KeyboardCapitalization.Characters else KeyboardCapitalization.None))
 }
 
@@ -305,3 +321,50 @@ private fun FilaFotos(L: List<Pair<String, Int>>, ed: MutableMap<String, Any>, c
         }
     }
 }
+
+/**
+ * 1.4.3: cabecera de perfil: banda de color, foto grande con forma expresiva (botón de cámara encima para cambiarla: tomar o galería),
+ * nombre, documento y chips del rol y del estado de la solicitud.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun CabeceraPerfil(f: JSONObject, esC: Boolean, ed: MutableMap<String, Any>, sel: SelectorFotos, sol: JSONObject?) {
+    val ctx = LocalContext.current; var menu by remember { mutableStateOf(false) }
+    val id = ed["foto"]?.toString().orEmpty(); var bm by remember(id) { mutableStateOf<android.graphics.Bitmap?>(null) }
+    LaunchedEffect(id) { if (id.isNotEmpty()) bm = try { val fi = Campo.archivo(id, ctx.cacheDir); withContext(Dispatchers.Default) { BitmapFactory.decodeFile(fi.path, BitmapFactory.Options().apply { inSampleSize = 2 }) } } catch (x: Throwable) { null } }
+    val carpeta = if (esC) "custodios" else "choferes"; val forma = androidx.compose.material3.MaterialShapes.Cookie9Sided.toShape()
+    Card(shape = MaterialTheme.shapes.extraLarge, modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+        Box(Modifier.fillMaxWidth()) {
+            Box(Modifier.fillMaxWidth().height(96.dp).background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.tertiaryContainer))))
+            Column(Modifier.fillMaxWidth().padding(top = 36.dp, bottom = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Box {
+                    Box(Modifier.size(124.dp).background(MaterialTheme.colorScheme.surface, forma).padding(5.dp).clip(forma).background(MaterialTheme.colorScheme.secondaryContainer).clickable { menu = true }, contentAlignment = Alignment.Center) {
+                        when {
+                            sel.subiendo == "foto" -> LoadingIndicator()
+                            bm != null -> Image(bm!!.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                            else -> Text(f.optString("nombre").split(" ").filter { it.isNotBlank() }.take(2).joinToString("") { it.take(1).uppercase() }, style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                        }
+                    }
+                    androidx.compose.material3.SmallFloatingActionButton({ menu = true }, Modifier.align(Alignment.BottomEnd), containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary) { Icon(Icons.Rounded.PhotoCamera, stringResource(R.string.cambiar_foto)) }
+                    androidx.compose.material3.DropdownMenu(menu, { menu = false }) {
+                        androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(R.string.tomar_foto)) }, leadingIcon = { Icon(Icons.Rounded.AddAPhoto, null) }, onClick = { menu = false; sel.camara("foto", carpeta) })
+                        androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(R.string.agregar_foto)) }, leadingIcon = { Icon(Icons.Rounded.PhotoLibrary, null) }, onClick = { menu = false; sel.galeria("foto", carpeta) })
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                Text(f.optString("nombre"), style = MaterialTheme.typography.headlineSmallEmphasized, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(horizontal = 16.dp))
+                Text(stringResource(R.string.perfil_doc, f.optString("cedula")), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    androidx.compose.material3.AssistChip({}, label = { Text(stringResource(if (esC) R.string.rol_custodio else R.string.rol_chofer)) }, leadingIcon = { Icon(if (esC) Icons.Rounded.Shield else Icons.Rounded.LocalShipping, null, Modifier.size(18.dp)) })
+                    sol?.let { s ->
+                        val (c, r) = when (s.optString("estado")) { "pendiente" -> com.custodiapp.campo.ui.Tono.ambar to R.string.chip_pendiente; "rechazado" -> com.custodiapp.campo.ui.Tono.rojo to R.string.chip_rechazado; else -> com.custodiapp.campo.ui.Tono.verde to R.string.chip_aprobado }
+                        androidx.compose.material3.AssistChip({}, label = { Text(stringResource(r)) }, leadingIcon = { Box(Modifier.size(10.dp).background(c, androidx.compose.foundation.shape.CircleShape)) })
+                    }
+                }
+                sol?.takeIf { it.optString("estado") == "rechazado" && it.optString("motivo").isNotBlank() }?.let { Text(stringResource(R.string.mis_datos_rechazado, it.optString("motivo")), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp, 8.dp, 16.dp, 0.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
+            }
+        }
+    }
+}
+

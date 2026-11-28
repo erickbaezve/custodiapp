@@ -382,4 +382,18 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="chk_falta">Complete the check before leaving.</string>
     <string name="chk_detalle">Pre-departure check complete</string>
     <string name="recaptcha_boton">I\'m not a robot</string>
+    <string name="colores">Colors</string>
+    <string name="colores_telefono">Phone</string>
+    <string name="colores_empresa">Company</string>
+    <string name="color_azul">Blue</string>
+    <string name="color_verde">Green</string>
+    <string name="color_morado">Purple</string>
+    <string name="color_naranja">Orange</string>
+    <string name="perfil_doc">ID %1$s</string>
+    <string name="rol_custodio">Escort</string>
+    <string name="rol_chofer">Driver</string>
+    <string name="cambiar_foto">Change photo</string>
+    <string name="chip_pendiente">Changes pending</string>
+    <string name="chip_rechazado">Changes rejected</string>
+    <string name="chip_aprobado">Details up to date</string>
 </resources>

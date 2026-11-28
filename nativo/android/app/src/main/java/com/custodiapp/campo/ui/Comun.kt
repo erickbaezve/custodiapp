@@ -117,6 +117,8 @@ fun BotonesConectados(opciones: List<Pair<String, String>>, elegido: String, col
  */
 object Tono {
     val verde = Color(0xFF2E7D32); val naranja = Color(0xFFE65100); val azul = Color(0xFF1565C0); val ambar = Color(0xFFF9A825); val rojo = Color(0xFFC62828)
+    /** 1.4.3: «Enviar reporte» en morado intenso (pedido del dueño: el azul pasaba desapercibido) */
+    val morado = Color(0xFF7B1FA2)
 }
 fun colorFuerte(k: String): Pair<Color, Color> = when (k) {
     "entregado", "completa", "entrega" -> Tono.verde to Color.White

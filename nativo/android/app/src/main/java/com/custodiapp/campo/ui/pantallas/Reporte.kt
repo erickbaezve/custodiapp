@@ -327,7 +327,7 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
             }
             }
             err?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            BotonGrande(stringResource(R.string.enviar_reporte), ocupado, icono = Icons.AutoMirrored.Rounded.Send) {
+            BotonGrande(stringResource(R.string.enviar_reporte), ocupado, icono = Icons.AutoMirrored.Rounded.Send, color = if (modo == Modo.ENTREGA) com.custodiapp.campo.ui.Tono.verde else com.custodiapp.campo.ui.Tono.morado) {
                 ocupado = true
                 alc.launch {
                     if (modo == Modo.ENTREGA && trazos.isNotEmpty())

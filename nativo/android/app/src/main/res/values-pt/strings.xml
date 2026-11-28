@@ -382,4 +382,18 @@ App do escolta e do motorista. Seus relatórios, fotos e localização chegam à
     <string name="chk_falta">Complete a revisão antes de sair.</string>
     <string name="chk_detalle">Revisão de saída completa</string>
     <string name="recaptcha_boton">Não sou um robô</string>
+    <string name="colores">Cores</string>
+    <string name="colores_telefono">Do telefone</string>
+    <string name="colores_empresa">Empresa</string>
+    <string name="color_azul">Azul</string>
+    <string name="color_verde">Verde</string>
+    <string name="color_morado">Roxo</string>
+    <string name="color_naranja">Laranja</string>
+    <string name="perfil_doc">Documento %1$s</string>
+    <string name="rol_custodio">Escolta</string>
+    <string name="rol_chofer">Motorista</string>
+    <string name="cambiar_foto">Trocar foto</string>
+    <string name="chip_pendiente">Alterações pendentes</string>
+    <string name="chip_rechazado">Alterações recusadas</string>
+    <string name="chip_aprobado">Dados em dia</string>
 </resources>

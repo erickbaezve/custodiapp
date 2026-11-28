@@ -62,10 +62,10 @@ import org.json.JSONObject
 /** Botón principal con el indicador de carga expresivo (forma que cambia) mientras trabaja. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun BotonGrande(texto: String, ocupado: Boolean, modifier: Modifier = Modifier, icono: androidx.compose.ui.graphics.vector.ImageVector? = null, alTocar: () -> Unit) {
+fun BotonGrande(texto: String, ocupado: Boolean, modifier: Modifier = Modifier, icono: androidx.compose.ui.graphics.vector.ImageVector? = null, color: androidx.compose.ui.graphics.Color? = null, alTocar: () -> Unit) {
     val (fuente, escala) = com.custodiapp.campo.ui.rememberRebote()
     Button(onClick = { if (!ocupado) alTocar() }, modifier = modifier.fillMaxWidth().height(ButtonDefaults.MediumContainerHeight).then(escala), shapes = ButtonDefaults.shapes(), interactionSource = fuente,
-        contentPadding = ButtonDefaults.MediumContentPadding) {
+        contentPadding = ButtonDefaults.MediumContentPadding, colors = if (color != null) ButtonDefaults.buttonColors(containerColor = color, contentColor = androidx.compose.ui.graphics.Color.White) else ButtonDefaults.buttonColors()) {
         if (ocupado) LoadingIndicator(Modifier.size(36.dp), color = MaterialTheme.colorScheme.onPrimary) else { icono?.let { Icon(it, null, Modifier.size(22.dp)); androidx.compose.foundation.layout.Spacer(Modifier.width(10.dp)) }; Text(texto, style = MaterialTheme.typography.titleMedium) }
     }
 }

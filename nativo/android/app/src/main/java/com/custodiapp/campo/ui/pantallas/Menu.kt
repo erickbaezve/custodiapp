@@ -1,5 +1,8 @@
 package com.custodiapp.campo.ui.pantallas
 
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -100,6 +103,21 @@ fun MenuLateral(e: Estado, cerrar: () -> Unit, misDatos: () -> Unit, chat: () ->
             Text(stringResource(R.string.preferencias), style = MaterialTheme.typography.titleSmallEmphasized, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 12.dp, bottom = 8.dp))
             Preferencia(stringResource(R.string.formato_hora)) { BotonesConectados(listOf("auto" to stringResource(R.string.automatico), "12" to stringResource(R.string.hora_12), "24" to stringResource(R.string.hora_24)), Pref.hora) { Pref.ponerHora(it) } }
             Preferencia(stringResource(R.string.apariencia)) { BotonesConectados(listOf("auto" to stringResource(R.string.automatico), "claro" to stringResource(R.string.tema_claro), "oscuro" to stringResource(R.string.tema_oscuro)), Pref.tema) { Pref.ponerTema(it) } }
+            // 1.4.3: colores de la app (círculos para elegir)
+            Preferencia(stringResource(R.string.colores)) {
+                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+                    listOf("telefono" to R.string.colores_telefono, "empresa" to R.string.colores_empresa, "azul" to R.string.color_azul, "verde" to R.string.color_verde, "morado" to R.string.color_morado, "naranja" to R.string.color_naranja).forEach { (k, r) ->
+                        val c = com.custodiapp.campo.ui.theme.colorSemilla(k); val sel = com.custodiapp.campo.data.Pref.colores == k
+                        androidx.compose.foundation.layout.Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable { com.custodiapp.campo.data.Pref.ponerColores(k) }.padding(2.dp)) {
+                            androidx.compose.foundation.layout.Box(Modifier.size(40.dp).background(if (c != null) androidx.compose.ui.graphics.Brush.linearGradient(listOf(c, c)) else androidx.compose.ui.graphics.Brush.sweepGradient(listOf(androidx.compose.ui.graphics.Color(0xFF1565C0), androidx.compose.ui.graphics.Color(0xFF2E7D32), androidx.compose.ui.graphics.Color(0xFFE65100), androidx.compose.ui.graphics.Color(0xFF7B1FA2), androidx.compose.ui.graphics.Color(0xFF1565C0))), androidx.compose.foundation.shape.CircleShape)
+                                .then(if (sel) Modifier.border(3.dp, MaterialTheme.colorScheme.onSurface, androidx.compose.foundation.shape.CircleShape) else Modifier), contentAlignment = Alignment.Center) {
+                                if (sel) Icon(Icons.Rounded.Check, null, tint = androidx.compose.ui.graphics.Color.White)
+                            }
+                            Text(stringResource(r), style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                }
+            }
             Preferencia(stringResource(R.string.idioma)) { BotonesConectados(listOf("es" to "Español", "en" to "English", "pt" to "Português"), Pref.idioma.ifEmpty { com.custodiapp.campo.ui.idioma() }) { cambiarIdioma(it) } }
             // 1.3.1: bloqueo con huella o PIN (la sesión queda abierta)
             val act = LocalContext.current as? androidx.fragment.app.FragmentActivity; val sinMetodo = stringResource(R.string.bloqueo_sin)

@@ -1863,5 +1863,75 @@
 "No soy un robot",
 "I'm not a robot",
 "Não sou um robô"
+],
+"colores": [
+"Colores",
+"Colors",
+"Cores"
+],
+"colores_telefono": [
+"Del teléfono",
+"Phone",
+"Do telefone"
+],
+"colores_empresa": [
+"Empresa",
+"Company",
+"Empresa"
+],
+"color_azul": [
+"Azul",
+"Blue",
+"Azul"
+],
+"color_verde": [
+"Verde",
+"Green",
+"Verde"
+],
+"color_morado": [
+"Morado",
+"Purple",
+"Roxo"
+],
+"color_naranja": [
+"Naranja",
+"Orange",
+"Laranja"
+],
+"perfil_doc": [
+"Documento %1$s",
+"ID %1$s",
+"Documento %1$s"
+],
+"rol_custodio": [
+"Custodio",
+"Escort",
+"Escolta"
+],
+"rol_chofer": [
+"Chofer",
+"Driver",
+"Motorista"
+],
+"cambiar_foto": [
+"Cambiar foto",
+"Change photo",
+"Trocar foto"
+],
+"chip_pendiente": [
+"Cambios por aprobar",
+"Changes pending",
+"Alterações pendentes"
+],
+"chip_rechazado": [
+"Cambios rechazados",
+"Changes rejected",
+"Alterações recusadas"
+],
+"chip_aprobado": [
+"Datos al día",
+"Details up to date",
+"Dados em dia"
 ]
 }

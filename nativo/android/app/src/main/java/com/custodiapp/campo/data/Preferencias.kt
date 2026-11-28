@@ -17,6 +17,7 @@ object Pref {
     private var p: android.content.SharedPreferences? = null
     var hora by mutableStateOf("auto"); private set       // auto | 12 | 24
     var tema by mutableStateOf("auto"); private set       // auto | claro | oscuro
+    var colores by mutableStateOf("telefono"); private set // 1.4.3: telefono (Material You) | empresa | azul | verde | morado | naranja
     var idioma by mutableStateOf(""); private set         // "" (el del teléfono) | es | en | pt
     var vista by mutableStateOf("tarjetas"); private set
     var bloqueo by mutableStateOf(false); private set     // 1.3.1: pedir huella, rostro o PIN al abrir  // tarjetas | lista (botones de vista de las listas)
@@ -26,10 +27,11 @@ object Pref {
     fun iniciar(ctx: Context) {
         if (p != null) return
         p = ctx.applicationContext.getSharedPreferences("pref", Context.MODE_PRIVATE)
-        hora = p!!.getString("hora", "auto")!!; tema = p!!.getString("tema", "auto")!!; idioma = p!!.getString("idioma", "")!!; vista = p!!.getString("vista", "tarjetas")!!; bloqueo = p!!.getBoolean("bloqueo", false)
+        hora = p!!.getString("hora", "auto")!!; tema = p!!.getString("tema", "auto")!!; colores = p!!.getString("colores", "telefono")!!; idioma = p!!.getString("idioma", "")!!; vista = p!!.getString("vista", "tarjetas")!!; bloqueo = p!!.getBoolean("bloqueo", false)
     }
     fun ponerHora(v: String) { hora = v; p?.edit()?.putString("hora", v)?.apply() }
     fun ponerTema(v: String) { tema = v; p?.edit()?.putString("tema", v)?.apply() }
+    fun ponerColores(v: String) { colores = v; p?.edit()?.putString("colores", v)?.apply() }
     fun ponerBloqueo(v: Boolean) { bloqueo = v; p?.edit()?.putBoolean("bloqueo", v)?.apply() }
     fun ponerVista(v: String) { vista = v; p?.edit()?.putString("vista", v)?.apply() }
     fun ponerIdioma(v: String) { idioma = v; p?.edit()?.putString("idioma", v)?.apply() }

@@ -382,4 +382,18 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="chk_falta">Complete la revisión antes de salir.</string>
     <string name="chk_detalle">Revisión de salida completa</string>
     <string name="recaptcha_boton">No soy un robot</string>
+    <string name="colores">Colores</string>
+    <string name="colores_telefono">Del teléfono</string>
+    <string name="colores_empresa">Empresa</string>
+    <string name="color_azul">Azul</string>
+    <string name="color_verde">Verde</string>
+    <string name="color_morado">Morado</string>
+    <string name="color_naranja">Naranja</string>
+    <string name="perfil_doc">Documento %1$s</string>
+    <string name="rol_custodio">Custodio</string>
+    <string name="rol_chofer">Chofer</string>
+    <string name="cambiar_foto">Cambiar foto</string>
+    <string name="chip_pendiente">Cambios por aprobar</string>
+    <string name="chip_rechazado">Cambios rechazados</string>
+    <string name="chip_aprobado">Datos al día</string>
 </resources>

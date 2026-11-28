@@ -17,6 +17,14 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
   - `estadoTras(s, rep)` (web) y `tgs_estado_tras` (servidor, aprobaciones por Telegram y la app): una novedad antes de iniciar deja el servicio «programado» o «en cargue», así sigue en el itinerario. El reporte guarda su estado y su alerta. Solo «Inicio de ruta» o un estado «en ruta» lo inician.
 - **Pruebas**: `v1998_novedad_antes.js` (8), `v1996_propuesta_app.php` (15).
 - **Versiones**: 1.9.98, `sw.js` v416, app 1.4.2 (`versionCode 17`).
+- **App 1.4.3** (`versionCode 18`):
+  - «Enviar reporte» en morado intenso (`Tono.morado`; el azul pasaba desapercibido). La entrega sigue en verde.
+  - Colores personalizables en Preferencias: del teléfono (Material You), de la empresa (color de acento de la web) o azul, verde, morado o naranja (`Pref.colores`, `esquemaDe`).
+  - «Mis datos» como pantalla de perfil:
+    - cabecera con banda de color y foto grande con forma expresiva (botón de cámara para tomar o elegir);
+    - nombre, documento y chips del rol y del estado;
+    - secciones con ícono y campos con ícono.
+- **Prueba vieja ajustada**: `v1955_custodio.js` esperaba «Enviar reporte de inicio de ruta». Ahora el botón dice «Iniciar ruta»; pasa 31/31.
 - **Pendiente**: botón «Suspender o cancelar»; módulo de la sala en la app.
 
 ## 1.9.97 · 28 de noviembre de 2026 (Claude) — Telegram sin reportes repetidos; app 1.4.1
