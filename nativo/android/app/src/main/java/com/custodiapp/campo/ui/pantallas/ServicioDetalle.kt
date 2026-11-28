@@ -127,7 +127,7 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
     val aviso = remember { SnackbarHostState() }; val alc = rememberCoroutineScope()
     val props = propuestas(e.docs, Campo.almacen.uid).map { it.second }
     val ultimaProp = propuestas(e.docs, Campo.almacen.uid).firstOrNull { it.second.optString("servicioId") == sid }?.second
-    val enRuta = s.inicioRuta.isNotEmpty(); val origen = enOrigen(s, props); val antes = !enRuta && !origen
+    val enRuta = s.enRuta; val origen = enOrigen(s, props); val antes = !enRuta && !origen
     val msgOk = stringResource(R.string.panico_enviado); val msgMal = stringResource(R.string.panico_error)
     val precOk = stringResource(R.string.precinto_ok, "%s"); val precMal = stringResource(R.string.precinto_mal, "%s")
     val lista = androidx.compose.foundation.lazy.rememberLazyListState(); val desp = androidx.compose.material3.TopAppBarDefaults.pinnedScrollBehavior()
@@ -138,10 +138,13 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
         floatingActionButton = {
             if (s.estado != "entregado") {
                 val (fF, eF) = com.custodiapp.campo.ui.rememberRebote()
+                val paso = com.custodiapp.campo.data.modoReporte(s, props)
                 androidx.compose.material3.SmallExtendedFloatingActionButton(
-                    text = { Text(stringResource(when (com.custodiapp.campo.data.modoReporte(s, props)) { "REPORTE" -> R.string.enviar_reporte_btn; "INICIO" -> R.string.reporte_inicio; else -> R.string.enviar_reporte_btn }), maxLines = 1, style = MaterialTheme.typography.titleSmallEmphasized) },
-                    icon = { Icon(Icons.Rounded.Send, null) }, onClick = { reportar(Modo.valueOf(com.custodiapp.campo.data.modoReporte(s, props))) }, expanded = fabAbierto,
-                    containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary,
+                    text = { Text(stringResource(when (paso) { "REPORTE" -> R.string.enviar_reporte_btn; "INICIO" -> R.string.iniciar_ruta; else -> R.string.fab_en_salida }), maxLines = 1, style = MaterialTheme.typography.titleSmallEmphasized) },
+                    icon = { Icon(when (paso) { "ESPERA" -> Icons.Rounded.HourglassTop; "INICIO" -> Icons.Rounded.PlayArrow; else -> Icons.Rounded.Send }, null) }, onClick = { reportar(Modo.valueOf(paso)) }, expanded = fabAbierto,
+                    // 1.4.0: el botón de abajo sigue la secuencia: «Ya estoy en el punto de salida» (naranja) → «Iniciar ruta» (azul) → «Enviar reporte»
+                    containerColor = when (paso) { "ESPERA" -> com.custodiapp.campo.ui.Tono.naranja; "INICIO" -> com.custodiapp.campo.ui.Tono.azul; else -> MaterialTheme.colorScheme.primary },
+                    contentColor = if (paso == "REPORTE") MaterialTheme.colorScheme.onPrimary else androidx.compose.ui.graphics.Color.White,
                     modifier = eF, interactionSource = fF)
             }
         },
@@ -208,10 +211,10 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
                     if (s.estado != "entregado") {
                         if (antes) {
                             if (s.origenCoords.isNotBlank() || s.origen.isNotBlank()) Accion(Icons.Rounded.Navigation, stringResource(R.string.navegar_salida), color = "salida") { navegar("salida") }
-                            Accion(Icons.Rounded.HourglassTop, stringResource(R.string.ya_en_salida), color = "salida_ya") { reportar(Modo.ESPERA) }
                         }
-                        // 1.3.2: ya en la salida → el siguiente reporte es «Inicio de ruta»
-                        if (!enRuta && origen) Accion(Icons.Rounded.PlayArrow, stringResource(R.string.iniciar_ruta), color = "ruta") { reportar(Modo.INICIO) }
+                        // 1.4.0: «Ya estoy en el punto de salida» e «Iniciar ruta» van en el botón de abajo, en secuencia (pedido del dueño).
+                        // Antes de salir, cualquier incidencia (varado, suspendido, en espera, carga no lista) se reporta aquí.
+                        if (!enRuta) Accion(Icons.Rounded.Warning, stringResource(R.string.reportar_novedad)) { reportar(Modo.REPORTE) }
                         // «Enviar reporte» es el botón flotante de abajo (siempre a mano)
                         if (enRuta) {
                             NavegarDividido(s, navegar)
@@ -223,7 +226,7 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
                         }
                         // «Escanear precinto» ya no va suelto: se verifica en la entrega («Precintos al llegar») y al cambiarlo en un reporte
                     }
-                    BotonPanico { alc.launch { val m = try { Campo.panico(sid); msgOk } catch (x: ErrorApi) { msgMal }; aviso.showSnackbar(m) } }
+                    BotonPanico { com.custodiapp.campo.gps.GpsServicio.panico(ctx); alc.launch { val m = try { Campo.panico(sid); msgOk } catch (x: ErrorApi) { msgMal }; aviso.showSnackbar(m) } }
                     Accion(Icons.Rounded.History, stringResource(R.string.ver_historial)) { historial() }
                 }
             }
@@ -401,6 +404,19 @@ private fun BotonParadas(s: Servicio, enRuta: Boolean, marcar: () -> Unit) {
     var abierta by remember { mutableStateOf(false) }
     val P = s.paradas; val prox = P.firstOrNull { it.llego == null || it.salio == null }; val en = prox != null && prox.llego != null
     val (f, esc) = com.custodiapp.campo.ui.rememberRebote()
+    // 1.4.0 (pedido del dueño): al marcar «Llegué», el botón entero pasa a «Reiniciar ruta» (naranja): un toque abre la salida de esa parada.
+    // Al salir, vuelve a ser «Paradas» (azul) para la próxima.
+    if (en && enRuta && prox != null) {
+        androidx.compose.material3.Button(marcar, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).then(esc), shapes = ButtonDefaults.shapes(), interactionSource = f,
+            colors = ButtonDefaults.buttonColors(containerColor = com.custodiapp.campo.ui.Tono.naranja, contentColor = androidx.compose.ui.graphics.Color.White)) {
+            Icon(Icons.Rounded.PlayArrow, null, Modifier.size(22.dp)); Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.reiniciar_ruta), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.en_parada_toque, (prox.i + 1).toString() + " · " + prox.nombre), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        return
+    }
     androidx.compose.material3.Button({ abierta = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).then(esc), shapes = ButtonDefaults.shapes(), interactionSource = f,
         colors = ButtonDefaults.buttonColors(containerColor = com.custodiapp.campo.ui.Tono.azul, contentColor = androidx.compose.ui.graphics.Color.White)) { // 1.3.2: paradas en azul
         Icon(Icons.Rounded.LocalParking, null, Modifier.size(20.dp)); Spacer(Modifier.width(10.dp))

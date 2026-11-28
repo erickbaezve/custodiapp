@@ -12,6 +12,13 @@ val NOVEDADES = listOf(
         Novedad("Llegada a destino", "Arrival at destination", "Chegada ao destino", "entregado"),
         Novedad("Desvío de ruta autorizado", "Authorized route detour", "Desvio de rota autorizado", "ruta"),
     )),
+    GrupoNovedad("Antes de salir", "Before departure", "Antes da saída", listOf(
+        Novedad("Carga no lista, demora en el cargue", "Cargo not ready, loading delay", "Carga não pronta, atraso no carregamento", "cargue"),
+        Novedad("Servicio en espera (stand by)", "Service on hold (standby)", "Serviço em espera (standby)", "cargue"),
+        Novedad("Vehículo varado antes de salir", "Vehicle broken down before departure", "Veículo quebrado antes da saída", "novedad"),
+        Novedad("Servicio suspendido", "Service suspended", "Serviço suspenso", "novedad"),
+        Novedad("Servicio cancelado por el cliente", "Service cancelled by the client", "Serviço cancelado pelo cliente", "novedad"),
+    )),
     GrupoNovedad("Paradas", "Stops", "Paradas", listOf(
         Novedad("Parada autorizada (programada)", "Authorized stop (scheduled)", "Parada autorizada (programada)", "detenido"),
         Novedad("Parada para descanso", "Rest stop", "Parada para descanso", "detenido"),

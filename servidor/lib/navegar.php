@@ -17,7 +17,7 @@ function nav_coord($p) {
 function nav_get($url) {
     $ch = curl_init($url);
     if (!preg_match('#^https?://#i', $url)) throw new RuntimeException('Dirección del servidor de rutas no válida.');
-    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15, CURLOPT_CONNECTTIMEOUT => 6, CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS, CURLOPT_USERAGENT => 'Custodiapp/' . (defined('RCC_VERSION') ? RCC_VERSION : '1')]);
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 25, CURLOPT_CONNECTTIMEOUT => 6, CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS, CURLOPT_USERAGENT => 'Custodiapp/' . (defined('RCC_VERSION') ? RCC_VERSION : '1')]);
     $b = (string) curl_exec($ch); $c = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE); $e = curl_error($ch); if (PHP_VERSION_ID < 80000) curl_close($ch);
     if ($c === 0) throw new RuntimeException('Sin conexión con el servidor de rutas: ' . $e);
     return [$c, $b];
@@ -39,6 +39,7 @@ function nav_ruta($a, $b, $alt = false) {
 function nav_una($r) {
     $pts = [];
     foreach (($r['geometry']['coordinates'] ?? []) as $p) $pts[] = [round((float) $p[1], 5), round((float) $p[0], 5)];
+    $pts = nav_aligerar($pts);
     $pasos = [];
     foreach (($r['legs'] ?? []) as $leg) foreach (($leg['steps'] ?? []) as $s) {
         $m = $s['maneuver'] ?? []; $loc = $m['location'] ?? [0, 0];
@@ -48,3 +49,18 @@ function nav_una($r) {
     }
     return ['dist' => (int) round((float) ($r['distance'] ?? 0)), 'dur' => (int) round((float) ($r['duration'] ?? 0)), 'puntos' => $pts, 'pasos' => $pasos, 'fuente' => nav_base() === NAV_PUBLICO ? 'osrm' : 'propio'];
 }
+
+/* 1.9.96: una ruta larga (cientos de km) trae decenas de miles de puntos: tardaba en llegar al teléfono y trababa el mapa
+   («Calculando la ruta más corta…» sin indicaciones). Se dejan todos los puntos de los primeros 30 km (donde el custodio está
+   siguiendo la ruta y se mide si se salió) y, más allá, uno cada tanto, hasta unos 3000 en total. Los pasos (maniobras) no cambian. */
+function nav_aligerar($pts, $max = 3000, $cerca = 30000) {
+    $n = count($pts); if ($n <= $max) return $pts;
+    $o = [$pts[0]]; $acum = 0.0; $paso = (int) ceil($n / $max);
+    for ($i = 1; $i < $n; $i++) {
+        [$a1, $o1] = $pts[$i - 1]; [$a2, $o2] = $pts[$i];
+        $acum += 6371000 * 2 * asin(min(1, sqrt(sin(deg2rad($a2 - $a1) / 2) ** 2 + cos(deg2rad($a1)) * cos(deg2rad($a2)) * sin(deg2rad($o2 - $o1) / 2) ** 2)));
+        if ($acum <= $cerca || $i % $paso === 0 || $i === $n - 1) $o[] = $pts[$i];
+    }
+    return $o;
+}
+

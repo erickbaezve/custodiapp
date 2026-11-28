@@ -132,6 +132,7 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
     var nov by remember { mutableStateOf(when (modo) { Modo.ENTREGA -> "Llegada a destino"; Modo.ESPERA -> com.custodiapp.campo.data.NOV_ESPERA; Modo.INICIO -> "Inicio de ruta"; else -> "" }) }; var det by remember { mutableStateOf("") }
     var estado by remember { mutableStateOf(when (modo) { Modo.ENTREGA -> "entregado"; Modo.ESPERA -> "cargue"; Modo.INICIO -> "ruta"; else -> s.estado }) }
     val fotos = remember { mutableStateListOf<String>() }
+    val chk = remember { mutableStateListOf<Int>() } // 1.4.0: revisión antes de salir (solo «Iniciar ruta»)
     var verNov by remember { mutableStateOf(false) }; var err by remember { mutableStateOf<String?>(null) }; var ocupado by remember { mutableStateOf(false) }
     // paradas
     val opPar = remember(sid) { paradaOpciones(s) }
@@ -147,7 +148,8 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
     var aTodo by remember { mutableStateOf(true) }
 
     // ubicación actual (GPS del teléfono) + dirección del Geocoder de Android
-    val permUbic = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { }
+    var permVez by remember { mutableStateOf(0) }
+    val permUbic = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r -> if (r.values.any { it }) permVez++ }
     @SuppressLint("MissingPermission")
     fun ubicar() {
         if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
@@ -168,11 +170,13 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
             buscando = false
         }
     }
-    LaunchedEffect(Unit) { if (modo != Modo.PARADA || parada?.i == -1) ubicar() }
+    // 1.4.0 (pedido del dueño): la ubicación (coordenadas) se toma sola en TODOS los reportes, también en las paradas; el botón solo la actualiza.
+    // En una parada el nombre del lugar sigue siendo el de la parada; las coordenadas son las del GPS.
+    LaunchedEffect(permVez) { ubicar() }
 
     // cámara: foto completa a un archivo, comprimida según «Calidad de las fotos nuevas»
     var archivoCam by remember { mutableStateOf<File?>(null) }
-    val camara = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+    val camara = rememberLauncherForActivityResult(com.custodiapp.campo.data.CamaraTrasera()) { ok ->
         val f = archivoCam ?: return@rememberLauncherForActivityResult
         if (ok && f.length() > 0) alc.launch {
             val (mx, q) = Fotos.calidad(Campo.marca())
@@ -190,6 +194,7 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
     }
     fun escanear() { GmsBarcodeScanning.getClient(ctx).startScan().addOnSuccessListener { c -> c.rawValue?.let { v -> precN = listOf(precN, v.trim().uppercase()).filter { it.isNotBlank() }.joinToString(", ") } } }
 
+    val msgChk = stringResource(R.string.chk_falta); val msgChkOk = stringResource(R.string.chk_detalle)
     val msgs = mapOf("err_ubicacion" to stringResource(R.string.err_ubicacion), "err_novedad" to stringResource(R.string.err_novedad), "err_otra" to stringResource(R.string.err_otra),
         "err_recibe" to stringResource(R.string.err_recibe), "err_firma" to stringResource(R.string.err_firma), "err_ent_det" to stringResource(R.string.err_ent_det))
     val titulo = stringResource(when (modo) { Modo.ENTREGA -> R.string.registrar_entrega; Modo.PARADA -> if (parada?.accion == "salio") R.string.reanudar_marcha else R.string.registrar_parada; Modo.ESPERA -> R.string.ya_en_salida; Modo.INICIO -> R.string.reporte_inicio; else -> R.string.nuevo_reporte })
@@ -294,6 +299,14 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
                     }
                 }
             }
+            // 1.4.0: revisión antes de salir: obligatoria para «Iniciar ruta»; queda escrita en el detalle del reporte
+            if (modo == Modo.INICIO) Bloque(stringResource(R.string.chk_titulo)) {
+                CHK.forEachIndexed { i, r ->
+                    Row(Modifier.fillMaxWidth().clickable { if (i in chk) chk.remove(i) else chk.add(i) }, verticalAlignment = Alignment.CenterVertically) {
+                        androidx.compose.material3.Checkbox(i in chk, { if (it) chk.add(i) else chk.remove(i) }); Text(stringResource(r), style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
             Bloque(stringResource(if (modo == Modo.ENTREGA) R.string.observaciones else R.string.detalle)) {
             if (modo != Modo.ENTREGA) OutlinedTextField(precN, { precN = it }, label = { Text(stringResource(R.string.precintos_nuevos)) }, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large,
                 trailingIcon = { IconButton(::escanear, shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(Icons.Rounded.QrCodeScanner, stringResource(R.string.escanear)) } })
@@ -319,7 +332,9 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
                 alc.launch {
                     if (modo == Modo.ENTREGA && trazos.isNotEmpty())
                         b.firma = Campo.encolarFoto(firmaPng(trazos.toList()), "firmas", "image/png", JSONObject().put("t", System.currentTimeMillis()).put("canal", "app Android").put("sid", sid))
-                    b.ubicacion = ubic; b.coords = coords; b.novedadTipo = nov; b.novedad = det; b.estado = estado; b.fotos = fotos.toMutableList(); b.parada = parada; b.precintosNuevos = precN
+                    if (modo == Modo.INICIO && chk.size < CHK.size) { err = msgChk; ocupado = false; return@launch }
+                    val detFinal = if (modo == Modo.INICIO) listOf(det.trim(), "✓ " + msgChkOk + ": " + CHK.joinToString(", ") { ctx.getString(it) }).filter { it.isNotBlank() }.joinToString("\n") else det
+                    b.ubicacion = ubic; b.coords = coords; b.novedadTipo = nov; b.novedad = detFinal; b.estado = estado; b.fotos = fotos.toMutableList(); b.parada = parada; b.precintosNuevos = precN
                     b.recibeNombre = recNom; b.recibeDocTipo = recTipo; b.recibeDoc = recDoc; b.entregaTipo = entTipo; b.entregaDet = entDet
                     val v = validar(b, modo == Modo.ENTREGA)
                     if (v != null) { err = msgs[v]; ocupado = false; return@launch }
@@ -333,11 +348,11 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
     // Arriba, abiertas, las sugeridas para el momento del servicio; cada sección se abre o se cierra con un toque.
     // Ya iniciada la ruta no se ofrecen «En el punto de salida» ni «Inicio de ruta» (van primero y segundo, una sola vez).
     if (verNov) ModalBottomSheet(onDismissRequest = { verNov = false }) {
-        val enRutaYa = s.inicioRuta.isNotEmpty()
+        val enRutaYa = s.enRuta
         val oculta = if (enRutaYa) setOf(com.custodiapp.campo.data.NOV_ESPERA, "Inicio de ruta") else emptySet()
         val todas = NOVEDADES.flatMap { it.items }
         val sug = (if (enRutaYa) listOf("Sin novedad", "Paso por punto de control", "Parada autorizada (programada)", "Congestión vehicular")
-            else listOf(com.custodiapp.campo.data.NOV_ESPERA, "Inicio de ruta", "Cargando en origen")).mapNotNull { n -> todas.firstOrNull { it.es == n } }
+            else listOf(com.custodiapp.campo.data.NOV_ESPERA, "Inicio de ruta", "Carga no lista, demora en el cargue", "Servicio en espera (stand by)", "Vehículo varado antes de salir", "Servicio suspendido")).mapNotNull { n -> todas.firstOrNull { it.es == n } }
         val abiertos = remember { mutableStateListOf("_sug").apply { NOVEDADES.firstOrNull { g -> g.items.any { it.es == nov } }?.let { add(it.es) } } }
         val grupos = listOf(Triple("_sug", stringResource(R.string.nov_sugeridas), sug)) +
             NOVEDADES.map { g -> Triple(g.es, when (idioma()) { "en" -> g.en; "pt" -> g.pt; else -> g.es }, g.items.filter { it.es !in oculta }) }.filter { it.third.isNotEmpty() }
@@ -371,3 +386,7 @@ private fun Bloque(titulo: String, contenido: @Composable () -> Unit) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { Text(titulo, style = MaterialTheme.typography.titleSmallEmphasized, color = MaterialTheme.colorScheme.primary); contenido() }
     }
 }
+
+/** 1.4.0: puntos de la revisión antes de salir. */
+private val CHK = listOf(R.string.chk_precintos, R.string.chk_fotos, R.string.chk_docs, R.string.chk_mecanica, R.string.chk_combustible)
+

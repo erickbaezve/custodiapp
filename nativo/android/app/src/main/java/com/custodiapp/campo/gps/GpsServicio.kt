@@ -42,6 +42,7 @@ class GpsServicio : Service() {
     private val alcance = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val cliente by lazy { LocationServices.getFusedLocationProviderClient(this) }
     private var seg = 60
+    private var vigia: kotlinx.coroutines.Job? = null
 
     private val cb = object : LocationCallback() {
         override fun onLocationResult(r: LocationResult) {
@@ -61,13 +62,18 @@ class GpsServicio : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         Campo.iniciar(this)
         if (intent?.action == DETENER) { apagar(); return START_NOT_STICKY }
+        // 1.4.0: tras el pánico, la ubicación va cada 5 s durante 10 min (la sala sigue al camión casi en vivo); luego vuelve a lo normal
+        if (intent?.action == PANICO) { prefs().edit().putLong("panico_hasta", System.currentTimeMillis() + 10 * 60_000L).apply(); seg = 5; pedir()
+            alcance.launch { kotlinx.coroutines.delay(10 * 60_000L); seg = try { JSONObject(Campo.almacen.gps).optInt("segundos", 60).coerceIn(10, 900) } catch (e: Exception) { 60 }; pedir() } }
+        // 1.4.0: control de inactividad cada 5 min mientras el servicio de GPS esté encendido
+        if (vigia == null) vigia = alcance.launch { while (true) { kotlinx.coroutines.delay(5 * 60_000L); try { com.custodiapp.campo.data.Vigia.revisarInactividad(this@GpsServicio) } catch (e: Exception) {} } }
         prefs().edit().putBoolean("activo", true).apply() // 1.3.0: para el indicador discreto del inicio
         val n = notificacion()
         if (Build.VERSION.SDK_INT >= 29) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION) else startForeground(1, n)
         alcance.launch {
             try {
                 if (Campo.almacen.gps.isEmpty()) Campo.almacen.gps = Campo.api.post("gps_app").toString()
-                seg = JSONObject(Campo.almacen.gps).optInt("segundos", 60).coerceIn(10, 900)
+                seg = if (prefs().getLong("panico_hasta", 0) > System.currentTimeMillis()) 5 else JSONObject(Campo.almacen.gps).optInt("segundos", 60).coerceIn(10, 900)
                 // SMS sin señal: número de la sala y clave para firmar (estable por persona); vacío si la empresa no lo usa
                 try { val c = Campo.api.post("gps_sms_clave"); prefs().edit().putString("sms_num", c.optString("sms")).putString("sms_eid", c.optString("eid")).putString("sms_sk", c.optString("sk")).putInt("sms_min", c.optInt("minutos", 30).coerceIn(5, 240)).apply() } catch (e: ErrorApi) {}
                 pedir()
@@ -150,7 +156,11 @@ class GpsServicio : Service() {
             val h = mac.doFinal("$eid|$la|$lo|$t".toByteArray()).joinToString("") { "%02x".format(it) }
             return "Custodiapp ubicación CU1 $eid $la $lo $t ${h.take(10)}"
         }
-        const val CANAL = "gps"; const val DETENER = "detener"
+        const val CANAL = "gps"; const val DETENER = "detener"; const val PANICO = "panico"
+        fun panico(c: Context) {
+            if (ContextCompat.checkSelfPermission(c, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return
+            ContextCompat.startForegroundService(c, Intent(c, GpsServicio::class.java).setAction(PANICO))
+        }
         fun encender(c: Context) {
             if (ContextCompat.checkSelfPermission(c, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return
             ContextCompat.startForegroundService(c, Intent(c, GpsServicio::class.java))

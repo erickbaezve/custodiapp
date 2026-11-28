@@ -27,3 +27,14 @@ object Fotos {
 
     fun png(b: Bitmap): ByteArray = ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
 }
+
+/** 1.4.0 (pedido del dueño): las fotos de la app se toman siempre con la cámara TRASERA. Android no tiene una opción oficial;
+ *  se envían las indicaciones que respetan las apps de cámara más comunes (Samsung, Google, Xiaomi, Motorola y otras). */
+class CamaraTrasera : androidx.activity.result.contract.ActivityResultContracts.TakePicture() {
+    override fun createIntent(context: android.content.Context, input: android.net.Uri): android.content.Intent =
+        super.createIntent(context, input).apply {
+            putExtra("android.intent.extras.CAMERA_FACING", 0); putExtra("android.intent.extras.LENS_FACING_BACK", 1)
+            putExtra("android.intent.extra.USE_FRONT_CAMERA", false); putExtra("com.google.assistant.extra.USE_FRONT_CAMERA", false)
+            putExtra("android.intent.extras.CAMERA_FACING_BACK", 1); putExtra("camerafacing", "rear"); putExtra("default_camera", "1")
+        }
+}

@@ -1673,5 +1673,190 @@
 "Su usuario no tiene permiso para aprobar reportes.",
 "Your user is not allowed to approve reports.",
 "Seu usuário não tem permissão para aprovar relatórios."
+],
+"fab_en_salida": [
+"Ya estoy en el punto de salida",
+"I'm at the pickup point",
+"Já estou no ponto de saída"
+],
+"reportar_novedad": [
+"Reportar una novedad",
+"Report an incident",
+"Relatar uma ocorrência"
+],
+"reiniciar_ruta": [
+"Reiniciar ruta",
+"Resume route",
+"Retomar rota"
+],
+"en_parada_toque": [
+"En la parada %1$s · toque al salir",
+"At stop %1$s · tap when leaving",
+"Na parada %1$s · toque ao sair"
+],
+"nav_linea_recta": [
+"en línea recta hasta el destino",
+"in a straight line to the destination",
+"em linha reta até o destino"
+],
+"notif_canal": [
+"Avisos de la sala",
+"Control room alerts",
+"Avisos da sala"
+],
+"notif_aprobado": [
+"Reporte aprobado",
+"Report approved",
+"Relatório aprovado"
+],
+"notif_rechazado": [
+"Reporte no enviado",
+"Report not sent",
+"Relatório não enviado"
+],
+"notif_mensaje": [
+"Mensaje de la sala",
+"Message from the control room",
+"Mensagem da sala"
+],
+"inact_titulo": [
+"¿Todo bien?",
+"Is everything OK?",
+"Tudo bem?"
+],
+"inact_txt": [
+"Hace más de %1$d min que no reporta. Toque para enviar un reporte.",
+"You haven't reported for over %1$d min. Tap to send a report.",
+"Há mais de %1$d min sem relatório. Toque para enviar um relatório."
+],
+"inact_sala": [
+"⚠️ Control de inactividad: no respondí al aviso y llevo más de %1$d min sin reportar. Última ubicación: %2$s",
+"⚠️ Inactivity check: I didn't answer the alert and haven't reported for over %1$d min. Last location: %2$s",
+"⚠️ Controle de inatividade: não respondi ao aviso e estou há mais de %1$d min sem relatório. Última localização: %2$s"
+],
+"docs_por_vencer": [
+"Documentos por vencer",
+"Documents about to expire",
+"Documentos a vencer"
+],
+"doc_vence_en": [
+"%1$s · vence en %2$d días",
+"%1$s · expires in %2$d days",
+"%1$s · vence em %2$d dias"
+],
+"doc_vence_hoy": [
+"%1$s · vence hoy",
+"%1$s · expires today",
+"%1$s · vence hoje"
+],
+"doc_vencido": [
+"%1$s · vencido",
+"%1$s · expired",
+"%1$s · vencido"
+],
+"doc_licencia": [
+"Licencia de conducción",
+"Driver's license",
+"Carteira de motorista"
+],
+"doc_medico": [
+"Certificado médico",
+"Medical certificate",
+"Atestado médico"
+],
+"doc_soat": [
+"SOAT / seguro",
+"Insurance",
+"Seguro"
+],
+"doc_tecno": [
+"Revisión técnico-mecánica",
+"Vehicle inspection",
+"Inspeção veicular"
+],
+"actualizar_datos": [
+"Actualizar mis datos",
+"Update my details",
+"Atualizar meus dados"
+],
+"cola_titulo": [
+"Por enviar",
+"Waiting to send",
+"Para enviar"
+],
+"cola_ayuda": [
+"Se envían solos en cuanto haya señal. Nada se pierde.",
+"They are sent automatically as soon as there is signal. Nothing is lost.",
+"São enviados sozinhos assim que houver sinal. Nada se perde."
+],
+"cola_reporte": [
+"Reporte",
+"Report",
+"Relatório"
+],
+"cola_foto": [
+"Foto",
+"Photo",
+"Foto"
+],
+"cola_mensaje": [
+"Mensaje a la sala",
+"Message to the control room",
+"Mensagem à sala"
+],
+"cola_otro": [
+"Cambio",
+"Change",
+"Alteração"
+],
+"enviar_ahora": [
+"Enviar ahora",
+"Send now",
+"Enviar agora"
+],
+"todo_enviado": [
+"Todo enviado",
+"Everything sent",
+"Tudo enviado"
+],
+"chk_titulo": [
+"Revisión antes de salir",
+"Pre-departure check",
+"Revisão antes de sair"
+],
+"chk_precintos": [
+"Precintos puestos y verificados",
+"Seals placed and checked",
+"Lacres colocados e verificados"
+],
+"chk_fotos": [
+"Fotos del camión y de la carga",
+"Photos of the truck and cargo",
+"Fotos do caminhão e da carga"
+],
+"chk_docs": [
+"Documentos del camión y del chofer",
+"Truck and driver documents",
+"Documentos do caminhão e do motorista"
+],
+"chk_mecanica": [
+"Luces, llantas y frenos revisados",
+"Lights, tires and brakes checked",
+"Luzes, pneus e freios verificados"
+],
+"chk_combustible": [
+"Combustible suficiente",
+"Enough fuel",
+"Combustível suficiente"
+],
+"chk_falta": [
+"Complete la revisión antes de salir.",
+"Complete the check before leaving.",
+"Complete a revisão antes de sair."
+],
+"chk_detalle": [
+"Revisión de salida completa",
+"Pre-departure check complete",
+"Revisão de saída completa"
 ]
 }

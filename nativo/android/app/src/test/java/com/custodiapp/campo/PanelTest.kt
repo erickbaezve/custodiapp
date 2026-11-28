@@ -62,6 +62,8 @@ class PanelTest {
     }
     @Test fun avanceDelServicio() {
         assertEquals(0f, Servicio("a", JSONObject("""{"estado":"programado"}""")).avance(), 0.001f)
+        // con inicio de ruta guardado pero devuelto a «en cargue»: no ha iniciado
+        assertEquals(0f, Servicio("a", JSONObject("""{"estado":"cargue","inicioRuta":"x"}""")).avance(), 0.001f)
         // en cargue el camión va al principio aunque tenga GPS (pedido del dueño)
         assertEquals(0f, Servicio("a", JSONObject("""{"estado":"cargue","origenCoords":"7.8,-72.5","destCoords":"7.9,-72.4"}""")).avance("7.85,-72.45"), 0.001f)
         // en ruta, sin paradas: según la distancia real, no en la mitad fija
@@ -70,7 +72,14 @@ class PanelTest {
         assertEquals(0.03f, g.avance(""), 0.001f)
         assertEquals(1f, Servicio("a", JSONObject("""{"estado":"entregado"}""")).avance(), 0.001f)
         val s = Servicio("a", JSONObject("""{"estado":"ruta","inicioRuta":"x","paradasP":[{"nombre":"P1"},{"nombre":"P2"}],"paradasEst":[{"llego":"1","salio":"2"}]}"""))
-        assertEquals(1f / 3f, s.avance(), 0.001f)
+        // 1.4.0: 2 paradas, la 1.ª hecha: a un tercio del tramo hacia la 2.ª (1.33 / 3)
+        assertEquals(1.33f / 3f, s.avance(), 0.001f)
+        // recién iniciado, sin paradas hechas: antes de la 1.ª parada, nunca sobre la 3.ª
+        val ini = Servicio("a", JSONObject("""{"estado":"ruta","inicioRuta":"x","paradasP":[{"nombre":"P1"},{"nombre":"P2"},{"nombre":"P3"}]}"""))
+        assertEquals(0.33f / 4f, ini.avance("1,1"), 0.001f)
+        // en la parada 1 (llegó y no salió): sobre su marca
+        val enP = Servicio("a", JSONObject("""{"estado":"detenido","inicioRuta":"x","paradasP":[{"nombre":"P1"},{"nombre":"P2"}],"paradasEst":[{"llego":"1"}]}"""))
+        assertEquals(1f / 3f, enP.avance(), 0.001f)
     }
     @Test fun chatYAvisos() {
         val d = JSONObject().put("chats/e1", JSONObject("""{"noLeidoEsc":2}"""))

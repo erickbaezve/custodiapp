@@ -23,7 +23,8 @@ data class Servicio(val id: String, val d: JSONObject) {
     val estado get() = d.optString("estado", "programado").ifEmpty { "programado" }
     val ubicacion get() = d.optString("ubicacion")
     val actualizado get() = d.optString("actualizado")
-    val enRuta get() = d.optString("inicioRuta").isNotEmpty() && estado != "entregado"
+    /** 1.4.0: iniciado = tiene inicio de ruta y no está «programado» ni «en cargue» (si la sala lo devolvió a cargue, vuelve a pedir «Inicio de ruta»). */
+    val enRuta get() = d.optString("inicioRuta").isNotEmpty() && estado !in setOf("entregado", "cargue", "programado")
     val precintos: List<String> get() = lista(d.opt("precintos"))
     fun persona(k: String): String = d.optJSONObject(k)?.optString("nombre").orEmpty()
     fun telefono(k: String): String = d.optJSONObject(k)?.optString("tel").orEmpty()
@@ -168,14 +169,14 @@ fun parseIso(s: String): Long = try { java.time.Instant.parse(s).toEpochMilli() 
 
 const val NOV_ESPERA = "En el punto de salida, esperando la carga"
 /** En el origen esperando la carga: estado «cargue» o ya mandó ese reporte (y no se lo rechazaron). Igual que la web. */
-fun enOrigen(s: Servicio, props: List<JSONObject>): Boolean = s.inicioRuta.isEmpty() &&
+fun enOrigen(s: Servicio, props: List<JSONObject>): Boolean = !s.enRuta &&
     (s.estado == "cargue" || props.any { it.optString("servicioId") == s.id && it.optString("novedadTipo") == NOV_ESPERA && it.optString("rev") != "rechazado" })
 /**
  * 1.3.2, orden de los reportes (pedido del dueño): el primero es «En el punto de salida, esperando la carga»;
  * el segundo, siempre «Inicio de ruta»; después, los reportes normales. Devuelve el modo del formulario.
  */
 fun modoReporte(s: Servicio, props: List<JSONObject>): String = when {
-    s.inicioRuta.isNotEmpty() -> "REPORTE"
+    s.enRuta || s.estado == "entregado" -> "REPORTE"
     enOrigen(s, props) -> "INICIO"
     else -> "ESPERA"
 }
@@ -234,15 +235,24 @@ fun parCoords(c: String): Pair<Double, Double>? = c.replace(" ", "").split(",").
  */
 fun Servicio.avance(pos: String = ""): Float {
     if (estado == "entregado") return 1f
-    if (inicioRuta.isEmpty() || estado == "cargue" || estado == "programado") return 0f
+    if (!enRuta) return 0f
+    val P = paradas
+    // 1.4.0 (pedido del dueño: «acabo de iniciar y se ve como si estuviera en la parada 3»): con paradas, el camión va por tramos.
+    // Las marcas de las paradas están en (i + 1) / (n + 1) de la barra; en una parada (llegó y no salió) el camión queda sobre ella;
+    // entre paradas, a un tercio del tramo que está recorriendo. Así nunca se adelanta a una parada que no ha hecho.
+    if (P.isNotEmpty()) {
+        val n = P.size; val hechas = P.count { it.salio != null }
+        val en = P.indexOfFirst { it.llego != null && it.salio == null }
+        if (en >= 0) return (en + 1f) / (n + 1f)
+        return ((hechas + 0.33f) / (n + 1f)).coerceIn(0.03f, 0.95f)
+    }
+    // sin paradas: lo recorrido / (lo recorrido + lo que falta), con la posición GPS y las coordenadas de salida y entrega
     val o = parCoords(origenCoords); val dd = parCoords(destinoCoords); val p = parCoords(pos)
     if (o != null && dd != null && p != null) {
         val hecho = metros(o, p); val falta = metros(p, dd)
         if (hecho + falta > 0) return (hecho / (hecho + falta)).toFloat().coerceIn(0.03f, 0.97f)
     }
-    val P = paradas
-    val hechos = P.sumOf { (if (it.salio != null) 1.0 else if (it.llego != null) 0.5 else 0.0) }.toFloat()
-    return (hechos / (P.size + 1)).coerceIn(0.03f, 0.95f)
+    return 0.03f
 }
 
 /* ---------- 1.2.2: ruta abreviada (como la web: VRS → SAT) ---------- */

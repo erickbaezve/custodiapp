@@ -1,5 +1,9 @@
 package com.custodiapp.campo.ui.pantallas
 
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.rounded.Sync
+import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.Inbox
+import androidx.compose.material.icons.rounded.EventBusy
 import androidx.compose.material.icons.rounded.LocalShipping
 import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material3.AlertDialog
@@ -145,11 +150,28 @@ fun PantallaInicio(e: Estado, abrirChat: () -> Unit = {}, reportar: (String) -> 
             modifier = Modifier.fillMaxSize().padding(top = pad.calculateTopPadding()), state = tirar,
             indicator = { PullToRefreshDefaults.LoadingIndicator(state = tirar, isRefreshing = actualizando, modifier = Modifier.align(Alignment.TopCenter)) },
         ) {
+            val venc by androidx.compose.runtime.produceState(emptyList<Pair<String, Long>>(), e.sesion) { value = Campo.fichaParaAvisos()?.optJSONObject("campos")?.let { com.custodiapp.campo.data.Vigia.porVencer(it) } ?: emptyList() }
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = pad.calculateBottomPadding() + 120.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 item { Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Text(stringResource(R.string.mis_servicios), style = MaterialTheme.typography.titleMediumEmphasized, modifier = Modifier.weight(1f)); BotonesVista() }; Spacer(Modifier.height(6.dp)) }
                 if (e.licencia.isNotEmpty()) item(key = "lic") {
                     androidx.compose.material3.Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer, contentColor = MaterialTheme.colorScheme.onErrorContainer), shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
                         Column(Modifier.padding(14.dp)) { Text(stringResource(R.string.licencia_titulo), style = MaterialTheme.typography.titleMediumEmphasized); Text(stringResource(R.string.licencia_texto), style = MaterialTheme.typography.bodyMedium) }
+                    }
+                }
+                // 1.4.0: documentos que vencen en 15 días o menos (o ya vencieron): aviso con acceso a «Mis datos»
+                if (pestana == 0 && venc.isNotEmpty()) item(key = "venc") {
+                    val vencido = venc.first().second < 0
+                    androidx.compose.material3.Card(onClick = misDatos, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
+                        colors = CardDefaults.cardColors(containerColor = if (vencido) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.tertiaryContainer, contentColor = if (vencido) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onTertiaryContainer)) {
+                        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.EventBusy, null); Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(stringResource(R.string.docs_por_vencer), style = MaterialTheme.typography.titleMediumEmphasized)
+                                venc.forEach { (k, d) -> val n = stringResource(when (k) { "licVence" -> R.string.doc_licencia; "medVence" -> R.string.doc_medico; "soatVence" -> R.string.doc_soat; else -> R.string.doc_tecno })
+                                    Text(when { d < 0 -> stringResource(R.string.doc_vencido, n); d == 0L -> stringResource(R.string.doc_vence_hoy, n); else -> stringResource(R.string.doc_vence_en, n, d.toInt()) }, style = MaterialTheme.typography.bodyMedium) }
+                                Text(stringResource(R.string.actualizar_datos), style = MaterialTheme.typography.labelLarge)
+                            }
+                        }
                     }
                 }
                 if (pestana == 0) {
@@ -368,8 +390,13 @@ private fun EstadoArriba(e: Estado, enServicio: Boolean) {
         e.pendientes > 0 -> Triple(Icons.Rounded.CloudUpload, stringResource(R.string.por_enviar, e.pendientes), MaterialTheme.colorScheme.tertiary)
         else -> Triple(Icons.Rounded.CheckCircle, stringResource(R.string.al_dia), MaterialTheme.colorScheme.primary)
     }
+    // 1.4.0: «por enviar» se toca y muestra qué falta (reportes, fotos, mensajes) con «Enviar ahora»; al vaciarse, «Todo enviado»
+    var verCola by remember { mutableStateOf(false) }; val ctx = androidx.compose.ui.platform.LocalContext.current
+    var antes by remember { mutableStateOf(e.pendientes) }; val msgTodo = stringResource(R.string.todo_enviado)
+    LaunchedEffect(e.pendientes) { if (antes > 0 && e.pendientes == 0 && e.enLinea) android.widget.Toast.makeText(ctx, msgTodo, android.widget.Toast.LENGTH_SHORT).show(); antes = e.pendientes }
+    if (verCola) ColaEnvios { verCola = false }
     // dos líneas cortas que caben en la barra (con tres se cortaban arriba y abajo)
-    Column(Modifier.padding(end = 12.dp), horizontalAlignment = Alignment.End) {
+    Column(Modifier.padding(end = 12.dp).clickable(enabled = e.pendientes > 0) { verCola = true }, horizontalAlignment = Alignment.End) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(ic, null, Modifier.size(13.dp), tint = col); Spacer(Modifier.width(3.dp)); Text(txt, style = MaterialTheme.typography.labelSmall, color = col, maxLines = 1)
             if (enServicio) { Spacer(Modifier.width(8.dp)); IndicadorUbicacion(true, compacto = true) }
@@ -377,3 +404,30 @@ private fun EstadoArriba(e: Estado, enServicio: Boolean) {
         Text("v" + com.custodiapp.campo.BuildConfig.VERSION_NAME, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
     }
 }
+
+/** 1.4.0: lo que espera enviarse (se envía solo apenas hay señal; nada se pierde). */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun ColaEnvios(cerrar: () -> Unit) {
+    val c = remember { Campo.almacen.cola() }
+    val L = (0 until c.length()).map { c.getJSONObject(it) }.map { o ->
+        val path = o.optString("path")
+        when {
+            o.optString("k") == "foto" -> Icons.Rounded.Image to R.string.cola_foto
+            path.startsWith("propuestas/") -> Icons.Rounded.Description to R.string.cola_reporte
+            path.startsWith("chats/") -> Icons.Rounded.Chat to R.string.cola_mensaje
+            else -> Icons.Rounded.Sync to R.string.cola_otro
+        }
+    }.groupingBy { it }.eachCount()
+    androidx.compose.material3.ModalBottomSheet(onDismissRequest = cerrar) {
+        Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.cola_titulo), style = MaterialTheme.typography.titleLargeEmphasized)
+            Text(stringResource(R.string.cola_ayuda), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            L.forEach { (k, n) -> Row(verticalAlignment = Alignment.CenterVertically) { androidx.compose.material3.Icon(k.first, null); Spacer(Modifier.width(12.dp)); Text(stringResource(k.second) + " × " + n, style = MaterialTheme.typography.titleMedium) } }
+            androidx.compose.material3.Button(onClick = { Campo.pronto(); cerrar() }, modifier = Modifier.fillMaxWidth().height(52.dp), shapes = androidx.compose.material3.ButtonDefaults.shapes()) {
+                androidx.compose.material3.Icon(Icons.Rounded.CloudUpload, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.enviar_ahora))
+            }
+        }
+    }
+}
+

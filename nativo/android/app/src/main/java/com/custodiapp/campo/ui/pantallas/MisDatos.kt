@@ -254,7 +254,7 @@ fun rememberSelectorFotos(ed: MutableMap<String, Any>): SelectorFotos {
         } catch (x: ErrorApi) { aviso(if (x.sinRed) R.string.error_red else R.string.foto_no_sube) }
         catch (x: Throwable) { if (x is kotlinx.coroutines.CancellationException) throw x; aviso(R.string.foto_no_sube) }
         finally { f.delete(); subiendo = "" } } }
-    val camara = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok -> val p = tomar() ?: return@rememberLauncherForActivityResult
+    val camara = rememberLauncherForActivityResult(com.custodiapp.campo.data.CamaraTrasera()) { ok -> val p = tomar() ?: return@rememberLauncherForActivityResult
         val f = File(p[2]); if (ok && f.length() > 0) subir(p[0], p[1], f, null) else f.delete() }
     val galeria = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> val p = tomar() ?: return@rememberLauncherForActivityResult
         if (uri != null) subir(p[0], p[1], File(p[2]), uri) }

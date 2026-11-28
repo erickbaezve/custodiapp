@@ -26,6 +26,30 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
     - «Programados».
   - El visitante solo mira (sin «Por aprobar»). Tocar un servicio abre su historial.
 - **Problema del entorno**: la prueba de S3 falló por un archivo de claves del simulador viejo (las claves se escriben en la salida del script). Se regeneró; S3 8/8. No era del código.
+- **Pedidos del dueño con capturas (app 1.4.0)**:
+  - **Navegación** (tardaba y se quedaba en «Calculando…» sin indicaciones). Causa: una ruta larga (Barinas → Maturín) llegaba con decenas de miles de puntos y la app esperaba un GPS fresco.
+    - Servidor: `nav_aligerar` deja todos los puntos de los primeros 30 km y, más allá, uno cada tanto (unos 3000 en total). El tiempo de espera pasa de 15 a 25 s. Prueba `pruebas/v1996_nav_aligerar.php` (4).
+    - App: arranca con la última ubicación conocida. Mientras llega la ruta, o si el servidor de rutas no responde, muestra la distancia en línea recta, sin dejar la pantalla en blanco. El tiempo de espera es de 30 s.
+  - **Camión en la parada 3 recién iniciado.** `avance()` va por tramos de parada en parada, con las marcas en (i+1)/(n+1):
+    - en una parada (llegó y no salió), el camión queda sobre su marca;
+    - entre paradas, a un tercio del tramo;
+    - sin paradas, según la distancia por GPS.
+  - **«En cargue» con botones de ruta.** `enRuta` exige que no esté programado ni en cargue (si la sala lo devolvió a cargue, vuelve a pedir «Iniciar ruta»).
+  - **Botón de abajo en secuencia:** «Ya estoy en el punto de salida» (naranja) → «Iniciar ruta» (azul) → «Enviar reporte». Esos dos pasos se quitaron de la lista de botones.
+  - **Incidencias antes de salir:**
+    - Grupo nuevo de novedades «Antes de salir»: carga no lista, servicio en espera (stand by), vehículo varado, servicio suspendido y cancelado por el cliente. Está en la web y en la app, con traducciones.
+    - Botón «Reportar una novedad» antes de iniciar; las sugeridas antes de salir las incluyen.
+  - **Paradas:** al marcar «Llegué», el botón entero pasa a «Reiniciar ruta» (naranja) y abre la salida de esa parada; al salir, vuelve a «Paradas».
+  - **Ubicación automática en todos los reportes**, también en paradas. El botón solo la actualiza; si se da el permiso de ubicación, se toma sola.
+  - **Cámara trasera siempre** (`CamaraTrasera`): indicaciones que respetan las apps de cámara comunes. Android no tiene una opción oficial.
+- **Panel del custodio completo** (`data/Vigia.kt`):
+  - Documentos por vencer en 15 días o vencidos: tarjeta en el inicio que lleva a «Mis datos».
+  - Avisos en el teléfono al sincronizar: reporte aprobado, no enviado (con el motivo) y mensajes de la sala. No se avisan en la primera carga ni a la sala.
+  - Cola visible: al tocar «por enviar» se ve qué falta, con «Enviar ahora»; al vaciarse, «Todo enviado».
+  - Revisión antes de salir, obligatoria en «Iniciar ruta»: precintos, fotos, documentos, mecánica y combustible. Queda escrita en el detalle del reporte.
+  - Pánico: tras la alerta, el GPS manda la ubicación cada 5 s durante 10 min.
+  - Control de inactividad: en ruta sin reportar 60 min, aviso «¿Todo bien?». 15 min después sin reportar, mensaje automático a la sala con la última ubicación.
+  - Pruebas: `VigiaTest` (4) y `PanelTest` con el avance por tramos.
 - **Pendiente** (siguientes etapas del módulo): chat de la sala con los custodios, «Cambios de datos por aprobar» para el coordinador, mapa con GPS en vivo, crear y editar servicios, y avisos de reportes nuevos.
 
 ## Reglas de trabajo (pedidas por el dueño del proyecto, Erick Baez)

@@ -108,6 +108,9 @@ fun PantallaNavegar(sid: String, destino: Pair<Double, Double>?, destinoTxt: Str
         tts[0] = TextToSpeech(ctx) { if (it == TextToSpeech.SUCCESS) tts[0]?.language = java.util.Locale.getDefault() }
         val cli = LocationServices.getFusedLocationProviderClient(ctx)
         val cb = object : LocationCallback() { override fun onLocationResult(r: LocationResult) { r.lastLocation?.let { pos = it.latitude to it.longitude } } }
+        // 1.4.0: arranca con la última ubicación conocida (no espera el primer GPS fresco, que puede tardar)
+        if (pos == null) com.custodiapp.campo.data.parCoords(Campo.almacen.ultimaPos)?.let { pos = it }
+        try { cli.lastLocation.addOnSuccessListener { l -> if (l != null && pos == null) pos = l.latitude to l.longitude } } catch (e: Exception) {}
         try { cli.requestLocationUpdates(LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 2000).setMinUpdateIntervalMillis(1000).build(), cb, Looper.getMainLooper()) } catch (e: Exception) {}
         onDispose { cli.removeLocationUpdates(cb); tts[0]?.shutdown(); (ctx as? android.app.Activity)?.window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
     }
@@ -117,7 +120,7 @@ fun PantallaNavegar(sid: String, destino: Pair<Double, Double>?, destinoTxt: Str
         val ahora = System.currentTimeMillis()
         if ((r == null || fueraDeRuta(p, r) > 80) && !calculando && ahora - ultimoCalculo > 20_000) {
             calculando = true; ultimoCalculo = ahora
-            try { ruta = rutaDe(Campo.api.post("nav_ruta", JSONObject().put("servicioId", sid).put("desde", JSONArray().put(p.first).put(p.second)).put("hasta", JSONArray().put(d.first).put(d.second)))); iPaso = 0; error = "" }
+            try { ruta = rutaDe(Campo.api.post("nav_ruta", JSONObject().put("servicioId", sid).put("desde", JSONArray().put(p.first).put(p.second)).put("hasta", JSONArray().put(d.first).put(d.second)), 30000)); iPaso = 0; error = "" }
             catch (e: ErrorApi) { error = e.message.orEmpty() } finally { calculando = false }
         }
         ruta?.let { iPaso = pasoActual(p, it, iPaso) }
@@ -162,7 +165,10 @@ fun PantallaNavegar(sid: String, destino: Pair<Double, Double>?, destinoTxt: Str
                 }
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(falta?.let { distTxt(it) } ?: "", style = MaterialTheme.typography.headlineSmallEmphasized)
+                    // 1.4.0: mientras llega la ruta (o si el servidor de rutas no responde), la distancia en línea recta al destino: nunca queda en blanco
+                    val recta = if (falta == null && pos != null && destino != null) metros(pos!!, destino) else null
+                    Text(falta?.let { distTxt(it) } ?: recta?.let { distTxt(it) } ?: "", style = MaterialTheme.typography.headlineSmallEmphasized)
+                    if (recta != null && paso == null) Text(stringResource(R.string.nav_linea_recta), style = MaterialTheme.typography.labelMedium)
                     Text(when { destino == null -> stringResource(R.string.nav_sin_destino); paso != null -> texto(paso); error.isNotEmpty() -> stringResource(R.string.nav_error); pos == null -> stringResource(R.string.nav_sin_gps); else -> stringResource(R.string.nav_calculando) },
                         style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     if (calculando && r != null) Text(stringResource(R.string.nav_recalculando), style = MaterialTheme.typography.labelMedium)

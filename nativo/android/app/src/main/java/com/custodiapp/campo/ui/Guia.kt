@@ -103,7 +103,7 @@ fun ProgresoServicio(fraccion: Float, inicio: String, fin: String, paradas: List
                 // hecha = galleta llena con ✓, en parada = galleta del color terciario con «P», pendiente = galleta con borde
                 val n = paradas.size; val marca = 22.dp
                 paradas.forEachIndexed { i, e ->
-                    val x = (maxWidth - marca) * ((i + 1.5f) / (n + 2f))
+                    val x = (maxWidth - marca) * ((i + 1f) / (n + 1f)) // 1.4.0: mismo reparto que avance()
                     val forma = androidx.compose.material3.MaterialShapes.Cookie4Sided.toShape()
                     val (fondo, tinta) = when (e) { 2 -> c.primary to c.onPrimary; 1 -> c.tertiary to c.onTertiary; else -> c.surfaceContainerHighest to c.onSurfaceVariant }
                     androidx.compose.foundation.layout.Box(Modifier.offset(x = x).size(marca).background(fondo, forma).border(if (e == 0) 1.5.dp else 0.dp, if (e == 0) c.outline else Color.Transparent, forma), contentAlignment = androidx.compose.ui.Alignment.Center) {

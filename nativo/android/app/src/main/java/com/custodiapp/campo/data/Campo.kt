@@ -32,6 +32,7 @@ data class Estado(
  */
 object Campo {
     lateinit var almacen: Almacen; lateinit var api: Api
+    private var appCtx: Context? = null
     private val alcance = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val mutex = Mutex(); private var lazo: Job? = null
     private val _estado = MutableStateFlow(Estado())
@@ -39,7 +40,7 @@ object Campo {
 
     fun iniciar(ctx: Context) {
         if (::almacen.isInitialized) return
-        almacen = Almacen(ctx.applicationContext); api = Api(almacen)
+        appCtx = ctx.applicationContext; almacen = Almacen(ctx.applicationContext); api = Api(almacen)
         publicar()
         if (almacen.token.isNotEmpty()) arrancar()
     }
@@ -177,11 +178,14 @@ object Campo {
             // 3) documentos: el custodio recibe siempre su conjunto completo
             val docs = r.optJSONArray("docs") ?: JSONArray()
             if (r.optBoolean("completo") || docs.length() > 0) {
+                val antes = almacen.docs(); val primera = almacen.cursor == 0L
                 val d = if (r.optBoolean("completo")) JSONObject() else almacen.docs()
                 for (i in 0 until docs.length()) { val x = docs.getJSONObject(i); if (x.optInt("del") == 1) d.remove(x.getString("p")) else d.put(x.getString("p"), x.opt("d")) }
                 // lo que aún está en la cola sigue viéndose (el servidor todavía no lo tiene)
                 val c2 = almacen.cola(); for (i in 0 until c2.length()) { val o = c2.getJSONObject(i); if (o.optString("k") in listOf("set", "update")) d.put(o.getString("path"), o.get("data")) }
                 almacen.guardarDocs(d)
+                // 1.4.0: avisos en el teléfono (reporte aprobado o no enviado, mensaje de la sala); no en la primera carga ni para la sala
+                if (!primera && !esSala()) appCtx?.let { c -> try { Vigia.avisarCambios(c, antes, d, almacen.uid) } catch (x: Exception) {} }
             }
             almacen.cursor = r.optLong("cursor", almacen.cursor)
             publicar(enLinea = true)
@@ -212,6 +216,13 @@ object Campo {
 
     /* ---------------- 1.3.0: mis datos (la sala aprueba los cambios de la ficha) ---------------- */
     suspend fun fichaMia(): JSONObject = api.post("ficha_mia")
+    /** 1.4.0: la ficha para el aviso de documentos por vencer (se pide una vez cada 6 horas; sin red, la última conocida). */
+    private var fichaGuardada: Pair<Long, JSONObject>? = null
+    suspend fun fichaParaAvisos(): JSONObject? {
+        if (almacen.servidor.isEmpty() || almacen.token.isEmpty() || esSala()) return null
+        fichaGuardada?.let { (t, f) -> if (System.currentTimeMillis() - t < 6 * 3600_000L) return f }
+        return try { fichaMia().also { fichaGuardada = System.currentTimeMillis() to it } } catch (e: Exception) { fichaGuardada?.second }
+    }
     suspend fun fichaSolicitar(campos: JSONObject, nota: String): JSONObject = api.post("ficha_solicitar", JSONObject().put("campos", campos).put("nota", nota))
     /** Foto de la ficha: sube enseguida (la solicitud la nombra). Devuelve su id. */
     suspend fun subirFotoFicha(bytes: ByteArray, carpeta: String): String { val id = nuevoId(); api.subirFoto(id, carpeta, bytes, "image/jpeg", null); return id }

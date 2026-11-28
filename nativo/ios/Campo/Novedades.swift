@@ -11,6 +11,13 @@ let NOVEDADES: [GrupoNovedad] = [
         Novedad(es: "Llegada a destino", en: "Arrival at destination", pt: "Chegada ao destino", estado: "entregado"),
         Novedad(es: "Desvío de ruta autorizado", en: "Authorized route detour", pt: "Desvio de rota autorizado", estado: "ruta"),
     ]),
+    GrupoNovedad(es: "Antes de salir", en: "Before departure", pt: "Antes da saída", items: [
+        Novedad(es: "Carga no lista, demora en el cargue", en: "Cargo not ready, loading delay", pt: "Carga não pronta, atraso no carregamento", estado: "cargue"),
+        Novedad(es: "Servicio en espera (stand by)", en: "Service on hold (standby)", pt: "Serviço em espera (standby)", estado: "cargue"),
+        Novedad(es: "Vehículo varado antes de salir", en: "Vehicle broken down before departure", pt: "Veículo quebrado antes da saída", estado: "novedad"),
+        Novedad(es: "Servicio suspendido", en: "Service suspended", pt: "Serviço suspenso", estado: "novedad"),
+        Novedad(es: "Servicio cancelado por el cliente", en: "Service cancelled by the client", pt: "Serviço cancelado pelo cliente", estado: "novedad"),
+    ]),
     GrupoNovedad(es: "Paradas", en: "Stops", pt: "Paradas", items: [
         Novedad(es: "Parada autorizada (programada)", en: "Authorized stop (scheduled)", pt: "Parada autorizada (programada)", estado: "detenido"),
         Novedad(es: "Parada para descanso", en: "Rest stop", pt: "Parada para descanso", estado: "detenido"),

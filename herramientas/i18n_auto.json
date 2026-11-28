@@ -27068,5 +27068,50 @@
 "Tiene un reporte del custodio esperando aprobación",
 "Has an escort report waiting for approval",
 "Tem um relatório do escolta aguardando aprovação"
+],
+[
+"Antes de salir",
+"Before departure",
+"Antes da saída"
+],
+[
+"Carga no lista, demora en el cargue",
+"Cargo not ready, loading delay",
+"Carga não pronta, atraso no carregamento"
+],
+[
+"Servicio en espera (stand by)",
+"Service on hold (standby)",
+"Serviço em espera (standby)"
+],
+[
+"Vehículo varado antes de salir",
+"Vehicle broken down before departure",
+"Veículo quebrado antes da saída"
+],
+[
+"Servicio suspendido",
+"Service suspended",
+"Serviço suspenso"
+],
+[
+"Servicio cancelado por el cliente",
+"Service cancelled by the client",
+"Serviço cancelado pelo cliente"
+],
+[
+"Reporte no válido.",
+"Invalid report.",
+"Relatório inválido."
+],
+[
+"Ese reporte ya fue revisado.",
+"That report was already reviewed.",
+"Esse relatório já foi revisado."
+],
+[
+"El reporte ya no existe.",
+"The report no longer exists.",
+"O relatório não existe mais."
 ]
 ]
