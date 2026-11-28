@@ -196,15 +196,24 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
     }) { pad ->
         Column(Modifier.fillMaxSize().padding(pad).imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (modo == Modo.PARADA) {
-                Text(stringResource(R.string.parada_cual), style = MaterialTheme.typography.titleMedium)
-                opPar.forEachIndexed { i, o ->
-                    val txt = when { o.deshabilitada -> "✓ " + stringResource(R.string.parada_n, o.i + 1, o.nombre); o.i < 0 -> stringResource(R.string.parada_otra)
-                        o.accion == "salio" -> stringResource(R.string.parada_salida, stringResource(R.string.parada_n, o.i + 1, o.nombre)); else -> stringResource(R.string.parada_llegada, stringResource(R.string.parada_n, o.i + 1, o.nombre)) }
-                    // lista segmentada (Expressive): cada opción es un elemento con esquinas que se juntan; la elegida se marca
-                    ListItem(onClick = { if (!o.deshabilitada) parada = o }, enabled = !o.deshabilitada, shapes = ListItemDefaults.segmentedShapes(i, opPar.size), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 6.dp), colors = com.custodiapp.campo.ui.coloresSegmento(),
-                        leadingContent = { RadioButton(parada == o, null, enabled = !o.deshabilitada) },
-                        trailingContent = { com.custodiapp.campo.ui.FormaEstado(if (o.accion == "salio") "ruta" else if (o.deshabilitada) "entregado" else "detenido", 36) },
-                    ) { Text(txt, style = MaterialTheme.typography.titleMedium) }
+                // 1.3.1: la parada que toca ya viene elegida (llegada o salida); las demás, en una hoja con «Cambiar»
+                val txtDe: @Composable (com.custodiapp.campo.data.OpcionParada) -> String = { o -> when { o.deshabilitada -> "✓ " + stringResource(R.string.parada_n, o.i + 1, o.nombre); o.i < 0 -> stringResource(R.string.parada_otra)
+                    o.accion == "salio" -> stringResource(R.string.parada_salida, stringResource(R.string.parada_n, o.i + 1, o.nombre)); else -> stringResource(R.string.parada_llegada, stringResource(R.string.parada_n, o.i + 1, o.nombre)) } }
+                var cambiar by remember { mutableStateOf(false) }
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer), shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
+                    Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        com.custodiapp.campo.ui.FormaEstado(if (parada?.accion == "salio") "ruta" else "detenido", 40); Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) { Text(stringResource(R.string.parada_cual), style = MaterialTheme.typography.labelMedium); Text(parada?.let { txtDe(it) } ?: "—", style = MaterialTheme.typography.titleMediumEmphasized) }
+                        if (opPar.size > 1) androidx.compose.material3.TextButton({ cambiar = true }, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.cambiar)) }
+                    }
+                }
+                if (cambiar) ModalBottomSheet(onDismissRequest = { cambiar = false }) {
+                    LazyColumn(Modifier.fillMaxWidth(), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp, 0.dp, 16.dp, 28.dp)) {
+                        itemsIndexed(opPar) { i, o ->
+                            ListItem(onClick = { if (!o.deshabilitada) { parada = o; cambiar = false } }, enabled = !o.deshabilitada, shapes = ListItemDefaults.segmentedShapes(i, opPar.size), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 6.dp), colors = com.custodiapp.campo.ui.coloresSegmento(),
+                                leadingContent = { RadioButton(parada == o, null, enabled = !o.deshabilitada) }) { Text(txtDe(o), style = MaterialTheme.typography.titleMedium) }
+                        }
+                    }
                 }
             }
             OutlinedTextField(ubic, { ubic = it }, label = { Text(stringResource(R.string.ubicacion)) }, modifier = Modifier.fillMaxWidth(),

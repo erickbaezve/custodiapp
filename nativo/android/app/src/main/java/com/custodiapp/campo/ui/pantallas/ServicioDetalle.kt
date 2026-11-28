@@ -66,6 +66,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.custodiapp.campo.R
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.rounded.Business
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.material.icons.rounded.TripOrigin
@@ -143,15 +144,16 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
             }
         },
         topBar = {
-            MediumFlexibleTopAppBar(scrollBehavior = desp,title = { Text(s.rutaCorta(e.docs), style = MaterialTheme.typography.headlineLargeEmphasized, maxLines = 1) },
-                // 1.3.1: la guía ya está en el código de barras (no se repite); el cliente va en su propia línea, más grande y con su ícono
-                subtitle = { Column {
-                    Text(s.rutaLarga(), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (s.cliente.isNotBlank()) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp)) {
+            MediumFlexibleTopAppBar(scrollBehavior = desp,
+                // 1.3.1: el cliente arriba de la ruta abreviada (lo primero que se lee); la guía ya está en el código de barras
+                title = { Column {
+                    if (s.cliente.isNotBlank()) Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.Business, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary); Spacer(Modifier.width(6.dp))
                         Text(s.cliente, style = MaterialTheme.typography.titleMediumEmphasized, color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
+                    Text(s.rutaCorta(e.docs), style = MaterialTheme.typography.headlineLargeEmphasized, maxLines = 1)
                 } },
+                subtitle = { Text(s.rutaLarga(), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = { com.custodiapp.campo.ui.BotonAtras(volver) })
         },
         snackbarHost = { SnackbarHost(aviso) },
@@ -206,15 +208,11 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
                             NavegarDividido(s)
                             val pend = entregaPendiente(s, props)
                             Accion(Icons.Rounded.CheckCircle, stringResource(if (pend) R.string.entrega_pendiente else R.string.registrar_entrega), tono = true, activo = !pend) { reportar(Modo.ENTREGA) }
-                            run {
-                                val sale = paradaProx(s)?.second == "salio"
-                                Accion(if (sale) Icons.Rounded.PlayArrow else Icons.Rounded.LocalParking, stringResource(if (sale) R.string.reanudar_marcha else R.string.registrar_parada)) { reportar(Modo.PARADA) }
-                            }
+                            // 1.3.1: con paradas programadas, un botón «Paradas · n/N» abre la hoja con todas y sus botones; sin paradas, «Registrar parada»
+                            if (s.paradas.isNotEmpty()) BotonParadas(s, enRuta) { reportar(Modo.PARADA) }
+                            else Accion(Icons.Rounded.LocalParking, stringResource(R.string.registrar_parada)) { reportar(Modo.PARADA) }
                         }
-                        Accion(Icons.Rounded.QrCodeScanner, stringResource(R.string.escanear_precinto)) {
-                            GmsBarcodeScanning.getClient(ctx).startScan().addOnSuccessListener { c -> c.rawValue?.trim()?.takeIf { it.isNotEmpty() }?.let { v ->
-                                val ok = Campo.verificarPrecinto(s, v); alc.launch { aviso.showSnackbar((if (ok) precOk else precMal).replace("%s", v)) } } }
-                        }
+                        // «Escanear precinto» ya no va suelto: se verifica en la entrega («Precintos al llegar») y al cambiarlo en un reporte
                     }
                     BotonPanico { alc.launch { val m = try { Campo.panico(sid); msgOk } catch (x: ErrorApi) { msgMal }; aviso.showSnackbar(m) } }
                     Accion(Icons.Rounded.History, stringResource(R.string.ver_historial)) { historial() }
@@ -247,7 +245,6 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
             }
             item { TarjetaRecorrido(s.origenDir.ifBlank { s.origen }, s.destinoDir.ifBlank { s.destino }, { abrir(ctx, enlaceNavegar(s.origenCoords, s.origenDir.ifBlank { s.origen })) }, { abrir(ctx, enlaceNavegar(s.destinoExactoCoords.ifBlank { s.destinoCoords }, s.destinoDir.ifBlank { s.destino })) }) }
             if (s.manifiesto.isNotEmpty()) item { Manifiesto(s.manifiesto) }
-            if (s.paradas.isNotEmpty()) item { LineaParadas(s.paradas, enRuta && s.estado != "entregado") { reportar(Modo.PARADA) } }
             val R0 = reportesDe(e.docs, sid).firstOrNull()
             if (R0 != null) item {
                 Seccion(stringResource(R.string.ultimo_reporte)) {
@@ -360,14 +357,11 @@ private fun Manifiesto(L: List<List<String>>) {
 private fun NavegarDividido(s: Servicio) {
     val ctx = LocalContext.current; var menu by remember { mutableStateOf(false) }
     val destino = s.destinoExactoCoords.ifBlank { s.destinoCoords }
-    androidx.compose.material3.SplitButtonLayout(
-        modifier = Modifier.fillMaxWidth(),
-        leadingButton = {
-            androidx.compose.material3.SplitButtonDefaults.TonalLeadingButton(onClick = { abrir(ctx, enlaceNavegar(destino, s.destino)) }, modifier = Modifier.height(52.dp)) {
+    // botón dividido a todo el ancho: la acción principal ocupa el espacio y la flecha queda a la derecha
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(androidx.compose.material3.SplitButtonDefaults.Spacing)) {
+            androidx.compose.material3.SplitButtonDefaults.TonalLeadingButton(onClick = { abrir(ctx, enlaceNavegar(destino, s.destino)) }, modifier = Modifier.weight(1f).height(52.dp)) {
                 Icon(Icons.Rounded.Navigation, null, Modifier.size(20.dp)); Spacer(Modifier.width(10.dp)); Text(stringResource(R.string.navegar_destino), style = MaterialTheme.typography.titleSmall)
             }
-        },
-        trailingButton = {
             Box {
                 androidx.compose.material3.SplitButtonDefaults.TonalTrailingButton(checked = menu, onCheckedChange = { menu = it }, modifier = Modifier.height(52.dp)) {
                     val giro by androidx.compose.animation.core.animateFloatAsState(if (menu) 180f else 0f, label = "flecha")
@@ -379,6 +373,25 @@ private fun NavegarDividido(s: Servicio) {
                     if (s.origenCoords.isNotBlank() || s.origen.isNotBlank()) androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(R.string.navegar_salida)) }, leadingIcon = { Icon(Icons.Rounded.TripOrigin, null) }, onClick = { menu = false; abrir(ctx, enlaceNavegar(s.origenCoords, s.origen)) })
                 }
             }
-        },
-    )
+    }
+}
+
+/** 1.3.1: «Paradas · 2/11 · Próxima: La Parada»: abre una hoja inferior con todas las paradas y su botón «Llegué» / «Salí». */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun BotonParadas(s: Servicio, enRuta: Boolean, marcar: () -> Unit) {
+    var abierta by remember { mutableStateOf(false) }
+    val P = s.paradas; val prox = P.firstOrNull { it.llego == null || it.salio == null }; val en = prox != null && prox.llego != null
+    val (f, esc) = com.custodiapp.campo.ui.rememberRebote()
+    FilledTonalButton({ abierta = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).then(esc), shapes = ButtonDefaults.shapes(), interactionSource = f) {
+        Icon(Icons.Rounded.LocalParking, null, Modifier.size(20.dp)); Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.paradas) + " · " + P.count { it.salio != null } + "/" + P.size, style = MaterialTheme.typography.titleSmall)
+            prox?.let { Text(stringResource(if (en) R.string.parada_en else R.string.parada_proxima) + ": " + it.nombre, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+        }
+        Icon(Icons.Rounded.KeyboardArrowDown, null)
+    }
+    if (abierta) androidx.compose.material3.ModalBottomSheet(onDismissRequest = { abierta = false }) {
+        LazyColumn(contentPadding = PaddingValues(16.dp, 0.dp, 16.dp, 28.dp)) { item { LineaParadas(P, enRuta && s.estado != "entregado") { abierta = false; marcar() } } }
+    }
 }

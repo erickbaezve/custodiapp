@@ -161,6 +161,7 @@ P = [
     ("Copia en Google Drive con MySQL/MariaDB: intercalación (1.9.50)", ["php", "pruebas/v1950_gdrive_mysql.php"]),
     ("Modo TV: 3 vistas (Tarjetas, Grande, Lista) (1.9.50)", ["node", "pruebas/v1950_tv_vistas.js"]),
     ("Menú «Más» con todo lo del menú ☰ y sus iconos (1.9.50)", ["node", "pruebas/v1950_menu_mas.js"]),
+    ("1.9.95: en «En Ruta» el servicio con reporte por aprobar sube al primer lugar", ["node", "pruebas/v1995_pend_primero.js"]),
     ("1.9.94: paradas plegables, salida/entrega como ubicación, destinatarios en ruta, quién está en la salida, chofer ocupado, Mis datos", ["node", "pruebas/v1994_web_sala.js"]),
     ("Navegación del custodio y chofer: API, permisos y OSRM propio (1.9.51)", ["node", "pruebas/v1951_navegar.js"]),
     ("Navegación del custodio y chofer: pantalla (1.9.51)", ["node", "pruebas/v1951_navegar_ui.js"]),

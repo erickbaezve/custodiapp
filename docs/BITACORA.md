@@ -181,6 +181,20 @@ Mismas funciones que Android, en `docs/nativo/ios-maquetas/` (HTML + PNG). No so
   - la barra ondulada de la nota de voz quieta se cambió por una línea fija;
   - `kotlinx.coroutines.debug=off` en las pruebas.
 
+**App 1.3.2 (28-nov, pedidos del dueño sobre capturas de 1.3.1)**
+- Arriba a la derecha se cortaba: ahora son 2 líneas («✓ Al día · ● Ubicación activa · ahora» y la versión).
+- Paradas:
+  - en el servicio, un botón «Paradas · n/N · Próxima: …» abre una hoja inferior con la línea de tiempo y «Llegué» / «Salí»;
+  - en «Registrar parada», la que toca ya viene elegida, y «Cambiar» abre la lista en una hoja.
+- «Navegar al destino» (botón dividido) a todo el ancho.
+- «Escanear precinto» suelto se quitó: el precinto se verifica en la entrega («Precintos al llegar») y al cambiarlo en un reporte.
+- El cliente va arriba de la ruta abreviada en el servicio.
+- Tarjetas del inicio: estado y cliente en lugar de la placa.
+- En la vista de lista de Entregados, el cumplido queda como botón de ícono.
+- Tipo de documento angosto en la entrega.
+
+**Web (para 1.9.95)**: en «En Ruta», el servicio con un reporte por aprobar sube al primer lugar (el que más espera, antes) y lleva la marca «Por aprobar» (`srvPendPrimero`, `srvTienePend`; prueba `v1995_pend_primero.js`).
+
 **Pendiente:** iPhone (SwiftUI + Liquid Glass, compilar en GitHub Actions macOS); chat con la sala; SMS sin señal en Android (existe en la app actual); firma de la APK de producción (llave del dueño); probar en teléfonos reales.
 
 ## 1.9.92 · 26 de noviembre de 2026 (Claude) — Paradas en el mapa, fotos visibles y destinatarios claros

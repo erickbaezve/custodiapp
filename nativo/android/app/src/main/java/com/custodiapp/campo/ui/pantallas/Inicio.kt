@@ -158,9 +158,9 @@ fun PantallaInicio(e: Estado, abrirChat: () -> Unit = {}, reportar: (String) -> 
                             modifier = Modifier.animateItem().aparecer(i + 1),
                             onClick = { abrir(s.id) }, shapes = ListItemDefaults.segmentedShapes(i, servicios.size), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp), colors = com.custodiapp.campo.ui.coloresSegmento(),
                             leadingContent = { FormaEstado(s.estado, 40) },
-                            overlineContent = { Text(nombreEstado(s.estado) + " · " + stringResource(R.string.guia) + " " + s.numero, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            overlineContent = { Text(nombreEstado(s.estado) + (if (s.cliente.isNotBlank()) " · " + s.cliente else ""), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                             supportingContent = { Text(s.rutaLarga(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                            trailingContent = { com.custodiapp.campo.ui.Placa(s.placa) },
+                            trailingContent = { Icon(Icons.AutoMirrored.Rounded.ArrowForward, null) },
                         ) { Text(s.rutaCorta(e.docs), style = MaterialTheme.typography.titleLargeEmphasized, maxLines = 1) }
                     } else itemsIndexed(servicios, key = { _, s -> s.id }) { i, s ->
                         Box(Modifier.animateItem().aparecer(i + 1).padding(bottom = 10.dp)) { TarjetaServicio(s, s.rutaCorta(e.docs)) { abrir(s.id) } }
@@ -229,11 +229,11 @@ fun TarjetaServicio(s: Servicio, corta: String, alTocar: () -> Unit) {
                     Icon(iconoEstado(s.estado), null, tint = fondo, modifier = Modifier.size(22.dp))
                 }
                 Spacer(Modifier.width(12.dp))
+                // 1.3.1 (pedido del dueño): estado y cliente arriba; la placa ya se ve en el servicio
                 Column(Modifier.weight(1f)) {
                     Text(nombreEstado(s.estado), style = MaterialTheme.typography.titleMediumEmphasized)
-                    Text(stringResource(R.string.guia) + " " + s.numero, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(s.cliente.ifBlank { stringResource(R.string.guia) + " " + s.numero }, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                com.custodiapp.campo.ui.Placa(s.placa)
             }
             Spacer(Modifier.height(2.dp))
             // ruta abreviada en grande (VRS → SAT) y la completa debajo, más pequeña
@@ -275,6 +275,8 @@ private fun FilaEntregado(s: Servicio, i: Int, n: Int) {
     ListItem(onClick = { abrir(ctx, enlaceSeguimiento(Campo.almacen.servidor, s)) }, enabled = true, shapes = ListItemDefaults.segmentedShapes(i, n), colors = com.custodiapp.campo.ui.coloresSegmento(),
         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
         leadingContent = { FormaEstado("entregado", 38) },
+        // 1.3.1: en la vista de lista el cumplido sigue a mano, como botón de ícono
+        trailingContent = if (Pref.vista == "lista" && cum.isNotEmpty()) ({ com.custodiapp.campo.ui.ConAyuda(stringResource(R.string.descargar_cumplido)) { androidx.compose.material3.FilledTonalIconButton({ abrir(ctx, cum) }, shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(Icons.Rounded.Download, stringResource(R.string.descargar_cumplido)) } } }) else null,
         overlineContent = { Text(com.custodiapp.campo.data.fechaHora(s.entregadoEn, ctx)) },
         supportingContent = {
             Column {
@@ -355,9 +357,12 @@ private fun EstadoArriba(e: Estado, enServicio: Boolean) {
         e.pendientes > 0 -> Triple(Icons.Rounded.CloudUpload, stringResource(R.string.por_enviar, e.pendientes), MaterialTheme.colorScheme.tertiary)
         else -> Triple(Icons.Rounded.CheckCircle, stringResource(R.string.al_dia), MaterialTheme.colorScheme.primary)
     }
-    Column(Modifier.padding(end = 12.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) { Icon(ic, null, Modifier.size(14.dp), tint = col); Spacer(Modifier.width(4.dp)); Text(txt, style = MaterialTheme.typography.labelMedium, color = col) }
-        IndicadorUbicacion(enServicio, compacto = true)
-        Text("v" + com.custodiapp.campo.BuildConfig.VERSION_NAME, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    // dos líneas cortas que caben en la barra (con tres se cortaban arriba y abajo)
+    Column(Modifier.padding(end = 12.dp), horizontalAlignment = Alignment.End) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(ic, null, Modifier.size(13.dp), tint = col); Spacer(Modifier.width(3.dp)); Text(txt, style = MaterialTheme.typography.labelSmall, color = col, maxLines = 1)
+            if (enServicio) { Spacer(Modifier.width(8.dp)); IndicadorUbicacion(true, compacto = true) }
+        }
+        Text("v" + com.custodiapp.campo.BuildConfig.VERSION_NAME, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
     }
 }
