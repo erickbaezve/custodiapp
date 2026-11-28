@@ -139,8 +139,9 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
             if (s.estado != "entregado") {
                 val (fF, eF) = com.custodiapp.campo.ui.rememberRebote()
                 androidx.compose.material3.MediumExtendedFloatingActionButton(
-                    text = { Text(stringResource(if (enRuta) R.string.enviar_reporte_btn else R.string.reporte_inicio), style = MaterialTheme.typography.titleMediumEmphasized) },
+                    text = { Text(stringResource(when (com.custodiapp.campo.data.modoReporte(s, props)) { "REPORTE" -> R.string.enviar_reporte_btn; "INICIO" -> R.string.reporte_inicio; else -> R.string.ya_en_salida }), style = MaterialTheme.typography.titleMediumEmphasized) },
                     icon = { Icon(Icons.Rounded.Send, null) }, onClick = { reportar(Modo.valueOf(com.custodiapp.campo.data.modoReporte(s, props))) }, expanded = fabAbierto,
+                    containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary,
                     modifier = eF, interactionSource = fF)
             }
         },
@@ -305,11 +306,13 @@ private fun BotonPanico(enviar: () -> Unit) {
     val prog = remember { Animatable(0f) }; val sacudida = remember { Animatable(0f) }; val alc = rememberCoroutineScope(); val vib = LocalHapticFeedback.current
     var presionado by remember { mutableStateOf(false) }
     val escala by androidx.compose.animation.core.animateFloatAsState(if (presionado) 1.04f else 1f, androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 300f), label = "panico")
-    val rojo = MaterialTheme.colorScheme.error; val fondo = MaterialTheme.colorScheme.errorContainer
-    val texto = androidx.compose.ui.graphics.lerp(MaterialTheme.colorScheme.onErrorContainer, MaterialTheme.colorScheme.onError, prog.value)
-    Surface(color = fondo, shape = MaterialTheme.shapes.extraLarge, modifier = Modifier.fillMaxWidth()
-        .graphicsLayer { scaleX = escala; scaleY = escala; translationX = sacudida.value }
-        .drawBehind { drawRect(rojo, size = androidx.compose.ui.geometry.Size(size.width * prog.value, size.height)) }
+    // 1.3.2: rojo lleno (el botón más importante), no rosado; el relleno más oscuro avanza DENTRO de la forma (antes se salía
+    // como una franja roja detrás del botón al crecer)
+    val rojo = MaterialTheme.colorScheme.error; val oscuro = androidx.compose.ui.graphics.lerp(rojo, androidx.compose.ui.graphics.Color.Black, 0.35f)
+    val texto = MaterialTheme.colorScheme.onError; val forma = MaterialTheme.shapes.extraLarge
+    Surface(color = androidx.compose.ui.graphics.Color.Transparent, contentColor = texto, shape = forma, modifier = Modifier.fillMaxWidth()
+        .graphicsLayer { scaleX = escala; scaleY = escala; translationX = sacudida.value; shape = forma; clip = true }
+        .drawBehind { drawRect(rojo); drawRect(oscuro, size = androidx.compose.ui.geometry.Size(size.width * prog.value, size.height)) }
         .pointerInput(Unit) {
             detectTapGestures(onPress = {
                 presionado = true; vib.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -326,7 +329,7 @@ private fun BotonPanico(enviar: () -> Unit) {
         }) {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(contentAlignment = Alignment.Center) {
-                CircularWavyProgressIndicator(progress = { prog.value }, modifier = Modifier.size(50.dp), color = if (prog.value > 0.05f) MaterialTheme.colorScheme.onError else rojo)
+                CircularWavyProgressIndicator(progress = { prog.value }, modifier = Modifier.size(50.dp), color = MaterialTheme.colorScheme.onError, trackColor = MaterialTheme.colorScheme.onError.copy(alpha = 0.3f))
                 FilledIconButton(onClick = {}, modifier = Modifier.size(36.dp).graphicsLayer { rotationZ = prog.value * 360f }, colors = androidx.compose.material3.IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.onError, contentColor = rojo)) { Icon(Icons.Rounded.Sos, null) }
             }
             Spacer(Modifier.width(14.dp))
@@ -377,20 +380,10 @@ private fun Manifiesto(L: List<List<String>>) {
 private fun NavegarDividido(s: Servicio, navegar: (String) -> Unit) {
     val ctx = LocalContext.current; var menu by remember { mutableStateOf(false) }
     val destino = s.destinoExactoCoords.ifBlank { s.destinoCoords }
-    // botón dividido a todo el ancho: la acción principal ocupa el espacio y la flecha queda a la derecha
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(androidx.compose.material3.SplitButtonDefaults.Spacing)) {
-            androidx.compose.material3.SplitButtonDefaults.TonalLeadingButton(onClick = { navegar("destino") }, modifier = Modifier.weight(1f).height(52.dp)) {
-                Icon(Icons.Rounded.Navigation, null, Modifier.size(20.dp)); Spacer(Modifier.width(10.dp)); Text(stringResource(R.string.navegar_destino), style = MaterialTheme.typography.titleSmall)
-            }
-            Box {
-                androidx.compose.material3.SplitButtonDefaults.TonalTrailingButton(checked = menu, onCheckedChange = { menu = it }, modifier = Modifier.height(52.dp)) {
-                    val giro by androidx.compose.animation.core.animateFloatAsState(if (menu) 180f else 0f, label = "flecha")
-                    Icon(Icons.Rounded.KeyboardArrowDown, stringResource(R.string.mas_opciones), Modifier.graphicsLayer { rotationZ = giro })
-                }
-                androidx.compose.material3.DropdownMenu(menu, { menu = false }) {
-                    if (s.origenCoords.isNotBlank() || s.origen.isNotBlank()) androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(R.string.navegar_salida)) }, leadingIcon = { Icon(Icons.Rounded.TripOrigin, null) }, onClick = { menu = false; navegar("salida") })
-                }
-            }
+    // 1.3.2: ya en ruta la salida quedó atrás (pedido del dueño: «navegar a la salida desaparece»), así que el menú
+    // del botón dividido sobraba: un solo botón lleno, a todo el ancho, con el color principal (la acción más usada en ruta).
+    androidx.compose.material3.Button(onClick = { navegar("destino") }, modifier = Modifier.fillMaxWidth().height(56.dp), shapes = androidx.compose.material3.ButtonDefaults.shapes()) {
+        Icon(Icons.Rounded.Navigation, null, Modifier.size(22.dp)); Spacer(Modifier.width(10.dp)); Text(stringResource(R.string.navegar_destino), style = MaterialTheme.typography.titleMedium)
     }
 }
 

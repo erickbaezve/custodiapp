@@ -232,6 +232,11 @@ Mismas funciones que Android, en `docs/nativo/ios-maquetas/` (HTML + PNG). No so
 - **Camión de la barra del recorrido**: en «programado» o «en cargue» va al principio. En ruta avanza según la distancia real entre la salida y la entrega, con la posición del teléfono o la del último reporte. Antes, sin paradas, quedaba fijo en la mitad. Prueba en `PanelTest.avanceDelServicio`.
 - **Orden de los reportes** (`modoReporte`): 1.º «En el punto de salida, esperando la carga»; 2.º siempre «Inicio de ruta» (botón «Iniciar ruta» nuevo); después, los normales. Ya iniciada la ruta no se ofrecen esas dos. Pendiente: aplicar la misma regla en la web.
 - **Novedades en acordeón por sección**, con «Sugeridas ahora» abierta arriba. Textos nuevos `iniciar_ruta` y `nov_sugeridas` (es/en/pt).
+- **Botones según su importancia**:
+  - Pánico rojo lleno con texto blanco. El relleno más oscuro avanza dentro de la forma; antes asomaba una franja roja detrás al crecer.
+  - «Enviar reporte» en el color principal, y su texto sigue el orden de los reportes.
+  - Ya en ruta, «Navegar al destino» es un solo botón lleno: el menú solo tenía «Navegar a la salida», que ya no corresponde.
+- **Lista de servicios con un tinte sutil del color de su estado** (`coloresSegmentoEstado`, 40 % del color del estado).
 - **Fotos a todo el ancho** (pedido: «ajusta al borde, no quiero espacios a la derecha»): miniaturas de 2 en 2 que llenan la fila, título de hasta 2 líneas («Tarjeta de propiedad · …» ya no se corta). Tocar la miniatura abre la cámara.
 
 **Pendiente:** iPhone (SwiftUI + Liquid Glass, compilar en GitHub Actions macOS); chat con la sala; SMS sin señal en Android (existe en la app actual); firma de la APK de producción (llave del dueño); probar en teléfonos reales.

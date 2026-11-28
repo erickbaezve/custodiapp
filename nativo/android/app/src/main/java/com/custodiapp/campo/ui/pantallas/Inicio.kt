@@ -160,7 +160,7 @@ fun PantallaInicio(e: Estado, abrirChat: () -> Unit = {}, reportar: (String) -> 
                     if (Pref.vista == "lista") itemsIndexed(servicios, key = { _, s -> s.id }) { i, s ->
                         ListItem(
                             modifier = Modifier.animateItem().aparecer(i + 1),
-                            onClick = { abrir(s.id) }, shapes = ListItemDefaults.segmentedShapes(i, servicios.size), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp), colors = com.custodiapp.campo.ui.coloresSegmento(),
+                            onClick = { abrir(s.id) }, shapes = ListItemDefaults.segmentedShapes(i, servicios.size), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp), colors = com.custodiapp.campo.ui.coloresSegmentoEstado(s.estado),
                             leadingContent = { FormaEstado(s.estado, 40) },
                             overlineContent = { Text(nombreEstado(s.estado) + (if (s.cliente.isNotBlank()) " · " + s.cliente else ""), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                             supportingContent = { Text(s.rutaLarga(), maxLines = 1, overflow = TextOverflow.Ellipsis) },

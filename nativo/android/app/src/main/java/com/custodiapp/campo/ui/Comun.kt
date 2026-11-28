@@ -110,6 +110,12 @@ fun BotonesConectados(opciones: List<Pair<String, String>>, elegido: String, alE
 @Composable
 fun coloresSegmento() = androidx.compose.material3.ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
 
+/** 1.3.2 (pedido del dueño): en la lista, cada servicio con un tinte SUTIL del color de su estado (en ruta azul, en cargue o detenido
+ *  del color terciario, con novedad rojizo, entregado secundario; programado queda neutro). Mezcla 40 % del color del estado. */
+@Composable
+fun coloresSegmentoEstado(e: String) = androidx.compose.material3.ListItemDefaults.segmentedColors(
+    containerColor = androidx.compose.ui.graphics.lerp(MaterialTheme.colorScheme.surfaceContainerHigh, colorEstado(e).first, 0.4f))
+
 /** Atrás (Material 3 Expressive): botón tonal redondo que cambia de forma al tocarlo y rebota. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
