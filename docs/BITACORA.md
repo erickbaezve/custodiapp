@@ -243,6 +243,10 @@ Mismas funciones que Android, en `docs/nativo/ios-maquetas/` (HTML + PNG). No so
   - Estado de la carga: completa verde, parcial ámbar, con daños rojo.
   - La novedad elegida toma el color de su estado. Los textos se achican solos para no cortarse («Con noveda…»).
 - **Botón flotante de abajo más pequeño** (Small, una línea): «Enviar reporte» o «Inicio de ruta».
+- **Formulario de reporte por bloques** (pedido: «más Material Expressive»), en tarjetas Ubicación, Novedad, Detalle y Fotos:
+  - La novedad es una tarjeta grande con la forma y el color de su estado.
+  - Los campos son redondeados; la cámara es un botón con forma que cambia al tocarlo.
+  - «Enviar reporte» lleva ícono.
 - **Fotos a todo el ancho** (pedido: «ajusta al borde, no quiero espacios a la derecha»): miniaturas de 2 en 2 que llenan la fila, título de hasta 2 líneas («Tarjeta de propiedad · …» ya no se corta). Tocar la miniatura abre la cámara.
 
 **Pendiente:** iPhone (SwiftUI + Liquid Glass, compilar en GitHub Actions macOS); chat con la sala; SMS sin señal en Android (existe en la app actual); firma de la APK de producción (llave del dueño); probar en teléfonos reales.

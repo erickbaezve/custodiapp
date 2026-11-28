@@ -1,5 +1,6 @@
 package com.custodiapp.campo.ui.pantallas
 
+import androidx.compose.material.icons.automirrored.rounded.Send
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.pm.PackageManager
@@ -219,21 +220,31 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
                     }
                 }
             }
-            OutlinedTextField(ubic, { ubic = it }, label = { Text(stringResource(R.string.ubicacion)) }, modifier = Modifier.fillMaxWidth(),
+            // 1.3.2 (pedido del dueño: «más Material Expressive»): el reporte por bloques — dónde, qué pasó, detalle y fotos
+            Bloque(stringResource(R.string.ubicacion)) {
+            OutlinedTextField(ubic, { ubic = it }, placeholder = { Text(stringResource(R.string.ubicacion)) }, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large,
                 trailingIcon = { IconButton(::ubicar, shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(Icons.Rounded.MyLocation, stringResource(R.string.usar_mi_ubicacion)) } },
                 supportingText = { if (buscando) Text(stringResource(R.string.buscando_ubicacion)) else if (coords.isNotEmpty()) Text("📍 $coords") })
+            }
             if (modo == Modo.REPORTE || modo == Modo.ESPERA || modo == Modo.INICIO) {
-                // 1.3.2: la novedad elegida toma el color de su estado (verde, naranja, azul, ámbar o rojo); sin elegir, borde
-                if (nov.isEmpty()) OutlinedButton({ verNov = true }, Modifier.fillMaxWidth().height(56.dp), shape = MaterialTheme.shapes.medium) {
-                    Text(stringResource(R.string.novedad), style = MaterialTheme.typography.titleMedium)
-                } else com.custodiapp.campo.ui.colorFuerte(estadoDe(nov)).let { (c, t) ->
-                    androidx.compose.material3.Button({ verNov = true }, Modifier.fillMaxWidth().height(56.dp), shape = MaterialTheme.shapes.medium,
-                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = c, contentColor = t)) {
-                        Text(nombreNovedad(nov), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                Bloque(stringResource(R.string.novedad)) {
+                    // la novedad: tarjeta que se toca, con la forma y el color de su estado; sin elegir, invita a elegir
+                    val (cN, tN) = if (nov.isEmpty()) MaterialTheme.colorScheme.surfaceContainerHighest to MaterialTheme.colorScheme.onSurface else com.custodiapp.campo.ui.colorFuerte(estadoDe(nov))
+                    val (fN, eN) = com.custodiapp.campo.ui.rememberRebote()
+                    Card(onClick = { verNov = true }, interactionSource = fN, shape = MaterialTheme.shapes.extraLarge, modifier = Modifier.fillMaxWidth().then(eN),
+                        colors = CardDefaults.cardColors(containerColor = cN, contentColor = tN)) {
+                        Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            com.custodiapp.campo.ui.FormaEstado(if (nov.isEmpty()) "" else estadoDe(nov), 44); Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(if (nov.isEmpty()) stringResource(R.string.err_novedad) else nombreNovedad(nov), style = MaterialTheme.typography.titleMediumEmphasized, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                                if (nov.isNotEmpty()) Text(nombreEstado(estadoDe(nov)), style = MaterialTheme.typography.bodySmall)
+                            }
+                            Icon(Icons.Rounded.ExpandMore, null)
+                        }
                     }
+                    Text(stringResource(R.string.estado), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    com.custodiapp.campo.ui.BotonesConectados(listOf("cargue", "ruta", "detenido", "novedad").map { it to nombreEstado(it) }, estado, colores = true) { estado = it }
                 }
-                Text(stringResource(R.string.estado), style = MaterialTheme.typography.titleSmall)
-                com.custodiapp.campo.ui.BotonesConectados(listOf("cargue", "ruta", "detenido", "novedad").map { it to nombreEstado(it) }, estado, colores = true) { estado = it }
             }
             if (modo == Modo.ENTREGA) {
                 // 1.3.0: la entrega por partes, como un acta: quién recibe, cómo llegó la carga, precintos, firma y fotos
@@ -283,11 +294,13 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
                     }
                 }
             }
-            if (modo != Modo.ENTREGA) OutlinedTextField(precN, { precN = it }, label = { Text(stringResource(R.string.precintos_nuevos)) }, modifier = Modifier.fillMaxWidth(),
+            Bloque(stringResource(if (modo == Modo.ENTREGA) R.string.observaciones else R.string.detalle)) {
+            if (modo != Modo.ENTREGA) OutlinedTextField(precN, { precN = it }, label = { Text(stringResource(R.string.precintos_nuevos)) }, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large,
                 trailingIcon = { IconButton(::escanear, shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(Icons.Rounded.QrCodeScanner, stringResource(R.string.escanear)) } })
-            OutlinedTextField(det, { det = it }, label = { Text(stringResource(if (modo == Modo.ENTREGA) R.string.observaciones else R.string.detalle)) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+            OutlinedTextField(det, { det = it }, placeholder = { Text(stringResource(if (modo == Modo.ENTREGA) R.string.observaciones else R.string.detalle)) }, modifier = Modifier.fillMaxWidth(), minLines = 2, shape = MaterialTheme.shapes.large)
+            }
             // fotos: la miniatura se ve en el acto, antes de enviar
-            Text(stringResource(R.string.fotos), style = MaterialTheme.typography.titleSmall)
+            Bloque(stringResource(R.string.fotos)) {
             if (modo == Modo.ENTREGA) Text(stringResource(R.string.ent_fotos_ayuda), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(fotos.toList()) { id ->
@@ -297,10 +310,11 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
                         IconButton({ fotos.remove(id) }, Modifier.align(Alignment.TopEnd).size(32.dp).background(MaterialTheme.colorScheme.surface.copy(alpha = .8f), MaterialTheme.shapes.small)) { Icon(Icons.Rounded.Close, stringResource(R.string.quitar)) }
                     }
                 }
-                item { FilledTonalButton(::tomarFoto, Modifier.size(80.dp), shape = MaterialTheme.shapes.medium) { Icon(Icons.Rounded.AddAPhoto, stringResource(R.string.tomar_foto)) } }
+                item { FilledTonalButton(onClick = ::tomarFoto, modifier = Modifier.size(88.dp), shapes = ButtonDefaults.shapes()) { Icon(Icons.Rounded.AddAPhoto, stringResource(R.string.tomar_foto), Modifier.size(28.dp)) } }
+            }
             }
             err?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            BotonGrande(stringResource(R.string.enviar_reporte), ocupado) {
+            BotonGrande(stringResource(R.string.enviar_reporte), ocupado, icono = Icons.AutoMirrored.Rounded.Send) {
                 ocupado = true
                 alc.launch {
                     if (modo == Modo.ENTREGA && trazos.isNotEmpty())
