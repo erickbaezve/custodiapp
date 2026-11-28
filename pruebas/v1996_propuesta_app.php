@@ -55,6 +55,12 @@ try {
   $r2 = propuesta_resolver($cA, ['path' => $P2, 'aprobar' => false, 'motivo' => 'Foto borrosa']);
   $d2 = doc_get($P2);
   $T('no enviar deja el motivo para el custodio y no toca el servicio', $r2['rev'] === 'rechazado' && $d2['rev'] === 'rechazado' && $d2['motivo'] === 'Foto borrosa' && str_contains($d2['revisadoNombre'] ?? '', '(app)') && (doc_get('servicios/' . $S)['estado'] ?? '') === 'ruta');
+  // 1.9.98: reporte de la sala desde la app (directo al cliente)
+  $T('el visitante no reporta', $falla(fn() => reporte_sala($cV, ['servicioId' => $S, 'ubicacion' => 'X', 'novedadTipo' => 'Sin novedad'])) === 'Sin permiso.');
+  $T('sin novedad no se publica', $falla(fn() => reporte_sala($cA, ['servicioId' => $S, 'ubicacion' => 'Km 80'])) === 'Seleccione la novedad.');
+  $rs = reporte_sala($cA, ['servicioId' => $S, 'ubicacion' => 'Km 80', 'coords' => '7.8, -72.4', 'estado' => 'detenido', 'novedadTipo' => 'Congestión vehicular', 'novedad' => 'Cola de 2 km']);
+  $sv = doc_get('servicios/' . $S); $rp = doc_get('servicios/' . $S . '/reportes/' . $rs['reporteId']);
+  $T('el reporte de la sala queda publicado y actualiza el servicio', $rs['ok'] && ($rp['fuente'] ?? '') === 'app' && ($rp['coords'] ?? '') === '7.8,-72.4' && ($sv['estado'] ?? '') === 'detenido' && ($sv['ubicacion'] ?? '') === 'Km 80');
 } catch (Throwable $e) { $T('error: ' . $e->getMessage() . ' @' . basename($e->getFile()) . ':' . $e->getLine(), false); }
 finally {
   foreach (['servicios/' . $S, 'servicios/s2' . $X, 'propuestas/' . $U . '/items/d' . $X, 'propuestas/' . $U . '/items/k1' . $X, 'propuestas/' . $U . '/items/k2' . $X, 'propuestas/' . $U . '/items/c' . $X, 'propuestas/' . $U . '/items/a' . $X, 'propuestas/' . $U . '/items/b' . $X, 'perfiles/op' . $X] as $k) try { doc_put($k, null, 't'); } catch (Throwable $e) {}

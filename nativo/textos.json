@@ -1933,5 +1933,125 @@
 "Datos al día",
 "Details up to date",
 "Dados em dia"
+],
+"sala_servicios": [
+"Servicios",
+"Services",
+"Serviços"
+],
+"sala_aprobar": [
+"Aprobar",
+"Approve",
+"Aprovar"
+],
+"sala_mapa": [
+"Mapa",
+"Map",
+"Mapa"
+],
+"sala_chat": [
+"Chat",
+"Chat",
+"Chat"
+],
+"sala_mas": [
+"Más",
+"More",
+"Mais"
+],
+"buscar_servicio": [
+"Buscar guía, placa, cliente o persona",
+"Search waybill, plate, client or person",
+"Buscar guia, placa, cliente ou pessoa"
+],
+"nuevo_reporte_sala": [
+"Nuevo reporte",
+"New report",
+"Novo relatório"
+],
+"reporte_publicado": [
+"Reporte publicado y enviado al cliente.",
+"Report published and sent to the client.",
+"Relatório publicado e enviado ao cliente."
+],
+"equipo_servicio": [
+"Equipo del servicio",
+"Service team",
+"Equipe do serviço"
+],
+"escribir": [
+"Escribir",
+"Message",
+"Escrever"
+],
+"sin_chats": [
+"Todavía no hay conversaciones.",
+"No conversations yet.",
+"Ainda não há conversas."
+],
+"cambios_datos": [
+"Cambios de datos por aprobar",
+"Detail changes to approve",
+"Alterações de dados para aprovar"
+],
+"sin_cambios_datos": [
+"No hay cambios de datos por aprobar.",
+"There are no detail changes to approve.",
+"Não há alterações de dados para aprovar."
+],
+"rechazar": [
+"Rechazar",
+"Reject",
+"Recusar"
+],
+"motivo_rechazo": [
+"Motivo del rechazo",
+"Reason for rejection",
+"Motivo da recusa"
+],
+"cambios_aprobados": [
+"Cambios aprobados.",
+"Changes approved.",
+"Alterações aprovadas."
+],
+"cambios_rechazados": [
+"Cambios rechazados. La persona recibe el motivo.",
+"Changes rejected. The person receives the reason.",
+"Alterações recusadas. A pessoa recebe o motivo."
+],
+"abrir_web": [
+"Abrir el panel web completo",
+"Open the full web panel",
+"Abrir o painel web completo"
+],
+"sin_ubicacion_mapa": [
+"%1$d servicios sin ubicación todavía",
+"%1$d services without a location yet",
+"%1$d serviços ainda sem localização"
+],
+"version_app": [
+"Versión %1$s",
+"Version %1$s",
+"Versão %1$s"
+],
+"publicar": [
+"Publicar",
+"Publish",
+"Publicar"
+],
+"sin_permiso_reportar": [
+"Su usuario no puede publicar reportes.",
+"Your user cannot publish reports.",
+"Seu usuário não pode publicar relatórios."
+],
+"actualizado_hace": [
+"Actualizado %1$s",
+"Updated %1$s",
+"Atualizado %1$s"
+],
+"notif_por_aprobar": [
+"Nuevo reporte por aprobar",
+"New report to approve",
+"Novo relatório para aprovar"
 ]
 }

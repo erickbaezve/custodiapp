@@ -22,3 +22,23 @@ function propuesta_resolver($ctx, $in) {
     if (tgs_rechazar($path, $d, $u, mb_substr($mot, 0, 500), 'app') === false) throw new DomainException('No tiene permiso para aprobar reportes.');
     return ['ok' => true, 'rev' => 'rechazado'];
 }
+
+/* 1.9.98 (app 1.5.0): reporte de la sala desde la app (coordinador u operador con permiso «crear y editar servicios»): sale directo
+   al cliente por el mismo camino que el reporte de la sala por Telegram (tgs_publicar: guarda, actualiza el servicio, correo, avisos). */
+function reporte_sala($ctx, $in) {
+    if (!in_array($ctx['rol'] ?? '', ['admin', 'operador'], true)) throw new DomainException('Sin permiso.');
+    if (!permiso_op($ctx, 'crearSrv')) throw new DomainException('No tiene permiso para reportar servicios.');
+    $sid = preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($in['servicioId'] ?? '')); $s = $sid !== '' ? doc_get('servicios/' . $sid) : null;
+    if (!$s) throw new DomainException('El servicio ya no existe.');
+    $ub = trim((string) ($in['ubicacion'] ?? '')); $nov = trim((string) ($in['novedadTipo'] ?? ''));
+    if ($ub === '') throw new DomainException('Ingrese la ubicación.');
+    if ($nov === '') throw new DomainException('Seleccione la novedad.');
+    $est = (string) ($in['estado'] ?? ''); if (!in_array($est, ['cargue', 'ruta', 'detenido', 'novedad', 'entregado'], true)) $est = (string) ($s['estado'] ?? 'ruta');
+    $co = preg_match('/^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/', str_replace(' ', '', (string) ($in['coords'] ?? ''))) ? str_replace(' ', '', (string) $in['coords']) : '';
+    $rep = ['t' => gmdate('Y-m-d\TH:i:s.v\Z'), 'ubicacion' => mb_substr($ub, 0, 200), 'coords' => $co, 'estado' => $est, 'novedadTipo' => mb_substr($nov, 0, 120),
+        'novedad' => mb_substr(trim((string) ($in['novedad'] ?? '')), 0, 1000), 'porId' => $ctx['id'], 'porNombre' => (string) (($ctx['perfil']['nombre'] ?? '') ?: ($ctx['nombre'] ?? 'Sala')), 'fotos' => [], 'fuente' => 'app'];
+    [$rid, $correo] = tgs_publicar($sid, $s, $rep, $ctx['id']);
+    try { auditar('reporte_sala_app', ($s['numero'] ?? '') . ' · ' . $nov, $ctx['id']); } catch (Throwable $e) {}
+    return ['ok' => true, 'reporteId' => $rid, 'correo' => $correo];
+}
+

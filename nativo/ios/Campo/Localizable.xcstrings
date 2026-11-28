@@ -1,6 +1,29 @@
 {
   "sourceLanguage": "es",
   "strings": {
+    "abrir_web": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the full web panel"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir el panel web completo"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir o painel web completo"
+          }
+        }
+      }
+    },
     "accion_entrega": {
       "extractionState": "manual",
       "localizations": {
@@ -158,6 +181,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Atualizado"
+          }
+        }
+      }
+    },
+    "actualizado_hace": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updated %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizado %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atualizado %1$@"
           }
         }
       }
@@ -714,6 +760,29 @@
         }
       }
     },
+    "buscar_servicio": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search waybill, plate, client or person"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar guía, placa, cliente o persona"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar guia, placa, cliente ou pessoa"
+          }
+        }
+      }
+    },
     "cambiar": {
       "extractionState": "manual",
       "localizations": {
@@ -756,6 +825,75 @@
           "stringUnit": {
             "state": "translated",
             "value": "Trocar foto"
+          }
+        }
+      }
+    },
+    "cambios_aprobados": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changes approved."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambios aprobados."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alterações aprovadas."
+          }
+        }
+      }
+    },
+    "cambios_datos": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detail changes to approve"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambios de datos por aprobar"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alterações de dados para aprovar"
+          }
+        }
+      }
+    },
+    "cambios_rechazados": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changes rejected. The person receives the reason."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambios rechazados. La persona recibe el motivo."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alterações recusadas. A pessoa recebe o motivo."
           }
         }
       }
@@ -2991,6 +3129,29 @@
         }
       }
     },
+    "equipo_servicio": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Service team"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equipo del servicio"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equipe do serviço"
+          }
+        }
+      }
+    },
     "err_ent_det": {
       "extractionState": "manual",
       "localizations": {
@@ -3194,6 +3355,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Escanear lacre"
+          }
+        }
+      }
+    },
+    "escribir": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribir"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escrever"
           }
         }
       }
@@ -4785,6 +4969,29 @@
         }
       }
     },
+    "motivo_rechazo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reason for rejection"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Motivo del rechazo"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Motivo da recusa"
+          }
+        }
+      }
+    },
     "moto": {
       "extractionState": "manual",
       "localizations": {
@@ -5912,6 +6119,29 @@
         }
       }
     },
+    "notif_por_aprobar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New report to approve"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuevo reporte por aprobar"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novo relatório para aprovar"
+          }
+        }
+      }
+    },
     "notif_rechazado": {
       "extractionState": "manual",
       "localizations": {
@@ -5982,6 +6212,29 @@
       }
     },
     "nuevo_reporte": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New report"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuevo reporte"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novo relatório"
+          }
+        }
+      }
+    },
+    "nuevo_reporte_sala": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -6740,6 +6993,29 @@
         }
       }
     },
+    "publicar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Publish"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Publicar"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Publicar"
+          }
+        }
+      }
+    },
     "quitar": {
       "extractionState": "manual",
       "localizations": {
@@ -6897,6 +7173,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Relatório não enviado. O escolta recebe o motivo."
+          }
+        }
+      }
+    },
+    "rechazar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reject"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechazar"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recusar"
           }
         }
       }
@@ -7127,6 +7426,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enviar relatório de início de rota"
+          }
+        }
+      }
+    },
+    "reporte_publicado": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Report published and sent to the client."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reporte publicado y enviado al cliente."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relatório publicado e enviado ao cliente."
           }
         }
       }
@@ -7384,6 +7706,98 @@
         }
       }
     },
+    "sala_aprobar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approve"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprobar"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprovar"
+          }
+        }
+      }
+    },
+    "sala_chat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chat"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chat"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chat"
+          }
+        }
+      }
+    },
+    "sala_mapa": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Map"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapa"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapa"
+          }
+        }
+      }
+    },
+    "sala_mas": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mais"
+          }
+        }
+      }
+    },
     "sala_nombre": {
       "extractionState": "manual",
       "localizations": {
@@ -7403,6 +7817,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sala de controle"
+          }
+        }
+      }
+    },
+    "sala_servicios": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Services"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servicios"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serviços"
           }
         }
       }
@@ -7706,6 +8143,52 @@
         }
       }
     },
+    "sin_cambios_datos": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are no detail changes to approve."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay cambios de datos por aprobar."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não há alterações de dados para aprovar."
+          }
+        }
+      }
+    },
+    "sin_chats": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No conversations yet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todavía no hay conversaciones."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainda não há conversas."
+          }
+        }
+      }
+    },
     "sin_conexion": {
       "extractionState": "manual",
       "localizations": {
@@ -7844,6 +8327,29 @@
         }
       }
     },
+    "sin_permiso_reportar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your user cannot publish reports."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su usuario no puede publicar reportes."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu usuário não pode publicar relatórios."
+          }
+        }
+      }
+    },
     "sin_por_aprobar": {
       "extractionState": "manual",
       "localizations": {
@@ -7932,6 +8438,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Você não tem serviços atribuídos no momento. Quando a sala de controle atribuir um, ele aparece aqui."
+          }
+        }
+      }
+    },
+    "sin_ubicacion_mapa": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld services without a location yet"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld servicios sin ubicación todavía"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld serviços ainda sem localização"
           }
         }
       }
@@ -8806,6 +9335,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ver serviço"
+          }
+        }
+      }
+    },
+    "version_app": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versión %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versão %1$@"
           }
         }
       }

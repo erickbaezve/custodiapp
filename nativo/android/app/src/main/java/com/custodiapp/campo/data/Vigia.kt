@@ -52,6 +52,33 @@ object Vigia {
         return L
     }
 
+    /** 1.5.0: avisos para la sala (coordinador u operador): reporte nuevo por aprobar, mensaje de un custodio o chofer y cambio de datos por aprobar. */
+    fun avisosSala(antes: JSONObject, despues: JSONObject): List<Aviso> {
+        val L = mutableListOf<Aviso>()
+        despues.keys().forEach { k ->
+            if (antes.has(k)) return@forEach
+            val n = despues.optJSONObject(k) ?: return@forEach
+            when {
+                k.startsWith("propuestas/") && k.contains("/items/") && n.optString("rev") == "pendiente" ->
+                    L += Aviso("por_aprobar", listOf(n.optString("numero"), n.optString("novedadTipo"), n.optString("porNombre")).filter { it.isNotBlank() }.joinToString(" · "), k)
+                k.startsWith("chats/") && k.contains("/msgs/") && n.optString("de") == "escolta" -> {
+                    val cid = k.split("/")[1]; L += Aviso("mensaje_de", (despues.optJSONObject("chats/$cid")?.optString("nombre").orEmpty() + ": " + n.optString("texto").ifBlank { "🎤" }).trimStart(':', ' '), k)
+                }
+                k.startsWith("fichacambios/") && n.optString("estado") == "pendiente" -> L += Aviso("ficha", n.optString("nombre"), k)
+            }
+        }
+        // una solicitud de «Mis datos» que vuelve a quedar pendiente también avisa
+        despues.keys().forEach { k -> if (k.startsWith("fichacambios/") && antes.optJSONObject(k)?.optString("estado") != "pendiente" && antes.has(k) && despues.optJSONObject(k)?.optString("estado") == "pendiente") L += Aviso("ficha", despues.optJSONObject(k)?.optString("nombre").orEmpty(), k) }
+        return L
+    }
+
+    fun avisarSala(ctx: Context, antes: JSONObject, despues: JSONObject) {
+        avisosSala(antes, despues).take(5).forEach { a ->
+            val t = when (a.tipo) { "por_aprobar" -> ctx.getString(R.string.notif_por_aprobar); "ficha" -> ctx.getString(R.string.cambios_datos); else -> ctx.getString(R.string.notif_mensaje) }
+            notificar(ctx, 4000 + (a.clave.hashCode() and 0xfff), t, a.texto)
+        }
+    }
+
     /** Minutos desde la última actividad del servicio (último reporte aprobado o propio enviado, o el inicio de ruta). */
     fun minutosSinReportar(docs: JSONObject, uid: String, s: Servicio, ahora: Instant = Instant.now()): Long? {
         val ts = mutableListOf(s.d.optString("ultimoRep"), s.inicioRuta)

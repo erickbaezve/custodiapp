@@ -186,6 +186,8 @@ object Campo {
                 almacen.guardarDocs(d)
                 // 1.4.0: avisos en el teléfono (reporte aprobado o no enviado, mensaje de la sala); no en la primera carga ni para la sala
                 if (!primera && !esSala()) appCtx?.let { c -> try { Vigia.avisarCambios(c, antes, d, almacen.uid) } catch (x: Exception) {} }
+                // 1.5.0: la sala (coordinador u operador) recibe avisos de reportes por aprobar, mensajes y cambios de datos
+                if (!primera && almacen.rol in setOf("admin", "operador")) appCtx?.let { c -> try { Vigia.avisarSala(c, antes, d) } catch (x: Exception) {} }
             }
             almacen.cursor = r.optLong("cursor", almacen.cursor)
             publicar(enLinea = true)
@@ -205,6 +207,28 @@ object Campo {
         encolarDoc("set", "chats/$cid", JSONObject(cur.toString()).put("ultimo", t).put("ultimoTexto", txt.ifEmpty { "Nota de voz" }.take(80)).put("de", "escolta")
             .put("nombre", perfil().optString("nombre").ifEmpty { almacen.nombre }).put("noLeidoSala", cur.optInt("noLeidoSala", 0) + 1))
     }
+    /* ---------------- 1.5.0: sala de control en la app (coordinador y operador) ---------------- */
+    /** Mensaje de la sala a un custodio o chofer (mismo formato que la web: el índice suma «no leído» para el custodio). */
+    fun enviarChatSala(cid: String, texto: String, audio: String = "") {
+        val t = ahoraIso(); val txt = texto.trim(); if (cid.isEmpty() || (txt.isEmpty() && audio.isEmpty())) return
+        encolarDoc("set", "chats/$cid/msgs/" + nuevoId(), JSONObject().put("t", t).put("de", "sala").put("nombre", almacen.nombre).put("texto", txt).put("audio", audio))
+        val cur = almacen.docs().optJSONObject("chats/$cid") ?: JSONObject()
+        encolarDoc("set", "chats/$cid", JSONObject(cur.toString()).put("ultimo", t).put("ultimoTexto", txt.ifEmpty { "Nota de voz" }.take(80)).put("de", "sala")
+            .put("operador", almacen.nombre).put("noLeidoEsc", cur.optInt("noLeidoEsc", 0) + 1))
+    }
+    fun chatLeidoSala(cid: String) {
+        val cur = almacen.docs().optJSONObject("chats/$cid") ?: return
+        if (cur.optInt("noLeidoSala", 0) > 0) encolarDoc("set", "chats/$cid", JSONObject(cur.toString()).put("noLeidoSala", 0))
+    }
+    /** Reporte de la sala: sale directo al cliente (servidor r=reporte_sala, mismo camino que Telegram). */
+    suspend fun reporteSala(sid: String, ubicacion: String, coords: String, estado: String, novedadTipo: String, novedad: String): JSONObject {
+        val r = api.post("reporte_sala", JSONObject().put("servicioId", sid).put("ubicacion", ubicacion).put("coords", coords).put("estado", estado).put("novedadTipo", novedadTipo).put("novedad", novedad)); pronto(); return r
+    }
+    /** «Cambios de datos por aprobar» (Mis datos de custodios y choferes): r=ficha_resolver. */
+    suspend fun resolverFicha(uid: String, aprobar: Boolean, motivo: String = ""): JSONObject {
+        val r = api.post("ficha_resolver", JSONObject().put("uid", uid).put("aprobar", aprobar).put("motivo", motivo)); pronto(); return r
+    }
+
     /** 1.3.0: nota de voz (AAC en MP4, como la web en iPhone): el audio sube primero y el mensaje sale cuando ya está en el servidor. */
     fun enviarNota(bytes: ByteArray) { if (bytes.size < 800) return; enviarChat("", encolarFoto(bytes, "chat", "audio/mp4", null)) }
     /** Archivo del servidor (foto o nota de voz) para verlo o escucharlo; queda en caché. */

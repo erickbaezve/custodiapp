@@ -25,7 +25,19 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
     - nombre, documento y chips del rol y del estado;
     - secciones con ícono y campos con ícono.
 - **Prueba vieja ajustada**: `v1955_custodio.js` esperaba «Enviar reporte de inicio de ruta». Ahora el botón dice «Iniciar ruta»; pasa 31/31.
-- **Pendiente**: botón «Suspender o cancelar»; módulo de la sala en la app.
+- **App 1.5.0: módulo de la sala** (coordinador, operador y visitante; pedido: «bien completa y funcional, más que todo coordinador y operador; visitante más sencilla»):
+  - Barra de abajo: Servicios · Aprobar · Mapa · Chat · Más (el visitante solo ve Servicios y Mapa).
+  - Servicios: «En ruta» y «Programados», con buscador (guía, placa, cliente, persona) y marca «Por aprobar».
+  - Aprobar: Aprobar o No enviar con motivo (`r=propuesta_resolver`), con la línea del convoy.
+  - Mapa en vivo (osmdroid): cada servicio en su última posición, del color de su estado; tocar abre el servicio.
+  - Chat con custodios y choferes: no leídos primero, con contador. Escribir y leer marca «leído», en el mismo formato que la web.
+  - Más: «Cambios de datos por aprobar» (Mis datos, `r=ficha_resolver`) con antes → después, panel web completo, salir y versión.
+  - Servicio de la sala: guía, precintos, estado, avance, equipo (llamar, WhatsApp, chat) e historial.
+    - «Nuevo reporte» (morado): ubicación, GPS, novedad con color, estado y detalle. Sale directo al cliente con `r=reporte_sala`, el mismo camino del reporte de la sala por Telegram (`tgs_publicar`).
+  - Avisos en el teléfono para coordinador y operador: reporte nuevo por aprobar, mensaje de un custodio y cambio de datos por aprobar (`Vigia.avisosSala`).
+  - Servidor: `reporte_sala` (propuesta.php), solo coordinador u operador con permiso «crear y editar servicios». Prueba en `v1996_propuesta_app.php` (18).
+  - Pruebas de la app: `SalaTest` (5) y capturas `19_sala_servicio` y `20_sala_chat`.
+- **Pendiente**: botón «Suspender o cancelar» (web y app); el pánico no guarda un documento (va directo a Telegram y correo): para avisarlo en la app hay que guardarlo; notas de voz desde la sala en la app.
 
 ## 1.9.97 · 28 de noviembre de 2026 (Claude) — Telegram sin reportes repetidos; app 1.4.1
 

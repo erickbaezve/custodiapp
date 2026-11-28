@@ -69,5 +69,8 @@ class CapturasTest {
     @Test fun sala() { val e = estado(); Campo.almacen.rol = "operador"; Campo.almacen.nombre = "Laura Operadora"
         e.docs.put("propuestas/u9/items/p1", JSONObject("""{"servicioId":"s1","numero":"261126-001","t":"2026-11-28T10:00:00Z","rev":"pendiente","ubicacion":"Peaje La Parada","estado":"detenido","novedadTipo":"Parada para comer","porNombre":"Billy Loaiza"}"""))
         foto("18_sala") { com.custodiapp.campo.ui.pantallas.PantallaSala(e, {}) {} }; Campo.almacen.rol = "" }
+    @Config(qualifiers = "es-rES-w411dp-h1300dp-xxhdpi") @Test fun salaServicio() { val e = estado(); Campo.almacen.rol = "operador"
+        foto("19_sala_servicio") { com.custodiapp.campo.ui.pantallas.PantallaServicioSala(e, "s1", {}, {}) {} }; Campo.almacen.rol = "" }
+    @Test fun salaChat() { val e = estado(); Campo.almacen.rol = "operador"; foto("20_sala_chat") { com.custodiapp.campo.ui.pantallas.PantallaChatSala(e, "e1") {} }; Campo.almacen.rol = "" }
     @Config(qualifiers = "+night") @Test fun servicioOscuro() { val e = estado(); foto("5_servicio_oscuro") { PantallaServicio(e, "s1", {}) {} } }
 }

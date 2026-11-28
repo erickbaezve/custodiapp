@@ -206,6 +206,15 @@ fun enlaceNavegar(coords: String, lugar: String): String {
 }
 
 /* ---------- chat con la sala ---------- */
+/** 1.5.0 (sala): conversaciones con custodios y choferes: primero las no leídas, después la más reciente. */
+data class ChatSala(val cid: String, val nombre: String, val ultimo: String, val texto: String, val noLeido: Int)
+fun chatsSala(docs: JSONObject): List<ChatSala> = docs.keys().asSequence().filter { it.startsWith("chats/") && it.count { c -> c == '/' } == 1 }
+    .mapNotNull { k -> docs.optJSONObject(k)?.let { ChatSala(k.substringAfter('/'), it.optString("nombre").ifBlank { k.substringAfter('/') }, it.optString("ultimo"), it.optString("ultimoTexto"), it.optInt("noLeidoSala", 0)) } }
+    .sortedWith(compareByDescending<ChatSala> { it.noLeido > 0 }.thenByDescending { it.ultimo }).toList()
+/** 1.5.0 (sala): solicitudes de «Mis datos» pendientes (uid, solicitud). */
+fun fichasPendientes(docs: JSONObject): List<Pair<String, JSONObject>> = docs.keys().asSequence().filter { it.startsWith("fichacambios/") }
+    .mapNotNull { k -> docs.optJSONObject(k)?.takeIf { it.optString("estado") == "pendiente" }?.let { k.substringAfter('/') to it } }.sortedBy { it.second.optString("t") }.toList()
+
 data class Mensaje(val id: String, val t: String, val deSala: Boolean, val nombre: String, val texto: String, val audio: String = "")
 fun chatId(perfil: JSONObject, uid: String) = perfil.optString("escoltaId").ifEmpty { uid }
 fun mensajes(docs: JSONObject, cid: String): List<Mensaje> = docs.keys().asSequence().filter { it.startsWith("chats/$cid/msgs/") }.mapNotNull { p ->
