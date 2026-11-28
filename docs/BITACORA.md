@@ -7,6 +7,11 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 
 
 
+## App 1.5.5 · 28 de noviembre de 2026 (Claude) — Menú flotante en la sala
+
+- **Pedido**: «el menú del panel de operador y de coordinador puede ser flotante, tal cual como el del custodio y los choferes».
+- `PanelSala.kt`: la barra inferior pasa a `HorizontalFloatingToolbar` en píldora (misma forma, colores y comportamiento que `BarraFlotante` del custodio: la sección elegida muestra su nombre, insignias en Aprobar, Chat y Más); «Nuevo servicio» queda como botón morado redondo al lado. Las listas dejan espacio abajo para la píldora.
+
 ## App 1.5.4 · 28 de noviembre de 2026 (Claude) — La sala crea servicios y toma la ubicación del equipo
 
 - **Nuevo servicio** (botón morado en Servicios, coordinador y operador): cliente (sugiere clientes registrados), guía, salida y destino (sugiere lugares ya usados), salida programada, camión, custodio y chofer elegidos de los registros con buscador, carga, precintos, observaciones. `armarServicio` deja el servicio «programado» con tokenPublico, como la web. Se edita después con «Editar servicio».

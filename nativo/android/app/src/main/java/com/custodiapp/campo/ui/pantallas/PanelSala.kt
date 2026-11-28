@@ -68,6 +68,8 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -143,26 +145,32 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
                 Text(Campo.almacen.nombre + " · " + stringResource(when (rol) { "admin" -> R.string.rol_admin; "operador" -> R.string.rol_operador; else -> R.string.rol_visitante }) +
                     (if (visitante) " · " + stringResource(R.string.solo_lectura) else ""), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } }) },
-        floatingActionButton = { if (!visitante && sec == "servicios") androidx.compose.material3.MediumExtendedFloatingActionButton(text = { Text(stringResource(R.string.nuevo_servicio)) },
-            icon = { Icon(Icons.Rounded.Add, null) }, onClick = { nuevo = true }, containerColor = Tono.morado, contentColor = Color.White) },
-        bottomBar = {
-            NavigationBar {
-                secciones.forEach { k ->
-                    val n = when (k) { "aprobar" -> pend.size; "chat" -> chats.sumOf { it.noLeido }; "mas" -> fichas.size; else -> 0 }
-                    NavigationBarItem(selected = sec == k, onClick = { sec = k }, label = { Text(stringResource(when (k) { "servicios" -> R.string.sala_servicios; "aprobar" -> R.string.sala_aprobar; "mapa" -> R.string.sala_mapa; "chat" -> R.string.sala_chat; else -> R.string.sala_mas })) },
-                        icon = { BadgedBox(badge = { if (n > 0) Badge { Text(n.toString()) } }) { Icon(when (k) { "servicios" -> Icons.Rounded.LocalShipping; "aprobar" -> Icons.Rounded.TaskAlt; "mapa" -> Icons.Rounded.Map; "chat" -> Icons.AutoMirrored.Rounded.Chat; else -> Icons.Rounded.MoreHoriz }, null) } })
-                }
-            }
-        },
+        floatingActionButton = { if (!visitante && sec == "servicios") androidx.compose.material3.FloatingActionButton(onClick = { nuevo = true }, containerColor = Tono.morado, contentColor = Color.White) { Icon(Icons.Rounded.Add, stringResource(R.string.nuevo_servicio)) } },
         snackbarHost = { SnackbarHost(aviso) },
     ) { pad ->
-        Box(Modifier.fillMaxSize().padding(pad)) {
+        Box(Modifier.fillMaxSize().padding(top = pad.calculateTopPadding())) {
             when (sec) {
                 "aprobar" -> ListaPorAprobar(e, pend, aviso)
                 "mapa" -> MapaSala(e, abrir)
                 "chat" -> ListaChats(chats, abrirChat, e.docs)
                 "mas" -> MasSala(e, fichas, aviso, registros, salir)
                 else -> ListaServicios(e, pend, abrir)
+            }
+            // 1.5.5: menú flotante en píldora, igual al del custodio y chofer (la elegida muestra su nombre)
+            androidx.compose.material3.HorizontalFloatingToolbar(expanded = true, colors = androidx.compose.material3.FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
+                modifier = Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(start = 16.dp, bottom = 16.dp)) {
+                secciones.forEach { k ->
+                    val n = when (k) { "aprobar" -> pend.size; "chat" -> chats.sumOf { it.noLeido }; "mas" -> fichas.size; else -> 0 }
+                    val sel = sec == k
+                    val fondo by androidx.compose.animation.animateColorAsState(if (sel) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = .14f) else Color.Transparent, label = "sec")
+                    val txt = stringResource(when (k) { "servicios" -> R.string.sala_servicios; "aprobar" -> R.string.sala_aprobar; "mapa" -> R.string.sala_mapa; "chat" -> R.string.sala_chat; else -> R.string.sala_mas })
+                    androidx.compose.material3.Surface(onClick = { sec = k }, shape = MaterialTheme.shapes.extraLarge, color = fondo, modifier = Modifier.animateContentSize()) {
+                        Row(Modifier.padding(horizontal = if (sel) 12.dp else 9.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            BadgedBox(badge = { if (n > 0) Badge { Text(n.toString()) } }) { Icon(when (k) { "servicios" -> Icons.Rounded.LocalShipping; "aprobar" -> Icons.Rounded.TaskAlt; "mapa" -> Icons.Rounded.Map; "chat" -> Icons.AutoMirrored.Rounded.Chat; else -> Icons.Rounded.MoreHoriz }, txt) }
+                            if (sel) { Spacer(Modifier.width(6.dp)); Text(txt, style = MaterialTheme.typography.labelLargeEmphasized, maxLines = 1) }
+                        }
+                    }
+                }
             }
         }
     }
@@ -181,7 +189,7 @@ private fun ListaServicios(e: Estado, pend: List<Pair<String, JSONObject>>, abri
             val q = busca.trim().lowercase()
             serviciosSala(e.docs, if (tab == 0) "ruta" else "programados").filter { s -> q.isEmpty() || listOf(s.numero, s.placa, s.cliente, s.origen, s.destino, s.persona("escolta"), s.persona("conductor")).any { it.lowercase().contains(q) } }
         }
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 120.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             item { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { OutlinedTextField(busca, { busca = it }, placeholder = { Text(stringResource(R.string.buscar_servicio)) }, leadingIcon = { Icon(Icons.Rounded.Search, null) }, singleLine = true, modifier = Modifier.weight(1f), shape = MaterialTheme.shapes.extraLarge); BotonesVista() } }
             if (L.isEmpty()) item { Text(stringResource(R.string.sin_servicios), Modifier.padding(24.dp), style = MaterialTheme.typography.bodyLarge) }
             if (com.custodiapp.campo.data.Pref.vista == "lista") itemsIndexed(L, key = { _, s -> s.id }) { i, s -> FilaServicioLista(s, e.docs, i, L.size, s.id in conPend) { abrir(s.id) } }
@@ -204,7 +212,7 @@ private fun ListaPorAprobar(e: Estado, pend: List<Pair<String, JSONObject>>, avi
     fun resolver(path: String, si: Boolean, m: String = "") { ocupado = path; alc.launch {
         val msg = try { Campo.resolverPropuesta(path, si, m); if (si) okA else okR } catch (x: ErrorApi) { if (x.sinRed) ctx.getString(R.string.error_red) else x.message.orEmpty() }
         ocupado = ""; aviso.showSnackbar(msg) } }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 120.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (pend.isEmpty()) item { Text(stringResource(R.string.sin_por_aprobar), Modifier.padding(24.dp), style = MaterialTheme.typography.bodyLarge) }
         items(pend, key = { it.first }) { (path, p) ->
             val s = e.docs.optJSONObject("servicios/" + p.optString("servicioId"))?.let { Servicio(p.optString("servicioId"), it) }
@@ -273,7 +281,7 @@ private fun MapaSala(e: Estado, abrir: (String) -> Unit) {
 @Composable
 private fun ListaChats(chats: List<com.custodiapp.campo.data.ChatSala>, abrirChat: (String) -> Unit, docs: JSONObject = JSONObject()) {
     val ctx = LocalContext.current
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 32.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 120.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         if (chats.isEmpty()) item { Text(stringResource(R.string.sin_chats), Modifier.padding(24.dp), style = MaterialTheme.typography.bodyLarge) }
         items(chats, key = { it.cid }) { c ->
             val i = chats.indexOf(c); val info = remember(docs, c.cid) { com.custodiapp.campo.data.infoChat(docs, c.cid) }
@@ -300,7 +308,7 @@ private fun MasSala(e: Estado, fichas: List<Pair<String, JSONObject>>, aviso: Sn
     fun resolver(uid: String, si: Boolean, m: String = "") { ocupado = true; alc.launch {
         val msg = try { Campo.resolverFicha(uid, si, m); if (si) okA else okR } catch (x: ErrorApi) { if (x.sinRed) ctx.getString(R.string.error_red) else x.message.orEmpty() }
         ocupado = false; aviso.showSnackbar(msg) } }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 120.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         // 1.5.1: registros (custodios, choferes, camiones): ver todos; agregar y editar si tiene permiso
         if (!visitante) {
             item { Text(stringResource(R.string.registros), style = MaterialTheme.typography.titleMediumEmphasized, color = MaterialTheme.colorScheme.primary) }
