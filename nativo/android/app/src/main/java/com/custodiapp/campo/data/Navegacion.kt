@@ -63,3 +63,18 @@ fun claveManiobra(p: Paso): String {
 fun giroManiobra(p: Paso): Float = when (p.mod) { "uturn" -> 180f; "sharp right" -> 135f; "right" -> 90f; "slight right" -> 45f; "slight left" -> -45f; "left" -> -90f; "sharp left" -> -135f; else -> 0f }
 
 fun distTxt(m: Double): String = if (m >= 1000) String.format(java.util.Locale.getDefault(), "%.1f km", m / 1000) else "${(m / 10).toInt() * 10} m"
+
+/** 1.5.2: rumbo (grados desde el norte, 0–360) de a hacia b: para orientar el mapa según la vía. */
+fun rumbo(a: Pair<Double, Double>, b: Pair<Double, Double>): Float {
+    val f1 = Math.toRadians(a.first); val f2 = Math.toRadians(b.first); val dl = Math.toRadians(b.second - a.second)
+    val y = sin(dl) * cos(f2); val x = cos(f1) * sin(f2) - sin(f1) * cos(f2) * cos(dl)
+    return ((Math.toDegrees(atan2(y, x)) + 360) % 360).toFloat()
+}
+/** Rumbo de la vía en la posición: hacia un punto de la ruta unos 40 m más adelante del más cercano. */
+fun rumboVia(pos: Pair<Double, Double>, r: Ruta): Float? {
+    if (r.puntos.size < 2) return null
+    val i = r.puntos.indices.minByOrNull { metros(pos, r.puntos[it]) } ?: return null
+    var j = i; while (j < r.puntos.lastIndex && metros(r.puntos[i], r.puntos[j]) < 40) j++
+    return if (j == i) null else rumbo(r.puntos[i], r.puntos[j])
+}
+

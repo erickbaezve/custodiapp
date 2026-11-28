@@ -88,6 +88,7 @@ import org.osmdroid.views.overlay.Polyline
 @Composable
 fun PantallaNavegar(sid: String, destino: Pair<Double, Double>?, destinoTxt: String, volver: () -> Unit) {
     val ctx = LocalContext.current
+    var rumboGps by remember { mutableStateOf<Float?>(null) } // 1.5.2
     var pos by remember { mutableStateOf<Pair<Double, Double>?>(Campo.almacen.ultimaPos.split(',').mapNotNull { it.trim().toDoubleOrNull() }.takeIf { it.size == 2 }?.let { it[0] to it[1] }) }
     var ruta by remember { mutableStateOf<Ruta?>(null) }; var error by remember { mutableStateOf("") }; var calculando by remember { mutableStateOf(false) }
     var iPaso by remember { mutableIntStateOf(0) }; var voz by remember { mutableStateOf(true) }; var ultimoCalculo by remember { mutableStateOf(0L) }
@@ -107,7 +108,9 @@ fun PantallaNavegar(sid: String, destino: Pair<Double, Double>?, destinoTxt: Str
         (ctx as? android.app.Activity)?.window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         tts[0] = TextToSpeech(ctx) { if (it == TextToSpeech.SUCCESS) tts[0]?.language = java.util.Locale.getDefault() }
         val cli = LocationServices.getFusedLocationProviderClient(ctx)
-        val cb = object : LocationCallback() { override fun onLocationResult(r: LocationResult) { r.lastLocation?.let { pos = it.latitude to it.longitude } } }
+        // 1.5.2: el rumbo del GPS (si va en movimiento) orienta el mapa según la vía
+        val cb = object : LocationCallback() { override fun onLocationResult(r: LocationResult) { r.lastLocation?.let { l -> val antes = pos; pos = l.latitude to l.longitude
+            if (l.hasBearing() && l.hasSpeed() && l.speed > 1.5f) rumboGps = l.bearing else if (antes != null && metros(antes, l.latitude to l.longitude) > 8) rumboGps = com.custodiapp.campo.data.rumbo(antes, l.latitude to l.longitude) } } }
         // 1.4.0: arranca con la última ubicación conocida (no espera el primer GPS fresco, que puede tardar)
         if (pos == null) com.custodiapp.campo.data.parCoords(Campo.almacen.ultimaPos)?.let { pos = it }
         try { cli.lastLocation.addOnSuccessListener { l -> if (l != null && pos == null) pos = l.latitude to l.longitude } } catch (e: Exception) {}
@@ -149,8 +152,16 @@ fun PantallaNavegar(sid: String, destino: Pair<Double, Double>?, destinoTxt: Str
             m.overlays.clear()
             r?.let { rr -> m.overlays.add(Polyline(m).apply { setPoints(rr.puntos.map { GeoPoint(it.first, it.second) }); outlinePaint.color = primario; outlinePaint.strokeWidth = 14f }) }
             destino?.let { d -> m.overlays.add(Marker(m).apply { position = GeoPoint(d.first, d.second); title = destinoTxt; setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM) }) }
-            pos?.let { p -> m.overlays.add(Marker(m).apply { position = GeoPoint(p.first, p.second); setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
-                icon = androidx.core.content.ContextCompat.getDrawable(m.context, R.drawable.ic_frente)?.mutate()?.apply { setTint(terciario) } }); m.controller.animateTo(GeoPoint(p.first, p.second)) }
+            // 1.5.2 (pedido del dueño: «los mapas siempre orientados según la vía»): el mapa gira con el rumbo (lo de adelante queda arriba),
+            // el vehículo es una flecha que apunta hacia arriba y va en el tercio de abajo para ver más vía por delante
+            pos?.let { p ->
+                val rb = rumboGps ?: r?.let { com.custodiapp.campo.data.rumboVia(p, it) }
+                rb?.let { m.mapOrientation = -it }
+                if (m.height > 0) m.setMapCenterOffset(0, (m.height * 0.28).toInt())
+                m.overlays.add(Marker(m).apply { position = GeoPoint(p.first, p.second); setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER); setFlat(false)
+                    icon = androidx.core.content.ContextCompat.getDrawable(m.context, R.drawable.ic_flecha_nav) })
+                if (m.zoomLevelDouble < 17.0) m.controller.setZoom(17.5)
+                m.controller.animateTo(GeoPoint(p.first, p.second)) }
             m.invalidate()
         })
         // maniobra siguiente (arriba)
