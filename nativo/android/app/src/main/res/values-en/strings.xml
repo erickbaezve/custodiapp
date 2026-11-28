@@ -534,4 +534,18 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="err_prec_rep">Seal %1$s is already assigned to service %2$s.</string>
     <string name="err_precinto">Add at least one seal or check «No seal».</string>
     <string name="err_misma_ruta">Departure and destination must differ.</string>
+    <string name="reg_clientes">Clients</string>
+    <string name="reg_destinatarios">Recipients</string>
+    <string name="nuevo_cliente">New client</string>
+    <string name="abrev">Abbreviation (guide)</string>
+    <string name="rif">Tax ID</string>
+    <string name="ciudad">City</string>
+    <string name="nuevo_destinatario">New recipient</string>
+    <string name="dest_auto">Added to every new service</string>
+    <string name="clientes_coma">Clients (comma separated)</string>
+    <string name="solo_coordinador">Only the coordinator can change this list.</string>
+    <string name="eliminar">Delete</string>
+    <string name="buscar">Search</string>
+    <string name="agregar_precinto">Add seal</string>
+    <string name="precinto_n">Seal %1$d</string>
 </resources>

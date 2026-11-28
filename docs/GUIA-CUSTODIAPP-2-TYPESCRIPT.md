@@ -161,6 +161,8 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 
 ### 5.2 Agregado en la versión PHP 1.7.8 a 1.9.0 (paridad obligatoria)
 
+**1.9.99 — corregir reportes pendientes**: `propuesta_editar` (path, cambios): el custodio o chofer solo los suyos; coordinador y operador cualquiera; solo mientras `rev = pendiente`; campos permitidos: ubicacion, coords (lat,lon), novedadTipo, novedad, estado (cargue/ruta/detenido/novedad/entregado/programado), recibeNombre, recibeDoc; deja `editado` y `editadoPor`. `propuesta_resolver` acepta `cambios` y los aplica antes de aprobar. `reporte_sala` acepta `fotos` (ids ya subidos, máx. 8).
+
 **Nombres**
 - Los administradores de cada empresa se llaman **«Coordinador / Coordinadores»** en todas las pantallas, correos, mensajes y el instalador (en/pt: *Coordinator* / *Coordenador*). «Superadministrador» es solo el dueño en el panel de licencias. No cambie la palabra en «administrador de archivos», «administrador del servidor» ni «administrador de Microsoft 365».
 
@@ -479,7 +481,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 18. **Ids que solo difieren en mayúsculas** (`navx` y `navX`) chocan en páginas sin doctype (modo quirks). Use nombres distintos y siempre `<!doctype html>`.
 19. **Pantallas con mapa que se actualizan solas** (navegación): créelas fuera del render general para que el mapa no se destruya en cada actualización de datos.
 
-## 11. Estado al 28-nov-2026 (versión PHP 1.9.98)
+## 11. Estado al 28-nov-2026 (versión PHP 1.9.99)
 
 - Hecho y probado: todo lo de las secciones 5, 5.1 y 5.2. Detalle versión por versión en `docs/BITACORA.md` y `docs/seguimiento/versiones.html`.
 - Pendiente del dueño (no es código): revocar el token del bot de Telegram que se compartió en un chat; endurecer el VPS (llave SSH, firewall, fail2ban, MySQL cerrado); reglas de Nginx si se usa; SPF/DKIM/DMARC; almacenamiento S3 para respaldos; correr las pruebas en el VPS con MySQL.
@@ -573,3 +575,5 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 87. **«Descargar» nunca imprime** (1.9.83): genere el PDF en el navegador y bájelo con Blob + `<a download>`; si la app nativa tiene su propia descarga úsela, pero el respaldo es la descarga, no `window.print()`. Comparta un solo generador entre el panel, el link público y el panel de licencias.
 86. **Versione las imágenes de los correos** (1.9.83): los programas de correo y el proxy de Gmail guardan una imagen por su dirección; si cambia un ícono con el mismo nombre, siguen mostrando el viejo. Agregue `?v=<versión>` a la dirección.
 85. **Un reporte nunca debe llegar antes que sus archivos** (1.9.83): en una cola sin conexión, retenga las operaciones que referencian un archivo pendiente (y las siguientes del mismo documento). Y no infiera «la carga salió» de «es el primer reporte»: use el estado/tipo del reporte.
+102. **La configuración local es de cada usuario, no del teléfono**: el bloqueo con huella se guardaba para el teléfono; al cambiar de usuario (custodio → coordinador) se pedía la huella del otro. Todo ajuste de seguridad local se borra al cerrar sesión o se guarda por usuario.
+103. **El servidor instalado puede ser más viejo que la app**: una ruta nueva responde 404 en servidores viejos; la app debe explicar «actualice el servidor a la versión X», no mostrar «Error 404».

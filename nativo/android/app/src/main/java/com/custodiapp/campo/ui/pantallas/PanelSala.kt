@@ -97,6 +97,10 @@ import com.custodiapp.campo.data.fichasPendientes
 import com.custodiapp.campo.data.inicioRuta
 import com.custodiapp.campo.data.mensajes
 import com.custodiapp.campo.data.parCoords
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.material.icons.rounded.PhotoLibrary
+import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.HourglassTop
@@ -109,6 +113,7 @@ import com.custodiapp.campo.data.origenDir
 import com.custodiapp.campo.data.marca
 import androidx.compose.material.icons.rounded.LocalParking
 import androidx.compose.material.icons.rounded.Business
+import androidx.compose.material.icons.rounded.Email
 import com.custodiapp.campo.data.porAprobar
 import com.custodiapp.campo.data.reportesDe
 import com.custodiapp.campo.data.rutaCorta
@@ -146,15 +151,25 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
         var q by remember { mutableStateOf("") }
         val P = remember(e.docs) { (com.custodiapp.campo.data.registros(e.docs, "escoltas").map { (id, x) -> Triple(id, x.optString("nombre"), R.string.custodio) } +
             com.custodiapp.campo.data.registros(e.docs, "conductores").map { (id, x) -> Triple(id, x.optString("nombre"), R.string.chofer) }).filter { it.second.isNotBlank() } }
-        androidx.compose.material3.AlertDialog(onDismissRequest = { nuevoChat = false }, title = { Text(stringResource(R.string.nuevo_chat)) },
-            text = { Column {
-                OutlinedTextField(q, { q = it }, placeholder = { Text(stringResource(R.string.buscar_persona)) }, leadingIcon = { Icon(Icons.Rounded.Search, null) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                LazyColumn(Modifier.padding(top = 8.dp).fillMaxWidth().height(380.dp)) {
-                    val t = q.trim().lowercase(); val L = P.filter { t.isEmpty() || it.second.lowercase().contains(t) }
-                    items(L.size) { i -> val (id, n, r) = L[i]
-                        ListItem(onClick = { nuevoChat = false; abrirChat(id) }, leadingContent = { com.custodiapp.campo.ui.Avatar(n, 36) }, supportingContent = { Text(stringResource(r)) }) { Text(n, maxLines = 1) } }
+        androidx.compose.material3.ModalBottomSheet(onDismissRequest = { nuevoChat = false }, sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                Text(stringResource(R.string.nuevo_chat), style = MaterialTheme.typography.headlineSmallEmphasized, modifier = Modifier.padding(start = 8.dp, bottom = 12.dp))
+                OutlinedTextField(q, { q = it }, placeholder = { Text(stringResource(R.string.buscar_persona)) }, leadingIcon = { Icon(Icons.Rounded.Search, null) }, singleLine = true,
+                    shape = MaterialTheme.shapes.extraLarge, modifier = Modifier.fillMaxWidth())
+                val t = q.trim().lowercase(); val L = P.filter { t.isEmpty() || it.second.lowercase().contains(t) }
+                LazyColumn(Modifier.fillMaxWidth().padding(top = 12.dp), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    listOf(R.string.custodio, R.string.chofer).forEach { tipo ->
+                        val G = L.filter { it.third == tipo }
+                        if (G.isNotEmpty()) item { Text(stringResource(tipo) + " · " + G.size, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 8.dp, top = 10.dp, bottom = 6.dp)) }
+                        items(G.size) { i -> val (id, n, _) = G[i]; val inf = remember(e.docs, id) { com.custodiapp.campo.data.infoChat(e.docs, id) }
+                            ListItem(onClick = { nuevoChat = false; abrirChat(id) }, shapes = androidx.compose.material3.ListItemDefaults.segmentedShapes(i, G.size), colors = com.custodiapp.campo.ui.coloresSegmento(),
+                                leadingContent = { com.custodiapp.campo.ui.Avatar(n, 44) },
+                                supportingContent = { Text(inf.servicio?.let { s -> listOf(s.numero, s.rutaCorta(e.docs), nombreEstado(s.estado)).filter { it.isNotBlank() }.joinToString(" · ") } ?: stringResource(R.string.sin_servicio_activo), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                                trailingContent = { Icon(Icons.AutoMirrored.Rounded.Chat, null, tint = Tono.morado) }) { Text(n, style = MaterialTheme.typography.titleMedium, maxLines = 1) } }
+                    }
                 }
-            } }, confirmButton = { androidx.compose.material3.TextButton({ nuevoChat = false }) { Text(stringResource(R.string.cancelar)) } })
+            }
+        }
     }
     Scaffold(
         topBar = { TopAppBar(title = { Column {
@@ -204,10 +219,10 @@ private fun ListaServicios(e: Estado, pend: List<Pair<String, JSONObject>>, abri
         }
         val L = remember(e.docs, tab, busca) {
             val q = busca.trim().lowercase()
-            serviciosSala(e.docs, when (tab) { 0 -> "ruta"; 1 -> "programados"; else -> "entregados" }).filter { s -> q.isEmpty() || (listOf(s.numero, s.placa, s.cliente, s.origen, s.destino, s.persona("escolta"), s.persona("conductor")) + s.precintos).any { it.lowercase().contains(q) } }
+            (if (tab == 1) com.custodiapp.campo.data.itinerario(e.docs) else serviciosSala(e.docs, if (tab == 0) "ruta" else "entregados")).filter { s -> q.isEmpty() || (listOf(s.numero, s.placa, s.cliente, s.origen, s.destino, s.persona("escolta"), s.persona("conductor")) + s.precintos).any { it.lowercase().contains(q) } }
         }
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 120.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            item { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { OutlinedTextField(busca, { busca = it }, placeholder = { Text(stringResource(R.string.buscar_servicio)) }, leadingIcon = { Icon(Icons.Rounded.Search, null) }, singleLine = true, modifier = Modifier.weight(1f), shape = MaterialTheme.shapes.extraLarge); BotonesVista() } }
+            item { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { androidx.compose.material3.OutlinedTextField(busca, { busca = it }, placeholder = { Text(stringResource(R.string.buscar), maxLines = 1) }, leadingIcon = { Icon(Icons.Rounded.Search, null) }, singleLine = true, modifier = Modifier.weight(1f).height(52.dp), shape = MaterialTheme.shapes.extraLarge, textStyle = MaterialTheme.typography.bodyMedium); BotonesVista() } }
             if (L.isEmpty()) item { Text(stringResource(R.string.sin_servicios), Modifier.padding(24.dp), style = MaterialTheme.typography.bodyLarge) }
             if (com.custodiapp.campo.data.Pref.vista == "lista") itemsIndexed(L, key = { _, s -> s.id }) { i, s -> FilaServicioLista(s, e.docs, i, L.size, s.id in conPend) { abrir(s.id) } }
             else items(L, key = { it.id }) { s ->
@@ -342,7 +357,10 @@ private fun ListaChats(chats: List<com.custodiapp.campo.data.ChatSala>, abrirCha
                 leadingContent = { com.custodiapp.campo.ui.Avatar(c.nombre, 48) },
                 overlineContent = info.servicio?.let { s -> { Text(listOf(s.numero, s.rutaCorta(docs), nombreEstado(s.estado)).filter { it.isNotBlank() }.joinToString(" · "), maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.primary) } },
                 supportingContent = { Column {
-                    Text(c.texto.ifBlank { "🎤" }, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    // 1.5.11: sin mensajes todavía se muestra el último reporte de su servicio (antes salía un micrófono)
+                    val ult = info.servicio?.let { reportesDe(docs, it.id).firstOrNull() }
+                    val linea = when { c.texto.isNotBlank() -> c.texto; c.ultimo.isNotBlank() -> "🎤 " + stringResource(R.string.nota_voz); ult != null -> stringResource(R.string.ultimo_reporte) + ": " + nombreNovedad(ult.optString("novedadTipo")) + " · " + fechaHora(ult.optString("t"), ctx); else -> "" }
+                    if (linea.isNotBlank()) Text(linea, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     info.ubicacion.ifBlank { info.coords }.takeIf { it.isNotBlank() }?.let { Text("📍 " + it, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 } },
                 trailingContent = { Column(horizontalAlignment = Alignment.End) { Text(fechaHora(c.ultimo, ctx), style = MaterialTheme.typography.labelSmall); if (c.noLeido > 0) Badge(containerColor = Tono.azul, contentColor = Color.White) { Text(c.noLeido.toString()) } } }) {
@@ -357,19 +375,21 @@ private fun ListaChats(chats: List<com.custodiapp.campo.data.ChatSala>, abrirCha
 private fun MasSala(e: Estado, fichas: List<Pair<String, JSONObject>>, aviso: SnackbarHostState, registros: (String) -> Unit, salir: () -> Unit) {
     val ctx = LocalContext.current; val alc = rememberCoroutineScope(); val visitante = Campo.almacen.rol == "visitante"
     var rechazar by remember { mutableStateOf<String?>(null) }; var motivo by remember { mutableStateOf("") }; var ocupado by remember { mutableStateOf(false) }
+    var catalogo by remember { mutableStateOf<String?>(null) }; catalogo?.let { PantallaCatalogo(e, it) { catalogo = null } }
     val okA = stringResource(R.string.cambios_aprobados); val okR = stringResource(R.string.cambios_rechazados)
     fun resolver(uid: String, si: Boolean, m: String = "") { ocupado = true; alc.launch {
         val msg = try { Campo.resolverFicha(uid, si, m); if (si) okA else okR } catch (x: ErrorApi) { if (x.sinRed) ctx.getString(R.string.error_red) else x.message.orEmpty() }
         ocupado = false; aviso.showSnackbar(msg) } }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 120.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        item { InterruptorHuella() }
         // 1.5.1: registros (custodios, choferes, camiones): ver todos; agregar y editar si tiene permiso
         if (!visitante) {
             item { Text(stringResource(R.string.registros), style = MaterialTheme.typography.titleMediumEmphasized, color = MaterialTheme.colorScheme.primary) }
-            val R3 = listOf(Triple("custodios", R.string.reg_custodios, "escoltas"), Triple("choferes", R.string.reg_choferes, "conductores"), Triple("camiones", R.string.reg_camiones, "camiones"))
+            val R3 = listOf(Triple("custodios", R.string.reg_custodios, "escoltas"), Triple("choferes", R.string.reg_choferes, "conductores"), Triple("camiones", R.string.reg_camiones, "camiones"), Triple("clientes", R.string.reg_clientes, "catalogo/general"), Triple("destinatarios", R.string.reg_destinatarios, "config/general"))
             items(R3.size) { i -> val (k, r, col) = R3[i]
-                ListItem(onClick = { registros(k) }, shapes = androidx.compose.material3.ListItemDefaults.segmentedShapes(i, R3.size), colors = com.custodiapp.campo.ui.coloresSegmento(),
-                    leadingContent = { Icon(when (k) { "camiones" -> Icons.Rounded.LocalShipping; "choferes" -> Icons.Rounded.Badge; else -> androidx.compose.material.icons.Icons.Rounded.Shield }, null, tint = MaterialTheme.colorScheme.primary) },
-                    trailingContent = { Text(com.custodiapp.campo.data.registros(e.docs, col).size.toString(), style = MaterialTheme.typography.titleMedium) }) { Text(stringResource(r), style = MaterialTheme.typography.titleMedium) }
+                ListItem(onClick = { if (k == "clientes" || k == "destinatarios") catalogo = k else registros(k) }, shapes = androidx.compose.material3.ListItemDefaults.segmentedShapes(i, R3.size), colors = com.custodiapp.campo.ui.coloresSegmento(),
+                    leadingContent = { Icon(when (k) { "camiones" -> Icons.Rounded.LocalShipping; "choferes" -> Icons.Rounded.Badge; "clientes" -> Icons.Rounded.Business; "destinatarios" -> Icons.Rounded.Email; else -> androidx.compose.material.icons.Icons.Rounded.Shield }, null, tint = MaterialTheme.colorScheme.primary) },
+                    trailingContent = { Text((if (col.contains("/")) (e.docs.optJSONObject(col)?.optJSONArray(k)?.length() ?: 0) else com.custodiapp.campo.data.registros(e.docs, col).size).toString(), style = MaterialTheme.typography.titleMedium) }) { Text(stringResource(r), style = MaterialTheme.typography.titleMedium) }
             }
             item { Spacer(Modifier.height(6.dp)) }
         }
@@ -492,6 +512,16 @@ private fun FormReporteSala(s: Servicio, aviso: SnackbarHostState, pre: String =
     var nov by remember { mutableStateOf(pre) }; var estado by remember { mutableStateOf(if (pre.isNotEmpty()) estadoDe(pre) else if (s.estado in listOf("programado", "entregado")) "cargue" else s.estado) }
     val entrega = nov == "Llegada a destino"; var recibe by remember { mutableStateOf("") }; var recibeDoc by remember { mutableStateOf("") }
     var det by remember { mutableStateOf("") }; var verNov by remember { mutableStateOf(false) }; var ocupado by remember { mutableStateOf(false) }; var err by remember { mutableStateOf("") }
+    // 1.5.10: fotos del reporte de la sala (se suben al tocarlas, antes de publicar)
+    val fotos = remember { androidx.compose.runtime.mutableStateListOf<Pair<String, android.graphics.Bitmap?>>() }; var subiendo by remember { mutableStateOf(false) }
+    fun subir(f: java.io.File) { subiendo = true; alc.launch {
+        try { val (mx, q) = com.custodiapp.campo.data.Fotos.calidad(Campo.marca()); val b = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.custodiapp.campo.data.Fotos.comprimir(f, mx, q) }
+            val id = Campo.subirFotoFicha(b, "reportes"); fotos.add(id to android.graphics.BitmapFactory.decodeByteArray(b, 0, b.size, android.graphics.BitmapFactory.Options().apply { inSampleSize = 4 })) }
+        catch (x: Throwable) { if (x is kotlinx.coroutines.CancellationException) throw x; err = ctx.getString(R.string.foto_no_sube) } finally { f.delete(); subiendo = false } } }
+    var pendF by remember { mutableStateOf<java.io.File?>(null) }
+    val camara = androidx.activity.compose.rememberLauncherForActivityResult(com.custodiapp.campo.data.CamaraTrasera()) { si -> pendF?.let { f -> if (si && f.length() > 0) subir(f) else f.delete() }; pendF = null }
+    val galeria = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { u -> u?.let {
+        val f = java.io.File(ctx.cacheDir, "rs" + System.nanoTime() + ".jpg"); try { ctx.contentResolver.openInputStream(it)?.use { i -> f.outputStream().use { o -> i.copyTo(o) } }; subir(f) } catch (x: Exception) {} } }
     val okTxt = stringResource(R.string.reporte_publicado); val errNov = stringResource(R.string.err_novedad); val errUb = stringResource(R.string.err_ubicacion)
     ModalBottomSheet(onDismissRequest = cerrar) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).imePadding().padding(start = 20.dp, end = 20.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -518,16 +548,26 @@ private fun FormReporteSala(s: Servicio, aviso: SnackbarHostState, pre: String =
                 OutlinedTextField(recibeDoc, { recibeDoc = it }, label = { Text(stringResource(R.string.num_documento)) }, singleLine = true, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large)
             } else com.custodiapp.campo.ui.BotonesConectados(listOf("cargue", "ruta", "detenido", "novedad").map { it to nombreEstado(it) }, estado, colores = true) { estado = it }
             OutlinedTextField(det, { det = it }, label = { Text(stringResource(R.string.detalle)) }, minLines = 2, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                fotos.forEach { (id, bm) -> Box { if (bm != null) androidx.compose.foundation.Image(bm.asImageBitmap(), null, Modifier.size(64.dp).clip(MaterialTheme.shapes.medium), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                    androidx.compose.material3.FilledIconButton({ fotos.removeAll { it.first == id } }, Modifier.align(Alignment.TopEnd).size(22.dp)) { Icon(Icons.Rounded.Close, stringResource(R.string.quitar), Modifier.size(14.dp)) } } }
+                if (subiendo) androidx.compose.material3.CircularProgressIndicator(Modifier.size(28.dp))
+                if (fotos.size < 8) {
+                    androidx.compose.material3.FilledTonalIconButton({ val f = java.io.File(java.io.File(ctx.cacheDir, "camara").apply { mkdirs() }, "rs" + System.currentTimeMillis() + ".jpg"); pendF = f
+                        try { camara.launch(androidx.core.content.FileProvider.getUriForFile(ctx, ctx.packageName + ".fotos", f)) } catch (x: Exception) { pendF = null } }) { Icon(Icons.Rounded.PhotoCamera, stringResource(R.string.tomar_foto)) }
+                    androidx.compose.material3.FilledTonalIconButton({ galeria.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly)) }) { Icon(Icons.Rounded.PhotoLibrary, stringResource(R.string.agregar_foto)) }
+                }
+            }
             if (err.isNotEmpty()) Text(err, color = MaterialTheme.colorScheme.error)
             Button(onClick = {
                 when { ubic.isBlank() -> { err = errUb; return@Button }; nov.isBlank() -> { err = errNov; return@Button } }
                 ocupado = true; err = ""
                 alc.launch {
-                    try { Campo.reporteSala(s.id, ubic.trim(), coords.trim(), if (entrega) "entregado" else estado, nov, det.trim(), recibe.trim(), recibeDoc.trim()); cerrar(); aviso.showSnackbar(okTxt) }
+                    try { Campo.reporteSala(s.id, ubic.trim(), coords.trim(), if (entrega) "entregado" else estado, nov, det.trim(), recibe.trim(), recibeDoc.trim(), fotos.map { it.first }); cerrar(); aviso.showSnackbar(okTxt) }
                     catch (x: ErrorApi) { err = if (x.sinRed) ctx.getString(R.string.error_red) else x.message.orEmpty() }
                     ocupado = false
                 }
-            }, modifier = Modifier.fillMaxWidth().height(56.dp), enabled = !ocupado, shapes = ButtonDefaults.shapes(), colors = ButtonDefaults.buttonColors(containerColor = if (entrega) Tono.verde else Tono.morado, contentColor = Color.White)) {
+            }, modifier = Modifier.fillMaxWidth().height(56.dp), enabled = !ocupado && !subiendo, shapes = ButtonDefaults.shapes(), colors = ButtonDefaults.buttonColors(containerColor = if (entrega) Tono.verde else Tono.morado, contentColor = Color.White)) {
                 Icon(Icons.AutoMirrored.Rounded.Send, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.publicar), style = MaterialTheme.typography.titleMedium)
             }
         }

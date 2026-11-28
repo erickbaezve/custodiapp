@@ -55,19 +55,23 @@ internal fun CampoLista(valor: String, cambiar: (String) -> Unit, etiqueta: Stri
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun DialogoNuevoServicio(e: Estado, aviso: SnackbarHostState, cerrar: () -> Unit) {
+fun DialogoNuevoServicio(e: Estado, aviso: SnackbarHostState, editar: Servicio? = null, cerrar: () -> Unit) {
+    val d0 = editar?.d
     val ctx = LocalContext.current; val alc = rememberCoroutineScope(); val ok = stringResource(R.string.servicio_creado)
-    var cliente by remember { mutableStateOf("") }; var numero by remember { mutableStateOf("") }; var guiaPropia by remember { mutableStateOf(false) }
-    var origen by remember { mutableStateOf("") }; var destino by remember { mutableStateOf("") }; var ruta by remember { mutableStateOf("") }
-    var fecha by remember { mutableStateOf(java.time.LocalDate.now().toString()) }; var hora by remember { mutableStateOf("") }
-    var precintos by remember { mutableStateOf("") }; var sinPrecinto by remember { mutableStateOf(false) }; var carga by remember { mutableStateOf("") }; var obs by remember { mutableStateOf("") }
-    var cam by remember { mutableStateOf<String?>(null) }; var esc by remember { mutableStateOf<String?>(null) }; var con by remember { mutableStateOf<String?>(null) }
-    val paradas = remember { mutableStateListOf<String>() }; val man = remember { mutableStateListOf<ItemManifiesto>() }
+    var cliente by remember { mutableStateOf(d0?.optString("cliente").orEmpty()) }; var numero by remember { mutableStateOf(d0?.optString("numero").orEmpty()) }; var guiaPropia by remember { mutableStateOf(d0 != null) }
+    var origen by remember { mutableStateOf(d0?.optString("origen").orEmpty()) }; var destino by remember { mutableStateOf(d0?.optString("destino").orEmpty()) }; var ruta by remember { mutableStateOf("") }
+    var fecha by remember { mutableStateOf(d0?.optString("salidaProg")?.take(10)?.takeIf { it.length == 10 } ?: java.time.LocalDate.now().toString()) }; var hora by remember { mutableStateOf(d0?.optString("salidaProg")?.takeIf { it.length >= 16 }?.substring(11, 16).orEmpty()) }
+    val precL = remember { mutableStateListOf<String>().apply { addAll(lista(d0?.opt("precintos")).ifEmpty { listOf("") }) } }; val precintos = precL.filter { it.isNotBlank() }.joinToString(","); var sinPrecinto by remember { mutableStateOf(d0?.optBoolean("sinPrecinto") == true) }; var carga by remember { mutableStateOf(d0?.optString("carga").orEmpty()) }; var obs by remember { mutableStateOf(d0?.optString("observaciones").orEmpty()) }
+    var cam by remember { mutableStateOf(d0?.optString("camionId")?.ifBlank { d0.optString("camId") }?.ifBlank { null }) }; var esc by remember { mutableStateOf(d0?.optJSONObject("escolta")?.optString("escId")?.ifBlank { null }) }; var con by remember { mutableStateOf(d0?.optJSONObject("conductor")?.optString("conId")?.ifBlank { null }) }
+    val paradas = remember { mutableStateListOf<String>().apply { editar?.paradas?.forEach { add(it.nombre) } } }
+    val man = remember { mutableStateListOf<ItemManifiesto>().apply { d0?.optJSONArray("manifiesto")?.let { a -> (0 until a.length()).mapNotNull { a.optJSONObject(it) }.forEach { x ->
+        add(ItemManifiesto(x.optString("desc"), x.opt("cant")?.takeIf { it != org.json.JSONObject.NULL }?.toString().orEmpty(), x.optString("unidad"), x.opt("peso")?.takeIf { it != org.json.JSONObject.NULL }?.toString().orEmpty())) } } } }
+    val fotosPrevias = remember { lista(d0?.opt("fotosSoporte")) }
     val fotos = remember { mutableStateListOf<Pair<String, android.graphics.Bitmap?>>() }
     var err by remember { mutableStateOf("") }
     val clientes = remember(e.docs) { clientesCat(e.docs).ifEmpty { registros(e.docs, "clientes").map { it.second.optString("nombre") }.filter { it.isNotBlank() } } }
     val ciudades = remember(e.docs) { ciudadesCat(e.docs) }; val rutas = remember(e.docs) { rutasCat(e.docs) }
-    LaunchedEffect(cliente) { if (!guiaPropia) numero = nuevaGuia(e.docs, cliente) }
+    LaunchedEffect(cliente) { if (!guiaPropia && editar == null) numero = nuevaGuia(e.docs, cliente) }
     // fotos de soporte: cámara trasera o galería; se comprimen y suben con la cola (funcionan sin señal)
     fun agregarFoto(f: File) { alc.launch {
         val r = withContext(Dispatchers.IO) { try { val (mx, q) = Fotos.calidad(Campo.marca()); val b = Fotos.comprimir(f, mx, q); val id = Campo.encolarFoto(b, "servicios", "image/jpeg", null)
@@ -83,17 +87,18 @@ fun DialogoNuevoServicio(e: Estado, aviso: SnackbarHostState, cerrar: () -> Unit
             cliente.isBlank() || origen.isBlank() || destino.isBlank() -> ctx.getString(R.string.err_ruta_cliente)
             origen.trim() == destino.trim() -> ctx.getString(R.string.err_misma_ruta)
             !sinPrecinto && P.isEmpty() -> ctx.getString(R.string.err_precinto)
-            else -> validarServicio(e.docs, numero, if (sinPrecinto) emptyList() else P)?.let { v -> val x = v.split(":"); if (x[0] == "guia") ctx.getString(R.string.err_guia_rep, x[1]) else ctx.getString(R.string.err_prec_rep, x[1], x.getOrElse(2) { "" }) } ?: ""
+            else -> validarServicio(e.docs, numero, if (sinPrecinto) emptyList() else P, editar?.id.orEmpty())?.let { v -> val x = v.split(":"); if (x[0] == "guia") ctx.getString(R.string.err_guia_rep, x[1]) else ctx.getString(R.string.err_prec_rep, x[1], x.getOrElse(2) { "" }) } ?: ""
         }
         if (err.isNotEmpty()) return
         val tk = java.security.SecureRandom().let { r -> (1..24).map { "0123456789abcdef"[r.nextInt(16)] }.joinToString("") }
         val sp = if (Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(fecha)) fecha + "T" + (if (Regex("^\\d{2}:\\d{2}$").matches(hora)) hora else "00:00") else ""
         val o = armarServicio(e.docs, numero, cliente, origen, destino, sp, precintos, cam, esc, con, carga, obs, ahoraIso(), tk)
-        Campo.guardarRegistro("servicios", null, completarServicio(e.docs, o, paradas.toList(), man.toList(), fotos.map { it.first }, sinPrecinto))
-        cerrar(); alc.launch { aviso.showSnackbar(ok) }
+        val c = completarServicio(e.docs, o, paradas.toList(), man.toList(), fotosPrevias + fotos.map { it.first }, sinPrecinto)
+        if (editar != null) Campo.actualizarServicio(editar.id, cambiosEdicion(c)) else Campo.guardarRegistro("servicios", null, c)
+        cerrar(); alc.launch { aviso.showSnackbar(if (editar != null) ctx.getString(R.string.servicio_guardado) else ok) }
     }
     Dialog(onDismissRequest = cerrar, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.nuevo_servicio)) }, navigationIcon = { IconButton(cerrar) { Icon(Icons.Rounded.Close, stringResource(R.string.cancelar)) } }) },
+        Scaffold(topBar = { TopAppBar(title = { Text(stringResource(if (editar != null) R.string.editar_servicio else R.string.nuevo_servicio)) }, navigationIcon = { IconButton(cerrar) { Icon(Icons.Rounded.Close, stringResource(R.string.cancelar)) } }) },
             floatingActionButton = { MediumExtendedFloatingActionButton(text = { Text(stringResource(R.string.guardar)) }, icon = { Icon(Icons.Rounded.Check, null) }, onClick = { guardar() }, containerColor = Tono.morado, contentColor = Color.White) }) { pad ->
             Column(Modifier.fillMaxSize().padding(pad).imePadding().verticalScroll(rememberScrollState()).padding(PaddingValues(16.dp, 8.dp, 16.dp, 120.dp)), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 val forma = MaterialTheme.shapes.large
@@ -129,7 +134,12 @@ fun DialogoNuevoServicio(e: Estado, aviso: SnackbarHostState, cerrar: () -> Unit
                 }
                 BloqueForm(Icons.Rounded.LocalParking, stringResource(R.string.paradas), Tono.azul) {
                     paradas.forEachIndexed { i, p -> Row(verticalAlignment = Alignment.CenterVertically) {
-                        CampoLista(p, { paradas[i] = it }, stringResource(R.string.parada_n, i + 1), Icons.Rounded.LocalParking, ciudades, Tono.azul, Modifier.weight(1f))
+                        // 1.5.11: campo simple con sugerencias debajo (el menú desplegable dentro de la fila cerraba la app)
+                        Column(Modifier.weight(1f)) {
+                            OutlinedTextField(p, { paradas[i] = it }, label = { Text(stringResource(R.string.parada_n, i + 1)) }, leadingIcon = { Icon(Icons.Rounded.LocalParking, null, tint = Tono.azul) }, singleLine = true, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth())
+                            val S = if (p.length < 2) emptyList() else ciudades.filter { it.lowercase().contains(p.lowercase()) && it != p }.take(3)
+                            if (S.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { S.forEach { c -> SuggestionChip({ paradas[i] = c }, label = { Text(c, maxLines = 1) }) } }
+                        }
                         IconButton({ paradas.removeAt(i) }) { Icon(Icons.Rounded.Delete, stringResource(R.string.quitar)) } } }
                     if (paradas.size < 20) OutlinedButton({ paradas.add("") }, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth()) { Icon(Icons.Rounded.Add, null); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.agregar_parada)) }
                 }
@@ -148,7 +158,13 @@ fun DialogoNuevoServicio(e: Estado, aviso: SnackbarHostState, cerrar: () -> Unit
                     OutlinedButton({ man.add(ItemManifiesto("", "", "", "")) }, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth()) { Icon(Icons.Rounded.Add, null); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.agregar_renglon)) }
                 }
                 BloqueForm(Icons.Rounded.Lock, stringResource(R.string.precintos), Tono.rojo) {
-                    if (!sinPrecinto) OutlinedTextField(precintos, { precintos = it.uppercase(); err = "" }, label = { Text(stringResource(R.string.precintos_coma)) }, leadingIcon = { Icon(Icons.Rounded.Lock, null) }, shape = forma, modifier = Modifier.fillMaxWidth())
+                    // 1.5.11: un campo por precinto (a veces llevan 2 o 3), como en la web
+                    if (!sinPrecinto) {
+                        precL.forEachIndexed { i, pr -> Row(verticalAlignment = Alignment.CenterVertically) {
+                            OutlinedTextField(pr, { precL[i] = it.uppercase().trim(); err = "" }, label = { Text(stringResource(R.string.precinto_n, i + 1)) }, leadingIcon = { Icon(Icons.Rounded.Lock, null, tint = Tono.rojo) }, singleLine = true, shape = forma, modifier = Modifier.weight(1f))
+                            if (precL.size > 1) IconButton({ precL.removeAt(i) }) { Icon(Icons.Rounded.Delete, stringResource(R.string.quitar)) } } }
+                        if (precL.size < 10) OutlinedButton({ precL.add("") }, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth()) { Icon(Icons.Rounded.Add, null); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.agregar_precinto)) }
+                    }
                     Row(verticalAlignment = Alignment.CenterVertically) { Switch(sinPrecinto, { sinPrecinto = it; err = "" }); Spacer(Modifier.width(10.dp)); Text(stringResource(R.string.sin_precinto)) }
                 }
                 BloqueForm(Icons.Rounded.PhotoCamera, stringResource(R.string.fotos_soporte), Tono.morado) {

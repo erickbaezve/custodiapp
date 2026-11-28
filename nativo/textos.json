@@ -2623,5 +2623,75 @@
 "La salida y el destino deben ser distintos.",
 "Departure and destination must differ.",
 "A saída e o destino devem ser diferentes."
+],
+"reg_clientes": [
+"Clientes",
+"Clients",
+"Clientes"
+],
+"reg_destinatarios": [
+"Destinatarios",
+"Recipients",
+"Destinatários"
+],
+"nuevo_cliente": [
+"Nuevo cliente",
+"New client",
+"Novo cliente"
+],
+"abrev": [
+"Abreviatura (guía)",
+"Abbreviation (guide)",
+"Abreviatura (guia)"
+],
+"rif": [
+"RIF / NIT",
+"Tax ID",
+"CNPJ / RIF"
+],
+"ciudad": [
+"Ciudad",
+"City",
+"Cidade"
+],
+"nuevo_destinatario": [
+"Nuevo destinatario",
+"New recipient",
+"Novo destinatário"
+],
+"dest_auto": [
+"Se agrega solo a cada servicio nuevo",
+"Added to every new service",
+"Adicionado a cada novo serviço"
+],
+"clientes_coma": [
+"Clientes (separados por coma)",
+"Clients (comma separated)",
+"Clientes (separados por vírgula)"
+],
+"solo_coordinador": [
+"Solo el coordinador puede cambiar esta lista.",
+"Only the coordinator can change this list.",
+"Só o coordenador pode alterar esta lista."
+],
+"eliminar": [
+"Eliminar",
+"Delete",
+"Excluir"
+],
+"buscar": [
+"Buscar",
+"Search",
+"Buscar"
+],
+"agregar_precinto": [
+"Agregar precinto",
+"Add seal",
+"Adicionar lacre"
+],
+"precinto_n": [
+"Precinto %1$d",
+"Seal %1$d",
+"Lacre %1$d"
 ]
 }

@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.98",
+  actual: "1.9.99",
   fechaActual: "24 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.99", fecha: "28 nov 2026", titulo: "La sala trabaja desde la app (apps 1.5.0–1.5.10)",
+      chips: [["ok","Pruebas completas"],["ok","Corregir reportes pendientes"],["ok","App 1.5.10"]],
+      hecho: ["El custodio corrige su reporte pendiente; la sala lo revisa y aprueba con los cambios.","El reporte de la sala desde la app lleva fotos.","App: crear y editar servicios como en la web, Entregados, itinerario, chat estilo Telegram, mapa con servicios, clientes y destinatarios, huella por usuario."],
+      problemas: ["Error 404 en la app: el servidor instalado era 1.9.95; las funciones de la sala llegaron en 1.9.96–1.9.99.","La huella era del teléfono y no de cada usuario."],
+      archivos: ["servidor/lib/propuesta.php","servidor/api/index.php","pruebas/v1999_propuesta_editar.php","nativo/android (1.5.x)"]
+    },
     {
       v: "1.9.98", fecha: "28 nov 2026", titulo: "Novedades antes de iniciar + captcha en pantalla completa (app 1.4.2)",
       chips: [["ok","Pruebas completas"],["ok","Novedad en el itinerario"],["ok","App 1.4.2"]],

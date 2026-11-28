@@ -7,6 +7,13 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 
 
 
+## Servidor 1.9.99 empaquetado + apps 1.5.10 y 1.5.11 · 28 de noviembre de 2026 (Claude)
+
+- **Servidor 1.9.99** empaquetado (3414/3414). `reporte_sala` acepta hasta 8 fotos ya subidas. Suite: fallas previas eran del entorno (servidores de prueba huérfanos ocupando puertos 8089/8098); se cierran antes de correr.
+- **App 1.5.10**: «Editar servicio» usa el formulario completo de «Nuevo servicio» (sin tocar estado, enlace, destinatarios ni ubicación: `cambiosEdicion`); Programados ordenados por salida (`itinerario`); Clientes (catalogo/general, coordinador y operador) y Destinatarios (config/general, solo coordinador) en Más (`Catalogos.kt`); fotos en el reporte de la sala (se suben antes de publicar); historial editable por la sala; huella por usuario (se apaga al cerrar sesión, interruptor también en la sala); buscador más pequeño.
+- **App 1.5.11**: precintos uno por campo con «Agregar precinto»; la parada usa campo simple con sugerencias (el menú desplegable dentro de una fila cerraba la app); chats sin mensajes muestran el último reporte del servicio (antes un 🎤); «Nuevo chat» en hoja inferior agrupada por custodios y choferes con su servicio.
+- **Pendiente**: «Suspender o cancelar» (necesita servidor y web para no mandar correo de entrega), notificaciones (campana), solicitudes de clientes, mapa con equipos GPS reales, visitante: solicitar servicio.
+
 ## App 1.5.8 y 1.5.9 + servidor 1.9.99 · 28 de noviembre de 2026 (Claude) — Corregir reportes, Entregados, nuevo servicio completo y mapa
 
 - **Servidor 1.9.99** (`propuesta.php`, `api/index.php`): `propuesta_editar` (el custodio o chofer corrige su reporte pendiente; coordinador y operador cualquiera) y `propuesta_resolver` acepta `cambios` (la sala corrige al aprobar). Solo campos permitidos (ubicación, coords, novedad, estado, detalle, quién recibe); deja `editado`/`editadoPor`. Prueba `pruebas/v1999_propuesta_editar.php` (7/7), registrada en `pruebas_todas.py`.

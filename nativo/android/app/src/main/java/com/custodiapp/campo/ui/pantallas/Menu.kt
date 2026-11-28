@@ -119,17 +119,7 @@ fun MenuLateral(e: Estado, cerrar: () -> Unit, misDatos: () -> Unit, chat: () ->
                 }
             }
             Preferencia(stringResource(R.string.idioma)) { BotonesConectados(listOf("es" to "Español", "en" to "English", "pt" to "Português"), Pref.idioma.ifEmpty { com.custodiapp.campo.ui.idioma() }) { cambiarIdioma(it) } }
-            // 1.3.1: bloqueo con huella o PIN (la sesión queda abierta)
-            val act = LocalContext.current as? androidx.fragment.app.FragmentActivity; val sinMetodo = stringResource(R.string.bloqueo_sin)
-            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) { Text(stringResource(R.string.bloqueo), style = MaterialTheme.typography.titleSmall); Text(stringResource(R.string.bloqueo_ayuda), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                Spacer(Modifier.width(10.dp))
-                androidx.compose.material3.Switch(Pref.bloqueo, thumbContent = { if (Pref.bloqueo) Icon(androidx.compose.material.icons.Icons.Rounded.Lock, null, Modifier.size(androidx.compose.material3.SwitchDefaults.IconSize)) }, onCheckedChange = { on ->
-                    if (!on || act == null) Pref.ponerBloqueo(false)
-                    else if (!com.custodiapp.campo.ui.Bloqueo.disponible(act)) android.widget.Toast.makeText(act, sinMetodo, android.widget.Toast.LENGTH_LONG).show()
-                    else com.custodiapp.campo.ui.Bloqueo.pedir(act, act.getString(R.string.bloqueo)) { Pref.ponerBloqueo(true) }
-                })
-            }
+            InterruptorHuella()
             HorizontalDivider(Modifier.padding(vertical = 10.dp))
             Item(Icons.AutoMirrored.Rounded.Help, stringResource(R.string.ayuda)) { ayuda = true }
             Item(Icons.Rounded.Info, stringResource(R.string.acerca)) { acerca = true }
@@ -192,5 +182,20 @@ fun IndicadorUbicacion(enServicio: Boolean, compacto: Boolean = false) {
                 Icon(Icons.Rounded.BatteryChargingFull, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.bateria_ajustes))
             }
         }
+    }
+}
+
+/** 1.3.1: bloqueo con huella, rostro o PIN (la sesión queda abierta). 1.5.10: también en la sala; cada usuario activa la suya. */
+@Composable
+internal fun InterruptorHuella() {
+    val act = LocalContext.current as? androidx.fragment.app.FragmentActivity; val sinMetodo = stringResource(R.string.bloqueo_sin)
+    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) { Text(stringResource(R.string.bloqueo), style = MaterialTheme.typography.titleSmall); Text(stringResource(R.string.bloqueo_ayuda), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        Spacer(Modifier.width(10.dp))
+        androidx.compose.material3.Switch(Pref.bloqueo, thumbContent = { if (Pref.bloqueo) Icon(androidx.compose.material.icons.Icons.Rounded.Lock, null, Modifier.size(androidx.compose.material3.SwitchDefaults.IconSize)) }, onCheckedChange = { on ->
+            if (!on || act == null) Pref.ponerBloqueo(false)
+            else if (!com.custodiapp.campo.ui.Bloqueo.disponible(act)) android.widget.Toast.makeText(act, sinMetodo, android.widget.Toast.LENGTH_LONG).show()
+            else com.custodiapp.campo.ui.Bloqueo.pedir(act, act.getString(R.string.bloqueo)) { Pref.ponerBloqueo(true) }
+        })
     }
 }

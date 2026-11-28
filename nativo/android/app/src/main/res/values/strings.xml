@@ -534,4 +534,18 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="err_prec_rep">El precinto %1$s ya está asignado al servicio %2$s.</string>
     <string name="err_precinto">Registre al menos un precinto o marque «Sin precinto».</string>
     <string name="err_misma_ruta">La salida y el destino deben ser distintos.</string>
+    <string name="reg_clientes">Clientes</string>
+    <string name="reg_destinatarios">Destinatarios</string>
+    <string name="nuevo_cliente">Nuevo cliente</string>
+    <string name="abrev">Abreviatura (guía)</string>
+    <string name="rif">RIF / NIT</string>
+    <string name="ciudad">Ciudad</string>
+    <string name="nuevo_destinatario">Nuevo destinatario</string>
+    <string name="dest_auto">Se agrega solo a cada servicio nuevo</string>
+    <string name="clientes_coma">Clientes (separados por coma)</string>
+    <string name="solo_coordinador">Solo el coordinador puede cambiar esta lista.</string>
+    <string name="eliminar">Eliminar</string>
+    <string name="buscar">Buscar</string>
+    <string name="agregar_precinto">Agregar precinto</string>
+    <string name="precinto_n">Precinto %1$d</string>
 </resources>

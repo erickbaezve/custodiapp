@@ -1,5 +1,13 @@
 [
 {
+"v": "v417 · 1.9.99",
+"t": "**La sala trabaja desde la app.** Corregir un reporte que sigue pendiente: el custodio o chofer corrige el suyo y la sala lo revisa y lo aprueba con los cambios (r=propuesta_editar y «cambios» al aprobar). El reporte que la sala publica desde la app puede llevar hasta 8 fotos. Apps 1.5.0–1.5.10: panel de la sala completo (servicios en ruta, programados por fecha y entregados; aprobar con revisión; crear y editar servicios con el formulario de la web; aviso de vía, destinatarios, compartir; chat estilo Telegram; mapa con los servicios; clientes y destinatarios; huella por usuario)."
+},
+{
+"v": "v416 · 1.9.98",
+"t": "**Novedades antes de iniciar en la web.** En el itinerario, cada salida tiene el botón **«Novedad»**: la sala reporta algo antes de iniciar (en espera, varado, carga no lista, suspendido…) sin «Inicio de ruta» ni datos obligatorios, y **el servicio sigue en el itinerario**. El custodio en la web ve la misma secuencia que la app («Ya estoy en el punto de salida» → «Iniciar ruta» → «Enviar reporte») y «Reportar una novedad» antes de iniciar. App 1.4.2: «No soy un robot» abre la verificación en pantalla completa."
+},
+{
 "v": "v415 · 1.9.97",
 "t": "**Telegram sin repetidos.** Un reporte «para todo el convoy» llega a la sala como un solo aviso, con la línea «🚚 Convoy: N camiones · placas» y el botón «Aprobar todo el convoy»; un doble toque en «Aprobar» publica una sola vez. App 1.4.1: el interruptor «Reporte para todo el convoy» empieza apagado y el botón «Enviar reporte» vuelve a su tamaño grande."
 },

@@ -2,6 +2,11 @@
 
 El detalle de cada versión, con los problemas encontrados y los pendientes, está en `docs/BITACORA.md`. Los informes de auditoría están en `docs/auditoria/`.
 
+## 1.9.99 (28-nov-2026)
+
+- Servidor: `propuesta_editar` (corregir un reporte pendiente: custodio el suyo, sala cualquiera; solo campos permitidos, deja `editado`) y `propuesta_resolver` con `cambios`. `reporte_sala` acepta hasta 8 fotos ya subidas. Prueba `v1999_propuesta_editar.php` (8).
+- Apps Android 1.5.0–1.5.10: panel de la sala (ver `docs/BITACORA.md`).
+
 ## 1.9.98 (28-nov-2026)
 
 - Web: novedades antes de iniciar (`data-repnov`, botón «Novedad» del itinerario y «Reportar una novedad» del custodio); `estadoTras` / `tgs_estado_tras`: una novedad antes de iniciar no saca el servicio del itinerario. Pruebas `v1998_novedad_antes.js` (8) y `v1996_propuesta_app.php` (15).

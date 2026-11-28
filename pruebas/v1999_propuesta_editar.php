@@ -22,5 +22,8 @@ try {
   $d = doc_get($P); $s = doc_get('servicios/' . $S); $r = doc_get('servicios/' . $S . '/reportes/' . ($d['reporteId'] ?? 'x')) ?: [];
   $T('la sala corrige al aprobar y lo publicado lleva la corrección', $d['rev'] === 'aprobado' && ($r['novedadTipo'] ?? '') === 'Parada para comer' && ($s['estado'] ?? '') === 'detenido' && ($s['ubicacion'] ?? '') === 'Peaje La Parada');
   $T('ya aprobado, nadie lo puede corregir', $falla(fn() => propuesta_editar($cE, ['path' => $P, 'cambios' => ['ubicacion' => 'y']])) === 'Ese reporte ya fue revisado: no se puede cambiar.');
+  $r2 = reporte_sala($cA, ['servicioId' => $S, 'ubicacion' => 'Km 5', 'estado' => 'ruta', 'novedadTipo' => 'Sin novedad', 'fotos' => ['abcdef1234567890', 'mala id!', 'x']]);
+  $rp = doc_get('servicios/' . $S . '/reportes/' . ($r2['reporteId'] ?? '')) ?: [];
+  $T('el reporte de la sala lleva solo las fotos con id válido', ($rp['fotos'] ?? null) === ['abcdef1234567890']);
 } catch (Throwable $e) { $T('excepción: ' . $e->getMessage(), false); }
 echo "\n$ok/$n\n"; exit($ok === $n ? 0 : 1);

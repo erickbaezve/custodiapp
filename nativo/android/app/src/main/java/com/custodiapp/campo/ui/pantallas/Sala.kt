@@ -154,12 +154,17 @@ fun PantallaChat(e: Estado, volver: () -> Unit) {
 @Composable
 fun PantallaHistorial(e: Estado, sid: String, volver: () -> Unit) {
     val d = e.docs.optJSONObject("servicios/$sid"); val s = d?.let { Servicio(sid, it) }; val R0 = reportesDe(e.docs, sid)
+    // 1.5.10: la sala corrige un reporte del historial (como «Editar reporte» de la web)
+    val sala = Campo.esSala() && Campo.almacen.rol != "visitante"
+    val ids = remember(e.docs) { e.docs.keys().asSequence().filter { it.startsWith("servicios/$sid/reportes/") }.associateBy { k -> e.docs.optJSONObject(k)?.optString("t").orEmpty() + "|" + e.docs.optJSONObject(k)?.optString("novedadTipo") } }
+    var editando by remember { mutableStateOf<Pair<String, org.json.JSONObject>?>(null) }
+    editando?.let { (path, r) -> HojaEditarReporte(r, false, { editando = null }) { c -> Campo.encolarDoc("update", path, c.put("editado", com.custodiapp.campo.data.ahoraIso()).put("editadoPor", Campo.almacen.nombre)); Campo.pronto(); null } }
     Scaffold(topBar = { TopAppBar(title = { Column { Text(stringResource(R.string.historial_titulo), style = MaterialTheme.typography.titleLargeEmphasized); s?.let { Text("${it.origen} → ${it.destino}", style = MaterialTheme.typography.bodySmall) } } },
         navigationIcon = { com.custodiapp.campo.ui.BotonAtras(volver) }) }) { pad ->
         LazyColumn(Modifier.fillMaxSize().padding(pad), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             if (R0.isEmpty()) item { Text(stringResource(R.string.historial_vacio), color = MaterialTheme.colorScheme.onSurfaceVariant) }
             itemsIndexed(R0) { i, r ->
-                ListItem(onClick = {}, shapes = ListItemDefaults.segmentedShapes(i, R0.size), colors = coloresSegmento(), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                ListItem(onClick = { if (sala) ids[r.optString("t") + "|" + r.optString("novedadTipo")]?.let { editando = it to r } }, shapes = ListItemDefaults.segmentedShapes(i, R0.size), colors = coloresSegmento(), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                     leadingContent = { FormaEstado(r.optString("estado"), 36) },
                     overlineContent = { Text(com.custodiapp.campo.data.fechaHora(r.optString("t"), LocalContext.current) + " · " + nombreEstado(r.optString("estado"))) },
                     supportingContent = {

@@ -534,4 +534,18 @@ App do escolta e do motorista. Seus relatórios, fotos e localização chegam à
     <string name="err_prec_rep">O lacre %1$s já está no serviço %2$s.</string>
     <string name="err_precinto">Registre pelo menos um lacre ou marque «Sem lacre».</string>
     <string name="err_misma_ruta">A saída e o destino devem ser diferentes.</string>
+    <string name="reg_clientes">Clientes</string>
+    <string name="reg_destinatarios">Destinatários</string>
+    <string name="nuevo_cliente">Novo cliente</string>
+    <string name="abrev">Abreviatura (guia)</string>
+    <string name="rif">CNPJ / RIF</string>
+    <string name="ciudad">Cidade</string>
+    <string name="nuevo_destinatario">Novo destinatário</string>
+    <string name="dest_auto">Adicionado a cada novo serviço</string>
+    <string name="clientes_coma">Clientes (separados por vírgula)</string>
+    <string name="solo_coordinador">Só o coordenador pode alterar esta lista.</string>
+    <string name="eliminar">Excluir</string>
+    <string name="buscar">Buscar</string>
+    <string name="agregar_precinto">Adicionar lacre</string>
+    <string name="precinto_n">Lacre %1$d</string>
 </resources>

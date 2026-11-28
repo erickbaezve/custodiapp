@@ -1,6 +1,29 @@
 {
   "sourceLanguage": "es",
   "strings": {
+    "abrev": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbreviation (guide)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abreviatura (guía)"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abreviatura (guia)"
+          }
+        }
+      }
+    },
     "abrir_web": {
       "extractionState": "manual",
       "localizations": {
@@ -388,6 +411,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Adicionar parada"
+          }
+        }
+      }
+    },
+    "agregar_precinto": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add seal"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agregar precinto"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar lacre"
           }
         }
       }
@@ -1032,6 +1078,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Buscando sua localização…"
+          }
+        }
+      }
+    },
+    "buscar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar"
           }
         }
       }
@@ -2048,6 +2117,29 @@
         }
       }
     },
+    "ciudad": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "City"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciudad"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cidade"
+          }
+        }
+      }
+    },
     "cliente": {
       "extractionState": "manual",
       "localizations": {
@@ -2067,6 +2159,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cliente"
+          }
+        }
+      }
+    },
+    "clientes_coma": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clients (comma separated)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clientes (separados por coma)"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clientes (separados por vírgula)"
           }
         }
       }
@@ -3083,6 +3198,29 @@
         }
       }
     },
+    "dest_auto": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added to every new service"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se agrega solo a cada servicio nuevo"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionado a cada novo serviço"
+          }
+        }
+      }
+    },
     "destinatarios": {
       "extractionState": "manual",
       "localizations": {
@@ -3608,6 +3746,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Escolher"
+          }
+        }
+      }
+    },
+    "eliminar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excluir"
           }
         }
       }
@@ -8166,6 +8327,29 @@
         }
       }
     },
+    "nuevo_cliente": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New client"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuevo cliente"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novo cliente"
+          }
+        }
+      }
+    },
     "nuevo_custodio": {
       "extractionState": "manual",
       "localizations": {
@@ -8185,6 +8369,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Novo escolta"
+          }
+        }
+      }
+    },
+    "nuevo_destinatario": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New recipient"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuevo destinatario"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novo destinatário"
           }
         }
       }
@@ -8948,6 +9155,29 @@
         }
       }
     },
+    "precinto_n": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seal %1$lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Precinto %1$lld"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lacre %1$lld"
+          }
+        }
+      }
+    },
     "precinto_ok": {
       "extractionState": "manual",
       "localizations": {
@@ -9385,6 +9615,29 @@
         }
       }
     },
+    "reg_clientes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clients"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clientes"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clientes"
+          }
+        }
+      }
+    },
     "reg_custodios": {
       "extractionState": "manual",
       "localizations": {
@@ -9404,6 +9657,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Escoltas"
+          }
+        }
+      }
+    },
+    "reg_destinatarios": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recipients"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Destinatarios"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Destinatários"
           }
         }
       }
@@ -9772,6 +10048,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Revisar e editar"
+          }
+        }
+      }
+    },
+    "rif": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tax ID"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RIF / NIT"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CNPJ / RIF"
           }
         }
       }
@@ -10991,6 +11290,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Seguro"
+          }
+        }
+      }
+    },
+    "solo_coordinador": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only the coordinator can change this list."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo el coordinador puede cambiar esta lista."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Só o coordenador pode alterar esta lista."
           }
         }
       }

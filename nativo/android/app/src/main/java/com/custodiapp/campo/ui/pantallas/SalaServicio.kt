@@ -143,7 +143,7 @@ internal fun AccionesSalaServicio(e: Estado, s: Servicio, aviso: SnackbarHostSta
     }
     Destinatarios(e, s, aviso)
     if (avisoVia) DialogoAviso(e, s, aviso) { avisoVia = false }
-    if (editar) DialogoEditarServicio(s, aviso) { editar = false }
+    if (editar) DialogoNuevoServicio(e, aviso, s) { editar = false }
 }
 
 private fun copiar(ctx: Context, t: String) { (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText(ctx.getString(R.string.copiar_enlace), t)) }

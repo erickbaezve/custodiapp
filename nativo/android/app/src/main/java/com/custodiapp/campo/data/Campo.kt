@@ -121,7 +121,7 @@ object Campo {
 
     suspend fun salir() {
         lazo?.cancel(); try { api.post("logout") } catch (e: ErrorApi) {}
-        almacen.cerrarSesion(); publicar()
+        almacen.cerrarSesion(); Pref.ponerBloqueo(false); publicar() // 1.5.10: la huella es de cada usuario: al salir se apaga y el que entre la activa la suya
     }
 
     /* ---------------- cola ---------------- */
@@ -228,8 +228,8 @@ object Campo {
         if (cur.optInt("noLeidoSala", 0) > 0) encolarDoc("set", "chats/$cid", JSONObject(cur.toString()).put("noLeidoSala", 0))
     }
     /** Reporte de la sala: sale directo al cliente (servidor r=reporte_sala, mismo camino que Telegram). */
-    suspend fun reporteSala(sid: String, ubicacion: String, coords: String, estado: String, novedadTipo: String, novedad: String, recibe: String = "", recibeDoc: String = ""): JSONObject {
-        val r = nuevo404 { api.post("reporte_sala", JSONObject().put("servicioId", sid).put("ubicacion", ubicacion).put("coords", coords).put("estado", estado).put("novedadTipo", novedadTipo).put("novedad", novedad).put("recibeNombre", recibe).put("recibeDoc", recibeDoc)) }; pronto(); return r
+    suspend fun reporteSala(sid: String, ubicacion: String, coords: String, estado: String, novedadTipo: String, novedad: String, recibe: String = "", recibeDoc: String = "", fotos: List<String> = emptyList()): JSONObject {
+        val r = nuevo404 { api.post("reporte_sala", JSONObject().put("servicioId", sid).put("ubicacion", ubicacion).put("coords", coords).put("estado", estado).put("novedadTipo", novedadTipo).put("novedad", novedad).put("recibeNombre", recibe).put("recibeDoc", recibeDoc).put("fotos", org.json.JSONArray(fotos))) }; pronto(); return r
     }
     /** 1.5.1: ¿puede crear y cambiar custodios, choferes y camiones? Coordinador siempre; operador si tiene el permiso «registros». */
     fun puedeRegistros(): Boolean = when (almacen.rol) { "admin" -> true; "operador" -> almacen.docs().optJSONObject("perfiles/" + almacen.uid)?.optJSONObject("permisos")?.optBoolean("registros", true) != false; else -> false }

@@ -463,8 +463,8 @@ fun nuevaGuia(docs: JSONObject, cliente: String, hoy: java.time.LocalDate = java
 }
 data class ItemManifiesto(val desc: String, val cant: String, val unidad: String, val peso: String)
 /** Errores antes de guardar (null si está bien): guía repetida o precinto ya asignado. */
-fun validarServicio(docs: JSONObject, numero: String, precintos: List<String>): String? {
-    docs.keys().asSequence().filter { Regex("^servicios/[^/]+$").matches(it) }.mapNotNull { docs.optJSONObject(it) }.forEach { o ->
+fun validarServicio(docs: JSONObject, numero: String, precintos: List<String>, excepto: String = ""): String? {
+    docs.keys().asSequence().filter { Regex("^servicios/[^/]+$").matches(it) && it != "servicios/$excepto" }.mapNotNull { docs.optJSONObject(it) }.forEach { o ->
         if (docNorm(o.optString("numero")) == docNorm(numero)) return "guia:" + numero
         val P = lista(o.opt("precintos")).map { docNorm(it) }
         precintos.firstOrNull { docNorm(it) in P }?.let { return "precinto:" + it + ":" + o.optString("numero") }
@@ -484,3 +484,11 @@ fun completarServicio(docs: JSONObject, o: JSONObject, paradas: List<String>, ma
     o.put("ubicacion", "").put("coords", "")
     return o
 }
+
+/** 1.5.10: al editar, lo que no se toca del servicio guardado (estado, enlace, destinatarios, ubicación, fechas de creación). */
+fun cambiosEdicion(o: JSONObject): JSONObject {
+    listOf("estado", "creado", "creadoPor", "tokenPublico", "correos", "ubicacion", "coords").forEach { o.remove(it) }
+    return o.put("actualizado", ahoraIso())
+}
+/** Itinerario: programados por fecha y hora de salida (los sin fecha al final). */
+fun itinerario(docs: JSONObject): List<Servicio> = serviciosSala(docs, "programados").sortedWith(compareBy<Servicio> { it.d.optString("salidaProg").ifBlank { "9999" } }.thenBy { it.numero })

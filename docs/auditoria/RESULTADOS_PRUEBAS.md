@@ -252,3 +252,10 @@ Pruebas actualizadas: `v1951_puntos_ui` (salida y entrega en `.dptos2`) y `v1987
 
 **Primera corrida:** 3393/3394. MariaDB de pruebas se cayó y se reinició en medio de la prueba de concurrencia («Recovering after a crash»). Se repitió completa: 3394/3394.
 
+## 1.9.99 (28-nov-2026)
+
+**Suite completa:** `python3 herramientas/pruebas_todas.py` → **3414/3414 comprobaciones**, versión 1.9.99 (`pruebas/ultimo_resultado.json`).
+
+**Pruebas nuevas:**
+- `v1999_propuesta_editar.php`: 8/8 (corregir reporte pendiente: custodio el suyo, sala cualquiera y al aprobar; campos y estados válidos; fotos del reporte de la sala).
+- Apps Android 1.5.x: `SalaServicioChatTest`, `NuevoServicioTest`, `SalaTest` (pruebas unitarias del panel de la sala).
