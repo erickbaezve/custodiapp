@@ -64,6 +64,8 @@ import com.custodiapp.campo.data.Estado
 import com.custodiapp.campo.data.Servicio
 import com.custodiapp.campo.data.misServicios
 import com.custodiapp.campo.data.propuestas
+import com.custodiapp.campo.data.rutaCorta
+import com.custodiapp.campo.data.rutaLarga
 import com.custodiapp.campo.data.entregados
 import com.custodiapp.campo.data.operador
 import com.custodiapp.campo.data.entregadoEn
@@ -127,15 +129,15 @@ fun PantallaInicio(e: Estado, abrirChat: () -> Unit = {}, abrir: (String) -> Uni
                     item(key = "sala") { Box(Modifier.animateItem().aparecer(0)) { TarjetaSala(e, servicios.firstNotNullOfOrNull { it.operador }, abrirChat) }; Spacer(Modifier.height(8.dp)) }
                     if (servicios.isEmpty()) item { Vacio(stringResource(R.string.sin_servicios)) }
                     val (hero, resto) = servicios.firstOrNull() to servicios.drop(1)
-                    hero?.let { s -> item(key = "hero") { Box(Modifier.animateItem().aparecer(1)) { Protagonista(s) { abrir(s.id) } }; Spacer(Modifier.height(8.dp)) } }
+                    hero?.let { s -> item(key = "hero") { Box(Modifier.animateItem().aparecer(1)) { Protagonista(s, s.rutaCorta(e.docs)) { abrir(s.id) } }; Spacer(Modifier.height(8.dp)) } }
                     itemsIndexed(resto, key = { _, s -> s.id }) { i, s ->
                         ListItem(
                             modifier = Modifier.animateItem().aparecer(i + 2),
                             onClick = { abrir(s.id) }, shapes = ListItemDefaults.segmentedShapes(i, resto.size), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp), colors = com.custodiapp.campo.ui.coloresSegmento(),
                             leadingContent = { FormaEstado(s.estado, 38) },
-                            supportingContent = { Text(listOf(stringResource(R.string.guia) + " " + s.numero, s.placa, nombreEstado(s.estado)).filter { it.isNotBlank() }.joinToString(" · ")) },
+                            supportingContent = { Column { Text(s.rutaLarga(), maxLines = 1, overflow = TextOverflow.Ellipsis); Text(listOf(stringResource(R.string.guia) + " " + s.numero, s.placa, nombreEstado(s.estado)).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodySmall) } },
                             trailingContent = { Icon(Icons.AutoMirrored.Rounded.ArrowForward, null) },
-                        ) { Text("${s.origen} → ${s.destino}", style = MaterialTheme.typography.titleMediumEmphasized, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        ) { Text(s.rutaCorta(e.docs), style = MaterialTheme.typography.headlineSmallEmphasized, maxLines = 1) }
                     }
                 } else if (pestana == 2) {
                     item(key = "busca") { OutlinedTextField(busca, { busca = it }, placeholder = { Text(stringResource(R.string.buscar_entregados)) }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp), shape = MaterialTheme.shapes.extraLarge, leadingIcon = { Icon(Icons.Rounded.Search, null) }) }
@@ -180,7 +182,7 @@ private fun Vacio(t: String) { Text(t, Modifier.padding(24.dp), style = Material
 /** El servicio en curso, protagonista: gran contenedor de color, forma de estado grande y un botón que se deforma al tocarlo. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun Protagonista(s: Servicio, alTocar: () -> Unit) {
+fun Protagonista(s: Servicio, corta: String, alTocar: () -> Unit) {
     val (fondo, tinta) = colorEstado(s.estado)
     Card(onClick = alTocar, shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = fondo, contentColor = tinta), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = 18.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -194,8 +196,9 @@ fun Protagonista(s: Servicio, alTocar: () -> Unit) {
                     Text(stringResource(R.string.guia) + " " + s.numero + " · " + s.placa, style = MaterialTheme.typography.bodyMedium)
                 }
             }
-            Text(s.origen, style = MaterialTheme.typography.headlineSmallEmphasized, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text("→ " + s.destino, style = MaterialTheme.typography.headlineSmallEmphasized, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // ruta abreviada en grande (VRS → SAT) y la completa debajo, más pequeña
+            Text(corta, style = MaterialTheme.typography.displaySmallEmphasized, maxLines = 1)
+            Text(s.rutaLarga(), style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (s.ubicacion.isNotBlank()) Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.Place, null, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text(s.ubicacion, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -224,5 +227,5 @@ private fun FilaEntregado(s: Servicio, i: Int, n: Int) {
                 else Text(stringResource(R.string.sin_cumplido), style = MaterialTheme.typography.bodySmall)
             }
         },
-    ) { Text("${s.origen} → ${s.destino}", style = MaterialTheme.typography.titleMediumEmphasized, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+    ) { Column { Text(s.rutaCorta(Campo.almacen.docs()), style = MaterialTheme.typography.titleLargeEmphasized, maxLines = 1); Text(s.rutaLarga(), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis) } }
 }

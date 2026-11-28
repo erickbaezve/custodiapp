@@ -97,6 +97,8 @@ import com.custodiapp.campo.data.estadoDe
 import com.custodiapp.campo.data.paradaOpciones
 import com.custodiapp.campo.data.paradaProx
 import com.custodiapp.campo.data.validar
+import com.custodiapp.campo.data.rutaCorta
+import com.custodiapp.campo.data.rutaLarga
 import com.custodiapp.campo.ui.idioma
 import com.custodiapp.campo.ui.nombreEstado
 import com.custodiapp.campo.ui.nombreNovedad
@@ -179,7 +181,7 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
     val titulo = stringResource(when (modo) { Modo.ENTREGA -> R.string.registrar_entrega; Modo.PARADA -> if (parada?.accion == "salio") R.string.reanudar_marcha else R.string.registrar_parada; Modo.ESPERA -> R.string.ya_en_salida; Modo.INICIO -> R.string.reporte_inicio; else -> R.string.nuevo_reporte })
 
     Scaffold(topBar = {
-        MediumFlexibleTopAppBar(title = { Text(titulo, style = MaterialTheme.typography.headlineSmallEmphasized) }, subtitle = { Text("${s.origen} → ${s.destino} · ${s.placa}") },
+        MediumFlexibleTopAppBar(title = { Text(titulo, style = MaterialTheme.typography.headlineSmallEmphasized) }, subtitle = { Text(s.rutaCorta(e.docs) + " · " + s.rutaLarga() + " · " + s.placa, maxLines = 2) },
             navigationIcon = { IconButton(volver) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.atras)) } })
     }) { pad ->
         Column(Modifier.fillMaxSize().padding(pad).imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

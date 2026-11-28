@@ -81,6 +81,8 @@ import com.custodiapp.campo.data.destinoCoords
 import com.custodiapp.campo.data.paradaProx
 import com.custodiapp.campo.data.propuestas
 import com.custodiapp.campo.data.reportesDe
+import com.custodiapp.campo.data.rutaCorta
+import com.custodiapp.campo.data.rutaLarga
 import com.custodiapp.campo.data.avance
 import com.custodiapp.campo.data.origenDir
 import com.custodiapp.campo.data.destinoDir
@@ -119,8 +121,8 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
     val precOk = stringResource(R.string.precinto_ok, "%s"); val precMal = stringResource(R.string.precinto_mal, "%s")
     Scaffold(
         topBar = {
-            MediumFlexibleTopAppBar(title = { Text("${s.origen} → ${s.destino}", style = MaterialTheme.typography.headlineSmallEmphasized, maxLines = 2) },
-                subtitle = { Text(listOf(stringResource(R.string.guia) + " " + s.numero, s.cliente).filter { it.isNotBlank() }.joinToString(" · ")) },
+            MediumFlexibleTopAppBar(title = { Text(s.rutaCorta(e.docs), style = MaterialTheme.typography.headlineLargeEmphasized, maxLines = 1) },
+                subtitle = { Text(s.rutaLarga() + "\n" + listOf(stringResource(R.string.guia) + " " + s.numero, s.cliente).filter { it.isNotBlank() }.joinToString(" · "), maxLines = 3) },
                 navigationIcon = { IconButton(volver) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.atras)) } })
         },
         snackbarHost = { SnackbarHost(aviso) },

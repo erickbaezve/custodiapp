@@ -25,6 +25,24 @@ def novedades():
     if falta: sys.exit("Faltan traducciones de novedades: " + ", ".join(falta) + " (agréguelas en EXTRA)")
     return [((g,) + D[g], [((n,) + D[n], e) for n, e in it]) for g, it in nov]
 
+def ciudades():
+    """Códigos de ciudad de la web (PAIS_CIU por país e IATA): «Ciudad (Estado)» -> código. Los mismos que muestra la web (VRS → SAT)."""
+    h = (R / "app/rastreo.html").read_text(encoding="utf-8")
+    def objeto(nombre):
+        a = h.index("var " + nombre + "="); b = a + len("var " + nombre + "="); prof = 0
+        for k in range(b, len(h)):
+            if h[k] == "{": prof += 1
+            elif h[k] == "}":
+                prof -= 1
+                if prof == 0: return json.loads(h[b:k + 1])
+    C = {}
+    for pais, filas in objeto("PAIS_CIU").items():
+        for r in filas:
+            n, e, _, _, c = (r.split("|") + ["", "", "", "", ""])[:5]
+            if c: C.setdefault(n + (" (" + e + ")" if e else ""), c)
+    for k, v in objeto("IATA").items(): C.setdefault(k, v)
+    return C
+
 def xml_txt(t): return escape(t).replace("'", "\\'").replace('"', '\\"')
 def kstr(t): return json.dumps(t, ensure_ascii=False)
 def ios_fmt(t): return re.sub(r"%(\d)\$d", r"%\1$lld", re.sub(r"%(\d)\$s", r"%\1$@", t))
@@ -65,6 +83,15 @@ def main():
         sw.append("    ]),")
     sw.append("]")
     (ios / "Novedades.swift").write_text("\n".join(sw) + "\n", encoding="utf-8")
-    print(f"Textos nativos: {len(T)} textos × 3 idiomas, {sum(len(it) for _, it in N)} novedades")
+    C = ciudades()
+    kc = ["// Generado por herramientas/gen_textos_nativos.py (PAIS_CIU e IATA de app/rastreo.html): no editar a mano", "package com.custodiapp.campo.data", "",
+          "/** Código corto de cada ciudad (como la web): «Villa Del Rosario (Norte de Santander)» -> «VRS». */", "val CODIGOS_CIUDAD: Map<String, String> = hashMapOf("]
+    kc += [f"    {kstr(k)} to {kstr(v)}," for k, v in sorted(C.items())]
+    kc.append(")")
+    (R / "nativo/android/app/src/main/java/com/custodiapp/campo/data/Ciudades.kt").write_text("\n".join(kc) + "\n", encoding="utf-8")
+    sc = ["// Generado por herramientas/gen_textos_nativos.py (PAIS_CIU e IATA de app/rastreo.html): no editar a mano", "import Foundation", "",
+          "let CODIGOS_CIUDAD: [String: String] = ["] + [f"    {kstr(k)}: {kstr(v)}," for k, v in sorted(C.items())] + ["]"]
+    (R / "nativo/ios/Campo/Ciudades.swift").write_text("\n".join(sc) + "\n", encoding="utf-8")
+    print(f"Textos nativos: {len(T)} textos × 3 idiomas, {sum(len(it) for _, it in N)} novedades, {len(C)} códigos de ciudad")
 
 if __name__ == "__main__": main()

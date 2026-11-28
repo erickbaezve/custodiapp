@@ -205,3 +205,27 @@ fun Servicio.avance(): Float {
     val hechos = 1f + P.sumOf { (if (it.salio != null) 1.0 else if (it.llego != null) 0.5 else 0.0) }.toFloat()
     return (hechos / pasos).coerceIn(0.05f, 0.95f)
 }
+
+/* ---------- 1.2.2: ruta abreviada (como la web: VRS → SAT) ---------- */
+/** Abreviatura automática de la web (abrAuto): 3 iniciales, o inicial + 2 letras; sin «de, del, la…». */
+fun abrAuto(n: String): String {
+    val w = java.text.Normalizer.normalize(n.substringBefore(" ("), java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}"), "").uppercase()
+        .replace(Regex("[^A-Z0-9 ]"), " ").split(Regex("\\s+")).filter { it.isNotEmpty() }
+    var x = w.filter { !Regex("^(DE|DEL|LA|LAS|LOS|EL|Y|DA|DO|DOS|DAS)$").matches(it) }; if (x.isEmpty()) x = w; if (x.isEmpty()) return ""
+    if (x.size >= 3) return x.take(3).joinToString("") { it.take(1) }
+    if (x.size == 2) return (x[0].take(1) + x[1].take(2)).take(3)
+    val p = x[0]; val c = p.drop(1).replace(Regex("[AEIOU]"), "")
+    return (p.take(1) + if (c.length >= 2) c.take(2) else p.drop(1).take(2)).take(3)
+}
+/** Código de la ciudad, en el orden de la web: tabla del país e IATA, código del catálogo de la empresa, abreviatura automática. */
+fun abrevCiudad(c: String, docs: JSONObject): String {
+    if (c.isBlank()) return ""
+    CODIGOS_CIUDAD[c]?.let { return it }
+    val cat = docs.optJSONObject("catalogo/general")?.optJSONArray("ciudades") ?: docs.optJSONObject("config/general")?.optJSONArray("ciudades")
+    if (cat != null) for (i in 0 until cat.length()) { val x = cat.optJSONObject(i) ?: continue
+        val n = x.optString("nombre") + if (x.optString("estado").isNotEmpty()) " (" + x.optString("estado") + ")" else ""
+        if (n == c && x.optString("codigo").isNotBlank()) return x.optString("codigo").uppercase().replace(Regex("[^A-Z0-9]"), "").take(4) }
+    return abrAuto(c)
+}
+fun Servicio.rutaCorta(docs: JSONObject) = abrevCiudad(origen, docs).ifEmpty { "—" } + " → " + abrevCiudad(destino, docs).ifEmpty { "—" }
+fun Servicio.rutaLarga() = origen.substringBefore(" (") + " → " + destino.substringBefore(" (")

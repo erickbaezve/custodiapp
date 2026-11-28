@@ -3,6 +3,8 @@ package com.custodiapp.campo
 import com.custodiapp.campo.data.Servicio
 import com.custodiapp.campo.data.avisos
 import com.custodiapp.campo.data.avance
+import com.custodiapp.campo.data.rutaCorta
+import com.custodiapp.campo.data.rutaLarga
 import com.custodiapp.campo.data.chatId
 import com.custodiapp.campo.data.enOrigen
 import com.custodiapp.campo.data.enlaceCumplido
@@ -47,6 +49,16 @@ class PanelTest {
         val a = com.custodiapp.campo.ui.code128("261126-001")
         assertEquals(11 * (1 + 10 + 1) + 13, a.sum())
         assertEquals(listOf(2, 1, 1, 2, 1, 4), a.take(6)) // símbolo 104 (Start B) = "211214"
+    }
+    @Test fun rutaAbreviadaComoLaWeb() {
+        val d = JSONObject().put("catalogo/general", JSONObject("""{"ciudades":[{"nombre":"Villa Del Rosario","estado":"Norte de Santander","codigo":"vrs"}]}"""))
+        assertEquals("VRS", com.custodiapp.campo.data.abrevCiudad("Villa Del Rosario (Norte de Santander)", d)) // catálogo de la empresa
+        assertEquals("BOG", com.custodiapp.campo.data.abrevCiudad("Bogotá (Cundinamarca)", d))                 // tabla del país
+        assertEquals("SAT", com.custodiapp.campo.data.abrAuto("San Antonio del Tachira (Tachira)"))           // automática (sin «del»)
+        assertEquals("MRD", com.custodiapp.campo.data.abrAuto("Mérida"))
+        val s = Servicio("a", JSONObject("""{"origen":"Villa Del Rosario (Norte de Santander)","destino":"San Antonio del Tachira (Tachira)"}"""))
+        assertEquals("VRS → SAT", s.rutaCorta(d))
+        assertEquals("Villa Del Rosario → San Antonio del Tachira", s.rutaLarga())
     }
     @Test fun avanceDelServicio() {
         assertEquals(0.03f, Servicio("a", JSONObject("""{"estado":"programado"}""")).avance(), 0.001f)
