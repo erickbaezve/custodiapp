@@ -563,5 +563,200 @@
 "No se pudo cargar la verificación de Google. Revise la conexión y toque «Reintentar».",
 "Google verification could not load. Check the connection and tap «Retry».",
 "Não foi possível carregar a verificação do Google. Verifique a conexão e toque em «Tentar de novo»."
+],
+"sala_titulo": [
+"Sala de control · atención 24 h",
+"Control room · 24 h service",
+"Sala de controle · atendimento 24 h"
+],
+"sala_nombre": [
+"Sala de control",
+"Control room",
+"Sala de controle"
+],
+"llamar": [
+"Llamar",
+"Call",
+"Ligar"
+],
+"whatsapp": [
+"WhatsApp",
+"WhatsApp",
+"WhatsApp"
+],
+"chat_sala": [
+"Chat con la sala",
+"Chat with the control room",
+"Chat com a sala"
+],
+"chat_escribir": [
+"Escriba un mensaje",
+"Type a message",
+"Escreva uma mensagem"
+],
+"chat_enviar": [
+"Enviar",
+"Send",
+"Enviar"
+],
+"chat_vacio": [
+"Aún no hay mensajes. Escriba a la sala de control cuando lo necesite.",
+"No messages yet. Write to the control room whenever you need.",
+"Ainda não há mensagens. Escreva para a sala de controle quando precisar."
+],
+"chat_usted": [
+"Usted",
+"You",
+"Você"
+],
+"le_monitorea": [
+"Le monitorea",
+"Monitored by",
+"Monitorado por"
+],
+"operador_turno": [
+"Operador de turno",
+"Operator on duty",
+"Operador de plantão"
+],
+"camion": [
+"Camión",
+"Truck",
+"Caminhão"
+],
+"ultima_ubicacion": [
+"Última ubicación",
+"Last location",
+"Última localização"
+],
+"sin_reportar": [
+"Sin reportar",
+"Not reported",
+"Sem relatório"
+],
+"aviso_via": [
+"Aviso de vía",
+"Road alert",
+"Aviso de via"
+],
+"navegar_salida": [
+"Navegar a la salida",
+"Navigate to departure",
+"Navegar até a saída"
+],
+"navegar_destino": [
+"Navegar al destino",
+"Navigate to destination",
+"Navegar até o destino"
+],
+"ya_en_salida": [
+"Ya estoy en el punto de salida (esperando la carga)",
+"I'm at the departure point (waiting for the load)",
+"Já estou no ponto de saída (aguardando a carga)"
+],
+"reporte_inicio": [
+"Enviar reporte de inicio de ruta",
+"Send trip start report",
+"Enviar relatório de início de rota"
+],
+"enviar_reporte_btn": [
+"Enviar reporte",
+"Send report",
+"Enviar relatório"
+],
+"entrega_pendiente": [
+"Entrega pendiente de aprobación",
+"Delivery pending approval",
+"Entrega aguardando aprovação"
+],
+"escanear_precinto": [
+"Escanear precinto",
+"Scan seal",
+"Escanear lacre"
+],
+"ver_historial": [
+"Ver historial",
+"View history",
+"Ver histórico"
+],
+"precinto_ok": [
+"✔ El precinto %1$s coincide con el registrado.",
+"✔ Seal %1$s matches the registered one.",
+"✔ O lacre %1$s coincide com o registrado."
+],
+"precinto_mal": [
+"⚠ El precinto %1$s NO coincide con el registrado. Se avisó a la sala de control.",
+"⚠ Seal %1$s does NOT match the registered one. The control room was notified.",
+"⚠ O lacre %1$s NÃO coincide com o registrado. A sala de controle foi avisada."
+],
+"sin_precinto": [
+"Sin precinto",
+"No seal",
+"Sem lacre"
+],
+"entregados": [
+"Entregados",
+"Delivered",
+"Entregues"
+],
+"buscar_entregados": [
+"Buscar: guía, placa, cliente, ruta, fecha…",
+"Search: waybill, plate, client, route, date…",
+"Buscar: guia, placa, cliente, rota, data…"
+],
+"descargar_cumplido": [
+"Descargar cumplido",
+"Download proof of delivery",
+"Baixar comprovante"
+],
+"ver_seguimiento": [
+"Ver seguimiento",
+"View tracking",
+"Ver rastreamento"
+],
+"sin_cumplido": [
+"El cumplido estará disponible cuando la sala envíe el reporte de entrega.",
+"The proof of delivery will be available once the control room sends the delivery report.",
+"O comprovante estará disponível quando a sala enviar o relatório de entrega."
+],
+"sin_entregados": [
+"Aún no tiene servicios entregados.",
+"You have no delivered services yet.",
+"Você ainda não tem serviços entregues."
+],
+"historial_titulo": [
+"Historial del servicio",
+"Service history",
+"Histórico do serviço"
+],
+"historial_vacio": [
+"Todavía no hay reportes aprobados en este servicio.",
+"There are no approved reports on this service yet.",
+"Ainda não há relatórios aprovados neste serviço."
+],
+"aprobado_por": [
+"Aprobado por %1$s",
+"Approved by %1$s",
+"Aprovado por %1$s"
+],
+"sms_permiso": [
+"Sin señal, la app puede enviar su ubicación por SMS a la sala. Permita enviar SMS.",
+"Without signal, the app can send your location to the control room by SMS. Allow sending SMS.",
+"Sem sinal, o app pode enviar sua localização à sala por SMS. Permita enviar SMS."
+],
+"sms_activo": [
+"Sin señal: su ubicación se envía por SMS cada %1$d min.",
+"No signal: your location is sent by SMS every %1$d min.",
+"Sem sinal: sua localização é enviada por SMS a cada %1$d min."
+],
+"reportes_tab": [
+"Reportes",
+"Reports",
+"Relatórios"
+],
+"servicios_tab": [
+"Servicios",
+"Services",
+"Serviços"
 ]
 }

@@ -64,6 +64,17 @@ import com.custodiapp.campo.data.Estado
 import com.custodiapp.campo.data.Servicio
 import com.custodiapp.campo.data.misServicios
 import com.custodiapp.campo.data.propuestas
+import com.custodiapp.campo.data.entregados
+import com.custodiapp.campo.data.operador
+import com.custodiapp.campo.data.entregadoEn
+import com.custodiapp.campo.data.enlaceCumplido
+import com.custodiapp.campo.data.enlaceSeguimiento
+import androidx.compose.material.icons.rounded.TaskAlt
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.ui.platform.LocalContext
 import com.custodiapp.campo.ui.ChipConexion
 import com.custodiapp.campo.ui.FormaEstado
 import com.custodiapp.campo.ui.colorEstado
@@ -80,11 +91,11 @@ import org.json.JSONObject
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun PantallaInicio(e: Estado, abrir: (String) -> Unit) {
+fun PantallaInicio(e: Estado, abrirChat: () -> Unit = {}, abrir: (String) -> Unit) {
     val perfil = e.docs.optJSONObject("perfiles/" + Campo.almacen.uid) ?: JSONObject()
     val nombre = perfil.optString("nombre").ifEmpty { Campo.almacen.nombre }.substringBefore(' ')
     val servicios = misServicios(e.docs, perfil)
-    var pestana by remember { mutableIntStateOf(0) }; var salir by remember { mutableStateOf(false) }; var actualizando by remember { mutableStateOf(false) }
+    var pestana by remember { mutableIntStateOf(0) }; var busca by remember { mutableStateOf("") }; var salir by remember { mutableStateOf(false) }; var actualizando by remember { mutableStateOf(false) }
     val desp = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(); val alc = rememberCoroutineScope(); val tirar = rememberPullToRefreshState()
     Scaffold(
         modifier = Modifier.nestedScroll(desp.nestedScrollConnection),
@@ -98,8 +109,9 @@ fun PantallaInicio(e: Estado, abrir: (String) -> Unit) {
         },
         bottomBar = {
             ShortNavigationBar {
-                ShortNavigationBarItem(pestana == 0, { pestana = 0 }, { Icon(Icons.Rounded.LocalShipping, null) }, { Text(stringResource(R.string.mis_servicios)) })
-                ShortNavigationBarItem(pestana == 1, { pestana = 1 }, { Icon(Icons.Rounded.Inbox, null) }, { Text(stringResource(R.string.reportes_enviados)) })
+                ShortNavigationBarItem(pestana == 0, { pestana = 0 }, { Icon(Icons.Rounded.LocalShipping, null) }, { Text(stringResource(R.string.servicios_tab)) })
+                ShortNavigationBarItem(pestana == 1, { pestana = 1 }, { Icon(Icons.Rounded.Inbox, null) }, { Text(stringResource(R.string.reportes_tab)) })
+                ShortNavigationBarItem(pestana == 2, { pestana = 2 }, { Icon(Icons.Rounded.TaskAlt, null) }, { Text(stringResource(R.string.entregados)) })
             }
         },
     ) { pad ->
@@ -111,6 +123,7 @@ fun PantallaInicio(e: Estado, abrir: (String) -> Unit) {
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = pad.calculateBottomPadding() + 16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 item { ChipConexion(e); Spacer(Modifier.height(4.dp)) }
                 if (pestana == 0) {
+                    item(key = "sala") { TarjetaSala(e, servicios.firstNotNullOfOrNull { it.operador }, abrirChat); Spacer(Modifier.height(8.dp)) }
                     if (servicios.isEmpty()) item { Vacio(stringResource(R.string.sin_servicios)) }
                     val (hero, resto) = servicios.firstOrNull() to servicios.drop(1)
                     hero?.let { s -> item(key = "hero") { Protagonista(s) { abrir(s.id) }; Spacer(Modifier.height(8.dp)) } }
@@ -122,8 +135,14 @@ fun PantallaInicio(e: Estado, abrir: (String) -> Unit) {
                             trailingContent = { Icon(Icons.AutoMirrored.Rounded.ArrowForward, null) },
                         ) { Text("${s.origen} → ${s.destino}", style = MaterialTheme.typography.titleMediumEmphasized, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                     }
+                } else if (pestana == 2) {
+                    item(key = "busca") { OutlinedTextField(busca, { busca = it }, placeholder = { Text(stringResource(R.string.buscar_entregados)) }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp), shape = MaterialTheme.shapes.extraLarge, leadingIcon = { Icon(Icons.Rounded.Search, null) }) }
+                    val E = entregados(e.docs, perfil, busca)
+                    if (E.isEmpty()) item { Vacio(stringResource(R.string.sin_entregados)) }
+                    itemsIndexed(E, key = { _, s -> "e" + s.id }) { i, s -> FilaEntregado(s, i, E.size) }
                 } else {
-                    val P = propuestas(e.docs, Campo.almacen.uid)
+                    val activos = servicios.map { it.id }.toSet()
+                    val P = propuestas(e.docs, Campo.almacen.uid).filter { it.second.optString("servicioId") in activos }
                     if (P.isEmpty()) item { Vacio("—") }
                     itemsIndexed(P, key = { _, p -> p.first }) { i, (_, p) ->
                         val rev = p.optString("rev")
@@ -183,4 +202,23 @@ fun Protagonista(s: Servicio, alTocar: () -> Unit) {
             }
         }
     }
+}
+
+/** Servicio entregado: ruta, guía, fecha de entrega y «Descargar cumplido» (pantalla de descarga del enlace público, como en el correo). */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun FilaEntregado(s: Servicio, i: Int, n: Int) {
+    val ctx = LocalContext.current; val cum = enlaceCumplido(Campo.almacen.servidor, s)
+    ListItem(onClick = { abrir(ctx, enlaceSeguimiento(Campo.almacen.servidor, s)) }, enabled = true, shapes = ListItemDefaults.segmentedShapes(i, n), colors = com.custodiapp.campo.ui.coloresSegmento(),
+        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+        leadingContent = { FormaEstado("entregado", 38) },
+        overlineContent = { Text(s.entregadoEn.take(16).replace('T', ' ')) },
+        supportingContent = {
+            Column {
+                Text(listOf(stringResource(R.string.guia) + " " + s.numero, s.placa, s.cliente).filter { it.isNotBlank() }.joinToString(" · "), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (cum.isNotEmpty()) FilledTonalButton({ abrir(ctx, cum) }, shapes = ButtonDefaults.shapes(), modifier = Modifier.padding(top = 4.dp)) { Icon(Icons.Rounded.Download, null, Modifier.size(18.dp)); Text(" " + stringResource(R.string.descargar_cumplido)) }
+                else Text(stringResource(R.string.sin_cumplido), style = MaterialTheme.typography.bodySmall)
+            }
+        },
+    ) { Text("${s.origen} → ${s.destino}", style = MaterialTheme.typography.titleMediumEmphasized, maxLines = 1, overflow = TextOverflow.Ellipsis) }
 }

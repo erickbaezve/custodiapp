@@ -27,9 +27,11 @@ class CapturasTest {
         Campo.almacen.uid = "u1"; Campo.almacen.nombre = "Billy Loaiza"
         val d = JSONObject()
             .put("perfiles/u1", JSONObject("""{"nombre":"Billy Loaiza Ceballos","escoltaId":"e1","documento":"12345678"}"""))
-            .put("config/general", JSONObject("""{"marca":{"nombre":"Custodias del Llano","tel":"+584120000000"}}"""))
+            .put("config/general", JSONObject("""{"marca":{"nombre":"Custodias del Llano","tel":"+584120000000","wa":"+584120000000"}}"""))
+            .put("chats/e1", JSONObject("""{"noLeidoEsc":1}""")).put("chats/e1/msgs/m1", JSONObject("""{"t":"2026-11-28T10:00:00Z","de":"escolta","texto":"Ya salimos del patio"}""")).put("chats/e1/msgs/m2", JSONObject("""{"t":"2026-11-28T10:05:00Z","de":"sala","nombre":"María Gómez","texto":"Recibido. Avise al llegar al peaje."}"""))
+            .put("servicios/s9", JSONObject("""{"numero":"261120-004","placa":"XYZ987","cliente":"Agroindustrial Llanos C.A.","origen":"Cúcuta","destino":"Mérida","estado":"entregado","entregadoEn":"2026-11-20T18:10:00Z","tokenPublico":"abc","escolta":{"escId":"e1"}}"""))
             .put("servicios/s1", JSONObject("""{"numero":"261126-001","placa":"SFZ01G","cliente":"Agroindustrial Llanos C.A.","origen":"Villa del Rosario","destino":"San Antonio del Táchira","estado":"ruta","ubicacion":"Peaje La Parada","inicioRuta":"2026-11-26T15:00:00Z",
-                "escolta":{"escId":"e1","nombre":"Billy Loaiza Ceballos"},"conductor":{"nombre":"Erick Baez"},"precintos":["2047489520","1967699220"],"paradasP":[{"nombre":"La Parada"},{"nombre":"Bomba Ureña"}],"paradasEst":[{"llego":"2026-11-26T15:40:00Z"}]}"""))
+                "escolta":{"escId":"e1","nombre":"Billy Loaiza Ceballos","tel":"+573000000000"},"conductor":{"nombre":"Erick Baez","tel":"+573111111111"},"marca":"Chevrolet NPR","operador":{"nombre":"María Gómez","tel":"+584121112233"},"avisos":[{"t":"${java.time.Instant.now()}","texto":"Vía cerrada a la altura de Ureña, tomen el desvío","lugar":"Ureña","por":"María Gómez"}],"precintos":["2047489520","1967699220"],"paradasP":[{"nombre":"La Parada"},{"nombre":"Bomba Ureña"}],"paradasEst":[{"llego":"2026-11-26T15:40:00Z"}]}"""))
             .put("servicios/s2", JSONObject("""{"numero":"261126-002","placa":"AB123CD","cliente":"Distribuidora El Sol","origen":"Cúcuta","destino":"Barinas","estado":"programado","escolta":{"escId":"e1"}}"""))
             .put("servicios/s1/reportes/r1", JSONObject("""{"t":"2026-11-26T15:40:00Z","ubicacion":"Peaje La Parada","novedadTipo":"Parada autorizada (programada)","estado":"detenido"}"""))
             .put("propuestas/u1/items/p1", JSONObject("""{"t":"2026-11-26T15:40:00Z","numero":"261126-001","ubicacion":"Peaje La Parada","novedadTipo":"Parada autorizada (programada)","estado":"detenido","rev":"aprobado"}"""))
@@ -47,6 +49,8 @@ class CapturasTest {
         val png = com.custodiapp.campo.ui.pantallas.firmaPng(t); val bm = android.graphics.BitmapFactory.decodeByteArray(png, 0, png.size)
         org.junit.Assert.assertEquals(1440, bm.width); org.junit.Assert.assertEquals(600, bm.height)
     }
+    @Test fun chat() { val e = estado(); foto("10_chat") { com.custodiapp.campo.ui.pantallas.PantallaChat(e) {} } }
+    @Config(qualifiers = "es-rES-w411dp-h1600dp-xxhdpi") @Test fun servicioLargo() { val e = estado(); foto("11_servicio_completo") { PantallaServicio(e, "s1", {}) {} } }
     @Config(qualifiers = "+night") @Test fun inicioOscuro() { val e = estado(); foto("7_inicio_oscuro") { androidx.compose.material3.Surface(color = androidx.compose.material3.MaterialTheme.colorScheme.background) { PantallaInicio(e) {} } } }
     @Config(qualifiers = "+night") @Test fun ingresoOscuro() { estado(); Campo.almacen.token = ""; foto("8_ingreso_oscuro") { androidx.compose.material3.Surface(color = androidx.compose.material3.MaterialTheme.colorScheme.background) { com.custodiapp.campo.ui.pantallas.PantallaIngreso {} } } }
     @Config(qualifiers = "+night") @Test fun entregaOscuro() { val e = estado(); foto("9_entrega_oscuro") { androidx.compose.material3.Surface(color = androidx.compose.material3.MaterialTheme.colorScheme.background) { PantallaReporte(e, "s1", Modo.ENTREGA) {} } } }

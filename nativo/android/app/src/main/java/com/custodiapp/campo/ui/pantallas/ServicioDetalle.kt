@@ -1,13 +1,13 @@
 package com.custodiapp.campo.ui.pantallas
 
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,132 +20,193 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.AddComment
 import androidx.compose.material.icons.rounded.Call
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Draw
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.HourglassTop
 import androidx.compose.material.icons.rounded.LocalParking
+import androidx.compose.material.icons.rounded.Navigation
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.QrCodeScanner
+import androidx.compose.material.icons.rounded.Send
 import androidx.compose.material.icons.rounded.Sos
+import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.FloatingToolbarDefaults
-import androidx.compose.material3.HorizontalFloatingToolbar
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumFlexibleTopAppBar
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TooltipBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.custodiapp.campo.R
 import com.custodiapp.campo.data.Campo
 import com.custodiapp.campo.data.ErrorApi
 import com.custodiapp.campo.data.Estado
 import com.custodiapp.campo.data.Servicio
+import com.custodiapp.campo.data.avisos
+import com.custodiapp.campo.data.enOrigen
+import com.custodiapp.campo.data.enlaceNavegar
+import com.custodiapp.campo.data.entregaPendiente
+import com.custodiapp.campo.data.inicioRuta
+import com.custodiapp.campo.data.marca
+import com.custodiapp.campo.data.operador
+import com.custodiapp.campo.data.origenCoords
+import com.custodiapp.campo.data.destinoCoords
 import com.custodiapp.campo.data.paradaProx
+import com.custodiapp.campo.data.propuestas
 import com.custodiapp.campo.data.reportesDe
 import com.custodiapp.campo.ui.FormaEstado
 import com.custodiapp.campo.ui.nombreEstado
 import com.custodiapp.campo.ui.nombreNovedad
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import kotlinx.coroutines.launch
 
 /** Modo del formulario de reporte que abre cada botón. */
-enum class Modo { REPORTE, PARADA, ENTREGA }
+enum class Modo { REPORTE, PARADA, ENTREGA, ESPERA, INICIO }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+/*
+ * Detalle del servicio con los botones del panel web del custodio, por orden de importancia según el momento:
+ * antes de llegar al origen «Navegar a la salida» y «Ya estoy en el punto de salida»; en el origen, el reporte de inicio;
+ * en ruta primero «Enviar reporte» (el más grande), luego «Navegar al destino», «Registrar entrega», parada, precinto, pánico e historial.
+ */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
 @Composable
-fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, reportar: (Modo) -> Unit) {
+fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -> Unit = {}, chat: () -> Unit = {}, reportar: (Modo) -> Unit) {
     val d = e.docs.optJSONObject("servicios/$sid") ?: run { volver(); return }
     val s = Servicio(sid, d); val ctx = LocalContext.current
     val aviso = remember { SnackbarHostState() }; val alc = rememberCoroutineScope()
+    val props = propuestas(e.docs, Campo.almacen.uid).map { it.second }
+    val enRuta = s.inicioRuta.isNotEmpty(); val origen = enOrigen(s, props); val antes = !enRuta && !origen
     val msgOk = stringResource(R.string.panico_enviado); val msgMal = stringResource(R.string.panico_error)
+    val precOk = stringResource(R.string.precinto_ok, "%s"); val precMal = stringResource(R.string.precinto_mal, "%s")
     Scaffold(
         topBar = {
-            MediumFlexibleTopAppBar(title = { Text("${s.origen} → ${s.destino}", style = MaterialTheme.typography.headlineSmallEmphasized, maxLines = 2) }, subtitle = { Text(stringResource(R.string.guia) + " " + s.numero + " · " + s.placa) },
+            MediumFlexibleTopAppBar(title = { Text("${s.origen} → ${s.destino}", style = MaterialTheme.typography.headlineSmallEmphasized, maxLines = 2) },
+                subtitle = { Text(listOf(stringResource(R.string.guia) + " " + s.numero, s.cliente).filter { it.isNotBlank() }.joinToString(" · ")) },
                 navigationIcon = { IconButton(volver) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.atras)) } })
         },
         snackbarHost = { SnackbarHost(aviso) },
     ) { pad ->
-        Box(Modifier.fillMaxSize().padding(top = pad.calculateTopPadding())) {
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 120.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                item {
-                    Card(shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
-                        Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            FormaEstado(s.estado, 48); Spacer(Modifier.width(12.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(nombreEstado(s.estado), style = MaterialTheme.typography.titleLargeEmphasized)
-                                if (s.ubicacion.isNotBlank()) Text(s.ubicacion, style = MaterialTheme.typography.bodyLarge)
-                            }
+        LazyColumn(Modifier.fillMaxSize().padding(top = pad.calculateTopPadding()), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // estado actual
+            item {
+                Card(shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+                    Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        FormaEstado(s.estado, 48); Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(nombreEstado(s.estado), style = MaterialTheme.typography.titleLargeEmphasized)
+                            Text(stringResource(R.string.ultima_ubicacion) + ": " + s.ubicacion.ifBlank { stringResource(R.string.sin_reportar) }, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            if (s.actualizado.isNotBlank()) Text(s.actualizado.take(16).replace('T', ' '), style = MaterialTheme.typography.labelSmall)
                         }
                     }
                 }
-                item { BotonPanico { alc.launch { val m = try { Campo.panico(sid); msgOk } catch (x: ErrorApi) { msgMal }; aviso.showSnackbar(m) } } }
+            }
+            // avisos de vía de la sala
+            s.avisos().forEach { a ->
                 item {
-                    Seccion {
-                        Dato(stringResource(R.string.cliente), s.cliente)
-                        Dato(stringResource(R.string.chofer), s.persona("conductor"))
-                        Dato(stringResource(R.string.custodio), listOf(s.persona("escolta"), s.persona("escolta2")).filter { it.isNotBlank() }.joinToString(", "))
-                        Dato(stringResource(R.string.precintos), s.precintos.joinToString(", "))
+                    val crit = a.optString("nivel") == "crit"
+                    Card(colors = CardDefaults.cardColors(containerColor = if (crit) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.tertiaryContainer), shape = MaterialTheme.shapes.large) {
+                        Row(Modifier.padding(12.dp)) {
+                            Icon(Icons.Rounded.Warning, null); Spacer(Modifier.width(8.dp))
+                            Column { Text(stringResource(R.string.aviso_via) + (a.optString("lugar").takeIf { it.isNotBlank() }?.let { " · $it" } ?: ""), style = MaterialTheme.typography.titleSmallEmphasized)
+                                Text(a.optString("texto"), style = MaterialTheme.typography.bodyMedium)
+                                Text(a.optString("por").ifBlank { stringResource(R.string.sala_nombre) } + " · " + a.optString("t").take(16).replace('T', ' '), style = MaterialTheme.typography.labelSmall) }
+                        }
                     }
-                }
-                if (s.paradas.isNotEmpty()) item {
-                    Seccion(stringResource(R.string.paradas)) {
-                        s.paradas.forEach { p -> Dato(stringResource(R.string.parada_n, p.i + 1, p.nombre), listOfNotNull(p.llego?.let { "🅿 " + it.drop(11).take(5) }, p.salio?.let { "▶ " + it.drop(11).take(5) }).joinToString("  ")) }
-                    }
-                }
-                val R0 = reportesDe(e.docs, sid).firstOrNull()
-                if (R0 != null) item {
-                    Seccion(stringResource(R.string.ultimo_reporte)) {
-                        Text(nombreNovedad(R0.optString("novedadTipo")), style = MaterialTheme.typography.titleMedium)
-                        Text(listOf(R0.optString("ubicacion"), R0.optString("t").take(16).replace('T', ' ')).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-                Campo.marca().optString("tel").takeIf { it.isNotBlank() }?.let { tel ->
-                    item { androidx.compose.material3.OutlinedButton({ ctx.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$tel"))) }, Modifier.fillMaxWidth().height(56.dp)) {
-                        Icon(Icons.Rounded.Call, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.llamar_sala)) } }
                 }
             }
-            // Barra flotante (Material 3 Expressive): las acciones del servicio siempre a mano, sobre el contenido
-            if (s.estado != "entregado") HorizontalFloatingToolbar(
-                expanded = true, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = pad.calculateBottomPadding() + 24.dp),
-                floatingActionButton = {
-                    FloatingToolbarDefaults.VibrantFloatingActionButton(onClick = { reportar(Modo.REPORTE) }) { Icon(Icons.Rounded.AddComment, stringResource(R.string.nuevo_reporte)) }
-                },
-                colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
-            ) {
-                if (s.enRuta) {
-                    val sale = paradaProx(s)?.second == "salio"
-                    AccionBarra(if (sale) Icons.Rounded.PlayArrow else Icons.Rounded.LocalParking, stringResource(if (sale) R.string.accion_reanudar else R.string.accion_parada)) { reportar(Modo.PARADA) }
+            // ACCIONES, en el orden del panel web
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (s.estado != "entregado") {
+                        if (antes) {
+                            if (s.origenCoords.isNotBlank() || s.origen.isNotBlank()) Accion(Icons.Rounded.Navigation, stringResource(R.string.navegar_salida), tono = true) { abrir(ctx, enlaceNavegar(s.origenCoords, s.origen)) }
+                            Accion(Icons.Rounded.HourglassTop, stringResource(R.string.ya_en_salida), tono = true) { reportar(Modo.ESPERA) }
+                        }
+                        // el principal: el más grande y de primero entre los reportes
+                        Button({ reportar(if (enRuta) Modo.REPORTE else Modo.INICIO) }, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth().height(ButtonDefaults.MediumContainerHeight + 6.dp), contentPadding = ButtonDefaults.MediumContentPadding) {
+                            Icon(Icons.Rounded.Send, null, Modifier.size(ButtonDefaults.MediumIconSize)); Spacer(Modifier.width(10.dp))
+                            Text(stringResource(if (enRuta) R.string.enviar_reporte_btn else R.string.reporte_inicio), style = MaterialTheme.typography.titleMediumEmphasized)
+                        }
+                        if (enRuta) {
+                            Accion(Icons.Rounded.Navigation, stringResource(R.string.navegar_destino), tono = true) { abrir(ctx, enlaceNavegar(s.destinoCoords, s.destino)) }
+                            val pend = entregaPendiente(s, props)
+                            Accion(Icons.Rounded.CheckCircle, stringResource(if (pend) R.string.entrega_pendiente else R.string.registrar_entrega), tono = true, activo = !pend) { reportar(Modo.ENTREGA) }
+                            run {
+                                val sale = paradaProx(s)?.second == "salio"
+                                Accion(if (sale) Icons.Rounded.PlayArrow else Icons.Rounded.LocalParking, stringResource(if (sale) R.string.reanudar_marcha else R.string.registrar_parada)) { reportar(Modo.PARADA) }
+                            }
+                        }
+                        Accion(Icons.Rounded.QrCodeScanner, stringResource(R.string.escanear_precinto)) {
+                            GmsBarcodeScanning.getClient(ctx).startScan().addOnSuccessListener { c -> c.rawValue?.trim()?.takeIf { it.isNotEmpty() }?.let { v ->
+                                val ok = Campo.verificarPrecinto(s, v); alc.launch { aviso.showSnackbar((if (ok) precOk else precMal).replace("%s", v)) } } }
+                        }
+                    }
+                    BotonPanico { alc.launch { val m = try { Campo.panico(sid); msgOk } catch (x: ErrorApi) { msgMal }; aviso.showSnackbar(m) } }
+                    Accion(Icons.Rounded.History, stringResource(R.string.ver_historial)) { historial() }
                 }
-                AccionBarra(Icons.Rounded.Draw, stringResource(R.string.accion_entrega)) { reportar(Modo.ENTREGA) }
             }
+            // datos del servicio
+            item {
+                Seccion {
+                    Dato(stringResource(R.string.camion), listOf(s.placa, s.marca).filter { it.isNotBlank() }.joinToString(" · "))
+                    Persona(stringResource(R.string.chofer), s.persona("conductor"), s.telefono("conductor"))
+                    Persona(stringResource(R.string.custodio), s.persona("escolta"), s.telefono("escolta"))
+                    if (s.persona("escolta2").isNotBlank()) Persona(stringResource(R.string.custodio) + " 2", s.persona("escolta2"), s.telefono("escolta2"))
+                    Dato(stringResource(R.string.precintos), s.precintos.joinToString(", ").ifBlank { stringResource(R.string.sin_precinto) })
+                    s.operador?.let { (n, t) -> Persona(stringResource(R.string.le_monitorea), n, t) }
+                }
+            }
+            if (s.paradas.isNotEmpty()) item {
+                Seccion(stringResource(R.string.paradas)) {
+                    s.paradas.forEach { p -> Dato(stringResource(R.string.parada_n, p.i + 1, p.nombre), listOfNotNull(p.llego?.let { "🅿 " + it.drop(11).take(5) }, p.salio?.let { "▶ " + it.drop(11).take(5) }).joinToString("  ")) }
+                }
+            }
+            val R0 = reportesDe(e.docs, sid).firstOrNull()
+            if (R0 != null) item {
+                Seccion(stringResource(R.string.ultimo_reporte)) {
+                    Text(nombreNovedad(R0.optString("novedadTipo")), style = MaterialTheme.typography.titleMedium)
+                    Text(listOf(R0.optString("ubicacion"), R0.optString("t").take(16).replace('T', ' ')).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            item { TarjetaSala(e, s.operador, chat) }
         }
     }
 }
 
+/** Botón de acción con ícono y texto a todo el ancho (los secundarios, en tono suave o con borde). */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun AccionBarra(ic: androidx.compose.ui.graphics.vector.ImageVector, txt: String, alTocar: () -> Unit) {
-    androidx.compose.material3.TextButton(alTocar, colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = androidx.compose.material3.LocalContentColor.current)) {
-        Icon(ic, null, Modifier.size(20.dp)); Spacer(Modifier.width(6.dp)); Text(txt, maxLines = 1)
-    }
+private fun Accion(ic: ImageVector, txt: String, tono: Boolean = false, activo: Boolean = true, alTocar: () -> Unit) {
+    val m = Modifier.fillMaxWidth().height(52.dp)
+    val c: @Composable () -> Unit = { Icon(ic, null, Modifier.size(20.dp)); Spacer(Modifier.width(10.dp)); Text(txt, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+    if (tono) FilledTonalButton(onClick = alTocar, modifier = m, enabled = activo, shapes = ButtonDefaults.shapes()) { c() } else OutlinedButton(onClick = alTocar, modifier = m, enabled = activo, shapes = ButtonDefaults.shapes()) { c() }
 }
 
 @Composable
@@ -164,6 +225,20 @@ private fun Dato(k: String, v: String) {
     Column { Text(k, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant); Text(v, style = MaterialTheme.typography.bodyLarge) }
 }
 
+/** Persona del servicio con botones de llamar y WhatsApp (como la fila de contacto de la web). */
+@Composable
+private fun Persona(k: String, nombre: String, tel: String) {
+    if (nombre.isBlank()) return
+    val ctx = LocalContext.current
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) { Text(k, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant); Text(nombre, style = MaterialTheme.typography.bodyLarge) }
+        if (tel.isNotBlank()) {
+            IconButton({ llamar(ctx, tel) }) { Icon(Icons.Rounded.Call, stringResource(R.string.llamar)) }
+            androidx.compose.material3.TextButton({ whatsapp(ctx, tel) }) { Text(stringResource(R.string.whatsapp)) }
+        }
+    }
+}
+
 /** Pánico: hay que mantenerlo presionado ~1,5 s (el anillo ondulado se llena); así no se envía por un toque sin querer. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -175,14 +250,14 @@ private fun BotonPanico(enviar: () -> Unit) {
             tryAwaitRelease(); if (prog.value < 1f) { j.cancel(); alc.launch { prog.animateTo(0f) } }
         })
     }) {
-        Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(contentAlignment = Alignment.Center) {
-                CircularWavyProgressIndicator(progress = { prog.value }, modifier = Modifier.size(54.dp), color = MaterialTheme.colorScheme.error)
-                FilledIconButton(onClick = {}, modifier = Modifier.size(38.dp), colors = androidx.compose.material3.IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.error)) { Icon(Icons.Rounded.Sos, null) }
+                CircularWavyProgressIndicator(progress = { prog.value }, modifier = Modifier.size(50.dp), color = MaterialTheme.colorScheme.error)
+                FilledIconButton(onClick = {}, modifier = Modifier.size(36.dp), colors = androidx.compose.material3.IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.error)) { Icon(Icons.Rounded.Sos, null) }
             }
-            Spacer(Modifier.width(16.dp))
-            Column { Text(stringResource(R.string.panico), style = MaterialTheme.typography.titleLargeEmphasized, color = MaterialTheme.colorScheme.onErrorContainer)
-                Text(stringResource(R.string.panico_mantener), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onErrorContainer) }
+            Spacer(Modifier.width(14.dp))
+            Column { Text(stringResource(R.string.panico), style = MaterialTheme.typography.titleMediumEmphasized, color = MaterialTheme.colorScheme.onErrorContainer)
+                Text(stringResource(R.string.panico_mantener), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onErrorContainer) }
         }
     }
 }

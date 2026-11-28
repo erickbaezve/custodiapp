@@ -49,7 +49,7 @@ class MainActivity : ComponentActivity() {
                 val activos = misServicios(e.docs, e.docs.optJSONObject("perfiles/" + Campo.almacen.uid) ?: JSONObject()).any { it.enRuta }
                 LaunchedEffect(e.sesion, activos) {
                     if (e.sesion && activos) {
-                        val faltan = listOfNotNull(Manifest.permission.ACCESS_FINE_LOCATION, if (Build.VERSION.SDK_INT >= 33) Manifest.permission.POST_NOTIFICATIONS else null)
+                        val faltan = listOfNotNull(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.SEND_SMS, if (Build.VERSION.SDK_INT >= 33) Manifest.permission.POST_NOTIFICATIONS else null)
                         permisos.launch(faltan.toTypedArray())
                     }
                 }
@@ -57,10 +57,12 @@ class MainActivity : ComponentActivity() {
                     servidor.isEmpty() -> PantallaServidor { servidor = Campo.almacen.servidor }
                     !e.sesion -> PantallaIngreso { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Campo.almacen.servidor))) }
                     else -> NavHost(nav, startDestination = "inicio") {
-                        composable("inicio") { PantallaInicio(e) { nav.navigate("servicio/$it") } }
+                        composable("inicio") { PantallaInicio(e, abrirChat = { nav.navigate("chat") }) { nav.navigate("servicio/$it") } }
+                        composable("chat") { com.custodiapp.campo.ui.pantallas.PantallaChat(e) { nav.popBackStack() } }
+                        composable("historial/{id}") { be -> com.custodiapp.campo.ui.pantallas.PantallaHistorial(e, be.arguments?.getString("id").orEmpty()) { nav.popBackStack() } }
                         composable("servicio/{id}") { be ->
                             val id = be.arguments?.getString("id").orEmpty()
-                            PantallaServicio(e, id, volver = { nav.popBackStack() }) { m -> nav.navigate("reporte/$id/${m.name}") }
+                            PantallaServicio(e, id, volver = { nav.popBackStack() }, historial = { nav.navigate("historial/$id") }, chat = { nav.navigate("chat") }) { m -> nav.navigate("reporte/$id/${m.name}") }
                         }
                         composable("reporte/{id}/{modo}") { be ->
                             PantallaReporte(e, be.arguments?.getString("id").orEmpty(), Modo.valueOf(be.arguments?.getString("modo") ?: "REPORTE")) { nav.popBackStack() }

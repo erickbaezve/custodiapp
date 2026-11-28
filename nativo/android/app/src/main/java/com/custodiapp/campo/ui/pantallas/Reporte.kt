@@ -117,8 +117,8 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
     val s = Servicio(sid, d); val ctx = LocalContext.current; val alc = rememberCoroutineScope()
     val b = remember { Borrador(estado = s.estado) }
     var ubic by remember { mutableStateOf("") }; var coords by remember { mutableStateOf("") }; var buscando by remember { mutableStateOf(false) }
-    var nov by remember { mutableStateOf(if (modo == Modo.ENTREGA) "Llegada a destino" else "") }; var det by remember { mutableStateOf("") }
-    var estado by remember { mutableStateOf(if (modo == Modo.ENTREGA) "entregado" else s.estado) }
+    var nov by remember { mutableStateOf(when (modo) { Modo.ENTREGA -> "Llegada a destino"; Modo.ESPERA -> com.custodiapp.campo.data.NOV_ESPERA; Modo.INICIO -> "Inicio de ruta"; else -> "" }) }; var det by remember { mutableStateOf("") }
+    var estado by remember { mutableStateOf(when (modo) { Modo.ENTREGA -> "entregado"; Modo.ESPERA -> "cargue"; Modo.INICIO -> "ruta"; else -> s.estado }) }
     val fotos = remember { mutableStateListOf<String>() }
     var verNov by remember { mutableStateOf(false) }; var err by remember { mutableStateOf<String?>(null) }; var ocupado by remember { mutableStateOf(false) }
     // paradas
@@ -176,7 +176,7 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
 
     val msgs = mapOf("err_ubicacion" to stringResource(R.string.err_ubicacion), "err_novedad" to stringResource(R.string.err_novedad), "err_otra" to stringResource(R.string.err_otra),
         "err_recibe" to stringResource(R.string.err_recibe), "err_firma" to stringResource(R.string.err_firma))
-    val titulo = stringResource(when (modo) { Modo.ENTREGA -> R.string.registrar_entrega; Modo.PARADA -> if (parada?.accion == "salio") R.string.reanudar_marcha else R.string.registrar_parada; else -> R.string.nuevo_reporte })
+    val titulo = stringResource(when (modo) { Modo.ENTREGA -> R.string.registrar_entrega; Modo.PARADA -> if (parada?.accion == "salio") R.string.reanudar_marcha else R.string.registrar_parada; Modo.ESPERA -> R.string.ya_en_salida; Modo.INICIO -> R.string.reporte_inicio; else -> R.string.nuevo_reporte })
 
     Scaffold(topBar = {
         MediumFlexibleTopAppBar(title = { Text(titulo, style = MaterialTheme.typography.headlineSmallEmphasized) }, subtitle = { Text("${s.origen} → ${s.destino} · ${s.placa}") },
@@ -198,7 +198,7 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
             OutlinedTextField(ubic, { ubic = it }, label = { Text(stringResource(R.string.ubicacion)) }, modifier = Modifier.fillMaxWidth(),
                 trailingIcon = { IconButton(::ubicar) { Icon(Icons.Rounded.MyLocation, stringResource(R.string.usar_mi_ubicacion)) } },
                 supportingText = { if (buscando) Text(stringResource(R.string.buscando_ubicacion)) else if (coords.isNotEmpty()) Text("📍 $coords") })
-            if (modo == Modo.REPORTE) {
+            if (modo == Modo.REPORTE || modo == Modo.ESPERA || modo == Modo.INICIO) {
                 OutlinedButton({ verNov = true }, Modifier.fillMaxWidth().height(56.dp), shape = MaterialTheme.shapes.medium) {
                     Text(if (nov.isEmpty()) stringResource(R.string.novedad) else nombreNovedad(nov), style = MaterialTheme.typography.titleMedium)
                 }

@@ -134,3 +134,56 @@ fun armarPropuesta(s: Servicio, b: Borrador, entrega: Boolean, uid: String, nomb
 
 /** Identificador de foto o de documento: 32 hex (como st.assets.upload y doc() de la web). */
 fun nuevoId(): String = java.util.UUID.randomUUID().toString().replace("-", "")
+
+/* ---------- 1.2.0: lo demás del panel web del custodio y chofer ---------- */
+val Servicio.marca get() = d.optString("marca")
+val Servicio.inicioRuta get() = d.optString("inicioRuta")
+val Servicio.tokenPublico get() = d.optString("tokenPublico")
+val Servicio.entregadoEn get() = d.optString("entregadoEn").ifEmpty { d.optString("actualizado") }
+val Servicio.origenCoords get() = d.optString("origenCoords")
+val Servicio.destinoCoords get() = d.optString("destCoords")
+/** Operador que monitorea el servicio («Le monitorea» en la web). */
+val Servicio.operador: Pair<String, String>? get() = d.optJSONObject("operador")?.let { o -> o.optString("nombre").takeIf { it.isNotBlank() }?.let { it to o.optString("tel") } }
+/** Avisos de vía de la sala de las últimas 48 h (los 3 más recientes primero). */
+fun Servicio.avisos(ahora: Long = System.currentTimeMillis()): List<JSONObject> {
+    val a = d.optJSONArray("avisos") ?: return emptyList()
+    return (0 until a.length()).mapNotNull { a.optJSONObject(it) }.filter { x -> val t = parseIso(x.optString("t")); t > 0 && ahora - t < 48 * 3600_000L }.takeLast(3).reversed()
+}
+fun parseIso(s: String): Long = try { java.time.Instant.parse(s).toEpochMilli() } catch (e: Exception) { 0L }
+
+const val NOV_ESPERA = "En el punto de salida, esperando la carga"
+/** En el origen esperando la carga: estado «cargue» o ya mandó ese reporte (y no se lo rechazaron). Igual que la web. */
+fun enOrigen(s: Servicio, props: List<JSONObject>): Boolean = s.inicioRuta.isEmpty() &&
+    (s.estado == "cargue" || props.any { it.optString("servicioId") == s.id && it.optString("novedadTipo") == NOV_ESPERA && it.optString("rev") != "rechazado" })
+/** Entrega enviada y todavía sin aprobar: el botón de entrega se apaga (como en la web). */
+fun entregaPendiente(s: Servicio, props: List<JSONObject>) = props.any { it.optString("servicioId") == s.id && it.optString("estado") == "entregado" && it.optString("rev") == "pendiente" }
+
+fun normPrec(p: String) = p.uppercase().replace(Regex("[^0-9A-Z]"), "")
+fun precintoCoincide(s: Servicio, leido: String) = s.precintos.any { normPrec(it) == normPrec(leido) }
+
+/** Entregados del custodio, del más reciente al más viejo, con buscador (guía, placa, cliente, ruta, personas, precintos, fecha). */
+fun entregados(docs: JSONObject, perfil: JSONObject, q: String = ""): List<Servicio> {
+    val n = q.trim().lowercase()
+    return misServicios(docs, perfil, todos = true).filter { it.estado == "entregado" }
+        .filter { s -> n.isEmpty() || listOf(s.numero, s.placa, s.marca, s.cliente, s.origen, s.destino, s.persona("conductor"), s.persona("escolta"), s.persona("escolta2"), s.precintos.joinToString(" "), s.entregadoEn.take(10)).any { it.lowercase().contains(n) } }
+        .sortedByDescending { it.entregadoEn }
+}
+
+/** Enlace del cumplido (pantalla de descarga del enlace público, la misma del correo). Vacío si el servicio aún no tiene enlace. */
+fun enlaceCumplido(servidor: String, s: Servicio) = if (s.tokenPublico.isEmpty()) "" else servidor.trimEnd('/') + "/seguimiento.html?t=" + s.tokenPublico + "&imprimir=cumplido"
+fun enlaceSeguimiento(servidor: String, s: Servicio) = if (s.tokenPublico.isEmpty()) "" else servidor.trimEnd('/') + "/seguimiento.html?t=" + s.tokenPublico
+
+/** Navegación con Google Maps (o la app de mapas): coordenadas si las hay, si no el nombre del lugar. */
+fun enlaceNavegar(coords: String, lugar: String): String {
+    val c = coords.replace(" ", "")
+    return if (Regex("^-?\\d+(\\.\\d+)?,-?\\d+(\\.\\d+)?$").matches(c)) "https://www.google.com/maps/dir/?api=1&destination=$c&travelmode=driving"
+    else "https://www.google.com/maps/dir/?api=1&destination=" + java.net.URLEncoder.encode(lugar, "UTF-8") + "&travelmode=driving"
+}
+
+/* ---------- chat con la sala ---------- */
+data class Mensaje(val id: String, val t: String, val deSala: Boolean, val nombre: String, val texto: String)
+fun chatId(perfil: JSONObject, uid: String) = perfil.optString("escoltaId").ifEmpty { uid }
+fun mensajes(docs: JSONObject, cid: String): List<Mensaje> = docs.keys().asSequence().filter { it.startsWith("chats/$cid/msgs/") }.mapNotNull { p ->
+    docs.optJSONObject(p)?.let { m -> Mensaje(p.substringAfterLast('/'), m.optString("t"), m.optString("de") != "escolta", m.optString("nombre"), m.optString("texto").ifEmpty { if (m.optString("audio").isNotEmpty()) "🎤" else "" }) }
+}.sortedBy { it.t }.toList()
+fun noLeidos(docs: JSONObject, cid: String) = docs.optJSONObject("chats/$cid")?.optInt("noLeidoEsc", 0) ?: 0

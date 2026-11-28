@@ -160,5 +160,29 @@ object Campo {
         }
     }
 
+    /* ---------------- chat con la sala (mismo formato que la web) ---------------- */
+    fun enviarChat(texto: String) {
+        val uid = almacen.uid; val cid = chatId(perfil(), uid); val t = ahoraIso(); val txt = texto.trim(); if (txt.isEmpty()) return
+        encolarDoc("set", "chats/$cid/msgs/" + nuevoId(), JSONObject().put("t", t).put("de", "escolta").put("nombre", "").put("texto", txt).put("audio", ""))
+        val cur = almacen.docs().optJSONObject("chats/$cid") ?: JSONObject()
+        encolarDoc("set", "chats/$cid", JSONObject(cur.toString()).put("ultimo", t).put("ultimoTexto", txt.take(80)).put("de", "escolta")
+            .put("nombre", perfil().optString("nombre").ifEmpty { almacen.nombre }).put("noLeidoSala", cur.optInt("noLeidoSala", 0) + 1))
+    }
+    fun chatLeido() {
+        val cid = chatId(perfil(), almacen.uid); val cur = almacen.docs().optJSONObject("chats/$cid") ?: return
+        if (cur.optInt("noLeidoEsc", 0) > 0) encolarDoc("set", "chats/$cid", JSONObject(cur.toString()).put("noLeidoEsc", 0))
+    }
+
+    /** Escaneo de precinto: si no coincide con el registrado, avisa a la sala con un reporte de novedad (igual que la web). */
+    fun verificarPrecinto(s: Servicio, leido: String): Boolean {
+        if (precintoCoincide(s, leido)) return true
+        val uid = almacen.uid; val nom = perfil().optString("nombre").ifEmpty { almacen.nombre }; val t = ahoraIso()
+        encolarDoc("set", "propuestas/$uid", JSONObject().put("nombre", nom).put("escoltaId", perfil().optString("escoltaId")).put("t", t))
+        encolarDoc("set", "propuestas/$uid/items/" + nuevoId(), JSONObject().put("servicioId", s.id).put("placa", s.placa).put("numero", s.numero).put("cliente", s.cliente).put("t", t)
+            .put("ubicacion", s.ubicacion).put("coords", almacen.ultimaPos).put("estado", "novedad").put("novedadTipo", "Precinto no coincide")
+            .put("novedad", "Precinto leído: $leido. Registrado: " + (s.precintos.joinToString(", ").ifEmpty { "sin precinto" }) + ".").put("porId", uid).put("porNombre", nom).put("rev", "pendiente"))
+        return false
+    }
+
     suspend fun panico(sid: String): JSONObject = api.post("panico", JSONObject().put("servicioId", sid).put("coords", almacen.ultimaPos), 20000)
 }

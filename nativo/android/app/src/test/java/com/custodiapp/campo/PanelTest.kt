@@ -1,0 +1,53 @@
+package com.custodiapp.campo
+
+import com.custodiapp.campo.data.Servicio
+import com.custodiapp.campo.data.avisos
+import com.custodiapp.campo.data.chatId
+import com.custodiapp.campo.data.enOrigen
+import com.custodiapp.campo.data.enlaceCumplido
+import com.custodiapp.campo.data.enlaceNavegar
+import com.custodiapp.campo.data.entregaPendiente
+import com.custodiapp.campo.data.entregados
+import com.custodiapp.campo.data.mensajes
+import com.custodiapp.campo.data.noLeidos
+import com.custodiapp.campo.data.operador
+import com.custodiapp.campo.data.precintoCoincide
+import com.custodiapp.campo.gps.GpsServicio
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** 1.2.0: lo que se trajo del panel web del custodio (sala, chat, entregados, cumplido, precinto, origen, SMS). */
+class PanelTest {
+    @Test fun smsIgualAlServidor() {
+        // firma calculada en PHP con hash_hmac('sha256', "e1|10.12345|-67.54321|tp685c", "clave-prueba") (lib/gps.php)
+        assertEquals("Custodiapp ubicación CU1 e1 10.12345 -67.54321 tp685c 6d4029b41c", GpsServicio.mensajeSms("e1", "clave-prueba", 10.12345, -67.54321, 1795800000L))
+    }
+    @Test fun origenEntregaYPrecinto() {
+        val s = Servicio("s1", JSONObject("""{"estado":"programado","precintos":["AB-12 3"],"operador":{"nombre":"María","tel":"+58412"}}"""))
+        val p = listOf(JSONObject("""{"servicioId":"s1","novedadTipo":"En el punto de salida, esperando la carga","rev":"pendiente"}"""))
+        assertTrue(enOrigen(s, p)); assertFalse(enOrigen(s, emptyList()))
+        assertTrue(precintoCoincide(s, "ab123")); assertFalse(precintoCoincide(s, "AB124"))
+        assertEquals("María" to "+58412", s.operador)
+        assertTrue(entregaPendiente(s, listOf(JSONObject("""{"servicioId":"s1","estado":"entregado","rev":"pendiente"}"""))))
+    }
+    @Test fun entregadosCumplidoYNavegar() {
+        val d = JSONObject().put("servicios/a", JSONObject("""{"numero":"G-9","estado":"entregado","entregadoEn":"2026-11-20T10:00:00Z","escolta":{"escId":"e1"},"tokenPublico":"abc123"}"""))
+            .put("servicios/b", JSONObject("""{"numero":"G-8","estado":"entregado","entregadoEn":"2026-11-25T10:00:00Z","escolta":{"escId":"e1"}}"""))
+        val L = entregados(d, JSONObject("""{"escoltaId":"e1"}""")); assertEquals(listOf("b", "a"), L.map { it.id })
+        assertEquals(listOf("a"), entregados(d, JSONObject("""{"escoltaId":"e1"}"""), "g-9").map { it.id })
+        assertEquals("https://srv.test/seguimiento.html?t=abc123&imprimir=cumplido", enlaceCumplido("https://srv.test/", L[1])); assertEquals("", enlaceCumplido("https://srv.test", L[0]))
+        assertTrue(enlaceNavegar("7.81, -72.45", "x").endsWith("destination=7.81,-72.45&travelmode=driving"))
+    }
+    @Test fun chatYAvisos() {
+        val d = JSONObject().put("chats/e1", JSONObject("""{"noLeidoEsc":2}"""))
+            .put("chats/e1/msgs/m2", JSONObject("""{"t":"2026-11-28T10:05:00Z","de":"sala","nombre":"Ana","texto":"¿Dónde va?"}"""))
+            .put("chats/e1/msgs/m1", JSONObject("""{"t":"2026-11-28T10:00:00Z","de":"escolta","texto":"Salimos"}"""))
+        val cid = chatId(JSONObject("""{"escoltaId":"e1"}"""), "u1"); assertEquals("e1", cid); assertEquals("u1", chatId(JSONObject(), "u1"))
+        val M = mensajes(d, cid); assertEquals(listOf("Salimos", "¿Dónde va?"), M.map { it.texto }); assertTrue(M[1].deSala); assertEquals(2, noLeidos(d, cid))
+        val s = Servicio("s", JSONObject().put("avisos", org.json.JSONArray().put(JSONObject().put("t", java.time.Instant.now().toString()).put("texto", "Derrumbe")).put(JSONObject().put("t", "2020-01-01T00:00:00Z").put("texto", "viejo"))))
+        assertEquals(listOf("Derrumbe"), s.avisos().map { it.optString("texto") })
+    }
+}
