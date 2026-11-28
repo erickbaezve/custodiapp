@@ -255,6 +255,10 @@ Mismas funciones que Android, en `docs/nativo/ios-maquetas/` (HTML + PNG). No so
   - Lección: probar con la misma clase de pantalla que usa la app.
 - **Fotos a todo el ancho** (pedido: «ajusta al borde, no quiero espacios a la derecha»): miniaturas de 2 en 2 que llenan la fila, título de hasta 2 líneas («Tarjeta de propiedad · …» ya no se corta). Tocar la miniatura abre la cámara.
 
+**App 1.3.3 (28-nov)** — `versionCode 14`, `versionName 1.3.3`
+- Servicio: primero la guía (código de barras) y los precintos, después la tarjeta del estado y la barra del recorrido (pedido del dueño).
+- Incluye todo lo de 1.3.2: cámara y galería corregidas, colores por importancia, reporte por bloques, orden de reportes, novedades en acordeón y camión según el recorrido.
+
 **Pendiente:** iPhone (SwiftUI + Liquid Glass, compilar en GitHub Actions macOS); chat con la sala; SMS sin señal en Android (existe en la app actual); firma de la APK de producción (llave del dueño); probar en teléfonos reales.
 
 ## 1.9.92 · 26 de noviembre de 2026 (Claude) — Paradas en el mapa, fotos visibles y destinatarios claros

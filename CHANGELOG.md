@@ -5,6 +5,7 @@ El detalle de cada versión, con los problemas encontrados y los pendientes, est
 ## 1.9.95 (28-nov-2026)
 
 - «En Ruta» (`vServicios`): `srvPendPrimero` pone primero los servicios con un reporte por aprobar (el más antiguo antes), y `srvTienePend` muestra la marca «Por aprobar».
+- App nativa 1.3.3: guía y precintos arriba del estado; incluye las correcciones de 1.3.2 (cámara y galería, colores, reporte por bloques).
 - App nativa 1.3.2 (`nativo/android`):
   - paradas en una hoja inferior;
   - la parada que toca viene preelegida;

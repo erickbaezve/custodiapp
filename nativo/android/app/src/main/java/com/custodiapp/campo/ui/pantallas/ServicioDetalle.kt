@@ -161,6 +161,13 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
         snackbarHost = { SnackbarHost(aviso) },
     ) { pad ->
         LazyColumn(Modifier.fillMaxSize().padding(top = pad.calculateTopPadding()), state = lista, contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 120.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // 1.3.3 (pedido del dueño): primero la guía y los precintos, después el estado y el avance
+            item {
+                Column(Modifier.aparecer(0), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    com.custodiapp.campo.ui.GuiaBarras(s.numero)
+                    com.custodiapp.campo.ui.Sellos(s.precintos, stringResource(R.string.sin_precinto), stringResource(R.string.precinto))
+                }
+            }
             // estado actual
             item {
                 Card(shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer), modifier = Modifier.aparecer(0)) {
@@ -177,8 +184,6 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
             // guía con código de barras, precintos como sellos y avance del servicio (como la tarjeta de la web)
             item {
                 Column(Modifier.aparecer(1), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    com.custodiapp.campo.ui.GuiaBarras(s.numero)
-                    com.custodiapp.campo.ui.Sellos(s.precintos, stringResource(R.string.sin_precinto), stringResource(R.string.precinto))
                     com.custodiapp.campo.ui.ProgresoServicio(s.avance(Campo.almacen.ultimaPos.ifEmpty { reportesDe(e.docs, s.id).firstOrNull { it.optString("coords").isNotEmpty() }?.optString("coords").orEmpty() }), if (s.inicioRuta.isEmpty()) stringResource(R.string.sin_iniciar) else s.origen.substringBefore(" ("), s.destino.substringBefore(" ("), s.paradas.map { if (it.salio != null) 2 else if (it.llego != null) 1 else 0 })
                     ultimaProp?.let { p -> Text(stringResource(R.string.ultimo_enviado, com.custodiapp.campo.data.fechaHora(p.optString("t"), ctx), revTxt(p.optString("rev"))), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
