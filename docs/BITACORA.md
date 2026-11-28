@@ -7,6 +7,16 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 
 
 
+## App 1.5.2 · 28 de noviembre de 2026 (Claude) — Mapa según la vía y servicio de la sala igual al del custodio
+
+- **Pedidos**: «los mapas de la app siempre tienen que orientarse según la vía» y «en el panel de operador y coordinador faltan cosas, te lo voy a comparar con el de custodio».
+- **Navegar** (`Navegar.kt`): el mapa gira con el rumbo de la vía (`rumboVia`, `mapOrientation = -rumbo`), el vehículo va como flecha (`ic_flecha_nav`) en el tercio inferior, zoom 17.5; arranca desde la última ubicación conocida y muestra la distancia en línea recta mientras carga la ruta.
+- **Servicio en la sala** (`PanelSala.kt` → `PantallaServicioSala`): logo del cliente, estado, último reporte, acciones con color (Ver en el mapa naranja, Registrar entrega verde con quién recibe y documento, Registrar parada azul, Ver historial), camión, equipo con vehículo y chat, recorrido, manifiesto y botón morado «Nuevo reporte». Mapa del servicio (`PantallaMapaServicio`, ruta `sala/mapa/{id}`).
+- **Servidor** (`propuesta.php`, `reporte_sala`): acepta `recibeNombre`/`recibe`/`recibeDoc`/`entregaTipo`.
+- Textos nuevos en es/en/pt (`nativo/textos.json`).
+- **Problemas**: faltaban imports de propiedades de extensión (`manifiesto`, `marca`, `origenDir`, `destinoDir`) e iconos; corregido.
+- **Pendiente**: pruebas de la app 1.5.2 completas, suite web 1.9.98 y empaquetado, «Suspender o cancelar», crear/editar servicios desde la app, app iOS, logo.
+
 ## 1.9.98 · 28 de noviembre de 2026 (Claude) — Novedades antes de iniciar (web) y captcha en pantalla completa (app 1.4.2)
 
 - **Pedidos**: «el captcha sigue sin poderse ver» (captura) y «¿cómo hacemos para que a los servicios programados del itinerario se les pueda reportar antes de iniciar, como en la app?».

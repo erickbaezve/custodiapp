@@ -453,4 +453,5 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="no_disponible">No disponible</string>
     <string name="sin_permiso_registros">Su usuario no puede cambiar registros.</string>
     <string name="vence_licencia_c">Vence la licencia</string>
+    <string name="ver_en_mapa">Ver en el mapa</string>
 </resources>

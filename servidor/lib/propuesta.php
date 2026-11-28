@@ -37,6 +37,8 @@ function reporte_sala($ctx, $in) {
     $co = preg_match('/^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/', str_replace(' ', '', (string) ($in['coords'] ?? ''))) ? str_replace(' ', '', (string) $in['coords']) : '';
     $rep = ['t' => gmdate('Y-m-d\TH:i:s.v\Z'), 'ubicacion' => mb_substr($ub, 0, 200), 'coords' => $co, 'estado' => $est, 'novedadTipo' => mb_substr($nov, 0, 120),
         'novedad' => mb_substr(trim((string) ($in['novedad'] ?? '')), 0, 1000), 'porId' => $ctx['id'], 'porNombre' => (string) (($ctx['perfil']['nombre'] ?? '') ?: ($ctx['nombre'] ?? 'Sala')), 'fotos' => [], 'fuente' => 'app'];
+    // 1.9.98: la sala registra la entrega desde la app: quién recibe (sin firma en el teléfono)
+    $rn = trim((string) ($in['recibeNombre'] ?? '')); if ($rn !== '') { $rep['recibeNombre'] = mb_substr($rn, 0, 120); $rep['recibe'] = $rep['recibeNombre']; $rep['recibeDoc'] = mb_substr(trim((string) ($in['recibeDoc'] ?? '')), 0, 40); $rep['entregaTipo'] = 'completa'; }
     [$rid, $correo] = tgs_publicar($sid, $s, $rep, $ctx['id']);
     try { auditar('reporte_sala_app', ($s['numero'] ?? '') . ' · ' . $nov, $ctx['id']); } catch (Throwable $e) {}
     return ['ok' => true, 'reporteId' => $rid, 'correo' => $correo];

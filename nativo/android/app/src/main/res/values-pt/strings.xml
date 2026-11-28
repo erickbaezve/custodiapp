@@ -453,4 +453,5 @@ App do escolta e do motorista. Seus relatórios, fotos e localização chegam à
     <string name="no_disponible">Indisponível</string>
     <string name="sin_permiso_registros">Seu usuário não pode alterar cadastros.</string>
     <string name="vence_licencia_c">Carteira vence</string>
+    <string name="ver_en_mapa">Ver no mapa</string>
 </resources>

@@ -272,7 +272,7 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
 /** Botón de acción con ícono y texto a todo el ancho (los secundarios, en tono suave o con borde). */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun Accion(ic: ImageVector, txt: String, tono: Boolean = false, activo: Boolean = true, color: String? = null, alTocar: () -> Unit) {
+internal fun Accion(ic: ImageVector, txt: String, tono: Boolean = false, activo: Boolean = true, color: String? = null, alTocar: () -> Unit) {
     val (fuente, escala) = com.custodiapp.campo.ui.rememberRebote()
     val m = Modifier.fillMaxWidth().height(52.dp).then(escala)
     val c: @Composable () -> Unit = { Icon(ic, null, Modifier.size(20.dp)); Spacer(Modifier.width(10.dp)); Text(txt, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis) }
@@ -282,7 +282,7 @@ private fun Accion(ic: ImageVector, txt: String, tono: Boolean = false, activo: 
 }
 
 @Composable
-private fun Seccion(titulo: String? = null, contenido: @Composable () -> Unit) {
+internal fun Seccion(titulo: String? = null, contenido: @Composable () -> Unit) {
     Card(shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), modifier = Modifier.aparecer(3).animateContentSize()) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             titulo?.let { Text(it, style = MaterialTheme.typography.titleMediumEmphasized, color = MaterialTheme.colorScheme.primary) }
@@ -299,7 +299,7 @@ private fun Dato(k: String, v: String) {
 
 /** Persona del servicio con botones de llamar y WhatsApp (como la fila de contacto de la web). */
 @Composable
-private fun Persona(k: String, nombre: String, tel: String, tg: String = "", extra: (@Composable () -> Unit)? = null) {
+internal fun Persona(k: String, nombre: String, tel: String, tg: String = "", extra: (@Composable () -> Unit)? = null) {
     if (nombre.isBlank()) return
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) { Text(k, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant); Text(nombre, style = MaterialTheme.typography.bodyLarge); extra?.invoke() }
@@ -366,7 +366,7 @@ private fun Lugar(k: String, dir: String, coords: String) {
 /** Manifiesto de carga plegable (se abre con animación). */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun Manifiesto(L: List<List<String>>) {
+internal fun Manifiesto(L: List<List<String>>) {
     var abierto by remember { mutableStateOf(false) }
     val kg = L.sumOf { it[3].replace(",", ".").toDoubleOrNull() ?: 0.0 }
     Card(onClick = { abierto = !abierto }, shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), modifier = Modifier.fillMaxWidth().animateContentSize()) {

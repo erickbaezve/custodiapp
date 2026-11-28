@@ -453,4 +453,5 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="no_disponible">Not available</string>
     <string name="sin_permiso_registros">Your user cannot change records.</string>
     <string name="vence_licencia_c">License expires</string>
+    <string name="ver_en_mapa">See on the map</string>
 </resources>
