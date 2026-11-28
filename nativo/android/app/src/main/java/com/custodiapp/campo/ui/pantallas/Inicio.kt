@@ -83,6 +83,9 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.material.icons.rounded.AddComment
 import androidx.compose.material.icons.rounded.Chat
 import androidx.compose.material.icons.rounded.Menu
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material.icons.rounded.Business
 import androidx.compose.material3.FloatingActionButtonMenuItem
 import androidx.compose.runtime.LaunchedEffect
 import com.custodiapp.campo.data.inicioRuta
@@ -232,7 +235,14 @@ fun TarjetaServicio(s: Servicio, corta: String, alTocar: () -> Unit) {
                 // 1.3.1 (pedido del dueño): estado y cliente arriba; la placa ya se ve en el servicio
                 Column(Modifier.weight(1f)) {
                     Text(nombreEstado(s.estado), style = MaterialTheme.typography.titleMediumEmphasized)
-                    Text(s.cliente.ifBlank { stringResource(R.string.guia) + " " + s.numero }, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.guia) + " " + s.numero, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                // el cliente a la derecha, donde iba la placa (la placa se ve dentro del servicio)
+                if (s.cliente.isNotBlank()) Surface(color = tinta.copy(alpha = .12f), contentColor = tinta, shape = MaterialTheme.shapes.small, modifier = Modifier.padding(start = 8.dp).widthIn(max = 170.dp)) {
+                    Row(Modifier.padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.Business, null, Modifier.size(14.dp)); Spacer(Modifier.width(4.dp))
+                        Text(s.cliente, style = MaterialTheme.typography.labelLargeEmphasized, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
                 }
             }
             Spacer(Modifier.height(2.dp))
