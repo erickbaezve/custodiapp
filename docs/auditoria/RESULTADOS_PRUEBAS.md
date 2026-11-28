@@ -215,3 +215,13 @@ No ejecutables aquí (pendientes, no aprobadas): apps Android/iOS/escritorio, `d
 ## 1.9.93 (28-nov-2026)
 
 **Suite completa: 3321/3321 comprobaciones**, versión 1.9.93, con MariaDB y S3 reales (incluye `v1992_paradas_mapa` 17/17 con el mapa a pantalla completa y `nativo_textos` 7/7). App nativa Android: `ModeloTest` 5/5 y `CapturasTest` 5/5 (Gradle), APK de depuración `com.custodiapp.campo` 1.0.0 compilada. `empaquetar.py` ya no mete en el zip lo que genera Gradle (build, .gradle): el paquete volvió a 17 MB.
+
+## 1.9.94 (28-nov-2026)
+
+**Suite completa: 3360/3360 comprobaciones**, versión 1.9.94, con MariaDB y S3 reales.
+Pruebas nuevas:
+- `v1994_ficha_cambio` 20/20
+- `v1994_chofer_unico` 7/7
+- `v1994_web_sala` 12/12
+
+Pruebas actualizadas: `v1951_puntos_ui` (salida y entrega en `.dptos2`) y `v1987_seguridad` (rutas propias `ficha_mia` y `ficha_solicitar`).

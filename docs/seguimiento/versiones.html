@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.93",
+  actual: "1.9.94",
   fechaActual: "24 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.94", fecha: "28 nov 2026", titulo: "Mis datos con aprobación, un chofer por camión y el servicio más claro",
+      chips: [["ok","3360/3360 pruebas"],["ok","Mis datos con aprobación"],["ok","Un chofer, un camión"]],
+      hecho: ["El custodio o chofer corrige sus datos (vehículo, placa, armado, licencia, vencimientos, fotos) y la sala los aprueba en «Cambios de datos por aprobar».","Un chofer no puede tener dos servicios sin entregar; el custodio sí puede llevar dos camiones.","Paradas en un desplegable, salida y entrega como ubicaciones, destinatarios en el servicio en ruta y quién está en el punto de salida.","Destinatarios bien ajustados en el celular; la ventana de editar ya no cierra el teclado.","El operador de turno ya no muestra su teléfono al custodio.","Instructivo del convoy."],
+      problemas: ["El teclado se cerraba al editar un destinatario: el cambio de alto de la ventana redibujaba la vista."],
+      archivos: ["servidor/lib/ficha_cambio.php","servidor/api/index.php","servidor/lib/docs.php","app/rastreo.html","pruebas/v1994_*","docs/INSTRUCTIVO-CONVOY.md"]
+    },
     {
       v: "1.9.93", fecha: "28 nov 2026", titulo: "Mapa de paradas a pantalla completa + app Android nativa (prueba)",
       chips: [["ok","3321/3321 pruebas"],["ok","Mapa a pantalla completa"],["ok","APK nativa de prueba"]],

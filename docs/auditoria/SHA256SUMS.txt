@@ -1,7 +1,2 @@
-# Custodiapp 1.9.93 — huellas SHA-256. Comprobar: sha256sum -c SHA256SUMS.txt (en la carpeta de entregas, con los zip internos en Custodiapp-v1.9.93/)
-5a2317004a75f0d9874d547320dd41cdcc13cecc24ac2b1112291cea5b3096a8  Custodiapp-v1.9.93.zip
-d171303bc5600ebe4fa10ae81cd9323229ca836b30953f4b983c5921377b9178  Custodiapp-v1.9.93/custodiapp-proyecto.zip
-5889f07466f6caa8776b47af9adf91be0e5afa47a29d62aa1bc0d53c56db68fd  Custodiapp-v1.9.93/rastreo-apps.zip
-97c3667e5d5238dd493d5c1f1ec6188ca8f38f62842d9586754d4bc569fdf59d  Custodiapp-v1.9.93/rastreo-instalador.zip
-c85d3730771985058a6067b1a7c1262bbf120572bdec0006f688488fd972b6eb  Custodiapp-v1.9.93/rastreo-licencias.zip
-3b09cb6bb7cffba073ed9eb4b520ed05db41a1e47dff4289fc2b8e3793136a90  Custodiapp-Ruta-1.0.0-prueba.apk
+96802d9c89d2c940f213ea6b47775644ce9c36232e8ad5bd2a2734e4ece858e3  Custodiapp-v1.9.94.zip
+79efd73be12b4c15751f3efcb0c2f8ecc055f80c197e15765a57ac712a8499ec  Custodiapp-Ruta-1.3.0-prueba.apk
