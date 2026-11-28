@@ -2,6 +2,11 @@
 
 El detalle de cada versión, con los problemas encontrados y los pendientes, está en `docs/BITACORA.md`. Los informes de auditoría están en `docs/auditoria/`.
 
+## 1.9.97 (28-nov-2026)
+
+- Telegram: un solo aviso por convoy (`tgs_aviso_toca`, `tgs_convoy_txt`) y aprobación una sola vez con doble toque. Prueba `v1996_propuesta_app.php` (14).
+- App 1.4.1: «Reporte para todo el convoy» apagado por defecto; «Enviar reporte» grande otra vez.
+
 ## 1.9.96 (28-nov-2026)
 
 - Web: orden de los reportes del custodio o chofer (`repToca`, `yaEnOrigen`): 1.º «En el punto de salida», 2.º «Inicio de ruta». Prueba `pruebas/v1996_orden_reportes.js` (7).

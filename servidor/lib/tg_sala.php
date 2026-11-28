@@ -130,6 +130,9 @@ function tgs_menu($chat, $u, $editar = null, $extra = null) {
     tgr_enviar($chat, $txt, $kb); return true;
 }
 function tgs_kb_menu($extra = []) { return ['inline_keyboard' => array_merge($extra, [[['text' => '☰ Menú', 'callback_data' => 'g:m']]])]; }
+/* 1.9.96: «2 camiones · AB123CD, XY987ZW» cuando el reporte es para todo el convoy (vacío si no) */
+function tgs_convoy_txt($d) { if (empty($d['convoyGrupo'])) return ''; $G = tgs_convoy_pend((string) $d['convoyGrupo']); if (count($G) < 2) return '';
+    return count($G) . ' camiones · ' . implode(', ', array_filter(array_map(fn($x) => (string) ($x['placa'] ?? ''), $G))); }
 function tgs_item_txt($d, $titulo = '📋 Reporte por aprobar') {
     $rec = !empty($d['recibeNombre']) || !empty($d['recibe']) ? ($d['recibeNombre'] ?? $d['recibe']) . (!empty($d['recibeDoc']) ? ' · Doc. ' . $d['recibeDoc'] : '') : '';
     return tgr_tarjeta($titulo . ' · Guía ' . tgh($d['numero'] ?? '—'), [
@@ -138,6 +141,7 @@ function tgs_item_txt($d, $titulo = '📋 Reporte por aprobar') {
         ['📍', 'Ubicación', ($d['ubicacion'] ?? '—') . (!empty($d['coords']) ? ' (' . $d['coords'] . ')' : '')],
         ['📡', 'GPS de', !empty($d['gpsQuien']) ? $d['gpsQuien'] . (!empty($d['precision']) ? ' (±' . $d['precision'] . ' m)' : '') : ''],
         ['🚦', 'Estado', TGS_ESTADOS[$d['estado'] ?? ''] ?? (string) ($d['estado'] ?? '')], ['📌', 'Evento', (string) ($d['novedadTipo'] ?? '')], ['✍️', 'Detalle', (string) ($d['novedad'] ?? '')],
+        ['🚚', 'Convoy', tgs_convoy_txt($d)],
         ['🔒', 'Precintos nuevos', implode(', ', (array) ($d['precintosNuevos'] ?? []))], ['🧑', 'Recibe', $rec], ['📷', 'Fotos', !empty($d['fotos']) ? (string) count($d['fotos']) : '']]);
 }
 function tgs_item_kb($path, $d) { // ✅ / ✖ / ubicación / fotos
@@ -317,9 +321,13 @@ function tgs_rechazar($path, $d, $u, $motivo, $canal = 'Telegram') { $suf = $can
     try { require_once __DIR__ . '/tg_mas.php'; tgm_avisar_revision(doc_get($path) ?: []); } catch (Throwable $e) {} // 1.9.35
     try { auditar('reporte_rechazado_tg', ($d['numero'] ?? '') . ' · ' . $motivo, $u['uid']); } catch (Throwable $e) {}
 }
+function tgs_aviso_toca($path, $d) { if (empty($d['convoyGrupo'])) return true; $G = tgs_convoy_pend((string) $d['convoyGrupo']); if (count($G) < 2) return true; ksort($G); return array_key_first($G) === $path; }
 /* aviso al instante a la sala vinculada cuando llega un reporte por aprobar (desde la app o desde Telegram) */
 function tgs_avisar_pendiente($path, $d) {
     if (!tg_token() || ($d['rev'] ?? '') !== 'pendiente' || !empty($d['ejemplo'])) return;
+    // 1.9.96: un reporte «para todo el convoy» crea uno por camión; a la sala le llegaba el mismo aviso varias veces. Ahora va un solo
+    // aviso (el del primero del grupo) con la línea del convoy y el botón «Aprobar todo el convoy».
+    if (!tgs_aviso_toca($path, $d)) return;
     foreach (tgs_chats() as $c) { try { tgr_enviar($c, tgs_item_txt($d, '🔔 Nuevo reporte por aprobar'), tgs_item_kb($path, $d)); } catch (Throwable $e) {} }
 }
 

@@ -36,12 +36,21 @@ try {
   tgs_soltar($P3);
   [$ok1] = tgs_aprobar($P3, doc_get($P3), $uT); [$ok2, $m2] = tgs_aprobar($P3, doc_get($P3) ?: [], $uT);
   $T('aprobar dos veces seguidas publica una sola vez', $ok1 && !$ok2 && $m2 === 'Ese reporte ya fue revisado.');
+  // reporte «para todo el convoy»: un solo aviso a la sala por Telegram, con la línea del convoy
+  $C1 = 'propuestas/' . $U . '/items/k1' . $X; $C2 = 'propuestas/' . $U . '/items/k2' . $X;
+  foreach ([[$C1, 'AB123CD'], [$C2, 'XY987ZW']] as [$pc, $pl]) doc_put($pc, ['servicioId' => $S, 'numero' => 'PA-' . $X, 'placa' => $pl, 't' => gmdate('c'), 'ubicacion' => 'Peaje', 'estado' => 'ruta', 'novedadTipo' => 'Sin novedad', 'porId' => $U, 'porNombre' => 'Ana', 'rev' => 'pendiente', 'convoyGrupo' => 'cv' . $X, 'convoy' => 'C1'], 't');
+  if (function_exists('licencia_funcion') && !licencia_funcion('convoy')) { $T('convoy no incluido en la licencia de pruebas: se omite', true); }
+  else {
+    $T('convoy: solo el primero del grupo avisa a la sala', tgs_aviso_toca($C1, doc_get($C1)) && !tgs_aviso_toca($C2, doc_get($C2)));
+    $T('convoy: el aviso dice cuántos camiones y sus placas', tgs_convoy_txt(doc_get($C1)) === '2 camiones · AB123CD, XY987ZW');
+  }
+  $T('un reporte sin convoy siempre avisa', tgs_aviso_toca($P3, ['rev' => 'pendiente']));
   $T('no enviar sin motivo no se permite', $falla(fn() => propuesta_resolver($cA, ['path' => $P2, 'aprobar' => false])) === 'Indique el motivo por el que no se envía.');
   $r2 = propuesta_resolver($cA, ['path' => $P2, 'aprobar' => false, 'motivo' => 'Foto borrosa']);
   $d2 = doc_get($P2);
   $T('no enviar deja el motivo para el custodio y no toca el servicio', $r2['rev'] === 'rechazado' && $d2['rev'] === 'rechazado' && $d2['motivo'] === 'Foto borrosa' && str_contains($d2['revisadoNombre'] ?? '', '(app)') && (doc_get('servicios/' . $S)['estado'] ?? '') === 'ruta');
 } catch (Throwable $e) { $T('error: ' . $e->getMessage() . ' @' . basename($e->getFile()) . ':' . $e->getLine(), false); }
 finally {
-  foreach (['servicios/' . $S, 'propuestas/' . $U . '/items/c' . $X, 'propuestas/' . $U . '/items/a' . $X, 'propuestas/' . $U . '/items/b' . $X, 'perfiles/op' . $X] as $k) try { doc_put($k, null, 't'); } catch (Throwable $e) {}
+  foreach (['servicios/' . $S, 'propuestas/' . $U . '/items/k1' . $X, 'propuestas/' . $U . '/items/k2' . $X, 'propuestas/' . $U . '/items/c' . $X, 'propuestas/' . $U . '/items/a' . $X, 'propuestas/' . $U . '/items/b' . $X, 'perfiles/op' . $X] as $k) try { doc_put($k, null, 't'); } catch (Throwable $e) {}
   echo "\n$ok/$n\n"; exit($ok === $n ? 0 : 1);
 }

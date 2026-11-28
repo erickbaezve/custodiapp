@@ -5,6 +5,19 @@ por qué, qué problemas aparecieron y qué quedó pendiente. **Cada cambio se r
 El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácora es la versión técnica.
 
 
+
+## 1.9.97 · 28 de noviembre de 2026 (Claude) — Telegram sin reportes repetidos; app 1.4.1
+
+- **Pedido**: «los reportes en Telegram, ¿por qué los tengo que confirmar 2 veces o me llegan 2 veces?» y «el botón de enviar reporte se ve muy pequeño».
+- **Causa**: el interruptor «Reporte para todo el convoy» de la app empezaba encendido. Con dos servicios en el mismo convoy, cada reporte salía una vez por camión. A la sala le llegaban dos avisos casi iguales y, tras aprobar uno, Telegram mostraba el otro como «Siguiente». A eso se suma el doble toque, que ya se arregló en 1.9.96.
+- **Arreglo**:
+  - `tgs_aviso_toca`: un solo aviso por grupo de convoy (el primero).
+  - `tgs_convoy_txt`: línea «🚚 Convoy: N camiones · placas»; con el botón «Aprobar todo el convoy» se aprueban todos de una vez.
+  - App: interruptor apagado por defecto; botón de abajo `MediumExtendedFloatingActionButton` con `titleMediumEmphasized`.
+- **Archivos**: `servidor/lib/tg_sala.php`, `pruebas/v1996_propuesta_app.php` (14), `nativo/android` (Reporte.kt, ServicioDetalle.kt).
+- **Versiones**: 1.9.97, `sw.js` v415, app 1.4.1 (`versionCode 16`).
+- **Pendiente**: botón «Suspender o cancelar» (web); módulo de la sala (chat, mapa en vivo, Mis datos por aprobar).
+
 ## 1.9.96 · 28 de noviembre de 2026 (Claude) — Orden de los reportes en la web
 
 - **Qué**: en la web del custodio o chofer, el primer reporte propuesto es «En el punto de salida, esperando la carga» (estado en cargue); el segundo, «Inicio de ruta»; después, los normales. Si la sala rechazó el aviso de salida, se vuelve a proponer. La sala (operadores) sigue proponiendo «Inicio de ruta».

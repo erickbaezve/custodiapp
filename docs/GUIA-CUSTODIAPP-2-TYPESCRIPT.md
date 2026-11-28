@@ -233,6 +233,8 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 **1.9.86**: los PDF nuevos listan las fotos de todos los reportes (fecha · lugar · quién); la copia local de una foto se borra al subirla para que se vea la sellada; el correo adjunta las fotos guardadas en el servidor.
 **1.9.87**: auditoría de todas las rutas sin sesión y por rol (prueba que recorre los `case` de la API); fotos siempre sin EXIF/XMP con la orientación aplicada; búsqueda de claves antes de empaquetar.
 **1.9.88**: paradas del servicio con ubicación (no hora); «en el punto de salida» se muestra como «llegó al punto de salida y espera la carga» con quién y dónde, sin renombrar el tipo de evento.
+**1.9.97**: los reportes de un convoy se avisan a la sala una sola vez (el primero del grupo) con «Aprobar todo el convoy»; aprobar es idempotente (reclamo atómico). Lección: una opción que multiplica envíos debe empezar apagada.
+
 **1.9.96 (aprobar desde la app)**: `r=propuesta_resolver {path, aprobar, motivo}` para coordinador u operador con permiso «aprobar»; reutiliza la aprobación del servidor de Telegram (copia al servicio, correo, aviso). Lección: un solo camino de aprobación en el servidor para web móvil, Telegram, WhatsApp y apps; nunca repetir la lógica en cada cliente.
 
 **1.9.96**: orden de reportes del custodio o chofer: primero «En el punto de salida, esperando la carga» (estado cargue), después «Inicio de ruta», luego los normales; si la sala rechaza el aviso de salida, se vuelve a pedir. La sala no tiene ese paso previo. Lección: la regla vive en un solo lugar (`repToca`) y se usa en cada puerta de entrada al formulario.
@@ -475,7 +477,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 18. **Ids que solo difieren en mayúsculas** (`navx` y `navX`) chocan en páginas sin doctype (modo quirks). Use nombres distintos y siempre `<!doctype html>`.
 19. **Pantallas con mapa que se actualizan solas** (navegación): créelas fuera del render general para que el mapa no se destruya en cada actualización de datos.
 
-## 11. Estado al 28-nov-2026 (versión PHP 1.9.96)
+## 11. Estado al 28-nov-2026 (versión PHP 1.9.97)
 
 - Hecho y probado: todo lo de las secciones 5, 5.1 y 5.2. Detalle versión por versión en `docs/BITACORA.md` y `docs/seguimiento/versiones.html`.
 - Pendiente del dueño (no es código): revocar el token del bot de Telegram que se compartió en un chat; endurecer el VPS (llave SSH, firewall, fail2ban, MySQL cerrado); reglas de Nginx si se usa; SPF/DKIM/DMARC; almacenamiento S3 para respaldos; correr las pruebas en el VPS con MySQL.

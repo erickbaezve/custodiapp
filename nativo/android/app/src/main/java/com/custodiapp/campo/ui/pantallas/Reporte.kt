@@ -145,7 +145,7 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
     var verif by remember { mutableStateOf("") }
     val precOk = stringResource(R.string.precinto_ok, "%s"); val precMal = stringResource(R.string.precinto_mal, "%s")
     val convoy = remember(sid, e.version) { com.custodiapp.campo.data.convoyDe(e.docs, e.docs.optJSONObject("perfiles/" + Campo.almacen.uid) ?: JSONObject(), s) }
-    var aTodo by remember { mutableStateOf(true) }
+    var aTodo by remember { mutableStateOf(false) } // 1.4.0: apagado por defecto (encendido, cada reporte salía repetido por camión)
 
     // ubicación actual (GPS del teléfono) + dirección del Geocoder de Android
     var permVez by remember { mutableStateOf(0) }

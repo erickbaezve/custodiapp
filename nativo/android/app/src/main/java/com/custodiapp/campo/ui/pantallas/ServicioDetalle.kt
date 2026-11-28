@@ -139,8 +139,8 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
             if (s.estado != "entregado") {
                 val (fF, eF) = com.custodiapp.campo.ui.rememberRebote()
                 val paso = com.custodiapp.campo.data.modoReporte(s, props)
-                androidx.compose.material3.SmallExtendedFloatingActionButton(
-                    text = { Text(stringResource(when (paso) { "REPORTE" -> R.string.enviar_reporte_btn; "INICIO" -> R.string.iniciar_ruta; else -> R.string.fab_en_salida }), maxLines = 1, style = MaterialTheme.typography.titleSmallEmphasized) },
+                androidx.compose.material3.MediumExtendedFloatingActionButton(
+                    text = { Text(stringResource(when (paso) { "REPORTE" -> R.string.enviar_reporte_btn; "INICIO" -> R.string.iniciar_ruta; else -> R.string.fab_en_salida }), maxLines = 1, style = MaterialTheme.typography.titleMediumEmphasized) },
                     icon = { Icon(when (paso) { "ESPERA" -> Icons.Rounded.HourglassTop; "INICIO" -> Icons.Rounded.PlayArrow; else -> Icons.Rounded.Send }, null) }, onClick = { reportar(Modo.valueOf(paso)) }, expanded = fabAbierto,
                     // 1.4.0: el botón de abajo sigue la secuencia: «Ya estoy en el punto de salida» (naranja) → «Iniciar ruta» (azul) → «Enviar reporte»
                     containerColor = when (paso) { "ESPERA" -> com.custodiapp.campo.ui.Tono.naranja; "INICIO" -> com.custodiapp.campo.ui.Tono.azul; else -> MaterialTheme.colorScheme.primary },
