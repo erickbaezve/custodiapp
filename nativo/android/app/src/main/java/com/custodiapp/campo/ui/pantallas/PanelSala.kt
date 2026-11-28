@@ -97,6 +97,7 @@ import com.custodiapp.campo.data.fichasPendientes
 import com.custodiapp.campo.data.inicioRuta
 import com.custodiapp.campo.data.mensajes
 import com.custodiapp.campo.data.parCoords
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.HourglassTop
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -199,11 +200,11 @@ private fun ListaServicios(e: Estado, pend: List<Pair<String, JSONObject>>, abri
     val conPend = pend.map { it.second.optString("servicioId") }.toSet()
     Column(Modifier.fillMaxSize()) {
         PrimaryTabRow(selectedTabIndex = tab) {
-            listOf(R.string.tab_en_ruta, R.string.tab_programados).forEachIndexed { i, r -> Tab(selected = tab == i, onClick = { tab = i }, text = { Text(stringResource(r)) }) }
+            listOf(R.string.tab_en_ruta, R.string.tab_programados, R.string.entregados).forEachIndexed { i, r -> Tab(selected = tab == i, onClick = { tab = i }, text = { Text(stringResource(r)) }) }
         }
         val L = remember(e.docs, tab, busca) {
             val q = busca.trim().lowercase()
-            serviciosSala(e.docs, if (tab == 0) "ruta" else "programados").filter { s -> q.isEmpty() || listOf(s.numero, s.placa, s.cliente, s.origen, s.destino, s.persona("escolta"), s.persona("conductor")).any { it.lowercase().contains(q) } }
+            serviciosSala(e.docs, when (tab) { 0 -> "ruta"; 1 -> "programados"; else -> "entregados" }).filter { s -> q.isEmpty() || (listOf(s.numero, s.placa, s.cliente, s.origen, s.destino, s.persona("escolta"), s.persona("conductor")) + s.precintos).any { it.lowercase().contains(q) } }
         }
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 120.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             item { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { OutlinedTextField(busca, { busca = it }, placeholder = { Text(stringResource(R.string.buscar_servicio)) }, leadingIcon = { Icon(Icons.Rounded.Search, null) }, singleLine = true, modifier = Modifier.weight(1f), shape = MaterialTheme.shapes.extraLarge); BotonesVista() } }
@@ -224,6 +225,9 @@ private fun ListaServicios(e: Estado, pend: List<Pair<String, JSONObject>>, abri
 private fun ListaPorAprobar(e: Estado, pend: List<Pair<String, JSONObject>>, aviso: SnackbarHostState) {
     val ctx = LocalContext.current; val alc = rememberCoroutineScope()
     var ocupado by remember { mutableStateOf("") }; var rechazar by remember { mutableStateOf<String?>(null) }; var motivo by remember { mutableStateOf("") }
+    var revisar by remember { mutableStateOf<Pair<String, JSONObject>?>(null) }
+    revisar?.let { (path, p) -> HojaEditarReporte(p, true, { revisar = null }) { c ->
+        try { Campo.resolverPropuesta(path, true, "", c); aviso.showSnackbar(ctx.getString(R.string.aprobado_ok)); null } catch (x: ErrorApi) { if (x.sinRed) ctx.getString(R.string.error_red) else x.message.orEmpty() } } }
     val okA = stringResource(R.string.aprobado_ok); val okR = stringResource(R.string.rechazado_ok)
     fun resolver(path: String, si: Boolean, m: String = "") { ocupado = path; alc.launch {
         val msg = try { Campo.resolverPropuesta(path, si, m); if (si) okA else okR } catch (x: ErrorApi) { if (x.sinRed) ctx.getString(R.string.error_red) else x.message.orEmpty() }
@@ -243,9 +247,11 @@ private fun ListaPorAprobar(e: Estado, pend: List<Pair<String, JSONObject>>, avi
                     }
                     if (p.optString("ubicacion").isNotBlank()) Text("📍 " + p.optString("ubicacion"), style = MaterialTheme.typography.bodyMedium)
                     if (p.optString("novedad").isNotBlank()) Text(p.optString("novedad"), style = MaterialTheme.typography.bodyMedium)
-                    if (p.optString("convoyGrupo").isNotBlank()) Text("🚚 Convoy " + p.optString("convoy"), style = MaterialTheme.typography.labelMedium, color = Tono.naranja)
+                    if (p.optString("convoyGrupo").isNotBlank()) Text(stringResource(R.string.convoy_n, p.optString("convoy")), style = MaterialTheme.typography.labelMedium, color = Tono.naranja)
                     Text(stringResource(R.string.enviado_por, p.optString("porNombre").ifBlank { p.optString("nombre") }) + " · " + fechaHora(p.optString("t"), ctx), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(4.dp))
+                    androidx.compose.material3.OutlinedButton({ revisar = path to p }, modifier = Modifier.fillMaxWidth().height(48.dp), enabled = ocupado.isEmpty(), shapes = ButtonDefaults.shapes()) {
+                        Icon(Icons.Rounded.Edit, null); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.revisar_editar)) }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = { resolver(path, true) }, modifier = Modifier.weight(1f).height(48.dp), enabled = ocupado.isEmpty(), shapes = ButtonDefaults.shapes(),
                             colors = ButtonDefaults.buttonColors(containerColor = Tono.verde, contentColor = Color.White)) { Icon(Icons.Rounded.Check, null); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.aprobar)) }
@@ -460,7 +466,7 @@ private fun FormReporteSala(s: Servicio, aviso: SnackbarHostState, pre: String =
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).imePadding().padding(start = 20.dp, end = 20.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(R.string.nuevo_reporte_sala), style = MaterialTheme.typography.titleLargeEmphasized)
             OutlinedTextField(ubic, { ubic = it }, label = { Text(stringResource(R.string.ubicacion)) }, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large)
-            OutlinedTextField(coords, { coords = it }, label = { Text("GPS") }, singleLine = true, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large)
+            OutlinedTextField(coords, { coords = it }, label = { Text(stringResource(R.string.gps_campo)) }, singleLine = true, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large)
             // 1.5.4: tomar la ubicación del custodio o del chofer (su último reporte con GPS), como «Ubicación del GPS» de la web
             val docsU = Campo.almacen.docs()
             val opc = listOf("escolta", "escolta2", "conductor", "conductor2").mapNotNull { k -> com.custodiapp.campo.data.ubicacionPersona(docsU, s, k)?.let { u -> (s.d.optJSONObject(k)?.optString("nombre").orEmpty()) to u } }

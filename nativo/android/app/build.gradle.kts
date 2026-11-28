@@ -11,8 +11,8 @@ android {
         applicationId = "com.custodiapp.campo"
         minSdk = 26
         targetSdk = 37
-        versionCode = 26
-        versionName = "1.5.7"
+        versionCode = 27
+        versionName = "1.5.8"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {

@@ -71,6 +71,9 @@ fun porAprobar(docs: JSONObject): List<Pair<String, JSONObject>> =
 
 /** 1.4.0 (sala): servicios de la empresa por pestaña: «ruta» = iniciados o en cargue sin entregar; «programados» = sin iniciar. Los que tienen reportes por aprobar, primero. */
 fun serviciosSala(docs: JSONObject, pestana: String): List<Servicio> {
+    // 1.5.8: entregados, del más reciente al más viejo
+    if (pestana == "entregados") return docs.keys().asSequence().filter { it.startsWith("servicios/") && it.count { c -> c == '/' } == 1 }
+        .mapNotNull { k -> docs.optJSONObject(k)?.let { Servicio(k.substringAfter('/'), it) } }.filter { it.estado == "entregado" }.sortedByDescending { it.entregadoEn }.toList()
     val pend = porAprobar(docs).map { it.second.optString("servicioId") }.toSet()
     return docs.keys().asSequence().filter { it.startsWith("servicios/") && it.count { c -> c == '/' } == 1 }
         .mapNotNull { k -> docs.optJSONObject(k)?.let { Servicio(k.substringAfter('/'), it) } }

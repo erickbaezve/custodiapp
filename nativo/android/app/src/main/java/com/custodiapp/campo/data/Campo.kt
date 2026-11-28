@@ -82,12 +82,14 @@ object Campo {
     /** 1.4.0: ingreso universal. El servidor decide en el paso 1: con «escolta» sigue el custodio o chofer (documento); si no, es un usuario
      *  (coordinador, operador o visitante) que entra con su código de verificación (correo, SMS, WhatsApp, Telegram o app de códigos). */
     /** 1.4.0: la sala aprueba o no envía un reporte del custodio (mismo camino que Telegram en el servidor: copia al servicio, correo y aviso). */
-    suspend fun resolverPropuesta(path: String, aprobar: Boolean, motivo: String = ""): JSONObject {
-        val r = nuevo404 { api.post("propuesta_resolver", JSONObject().put("path", path).put("aprobar", aprobar).put("motivo", motivo)) }; pronto(); return r
+    suspend fun resolverPropuesta(path: String, aprobar: Boolean, motivo: String = "", cambios: JSONObject? = null): JSONObject {
+        val r = nuevo404 { api.post("propuesta_resolver", JSONObject().put("path", path).put("aprobar", aprobar).put("motivo", motivo).apply { cambios?.let { put("cambios", it) } }) }; pronto(); return r
     }
     /** 1.5.7: funciones de la sala que llegaron con el servidor 1.9.96–1.9.98: si el servidor es más viejo responde 404; se explica qué hacer. */
     private inline fun <T> nuevo404(f: () -> T): T = try { f() } catch (x: ErrorApi) {
         if (x.status == 404) throw ErrorApi(404, x.codigo, appCtx?.getString(com.custodiapp.campo.R.string.servidor_viejo) ?: (x.message ?: "404")) else throw x }
+    /** 1.5.8: corregir un reporte pendiente (r=propuesta_editar; custodio el suyo, sala cualquiera). */
+    suspend fun editarPropuesta(path: String, cambios: JSONObject): JSONObject { val r = nuevo404 { api.post("propuesta_editar", JSONObject().put("path", path).put("cambios", cambios)) }; pronto(); return r }
     fun esSala(): Boolean = almacen.rol in setOf("admin", "operador", "visitante")
 
     /** Paso 2: sin código pide que se envíe uno; con código entra. Devuelve la respuesta (requiere_codigo o token). */

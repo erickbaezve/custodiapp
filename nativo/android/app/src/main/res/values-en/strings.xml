@@ -513,4 +513,12 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="lugar_destino">Destination</string>
     <string name="nuevo_chat">New chat</string>
     <string name="buscar_persona">Search escort or driver</string>
+    <string name="revisar_editar">Review and edit</string>
+    <string name="aprobar_cambios">Approve with changes</string>
+    <string name="guardar_cambios">Save changes</string>
+    <string name="reporte_corregido">Report corrected</string>
+    <string name="editar_pendiente">Tap to fix it while it is pending</string>
+    <string name="editar_reporte">Edit report</string>
+    <string name="gps_campo">GPS</string>
+    <string name="convoy_n">🚚 Convoy %1$s</string>
 </resources>

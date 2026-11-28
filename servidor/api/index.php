@@ -1098,6 +1098,10 @@ case 'reporte_sala': { // 1.9.98 (app 1.5.0): reporte de la sala desde la app, d
     solo_post(); $u = usuario_actual(); if (!in_array($u['rol'], ['admin', 'operador'], true)) err('Sin permiso.', 403); limite('rsala:' . $u['id'], 60, 15);
     require_once __DIR__ . '/../lib/propuesta.php';
     try { responder(reporte_sala(ctx_usuario($u) + ['nombre' => $u['nombre']], entrada())); } catch (DomainException $e) { err($e->getMessage()); } }
+case 'propuesta_editar': { // 1.9.99 (app 1.5.8): corregir un reporte pendiente (custodio el suyo; sala cualquiera)
+    solo_post(); $u = usuario_actual(); if (!in_array($u['rol'], ['admin', 'operador', 'escolta'], true)) err('Sin permiso.', 403); limite('prop:' . $u['id'], 120, 15);
+    require_once __DIR__ . '/../lib/propuesta.php';
+    try { responder(propuesta_editar(ctx_usuario($u) + ['nombre' => $u['nombre']], entrada())); } catch (DomainException $e) { err($e->getMessage()); } }
 case 'propuesta_resolver': { // 1.9.96 (app 1.4.0): la sala aprueba o no envía desde la app un reporte del custodio (mismo camino que Telegram)
     solo_post(); $u = usuario_actual(); if (!in_array($u['rol'], ['admin', 'operador'], true)) err('Sin permiso.', 403); limite('prop:' . $u['id'], 120, 15);
     require_once __DIR__ . '/../lib/propuesta.php';

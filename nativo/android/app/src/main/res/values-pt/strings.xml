@@ -513,4 +513,12 @@ App do escolta e do motorista. Seus relatórios, fotos e localização chegam à
     <string name="lugar_destino">Destino</string>
     <string name="nuevo_chat">Nova conversa</string>
     <string name="buscar_persona">Buscar escolta ou motorista</string>
+    <string name="revisar_editar">Revisar e editar</string>
+    <string name="aprobar_cambios">Aprovar com as alterações</string>
+    <string name="guardar_cambios">Salvar alterações</string>
+    <string name="reporte_corregido">Relatório corrigido</string>
+    <string name="editar_pendiente">Toque para corrigi-lo enquanto está pendente</string>
+    <string name="editar_reporte">Editar relatório</string>
+    <string name="gps_campo">GPS</string>
+    <string name="convoy_n">🚚 Comboio %1$s</string>
 </resources>

@@ -122,6 +122,11 @@ fun PantallaInicio(e: Estado, abrirChat: () -> Unit = {}, reportar: (String) -> 
     val perfil = e.docs.optJSONObject("perfiles/" + Campo.almacen.uid) ?: JSONObject()
     val nombre = perfil.optString("nombre").ifEmpty { Campo.almacen.nombre }.substringBefore(' ')
     val servicios = misServicios(e.docs, perfil)
+    // 1.5.8: corregir un reporte propio que sigue pendiente
+    var editando by remember { mutableStateOf<Pair<String, org.json.JSONObject>?>(null) }; val ctxE = LocalContext.current
+    editando?.let { (pid, p) -> HojaEditarReporte(p, false, { editando = null }) { c ->
+        try { Campo.editarPropuesta("propuestas/" + Campo.almacen.uid + "/items/" + pid, c); android.widget.Toast.makeText(ctxE, ctxE.getString(R.string.reporte_corregido), android.widget.Toast.LENGTH_SHORT).show(); null }
+        catch (x: com.custodiapp.campo.data.ErrorApi) { if (x.sinRed) ctxE.getString(R.string.error_red) else x.message.orEmpty() } } }
     var pestana by remember { mutableIntStateOf(0) }; var busca by remember { mutableStateOf("") }; var salir by remember { mutableStateOf(false) }; var actualizando by remember { mutableStateOf(false) }
     // 1.3.2: el encabezado no se encoge (encogido, el saludo y la fecha se cortaban junto al estado de la derecha)
     val desp = TopAppBarDefaults.pinnedScrollBehavior(); val alc = rememberCoroutineScope(); val tirar = rememberPullToRefreshState()
@@ -200,11 +205,11 @@ fun PantallaInicio(e: Estado, abrirChat: () -> Unit = {}, reportar: (String) -> 
                     val activos = servicios.map { it.id }.toSet()
                     val P = propuestas(e.docs, Campo.almacen.uid).filter { it.second.optString("servicioId") in activos }
                     if (P.isEmpty()) item { Vacio("—") }
-                    itemsIndexed(P, key = { _, p -> p.first }) { i, (_, p) ->
+                    itemsIndexed(P, key = { _, p -> p.first }) { i, (pid, p) ->
                         val rev = p.optString("rev")
                         ListItem(
                             modifier = Modifier.animateItem().aparecer(i),
-                            onClick = {}, shapes = ListItemDefaults.segmentedShapes(i, P.size), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp), colors = com.custodiapp.campo.ui.coloresSegmento(),
+                            onClick = { if (rev == "pendiente") editando = pid to p }, shapes = ListItemDefaults.segmentedShapes(i, P.size), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp), colors = com.custodiapp.campo.ui.coloresSegmento(),
                             leadingContent = { FormaEstado(p.optString("estado"), 38) },
                             overlineContent = { Text(listOf(stringResource(R.string.guia) + " " + p.optString("numero"), com.custodiapp.campo.data.fechaHora(p.optString("t"), LocalContext.current)).joinToString(" · ")) },
                             supportingContent = {
@@ -213,6 +218,7 @@ fun PantallaInicio(e: Estado, abrirChat: () -> Unit = {}, reportar: (String) -> 
                                     Text(when (rev) { "aprobado" -> stringResource(R.string.rev_aprobado); "rechazado" -> stringResource(R.string.rev_rechazado); else -> stringResource(R.string.rev_pendiente) },
                                         style = MaterialTheme.typography.labelLargeEmphasized, color = if (rev == "rechazado") MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
                                     if (rev == "rechazado" && p.optString("motivo").isNotBlank()) Text(stringResource(R.string.motivo, p.optString("motivo")))
+                                    if (rev == "pendiente") Text("✏️ " + stringResource(R.string.editar_pendiente), style = MaterialTheme.typography.labelMedium)
                                 }
                             },
                         ) { Text(nombreNovedad(p.optString("novedadTipo")), style = MaterialTheme.typography.titleMediumEmphasized) }

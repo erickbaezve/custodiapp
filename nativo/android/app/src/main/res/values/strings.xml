@@ -513,4 +513,12 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="lugar_destino">Destino</string>
     <string name="nuevo_chat">Nuevo chat</string>
     <string name="buscar_persona">Buscar custodio o chofer</string>
+    <string name="revisar_editar">Revisar y editar</string>
+    <string name="aprobar_cambios">Aprobar con los cambios</string>
+    <string name="guardar_cambios">Guardar cambios</string>
+    <string name="reporte_corregido">Reporte corregido</string>
+    <string name="editar_pendiente">Toque para corregirlo mientras está pendiente</string>
+    <string name="editar_reporte">Editar reporte</string>
+    <string name="gps_campo">GPS</string>
+    <string name="convoy_n">🚚 Convoy %1$s</string>
 </resources>

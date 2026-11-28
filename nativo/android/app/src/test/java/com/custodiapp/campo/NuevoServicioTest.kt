@@ -32,4 +32,10 @@ class NuevoServicioTest {
         assertEquals("Pamplona", ubicacionPersona(docs, s, "escolta")!!.first)
         assertNull(ubicacionPersona(docs, s, "conductor"))
     }
+
+    @Test fun entregadosDelMasReciente() {
+        val d = JSONObject().put("servicios/a", JSONObject("""{"estado":"entregado","entregadoEn":"2026-11-27T10:00:00Z"}"""))
+            .put("servicios/b", JSONObject("""{"estado":"entregado","entregadoEn":"2026-11-28T10:00:00Z"}""")).put("servicios/c", JSONObject("""{"estado":"ruta","inicioRuta":"x"}"""))
+        assertEquals(listOf("b", "a"), com.custodiapp.campo.data.serviciosSala(d, "entregados").map { it.id })
+    }
 }

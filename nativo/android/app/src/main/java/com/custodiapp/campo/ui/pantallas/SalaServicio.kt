@@ -146,7 +146,7 @@ internal fun AccionesSalaServicio(e: Estado, s: Servicio, aviso: SnackbarHostSta
     if (editar) DialogoEditarServicio(s, aviso) { editar = false }
 }
 
-private fun copiar(ctx: Context, t: String) { (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("enlace", t)) }
+private fun copiar(ctx: Context, t: String) { (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText(ctx.getString(R.string.copiar_enlace), t)) }
 private fun intentar(ctx: Context, i: Intent) { try { ctx.startActivity(i) } catch (x: Exception) {} }
 
 /** Destinatarios del servicio: envío activo o pausado, editar, quitar, agregar y agregar desde los registrados (correosCard de la web). */

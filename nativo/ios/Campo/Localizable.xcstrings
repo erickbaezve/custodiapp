@@ -530,6 +530,29 @@
         }
       }
     },
+    "aprobar_cambios": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approve with changes"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprobar con los cambios"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprovar com as alterações"
+          }
+        }
+      }
+    },
     "armado": {
       "extractionState": "manual",
       "localizations": {
@@ -2669,6 +2692,29 @@
         }
       }
     },
+    "convoy_n": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🚚 Convoy %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🚚 Convoy %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🚚 Comboio %1$@"
+          }
+        }
+      }
+    },
     "convoy_todo": {
       "extractionState": "manual",
       "localizations": {
@@ -3378,6 +3424,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Editar destinatário"
+          }
+        }
+      }
+    },
+    "editar_pendiente": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to fix it while it is pending"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toque para corregirlo mientras está pendiente"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toque para corrigi-lo enquanto está pendente"
+          }
+        }
+      }
+    },
+    "editar_reporte": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit report"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar reporte"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar relatório"
           }
         }
       }
@@ -5015,6 +5107,29 @@
         }
       }
     },
+    "gps_campo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPS"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPS"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPS"
+          }
+        }
+      }
+    },
     "gps_canal": {
       "extractionState": "manual",
       "localizations": {
@@ -5103,6 +5218,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Salvar"
+          }
+        }
+      }
+    },
+    "guardar_cambios": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save changes"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar cambios"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvar alterações"
           }
         }
       }
@@ -9155,6 +9293,29 @@
         }
       }
     },
+    "reporte_corregido": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Report corrected"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reporte corregido"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relatório corrigido"
+          }
+        }
+      }
+    },
     "reporte_en_cola": {
       "extractionState": "manual",
       "localizations": {
@@ -9335,6 +9496,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Não enviado"
+          }
+        }
+      }
+    },
+    "revisar_editar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review and edit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar y editar"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisar e editar"
           }
         }
       }

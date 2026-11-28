@@ -2518,5 +2518,45 @@
 "Buscar custodio o chofer",
 "Search escort or driver",
 "Buscar escolta ou motorista"
+],
+"revisar_editar": [
+"Revisar y editar",
+"Review and edit",
+"Revisar e editar"
+],
+"aprobar_cambios": [
+"Aprobar con los cambios",
+"Approve with changes",
+"Aprovar com as alterações"
+],
+"guardar_cambios": [
+"Guardar cambios",
+"Save changes",
+"Salvar alterações"
+],
+"reporte_corregido": [
+"Reporte corregido",
+"Report corrected",
+"Relatório corrigido"
+],
+"editar_pendiente": [
+"Toque para corregirlo mientras está pendiente",
+"Tap to fix it while it is pending",
+"Toque para corrigi-lo enquanto está pendente"
+],
+"editar_reporte": [
+"Editar reporte",
+"Edit report",
+"Editar relatório"
+],
+"gps_campo": [
+"GPS",
+"GPS",
+"GPS"
+],
+"convoy_n": [
+"🚚 Convoy %1$s",
+"🚚 Convoy %1$s",
+"🚚 Comboio %1$s"
 ]
 }
