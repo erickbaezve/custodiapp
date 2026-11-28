@@ -53,7 +53,7 @@ fun GuiaBarras(numero: String, modifier: Modifier = Modifier) {
             anchos.forEachIndexed { i, w -> if (i % 2 == 0) drawRect(Color.Black, Offset(x, 0f), Size(w * m, size.height)); x += w * m }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("GUÍA", color = Color(0xFF5B6876), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+            Text(androidx.compose.ui.res.stringResource(com.custodiapp.campo.R.string.guia).uppercase(), color = Color(0xFF5B6876), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
             Text(numero, color = Color(0xFF16202B), fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = 15.sp, letterSpacing = 1.sp)
         }
     }
