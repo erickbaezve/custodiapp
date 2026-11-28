@@ -321,4 +321,8 @@ App do escolta e do motorista. Seus relatórios, fotos e localização chegam à
     <string name="nav_sharp_left">Vire acentuadamente à esquerda</string>
     <string name="nav_ubicacion_sigue">Sua localização continua chegando à central enquanto navega.</string>
     <string name="nav_sin_destino">Este ponto não tem a localização exata no mapa. Peça à central que a marque no serviço.</string>
+    <string name="foto_no_abre">Não foi possível abrir a câmera ou a galeria.</string>
+    <string name="foto_no_sube">Não foi possível carregar a foto. Tente novamente.</string>
+    <string name="iniciar_ruta">Iniciar rota</string>
+    <string name="nov_sugeridas">Sugeridas agora</string>
 </resources>

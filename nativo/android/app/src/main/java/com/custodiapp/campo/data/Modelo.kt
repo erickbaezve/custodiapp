@@ -156,6 +156,15 @@ const val NOV_ESPERA = "En el punto de salida, esperando la carga"
 /** En el origen esperando la carga: estado «cargue» o ya mandó ese reporte (y no se lo rechazaron). Igual que la web. */
 fun enOrigen(s: Servicio, props: List<JSONObject>): Boolean = s.inicioRuta.isEmpty() &&
     (s.estado == "cargue" || props.any { it.optString("servicioId") == s.id && it.optString("novedadTipo") == NOV_ESPERA && it.optString("rev") != "rechazado" })
+/**
+ * 1.3.2, orden de los reportes (pedido del dueño): el primero es «En el punto de salida, esperando la carga»;
+ * el segundo, siempre «Inicio de ruta»; después, los reportes normales. Devuelve el modo del formulario.
+ */
+fun modoReporte(s: Servicio, props: List<JSONObject>): String = when {
+    s.inicioRuta.isNotEmpty() -> "REPORTE"
+    enOrigen(s, props) -> "INICIO"
+    else -> "ESPERA"
+}
 /** Entrega enviada y todavía sin aprobar: el botón de entrega se apaga (como en la web). */
 fun entregaPendiente(s: Servicio, props: List<JSONObject>) = props.any { it.optString("servicioId") == s.id && it.optString("estado") == "entregado" && it.optString("rev") == "pendiente" }
 
@@ -199,12 +208,27 @@ val Servicio.manifiesto: List<List<String>> get() {
     return (0 until a.length()).mapNotNull { a.optJSONObject(it) }.map { x -> listOf(x.optString("desc"), x.opt("cant")?.toString().orEmpty().removeSuffix(".0"), x.optString("unidad"), x.opt("peso")?.toString().orEmpty().removeSuffix(".0")) }
 }
 /** Avance del servicio (0–1): sin iniciar casi vacío; en ruta, inicio + paradas completadas; entregado lleno. */
-fun Servicio.avance(): Float {
+/** "lat,lon" → par, o null si no es válido. */
+fun parCoords(c: String): Pair<Double, Double>? = c.replace(" ", "").split(",").takeIf { it.size == 2 }?.let { (a, b) -> a.toDoubleOrNull()?.let { la -> b.toDoubleOrNull()?.let { lo -> la to lo } } }
+
+/**
+ * Avance del camión en la barra del recorrido (1.3.2, pedido del dueño: «si está en cargue, ¿por qué el camión está en la mitad?»).
+ * - Sin iniciar ruta (programado o en cargue): al principio.
+ * - En ruta con la posición GPS (la del teléfono o la del último reporte) y las coordenadas de salida y entrega:
+ *   lo recorrido / (lo recorrido + lo que falta), en línea recta.
+ * - Si no hay coordenadas: por las paradas ya hechas (antes, sin paradas, quedaba siempre en la mitad).
+ */
+fun Servicio.avance(pos: String = ""): Float {
     if (estado == "entregado") return 1f
-    if (inicioRuta.isEmpty()) return 0.03f
-    val P = paradas; val pasos = P.size + 2
-    val hechos = 1f + P.sumOf { (if (it.salio != null) 1.0 else if (it.llego != null) 0.5 else 0.0) }.toFloat()
-    return (hechos / pasos).coerceIn(0.05f, 0.95f)
+    if (inicioRuta.isEmpty() || estado == "cargue" || estado == "programado") return 0f
+    val o = parCoords(origenCoords); val dd = parCoords(destinoCoords); val p = parCoords(pos)
+    if (o != null && dd != null && p != null) {
+        val hecho = metros(o, p); val falta = metros(p, dd)
+        if (hecho + falta > 0) return (hecho / (hecho + falta)).toFloat().coerceIn(0.03f, 0.97f)
+    }
+    val P = paradas
+    val hechos = P.sumOf { (if (it.salio != null) 1.0 else if (it.llego != null) 0.5 else 0.0) }.toFloat()
+    return (hechos / (P.size + 1)).coerceIn(0.03f, 0.95f)
 }
 
 /* ---------- 1.2.2: ruta abreviada (como la web: VRS → SAT) ---------- */

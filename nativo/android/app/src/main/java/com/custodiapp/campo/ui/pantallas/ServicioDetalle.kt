@@ -140,7 +140,7 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
                 val (fF, eF) = com.custodiapp.campo.ui.rememberRebote()
                 androidx.compose.material3.MediumExtendedFloatingActionButton(
                     text = { Text(stringResource(if (enRuta) R.string.enviar_reporte_btn else R.string.reporte_inicio), style = MaterialTheme.typography.titleMediumEmphasized) },
-                    icon = { Icon(Icons.Rounded.Send, null) }, onClick = { reportar(if (enRuta) Modo.REPORTE else Modo.INICIO) }, expanded = fabAbierto,
+                    icon = { Icon(Icons.Rounded.Send, null) }, onClick = { reportar(Modo.valueOf(com.custodiapp.campo.data.modoReporte(s, props))) }, expanded = fabAbierto,
                     modifier = eF, interactionSource = fF)
             }
         },
@@ -178,7 +178,7 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
                 Column(Modifier.aparecer(1), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     com.custodiapp.campo.ui.GuiaBarras(s.numero)
                     com.custodiapp.campo.ui.Sellos(s.precintos, stringResource(R.string.sin_precinto), stringResource(R.string.precinto))
-                    com.custodiapp.campo.ui.ProgresoServicio(s.avance(), if (s.inicioRuta.isEmpty()) stringResource(R.string.sin_iniciar) else s.origen.substringBefore(" ("), s.destino.substringBefore(" ("), s.paradas.map { if (it.salio != null) 2 else if (it.llego != null) 1 else 0 })
+                    com.custodiapp.campo.ui.ProgresoServicio(s.avance(Campo.almacen.ultimaPos.ifEmpty { reportesDe(e.docs, s.id).firstOrNull { it.optString("coords").isNotEmpty() }?.optString("coords").orEmpty() }), if (s.inicioRuta.isEmpty()) stringResource(R.string.sin_iniciar) else s.origen.substringBefore(" ("), s.destino.substringBefore(" ("), s.paradas.map { if (it.salio != null) 2 else if (it.llego != null) 1 else 0 })
                     ultimaProp?.let { p -> Text(stringResource(R.string.ultimo_enviado, com.custodiapp.campo.data.fechaHora(p.optString("t"), ctx), revTxt(p.optString("rev"))), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
             }
@@ -204,6 +204,8 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
                             if (s.origenCoords.isNotBlank() || s.origen.isNotBlank()) Accion(Icons.Rounded.Navigation, stringResource(R.string.navegar_salida), tono = true) { navegar("salida") }
                             Accion(Icons.Rounded.HourglassTop, stringResource(R.string.ya_en_salida), tono = true) { reportar(Modo.ESPERA) }
                         }
+                        // 1.3.2: ya en la salida → el siguiente reporte es «Inicio de ruta»
+                        if (!enRuta && origen) Accion(Icons.Rounded.PlayArrow, stringResource(R.string.iniciar_ruta), tono = true) { reportar(Modo.INICIO) }
                         // «Enviar reporte» es el botón flotante de abajo (siempre a mano)
                         if (enRuta) {
                             NavegarDividido(s, navegar)

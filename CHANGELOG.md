@@ -13,6 +13,9 @@ El detalle de cada versión, con los problemas encontrados y los pendientes, est
   - bloqueo con huella o PIN;
   - fecha y hora a la vista;
   - el cliente arriba de la ruta.
+  - botón de pánico: se mueve entero al mantenerlo;
+  - Mis datos: ya no se cierra al tomar o elegir fotos;
+  - fotos de Mis datos a todo el ancho.
 
 ## 1.9.94 (28-nov-2026)
 

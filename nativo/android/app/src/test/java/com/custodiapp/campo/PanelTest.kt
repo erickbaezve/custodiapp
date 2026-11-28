@@ -61,10 +61,16 @@ class PanelTest {
         assertEquals("Villa Del Rosario → San Antonio del Tachira", s.rutaLarga())
     }
     @Test fun avanceDelServicio() {
-        assertEquals(0.03f, Servicio("a", JSONObject("""{"estado":"programado"}""")).avance(), 0.001f)
+        assertEquals(0f, Servicio("a", JSONObject("""{"estado":"programado"}""")).avance(), 0.001f)
+        // en cargue el camión va al principio aunque tenga GPS (pedido del dueño)
+        assertEquals(0f, Servicio("a", JSONObject("""{"estado":"cargue","origenCoords":"7.8,-72.5","destCoords":"7.9,-72.4"}""")).avance("7.85,-72.45"), 0.001f)
+        // en ruta, sin paradas: según la distancia real, no en la mitad fija
+        val g = Servicio("a", JSONObject("""{"estado":"ruta","inicioRuta":"x","origenCoords":"7.80,-72.50","destCoords":"7.80,-72.40"}"""))
+        assertEquals(0.25f, g.avance("7.80,-72.475"), 0.01f)
+        assertEquals(0.03f, g.avance(""), 0.001f)
         assertEquals(1f, Servicio("a", JSONObject("""{"estado":"entregado"}""")).avance(), 0.001f)
         val s = Servicio("a", JSONObject("""{"estado":"ruta","inicioRuta":"x","paradasP":[{"nombre":"P1"},{"nombre":"P2"}],"paradasEst":[{"llego":"1","salio":"2"}]}"""))
-        assertEquals(0.5f, s.avance(), 0.001f)
+        assertEquals(1f / 3f, s.avance(), 0.001f)
     }
     @Test fun chatYAvisos() {
         val d = JSONObject().put("chats/e1", JSONObject("""{"noLeidoEsc":2}"""))

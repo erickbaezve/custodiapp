@@ -2554,6 +2554,52 @@
         }
       }
     },
+    "foto_no_abre": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not open the camera or the gallery."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo abrir la cámara o la galería."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível abrir a câmera ou a galeria."
+          }
+        }
+      }
+    },
+    "foto_no_sube": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not load the photo. Try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo cargar la foto. Intente de nuevo."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível carregar a foto. Tente novamente."
+          }
+        }
+      }
+    },
     "foto_perfil": {
       "extractionState": "manual",
       "localizations": {
@@ -3033,6 +3079,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Acesso de escolta ou motorista"
+          }
+        }
+      }
+    },
+    "iniciar_ruta": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start route"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar ruta"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar rota"
           }
         }
       }
@@ -4643,6 +4712,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mensagem de voz"
+          }
+        }
+      }
+    },
+    "nov_sugeridas": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggested now"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sugeridas ahora"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sugeridas agora"
           }
         }
       }

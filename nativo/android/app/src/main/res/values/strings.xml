@@ -321,4 +321,8 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="nav_sharp_left">Gire bruscamente a la izquierda</string>
     <string name="nav_ubicacion_sigue">Su ubicación sigue llegando a la sala mientras navega.</string>
     <string name="nav_sin_destino">Este punto no tiene la ubicación exacta en el mapa. Pida a la sala que la marque en el servicio.</string>
+    <string name="foto_no_abre">No se pudo abrir la cámara o la galería.</string>
+    <string name="foto_no_sube">No se pudo cargar la foto. Intente de nuevo.</string>
+    <string name="iniciar_ruta">Iniciar ruta</string>
+    <string name="nov_sugeridas">Sugeridas ahora</string>
 </resources>

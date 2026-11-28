@@ -1558,5 +1558,25 @@
 "Este punto no tiene la ubicación exacta en el mapa. Pida a la sala que la marque en el servicio.",
 "This point has no exact location on the map. Ask the control room to set it on the trip.",
 "Este ponto não tem a localização exata no mapa. Peça à central que a marque no serviço."
+],
+"foto_no_abre": [
+"No se pudo abrir la cámara o la galería.",
+"Could not open the camera or the gallery.",
+"Não foi possível abrir a câmera ou a galeria."
+],
+"foto_no_sube": [
+"No se pudo cargar la foto. Intente de nuevo.",
+"Could not load the photo. Try again.",
+"Não foi possível carregar a foto. Tente novamente."
+],
+"iniciar_ruta": [
+"Iniciar ruta",
+"Start route",
+"Iniciar rota"
+],
+"nov_sugeridas": [
+"Sugeridas ahora",
+"Suggested now",
+"Sugeridas agora"
 ]
 }

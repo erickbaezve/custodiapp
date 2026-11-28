@@ -89,6 +89,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.clickable
+import androidx.compose.runtime.saveable.rememberSaveable
 
 /** Campos de foto de la ficha, en el orden del formulario de la web. */
 private val FOTOS_LIC = listOf("licF" to R.string.adelante, "licT" to R.string.atras_lado)
@@ -114,10 +118,10 @@ fun cambiosFicha(actual: JSONObject, editado: Map<String, Any>): JSONObject {
 fun PantallaMisDatos(e: Estado, inicial: JSONObject? = null, volver: () -> Unit) {
     val ctx = LocalContext.current; val alc = rememberCoroutineScope(); val aviso = remember { SnackbarHostState() }
     var ficha by remember { mutableStateOf<JSONObject?>(null) }; var error by remember { mutableStateOf("") }; var enviando by remember { mutableStateOf(false) }
-    val ed = remember { mutableStateMapOf<String, Any>() }; var nota by remember { mutableStateOf("") }
+    val ed = remember { mutableStateMapOf<String, Any>() }; val sel = rememberSelectorFotos(ed); var nota by remember { mutableStateOf("") }
     val msgSin = stringResource(R.string.mis_datos_sin_cambios); val msgOk = stringResource(R.string.mis_datos_enviado)
     LaunchedEffect(Unit) {
-        try { val r = inicial ?: Campo.fichaMia(); if (r.optBoolean("ok")) { ficha = r; val c = r.optJSONObject("campos") ?: JSONObject(); c.keys().forEach { k -> ed[k] = c.get(k) } } else error = r.optString("mensaje") }
+        try { val r = inicial ?: Campo.fichaMia(); if (r.optBoolean("ok")) { ficha = r; val c = r.optJSONObject("campos") ?: JSONObject(); c.keys().forEach { k -> if (!ed.containsKey(k)) ed[k] = c.get(k) } } else error = r.optString("mensaje") }
         catch (x: ErrorApi) { error = when { x.sinRed -> ctx.getString(R.string.error_red); x.status == 404 -> ctx.getString(R.string.servidor_viejo); else -> x.message.orEmpty() } } // 404: servidor anterior a 1.9.94 (sin r=ficha_*)
     }
     val sol = e.docs.optJSONObject("fichacambios/" + Campo.almacen.uid) ?: ficha?.optJSONObject("solicitud")
@@ -143,7 +147,7 @@ fun PantallaMisDatos(e: Estado, inicial: JSONObject? = null, volver: () -> Unit)
         LazyColumn(Modifier.fillMaxSize().padding(top = pad.calculateTopPadding()), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 120.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             item { Text(stringResource(R.string.mis_datos_ayuda) + " " + stringResource(R.string.mis_datos_identidad), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             sol?.let { s -> item { EstadoSolicitud(s) } }
-            item { Bloque(stringResource(R.string.foto_perfil), 0) { FilaFotos(listOf("foto" to R.string.foto_perfil), ed, if (esC) "custodios" else "choferes") } }
+            item { Bloque(stringResource(R.string.foto_perfil), 0) { FilaFotos(listOf("foto" to R.string.foto_perfil), ed, if (esC) "custodios" else "choferes", sel) } }
             item {
                 Bloque(stringResource(R.string.contacto), 1) {
                     CampoTexto(ed, "tel", R.string.telefono, KeyboardType.Phone); CampoTexto(ed, "correo", R.string.correo, KeyboardType.Email)
@@ -166,10 +170,10 @@ fun PantallaMisDatos(e: Estado, inicial: JSONObject? = null, volver: () -> Unit)
                     if (esC) { Fecha(ed, "soatVence", R.string.vence_soat); Fecha(ed, "tecnoVence", R.string.vence_tecno) } else Fecha(ed, "medVence", R.string.vence_medico)
                 }
             }
-            item { Bloque(stringResource(R.string.fotos_licencia), 4) { FilaFotos(FOTOS_LIC, ed, if (esC) "custodios" else "choferes") } }
+            item { Bloque(stringResource(R.string.fotos_licencia), 4) { FilaFotos(FOTOS_LIC, ed, if (esC) "custodios" else "choferes", sel) } }
             if (esC) {
-                item { Bloque(stringResource(R.string.fotos_docs_vehiculo), 5) { FilaFotos(FOTOS_DOCS, ed, "custodios") } }
-                item { Bloque(stringResource(R.string.fotos_vehiculo), 6) { FilaFotos(FOTOS_VEH, ed, "custodios") } }
+                item { Bloque(stringResource(R.string.fotos_docs_vehiculo), 5) { FilaFotos(FOTOS_DOCS, ed, "custodios", sel) } }
+                item { Bloque(stringResource(R.string.fotos_vehiculo), 6) { FilaFotos(FOTOS_VEH, ed, "custodios", sel) } }
             }
             item { OutlinedTextField(nota, { nota = it }, label = { Text(stringResource(R.string.mis_datos_nota)) }, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, minLines = 2) }
         }
@@ -225,39 +229,78 @@ private fun Fecha(ed: MutableMap<String, Any>, k: String, r: Int) {
     }
 }
 
-/** Fotos de la ficha: miniatura (baja del servidor), cámara o galería; la foto nueva sube enseguida y queda en la solicitud. */
-@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
+/**
+ * 1.3.2: cámara y galería de «Mis datos» con UN solo juego de lanzadores para toda la pantalla (antes había uno por fila
+ * dentro de la lista y la app se cerraba al tomar o elegir la foto). Lo pendiente (campo, carpeta, archivo) va en
+ * rememberSaveable: si Android cierra la pantalla mientras la cámara está abierta, al volver la foto igual se carga.
+ * La copia y la compresión van fuera del hilo principal y cualquier fallo (incluida la falta de memoria) se avisa sin cerrar la app.
+ */
+class SelectorFotos(val subiendo: String, val camara: (String, String) -> Unit, val galeria: (String, String) -> Unit)
+
 @Composable
-private fun FilaFotos(L: List<Pair<String, Int>>, ed: MutableMap<String, Any>, carpeta: String) {
-    val ctx = LocalContext.current; val alc = rememberCoroutineScope(); var cual by remember { mutableStateOf("") }; var subiendo by remember { mutableStateOf("") }
-    var archivo by remember { mutableStateOf<File?>(null) }
-    fun subir(f: File) { val k = cual; subiendo = k; alc.launch {
-        try { val (mx, q) = Fotos.calidad(Campo.marca()); val b = withContext(Dispatchers.Default) { Fotos.comprimir(f, mx, q) }; f.delete(); ed[k] = Campo.subirFotoFicha(b, carpeta) }
-        catch (x: Exception) { android.widget.Toast.makeText(ctx, ctx.getString(R.string.error_red), android.widget.Toast.LENGTH_LONG).show() } finally { subiendo = "" } } }
-    val camara = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok -> archivo?.let { if (ok && it.length() > 0) subir(it) } }
-    val galeria = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> uri ?: return@rememberLauncherForActivityResult
-        val f = File(File(ctx.cacheDir, "camara").apply { mkdirs() }, "g${System.currentTimeMillis()}.jpg"); ctx.contentResolver.openInputStream(uri)?.use { i -> f.outputStream().use { i.copyTo(it) } }; subir(f) }
-    val permiso = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { if (it) archivo?.let { f -> camara.launch(FileProvider.getUriForFile(ctx, ctx.packageName + ".fotos", f)) } }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        L.forEach { (k, r) ->
-            Column(Modifier.width(140.dp)) {
-                Text(stringResource(r), style = MaterialTheme.typography.labelMedium, maxLines = 1)
-                Box(Modifier.size(140.dp, 100.dp).background(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.shapes.medium), contentAlignment = Alignment.Center) {
-                    val id = ed[k]?.toString().orEmpty()
-                    var bm by remember(id) { mutableStateOf<android.graphics.Bitmap?>(null) }
-                    LaunchedEffect(id) { if (id.isNotEmpty()) bm = try { val f = Campo.archivo(id, ctx.cacheDir); withContext(Dispatchers.Default) { BitmapFactory.decodeFile(f.path, BitmapFactory.Options().apply { inSampleSize = 4 }) } } catch (x: Exception) { null } }
-                    when {
-                        subiendo == k -> LoadingIndicator()
-                        bm != null -> Image(bm!!.asImageBitmap(), null, Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.shapes.medium), contentScale = ContentScale.Crop)
-                        else -> Icon(Icons.Rounded.AddAPhoto, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+fun rememberSelectorFotos(ed: MutableMap<String, Any>): SelectorFotos {
+    val ctx = LocalContext.current; val alc = rememberCoroutineScope()
+    var pend by rememberSaveable { mutableStateOf("") } // "campo|carpeta|ruta del archivo"
+    var subiendo by remember { mutableStateOf("") }
+    fun aviso(r: Int) = android.widget.Toast.makeText(ctx, ctx.getString(r), android.widget.Toast.LENGTH_LONG).show()
+    fun tomar(): List<String>? { val p = pend.split("|"); pend = ""; return if (p.size == 3) p else null }
+    fun subir(k: String, carpeta: String, f: File, origen: android.net.Uri?) { subiendo = k; alc.launch {
+        try {
+            val b = withContext(Dispatchers.IO) {
+                if (origen != null) ctx.contentResolver.openInputStream(origen)?.use { i -> f.outputStream().use { i.copyTo(it) } } ?: throw java.io.IOException("uri")
+                val (mx, q) = Fotos.calidad(Campo.marca()); Fotos.comprimir(f, mx, q)
+            }
+            ed[k] = Campo.subirFotoFicha(b, carpeta)
+        } catch (x: ErrorApi) { aviso(if (x.sinRed) R.string.error_red else R.string.foto_no_sube) }
+        catch (x: Throwable) { if (x is kotlinx.coroutines.CancellationException) throw x; aviso(R.string.foto_no_sube) }
+        finally { f.delete(); subiendo = "" } } }
+    val camara = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok -> val p = tomar() ?: return@rememberLauncherForActivityResult
+        val f = File(p[2]); if (ok && f.length() > 0) subir(p[0], p[1], f, null) else f.delete() }
+    val galeria = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> val p = tomar() ?: return@rememberLauncherForActivityResult
+        if (uri != null) subir(p[0], p[1], File(p[2]), uri) }
+    fun abrirCamara() { val p = pend.split("|"); if (p.size != 3) return
+        try { camara.launch(FileProvider.getUriForFile(ctx, ctx.packageName + ".fotos", File(p[2]))) } catch (x: Exception) { pend = ""; aviso(R.string.foto_no_abre) } }
+    val permiso = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { if (it) abrirCamara() else pend = "" }
+    fun nuevo(k: String, carpeta: String, pre: String) { pend = k + "|" + carpeta + "|" + File(File(ctx.cacheDir, "camara").apply { mkdirs() }, pre + System.currentTimeMillis() + ".jpg").path }
+    return SelectorFotos(subiendo,
+        camara = { k, carpeta -> nuevo(k, carpeta, "m")
+            if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) abrirCamara()
+            else try { permiso.launch(Manifest.permission.CAMERA) } catch (x: Exception) { pend = ""; aviso(R.string.foto_no_abre) } },
+        galeria = { k, carpeta -> nuevo(k, carpeta, "g")
+            try { galeria.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) } catch (x: Exception) { pend = ""; aviso(R.string.foto_no_abre) } })
+}
+
+/** Fotos de la ficha: miniaturas de 2 en 2 a todo el ancho (sin hueco a la derecha), con cámara y galería debajo. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun FilaFotos(L: List<Pair<String, Int>>, ed: MutableMap<String, Any>, carpeta: String, sel: SelectorFotos) {
+    val ctx = LocalContext.current
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        L.chunked(2).forEach { par ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                par.forEach { (k, r) ->
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(r), style = MaterialTheme.typography.labelMedium, maxLines = 2, minLines = if (L.size > 1) 2 else 1)
+                        Spacer(Modifier.height(4.dp))
+                        Box(Modifier.fillMaxWidth().aspectRatio(1.45f).clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                            .clickable { sel.camara(k, carpeta) }, contentAlignment = Alignment.Center) {
+                            val id = ed[k]?.toString().orEmpty()
+                            var bm by remember(id) { mutableStateOf<android.graphics.Bitmap?>(null) }
+                            LaunchedEffect(id) { if (id.isNotEmpty()) bm = try { val f = Campo.archivo(id, ctx.cacheDir); withContext(Dispatchers.Default) { BitmapFactory.decodeFile(f.path, BitmapFactory.Options().apply { inSampleSize = 4 }) } } catch (x: Throwable) { null } }
+                            when {
+                                sel.subiendo == k -> LoadingIndicator()
+                                bm != null -> Image(bm!!.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                                else -> Icon(Icons.Rounded.AddAPhoto, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                            IconButton({ sel.camara(k, carpeta) }, shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(Icons.Rounded.AddAPhoto, stringResource(R.string.tomar_foto)) }
+                            IconButton({ sel.galeria(k, carpeta) }, shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(Icons.Rounded.PhotoLibrary, stringResource(R.string.agregar_foto)) }
+                            if (ed[k]?.toString().orEmpty().isNotEmpty()) IconButton({ ed[k] = "" }, shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(Icons.Rounded.Close, stringResource(R.string.quitar)) }
+                        }
                     }
                 }
-                Row {
-                    IconButton({ cual = k; val f = File(File(ctx.cacheDir, "camara").apply { mkdirs() }, "m${System.currentTimeMillis()}.jpg"); archivo = f
-                        if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) camara.launch(FileProvider.getUriForFile(ctx, ctx.packageName + ".fotos", f)) else permiso.launch(Manifest.permission.CAMERA) }, shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(Icons.Rounded.AddAPhoto, stringResource(R.string.tomar_foto)) }
-                    IconButton({ cual = k; galeria.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(Icons.Rounded.PhotoLibrary, stringResource(R.string.agregar_foto)) }
-                    if (ed[k]?.toString().orEmpty().isNotEmpty()) IconButton({ ed[k] = "" }, shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(Icons.Rounded.Close, stringResource(R.string.quitar)) }
-                }
+                if (par.size == 1) Spacer(Modifier.weight(1f))
             }
         }
     }

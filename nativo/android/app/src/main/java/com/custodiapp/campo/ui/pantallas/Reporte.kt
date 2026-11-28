@@ -96,6 +96,7 @@ import com.custodiapp.campo.data.convoy
 import com.custodiapp.campo.data.Estado
 import com.custodiapp.campo.data.Fotos
 import com.custodiapp.campo.data.NOVEDADES
+import com.custodiapp.campo.data.inicioRuta
 import com.custodiapp.campo.data.NOV_LLEGA
 import com.custodiapp.campo.data.NOV_SALE
 import com.custodiapp.campo.data.Servicio
@@ -117,6 +118,8 @@ import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.material.icons.rounded.ExpandMore
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
 @Composable
@@ -306,14 +309,34 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
             Spacer(Modifier.height(12.dp))
         }
     }
-    // novedades por grupo, en una hoja inferior
+    // 1.3.2: novedades por sección en acordeón (pedido del dueño: «que no se vea tanta información»).
+    // Arriba, abiertas, las sugeridas para el momento del servicio; cada sección se abre o se cierra con un toque.
+    // Ya iniciada la ruta no se ofrecen «En el punto de salida» ni «Inicio de ruta» (van primero y segundo, una sola vez).
     if (verNov) ModalBottomSheet(onDismissRequest = { verNov = false }) {
+        val enRutaYa = s.inicioRuta.isNotEmpty()
+        val oculta = if (enRutaYa) setOf(com.custodiapp.campo.data.NOV_ESPERA, "Inicio de ruta") else emptySet()
+        val todas = NOVEDADES.flatMap { it.items }
+        val sug = (if (enRutaYa) listOf("Sin novedad", "Paso por punto de control", "Parada autorizada (programada)", "Congestión vehicular")
+            else listOf(com.custodiapp.campo.data.NOV_ESPERA, "Inicio de ruta", "Cargando en origen")).mapNotNull { n -> todas.firstOrNull { it.es == n } }
+        val abiertos = remember { mutableStateListOf("_sug").apply { NOVEDADES.firstOrNull { g -> g.items.any { it.es == nov } }?.let { add(it.es) } } }
+        val grupos = listOf(Triple("_sug", stringResource(R.string.nov_sugeridas), sug)) +
+            NOVEDADES.map { g -> Triple(g.es, when (idioma()) { "en" -> g.en; "pt" -> g.pt; else -> g.es }, g.items.filter { it.es !in oculta }) }.filter { it.third.isNotEmpty() }
         LazyColumn(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
-            NOVEDADES.forEach { g ->
-                item { Text(when (idioma()) { "en" -> g.en; "pt" -> g.pt; else -> g.es }, Modifier.padding(start = 24.dp, top = 16.dp, bottom = 4.dp), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary) }
-                itemsIndexed(g.items) { i, n -> ListItem(onClick = { nov = n.es; estado = n.estado; verNov = false }, modifier = Modifier.padding(horizontal = 16.dp, vertical = 1.dp),
-                    shapes = ListItemDefaults.segmentedShapes(i, g.items.size), colors = com.custodiapp.campo.ui.coloresSegmento(),
-                    leadingContent = { com.custodiapp.campo.ui.FormaEstado(n.estado, 36) }, supportingContent = { Text(nombreEstado(n.estado)) }) { Text(nombreNovedad(n.es), style = MaterialTheme.typography.titleMedium) } }
+            grupos.forEach { (clave, nombre, items) ->
+                val ab = clave in abiertos
+                item(key = "g_$clave") {
+                    val giro by androidx.compose.animation.core.animateFloatAsState(if (ab) 180f else 0f, label = "giro")
+                    ListItem(onClick = { if (ab) abiertos.remove(clave) else abiertos.add(clave) }, modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp).animateItem(),
+                        shapes = ListItemDefaults.segmentedShapes(0, 1), colors = com.custodiapp.campo.ui.coloresSegmento(),
+                        trailingContent = { Icon(Icons.Rounded.ExpandMore, null, Modifier.graphicsLayer { rotationZ = giro }) },
+                        supportingContent = { Text(items.size.toString()) }) {
+                        Text(nombre, style = MaterialTheme.typography.titleMedium, color = if (ab) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
+                    }
+                }
+                if (ab) itemsIndexed(items, key = { _, n -> clave + "/" + n.es }) { i, n -> ListItem(onClick = { nov = n.es; estado = n.estado; verNov = false },
+                    modifier = Modifier.padding(start = 28.dp, end = 16.dp, top = 1.dp, bottom = 1.dp).animateItem(),
+                    shapes = ListItemDefaults.segmentedShapes(i, items.size), colors = com.custodiapp.campo.ui.coloresSegmento(),
+                    leadingContent = { com.custodiapp.campo.ui.FormaEstado(n.estado, 32) }, supportingContent = { Text(nombreEstado(n.estado)) }) { Text(nombreNovedad(n.es), style = MaterialTheme.typography.titleSmall) } }
             }
         }
     }

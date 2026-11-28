@@ -220,6 +220,19 @@ Mismas funciones que Android, en `docs/nativo/ios-maquetas/` (HTML + PNG). No so
   - Servicio: una sola fila a la altura del botón atrás, con el logo del cliente, el cliente y la ruta abreviada.
 - **Logos**: la empresa en la tarjeta de la sala; el cliente en el encabezado del servicio y en la tarjeta; Custodiapp al pie del menú.
 - Tarjeta del servicio: estado y guía a la izquierda, cliente a la derecha.
+- **Botón de pánico**: ahora se mueve el botón entero, no solo el anillo. Al mantenerlo crece, se llena de rojo de izquierda a derecha y vibra en cada cuarto; al completarse envía la alerta y se sacude. Si se suelta antes, vuelve a su lugar.
+- **Mis datos: la app se cerraba al tomar o elegir una foto** (reporte del dueño con captura). `MisDatos.kt`:
+  - Antes había un juego de lanzadores de cámara y galería por cada fila dentro de la lista perezosa. Ahora hay uno solo para toda la pantalla (`rememberSelectorFotos`).
+  - Lo pendiente (campo, carpeta y archivo) va en `rememberSaveable`: si Android cierra la pantalla mientras la cámara está abierta, la foto se carga al volver.
+  - La copia desde la galería y la compresión van fuera del hilo principal.
+  - Cualquier fallo, incluida la falta de memoria, se avisa con un mensaje y la app no se cierra. Textos nuevos `foto_no_abre` y `foto_no_sube` (es/en/pt).
+  - Al recargar la ficha no se pisa una foto que ya se subió.
+  - Prueba nueva: `FotosMisDatosTest`. Comprueba que galería y cámara abren y que, si la pantalla se vuelve a crear con la cámara abierta, la app no se cierra.
+  - Ojo: no tuve el registro del fallo del teléfono. La causa más probable eran los lanzadores dentro de la lista y el trabajo en el hilo principal; queda por confirmar en el equipo.
+- **Camión de la barra del recorrido**: en «programado» o «en cargue» va al principio. En ruta avanza según la distancia real entre la salida y la entrega, con la posición del teléfono o la del último reporte. Antes, sin paradas, quedaba fijo en la mitad. Prueba en `PanelTest.avanceDelServicio`.
+- **Orden de los reportes** (`modoReporte`): 1.º «En el punto de salida, esperando la carga»; 2.º siempre «Inicio de ruta» (botón «Iniciar ruta» nuevo); después, los normales. Ya iniciada la ruta no se ofrecen esas dos. Pendiente: aplicar la misma regla en la web.
+- **Novedades en acordeón por sección**, con «Sugeridas ahora» abierta arriba. Textos nuevos `iniciar_ruta` y `nov_sugeridas` (es/en/pt).
+- **Fotos a todo el ancho** (pedido: «ajusta al borde, no quiero espacios a la derecha»): miniaturas de 2 en 2 que llenan la fila, título de hasta 2 líneas («Tarjeta de propiedad · …» ya no se corta). Tocar la miniatura abre la cámara.
 
 **Pendiente:** iPhone (SwiftUI + Liquid Glass, compilar en GitHub Actions macOS); chat con la sala; SMS sin señal en Android (existe en la app actual); firma de la APK de producción (llave del dueño); probar en teléfonos reales.
 

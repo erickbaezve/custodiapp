@@ -88,8 +88,8 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                         popEnterTransition = { scaleIn(spring(stiffness = 380f), initialScale = 0.96f) + fadeIn(tween(220)) },
                         popExitTransition = { slideOutHorizontally(spring(dampingRatio = 0.9f, stiffness = 380f)) { it / 3 } + fadeOut(tween(200)) }) {
                         composable("inicio") { PantallaInicio(e, abrirChat = { nav.navigate("chat") }, reportar = { id ->
-                            val enRuta = e.docs.optJSONObject("servicios/$id")?.optString("inicioRuta").orEmpty().isNotEmpty()
-                            nav.navigate("reporte/$id/" + if (enRuta) "REPORTE" else "INICIO") }, misDatos = { nav.navigate("misdatos") }, cambiarIdioma = { aplicarIdioma(this@MainActivity, it) }) { nav.navigate("servicio/$it") } }
+                            val sv = e.docs.optJSONObject("servicios/$id")?.let { com.custodiapp.campo.data.Servicio(id, it) }
+                            nav.navigate("reporte/$id/" + (sv?.let { com.custodiapp.campo.data.modoReporte(it, com.custodiapp.campo.data.propuestas(e.docs, Campo.almacen.uid).map { p -> p.second }) } ?: "REPORTE")) }, misDatos = { nav.navigate("misdatos") }, cambiarIdioma = { aplicarIdioma(this@MainActivity, it) }) { nav.navigate("servicio/$it") } }
                         composable("misdatos") { com.custodiapp.campo.ui.pantallas.PantallaMisDatos(e) { nav.popBackStack() } }
                         composable("chat") { com.custodiapp.campo.ui.pantallas.PantallaChat(e) { nav.popBackStack() } }
                         composable("historial/{id}") { be -> com.custodiapp.campo.ui.pantallas.PantallaHistorial(e, be.arguments?.getString("id").orEmpty()) { nav.popBackStack() } }

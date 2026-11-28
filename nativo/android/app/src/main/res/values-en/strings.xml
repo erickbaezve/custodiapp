@@ -321,4 +321,8 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="nav_sharp_left">Turn sharply left</string>
     <string name="nav_ubicacion_sigue">Your location keeps reaching the control room while you navigate.</string>
     <string name="nav_sin_destino">This point has no exact location on the map. Ask the control room to set it on the trip.</string>
+    <string name="foto_no_abre">Could not open the camera or the gallery.</string>
+    <string name="foto_no_sube">Could not load the photo. Try again.</string>
+    <string name="iniciar_ruta">Start route</string>
+    <string name="nov_sugeridas">Suggested now</string>
 </resources>
