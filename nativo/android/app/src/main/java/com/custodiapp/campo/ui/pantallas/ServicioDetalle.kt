@@ -231,7 +231,7 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
                                 VehiculoCustodio(x.optString("vehiculo"), x.optString("tipoVeh"), if (x.has("armado")) x.optBoolean("armado") else null)
                             }
                     }
-                    s.operador?.let { (n, t) -> Persona(stringResource(R.string.le_monitorea), n, t) }
+                    s.operador?.let { (n, _) -> Persona(stringResource(R.string.le_monitorea), n, "") } // sin teléfono del operador: se contacta a la sala
                 }
             }
             item { TarjetaRecorrido(s.origenDir.ifBlank { s.origen }, s.destinoDir.ifBlank { s.destino }, { abrir(ctx, enlaceNavegar(s.origenCoords, s.origenDir.ifBlank { s.origen })) }, { abrir(ctx, enlaceNavegar(s.destinoExactoCoords.ifBlank { s.destinoCoords }, s.destinoDir.ifBlank { s.destino })) }) }

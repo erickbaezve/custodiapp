@@ -109,8 +109,7 @@ fun TarjetaSala(e: Estado, operador: Pair<String, String>?, abrirChat: () -> Uni
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.operador_turno) + ": ", style = MaterialTheme.typography.bodyMedium)
                     Text(n, style = MaterialTheme.typography.bodyMediumEmphasized, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    // un solo botón de llamar para el operador (los de WhatsApp y Telegram ya están en la fila de la sala)
-                    if (t.isNotBlank()) androidx.compose.material3.FilledTonalIconButton({ llamar(ctx, t) }, modifier = Modifier.size(36.dp), shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(Icons.Rounded.Call, stringResource(R.string.llamar), Modifier.size(18.dp)) }
+                    // 1.9.94 (pedido del dueño): el operador de turno no muestra su teléfono, WhatsApp ni Telegram: para eso están los de la sala
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

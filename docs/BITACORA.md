@@ -72,6 +72,8 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 - El teclado se cerraba al editar un destinatario. Causa: el listener de `resize` (7476) redibujaba la vista «servicios/detalle», y el foco no se devolvía porque la ventana no está dentro de `.modal`.
 - En la app nativa las horas se mostraban en UTC: `t.take(16)` mostraba 03:06 en vez de 22:06 del día anterior. Corregido en la app 1.3.0.
 
+- Pedido del dueño: «el operador de turno no debe mostrar sus teléfonos, WhatsApp ni Telegram; para eso están los de la sala». Se quitaron del panel del custodio (web, «Le monitorea») y de la app (tarjeta de la sala y equipo del servicio). La sala interna sigue viendo el teléfono del operador.
+
 **Pendiente**
 - Avisar por Telegram a la sala cuando llega una solicitud de «Mis datos». Hoy se ve en el menú, con contador.
 
