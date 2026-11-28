@@ -247,6 +247,7 @@ Mismas funciones que Android, en `docs/nativo/ios-maquetas/` (HTML + PNG). No so
   - La novedad es una tarjeta grande con la forma y el color de su estado.
   - Los campos son redondeados; la cámara es un botón con forma que cambia al tocarlo.
   - «Enviar reporte» lleva ícono.
+- Botón «Paradas» (y «Registrar parada») en azul.
 - **Fotos a todo el ancho** (pedido: «ajusta al borde, no quiero espacios a la derecha»): miniaturas de 2 en 2 que llenan la fila, título de hasta 2 líneas («Tarjeta de propiedad · …» ya no se corta). Tocar la miniatura abre la cámara.
 
 **Pendiente:** iPhone (SwiftUI + Liquid Glass, compilar en GitHub Actions macOS); chat con la sala; SMS sin señal en Android (existe en la app actual); firma de la APK de producción (llave del dueño); probar en teléfonos reales.

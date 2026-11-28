@@ -214,7 +214,7 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
                             Accion(Icons.Rounded.CheckCircle, stringResource(if (pend) R.string.entrega_pendiente else R.string.registrar_entrega), activo = !pend, color = "entrega") { reportar(Modo.ENTREGA) }
                             // 1.3.1: con paradas programadas, un botón «Paradas · n/N» abre la hoja con todas y sus botones; sin paradas, «Registrar parada»
                             if (s.paradas.isNotEmpty()) BotonParadas(s, enRuta) { reportar(Modo.PARADA) }
-                            else Accion(Icons.Rounded.LocalParking, stringResource(R.string.registrar_parada)) { reportar(Modo.PARADA) }
+                            else Accion(Icons.Rounded.LocalParking, stringResource(R.string.registrar_parada), color = "ruta") { reportar(Modo.PARADA) }
                         }
                         // «Escanear precinto» ya no va suelto: se verifica en la entrega («Precintos al llegar») y al cambiarlo en un reporte
                     }
@@ -396,7 +396,8 @@ private fun BotonParadas(s: Servicio, enRuta: Boolean, marcar: () -> Unit) {
     var abierta by remember { mutableStateOf(false) }
     val P = s.paradas; val prox = P.firstOrNull { it.llego == null || it.salio == null }; val en = prox != null && prox.llego != null
     val (f, esc) = com.custodiapp.campo.ui.rememberRebote()
-    FilledTonalButton({ abierta = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).then(esc), shapes = ButtonDefaults.shapes(), interactionSource = f) {
+    androidx.compose.material3.Button({ abierta = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).then(esc), shapes = ButtonDefaults.shapes(), interactionSource = f,
+        colors = ButtonDefaults.buttonColors(containerColor = com.custodiapp.campo.ui.Tono.azul, contentColor = androidx.compose.ui.graphics.Color.White)) { // 1.3.2: paradas en azul
         Icon(Icons.Rounded.LocalParking, null, Modifier.size(20.dp)); Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.paradas) + " · " + P.count { it.salio != null } + "/" + P.size, style = MaterialTheme.typography.titleSmall)
