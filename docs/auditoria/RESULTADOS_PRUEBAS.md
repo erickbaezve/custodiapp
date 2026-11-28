@@ -229,3 +229,17 @@ Pruebas actualizadas: `v1951_puntos_ui` (salida y entrega en `.dptos2`) y `v1987
 ## 1.9.95 (28-nov-2026)
 
 **Suite completa: 3369/3369 comprobaciones**, versión 1.9.95, con MariaDB y S3 reales. Nuevas: `v1995_pend_primero` 4/4 y `v1995_logo_cliente` 5/5.
+
+## 1.9.96 (28-nov-2026)
+
+**Suite completa:** `python3 herramientas/pruebas_todas.py` → **3391/3391 comprobaciones**, versión 1.9.96 (`pruebas/ultimo_resultado.json`).
+
+**Pruebas nuevas:**
+- `v1996_orden_reportes.js`: 7/7.
+- `v1996_propuesta_app.php`: 11/11 (aprobar desde la app y doble toque en Telegram).
+- `v1996_nav_aligerar.php`: 4/4.
+
+**App 1.4.0 (Robolectric):** 44/44, incluidas `SalaTest`, `VigiaTest` y `FotosMisDatosTest` sobre `FragmentActivity`.
+
+**Primera corrida:** 3368/3369. Falló la prueba de S3 por un archivo de claves viejo del simulador (no por el código); se regeneró y pasó 8/8.
+
