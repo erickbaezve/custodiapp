@@ -52,6 +52,8 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 **Problemas:** Maven Central devolvía 429 (se reintenta con pausas y `--max-workers=2`); `compileSdk 36`/AGP 8.13 no sirven con Compose 1.13; un `PlainTooltip` dentro de la barra flotante no compila fuera de `TooltipScope` (se usaron botones con texto, que además se entienden mejor).
 
+**App 1.1.0 (28-nov, pedido del dueño: «¿la app no está con la interfaz Material Expressive?»):** la 1.0.0 usaba el tema y algunos componentes, pero se veía como Material normal. Ahora: tarjeta protagonista del servicio en curso (contenedor de color, forma `SoftBurst`, tipografía *Emphasized*), listas segmentadas (`ListItem` con `segmentedShapes` y fondo `surfaceContainerHigh`: el color por defecto se confundía con el fondo), botones conectados (`ToggleButton` + `ButtonGroupDefaults.connected*ButtonShapes`) para estado y tipo de entrega, botones que se deforman al tocarlos (`ButtonDefaults.shapes()`), `ShortNavigationBar` y deslizar para actualizar con `PullToRefreshDefaults.LoadingIndicator`. Firmas tomadas de los fuentes de material3 1.5.0 (no de memoria).
+
 **Pendiente:** iPhone (SwiftUI + Liquid Glass, compilar en GitHub Actions macOS); chat con la sala; SMS sin señal en Android (existe en la app actual); firma de la APK de producción (llave del dueño); probar en teléfonos reales.
 
 ## 1.9.92 · 26 de noviembre de 2026 (Claude) — Paradas en el mapa, fotos visibles y destinatarios claros

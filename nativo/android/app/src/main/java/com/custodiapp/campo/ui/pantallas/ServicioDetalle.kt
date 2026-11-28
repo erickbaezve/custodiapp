@@ -79,7 +79,7 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, reportar: (Modo
     val msgOk = stringResource(R.string.panico_enviado); val msgMal = stringResource(R.string.panico_error)
     Scaffold(
         topBar = {
-            MediumFlexibleTopAppBar(title = { Text("${s.origen} → ${s.destino}") }, subtitle = { Text(stringResource(R.string.guia) + " " + s.numero + " · " + s.placa) },
+            MediumFlexibleTopAppBar(title = { Text("${s.origen} → ${s.destino}", style = MaterialTheme.typography.headlineMediumEmphasized) }, subtitle = { Text(stringResource(R.string.guia) + " " + s.numero + " · " + s.placa) },
                 navigationIcon = { IconButton(volver) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.atras)) } })
         },
         snackbarHost = { SnackbarHost(aviso) },
@@ -91,7 +91,7 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, reportar: (Modo
                         Row(Modifier.padding(20.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             FormaEstado(s.estado, 64); Spacer(Modifier.width(16.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(nombreEstado(s.estado), style = MaterialTheme.typography.headlineSmall)
+                                Text(nombreEstado(s.estado), style = MaterialTheme.typography.headlineMediumEmphasized)
                                 if (s.ubicacion.isNotBlank()) Text(s.ubicacion, style = MaterialTheme.typography.bodyLarge)
                             }
                         }
@@ -152,7 +152,7 @@ private fun AccionBarra(ic: androidx.compose.ui.graphics.vector.ImageVector, txt
 private fun Seccion(titulo: String? = null, contenido: @Composable () -> Unit) {
     Card(shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
         Column(Modifier.padding(20.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            titulo?.let { Text(it, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary) }
+            titulo?.let { Text(it, style = MaterialTheme.typography.titleLargeEmphasized, color = MaterialTheme.colorScheme.primary) }
             contenido()
         }
     }
@@ -181,7 +181,7 @@ private fun BotonPanico(enviar: () -> Unit) {
                 FilledIconButton(onClick = {}, modifier = Modifier.size(44.dp), colors = androidx.compose.material3.IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.error)) { Icon(Icons.Rounded.Sos, null) }
             }
             Spacer(Modifier.width(16.dp))
-            Column { Text(stringResource(R.string.panico), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onErrorContainer)
+            Column { Text(stringResource(R.string.panico), style = MaterialTheme.typography.titleLargeEmphasized, color = MaterialTheme.colorScheme.onErrorContainer)
                 Text(stringResource(R.string.panico_mantener), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onErrorContainer) }
         }
     }

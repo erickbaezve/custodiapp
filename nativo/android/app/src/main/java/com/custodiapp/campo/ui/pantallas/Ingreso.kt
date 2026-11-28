@@ -60,8 +60,8 @@ import org.json.JSONObject
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun BotonGrande(texto: String, ocupado: Boolean, modifier: Modifier = Modifier, alTocar: () -> Unit) {
-    Button(onClick = { if (!ocupado) alTocar() }, modifier = modifier.fillMaxWidth().height(64.dp), shape = MaterialTheme.shapes.extraLarge,
-        contentPadding = ButtonDefaults.ContentPadding) {
+    Button(onClick = { if (!ocupado) alTocar() }, modifier = modifier.fillMaxWidth().height(ButtonDefaults.MediumContainerHeight + 8.dp), shapes = ButtonDefaults.shapes(),
+        contentPadding = ButtonDefaults.MediumContentPadding) {
         if (ocupado) LoadingIndicator(Modifier.size(36.dp), color = MaterialTheme.colorScheme.onPrimary) else Text(texto, style = MaterialTheme.typography.titleMedium)
     }
 }
@@ -74,7 +74,7 @@ private fun Marco(titulo: String, ayuda: String?, contenido: @Composable () -> U
         Box(Modifier.size(88.dp).background(MaterialTheme.colorScheme.primaryContainer, MaterialShapes.Cookie12Sided.toShape()), contentAlignment = Alignment.Center) {
             Icon(Icons.Rounded.Shield, null, Modifier.size(44.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
         }
-        Text(titulo, style = MaterialTheme.typography.displaySmall)
+        Text(titulo, style = MaterialTheme.typography.displaySmallEmphasized)
         ayuda?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         contenido()
     }

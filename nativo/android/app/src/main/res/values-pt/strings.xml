@@ -108,4 +108,5 @@
     <string name="accion_parada">Parada</string>
     <string name="accion_reanudar">Retomar</string>
     <string name="accion_entrega">Entrega</string>
+    <string name="ver_servicio">Ver serviço</string>
 </resources>

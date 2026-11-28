@@ -33,6 +33,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -177,18 +179,20 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
     val titulo = stringResource(when (modo) { Modo.ENTREGA -> R.string.registrar_entrega; Modo.PARADA -> if (parada?.accion == "salio") R.string.reanudar_marcha else R.string.registrar_parada; else -> R.string.nuevo_reporte })
 
     Scaffold(topBar = {
-        MediumFlexibleTopAppBar(title = { Text(titulo) }, subtitle = { Text("${s.origen} → ${s.destino} · ${s.placa}") },
+        MediumFlexibleTopAppBar(title = { Text(titulo, style = MaterialTheme.typography.headlineMediumEmphasized) }, subtitle = { Text("${s.origen} → ${s.destino} · ${s.placa}") },
             navigationIcon = { IconButton(volver) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.atras)) } })
     }) { pad ->
         Column(Modifier.fillMaxSize().padding(pad).imePadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             if (modo == Modo.PARADA) {
                 Text(stringResource(R.string.parada_cual), style = MaterialTheme.typography.titleMedium)
-                opPar.forEach { o ->
+                opPar.forEachIndexed { i, o ->
                     val txt = when { o.deshabilitada -> "✓ " + stringResource(R.string.parada_n, o.i + 1, o.nombre); o.i < 0 -> stringResource(R.string.parada_otra)
                         o.accion == "salio" -> stringResource(R.string.parada_salida, stringResource(R.string.parada_n, o.i + 1, o.nombre)); else -> stringResource(R.string.parada_llegada, stringResource(R.string.parada_n, o.i + 1, o.nombre)) }
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(parada == o, { parada = o }, enabled = !o.deshabilitada); Text(txt, style = MaterialTheme.typography.bodyLarge)
-                    }
+                    // lista segmentada (Expressive): cada opción es un elemento con esquinas que se juntan; la elegida se marca
+                    ListItem(onClick = { if (!o.deshabilitada) parada = o }, enabled = !o.deshabilitada, shapes = ListItemDefaults.segmentedShapes(i, opPar.size), colors = com.custodiapp.campo.ui.coloresSegmento(),
+                        leadingContent = { RadioButton(parada == o, null, enabled = !o.deshabilitada) },
+                        trailingContent = { com.custodiapp.campo.ui.FormaEstado(if (o.accion == "salio") "ruta" else if (o.deshabilitada) "entregado" else "detenido", 36) },
+                    ) { Text(txt, style = MaterialTheme.typography.titleMedium) }
                 }
             }
             OutlinedTextField(ubic, { ubic = it }, label = { Text(stringResource(R.string.ubicacion)) }, modifier = Modifier.fillMaxWidth(),
@@ -199,9 +203,7 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
                     Text(if (nov.isEmpty()) stringResource(R.string.novedad) else nombreNovedad(nov), style = MaterialTheme.typography.titleMedium)
                 }
                 Text(stringResource(R.string.estado), style = MaterialTheme.typography.titleSmall)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("cargue", "ruta", "detenido", "novedad").forEach { k -> FilterChip(estado == k, { estado = k }, label = { Text(nombreEstado(k)) }) }
-                }
+                com.custodiapp.campo.ui.BotonesConectados(listOf("cargue", "ruta", "detenido", "novedad").map { it to nombreEstado(it) }, estado) { estado = it }
             }
             if (modo == Modo.ENTREGA) {
                 OutlinedTextField(recNom, { recNom = it }, label = { Text(stringResource(R.string.recibe_nombre)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
@@ -210,9 +212,7 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
                     OutlinedTextField(recDoc, { recDoc = it }, label = { Text(stringResource(R.string.recibe_doc)) }, modifier = Modifier.weight(0.7f), singleLine = true)
                 }
                 Text(stringResource(R.string.entrega_tipo), style = MaterialTheme.typography.titleSmall)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("completa" to R.string.entrega_completa, "parcial" to R.string.entrega_parcial, "danos" to R.string.entrega_danos).forEach { (k, r) -> FilterChip(entTipo == k, { entTipo = k }, label = { Text(stringResource(r)) }) }
-                }
+                com.custodiapp.campo.ui.BotonesConectados(listOf("completa" to stringResource(R.string.entrega_completa), "parcial" to stringResource(R.string.entrega_parcial), "danos" to stringResource(R.string.entrega_danos)), entTipo) { entTipo = it }
                 if (entTipo != "completa") OutlinedTextField(entDet, { entDet = it }, label = { Text(stringResource(R.string.entrega_det)) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
                 Text(stringResource(R.string.firma), style = MaterialTheme.typography.titleSmall)
                 Box(Modifier.fillMaxWidth().height(200.dp).clip(MaterialTheme.shapes.large).background(Color.White).border(1.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.large)
@@ -264,8 +264,9 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
         LazyColumn(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
             NOVEDADES.forEach { g ->
                 item { Text(when (idioma()) { "en" -> g.en; "pt" -> g.pt; else -> g.es }, Modifier.padding(start = 24.dp, top = 16.dp, bottom = 4.dp), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary) }
-                items(g.items) { n -> ListItem(headlineContent = { Text(nombreNovedad(n.es)) }, supportingContent = { Text(nombreEstado(n.estado)) },
-                    modifier = Modifier.padding(horizontal = 8.dp).clip(MaterialTheme.shapes.medium).clickable { nov = n.es; estado = n.estado; verNov = false }) }
+                itemsIndexed(g.items) { i, n -> ListItem(onClick = { nov = n.es; estado = n.estado; verNov = false }, modifier = Modifier.padding(horizontal = 16.dp, vertical = 1.dp),
+                    shapes = ListItemDefaults.segmentedShapes(i, g.items.size), colors = com.custodiapp.campo.ui.coloresSegmento(),
+                    leadingContent = { com.custodiapp.campo.ui.FormaEstado(n.estado, 36) }, supportingContent = { Text(nombreEstado(n.estado)) }) { Text(nombreNovedad(n.es), style = MaterialTheme.typography.titleMedium) } }
             }
         }
     }

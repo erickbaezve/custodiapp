@@ -25,6 +25,9 @@ import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -85,3 +88,21 @@ fun ChipConexion(e: Estado) {
         AssistChip(onClick = {}, label = { Text(txt, maxLines = 2) }, leadingIcon = { Icon(ic, null, Modifier.size(AssistChipDefaults.IconSize)) })
     }
 }
+
+/** Grupo de botones conectados (Material 3 Expressive): uno elegido a la vez; el elegido se redondea por completo. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun BotonesConectados(opciones: List<Pair<String, String>>, elegido: String, alElegir: (String) -> Unit) {
+    androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(androidx.compose.material3.ButtonGroupDefaults.ConnectedSpaceBetween)) {
+        opciones.forEachIndexed { i, (k, txt) ->
+            androidx.compose.material3.ToggleButton(
+                checked = elegido == k, onCheckedChange = { alElegir(k) }, modifier = Modifier.weight(1f).semantics { role = androidx.compose.ui.semantics.Role.RadioButton },
+                shapes = when (i) { 0 -> androidx.compose.material3.ButtonGroupDefaults.connectedLeadingButtonShapes(); opciones.lastIndex -> androidx.compose.material3.ButtonGroupDefaults.connectedTrailingButtonShapes(); else -> androidx.compose.material3.ButtonGroupDefaults.connectedMiddleButtonShapes() },
+            ) { Text(txt, maxLines = 1, softWrap = false, style = MaterialTheme.typography.labelLarge) }
+        }
+    }
+}
+
+/** Fondo de las listas segmentadas: un tono de superficie que se distinga del fondo de la pantalla. */
+@Composable
+fun coloresSegmento() = androidx.compose.material3.ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
