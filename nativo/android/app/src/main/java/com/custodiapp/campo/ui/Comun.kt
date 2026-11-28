@@ -106,3 +106,13 @@ fun BotonesConectados(opciones: List<Pair<String, String>>, elegido: String, alE
 /** Fondo de las listas segmentadas: un tono de superficie que se distinga del fondo de la pantalla. */
 @Composable
 fun coloresSegmento() = androidx.compose.material3.ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
+
+/** Atrás (Material 3 Expressive): botón tonal redondo que cambia de forma al tocarlo y rebota. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun BotonAtras(volver: () -> Unit) {
+    val (f, e) = rememberRebote()
+    androidx.compose.material3.FilledTonalIconButton(volver, modifier = Modifier.padding(start = 4.dp).then(e), shapes = androidx.compose.material3.IconButtonDefaults.shapes(), interactionSource = f) {
+        Icon(androidx.compose.material.icons.Icons.AutoMirrored.Rounded.ArrowBack, androidx.compose.ui.res.stringResource(R.string.atras))
+    }
+}

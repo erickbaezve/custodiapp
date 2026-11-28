@@ -130,7 +130,7 @@ fun PantallaChat(e: Estado, volver: () -> Unit) {
     val cid = chatId(e.docs.optJSONObject("perfiles/" + Campo.almacen.uid) ?: org.json.JSONObject(), Campo.almacen.uid)
     val L = mensajes(e.docs, cid); var txt by remember { mutableStateOf("") }; val lista = rememberLazyListState(); val ctx = LocalContext.current
     LaunchedEffect(L.size) { if (L.isNotEmpty()) lista.animateScrollToItem(L.lastIndex); Campo.chatLeido() }
-    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.chat_sala), style = MaterialTheme.typography.titleLargeEmphasized) }, navigationIcon = { IconButton(volver) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.atras)) } }) }) { pad ->
+    Scaffold(topBar = { androidx.compose.material3.TopAppBar(title = { Text(stringResource(R.string.chat_sala), style = MaterialTheme.typography.titleLargeEmphasized) }, navigationIcon = { com.custodiapp.campo.ui.BotonAtras(volver) }) }) { pad ->
         Column(Modifier.fillMaxSize().padding(pad).imePadding()) {
             LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = lista, contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (L.isEmpty()) item { Text(stringResource(R.string.chat_vacio), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -159,7 +159,7 @@ fun PantallaChat(e: Estado, volver: () -> Unit) {
 fun PantallaHistorial(e: Estado, sid: String, volver: () -> Unit) {
     val d = e.docs.optJSONObject("servicios/$sid"); val s = d?.let { Servicio(sid, it) }; val R0 = reportesDe(e.docs, sid)
     Scaffold(topBar = { TopAppBar(title = { Column { Text(stringResource(R.string.historial_titulo), style = MaterialTheme.typography.titleLargeEmphasized); s?.let { Text("${it.origen} → ${it.destino}", style = MaterialTheme.typography.bodySmall) } } },
-        navigationIcon = { IconButton(volver) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.atras)) } }) }) { pad ->
+        navigationIcon = { com.custodiapp.campo.ui.BotonAtras(volver) }) }) { pad ->
         LazyColumn(Modifier.fillMaxSize().padding(pad), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             if (R0.isEmpty()) item { Text(stringResource(R.string.historial_vacio), color = MaterialTheme.colorScheme.onSurfaceVariant) }
             itemsIndexed(R0) { i, r ->
@@ -194,7 +194,7 @@ private fun BarraEscribir(txt: String, cambiar: (String) -> Unit, enviar: () -> 
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { grab?.descartar() } }
     Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
         if (grab != null) {
-            IconButton({ grab?.descartar(); grab = null }) { Icon(androidx.compose.material.icons.Icons.Rounded.Close, stringResource(R.string.nota_cancelar)) }
+            IconButton({ grab?.descartar(); grab = null }, shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(androidx.compose.material.icons.Icons.Rounded.Close, stringResource(R.string.nota_cancelar)) }
             val pulso by androidx.compose.animation.core.rememberInfiniteTransition(label = "rec").animateFloat(1f, if (com.custodiapp.campo.ui.Movimiento.continuo) .3f else 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(700), androidx.compose.animation.core.RepeatMode.Reverse), label = "p")
             Box(Modifier.size(12.dp).background(MaterialTheme.colorScheme.error.copy(alpha = pulso), androidx.compose.foundation.shape.CircleShape))
             Spacer(Modifier.width(8.dp))

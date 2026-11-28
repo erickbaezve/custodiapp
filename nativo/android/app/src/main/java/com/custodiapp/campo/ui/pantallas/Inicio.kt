@@ -126,7 +126,7 @@ fun PantallaInicio(e: Estado, abrirChat: () -> Unit = {}, reportar: (String) -> 
                 subtitle = { Text(stringResource(R.string.app_nombre), style = MaterialTheme.typography.titleSmallEmphasized, color = MaterialTheme.colorScheme.primary) },
                 // 1.3.1 (pedido del dueño): «Al día», la última ubicación y la versión, arriba a la derecha y en pequeño
                 actions = { EstadoArriba(e, servicios.any { it.enRuta }) },
-                navigationIcon = { IconButton({ alc.launch { cajon.open() } }, shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(Icons.Rounded.Menu, stringResource(R.string.menu)) } },
+                navigationIcon = { androidx.compose.material3.FilledTonalIconButton({ alc.launch { cajon.open() } }, modifier = Modifier.padding(start = 4.dp), shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(Icons.Rounded.Menu, stringResource(R.string.menu)) } },
                 scrollBehavior = desp,
             )
         },
@@ -195,8 +195,8 @@ fun PantallaInicio(e: Estado, abrirChat: () -> Unit = {}, reportar: (String) -> 
     if (salir) AlertDialog(onDismissRequest = { salir = false },
         title = { Text(stringResource(R.string.salir)) },
         text = { if (e.pendientes > 0) Text(stringResource(R.string.salir_pend, e.pendientes)) },
-        confirmButton = { TextButton({ salir = false; alc.launch { Campo.salir() } }) { Text(stringResource(R.string.salir)) } },
-        dismissButton = { TextButton({ salir = false }) { Text(stringResource(R.string.cancelar)) } })
+        confirmButton = { TextButton({ salir = false; alc.launch { Campo.salir() } }, shapes = androidx.compose.material3.ButtonDefaults.shapes()) { Text(stringResource(R.string.salir)) } },
+        dismissButton = { TextButton({ salir = false }, shapes = androidx.compose.material3.ButtonDefaults.shapes()) { Text(stringResource(R.string.cancelar)) } })
 }
 
 @Composable

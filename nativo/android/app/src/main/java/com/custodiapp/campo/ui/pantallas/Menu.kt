@@ -24,6 +24,7 @@ import androidx.compose.material.icons.rounded.Badge
 import androidx.compose.material.icons.rounded.Chat
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.MyLocation
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material3.AlertDialog
@@ -105,7 +106,7 @@ fun MenuLateral(e: Estado, cerrar: () -> Unit, misDatos: () -> Unit, chat: () ->
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) { Text(stringResource(R.string.bloqueo), style = MaterialTheme.typography.titleSmall); Text(stringResource(R.string.bloqueo_ayuda), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 Spacer(Modifier.width(10.dp))
-                androidx.compose.material3.Switch(Pref.bloqueo, { on ->
+                androidx.compose.material3.Switch(Pref.bloqueo, thumbContent = { if (Pref.bloqueo) Icon(androidx.compose.material.icons.Icons.Rounded.Lock, null, Modifier.size(androidx.compose.material3.SwitchDefaults.IconSize)) }, onCheckedChange = { on ->
                     if (!on || act == null) Pref.ponerBloqueo(false)
                     else if (!com.custodiapp.campo.ui.Bloqueo.disponible(act)) android.widget.Toast.makeText(act, sinMetodo, android.widget.Toast.LENGTH_LONG).show()
                     else com.custodiapp.campo.ui.Bloqueo.pedir(act, act.getString(R.string.bloqueo)) { Pref.ponerBloqueo(true) }
@@ -117,8 +118,8 @@ fun MenuLateral(e: Estado, cerrar: () -> Unit, misDatos: () -> Unit, chat: () ->
             Item(Icons.AutoMirrored.Rounded.Logout, stringResource(R.string.salir), peligro = true) { cerrar(); salir() }
         }
     }
-    if (ayuda) AlertDialog(onDismissRequest = { ayuda = false }, title = { Text(stringResource(R.string.ayuda)) }, text = { Text(stringResource(R.string.ayuda_texto)) }, confirmButton = { TextButton({ ayuda = false }) { Text(stringResource(R.string.aceptar)) } })
-    if (acerca) AlertDialog(onDismissRequest = { acerca = false }, title = { Text(stringResource(R.string.acerca)) }, text = { Text(stringResource(R.string.acerca_texto, BuildConfig.VERSION_NAME) + "\n" + Campo.almacen.servidor) }, confirmButton = { TextButton({ acerca = false }) { Text(stringResource(R.string.aceptar)) } })
+    if (ayuda) AlertDialog(onDismissRequest = { ayuda = false }, title = { Text(stringResource(R.string.ayuda)) }, text = { Text(stringResource(R.string.ayuda_texto)) }, confirmButton = { TextButton({ ayuda = false }, shapes = androidx.compose.material3.ButtonDefaults.shapes()) { Text(stringResource(R.string.aceptar)) } })
+    if (acerca) AlertDialog(onDismissRequest = { acerca = false }, title = { Text(stringResource(R.string.acerca)) }, text = { Text(stringResource(R.string.acerca_texto, BuildConfig.VERSION_NAME) + "\n" + Campo.almacen.servidor) }, confirmButton = { TextButton({ acerca = false }, shapes = androidx.compose.material3.ButtonDefaults.shapes()) { Text(stringResource(R.string.aceptar)) } })
 }
 
 @Composable
@@ -161,7 +162,7 @@ fun IndicadorUbicacion(enServicio: Boolean, compacto: Boolean = false) {
                 Spacer(Modifier.width(12.dp)); Text(stringResource(R.string.ubicacion_consejos_t), style = MaterialTheme.typography.titleLargeEmphasized)
             }
             Text(stringResource(R.string.ubicacion_consejos), style = MaterialTheme.typography.bodyLarge)
-            OutlinedButton({ try { ctx.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) } catch (x: Exception) { ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + ctx.packageName))) } }, modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton({ try { ctx.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) } catch (x: Exception) { ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + ctx.packageName))) } }, modifier = Modifier.fillMaxWidth(), shapes = androidx.compose.material3.ButtonDefaults.shapes()) {
                 Icon(Icons.Rounded.BatteryChargingFull, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.bateria_ajustes))
             }
         }

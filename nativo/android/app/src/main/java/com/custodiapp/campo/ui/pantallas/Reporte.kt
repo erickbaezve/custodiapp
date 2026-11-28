@@ -88,6 +88,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import com.custodiapp.campo.R
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ArrowDropDown
 import com.custodiapp.campo.data.Borrador
 import com.custodiapp.campo.data.Campo
@@ -191,7 +192,7 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
 
     Scaffold(topBar = {
         MediumFlexibleTopAppBar(title = { Text(titulo, style = MaterialTheme.typography.headlineSmallEmphasized) }, subtitle = { Text(s.rutaCorta(e.docs) + " · " + s.rutaLarga() + " · " + s.placa, maxLines = 2) },
-            navigationIcon = { IconButton(volver) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.atras)) } })
+            navigationIcon = { com.custodiapp.campo.ui.BotonAtras(volver) })
     }) { pad ->
         Column(Modifier.fillMaxSize().padding(pad).imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (modo == Modo.PARADA) {
@@ -207,7 +208,7 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
                 }
             }
             OutlinedTextField(ubic, { ubic = it }, label = { Text(stringResource(R.string.ubicacion)) }, modifier = Modifier.fillMaxWidth(),
-                trailingIcon = { IconButton(::ubicar) { Icon(Icons.Rounded.MyLocation, stringResource(R.string.usar_mi_ubicacion)) } },
+                trailingIcon = { IconButton(::ubicar, shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(Icons.Rounded.MyLocation, stringResource(R.string.usar_mi_ubicacion)) } },
                 supportingText = { if (buscando) Text(stringResource(R.string.buscando_ubicacion)) else if (coords.isNotEmpty()) Text("📍 $coords") })
             if (modo == Modo.REPORTE || modo == Modo.ESPERA || modo == Modo.INICIO) {
                 OutlinedButton({ verNov = true }, Modifier.fillMaxWidth().height(56.dp), shape = MaterialTheme.shapes.medium) {
@@ -248,7 +249,7 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
                         Icon(Icons.Rounded.QrCodeScanner, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.ent_verificar))
                     }
                     OutlinedTextField(precN, { precN = it }, label = { Text(stringResource(R.string.precintos_nuevos)) }, modifier = Modifier.fillMaxWidth(),
-                        trailingIcon = { IconButton(::escanear) { Icon(Icons.Rounded.QrCodeScanner, stringResource(R.string.escanear)) } })
+                        trailingIcon = { IconButton(::escanear, shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(Icons.Rounded.QrCodeScanner, stringResource(R.string.escanear)) } })
                 }
                 Bloque(stringResource(R.string.firma)) { BloqueFirma(trazos) }
             } else {
@@ -259,12 +260,12 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
                             Text("🚚 " + stringResource(R.string.convoy_todo) + " · " + s.convoy, style = MaterialTheme.typography.titleSmallEmphasized)
                             Text(stringResource(R.string.convoy_detalle, convoy.size, convoy.joinToString(", ") { it.placa.ifBlank { it.numero } }), style = MaterialTheme.typography.bodySmall)
                         }
-                        androidx.compose.material3.Switch(aTodo, { aTodo = it })
+                        androidx.compose.material3.Switch(aTodo, { aTodo = it }, thumbContent = { if (aTodo) Icon(Icons.Rounded.Check, null, Modifier.size(androidx.compose.material3.SwitchDefaults.IconSize)) })
                     }
                 }
             }
             if (modo != Modo.ENTREGA) OutlinedTextField(precN, { precN = it }, label = { Text(stringResource(R.string.precintos_nuevos)) }, modifier = Modifier.fillMaxWidth(),
-                trailingIcon = { IconButton(::escanear) { Icon(Icons.Rounded.QrCodeScanner, stringResource(R.string.escanear)) } })
+                trailingIcon = { IconButton(::escanear, shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(Icons.Rounded.QrCodeScanner, stringResource(R.string.escanear)) } })
             OutlinedTextField(det, { det = it }, label = { Text(stringResource(if (modo == Modo.ENTREGA) R.string.observaciones else R.string.detalle)) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
             // fotos: la miniatura se ve en el acto, antes de enviar
             Text(stringResource(R.string.fotos), style = MaterialTheme.typography.titleSmall)

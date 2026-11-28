@@ -160,6 +160,27 @@ Problemas encontrados:
 
 Mismas funciones que Android, en `docs/nativo/ios-maquetas/` (HTML + PNG). No son la app compilada: esa se compila en GitHub Actions con macOS.
 
+**App 1.3.1 (28-nov, pedidos del dueño)**
+- «Error 404» en Mis datos: el servidor todavía era 1.9.93, sin `r=ficha_*`. Ahora la app explica que hay que actualizar el servidor a 1.9.94.
+- **Bloqueo con huella, rostro o PIN** del teléfono (`ui/Bloqueo.kt`, `androidx.biometric`):
+  - se enciende en Menú → «Bloquear con huella o PIN»;
+  - se pide al abrir la app y al volver después de 1 minuto;
+  - el GPS sigue enviando mientras está bloqueada;
+  - `MainActivity` pasa a ser `FragmentActivity`.
+- «Al día», «Ubicación activa» y la versión de la app van arriba a la derecha, en letra pequeña (`EstadoArriba`).
+- Barra de avance:
+  - ícono de salida a la izquierda y bandera de entrega a la derecha (✓ al entregar);
+  - el camión avanza sobre la barra según `avance()`;
+  - las paradas van como «galletas» Expressive en su punto del recorrido (hecha ✓, en parada «P», pendiente con número), con el contador 🅿 n/N.
+- Revisión de Material 3 Expressive en todos los botones:
+  - atrás y menú: botón tonal redondo con forma que cambia al tocarlo (`BotonAtras`, `FilledTonalIconButton` + `IconButtonDefaults.shapes()`);
+  - todos los `IconButton`, `TextButton` y `OutlinedButton` con `shapes()`;
+  - interruptores con ícono en el pulgar.
+- Pruebas de capturas que no terminaban:
+  - una `rememberInfiniteTransition` con inicio = fin sigue pidiendo cuadros y Roborazzi nunca encuentra la pantalla quieta: el giro se arma solo si el servicio va en ruta y hay movimiento;
+  - la barra ondulada de la nota de voz quieta se cambió por una línea fija;
+  - `kotlinx.coroutines.debug=off` en las pruebas.
+
 **Pendiente:** iPhone (SwiftUI + Liquid Glass, compilar en GitHub Actions macOS); chat con la sala; SMS sin señal en Android (existe en la app actual); firma de la APK de producción (llave del dueño); probar en teléfonos reales.
 
 ## 1.9.92 · 26 de noviembre de 2026 (Claude) — Paradas en el mapa, fotos visibles y destinatarios claros

@@ -126,7 +126,7 @@ fun PantallaMisDatos(e: Estado, inicial: JSONObject? = null, volver: () -> Unit)
         modifier = Modifier.nestedScroll(desp.nestedScrollConnection),
         topBar = { MediumFlexibleTopAppBar(title = { Text(stringResource(R.string.mis_datos), style = MaterialTheme.typography.headlineMediumEmphasized) },
             subtitle = { ficha?.let { Text(it.optString("nombre") + " · " + it.optString("cedula")) } },
-            navigationIcon = { IconButton(volver) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.atras)) } }, scrollBehavior = desp) },
+            navigationIcon = { com.custodiapp.campo.ui.BotonAtras(volver) }, scrollBehavior = desp) },
         floatingActionButton = {
             if (ficha != null) MediumExtendedFloatingActionButton(text = { Text(stringResource(R.string.mis_datos_enviar)) }, icon = { if (enviando) CircularWavyProgressIndicator(Modifier.size(24.dp)) else Icon(Icons.AutoMirrored.Rounded.Send, null) }, onClick = {
                 val c = cambiosFicha(ficha!!.optJSONObject("campos") ?: JSONObject(), ed)
@@ -220,8 +220,8 @@ private fun Fecha(ed: MutableMap<String, Any>, k: String, r: Int) {
     if (abierto) {
         val ms = try { java.time.LocalDate.parse(v).atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli() } catch (x: Exception) { null }
         val st = rememberDatePickerState(initialSelectedDateMillis = ms)
-        DatePickerDialog(onDismissRequest = { abierto = false }, confirmButton = { TextButton({ st.selectedDateMillis?.let { ed[k] = java.time.Instant.ofEpochMilli(it).atZone(java.time.ZoneOffset.UTC).toLocalDate().toString() }; abierto = false }) { Text(stringResource(R.string.aceptar)) } },
-            dismissButton = { TextButton({ abierto = false }) { Text(stringResource(R.string.cancelar)) } }) { DatePicker(st) }
+        DatePickerDialog(onDismissRequest = { abierto = false }, confirmButton = { TextButton({ st.selectedDateMillis?.let { ed[k] = java.time.Instant.ofEpochMilli(it).atZone(java.time.ZoneOffset.UTC).toLocalDate().toString() }; abierto = false }, shapes = androidx.compose.material3.ButtonDefaults.shapes()) { Text(stringResource(R.string.aceptar)) } },
+            dismissButton = { TextButton({ abierto = false }, shapes = androidx.compose.material3.ButtonDefaults.shapes()) { Text(stringResource(R.string.cancelar)) } }) { DatePicker(st) }
     }
 }
 
@@ -254,9 +254,9 @@ private fun FilaFotos(L: List<Pair<String, Int>>, ed: MutableMap<String, Any>, c
                 }
                 Row {
                     IconButton({ cual = k; val f = File(File(ctx.cacheDir, "camara").apply { mkdirs() }, "m${System.currentTimeMillis()}.jpg"); archivo = f
-                        if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) camara.launch(FileProvider.getUriForFile(ctx, ctx.packageName + ".fotos", f)) else permiso.launch(Manifest.permission.CAMERA) }) { Icon(Icons.Rounded.AddAPhoto, stringResource(R.string.tomar_foto)) }
-                    IconButton({ cual = k; galeria.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) { Icon(Icons.Rounded.PhotoLibrary, stringResource(R.string.agregar_foto)) }
-                    if (ed[k]?.toString().orEmpty().isNotEmpty()) IconButton({ ed[k] = "" }) { Icon(Icons.Rounded.Close, stringResource(R.string.quitar)) }
+                        if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) camara.launch(FileProvider.getUriForFile(ctx, ctx.packageName + ".fotos", f)) else permiso.launch(Manifest.permission.CAMERA) }, shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(Icons.Rounded.AddAPhoto, stringResource(R.string.tomar_foto)) }
+                    IconButton({ cual = k; galeria.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(Icons.Rounded.PhotoLibrary, stringResource(R.string.agregar_foto)) }
+                    if (ed[k]?.toString().orEmpty().isNotEmpty()) IconButton({ ed[k] = "" }, shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(Icons.Rounded.Close, stringResource(R.string.quitar)) }
                 }
             }
         }

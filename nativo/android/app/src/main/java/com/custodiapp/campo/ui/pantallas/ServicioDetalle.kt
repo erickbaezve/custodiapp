@@ -141,7 +141,7 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
         topBar = {
             MediumFlexibleTopAppBar(scrollBehavior = desp,title = { Text(s.rutaCorta(e.docs), style = MaterialTheme.typography.headlineLargeEmphasized, maxLines = 1) },
                 subtitle = { Text(s.rutaLarga() + "\n" + listOf(stringResource(R.string.guia) + " " + s.numero, s.cliente).filter { it.isNotBlank() }.joinToString(" · "), maxLines = 3) },
-                navigationIcon = { IconButton(volver) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.atras)) } })
+                navigationIcon = { com.custodiapp.campo.ui.BotonAtras(volver) })
         },
         snackbarHost = { SnackbarHost(aviso) },
     ) { pad ->

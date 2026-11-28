@@ -77,7 +77,7 @@ fun BloqueFirma(trazos: SnapshotStateList<List<Offset>>) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         LienzoFirma(trazos, Modifier.fillMaxWidth())
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            TextButton({ trazos.clear() }) { Text(stringResource(R.string.firma_borrar)) }
+            TextButton({ trazos.clear() }, shapes = androidx.compose.material3.ButtonDefaults.shapes()) { Text(stringResource(R.string.firma_borrar)) }
             Box(Modifier.weight(1f))
             FilledTonalButton({ grande = true }, shapes = ButtonDefaults.shapes()) { Icon(Icons.Rounded.OpenInFull, null); Text("  " + stringResource(R.string.firma_ampliar)) }
         }
@@ -100,7 +100,7 @@ fun FirmaPantallaCompleta(trazos: SnapshotStateList<List<Offset>>, cerrar: () ->
             Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 12.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.firma_ayuda), style = MaterialTheme.typography.titleMediumEmphasized, modifier = Modifier.weight(1f))
-                    TextButton({ trazos.clear() }) { Text(stringResource(R.string.firma_borrar)) }
+                    TextButton({ trazos.clear() }, shapes = androidx.compose.material3.ButtonDefaults.shapes()) { Text(stringResource(R.string.firma_borrar)) }
                     Button(cerrar, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.firma_listo)) }
                 }
                 Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) { LienzoFirma(trazos, Modifier.padding(2.dp).fillMaxHeight(), grosor = 7f, porAlto = true) }

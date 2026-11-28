@@ -121,7 +121,7 @@ fun PantallaIngreso(abrirWeb: () -> Unit) {
             androidx.compose.runtime.key(capVez) {
                 RecaptchaWeb(Campo.almacen.servidor, c.optString("recaptcha"), v3, androidx.compose.foundation.isSystemInDarkTheme(), com.custodiapp.campo.ui.idioma(), { gTok = it }) { err = errG }
             }
-            if (err == errG) TextButton({ err = null; alc.launch { nuevaImagen() } }) { Text(stringResource(R.string.reintentar)) }
+            if (err == errG) TextButton({ err = null; alc.launch { nuevaImagen() } }, shapes = androidx.compose.material3.ButtonDefaults.shapes()) { Text(stringResource(R.string.reintentar)) }
         }
         else if (c != null && c.optString("id").isNotEmpty()) Card(shape = MaterialTheme.shapes.large) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -129,7 +129,7 @@ fun PantallaIngreso(abrirWeb: () -> Unit) {
                     val img = c.optString("img").substringAfter("base64,", "")
                     if (img.isNotEmpty()) { val b = Base64.decode(img, Base64.DEFAULT); BitmapFactory.decodeByteArray(b, 0, b.size)?.let { Image(it.asImageBitmap(), null, Modifier.height(56.dp).weight(1f)) } }
                     else Text(c.optString("texto"), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
-                    IconButton({ alc.launch { nuevaImagen() } }) { Icon(Icons.Rounded.Refresh, stringResource(R.string.captcha_otro)) }
+                    IconButton({ alc.launch { nuevaImagen() } }, shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(Icons.Rounded.Refresh, stringResource(R.string.captcha_otro)) }
                 }
                 OutlinedTextField(capTxt, { capTxt = it.uppercase() }, label = { Text(stringResource(R.string.captcha_campo)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             }
@@ -160,7 +160,7 @@ fun PantallaIngreso(abrirWeb: () -> Unit) {
                 Text(stringResource(R.string.codigo_por, canal(m)))
             }
         }
-        TextButton({ pide = null; paso = ""; cod = ""; alc.launch { nuevaImagen() } }) { Text(stringResource(R.string.atras)) }
+        TextButton({ pide = null; paso = ""; cod = ""; alc.launch { nuevaImagen() } }, shapes = androidx.compose.material3.ButtonDefaults.shapes()) { Text(stringResource(R.string.atras)) }
     }
 }
 
