@@ -30,6 +30,7 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Email
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.AlertDialog
@@ -160,12 +161,20 @@ private fun Destinatarios(e: Estado, s: Servicio, aviso: SnackbarHostState) {
         }
         androidx.compose.material3.Button({ form = -1 }, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth(),
             colors = ButtonDefaults.buttonColors(containerColor = Tono.morado, contentColor = Color.White)) { Icon(Icons.Rounded.Add, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.agregar_destinatario)) }
+        // 1.5.6: buscador de destinatarios registrados (antes salían todos como botones y la pantalla se llenaba)
         val sug = remember(e.docs, L) { destinatariosSugeridos(e.docs, L) }
         if (sug.isNotEmpty()) {
-            Text(stringResource(R.string.desde_registrados), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 6.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                sug.take(30).forEach { x -> AssistChip({ agregarDestinatario(e.docs, L, x.optString("correo"), "", "", "")?.let { guardar(it) } },
-                    label = { Text(x.optString("nombre").ifBlank { x.optString("correo") }, maxLines = 1) }, leadingIcon = { Icon(Icons.Rounded.Add, null, Modifier.size(18.dp)) }) }
+            var q by remember { mutableStateOf("") }
+            OutlinedTextField(q, { q = it }, placeholder = { Text(stringResource(R.string.desde_registrados)) }, leadingIcon = { Icon(Icons.Rounded.Search, null) }, singleLine = true,
+                shape = MaterialTheme.shapes.extraLarge, modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
+            val t = q.trim().lowercase()
+            if (t.isNotEmpty()) sug.filter { x -> listOf("nombre", "correo", "empresa", "telegram", "tel").any { x.optString(it).lowercase().contains(t) } || lista(x.opt("clientes")).any { it.lowercase().contains(t) } }.take(6).forEach { x ->
+                androidx.compose.material3.ListItem(onClick = { agregarDestinatario(e.docs, L, x.optString("correo"), "", "", "")?.let { guardar(it) }; q = "" },
+                    leadingContent = { com.custodiapp.campo.ui.Avatar(x.optString("nombre").ifBlank { x.optString("correo") }, 36) },
+                    supportingContent = { Text(x.optString("correo"), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    trailingContent = { Icon(Icons.Rounded.Add, stringResource(R.string.agregar_destinatario), tint = Tono.morado) }) {
+                    Text(x.optString("nombre").ifBlank { x.optString("correo") }, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
         }
     }

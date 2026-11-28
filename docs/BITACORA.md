@@ -7,6 +7,11 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 
 
 
+## App 1.5.6 · 28 de noviembre de 2026 (Claude) — Buscador de destinatarios en el servicio
+
+- **Pedido**: «en el servicio los destinatarios se ven muy mal; mejor un buscador de destinatarios».
+- `SalaServicio.kt`: los destinatarios registrados ya no salen todos como botones; hay un buscador (nombre, correo, empresa, Telegram, teléfono o cliente) que muestra hasta 6 resultados con su avatar, y al tocar uno se agrega al servicio.
+
 ## App 1.5.5 · 28 de noviembre de 2026 (Claude) — Menú flotante en la sala
 
 - **Pedido**: «el menú del panel de operador y de coordinador puede ser flotante, tal cual como el del custodio y los choferes».
