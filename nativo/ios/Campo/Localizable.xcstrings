@@ -990,6 +990,29 @@
         }
       }
     },
+    "buscar_persona": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search escort or driver"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar custodio o chofer"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar escolta ou motorista"
+          }
+        }
+      }
+    },
     "buscar_registro": {
       "extractionState": "manual",
       "localizations": {
@@ -7729,6 +7752,29 @@
         }
       }
     },
+    "nuevo_chat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New chat"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuevo chat"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nova conversa"
+          }
+        }
+      }
+    },
     "nuevo_chofer": {
       "extractionState": "manual",
       "localizations": {
@@ -9920,19 +9966,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your server does not have this feature yet. Ask the control room to update Custodiapp to version 1.9.94 or later."
+            "value": "Your server doesn't have this feature yet. Update the server to version 1.9.98 or later (Integrations and system → Update)."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Su servidor todavía no tiene esta función. Pida a la sala que actualice Custodiapp a la versión 1.9.94 o posterior."
+            "value": "Su servidor todavía no tiene esta función. Actualice el servidor a la versión 1.9.98 o superior (Integraciones y sistema → Actualizar)."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seu servidor ainda não tem esta função. Peça à central que atualize o Custodiapp para a versão 1.9.94 ou posterior."
+            "value": "Seu servidor ainda não tem esta função. Atualize o servidor para a versão 1.9.98 ou superior (Integrações e sistema → Atualizar)."
           }
         }
       }

@@ -7,6 +7,12 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 
 
 
+## App 1.5.7 · 28 de noviembre de 2026 (Claude) — Error 404 explicado, «+» siempre visible, nuevo chat y formulario de servicio Expressive
+
+- **Error 404 al publicar o aprobar desde la app**: el servidor del dueño está en 1.9.95; `reporte_sala` y `propuesta_resolver` llegaron en 1.9.96–1.9.98. La app ahora explica «Actualice el servidor a la versión 1.9.98 o superior» (`nuevo404` en `Campo.kt`). Hay que instalar el servidor 1.9.98.
+- **«+» siempre visible** en la sala: en Chat abre «Nuevo chat» (buscador de custodios y choferes); en las demás secciones, «Nuevo servicio».
+- **Nuevo servicio** rediseñado: bloques con ícono de color (Cliente, Salida → Destino, Salida programada, Equipo, Carga), calendario y reloj de Material 3, camión/custodio/chofer como tarjetas tonales con avatar y buscador.
+
 ## App 1.5.6 · 28 de noviembre de 2026 (Claude) — Buscador de destinatarios en el servicio
 
 - **Pedido**: «en el servicio los destinatarios se ven muy mal; mejor un buscador de destinatarios».

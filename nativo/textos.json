@@ -1330,9 +1330,9 @@
 "A assinatura da sua empresa venceu. Continue trabalhando: seus relatórios, fotos e localização ficam guardados no telefone e são enviados sozinhos quando a empresa renovar. Em uma urgência, ligue para a central."
 ],
 "servidor_viejo": [
-"Su servidor todavía no tiene esta función. Pida a la sala que actualice Custodiapp a la versión 1.9.94 o posterior.",
-"Your server does not have this feature yet. Ask the control room to update Custodiapp to version 1.9.94 or later.",
-"Seu servidor ainda não tem esta função. Peça à central que atualize o Custodiapp para a versão 1.9.94 ou posterior."
+"Su servidor todavía no tiene esta función. Actualice el servidor a la versión 1.9.98 o superior (Integraciones y sistema → Actualizar).",
+"Your server doesn't have this feature yet. Update the server to version 1.9.98 or later (Integrations and system → Update).",
+"Seu servidor ainda não tem esta função. Atualize o servidor para a versão 1.9.98 ou superior (Integrações e sistema → Atualizar)."
 ],
 "bloqueo": [
 "Bloquear con huella o PIN",
@@ -2508,5 +2508,15 @@
 "Destino",
 "Destination",
 "Destino"
+],
+"nuevo_chat": [
+"Nuevo chat",
+"New chat",
+"Nova conversa"
+],
+"buscar_persona": [
+"Buscar custodio o chofer",
+"Search escort or driver",
+"Buscar escolta ou motorista"
 ]
 }

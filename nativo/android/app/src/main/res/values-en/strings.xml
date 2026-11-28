@@ -275,7 +275,7 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="doc_tipo">Document type</string>
     <string name="licencia_titulo">Company service suspended</string>
     <string name="licencia_texto">Your company\'s membership has expired. Keep working: your reports, photos and location are kept on the phone and sent automatically once the company renews. For an emergency, call the control room.</string>
-    <string name="servidor_viejo">Your server does not have this feature yet. Ask the control room to update Custodiapp to version 1.9.94 or later.</string>
+    <string name="servidor_viejo">Your server doesn\'t have this feature yet. Update the server to version 1.9.98 or later (Integrations and system → Update).</string>
     <string name="bloqueo">Lock with fingerprint or PIN</string>
     <string name="bloqueo_ayuda">Your session stays open: this way no one else can get into the app if they take your phone. It is asked when opening it and when returning after 1 minute.</string>
     <string name="bloqueo_sin">First set up a fingerprint, face or PIN on the phone (Settings → Security).</string>
@@ -511,4 +511,6 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="camion_reg">Truck</string>
     <string name="lugar_salida">Departure</string>
     <string name="lugar_destino">Destination</string>
+    <string name="nuevo_chat">New chat</string>
+    <string name="buscar_persona">Search escort or driver</string>
 </resources>

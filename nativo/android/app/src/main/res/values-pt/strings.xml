@@ -275,7 +275,7 @@ App do escolta e do motorista. Seus relatórios, fotos e localização chegam à
     <string name="doc_tipo">Tipo de documento</string>
     <string name="licencia_titulo">Serviço da empresa suspenso</string>
     <string name="licencia_texto">A assinatura da sua empresa venceu. Continue trabalhando: seus relatórios, fotos e localização ficam guardados no telefone e são enviados sozinhos quando a empresa renovar. Em uma urgência, ligue para a central.</string>
-    <string name="servidor_viejo">Seu servidor ainda não tem esta função. Peça à central que atualize o Custodiapp para a versão 1.9.94 ou posterior.</string>
+    <string name="servidor_viejo">Seu servidor ainda não tem esta função. Atualize o servidor para a versão 1.9.98 ou superior (Integrações e sistema → Atualizar).</string>
     <string name="bloqueo">Bloquear com digital ou PIN</string>
     <string name="bloqueo_ayuda">A sessão fica aberta: assim ninguém mais entra no app se pegar seu telefone. É pedido ao abrir e ao voltar depois de 1 minuto.</string>
     <string name="bloqueo_sin">Primeiro configure uma digital, o rosto ou um PIN no telefone (Configurações → Segurança).</string>
@@ -511,4 +511,6 @@ App do escolta e do motorista. Seus relatórios, fotos e localização chegam à
     <string name="camion_reg">Caminhão</string>
     <string name="lugar_salida">Saída</string>
     <string name="lugar_destino">Destino</string>
+    <string name="nuevo_chat">Nova conversa</string>
+    <string name="buscar_persona">Buscar escolta ou motorista</string>
 </resources>

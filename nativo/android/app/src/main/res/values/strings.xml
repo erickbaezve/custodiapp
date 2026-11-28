@@ -275,7 +275,7 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="doc_tipo">Tipo de documento</string>
     <string name="licencia_titulo">Servicio de la empresa suspendido</string>
     <string name="licencia_texto">La membresía de su empresa venció. Siga trabajando: sus reportes, fotos y ubicación quedan guardados en el teléfono y se envían solos cuando la empresa la renueve. Para una urgencia, llame a la sala.</string>
-    <string name="servidor_viejo">Su servidor todavía no tiene esta función. Pida a la sala que actualice Custodiapp a la versión 1.9.94 o posterior.</string>
+    <string name="servidor_viejo">Su servidor todavía no tiene esta función. Actualice el servidor a la versión 1.9.98 o superior (Integraciones y sistema → Actualizar).</string>
     <string name="bloqueo">Bloquear con huella o PIN</string>
     <string name="bloqueo_ayuda">La sesión queda abierta: así nadie más entra a la app si toma su teléfono. Se pide al abrirla y al volver después de 1 minuto.</string>
     <string name="bloqueo_sin">Primero configure una huella, el rostro o un PIN en el teléfono (Ajustes → Seguridad).</string>
@@ -511,4 +511,6 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="camion_reg">Camión</string>
     <string name="lugar_salida">Salida</string>
     <string name="lugar_destino">Destino</string>
+    <string name="nuevo_chat">Nuevo chat</string>
+    <string name="buscar_persona">Buscar custodio o chofer</string>
 </resources>

@@ -83,8 +83,11 @@ object Campo {
      *  (coordinador, operador o visitante) que entra con su código de verificación (correo, SMS, WhatsApp, Telegram o app de códigos). */
     /** 1.4.0: la sala aprueba o no envía un reporte del custodio (mismo camino que Telegram en el servidor: copia al servicio, correo y aviso). */
     suspend fun resolverPropuesta(path: String, aprobar: Boolean, motivo: String = ""): JSONObject {
-        val r = api.post("propuesta_resolver", JSONObject().put("path", path).put("aprobar", aprobar).put("motivo", motivo)); pronto(); return r
+        val r = nuevo404 { api.post("propuesta_resolver", JSONObject().put("path", path).put("aprobar", aprobar).put("motivo", motivo)) }; pronto(); return r
     }
+    /** 1.5.7: funciones de la sala que llegaron con el servidor 1.9.96–1.9.98: si el servidor es más viejo responde 404; se explica qué hacer. */
+    private inline fun <T> nuevo404(f: () -> T): T = try { f() } catch (x: ErrorApi) {
+        if (x.status == 404) throw ErrorApi(404, x.codigo, appCtx?.getString(com.custodiapp.campo.R.string.servidor_viejo) ?: (x.message ?: "404")) else throw x }
     fun esSala(): Boolean = almacen.rol in setOf("admin", "operador", "visitante")
 
     /** Paso 2: sin código pide que se envíe uno; con código entra. Devuelve la respuesta (requiere_codigo o token). */
@@ -224,7 +227,7 @@ object Campo {
     }
     /** Reporte de la sala: sale directo al cliente (servidor r=reporte_sala, mismo camino que Telegram). */
     suspend fun reporteSala(sid: String, ubicacion: String, coords: String, estado: String, novedadTipo: String, novedad: String, recibe: String = "", recibeDoc: String = ""): JSONObject {
-        val r = api.post("reporte_sala", JSONObject().put("servicioId", sid).put("ubicacion", ubicacion).put("coords", coords).put("estado", estado).put("novedadTipo", novedadTipo).put("novedad", novedad).put("recibeNombre", recibe).put("recibeDoc", recibeDoc)); pronto(); return r
+        val r = nuevo404 { api.post("reporte_sala", JSONObject().put("servicioId", sid).put("ubicacion", ubicacion).put("coords", coords).put("estado", estado).put("novedadTipo", novedadTipo).put("novedad", novedad).put("recibeNombre", recibe).put("recibeDoc", recibeDoc)) }; pronto(); return r
     }
     /** 1.5.1: ¿puede crear y cambiar custodios, choferes y camiones? Coordinador siempre; operador si tiene el permiso «registros». */
     fun puedeRegistros(): Boolean = when (almacen.rol) { "admin" -> true; "operador" -> almacen.docs().optJSONObject("perfiles/" + almacen.uid)?.optJSONObject("permisos")?.optBoolean("registros", true) != false; else -> false }

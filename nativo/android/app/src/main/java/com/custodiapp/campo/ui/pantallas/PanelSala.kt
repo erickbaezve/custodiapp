@@ -139,13 +139,29 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
     val secciones = buildList { add("servicios"); if (!visitante) add("aprobar"); add("mapa"); if (!visitante) add("chat"); add("mas") }
     var sec by remember { mutableStateOf("servicios") }; val aviso = remember { SnackbarHostState() }; var nuevo by remember { mutableStateOf(false) }
     if (nuevo) DialogoNuevoServicio(e, aviso) { nuevo = false }
+    // 1.5.7: nuevo chat: se busca al custodio o chofer y se abre su conversación
+    var nuevoChat by remember { mutableStateOf(false) }
+    if (nuevoChat) {
+        var q by remember { mutableStateOf("") }
+        val P = remember(e.docs) { (com.custodiapp.campo.data.registros(e.docs, "escoltas").map { (id, x) -> Triple(id, x.optString("nombre"), R.string.custodio) } +
+            com.custodiapp.campo.data.registros(e.docs, "conductores").map { (id, x) -> Triple(id, x.optString("nombre"), R.string.chofer) }).filter { it.second.isNotBlank() } }
+        androidx.compose.material3.AlertDialog(onDismissRequest = { nuevoChat = false }, title = { Text(stringResource(R.string.nuevo_chat)) },
+            text = { Column {
+                OutlinedTextField(q, { q = it }, placeholder = { Text(stringResource(R.string.buscar_persona)) }, leadingIcon = { Icon(Icons.Rounded.Search, null) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                LazyColumn(Modifier.padding(top = 8.dp).fillMaxWidth().height(380.dp)) {
+                    val t = q.trim().lowercase(); val L = P.filter { t.isEmpty() || it.second.lowercase().contains(t) }
+                    items(L.size) { i -> val (id, n, r) = L[i]
+                        ListItem(onClick = { nuevoChat = false; abrirChat(id) }, leadingContent = { com.custodiapp.campo.ui.Avatar(n, 36) }, supportingContent = { Text(stringResource(r)) }) { Text(n, maxLines = 1) } }
+                }
+            } }, confirmButton = { androidx.compose.material3.TextButton({ nuevoChat = false }) { Text(stringResource(R.string.cancelar)) } })
+    }
     Scaffold(
         topBar = { TopAppBar(title = { Column {
                 Text(stringResource(R.string.sala_titulo), style = MaterialTheme.typography.titleLargeEmphasized)
                 Text(Campo.almacen.nombre + " · " + stringResource(when (rol) { "admin" -> R.string.rol_admin; "operador" -> R.string.rol_operador; else -> R.string.rol_visitante }) +
                     (if (visitante) " · " + stringResource(R.string.solo_lectura) else ""), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } }) },
-        floatingActionButton = { if (!visitante && sec == "servicios") androidx.compose.material3.FloatingActionButton(onClick = { nuevo = true }, containerColor = Tono.morado, contentColor = Color.White) { Icon(Icons.Rounded.Add, stringResource(R.string.nuevo_servicio)) } },
+        floatingActionButton = { if (!visitante) androidx.compose.material3.FloatingActionButton(onClick = { if (sec == "chat") nuevoChat = true else nuevo = true }, containerColor = Tono.morado, contentColor = Color.White) { Icon(Icons.Rounded.Add, stringResource(if (sec == "chat") R.string.nuevo_chat else R.string.nuevo_servicio)) } },
         snackbarHost = { SnackbarHost(aviso) },
     ) { pad ->
         Box(Modifier.fillMaxSize().padding(top = pad.calculateTopPadding())) {
