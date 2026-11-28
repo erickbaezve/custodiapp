@@ -243,3 +243,12 @@ Pruebas actualizadas: `v1951_puntos_ui` (salida y entrega en `.dptos2`) y `v1987
 
 **Primera corrida:** 3368/3369. Falló la prueba de S3 por un archivo de claves viejo del simulador (no por el código); se regeneró y pasó 8/8.
 
+## 1.9.97 (28-nov-2026)
+
+**Suite completa:** **3394/3394 comprobaciones**, versión 1.9.97.
+
+- `v1996_propuesta_app.php`: 14/14 (un solo aviso por convoy).
+- App 1.4.1: 44/44.
+
+**Primera corrida:** 3393/3394. MariaDB de pruebas se cayó y se reinició en medio de la prueba de concurrencia («Recovering after a crash»). Se repitió completa: 3394/3394.
+

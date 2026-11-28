@@ -1,5 +1,9 @@
 [
 {
+"v": "v415 · 1.9.97",
+"t": "**Telegram sin repetidos.** Un reporte «para todo el convoy» llega a la sala como un solo aviso, con la línea «🚚 Convoy: N camiones · placas» y el botón «Aprobar todo el convoy»; un doble toque en «Aprobar» publica una sola vez. App 1.4.1: el interruptor «Reporte para todo el convoy» empieza apagado y el botón «Enviar reporte» vuelve a su tamaño grande."
+},
+{
 "v": "v414 · 1.9.96",
 "t": "**Orden de los reportes del custodio o chofer.** El primer reporte es «En el punto de salida, esperando la carga»; el segundo, siempre «Inicio de ruta»; después, los normales (si la sala rechaza el aviso de salida, se vuelve a pedir). **App 1.4.0: ingreso universal** (un solo campo: usuario o documento) y **panel de la sala** para coordinadores, operadores y visitantes (En ruta, Por aprobar con Aprobar / No enviar, Programados; el visitante solo mira). App 1.3.3: la misma regla, cámara y galería corregidas en «Mis datos», botones con color según su importancia (entrega verde, navegar naranja, paradas azul, pánico rojo), reporte por bloques, novedades en acordeón, camión que avanza con el recorrido real, guía y precintos arriba del estado."
 },
