@@ -44,7 +44,7 @@ class ModeloTest {
     }
 
     @Test fun novedadesYEstados() {
-        assertEquals(46, NOVEDADES.sumOf { it.items.size })
+        assertEquals(51, NOVEDADES.sumOf { it.items.size }) // 1.4.0: +5 «Antes de salir»
         assertEquals("detenido", estadoDe(NOV_LLEGA)); assertEquals("ruta", estadoDe(NOV_SALE)); assertEquals("entregado", estadoDe("Llegada a destino"))
         NOVEDADES.flatMap { it.items }.forEach { assertTrue(it.en.isNotBlank() && it.pt.isNotBlank()) }
     }

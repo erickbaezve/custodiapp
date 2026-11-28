@@ -95,7 +95,7 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, salir: () -> Unit) {
             PrimaryTabRow(selectedTabIndex = tab) {
                 tabs.forEachIndexed { i, t ->
                     Tab(selected = tab == i, onClick = { tab = i }, text = {
-                        if (t == "aprobar" && pend.isNotEmpty()) BadgedBox(badge = { Badge { Text(pend.size.toString()) } }) { Text(stringResource(R.string.tab_por_aprobar)) }
+                        if (t == "aprobar" && pend.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically) { Text(stringResource(R.string.tab_por_aprobar)); Spacer(Modifier.width(6.dp)); Badge { Text(pend.size.toString()) } }
                         else Text(stringResource(when (t) { "ruta" -> R.string.tab_en_ruta; "aprobar" -> R.string.tab_por_aprobar; else -> R.string.tab_programados }))
                     })
                 }
@@ -110,7 +110,7 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, salir: () -> Unit) {
                         items(L, key = { it.id }) { s ->
                             Box {
                                 TarjetaServicio(s, s.rutaCorta(e.docs)) { abrir(s.id) }
-                                if (s.id in conPend) Badge(Modifier.align(Alignment.TopEnd).padding(10.dp), containerColor = Tono.naranja, contentColor = Color.White) { Text(stringResource(R.string.tab_por_aprobar)) }
+                                if (s.id in conPend) Badge(Modifier.align(Alignment.BottomEnd).padding(18.dp), containerColor = Tono.naranja, contentColor = Color.White) { Text(stringResource(R.string.tab_por_aprobar)) }
                             }
                         }
                     }
