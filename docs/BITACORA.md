@@ -31,6 +31,18 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 ---
 
+## 1.9.95 · 28 de noviembre de 2026 (Claude) — En Ruta: primero lo que espera aprobación
+
+**Pedido del dueño**: «en servicios en ruta, cuando un custodio envíe un reporte por aprobar, ese servicio en la lista pasa al primer lugar, ¿así debería ser?» Sí.
+
+**Qué se hizo**
+- `rastreo.html`:
+  - `srvPendPrimero(list)` se aplica después de `sortSrv`: los servicios con reportes en `pendList()` van primero, ordenados por la hora del pendiente más antiguo;
+  - `srvTienePend(id)` agrega la marca «Por aprobar» en la tarjeta.
+- Prueba `v1995_pend_primero.js` (4).
+- Versión 1.9.95, `sw.js` v413.
+- La app nativa 1.3.2 va en la entrada «Apps nativas».
+
 ## 1.9.94 · 28 de noviembre de 2026 (Claude) — Mis datos con aprobación, un chofer por camión y el servicio más claro
 
 **Pedidos del dueño**

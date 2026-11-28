@@ -2,6 +2,18 @@
 
 El detalle de cada versión, con los problemas encontrados y los pendientes, está en `docs/BITACORA.md`. Los informes de auditoría están en `docs/auditoria/`.
 
+## 1.9.95 (28-nov-2026)
+
+- «En Ruta» (`vServicios`): `srvPendPrimero` pone primero los servicios con un reporte por aprobar (el más antiguo antes), y `srvTienePend` muestra la marca «Por aprobar».
+- App nativa 1.3.2 (`nativo/android`):
+  - paradas en una hoja inferior;
+  - la parada que toca viene preelegida;
+  - Split Button para navegar;
+  - FAB Menu para elegir el servicio del reporte;
+  - bloqueo con huella o PIN;
+  - fecha y hora a la vista;
+  - el cliente arriba de la ruta.
+
 ## 1.9.94 (28-nov-2026)
 
 - Mis datos con aprobación: `servidor/lib/ficha_cambio.php` y las rutas `ficha_mia`, `ficha_solicitar` y `ficha_resolver`.

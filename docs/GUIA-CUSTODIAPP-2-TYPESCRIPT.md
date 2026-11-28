@@ -233,6 +233,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 **1.9.86**: los PDF nuevos listan las fotos de todos los reportes (fecha · lugar · quién); la copia local de una foto se borra al subirla para que se vea la sellada; el correo adjunta las fotos guardadas en el servidor.
 **1.9.87**: auditoría de todas las rutas sin sesión y por rol (prueba que recorre los `case` de la API); fotos siempre sin EXIF/XMP con la orientación aplicada; búsqueda de claves antes de empaquetar.
 **1.9.88**: paradas del servicio con ubicación (no hora); «en el punto de salida» se muestra como «llegó al punto de salida y espera la carga» con quién y dónde, sin renombrar el tipo de evento.
+**1.9.95**: lista «En Ruta» con los servicios que tienen reportes por aprobar primero (por antigüedad del pendiente) y la marca «Por aprobar».
 **1.9.94**: solicitudes de cambio de ficha del custodio/chofer en `fichacambios/<uid>` (solo por `r=ficha_*`; whitelist por tipo; aprobar copia a la ficha + `fichas_propagar` + invitación); `chofer_ocupado` (un chofer, un servicio sin entregar); paradas plegables, salida/entrega como ubicación, destinatarios en ruta, `presentes` en «punto de salida».
 **1.9.93**: capas de pantalla completa fuera de las ventanas con `backdrop-filter`; app nativa Android de campo (Compose, Material 3 Expressive) con la misma API.
 **1.9.92**: paradas elegidas en un mapa con la ruta trazada (agregar, mover, quitar, ordenar por recorrido); miniatura inmediata de fotos con la original como respaldo; destinatarios compactos con ventana de edición.
@@ -470,7 +471,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 18. **Ids que solo difieren en mayúsculas** (`navx` y `navX`) chocan en páginas sin doctype (modo quirks). Use nombres distintos y siempre `<!doctype html>`.
 19. **Pantallas con mapa que se actualizan solas** (navegación): créelas fuera del render general para que el mapa no se destruya en cada actualización de datos.
 
-## 11. Estado al 28-nov-2026 (versión PHP 1.9.94)
+## 11. Estado al 28-nov-2026 (versión PHP 1.9.95)
 
 - Hecho y probado: todo lo de las secciones 5, 5.1 y 5.2. Detalle versión por versión en `docs/BITACORA.md` y `docs/seguimiento/versiones.html`.
 - Pendiente del dueño (no es código): revocar el token del bot de Telegram que se compartió en un chat; endurecer el VPS (llave SSH, firewall, fail2ban, MySQL cerrado); reglas de Nginx si se usa; SPF/DKIM/DMARC; almacenamiento S3 para respaldos; correr las pruebas en el VPS con MySQL.
@@ -555,6 +556,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 98. **El usuario de campo pide; la sala aprueba** (1.9.94): un custodio no escribe su ficha directamente. Guarde una solicitud con los campos permitidos (lista blanca por tipo, sin identidad), muestre «antes → ahora» y aplique en el servidor dentro de una transacción. Las reglas de escritura del cliente no deben permitir ni al operador escribir la solicitud: se resuelve solo por la ruta.
 99. **Las reglas de negocio de asignación van en el servidor** (1.9.94): «un chofer, un camión» se valida al escribir el servicio. El formulario solo avisa antes. Compare por id y por cédula, y revise solo cuando cambia la asignación, para no bloquear datos viejos.
 100. **No redibuje al cambiar el alto de la ventana mientras se escribe** (1.9.94): en el celular el teclado cambia el alto. Si eso redibuja la vista, el campo pierde el foco y el teclado se cierra.
+101. **Lo que espera una decisión va primero** (1.9.95): en una lista operativa, ordene por «necesita acción» antes que por fecha. Marque por qué está arriba; si no, el orden parece arbitrario.
 92. **Audite por enumeración, no por memoria** (1.9.87): una prueba que lee la lista de rutas del código y llama a cada una sin sesión y con cada rol encuentra la ruta olvidada que la revisión manual no ve (así aparecieron `primer_admin` y `telegram_estado`). Quite siempre los metadatos de las fotos (EXIF trae la ubicación del teléfono).
 91. **Una foto procesada en el servidor reemplaza la copia local** (1.9.86): si el servidor modifica el archivo (sello, compresión), borre la copia en caché al confirmarse la subida; si no, quien la subió ve una versión distinta a la de todos.
 90. **El formulario no pregunta lo que ya sabe** (1.9.85): si se abre desde una acción concreta (parada), oculte los campos que esa acción determina y cambie el texto del botón de enviar a la acción.
