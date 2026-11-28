@@ -56,6 +56,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -119,15 +120,28 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
     val enRuta = s.inicioRuta.isNotEmpty(); val origen = enOrigen(s, props); val antes = !enRuta && !origen
     val msgOk = stringResource(R.string.panico_enviado); val msgMal = stringResource(R.string.panico_error)
     val precOk = stringResource(R.string.precinto_ok, "%s"); val precMal = stringResource(R.string.precinto_mal, "%s")
+    val lista = androidx.compose.foundation.lazy.rememberLazyListState(); val desp = androidx.compose.material3.TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    // el botón flotante se achica a solo ícono mientras se desplaza la pantalla y se vuelve a abrir al parar
+    val fabAbierto by androidx.compose.runtime.remember { androidx.compose.runtime.derivedStateOf { !lista.isScrollInProgress } }
     Scaffold(
+        modifier = Modifier.nestedScroll(desp.nestedScrollConnection),
+        floatingActionButton = {
+            if (s.estado != "entregado") {
+                val (fF, eF) = com.custodiapp.campo.ui.rememberRebote()
+                androidx.compose.material3.MediumExtendedFloatingActionButton(
+                    text = { Text(stringResource(if (enRuta) R.string.enviar_reporte_btn else R.string.reporte_inicio), style = MaterialTheme.typography.titleMediumEmphasized) },
+                    icon = { Icon(Icons.Rounded.Send, null) }, onClick = { reportar(if (enRuta) Modo.REPORTE else Modo.INICIO) }, expanded = fabAbierto,
+                    modifier = eF, interactionSource = fF)
+            }
+        },
         topBar = {
-            MediumFlexibleTopAppBar(title = { Text(s.rutaCorta(e.docs), style = MaterialTheme.typography.headlineLargeEmphasized, maxLines = 1) },
+            MediumFlexibleTopAppBar(scrollBehavior = desp,title = { Text(s.rutaCorta(e.docs), style = MaterialTheme.typography.headlineLargeEmphasized, maxLines = 1) },
                 subtitle = { Text(s.rutaLarga() + "\n" + listOf(stringResource(R.string.guia) + " " + s.numero, s.cliente).filter { it.isNotBlank() }.joinToString(" · "), maxLines = 3) },
                 navigationIcon = { IconButton(volver) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.atras)) } })
         },
         snackbarHost = { SnackbarHost(aviso) },
     ) { pad ->
-        LazyColumn(Modifier.fillMaxSize().padding(top = pad.calculateTopPadding()), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyColumn(Modifier.fillMaxSize().padding(top = pad.calculateTopPadding()), state = lista, contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 120.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             // estado actual
             item {
                 Card(shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer), modifier = Modifier.aparecer(0)) {
@@ -172,12 +186,7 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
                             if (s.origenCoords.isNotBlank() || s.origen.isNotBlank()) Accion(Icons.Rounded.Navigation, stringResource(R.string.navegar_salida), tono = true) { abrir(ctx, enlaceNavegar(s.origenCoords, s.origen)) }
                             Accion(Icons.Rounded.HourglassTop, stringResource(R.string.ya_en_salida), tono = true) { reportar(Modo.ESPERA) }
                         }
-                        // el principal: el más grande y de primero entre los reportes
-                        val (fP, eP) = com.custodiapp.campo.ui.rememberRebote()
-                        Button({ reportar(if (enRuta) Modo.REPORTE else Modo.INICIO) }, shapes = ButtonDefaults.shapes(), interactionSource = fP, modifier = Modifier.fillMaxWidth().height(ButtonDefaults.MediumContainerHeight + 6.dp).then(eP), contentPadding = ButtonDefaults.MediumContentPadding) {
-                            Icon(Icons.Rounded.Send, null, Modifier.size(ButtonDefaults.MediumIconSize)); Spacer(Modifier.width(10.dp))
-                            Text(stringResource(if (enRuta) R.string.enviar_reporte_btn else R.string.reporte_inicio), style = MaterialTheme.typography.titleMediumEmphasized)
-                        }
+                        // «Enviar reporte» es el botón flotante de abajo (siempre a mano)
                         if (enRuta) {
                             Accion(Icons.Rounded.Navigation, stringResource(R.string.navegar_destino), tono = true) { abrir(ctx, enlaceNavegar(s.destinoCoords, s.destino)) }
                             val pend = entregaPendiente(s, props)

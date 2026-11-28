@@ -23,6 +23,7 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [36], qualifiers = "es-rES-w411dp-h891dp-xxhdpi", application = android.app.Application::class)
 class CapturasTest {
     private fun estado(): Estado {
+        com.custodiapp.campo.ui.Movimiento.continuo = false
         Campo.iniciar(ApplicationProvider.getApplicationContext())
         Campo.almacen.uid = "u1"; Campo.almacen.nombre = "Billy Loaiza"
         val d = JSONObject()

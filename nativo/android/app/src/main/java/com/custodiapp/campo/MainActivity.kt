@@ -70,7 +70,9 @@ class MainActivity : ComponentActivity() {
                         exitTransition = { scaleOut(tween(220), targetScale = 0.96f) + fadeOut(tween(200)) },
                         popEnterTransition = { scaleIn(spring(stiffness = 380f), initialScale = 0.96f) + fadeIn(tween(220)) },
                         popExitTransition = { slideOutHorizontally(spring(dampingRatio = 0.9f, stiffness = 380f)) { it / 3 } + fadeOut(tween(200)) }) {
-                        composable("inicio") { PantallaInicio(e, abrirChat = { nav.navigate("chat") }) { nav.navigate("servicio/$it") } }
+                        composable("inicio") { PantallaInicio(e, abrirChat = { nav.navigate("chat") }, reportar = { id ->
+                            val enRuta = e.docs.optJSONObject("servicios/$id")?.optString("inicioRuta").orEmpty().isNotEmpty()
+                            nav.navigate("reporte/$id/" + if (enRuta) "REPORTE" else "INICIO") }) { nav.navigate("servicio/$it") } }
                         composable("chat") { com.custodiapp.campo.ui.pantallas.PantallaChat(e) { nav.popBackStack() } }
                         composable("historial/{id}") { be -> com.custodiapp.campo.ui.pantallas.PantallaHistorial(e, be.arguments?.getString("id").orEmpty()) { nav.popBackStack() } }
                         composable("servicio/{id}") { be ->

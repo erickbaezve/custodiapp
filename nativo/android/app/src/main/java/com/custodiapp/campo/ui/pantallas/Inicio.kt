@@ -36,8 +36,6 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.ShortNavigationBar
-import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
@@ -54,6 +52,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -79,6 +78,10 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.ui.platform.LocalContext
 import com.custodiapp.campo.ui.ChipConexion
 import com.custodiapp.campo.ui.aparecer
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.material.icons.rounded.AddComment
+import androidx.compose.material.icons.rounded.Chat
 import com.custodiapp.campo.ui.FormaEstado
 import com.custodiapp.campo.ui.colorEstado
 import com.custodiapp.campo.ui.iconoEstado
@@ -94,14 +97,16 @@ import org.json.JSONObject
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun PantallaInicio(e: Estado, abrirChat: () -> Unit = {}, abrir: (String) -> Unit) {
+fun PantallaInicio(e: Estado, abrirChat: () -> Unit = {}, reportar: (String) -> Unit = {}, abrir: (String) -> Unit) {
     val perfil = e.docs.optJSONObject("perfiles/" + Campo.almacen.uid) ?: JSONObject()
     val nombre = perfil.optString("nombre").ifEmpty { Campo.almacen.nombre }.substringBefore(' ')
     val servicios = misServicios(e.docs, perfil)
     var pestana by remember { mutableIntStateOf(0) }; var busca by remember { mutableStateOf("") }; var salir by remember { mutableStateOf(false) }; var actualizando by remember { mutableStateOf(false) }
     val desp = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(); val alc = rememberCoroutineScope(); val tirar = rememberPullToRefreshState()
+    // barra flotante (Material 3 Expressive): se esconde al bajar por la lista y vuelve al subir
+    val barra = androidx.compose.material3.FloatingToolbarDefaults.exitAlwaysScrollBehavior(exitDirection = androidx.compose.material3.FloatingToolbarExitDirection.Bottom)
     Scaffold(
-        modifier = Modifier.nestedScroll(desp.nestedScrollConnection),
+        modifier = Modifier.nestedScroll(desp.nestedScrollConnection).nestedScroll(barra),
         topBar = {
             MediumFlexibleTopAppBar(
                 title = { Text(stringResource(R.string.hola, nombre), style = MaterialTheme.typography.headlineLargeEmphasized, maxLines = 1, overflow = TextOverflow.Ellipsis) },
@@ -110,20 +115,13 @@ fun PantallaInicio(e: Estado, abrirChat: () -> Unit = {}, abrir: (String) -> Uni
                 scrollBehavior = desp,
             )
         },
-        bottomBar = {
-            ShortNavigationBar {
-                ShortNavigationBarItem(pestana == 0, { pestana = 0 }, { Icon(Icons.Rounded.LocalShipping, null) }, { Text(stringResource(R.string.servicios_tab)) })
-                ShortNavigationBarItem(pestana == 1, { pestana = 1 }, { Icon(Icons.Rounded.Inbox, null) }, { Text(stringResource(R.string.reportes_tab)) })
-                ShortNavigationBarItem(pestana == 2, { pestana = 2 }, { Icon(Icons.Rounded.TaskAlt, null) }, { Text(stringResource(R.string.entregados)) })
-            }
-        },
     ) { pad ->
         PullToRefreshBox(
             isRefreshing = actualizando, onRefresh = { actualizando = true; alc.launch { Campo.sincronizar(); actualizando = false } },
             modifier = Modifier.fillMaxSize().padding(top = pad.calculateTopPadding()), state = tirar,
             indicator = { PullToRefreshDefaults.LoadingIndicator(state = tirar, isRefreshing = actualizando, modifier = Modifier.align(Alignment.TopCenter)) },
         ) {
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = pad.calculateBottomPadding() + 16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = pad.calculateBottomPadding() + 120.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 item { ChipConexion(e); Spacer(Modifier.height(4.dp)) }
                 if (pestana == 0) {
                     item(key = "sala") { Box(Modifier.animateItem().aparecer(0)) { TarjetaSala(e, servicios.firstNotNullOfOrNull { it.operador }, abrirChat) }; Spacer(Modifier.height(8.dp)) }
@@ -167,6 +165,7 @@ fun PantallaInicio(e: Estado, abrirChat: () -> Unit = {}, abrir: (String) -> Uni
                     }
                 }
             }
+            BarraFlotante(pestana, { pestana = it }, barra, servicios.firstOrNull()?.let { s -> { reportar(s.id) } }, abrirChat, Modifier.align(Alignment.BottomCenter).padding(bottom = pad.calculateBottomPadding() + 16.dp))
         }
     }
     if (salir) AlertDialog(onDismissRequest = { salir = false },
@@ -187,8 +186,11 @@ fun Protagonista(s: Servicio, corta: String, alTocar: () -> Unit) {
     Card(onClick = alTocar, shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = fondo, contentColor = tinta), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = 18.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(48.dp).background(tinta, MaterialShapes.SoftBurst.toShape()), contentAlignment = Alignment.Center) {
-                    Icon(iconoEstado(s.estado), null, tint = fondo, modifier = Modifier.size(24.dp))
+                // la forma del estado gira despacio mientras el servicio va en ruta (movimiento sutil, como los íconos de Material 3 Expressive)
+                val giro = androidx.compose.animation.core.rememberInfiniteTransition(label = "giro").animateFloat(0f, if (s.estado == "ruta" && com.custodiapp.campo.ui.Movimiento.continuo) 360f else 0f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(14000, easing = androidx.compose.animation.core.LinearEasing)), label = "g")
+                Box(Modifier.size(52.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(52.dp).graphicsLayer { rotationZ = giro.value }.background(tinta, MaterialShapes.SoftBurst.toShape()))
+                    Icon(iconoEstado(s.estado), null, tint = fondo, modifier = Modifier.size(26.dp))
                 }
                 Spacer(Modifier.width(14.dp))
                 Column {
@@ -228,4 +230,35 @@ private fun FilaEntregado(s: Servicio, i: Int, n: Int) {
             }
         },
     ) { Column { Text(s.rutaCorta(Campo.almacen.docs()), style = MaterialTheme.typography.titleLargeEmphasized, maxLines = 1); Text(s.rutaLarga(), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis) } }
+}
+
+/**
+ * Barra flotante en forma de píldora (HorizontalFloatingToolbar de Material 3 Expressive) con las tres pestañas y, pegado a ella,
+ * el botón de reporte del servicio en curso (o el chat con la sala si no hay servicio). La pestaña elegida muestra su nombre.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun BarraFlotante(pestana: Int, elegir: (Int) -> Unit, barra: androidx.compose.material3.FloatingToolbarScrollBehavior, reportar: (() -> Unit)?, chat: () -> Unit, modifier: Modifier) {
+    val (fF, eF) = com.custodiapp.campo.ui.rememberRebote()
+    androidx.compose.material3.HorizontalFloatingToolbar(
+        expanded = true, modifier = modifier, scrollBehavior = barra,
+        colors = androidx.compose.material3.FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
+        floatingActionButton = {
+            androidx.compose.material3.FloatingToolbarDefaults.VibrantFloatingActionButton(onClick = { reportar?.invoke() ?: chat() }, modifier = eF, interactionSource = fF) {
+                Icon(if (reportar != null) Icons.Rounded.AddComment else Icons.Rounded.Chat, stringResource(if (reportar != null) R.string.nuevo_reporte else R.string.chat_sala))
+            }
+        },
+    ) {
+        listOf(Triple(Icons.Rounded.LocalShipping, R.string.servicios_tab, 0), Triple(Icons.Rounded.Inbox, R.string.reportes_tab, 1), Triple(Icons.Rounded.TaskAlt, R.string.entregados, 2)).forEach { (ic, txt, i) ->
+            val sel = pestana == i
+            val fondo by androidx.compose.animation.animateColorAsState(if (sel) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = .14f) else androidx.compose.ui.graphics.Color.Transparent, label = "pest")
+            val (fP, eP) = com.custodiapp.campo.ui.rememberRebote()
+            androidx.compose.material3.Surface(onClick = { elegir(i) }, shape = MaterialTheme.shapes.extraLarge, color = fondo, interactionSource = fP, modifier = eP.animateContentSize(androidx.compose.animation.core.spring(dampingRatio = 0.7f, stiffness = 500f))) {
+                Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(ic, stringResource(txt))
+                    if (sel) { Spacer(Modifier.width(6.dp)); Text(stringResource(txt), style = MaterialTheme.typography.labelLargeEmphasized, maxLines = 1) }
+                }
+            }
+        }
+    }
 }

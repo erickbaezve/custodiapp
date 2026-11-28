@@ -19,6 +19,9 @@ import androidx.compose.ui.graphics.graphicsLayer
  * - rebote(): el botón se encoge un poco al presionarlo y vuelve con un resorte.
  * - aparecer(i): cada tarjeta entra subiendo y apareciendo, una tras otra (escalonado).
  */
+/** Las pruebas de capturas las apagan (una animación sin fin no deja «quieta» la pantalla para fotografiarla). */
+object Movimiento { @JvmStatic var continuo = true }
+
 @Composable
 fun rememberRebote(): Pair<MutableInteractionSource, Modifier> {
     val fuente = remember { MutableInteractionSource() }
