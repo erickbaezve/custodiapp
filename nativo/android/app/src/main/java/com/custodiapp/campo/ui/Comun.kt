@@ -18,6 +18,8 @@ import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
@@ -116,4 +118,12 @@ fun BotonAtras(volver: () -> Unit) {
     androidx.compose.material3.FilledTonalIconButton(volver, modifier = Modifier.padding(start = 4.dp).then(e), shapes = androidx.compose.material3.IconButtonDefaults.shapes(), interactionSource = f) {
         Icon(androidx.compose.material.icons.Icons.AutoMirrored.Rounded.ArrowBack, androidx.compose.ui.res.stringResource(R.string.atras))
     }
+}
+
+/** Ayuda flotante (Tooltip de Material 3) al mantener presionado un botón de ícono. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ConAyuda(txt: String, contenido: @Composable () -> Unit) {
+    androidx.compose.material3.TooltipBox(positionProvider = androidx.compose.material3.TooltipDefaults.rememberPlainTooltipPositionProvider(),
+        tooltip = { PlainTooltip { Text(txt) } }, state = androidx.compose.material3.rememberTooltipState()) { contenido() }
 }

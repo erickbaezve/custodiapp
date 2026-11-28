@@ -284,4 +284,7 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="desbloquear_ayuda">Use your fingerprint, face or the phone PIN. Your location keeps being sent to the control room.</string>
     <string name="panico_bloqueo">Panic (without unlocking)</string>
     <string name="sin_conexion_corto">Offline</string>
+    <string name="documento">Document number</string>
+    <string name="actualizado">Updated</string>
+    <string name="mas_opciones">More options</string>
 </resources>

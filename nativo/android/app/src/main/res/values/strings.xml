@@ -284,4 +284,7 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="desbloquear_ayuda">Use su huella, su rostro o el PIN del teléfono. La ubicación se sigue enviando a la sala.</string>
     <string name="panico_bloqueo">Pánico (sin desbloquear)</string>
     <string name="sin_conexion_corto">Sin conexión</string>
+    <string name="documento">Número de documento</string>
+    <string name="actualizado">Actualizado</string>
+    <string name="mas_opciones">Más opciones</string>
 </resources>

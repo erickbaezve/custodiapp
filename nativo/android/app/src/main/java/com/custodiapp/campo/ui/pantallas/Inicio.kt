@@ -83,6 +83,11 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.material.icons.rounded.AddComment
 import androidx.compose.material.icons.rounded.Chat
 import androidx.compose.material.icons.rounded.Menu
+import androidx.compose.material3.FloatingActionButtonMenuItem
+import androidx.compose.runtime.LaunchedEffect
+import com.custodiapp.campo.data.inicioRuta
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.CloudUpload
 import androidx.compose.material.icons.rounded.CloudOff
@@ -105,7 +110,7 @@ import org.json.JSONObject
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun PantallaInicio(e: Estado, abrirChat: () -> Unit = {}, reportar: (String) -> Unit = {}, misDatos: () -> Unit = {}, cambiarIdioma: (String) -> Unit = {}, menuAbierto: Boolean = false, abrir: (String) -> Unit) {
+fun PantallaInicio(e: Estado, abrirChat: () -> Unit = {}, reportar: (String) -> Unit = {}, misDatos: () -> Unit = {}, cambiarIdioma: (String) -> Unit = {}, menuAbierto: Boolean = false, fabAbierto: Boolean = false, abrir: (String) -> Unit) {
     val perfil = e.docs.optJSONObject("perfiles/" + Campo.almacen.uid) ?: JSONObject()
     val nombre = perfil.optString("nombre").ifEmpty { Campo.almacen.nombre }.substringBefore(' ')
     val servicios = misServicios(e.docs, perfil)
@@ -123,7 +128,7 @@ fun PantallaInicio(e: Estado, abrirChat: () -> Unit = {}, reportar: (String) -> 
         topBar = {
             MediumFlexibleTopAppBar(
                 title = { Text(stringResource(R.string.hola, nombre), style = MaterialTheme.typography.headlineLargeEmphasized, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                subtitle = { Text(stringResource(R.string.app_nombre), style = MaterialTheme.typography.titleSmallEmphasized, color = MaterialTheme.colorScheme.primary) },
+                subtitle = { RelojHoy() }, // 1.3.1: día y hora como en la PWA
                 // 1.3.1 (pedido del dueño): «Al día», la última ubicación y la versión, arriba a la derecha y en pequeño
                 actions = { EstadoArriba(e, servicios.any { it.enRuta }) },
                 navigationIcon = { androidx.compose.material3.FilledTonalIconButton({ alc.launch { cajon.open() } }, modifier = Modifier.padding(start = 4.dp), shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(Icons.Rounded.Menu, stringResource(R.string.menu)) } },
@@ -188,7 +193,10 @@ fun PantallaInicio(e: Estado, abrirChat: () -> Unit = {}, reportar: (String) -> 
                     }
                 }
             }
-            BarraFlotante(pestana, { pestana = it }, barra, servicios.firstOrNull()?.let { s -> { reportar(s.id) } }, abrirChat, Modifier.align(Alignment.BottomCenter).padding(bottom = pad.calculateBottomPadding() + 16.dp))
+            val pend = propuestas(e.docs, Campo.almacen.uid).count { it.second.optString("rev") == "pendiente" }
+            BarraFlotante(pestana, { pestana = it }, barra, pend, Modifier.align(Alignment.BottomStart).padding(start = 16.dp, bottom = pad.calculateBottomPadding() + 16.dp))
+            // 1.3.1: el «+» abre un menú (FAB Menu de Material 3 Expressive) para elegir a qué servicio hacerle el reporte
+            MenuReporte(servicios, e, reportar, abrirChat, fabAbierto, Modifier.align(Alignment.BottomEnd).padding(end = 8.dp, bottom = pad.calculateBottomPadding()))
         }
     }
     }
@@ -235,6 +243,10 @@ fun TarjetaServicio(s: Servicio, corta: String, alTocar: () -> Unit) {
             }
             Text(s.rutaLarga(), style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (s.convoy.isNotEmpty()) Text("🚚 " + s.convoy, style = MaterialTheme.typography.labelLarge)
+            // 1.3.1: la hora siempre a la vista (salida programada o último movimiento)
+            val ctx = LocalContext.current; val prog = s.d.optString("salidaProg")
+            val hora = if (s.inicioRuta.isEmpty() && prog.isNotBlank()) stringResource(R.string.salida) + " " + com.custodiapp.campo.data.fechaHora(prog, ctx) else if (s.actualizado.isNotBlank()) stringResource(R.string.actualizado) + " " + com.custodiapp.campo.data.fechaHora(s.actualizado, ctx) else ""
+            if (hora.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Rounded.Schedule, null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text(hora, style = MaterialTheme.typography.bodyMedium) }
             if (s.ubicacion.isNotBlank()) Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.Place, null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text(s.ubicacion, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -248,8 +260,9 @@ fun TarjetaServicio(s: Servicio, corta: String, alTocar: () -> Unit) {
 private fun BotonesVista() {
     Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
         listOf("tarjetas" to Icons.Rounded.ViewAgenda, "lista" to Icons.AutoMirrored.Rounded.ViewList).forEach { (k, ic) ->
+            com.custodiapp.campo.ui.ConAyuda(stringResource(if (k == "lista") R.string.vista_lista else R.string.vista_tarjetas)) {
             androidx.compose.material3.IconToggleButton(checked = Pref.vista == k, onCheckedChange = { Pref.ponerVista(k) }, shapes = androidx.compose.material3.IconButtonDefaults.toggleableShapes(), modifier = Modifier.size(40.dp),
-                colors = androidx.compose.material3.IconButtonDefaults.filledTonalIconToggleButtonColors()) { Icon(ic, stringResource(if (k == "lista") R.string.vista_lista else R.string.vista_tarjetas)) }
+                colors = androidx.compose.material3.IconButtonDefaults.filledTonalIconToggleButtonColors()) { Icon(ic, stringResource(if (k == "lista") R.string.vista_lista else R.string.vista_tarjetas)) } }
         }
     }
 }
@@ -274,34 +287,64 @@ private fun FilaEntregado(s: Servicio, i: Int, n: Int) {
 }
 
 /**
- * Barra flotante en forma de píldora (HorizontalFloatingToolbar de Material 3 Expressive) con las tres pestañas y, pegado a ella,
- * el botón de reporte del servicio en curso (o el chat con la sala si no hay servicio). La pestaña elegida muestra su nombre.
+ * Barra flotante en forma de píldora (HorizontalFloatingToolbar de Material 3 Expressive) con las tres pestañas.
+ * La elegida muestra su nombre; «Reportes» lleva una insignia con los pendientes de aprobación. El «+» va aparte (FAB Menu).
  */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
-private fun BarraFlotante(pestana: Int, elegir: (Int) -> Unit, barra: androidx.compose.material3.FloatingToolbarScrollBehavior, reportar: (() -> Unit)?, chat: () -> Unit, modifier: Modifier) {
-    val (fF, eF) = com.custodiapp.campo.ui.rememberRebote()
+private fun BarraFlotante(pestana: Int, elegir: (Int) -> Unit, barra: androidx.compose.material3.FloatingToolbarScrollBehavior, pendientes: Int, modifier: Modifier) {
     androidx.compose.material3.HorizontalFloatingToolbar(
         expanded = true, modifier = modifier, scrollBehavior = barra,
         colors = androidx.compose.material3.FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
-        floatingActionButton = {
-            androidx.compose.material3.FloatingToolbarDefaults.VibrantFloatingActionButton(onClick = { reportar?.invoke() ?: chat() }, modifier = eF, interactionSource = fF) {
-                Icon(if (reportar != null) Icons.Rounded.AddComment else Icons.Rounded.Chat, stringResource(if (reportar != null) R.string.nuevo_reporte else R.string.chat_sala))
-            }
-        },
     ) {
         listOf(Triple(Icons.Rounded.LocalShipping, R.string.servicios_tab, 0), Triple(Icons.Rounded.Inbox, R.string.reportes_tab, 1), Triple(Icons.Rounded.TaskAlt, R.string.entregados, 2)).forEach { (ic, txt, i) ->
             val sel = pestana == i
             val fondo by androidx.compose.animation.animateColorAsState(if (sel) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = .14f) else androidx.compose.ui.graphics.Color.Transparent, label = "pest")
             val (fP, eP) = com.custodiapp.campo.ui.rememberRebote()
-            androidx.compose.material3.Surface(onClick = { elegir(i) }, shape = MaterialTheme.shapes.extraLarge, color = fondo, interactionSource = fP, modifier = eP.animateContentSize(androidx.compose.animation.core.spring(dampingRatio = 0.7f, stiffness = 500f))) {
-                Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(ic, stringResource(txt))
-                    if (sel) { Spacer(Modifier.width(6.dp)); Text(stringResource(txt), style = MaterialTheme.typography.labelLargeEmphasized, maxLines = 1) }
+            com.custodiapp.campo.ui.ConAyuda(stringResource(txt)) {
+                androidx.compose.material3.Surface(onClick = { elegir(i) }, shape = MaterialTheme.shapes.extraLarge, color = fondo, interactionSource = fP, modifier = eP.animateContentSize(androidx.compose.animation.core.spring(dampingRatio = 0.7f, stiffness = 500f))) {
+                    Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        androidx.compose.material3.BadgedBox(badge = { if (i == 1 && pendientes > 0) androidx.compose.material3.Badge { Text("$pendientes") } }) { Icon(ic, stringResource(txt)) }
+                        if (sel) { Spacer(Modifier.width(6.dp)); Text(stringResource(txt), style = MaterialTheme.typography.labelLargeEmphasized, maxLines = 1) }
+                    }
                 }
             }
         }
     }
+}
+
+/** FAB Menu: el «+» se transforma en «×» y despliega un elemento por servicio (ruta, guía y placa) y el chat con la sala. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun MenuReporte(servicios: List<Servicio>, e: Estado, reportar: (String) -> Unit, chat: () -> Unit, inicial: Boolean, modifier: Modifier) {
+    var abierto by remember { mutableStateOf(inicial) }
+    androidx.activity.compose.BackHandler(abierto) { abierto = false }
+    androidx.compose.material3.FloatingActionButtonMenu(
+        expanded = abierto, modifier = modifier, horizontalAlignment = Alignment.End,
+        button = {
+            androidx.compose.material3.ToggleFloatingActionButton(checked = abierto, onCheckedChange = { abierto = it }) {
+                val giro = checkedProgress * 135f
+                Icon(Icons.Rounded.Add, stringResource(if (abierto) R.string.cancelar else R.string.nuevo_reporte), Modifier.graphicsLayer { rotationZ = giro })
+            }
+        },
+    ) {
+        servicios.forEach { s ->
+            FloatingActionButtonMenuItem(onClick = { abierto = false; reportar(s.id) },
+                icon = { Icon(iconoEstado(s.estado), null) },
+                text = { Text(s.rutaCorta(e.docs) + "  ·  " + s.placa.ifBlank { s.numero }, maxLines = 1) })
+        }
+        FloatingActionButtonMenuItem(onClick = { abierto = false; chat() }, icon = { Icon(Icons.Rounded.Chat, null) }, text = { Text(stringResource(R.string.chat_sala)) })
+    }
+}
+
+/** Día y hora de ahora (se actualiza cada 20 s), en el formato elegido (12 o 24 h): «sáb, 28 nov · 12:38 a. m.». */
+@Composable
+private fun RelojHoy() {
+    val ctx = LocalContext.current; var ahora by remember { mutableStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) { while (com.custodiapp.campo.ui.Movimiento.continuo) { kotlinx.coroutines.delay(20_000); ahora = System.currentTimeMillis() } }
+    val z = java.time.Instant.ofEpochMilli(ahora).atZone(com.custodiapp.campo.data.Pref.zona); val loc = java.util.Locale.getDefault()
+    val txt = java.time.format.DateTimeFormatter.ofPattern("EEE, d MMM", loc).format(z).replace(".", "") + " · " + java.time.format.DateTimeFormatter.ofPattern(if (com.custodiapp.campo.data.usa24(ctx)) "HH:mm" else "h:mm a", loc).format(z)
+    Text(txt, style = MaterialTheme.typography.titleSmallEmphasized, color = MaterialTheme.colorScheme.primary)
 }
 
 /** Arriba a la derecha: conexión («Al día» / «3 por enviar» / «Sin conexión»), ubicación y versión de la app, en letra pequeña. */

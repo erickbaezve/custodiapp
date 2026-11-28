@@ -224,13 +224,14 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
                         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Words))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         var abierto by remember { mutableStateOf(false) }
-                        Box(Modifier.weight(0.38f)) {
+                        // 1.3.1: el tipo son abreviaturas (V, E, CC…): angosto; el documento ocupa el resto, ambos de una línea y la misma altura
+                        Box(Modifier.width(100.dp)) {
                             OutlinedTextField(recTipo, {}, readOnly = true, label = { Text(stringResource(R.string.ingreso_tipo)) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                                 trailingIcon = { Icon(Icons.Rounded.ArrowDropDown, stringResource(R.string.doc_tipo)) })
                             Box(Modifier.matchParentSize().clickable { abierto = true })
                             androidx.compose.material3.DropdownMenu(abierto, { abierto = false }) { com.custodiapp.campo.data.TIPOS_DOC.forEach { k -> androidx.compose.material3.DropdownMenuItem(text = { Text(k) }, onClick = { recTipo = k; abierto = false }) } }
                         }
-                        OutlinedTextField(recDoc, { recDoc = it }, label = { Text(stringResource(R.string.recibe_doc)) }, modifier = Modifier.weight(0.62f), singleLine = true,
+                        OutlinedTextField(recDoc, { recDoc = it }, label = { Text(stringResource(R.string.documento), maxLines = 1) }, modifier = Modifier.weight(1f), singleLine = true,
                             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number))
                     }
                 }

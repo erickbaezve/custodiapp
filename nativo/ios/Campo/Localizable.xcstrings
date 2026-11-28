@@ -139,6 +139,29 @@
         }
       }
     },
+    "actualizado": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updated"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizado"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atualizado"
+          }
+        }
+      }
+    },
     "adelante": {
       "extractionState": "manual",
       "localizations": {
@@ -1492,6 +1515,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tipo de documento"
+          }
+        }
+      }
+    },
+    "documento": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Document number"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Número de documento"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Número do documento"
           }
         }
       }
@@ -3217,6 +3263,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Manifesto de carga"
+          }
+        }
+      }
+    },
+    "mas_opciones": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More options"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más opciones"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mais opções"
           }
         }
       }

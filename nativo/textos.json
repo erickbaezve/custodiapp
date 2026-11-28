@@ -1373,5 +1373,20 @@
 "Sin conexión",
 "Offline",
 "Sem conexão"
+],
+"documento": [
+"Número de documento",
+"Document number",
+"Número do documento"
+],
+"actualizado": [
+"Actualizado",
+"Updated",
+"Atualizado"
+],
+"mas_opciones": [
+"Más opciones",
+"More options",
+"Mais opções"
 ]
 }

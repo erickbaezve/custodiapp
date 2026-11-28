@@ -284,4 +284,7 @@ App do escolta e do motorista. Seus relatórios, fotos e localização chegam à
     <string name="desbloquear_ayuda">Use sua digital, seu rosto ou o PIN do telefone. A localização continua sendo enviada à central.</string>
     <string name="panico_bloqueo">Pânico (sem desbloquear)</string>
     <string name="sin_conexion_corto">Sem conexão</string>
+    <string name="documento">Número do documento</string>
+    <string name="actualizado">Atualizado</string>
+    <string name="mas_opciones">Mais opções</string>
 </resources>

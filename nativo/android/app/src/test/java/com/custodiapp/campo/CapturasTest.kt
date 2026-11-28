@@ -59,6 +59,7 @@ class CapturasTest {
     @Config(qualifiers = "+night") @Test fun entregaOscuro() { val e = estado(); foto("9_entrega_oscuro") { androidx.compose.material3.Surface(color = androidx.compose.material3.MaterialTheme.colorScheme.background) { PantallaReporte(e, "s1", Modo.ENTREGA) {} } } }
     @Test fun membresiaVencida() { val e = estado().copy(licencia = "vencida"); foto("15_membresia_vencida") { PantallaInicio(e) {} } }
     @Test fun inicioLista() { val e = estado(); com.custodiapp.campo.data.Pref.ponerVista("lista"); try { foto("16_inicio_lista") { PantallaInicio(e) {} } } finally { com.custodiapp.campo.data.Pref.ponerVista("tarjetas") } }
+    @Test fun menuReporte() { val e = estado(); foto("17_menu_reporte") { PantallaInicio(e, fabAbierto = true) {} } }
     @Test fun menu() { val e = estado(); foto("12_menu") { PantallaInicio(e, menuAbierto = true) {} } }
     @Config(qualifiers = "es-rES-w411dp-h1500dp-xxhdpi") @Test fun misDatos() { val e = estado()
         e.docs.put("fichacambios/u1", JSONObject("""{"estado":"pendiente","t":"2026-11-28T15:20:00Z"}"""))

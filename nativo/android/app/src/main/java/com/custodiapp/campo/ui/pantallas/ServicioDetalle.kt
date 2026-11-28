@@ -66,6 +66,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.custodiapp.campo.R
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.material.icons.rounded.TripOrigin
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import com.custodiapp.campo.data.Campo
 import com.custodiapp.campo.data.ErrorApi
 import com.custodiapp.campo.data.Estado
@@ -192,7 +195,7 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
                         }
                         // «Enviar reporte» es el botón flotante de abajo (siempre a mano)
                         if (enRuta) {
-                            Accion(Icons.Rounded.Navigation, stringResource(R.string.navegar_destino), tono = true) { abrir(ctx, enlaceNavegar(s.destinoCoords, s.destino)) }
+                            NavegarDividido(s)
                             val pend = entregaPendiente(s, props)
                             Accion(Icons.Rounded.CheckCircle, stringResource(if (pend) R.string.entrega_pendiente else R.string.registrar_entrega), tono = true, activo = !pend) { reportar(Modo.ENTREGA) }
                             run {
@@ -338,4 +341,36 @@ private fun Manifiesto(L: List<List<String>>) {
             } }
         }
     }
+}
+
+/**
+ * 1.3.1: Split Button de Material 3 Expressive: «Navegar al destino» (Google Maps) y la flecha con otras opciones
+ * (Waze, navegar a la salida). La flecha gira al abrir el menú.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun NavegarDividido(s: Servicio) {
+    val ctx = LocalContext.current; var menu by remember { mutableStateOf(false) }
+    val destino = s.destinoExactoCoords.ifBlank { s.destinoCoords }
+    androidx.compose.material3.SplitButtonLayout(
+        modifier = Modifier.fillMaxWidth(),
+        leadingButton = {
+            androidx.compose.material3.SplitButtonDefaults.TonalLeadingButton(onClick = { abrir(ctx, enlaceNavegar(destino, s.destino)) }, modifier = Modifier.height(52.dp)) {
+                Icon(Icons.Rounded.Navigation, null, Modifier.size(20.dp)); Spacer(Modifier.width(10.dp)); Text(stringResource(R.string.navegar_destino), style = MaterialTheme.typography.titleSmall)
+            }
+        },
+        trailingButton = {
+            Box {
+                androidx.compose.material3.SplitButtonDefaults.TonalTrailingButton(checked = menu, onCheckedChange = { menu = it }, modifier = Modifier.height(52.dp)) {
+                    val giro by androidx.compose.animation.core.animateFloatAsState(if (menu) 180f else 0f, label = "flecha")
+                    Icon(Icons.Rounded.KeyboardArrowDown, stringResource(R.string.mas_opciones), Modifier.graphicsLayer { rotationZ = giro })
+                }
+                androidx.compose.material3.DropdownMenu(menu, { menu = false }) {
+                    androidx.compose.material3.DropdownMenuItem(text = { Text("Waze") }, leadingIcon = { Icon(Icons.Rounded.Navigation, null) }, onClick = { menu = false
+                        val ll = destino.split(',').map { it.trim() }; abrir(ctx, if (ll.size == 2) "https://waze.com/ul?ll=${ll[0]},${ll[1]}&navigate=yes" else "https://waze.com/ul?q=" + android.net.Uri.encode(s.destino) + "&navigate=yes") })
+                    if (s.origenCoords.isNotBlank() || s.origen.isNotBlank()) androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(R.string.navegar_salida)) }, leadingIcon = { Icon(Icons.Rounded.TripOrigin, null) }, onClick = { menu = false; abrir(ctx, enlaceNavegar(s.origenCoords, s.origen)) })
+                }
+            }
+        },
+    )
 }
