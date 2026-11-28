@@ -66,6 +66,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.custodiapp.campo.R
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.rounded.Business
 import androidx.compose.ui.graphics.graphicsLayer
@@ -297,21 +298,38 @@ private fun Persona(k: String, nombre: String, tel: String, tg: String = "", ext
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun BotonPanico(enviar: () -> Unit) {
-    val prog = remember { Animatable(0f) }; val alc = rememberCoroutineScope(); val vib = LocalHapticFeedback.current
-    Surface(color = MaterialTheme.colorScheme.errorContainer, shape = MaterialTheme.shapes.extraLarge, modifier = Modifier.fillMaxWidth().pointerInput(Unit) {
-        detectTapGestures(onPress = {
-            val j = alc.launch { prog.animateTo(1f, tween(1500)); vib.performHapticFeedback(HapticFeedbackType.LongPress); enviar(); prog.snapTo(0f) }
-            tryAwaitRelease(); if (prog.value < 1f) { j.cancel(); alc.launch { prog.animateTo(0f) } }
-        })
-    }) {
+    // 1.3.2: al mantenerlo presionado se mueve TODO el botón: crece, se llena de rojo de izquierda a derecha, vibra en cada cuarto
+    // y, al completarse, da una sacudida; si se suelta antes, vuelve con un resorte
+    val prog = remember { Animatable(0f) }; val sacudida = remember { Animatable(0f) }; val alc = rememberCoroutineScope(); val vib = LocalHapticFeedback.current
+    var presionado by remember { mutableStateOf(false) }
+    val escala by androidx.compose.animation.core.animateFloatAsState(if (presionado) 1.04f else 1f, androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 300f), label = "panico")
+    val rojo = MaterialTheme.colorScheme.error; val fondo = MaterialTheme.colorScheme.errorContainer
+    val texto = androidx.compose.ui.graphics.lerp(MaterialTheme.colorScheme.onErrorContainer, MaterialTheme.colorScheme.onError, prog.value)
+    Surface(color = fondo, shape = MaterialTheme.shapes.extraLarge, modifier = Modifier.fillMaxWidth()
+        .graphicsLayer { scaleX = escala; scaleY = escala; translationX = sacudida.value }
+        .drawBehind { drawRect(rojo, size = androidx.compose.ui.geometry.Size(size.width * prog.value, size.height)) }
+        .pointerInput(Unit) {
+            detectTapGestures(onPress = {
+                presionado = true; vib.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                val j = alc.launch {
+                    var cuarto = 0
+                    prog.animateTo(1f, tween(1500, easing = androidx.compose.animation.core.LinearEasing)) { val c = (value * 4).toInt(); if (c > cuarto) { cuarto = c; vib.performHapticFeedback(HapticFeedbackType.TextHandleMove) } }
+                    vib.performHapticFeedback(HapticFeedbackType.LongPress); enviar()
+                    repeat(3) { sacudida.animateTo(14f, tween(45)); sacudida.animateTo(-14f, tween(45)) }; sacudida.animateTo(0f, tween(45))
+                    prog.animateTo(0f, tween(400))
+                }
+                tryAwaitRelease(); presionado = false
+                if (prog.value < 1f) { j.cancel(); alc.launch { prog.animateTo(0f, androidx.compose.animation.core.spring(stiffness = 400f)) } }
+            })
+        }) {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(contentAlignment = Alignment.Center) {
-                CircularWavyProgressIndicator(progress = { prog.value }, modifier = Modifier.size(50.dp), color = MaterialTheme.colorScheme.error)
-                FilledIconButton(onClick = {}, modifier = Modifier.size(36.dp), colors = androidx.compose.material3.IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.error)) { Icon(Icons.Rounded.Sos, null) }
+                CircularWavyProgressIndicator(progress = { prog.value }, modifier = Modifier.size(50.dp), color = if (prog.value > 0.05f) MaterialTheme.colorScheme.onError else rojo)
+                FilledIconButton(onClick = {}, modifier = Modifier.size(36.dp).graphicsLayer { rotationZ = prog.value * 360f }, colors = androidx.compose.material3.IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.onError, contentColor = rojo)) { Icon(Icons.Rounded.Sos, null) }
             }
             Spacer(Modifier.width(14.dp))
-            Column { Text(stringResource(R.string.panico), style = MaterialTheme.typography.titleMediumEmphasized, color = MaterialTheme.colorScheme.onErrorContainer)
-                Text(stringResource(R.string.panico_mantener), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onErrorContainer) }
+            Column { Text(stringResource(R.string.panico), style = MaterialTheme.typography.titleMediumEmphasized, color = texto)
+                Text(stringResource(R.string.panico_mantener), style = MaterialTheme.typography.bodySmall, color = texto) }
         }
     }
 }

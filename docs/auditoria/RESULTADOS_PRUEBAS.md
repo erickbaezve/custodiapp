@@ -225,3 +225,7 @@ Pruebas nuevas:
 - `v1994_web_sala` 12/12
 
 Pruebas actualizadas: `v1951_puntos_ui` (salida y entrega en `.dptos2`) y `v1987_seguridad` (rutas propias `ficha_mia` y `ficha_solicitar`).
+
+## 1.9.95 (28-nov-2026)
+
+**Suite completa: 3369/3369 comprobaciones**, versión 1.9.95, con MariaDB y S3 reales. Nuevas: `v1995_pend_primero` 4/4 y `v1995_logo_cliente` 5/5.
