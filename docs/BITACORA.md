@@ -37,6 +37,18 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
   - Avisos en el teléfono para coordinador y operador: reporte nuevo por aprobar, mensaje de un custodio y cambio de datos por aprobar (`Vigia.avisosSala`).
   - Servidor: `reporte_sala` (propuesta.php), solo coordinador u operador con permiso «crear y editar servicios». Prueba en `v1996_propuesta_app.php` (18).
   - Pruebas de la app: `SalaTest` (5) y capturas `19_sala_servicio` y `20_sala_chat`.
+- **App 1.5.1** (`versionCode 20`). Registros de la sala en la app (pedido: «coordinador y operador deben agregar y editar custodios, choferes, camiones»):
+  - En «Más» → Registros: Custodios, Choferes y Camiones con su cantidad. Cada lista tiene buscador, marca «Con acceso a la app» o «No disponible», y placa.
+  - Formulario para agregar o editar con las mismas reglas que la web:
+    - nombre, documento (mínimo 5) y teléfono obligatorios;
+    - documento único (`duplicado`, con el documento normalizado) y placa única;
+    - custodio: vehículo, tipo, armado y vencimientos;
+    - chofer: licencia y certificado médico;
+    - camión: marca, modelo, tipo, color, empresa, SOAT y revisión.
+  - «Disponible» y «Acceso a la app» (`r=escolta_habilitar`, el mismo de la web).
+  - Lo puede hacer el coordinador, o el operador con el permiso «registros» (`Campo.puedeRegistros`). El servidor vuelve a validar y lleva los cambios a los servicios.
+  - Prueba `SalaTest.registrosYDuplicados` y captura `21_registro_custodio`.
+  - Problema: una corrida de pruebas falló por un archivo interno de Gradle que desapareció (`in-progress-results-generic.bin`), no por las pruebas; se repitió desde cero.
 - **Pendiente**: botón «Suspender o cancelar» (web y app); el pánico no guarda un documento (va directo a Telegram y correo): para avisarlo en la app hay que guardarlo; notas de voz desde la sala en la app.
 
 ## 1.9.97 · 28 de noviembre de 2026 (Claude) — Telegram sin reportes repetidos; app 1.4.1

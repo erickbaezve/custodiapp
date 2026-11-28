@@ -4,6 +4,9 @@ import com.custodiapp.campo.data.porAprobar
 import com.custodiapp.campo.data.chatsSala
 import com.custodiapp.campo.data.fichasPendientes
 import com.custodiapp.campo.data.Vigia
+import com.custodiapp.campo.data.registros
+import com.custodiapp.campo.data.duplicado
+import com.custodiapp.campo.data.conAcceso
 import com.custodiapp.campo.data.serviciosSala
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -47,5 +50,15 @@ class SalaTest {
             .put("fichacambios/u1", JSONObject("""{"estado":"pendiente","nombre":"Ana"}"""))
         val A = Vigia.avisosSala(antes, despues).map { it.tipo to it.texto }.toSet()
         assertEquals(setOf("por_aprobar" to "G-1 · Inicio de ruta · Ana", "mensaje_de" to "Ana: Salimos", "ficha" to "Ana"), A)
+    }
+
+    @Test fun registrosYDuplicados() {
+        val d = JSONObject().put("escoltas/a", JSONObject("""{"nombre":"Zoe","cedula":"V-12.345.678"}""")).put("escoltas/b", JSONObject("""{"nombre":"Ana","cedula":"999999"}"""))
+            .put("camiones/c", JSONObject("""{"placa":"AB123CD"}""")).put("invitaciones/h1", JSONObject("""{"rol":"escolta","escoltaId":"a"}"""))
+        assertEquals(listOf("b", "a"), registros(d, "escoltas").map { it.first }) // por nombre
+        assertEquals("Zoe", duplicado(d, "escoltas", "cedula", "v12345678", null))  // mismo documento con otro formato
+        assertEquals(null, duplicado(d, "escoltas", "cedula", "V12345678", "a"))    // editarse a sí mismo no choca
+        assertEquals("AB123CD", duplicado(d, "camiones", "placa", "ab-123-cd", null))
+        assertEquals(setOf("a"), conAcceso(d))
     }
 }
