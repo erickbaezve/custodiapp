@@ -66,6 +66,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.custodiapp.campo.R
+import androidx.compose.material.icons.rounded.Business
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.material.icons.rounded.TripOrigin
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
@@ -143,7 +144,14 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
         },
         topBar = {
             MediumFlexibleTopAppBar(scrollBehavior = desp,title = { Text(s.rutaCorta(e.docs), style = MaterialTheme.typography.headlineLargeEmphasized, maxLines = 1) },
-                subtitle = { Text(s.rutaLarga() + "\n" + listOf(stringResource(R.string.guia) + " " + s.numero, s.cliente).filter { it.isNotBlank() }.joinToString(" · "), maxLines = 3) },
+                // 1.3.1: la guía ya está en el código de barras (no se repite); el cliente va en su propia línea, más grande y con su ícono
+                subtitle = { Column {
+                    Text(s.rutaLarga(), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (s.cliente.isNotBlank()) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp)) {
+                        Icon(Icons.Rounded.Business, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary); Spacer(Modifier.width(6.dp))
+                        Text(s.cliente, style = MaterialTheme.typography.titleMediumEmphasized, color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                } },
                 navigationIcon = { com.custodiapp.campo.ui.BotonAtras(volver) })
         },
         snackbarHost = { SnackbarHost(aviso) },
