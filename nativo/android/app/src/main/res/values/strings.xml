@@ -501,4 +501,14 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="chat_entregado">Entregado</string>
     <string name="chat_ubicacion">📍 Ubicación</string>
     <string name="sala_en_salida">Ya llegó al punto de salida</string>
+    <string name="nuevo_servicio">Nuevo servicio</string>
+    <string name="servicio_creado">Servicio programado</string>
+    <string name="tomar_ubicacion">Tomar la ubicación de</string>
+    <string name="ubic_servicio">Último reporte</string>
+    <string name="elegir">Elegir</string>
+    <string name="ninguno">Ninguno</string>
+    <string name="err_ruta_cliente">Escriba el cliente, la salida y el destino.</string>
+    <string name="camion_reg">Camión</string>
+    <string name="lugar_salida">Salida</string>
+    <string name="lugar_destino">Destino</string>
 </resources>

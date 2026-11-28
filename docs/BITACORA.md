@@ -7,6 +7,14 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 
 
 
+## App 1.5.4 · 28 de noviembre de 2026 (Claude) — La sala crea servicios y toma la ubicación del equipo
+
+- **Nuevo servicio** (botón morado en Servicios, coordinador y operador): cliente (sugiere clientes registrados), guía, salida y destino (sugiere lugares ya usados), salida programada, camión, custodio y chofer elegidos de los registros con buscador, carga, precintos, observaciones. `armarServicio` deja el servicio «programado» con tokenPublico, como la web. Se edita después con «Editar servicio».
+- **Reporte de la sala**: «Tomar la ubicación de» con la última posición que mandó cada custodio o chofer en sus reportes (`ubicacionPersona`) o la del último reporte del servicio.
+- **Pruebas**: `NuevoServicioTest` (2).
+- **Límites**: la salida y el destino van como texto (sin coordenadas del catálogo): el mapa del servicio y la ruta planificada siguen en la web. La ubicación del equipo sale de sus reportes, no de los equipos GPS (eso usa la API de GPS de la web).
+- **Pendiente**: misma línea visual que el panel del custodio en el formulario de reporte de la sala; chats activos + «Nuevo chat» con buscador; revisar/editar el reporte antes de aprobar; el custodio edita su reporte pendiente; fotos de vehículos en registros; visitante: solicitar servicio; Entregados, Solicitudes, Notificaciones y suspender/cancelar.
+
 ## App 1.5.3 · 28 de noviembre de 2026 (Claude) — Servicio de la sala completo y chat estilo Telegram
 
 - **Pedidos**: botones de vista en la lista de la sala; editar el servicio y sus destinatarios; la sala sigue la misma secuencia de reportes del custodio (llegó a la salida → iniciar ruta → reportes; novedad antes de iniciar); chat mejorado al estilo Telegram, con el servicio que lleva cada custodio o chofer y su última ubicación; el botón «Escribir» del custodio salía aplastado.

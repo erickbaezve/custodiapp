@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -253,6 +254,79 @@ private fun DialogoEditarServicio(s: Servicio, aviso: SnackbarHostState, cerrar:
                 }
                 OutlinedTextField(obs, { obs = it }, label = { Text(stringResource(R.string.observaciones)) }, minLines = 3, modifier = Modifier.fillMaxWidth())
                 Text(stringResource(R.string.ruta_en_web), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+/** Botón que abre una lista con buscador para elegir un registro (custodio, chofer, camión). */
+@Composable
+internal fun SelectorRegistro(titulo: String, items: List<Pair<String, String>>, elegido: String?, permitirNinguno: Boolean = true, alElegir: (String?) -> Unit) {
+    var abierto by remember { mutableStateOf(false) }; var q by remember { mutableStateOf("") }
+    val txt = items.firstOrNull { it.first == elegido }?.second ?: stringResource(R.string.ninguno)
+    OutlinedTextField(txt, {}, readOnly = true, label = { Text(titulo) }, modifier = Modifier.fillMaxWidth(), enabled = false,
+        colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(disabledTextColor = MaterialTheme.colorScheme.onSurface, disabledLabelColor = MaterialTheme.colorScheme.primary, disabledBorderColor = MaterialTheme.colorScheme.outline),
+        trailingIcon = { Icon(Icons.Rounded.Edit, null) }, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() })
+    TextButton({ abierto = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.elegir) + " · " + titulo) }
+    if (abierto) AlertDialog(onDismissRequest = { abierto = false }, title = { Text(titulo) },
+        text = { Column {
+            OutlinedTextField(q, { q = it }, placeholder = { Text(stringResource(R.string.buscar_servicio)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            androidx.compose.foundation.lazy.LazyColumn(Modifier.padding(top = 8.dp).fillMaxWidth().height(360.dp)) {
+                if (permitirNinguno) item { TextButton({ alElegir(null); abierto = false }) { Text(stringResource(R.string.ninguno)) } }
+                val L = items.filter { q.isBlank() || it.second.lowercase().contains(q.trim().lowercase()) }
+                items(L.size) { i -> val (id, n) = L[i]; TextButton({ alElegir(id); abierto = false }, modifier = Modifier.fillMaxWidth()) { Text(n, Modifier.fillMaxWidth(), maxLines = 2) } }
+            }
+        } }, confirmButton = { TextButton({ abierto = false }) { Text(stringResource(R.string.cancelar)) } })
+}
+
+/** 1.5.4: nuevo servicio programado desde la app (coordinador y operador): cliente, guía, ruta, salida, camión, custodio, chofer, precintos. */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun DialogoNuevoServicio(e: Estado, aviso: SnackbarHostState, cerrar: () -> Unit) {
+    val alc = rememberCoroutineScope(); val ok = stringResource(R.string.servicio_creado); val errTxt = stringResource(R.string.err_ruta_cliente)
+    var numero by remember { mutableStateOf("") }; var cliente by remember { mutableStateOf("") }
+    var origen by remember { mutableStateOf("") }; var destino by remember { mutableStateOf("") }
+    var fecha by remember { mutableStateOf(java.time.LocalDate.now().toString()) }; var hora by remember { mutableStateOf("") }
+    var precintos by remember { mutableStateOf("") }; var carga by remember { mutableStateOf("") }; var obs by remember { mutableStateOf("") }
+    var cam by remember { mutableStateOf<String?>(null) }; var esc by remember { mutableStateOf<String?>(null) }; var con by remember { mutableStateOf<String?>(null) }
+    var err by remember { mutableStateOf("") }
+    val lugares = remember(e.docs) { com.custodiapp.campo.data.lugaresUsados(e.docs) }
+    val clientes = remember(e.docs) { com.custodiapp.campo.data.registros(e.docs, "clientes").map { it.second.optString("nombre") }.filter { it.isNotBlank() } }
+    fun guardar() {
+        if (cliente.isBlank() || origen.isBlank() || destino.isBlank()) { err = errTxt; return }
+        val tk = java.security.SecureRandom().let { r -> (1..24).map { "0123456789abcdef"[r.nextInt(16)] }.joinToString("") }
+        val sp = if (Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(fecha)) fecha + "T" + (if (Regex("^\\d{2}:\\d{2}$").matches(hora)) hora else "00:00") else ""
+        Campo.guardarRegistro("servicios", null, com.custodiapp.campo.data.armarServicio(e.docs, numero, cliente, origen, destino, sp, precintos, cam, esc, con, carga, obs, com.custodiapp.campo.data.ahoraIso(), tk))
+        cerrar(); alc.launch { aviso.showSnackbar(ok) }
+    }
+    @Composable fun Sugerencias(v: String, L: List<String>, poner: (String) -> Unit) {
+        val S = if (v.length < 2) emptyList() else L.filter { it.lowercase().contains(v.lowercase()) && it != v }.take(4)
+        if (S.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { S.forEach { s -> AssistChip({ poner(s) }, label = { Text(s, maxLines = 1) }) } }
+    }
+    Dialog(onDismissRequest = cerrar, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.nuevo_servicio)) }, navigationIcon = { IconButton(cerrar) { Icon(Icons.Rounded.Close, stringResource(R.string.cancelar)) } }) },
+            floatingActionButton = { androidx.compose.material3.MediumExtendedFloatingActionButton(text = { Text(stringResource(R.string.guardar)) }, icon = { Icon(Icons.Rounded.Check, null) },
+                onClick = { guardar() }, containerColor = Tono.morado, contentColor = Color.White) }) { pad ->
+            Column(Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(PaddingValues(16.dp, 8.dp, 16.dp, 120.dp)), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(cliente, { cliente = it; err = "" }, label = { Text(stringResource(R.string.cliente)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                Sugerencias(cliente, clientes) { cliente = it }
+                OutlinedTextField(numero, { numero = it }, label = { Text(stringResource(R.string.guia)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(origen, { origen = it; err = "" }, label = { Text(stringResource(R.string.lugar_salida)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                Sugerencias(origen, lugares) { origen = it }
+                OutlinedTextField(destino, { destino = it; err = "" }, label = { Text(stringResource(R.string.lugar_destino)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                Sugerencias(destino, lugares) { destino = it }
+                Text(stringResource(R.string.salida_programada), style = MaterialTheme.typography.labelLarge)
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(fecha, { fecha = it.take(10) }, label = { Text(stringResource(R.string.fecha_aaaa)) }, singleLine = true, modifier = Modifier.weight(1.3f))
+                    OutlinedTextField(hora, { hora = it.take(5) }, label = { Text(stringResource(R.string.hora_hhmm)) }, singleLine = true, modifier = Modifier.weight(1f))
+                }
+                SelectorRegistro(stringResource(R.string.camion_reg), com.custodiapp.campo.data.registros(e.docs, "camiones").map { (id, c) -> id to listOf(c.optString("placa"), c.optString("marca")).filter { it.isNotBlank() }.joinToString(" · ") }, cam) { cam = it }
+                SelectorRegistro(stringResource(R.string.custodio), com.custodiapp.campo.data.registros(e.docs, "escoltas").map { (id, x) -> id to x.optString("nombre") + " · " + x.optString("cedula") }, esc) { esc = it }
+                SelectorRegistro(stringResource(R.string.chofer), com.custodiapp.campo.data.registros(e.docs, "conductores").map { (id, x) -> id to x.optString("nombre") + " · " + x.optString("cedula") }, con) { con = it }
+                OutlinedTextField(carga, { carga = it }, label = { Text(stringResource(R.string.carga)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(precintos, { precintos = it }, label = { Text(stringResource(R.string.precintos_coma)) }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(obs, { obs = it }, label = { Text(stringResource(R.string.observaciones)) }, minLines = 2, modifier = Modifier.fillMaxWidth())
+                if (err.isNotEmpty()) Text(err, color = MaterialTheme.colorScheme.error)
             }
         }
     }

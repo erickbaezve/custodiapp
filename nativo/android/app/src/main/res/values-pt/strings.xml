@@ -501,4 +501,14 @@ App do escolta e do motorista. Seus relatórios, fotos e localização chegam à
     <string name="chat_entregado">Entregue</string>
     <string name="chat_ubicacion">📍 Localização</string>
     <string name="sala_en_salida">Chegou ao ponto de saída</string>
+    <string name="nuevo_servicio">Novo serviço</string>
+    <string name="servicio_creado">Serviço programado</string>
+    <string name="tomar_ubicacion">Pegar a localização de</string>
+    <string name="ubic_servicio">Último relatório</string>
+    <string name="elegir">Escolher</string>
+    <string name="ninguno">Nenhum</string>
+    <string name="err_ruta_cliente">Escreva o cliente, a saída e o destino.</string>
+    <string name="camion_reg">Caminhão</string>
+    <string name="lugar_salida">Saída</string>
+    <string name="lugar_destino">Destino</string>
 </resources>

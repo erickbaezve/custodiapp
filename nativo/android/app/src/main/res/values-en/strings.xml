@@ -501,4 +501,14 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="chat_entregado">Delivered</string>
     <string name="chat_ubicacion">📍 Location</string>
     <string name="sala_en_salida">Arrived at the departure point</string>
+    <string name="nuevo_servicio">New service</string>
+    <string name="servicio_creado">Service scheduled</string>
+    <string name="tomar_ubicacion">Take the location of</string>
+    <string name="ubic_servicio">Last report</string>
+    <string name="elegir">Choose</string>
+    <string name="ninguno">None</string>
+    <string name="err_ruta_cliente">Enter the client, departure and destination.</string>
+    <string name="camion_reg">Truck</string>
+    <string name="lugar_salida">Departure</string>
+    <string name="lugar_destino">Destination</string>
 </resources>

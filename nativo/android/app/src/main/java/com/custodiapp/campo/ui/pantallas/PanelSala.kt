@@ -95,6 +95,7 @@ import com.custodiapp.campo.data.fichasPendientes
 import com.custodiapp.campo.data.inicioRuta
 import com.custodiapp.campo.data.mensajes
 import com.custodiapp.campo.data.parCoords
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.HourglassTop
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Warning
@@ -134,13 +135,16 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
     val chats = remember(e.docs) { if (visitante) emptyList() else chatsSala(e.docs) }
     val fichas = remember(e.docs) { if (visitante) emptyList() else fichasPendientes(e.docs) }
     val secciones = buildList { add("servicios"); if (!visitante) add("aprobar"); add("mapa"); if (!visitante) add("chat"); add("mas") }
-    var sec by remember { mutableStateOf("servicios") }; val aviso = remember { SnackbarHostState() }
+    var sec by remember { mutableStateOf("servicios") }; val aviso = remember { SnackbarHostState() }; var nuevo by remember { mutableStateOf(false) }
+    if (nuevo) DialogoNuevoServicio(e, aviso) { nuevo = false }
     Scaffold(
         topBar = { TopAppBar(title = { Column {
                 Text(stringResource(R.string.sala_titulo), style = MaterialTheme.typography.titleLargeEmphasized)
                 Text(Campo.almacen.nombre + " · " + stringResource(when (rol) { "admin" -> R.string.rol_admin; "operador" -> R.string.rol_operador; else -> R.string.rol_visitante }) +
                     (if (visitante) " · " + stringResource(R.string.solo_lectura) else ""), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } }) },
+        floatingActionButton = { if (!visitante && sec == "servicios") androidx.compose.material3.MediumExtendedFloatingActionButton(text = { Text(stringResource(R.string.nuevo_servicio)) },
+            icon = { Icon(Icons.Rounded.Add, null) }, onClick = { nuevo = true }, containerColor = Tono.morado, contentColor = Color.White) },
         bottomBar = {
             NavigationBar {
                 secciones.forEach { k ->
@@ -433,6 +437,16 @@ private fun FormReporteSala(s: Servicio, aviso: SnackbarHostState, pre: String =
             Text(stringResource(R.string.nuevo_reporte_sala), style = MaterialTheme.typography.titleLargeEmphasized)
             OutlinedTextField(ubic, { ubic = it }, label = { Text(stringResource(R.string.ubicacion)) }, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large)
             OutlinedTextField(coords, { coords = it }, label = { Text("GPS") }, singleLine = true, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large)
+            // 1.5.4: tomar la ubicación del custodio o del chofer (su último reporte con GPS), como «Ubicación del GPS» de la web
+            val docsU = Campo.almacen.docs()
+            val opc = listOf("escolta", "escolta2", "conductor", "conductor2").mapNotNull { k -> com.custodiapp.campo.data.ubicacionPersona(docsU, s, k)?.let { u -> (s.d.optJSONObject(k)?.optString("nombre").orEmpty()) to u } }
+            if (opc.isNotEmpty() || s.d.optString("coords").isNotBlank()) {
+                Text(stringResource(R.string.tomar_ubicacion), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    opc.forEach { (n, u) -> androidx.compose.material3.AssistChip({ ubic = u.first.ifBlank { u.second }; coords = u.second }, label = { Text("📍 " + n + " · " + fechaHora(u.third, ctx), maxLines = 1) }) }
+                    if (s.d.optString("coords").isNotBlank()) androidx.compose.material3.AssistChip({ ubic = s.ubicacion; coords = s.d.optString("coords") }, label = { Text("📍 " + stringResource(R.string.ubic_servicio)) })
+                }
+            }
             val (cN, tN) = if (nov.isEmpty()) MaterialTheme.colorScheme.surfaceContainerHighest to MaterialTheme.colorScheme.onSurface else com.custodiapp.campo.ui.colorFuerte(estadoDe(nov))
             Card(onClick = { verNov = true }, shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = cN, contentColor = tN), modifier = Modifier.fillMaxWidth()) {
                 Text(if (nov.isEmpty()) stringResource(R.string.novedad) else nombreNovedad(nov), Modifier.padding(16.dp), style = MaterialTheme.typography.titleMediumEmphasized)

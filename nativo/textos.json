@@ -2458,5 +2458,55 @@
 "Ya llegó al punto de salida",
 "Arrived at the departure point",
 "Chegou ao ponto de saída"
+],
+"nuevo_servicio": [
+"Nuevo servicio",
+"New service",
+"Novo serviço"
+],
+"servicio_creado": [
+"Servicio programado",
+"Service scheduled",
+"Serviço programado"
+],
+"tomar_ubicacion": [
+"Tomar la ubicación de",
+"Take the location of",
+"Pegar a localização de"
+],
+"ubic_servicio": [
+"Último reporte",
+"Last report",
+"Último relatório"
+],
+"elegir": [
+"Elegir",
+"Choose",
+"Escolher"
+],
+"ninguno": [
+"Ninguno",
+"None",
+"Nenhum"
+],
+"err_ruta_cliente": [
+"Escriba el cliente, la salida y el destino.",
+"Enter the client, departure and destination.",
+"Escreva o cliente, a saída e o destino."
+],
+"camion_reg": [
+"Camión",
+"Truck",
+"Caminhão"
+],
+"lugar_salida": [
+"Salida",
+"Departure",
+"Saída"
+],
+"lugar_destino": [
+"Destino",
+"Destination",
+"Destino"
 ]
 }

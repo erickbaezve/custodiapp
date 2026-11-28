@@ -394,3 +394,35 @@ fun pasoSala(docs: JSONObject, s: Servicio): String {
         .filter { it.optString("servicioId") == s.id }.toList() + reportesDe(docs, s.id).map { JSONObject(it.toString()).put("servicioId", s.id) }
     return modoReporte(s, props)
 }
+
+/* ---------------- 1.5.4: la sala toma la ubicación del custodio o del chofer y crea servicios ---------------- */
+
+/** Última ubicación que mandó una persona del servicio (k = escolta, escolta2, conductor, conductor2) en sus reportes: (ubicación, coords, hora). */
+fun ubicacionPersona(docs: JSONObject, s: Servicio, k: String): Triple<String, String, String>? {
+    val x = s.d.optJSONObject(k) ?: return null
+    val id = x.optString(if (k.startsWith("escolta")) "escId" else "conId"); if (id.isEmpty()) return null
+    val uids = docs.keys().asSequence().filter { it.startsWith("perfiles/") && it.count { c -> c == '/' } == 1 }
+        .filter { docs.optJSONObject(it)?.optString("escoltaId") == id }.map { it.substringAfter('/') }.toSet()
+    return docs.keys().asSequence().filter { p -> uids.any { p.startsWith("propuestas/$it/items/") } }.mapNotNull { docs.optJSONObject(it) }
+        .filter { it.optString("servicioId") == s.id && it.optString("coords").contains(",") }.maxByOrNull { it.optString("t") }
+        ?.let { Triple(it.optString("ubicacion"), it.optString("coords"), it.optString("t")) }
+}
+
+/** Servicio nuevo programado (mismos campos que el formulario de la web). Las personas y el camión salen de los registros. */
+fun armarServicio(docs: JSONObject, numero: String, cliente: String, origen: String, destino: String, salidaProg: String, precintos: String,
+                  camionId: String?, escoltaId: String?, conductorId: String?, carga: String, obs: String, ahora: String, token: String): JSONObject {
+    val o = JSONObject().put("numero", numero.trim()).put("cliente", cliente.trim()).put("origen", origen.trim()).put("destino", destino.trim())
+        .put("estado", "programado").put("precintos", JSONArray(lista(precintos))).put("carga", carga.trim()).put("observaciones", obs.trim())
+        .put("creado", ahora).put("actualizado", ahora).put("tokenPublico", token)
+    if (salidaProg.isNotBlank()) o.put("salidaProg", salidaProg)
+    camionId?.let { docs.optJSONObject("camiones/$it") }?.let { c -> o.put("placa", c.optString("placa")).put("marca", c.optString("marca").ifBlank { c.optString("modelo") }).put("camionId", camionId) }
+    escoltaId?.let { docs.optJSONObject("escoltas/$it") }?.let { x -> o.put("escolta", JSONObject().put("nombre", x.optString("nombre")).put("escId", escoltaId).put("cedula", x.optString("cedula"))
+        .put("tel", x.optString("tel")).put("telegram", x.optString("telegram")).put("vehiculo", x.optString("vehiculo")).put("tipoVeh", x.optString("tipoVeh")).put("armado", x.optBoolean("armado"))) }
+        ?: o.put("sinEscolta", true)
+    conductorId?.let { docs.optJSONObject("conductores/$it") }?.let { x -> o.put("conductor", JSONObject().put("nombre", x.optString("nombre")).put("conId", conductorId).put("cedula", x.optString("cedula"))
+        .put("tel", x.optString("tel")).put("telegram", x.optString("telegram"))) }
+    return o
+}
+/** Lugares ya usados (salidas y destinos de otros servicios) para autocompletar. */
+fun lugaresUsados(docs: JSONObject): List<String> = docs.keys().asSequence().filter { Regex("^servicios/[^/]+$").matches(it) }.mapNotNull { docs.optJSONObject(it) }
+    .flatMap { sequenceOf(it.optString("origen"), it.optString("destino")) }.filter { it.isNotBlank() }.distinct().sorted().toList()
