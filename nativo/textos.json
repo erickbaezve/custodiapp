@@ -538,5 +538,20 @@
 "Ver servicio",
 "Open service",
 "Ver serviço"
+],
+"firma_ampliar": [
+"Ampliar",
+"Expand",
+"Ampliar"
+],
+"firma_listo": [
+"Listo",
+"Done",
+"Pronto"
+],
+"firma_ayuda": [
+"Firme con el dedo dentro del cuadro",
+"Sign with your finger inside the box",
+"Assine com o dedo dentro do quadro"
 ]
 }

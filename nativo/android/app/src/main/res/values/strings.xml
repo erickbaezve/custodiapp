@@ -109,4 +109,7 @@
     <string name="accion_reanudar">Reanudar</string>
     <string name="accion_entrega">Entrega</string>
     <string name="ver_servicio">Ver servicio</string>
+    <string name="firma_ampliar">Ampliar</string>
+    <string name="firma_listo">Listo</string>
+    <string name="firma_ayuda">Firme con el dedo dentro del cuadro</string>
 </resources>

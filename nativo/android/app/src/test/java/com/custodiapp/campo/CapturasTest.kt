@@ -41,5 +41,11 @@ class CapturasTest {
     @Test fun servicio() { val e = estado(); foto("2_servicio") { PantallaServicio(e, "s1", {}) {} } }
     @Test fun parada() { val e = estado(); foto("3_parada") { PantallaReporte(e, "s1", Modo.PARADA) {} } }
     @Test fun entrega() { val e = estado(); foto("4_entrega") { PantallaReporte(e, "s1", Modo.ENTREGA) {} } }
+    @Config(qualifiers = "es-rES-w891dp-h411dp-land-xxhdpi") @Test fun firmaPantallaCompleta() {
+        val t = androidx.compose.runtime.mutableStateListOf(listOf(androidx.compose.ui.geometry.Offset(.1f, .6f), androidx.compose.ui.geometry.Offset(.3f, .3f), androidx.compose.ui.geometry.Offset(.5f, .7f), androidx.compose.ui.geometry.Offset(.8f, .35f)))
+        captureRoboImage("build/capturas/6_firma_horizontal.png") { TemaCampo { com.custodiapp.campo.ui.pantallas.FirmaPantallaCompleta(t) {} } }
+        val png = com.custodiapp.campo.ui.pantallas.firmaPng(t); val bm = android.graphics.BitmapFactory.decodeByteArray(png, 0, png.size)
+        org.junit.Assert.assertEquals(1440, bm.width); org.junit.Assert.assertEquals(600, bm.height)
+    }
     @Config(qualifiers = "+night") @Test fun servicioOscuro() { val e = estado(); foto("5_servicio_oscuro") { PantallaServicio(e, "s1", {}) {} } }
 }

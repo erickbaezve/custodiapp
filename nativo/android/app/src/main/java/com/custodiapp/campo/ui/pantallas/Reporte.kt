@@ -128,7 +128,7 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
     // entrega
     var recNom by remember { mutableStateOf("") }; var recTipo by remember { mutableStateOf("V") }; var recDoc by remember { mutableStateOf("") }
     var entTipo by remember { mutableStateOf("completa") }; var entDet by remember { mutableStateOf("") }; var precN by remember { mutableStateOf("") }
-    val trazos = remember { mutableStateListOf<List<Offset>>() }; var lienzo by remember { mutableStateOf(IntSize.Zero) }
+    val trazos = remember { mutableStateListOf<List<Offset>>() }
 
     // ubicación actual (GPS del teléfono) + dirección del Geocoder de Android
     val permUbic = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { }
@@ -215,14 +215,7 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
                 com.custodiapp.campo.ui.BotonesConectados(listOf("completa" to stringResource(R.string.entrega_completa), "parcial" to stringResource(R.string.entrega_parcial), "danos" to stringResource(R.string.entrega_danos)), entTipo) { entTipo = it }
                 if (entTipo != "completa") OutlinedTextField(entDet, { entDet = it }, label = { Text(stringResource(R.string.entrega_det)) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
                 Text(stringResource(R.string.firma), style = MaterialTheme.typography.titleSmall)
-                Box(Modifier.fillMaxWidth().height(170.dp).clip(MaterialTheme.shapes.large).background(Color.White).border(1.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.large)
-                    .onSizeChanged { lienzo = it }
-                    .pointerInput(Unit) { detectDragGestures(onDragStart = { trazos += listOf(it) }, onDrag = { c, _ -> trazos[trazos.lastIndex] = trazos.last() + c.position }) }) {
-                    androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
-                        trazos.forEach { t -> if (t.size > 1) drawPath(Path().apply { moveTo(t[0].x, t[0].y); t.drop(1).forEach { lineTo(it.x, it.y) } }, Color(0xFF16202B), style = Stroke(width = 5f)) }
-                    }
-                }
-                TextButton({ trazos.clear() }) { Text(stringResource(R.string.firma_borrar)) }
+                BloqueFirma(trazos)
             }
             OutlinedTextField(det, { det = it }, label = { Text(stringResource(R.string.detalle)) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
             OutlinedTextField(precN, { precN = it }, label = { Text(stringResource(R.string.precintos_nuevos)) }, modifier = Modifier.fillMaxWidth(),
@@ -243,12 +236,8 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
             BotonGrande(stringResource(R.string.enviar_reporte), ocupado) {
                 ocupado = true
                 alc.launch {
-                    if (modo == Modo.ENTREGA && trazos.isNotEmpty() && lienzo.width > 0) {
-                        val bm = Bitmap.createBitmap(lienzo.width, lienzo.height, Bitmap.Config.ARGB_8888); val cv = Canvas(bm); cv.drawColor(android.graphics.Color.WHITE)
-                        val p = Paint().apply { color = 0xFF16202B.toInt(); strokeWidth = 5f; style = Paint.Style.STROKE; isAntiAlias = true }
-                        trazos.forEach { t -> for (i in 1 until t.size) cv.drawLine(t[i - 1].x, t[i - 1].y, t[i].x, t[i].y, p) }
-                        b.firma = Campo.encolarFoto(Fotos.png(bm), "firmas", "image/png", JSONObject().put("t", System.currentTimeMillis()).put("canal", "app Android").put("sid", sid))
-                    }
+                    if (modo == Modo.ENTREGA && trazos.isNotEmpty())
+                        b.firma = Campo.encolarFoto(firmaPng(trazos.toList()), "firmas", "image/png", JSONObject().put("t", System.currentTimeMillis()).put("canal", "app Android").put("sid", sid))
                     b.ubicacion = ubic; b.coords = coords; b.novedadTipo = nov; b.novedad = det; b.estado = estado; b.fotos = fotos.toMutableList(); b.parada = parada; b.precintosNuevos = precN
                     b.recibeNombre = recNom; b.recibeDocTipo = recTipo; b.recibeDoc = recDoc; b.entregaTipo = entTipo; b.entregaDet = entDet
                     val v = validar(b, modo == Modo.ENTREGA)

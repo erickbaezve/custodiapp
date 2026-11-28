@@ -56,6 +56,8 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 **App 1.1.1 (28-nov, pedidos del dueño):** «las capturas no se ven compactas, mucho espacio entre todo» → encabezados medianos en vez de grandes, márgenes de 24→16 dp, separación de bloques 12–14→6–8 dp, tarjeta protagonista y pánico más bajos, listas segmentadas con relleno de 8 dp, foto 80 dp, firma 170 dp. «Al iniciar sesión con cédula aparece RCC» → el subtítulo del inicio mostraba `config/general.marca.nombre` (el nombre de empresa guardado en el servidor); ahora dice siempre «Custodiapp Ruta». Queda por confirmar con el dueño si «RCC» salía en otro lugar.
 
+**App 1.1.2 (28-nov):** «el cuadro de firma se puede ampliar para que ocupe toda la pantalla de manera horizontal» → botón «Ampliar»: pantalla completa (Dialog sin márgenes) que gira el teléfono a horizontal (`SCREEN_ORIENTATION_SENSOR_LANDSCAPE`) y vuelve a la orientación anterior al cerrar. Los trazos se guardan normalizados (0–1) con proporción fija 2,4:1 en el cuadro pequeño, en el grande y en el PNG (1440×600), así la firma se ve igual en los tres. `configChanges` en la actividad para que girar no reinicie la pantalla (se perdía lo escrito). Prueba de captura en horizontal + tamaño del PNG.
+
 **Pendiente:** iPhone (SwiftUI + Liquid Glass, compilar en GitHub Actions macOS); chat con la sala; SMS sin señal en Android (existe en la app actual); firma de la APK de producción (llave del dueño); probar en teléfonos reales.
 
 ## 1.9.92 · 26 de noviembre de 2026 (Claude) — Paradas en el mapa, fotos visibles y destinatarios claros
