@@ -200,8 +200,8 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
             item {
                 Seccion {
                     Dato(stringResource(R.string.camion), listOf(s.placa, s.marca).filter { it.isNotBlank() }.joinToString(" · "))
-                    Persona(stringResource(R.string.chofer), s.persona("conductor"), s.telefono("conductor"))
-                    Persona(stringResource(R.string.custodio), s.persona("escolta"), s.telefono("escolta"))
+                    Persona(stringResource(R.string.chofer), s.persona("conductor"), s.telefono("conductor"), s.d.optJSONObject("conductor")?.optString("telegram").orEmpty())
+                    Persona(stringResource(R.string.custodio), s.persona("escolta"), s.telefono("escolta"), s.d.optJSONObject("escolta")?.optString("telegram").orEmpty())
                     if (s.persona("escolta2").isNotBlank()) Persona(stringResource(R.string.custodio) + " 2", s.persona("escolta2"), s.telefono("escolta2"))
                     Lugar(stringResource(R.string.salida), s.origenDir, s.origenCoords)
                     Lugar(stringResource(R.string.entrega), s.destinoDir, s.destinoExactoCoords)
@@ -254,15 +254,12 @@ private fun Dato(k: String, v: String) {
 
 /** Persona del servicio con botones de llamar y WhatsApp (como la fila de contacto de la web). */
 @Composable
-private fun Persona(k: String, nombre: String, tel: String) {
+private fun Persona(k: String, nombre: String, tel: String, tg: String = "") {
     if (nombre.isBlank()) return
     val ctx = LocalContext.current
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) { Text(k, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant); Text(nombre, style = MaterialTheme.typography.bodyLarge) }
-        if (tel.isNotBlank()) {
-            IconButton({ llamar(ctx, tel) }) { Icon(Icons.Rounded.Call, stringResource(R.string.llamar)) }
-            androidx.compose.material3.TextButton({ whatsapp(ctx, tel) }) { Text(stringResource(R.string.whatsapp)) }
-        }
+        if (tel.isNotBlank()) com.custodiapp.campo.ui.BotonesContacto(tel, telegram = tg, tam = 40.dp)
     }
 }
 

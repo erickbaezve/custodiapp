@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -105,13 +106,12 @@ fun TarjetaSala(e: Estado, operador: Pair<String, String>?, abrirChat: () -> Uni
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.operador_turno) + ": ", style = MaterialTheme.typography.bodyMedium)
                     Text(n, style = MaterialTheme.typography.bodyMediumEmphasized, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (t.isNotBlank()) IconButton({ llamar(ctx, t) }, Modifier.size(32.dp)) { Icon(Icons.Rounded.Call, stringResource(R.string.llamar), Modifier.size(18.dp)) }
+                    if (t.isNotBlank()) com.custodiapp.campo.ui.BotonesContacto(t, tam = 36.dp)
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (tel.isNotBlank()) FilledTonalButton({ llamar(ctx, tel) }, shapes = ButtonDefaults.shapes(), contentPadding = PaddingValues(horizontal = 12.dp)) { Icon(Icons.Rounded.Call, null, Modifier.size(18.dp)); Text(" " + stringResource(R.string.llamar)) }
-                if (wa.isNotBlank()) FilledTonalButton({ whatsapp(ctx, wa, "Sala de control: reporte del custodio $nombreYo.") }, shapes = ButtonDefaults.shapes(), contentPadding = PaddingValues(horizontal = 12.dp)) { Text(stringResource(R.string.whatsapp)) }
-                Button(abrirChat, shapes = ButtonDefaults.shapes(), modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                com.custodiapp.campo.ui.BotonesContacto(tel, wa, m.optString("telegram"), "Sala de control: reporte del custodio $nombreYo.")
+                Button(abrirChat, shapes = ButtonDefaults.shapes(), modifier = Modifier.weight(1f).height(44.dp), contentPadding = PaddingValues(horizontal = 10.dp)) {
                     BadgedBox(badge = { if (nl > 0) Badge { Text("$nl") } }) { Icon(Icons.Rounded.Chat, null, Modifier.size(18.dp)) }
                     Text(" " + stringResource(R.string.chat_sala), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
