@@ -95,7 +95,9 @@ fun TarjetaSala(e: Estado, operador: Pair<String, String>?, abrirChat: () -> Uni
     Card(shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(40.dp).background(MaterialTheme.colorScheme.onSecondaryContainer, MaterialShapes.Cookie9Sided.toShape()), contentAlignment = Alignment.Center) {
+                // 1.3.2: el logo de la empresa (Configuración → marca); sin logo, el ícono de la sala
+                if (m.optString("logo").isNotBlank()) com.custodiapp.campo.ui.LogoFoto(m.optString("logo"), 44.dp, Icons.Rounded.HeadsetMic)
+                else Box(Modifier.size(40.dp).background(MaterialTheme.colorScheme.onSecondaryContainer, MaterialShapes.Cookie9Sided.toShape()), contentAlignment = Alignment.Center) {
                     Icon(Icons.Rounded.HeadsetMic, null, tint = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.size(22.dp))
                 }
                 Spacer(Modifier.width(10.dp))

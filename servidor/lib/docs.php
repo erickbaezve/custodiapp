@@ -296,3 +296,11 @@ function chofer_ocupado($path, $old, $new) {
     }
     return '';
 }
+
+/* 1.9.95: logo (id de foto) de cada cliente, por nombre normalizado. Para que la app del custodio o chofer lo muestre en sus servicios. */
+function clientes_logos() {
+    static $L = null; if ($L !== null) return $L; $L = [];
+    foreach (q("SELECT data FROM docs WHERE coll='clientes' AND eliminado=0")->fetchAll() as $r) { $d = json_decode((string) $r['data'], true);
+        if (is_array($d) && !empty($d['foto']) && !empty($d['nombre'])) $L[emp_norm($d['nombre'])] = (string) $d['foto']; }
+    return $L;
+}

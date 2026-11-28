@@ -793,6 +793,10 @@ case 'sync': {
                 $data = json_decode($d['data'], false);
                 if (puede_leer($ctx, $d['path'], a_arr($data))) $docs[] = ['p' => $d['path'], 'd' => $data];
             }
+            // 1.9.95: el logo del cliente viaja en sus servicios (solo el id de la foto; la ficha del cliente, con sus contactos, no)
+            $logosCli = clientes_logos();
+            foreach ($docs as &$dl) if (preg_match('#^servicios/[^/]+$#', $dl['p']) && is_object($dl['d'])) { $cl = emp_norm($dl['d']->cliente ?? ''); if ($cl !== '' && isset($logosCli[$cl])) $dl['d']->clienteLogo = $logosCli[$cl]; }
+            unset($dl);
         }
     } else {
         $lim = 800;
@@ -886,6 +890,7 @@ case 'foto': {
             $dd = json_decode($dF['data'], true); if (is_array($dd) && puede_leer($ctxF, $dF['path'], $dd)) { $okF = true; break; }
         }
         if (!$okF) $okF = (bool) q1("SELECT 1 FROM ajustes WHERE valor LIKE ? LIMIT 1", ['%' . $f['id'] . '%']); // logos y marca
+        if (!$okF && $u['rol'] === 'escolta') { $cliOk = array_search($f['id'], clientes_logos(), true); if ($cliOk !== false) foreach (array_keys(servicios_de_escolta($ctxF)) as $sidF) { $sF = doc_get('servicios/' . $sidF); if ($sF && emp_norm($sF['cliente'] ?? '') === $cliOk) { $okF = true; break; } } } // 1.9.95: logo del cliente de sus servicios
         if (!$okF && $u['rol'] === 'escolta') { require_once __DIR__ . '/../lib/ficha_cambio.php'; $fm = ficha_de_usuario($ctxF); $okF = $fm && in_array($f['id'], array_values(array_filter($fm[2], 'is_string')), true); } // 1.9.94: las fotos de su propia ficha
         if (!$okF) { http_response_code(404); header('Content-Type: text/plain'); echo 'no'; exit; }
     }

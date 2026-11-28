@@ -60,6 +60,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -247,5 +249,18 @@ class Grabadora private constructor(private val r: android.media.MediaRecorder, 
             r.setAudioEncoder(android.media.MediaRecorder.AudioEncoder.AAC); r.setAudioChannels(1); r.setAudioSamplingRate(22050); r.setAudioEncodingBitRate(24000)
             r.setOutputFile(f.path); r.prepare(); r.start(); Grabadora(r, f)
         } catch (e: Exception) { null }
+    }
+}
+
+/** 1.3.2: logo (foto del servidor) en una forma redonda; mientras no hay foto, el ícono de respaldo. Se guarda en caché. */
+@Composable
+fun LogoFoto(id: String, tam: Dp, respaldo: ImageVector, fondo: Color = MaterialTheme.colorScheme.surfaceContainerHighest, tinta: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
+    val ctx = LocalContext.current
+    var bm by remember(id) { mutableStateOf<android.graphics.Bitmap?>(null) }
+    LaunchedEffect(id) { if (id.isNotBlank()) bm = try { val f = Campo.archivo(id, ctx.cacheDir); kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { android.graphics.BitmapFactory.decodeFile(f.path) } } catch (e: Exception) { null } }
+    Box(Modifier.size(tam).background(if (bm != null) Color.White else fondo, androidx.compose.foundation.shape.CircleShape).padding(if (bm != null) tam / 10 else 0.dp), contentAlignment = Alignment.Center) {
+        val b = bm
+        if (b != null) androidx.compose.foundation.Image(b.asImageBitmap(), null, Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.CircleShape), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+        else Icon(respaldo, null, Modifier.size(tam * 0.55f), tint = tinta)
     }
 }

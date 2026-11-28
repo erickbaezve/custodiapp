@@ -116,6 +116,14 @@ fun MenuLateral(e: Estado, cerrar: () -> Unit, misDatos: () -> Unit, chat: () ->
             Item(Icons.AutoMirrored.Rounded.Help, stringResource(R.string.ayuda)) { ayuda = true }
             Item(Icons.Rounded.Info, stringResource(R.string.acerca)) { acerca = true }
             Item(Icons.AutoMirrored.Rounded.Logout, stringResource(R.string.salir), peligro = true) { cerrar(); salir() }
+            // 1.3.2: el logo de Custodiapp al pie del menú, con la versión
+            Row(Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 8.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(40.dp).background(MaterialTheme.colorScheme.primary, MaterialShapes.Cookie9Sided.toShape()), contentAlignment = Alignment.Center) {
+                    Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_frente), null, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onPrimary)
+                }
+                Spacer(Modifier.width(10.dp))
+                Column { Text(stringResource(R.string.app_nombre), style = MaterialTheme.typography.titleSmallEmphasized); Text("v" + BuildConfig.VERSION_NAME, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            }
         }
     }
     if (ayuda) AlertDialog(onDismissRequest = { ayuda = false }, title = { Text(stringResource(R.string.ayuda)) }, text = { Text(stringResource(R.string.ayuda_texto)) }, confirmButton = { TextButton({ ayuda = false }, shapes = androidx.compose.material3.ButtonDefaults.shapes()) { Text(stringResource(R.string.aceptar)) } })

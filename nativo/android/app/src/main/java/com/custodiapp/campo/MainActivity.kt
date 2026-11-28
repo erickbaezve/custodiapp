@@ -95,7 +95,15 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                         composable("historial/{id}") { be -> com.custodiapp.campo.ui.pantallas.PantallaHistorial(e, be.arguments?.getString("id").orEmpty()) { nav.popBackStack() } }
                         composable("servicio/{id}") { be ->
                             val id = be.arguments?.getString("id").orEmpty()
-                            PantallaServicio(e, id, volver = { nav.popBackStack() }, historial = { nav.navigate("historial/$id") }, chat = { nav.navigate("chat") }) { m -> nav.navigate("reporte/$id/${m.name}") }
+                            PantallaServicio(e, id, volver = { nav.popBackStack() }, historial = { nav.navigate("historial/$id") }, chat = { nav.navigate("chat") }, navegar = { a -> nav.navigate("navegar/$id/$a") }) { m -> nav.navigate("reporte/$id/${m.name}") }
+                        }
+                        // 1.3.2: navegación dentro de la app (sin Waze ni Google Maps): así la ubicación sigue llegando a la sala
+                        composable("navegar/{id}/{a}") { be ->
+                            val id = be.arguments?.getString("id").orEmpty(); val salida = be.arguments?.getString("a") == "salida"
+                            val sv = com.custodiapp.campo.data.Servicio(id, e.docs.optJSONObject("servicios/$id") ?: JSONObject())
+                            val c = if (salida) sv.d.optString("origenCoords") else (if (sv.d.optBoolean("destExacto") || sv.d.optString("destExacto") == "1") sv.d.optString("destCoords") else "").ifBlank { sv.d.optString("destCoords") }
+                            val ll = c.split(',').mapNotNull { it.trim().toDoubleOrNull() }.takeIf { it.size == 2 }?.let { it[0] to it[1] }
+                            com.custodiapp.campo.ui.pantallas.PantallaNavegar(id, ll, if (salida) sv.d.optString("origenDir").ifBlank { sv.origen } else sv.d.optString("destDir").ifBlank { sv.destino }) { nav.popBackStack() }
                         }
                         composable("reporte/{id}/{modo}") { be ->
                             PantallaReporte(e, be.arguments?.getString("id").orEmpty(), Modo.valueOf(be.arguments?.getString("modo") ?: "REPORTE")) { nav.popBackStack() }

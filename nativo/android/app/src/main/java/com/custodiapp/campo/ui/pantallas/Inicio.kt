@@ -118,7 +118,8 @@ fun PantallaInicio(e: Estado, abrirChat: () -> Unit = {}, reportar: (String) -> 
     val nombre = perfil.optString("nombre").ifEmpty { Campo.almacen.nombre }.substringBefore(' ')
     val servicios = misServicios(e.docs, perfil)
     var pestana by remember { mutableIntStateOf(0) }; var busca by remember { mutableStateOf("") }; var salir by remember { mutableStateOf(false) }; var actualizando by remember { mutableStateOf(false) }
-    val desp = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(); val alc = rememberCoroutineScope(); val tirar = rememberPullToRefreshState()
+    // 1.3.2: el encabezado no se encoge (encogido, el saludo y la fecha se cortaban junto al estado de la derecha)
+    val desp = TopAppBarDefaults.pinnedScrollBehavior(); val alc = rememberCoroutineScope(); val tirar = rememberPullToRefreshState()
     // barra flotante (Material 3 Expressive): se esconde al bajar por la lista y vuelve al subir
     val barra = androidx.compose.material3.FloatingToolbarDefaults.exitAlwaysScrollBehavior(exitDirection = androidx.compose.material3.FloatingToolbarExitDirection.Bottom)
     // 1.3.0: menú lateral (el «menú hamburguesa» del panel web)
@@ -240,7 +241,7 @@ fun TarjetaServicio(s: Servicio, corta: String, alTocar: () -> Unit) {
                 // el cliente a la derecha, donde iba la placa (la placa se ve dentro del servicio)
                 if (s.cliente.isNotBlank()) Surface(color = tinta.copy(alpha = .12f), contentColor = tinta, shape = MaterialTheme.shapes.small, modifier = Modifier.padding(start = 8.dp).widthIn(max = 170.dp)) {
                     Row(Modifier.padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.Business, null, Modifier.size(14.dp)); Spacer(Modifier.width(4.dp))
+                        if (s.d.optString("clienteLogo").isNotBlank()) com.custodiapp.campo.ui.LogoFoto(s.d.optString("clienteLogo"), 22.dp, Icons.Rounded.Business) else Icon(Icons.Rounded.Business, null, Modifier.size(14.dp)); Spacer(Modifier.width(4.dp))
                         Text(s.cliente, style = MaterialTheme.typography.labelLargeEmphasized, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                 }

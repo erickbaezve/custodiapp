@@ -46,7 +46,8 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.activity:activity-compose:1.13.0")
-    implementation("androidx.biometric:biometric:1.1.0")           // 1.3.1: bloqueo con huella, rostro o PIN del teléfono
+    implementation("androidx.biometric:biometric:1.1.0")
+    implementation("org.osmdroid:osmdroid-android:6.1.20")         // 1.3.2: navegación dentro de la app (mapa de OpenStreetMap, como la web)           // 1.3.1: bloqueo con huella, rostro o PIN del teléfono
     implementation("androidx.navigation:navigation-compose:2.10.2")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.1")

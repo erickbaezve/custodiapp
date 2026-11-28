@@ -120,7 +120,7 @@ enum class Modo { REPORTE, PARADA, ENTREGA, ESPERA, INICIO }
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
 @Composable
-fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -> Unit = {}, chat: () -> Unit = {}, reportar: (Modo) -> Unit) {
+fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -> Unit = {}, chat: () -> Unit = {}, navegar: (String) -> Unit = {}, reportar: (Modo) -> Unit) {
     val d = e.docs.optJSONObject("servicios/$sid") ?: run { volver(); return }
     val s = Servicio(sid, d); val ctx = LocalContext.current
     val aviso = remember { SnackbarHostState() }; val alc = rememberCoroutineScope()
@@ -129,7 +129,7 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
     val enRuta = s.inicioRuta.isNotEmpty(); val origen = enOrigen(s, props); val antes = !enRuta && !origen
     val msgOk = stringResource(R.string.panico_enviado); val msgMal = stringResource(R.string.panico_error)
     val precOk = stringResource(R.string.precinto_ok, "%s"); val precMal = stringResource(R.string.precinto_mal, "%s")
-    val lista = androidx.compose.foundation.lazy.rememberLazyListState(); val desp = androidx.compose.material3.TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val lista = androidx.compose.foundation.lazy.rememberLazyListState(); val desp = androidx.compose.material3.TopAppBarDefaults.pinnedScrollBehavior()
     // el botón flotante se achica a solo ícono mientras se desplaza la pantalla y se vuelve a abrir al parar
     val fabAbierto by androidx.compose.runtime.remember { androidx.compose.runtime.derivedStateOf { !lista.isScrollInProgress } }
     Scaffold(
@@ -144,18 +144,18 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
             }
         },
         topBar = {
-            MediumFlexibleTopAppBar(scrollBehavior = desp,
-                // 1.3.1: el cliente arriba de la ruta abreviada (lo primero que se lee); la guía ya está en el código de barras
-                title = { Column {
-                    if (s.cliente.isNotBlank()) Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.Business, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary); Spacer(Modifier.width(6.dp))
-                        Text(s.cliente, style = MaterialTheme.typography.titleMediumEmphasized, color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // 1.3.2: una sola fila a la altura del botón atrás: logo del cliente, el cliente y la ruta abreviada (gana espacio)
+            androidx.compose.material3.TopAppBar(scrollBehavior = desp,
+                title = { Row(verticalAlignment = Alignment.CenterVertically) {
+                    com.custodiapp.campo.ui.LogoFoto(s.d.optString("clienteLogo"), 40.dp, Icons.Rounded.Business, MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
+                    Spacer(Modifier.width(10.dp))
+                    Column {
+                        if (s.cliente.isNotBlank()) Text(s.cliente, style = MaterialTheme.typography.labelLargeEmphasized, color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(s.rutaCorta(e.docs), style = MaterialTheme.typography.titleLargeEmphasized, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                    Text(s.rutaCorta(e.docs), style = MaterialTheme.typography.headlineLargeEmphasized, maxLines = 1)
                 } },
-                subtitle = { Text(s.rutaLarga(), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { com.custodiapp.campo.ui.BotonAtras(volver) })
-        },
+                navigationIcon = { com.custodiapp.campo.ui.BotonAtras(volver) }
+            )        },
         snackbarHost = { SnackbarHost(aviso) },
     ) { pad ->
         LazyColumn(Modifier.fillMaxSize().padding(top = pad.calculateTopPadding()), state = lista, contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 120.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -200,12 +200,12 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
                 Column(Modifier.aparecer(2), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     if (s.estado != "entregado") {
                         if (antes) {
-                            if (s.origenCoords.isNotBlank() || s.origen.isNotBlank()) Accion(Icons.Rounded.Navigation, stringResource(R.string.navegar_salida), tono = true) { abrir(ctx, enlaceNavegar(s.origenCoords, s.origen)) }
+                            if (s.origenCoords.isNotBlank() || s.origen.isNotBlank()) Accion(Icons.Rounded.Navigation, stringResource(R.string.navegar_salida), tono = true) { navegar("salida") }
                             Accion(Icons.Rounded.HourglassTop, stringResource(R.string.ya_en_salida), tono = true) { reportar(Modo.ESPERA) }
                         }
                         // «Enviar reporte» es el botón flotante de abajo (siempre a mano)
                         if (enRuta) {
-                            NavegarDividido(s)
+                            NavegarDividido(s, navegar)
                             val pend = entregaPendiente(s, props)
                             Accion(Icons.Rounded.CheckCircle, stringResource(if (pend) R.string.entrega_pendiente else R.string.registrar_entrega), tono = true, activo = !pend) { reportar(Modo.ENTREGA) }
                             // 1.3.1: con paradas programadas, un botón «Paradas · n/N» abre la hoja con todas y sus botones; sin paradas, «Registrar parada»
@@ -243,7 +243,7 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
                     s.operador?.let { (n, _) -> Persona(stringResource(R.string.le_monitorea), n, "") } // sin teléfono del operador: se contacta a la sala
                 }
             }
-            item { TarjetaRecorrido(s.origenDir.ifBlank { s.origen }, s.destinoDir.ifBlank { s.destino }, { abrir(ctx, enlaceNavegar(s.origenCoords, s.origenDir.ifBlank { s.origen })) }, { abrir(ctx, enlaceNavegar(s.destinoExactoCoords.ifBlank { s.destinoCoords }, s.destinoDir.ifBlank { s.destino })) }) }
+            item { TarjetaRecorrido(s.origenDir.ifBlank { s.origen }, s.destinoDir.ifBlank { s.destino }, { navegar("salida") }, { navegar("destino") }) }
             if (s.manifiesto.isNotEmpty()) item { Manifiesto(s.manifiesto) }
             val R0 = reportesDe(e.docs, sid).firstOrNull()
             if (R0 != null) item {
@@ -350,16 +350,16 @@ private fun Manifiesto(L: List<List<String>>) {
 
 /**
  * 1.3.1: Split Button de Material 3 Expressive: «Navegar al destino» (Google Maps) y la flecha con otras opciones
- * (Waze, navegar a la salida). La flecha gira al abrir el menú.
+ * (navegar a la salida). Todo dentro de la app (1.3.2): la flecha gira al abrir el menú.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun NavegarDividido(s: Servicio) {
+private fun NavegarDividido(s: Servicio, navegar: (String) -> Unit) {
     val ctx = LocalContext.current; var menu by remember { mutableStateOf(false) }
     val destino = s.destinoExactoCoords.ifBlank { s.destinoCoords }
     // botón dividido a todo el ancho: la acción principal ocupa el espacio y la flecha queda a la derecha
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(androidx.compose.material3.SplitButtonDefaults.Spacing)) {
-            androidx.compose.material3.SplitButtonDefaults.TonalLeadingButton(onClick = { abrir(ctx, enlaceNavegar(destino, s.destino)) }, modifier = Modifier.weight(1f).height(52.dp)) {
+            androidx.compose.material3.SplitButtonDefaults.TonalLeadingButton(onClick = { navegar("destino") }, modifier = Modifier.weight(1f).height(52.dp)) {
                 Icon(Icons.Rounded.Navigation, null, Modifier.size(20.dp)); Spacer(Modifier.width(10.dp)); Text(stringResource(R.string.navegar_destino), style = MaterialTheme.typography.titleSmall)
             }
             Box {
@@ -368,9 +368,7 @@ private fun NavegarDividido(s: Servicio) {
                     Icon(Icons.Rounded.KeyboardArrowDown, stringResource(R.string.mas_opciones), Modifier.graphicsLayer { rotationZ = giro })
                 }
                 androidx.compose.material3.DropdownMenu(menu, { menu = false }) {
-                    androidx.compose.material3.DropdownMenuItem(text = { Text("Waze") }, leadingIcon = { Icon(Icons.Rounded.Navigation, null) }, onClick = { menu = false
-                        val ll = destino.split(',').map { it.trim() }; abrir(ctx, if (ll.size == 2) "https://waze.com/ul?ll=${ll[0]},${ll[1]}&navigate=yes" else "https://waze.com/ul?q=" + android.net.Uri.encode(s.destino) + "&navigate=yes") })
-                    if (s.origenCoords.isNotBlank() || s.origen.isNotBlank()) androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(R.string.navegar_salida)) }, leadingIcon = { Icon(Icons.Rounded.TripOrigin, null) }, onClick = { menu = false; abrir(ctx, enlaceNavegar(s.origenCoords, s.origen)) })
+                    if (s.origenCoords.isNotBlank() || s.origen.isNotBlank()) androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(R.string.navegar_salida)) }, leadingIcon = { Icon(Icons.Rounded.TripOrigin, null) }, onClick = { menu = false; navegar("salida") })
                 }
             }
     }

@@ -1,0 +1,65 @@
+package com.custodiapp.campo.data
+
+import org.json.JSONArray
+import org.json.JSONObject
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.sqrt
+
+/**
+ * 1.3.2: navegación dentro de la app (pedido del dueño: «nada de Waze o Google Maps: que se queden en la app»).
+ * La ruta la calcula el servidor (r=nav_ruta, la misma de la web: OSRM, ruta más corta por carretera, pasos con maniobra).
+ */
+data class Paso(val tipo: String, val mod: String, val salida: Int?, val calle: String, val ref: String, val dist: Int, val lat: Double, val lon: Double)
+data class Ruta(val dist: Int, val dur: Int, val puntos: List<Pair<Double, Double>>, val pasos: List<Paso>)
+
+fun rutaDe(j: JSONObject): Ruta {
+    val P = j.optJSONArray("puntos") ?: JSONArray(); val S = j.optJSONArray("pasos") ?: JSONArray()
+    return Ruta(j.optInt("dist"), j.optInt("dur"),
+        (0 until P.length()).mapNotNull { P.optJSONArray(it)?.let { p -> p.optDouble(0) to p.optDouble(1) } },
+        (0 until S.length()).mapNotNull { S.optJSONObject(it) }.map { s ->
+            val en = s.optJSONArray("en") ?: JSONArray()
+            Paso(s.optString("tipo"), s.optString("mod").ifEmpty { "straight" }, if (s.isNull("salida")) null else s.optInt("salida"), s.optString("calle"), s.optString("ref"), s.optInt("dist"), en.optDouble(0), en.optDouble(1))
+        })
+}
+
+/** Distancia en metros (haversine). */
+fun metros(a: Pair<Double, Double>, b: Pair<Double, Double>): Double {
+    val r = 6371000.0; val dLa = Math.toRadians(b.first - a.first); val dLo = Math.toRadians(b.second - a.second)
+    val h = sin(dLa / 2) * sin(dLa / 2) + cos(Math.toRadians(a.first)) * cos(Math.toRadians(b.first)) * sin(dLo / 2) * sin(dLo / 2)
+    return 2 * r * atan2(sqrt(h), sqrt(1 - h))
+}
+
+/** Distancia del punto a la ruta (al vértice más cercano; suficiente con las rutas densas de OSRM). */
+fun fueraDeRuta(pos: Pair<Double, Double>, r: Ruta): Double = r.puntos.minOfOrNull { metros(pos, it) } ?: 0.0
+
+/** Siguiente maniobra: la primera cuyo punto aún no se alcanzó (a más de 25 m) siguiendo el orden de la ruta. */
+fun pasoActual(pos: Pair<Double, Double>, r: Ruta, desde: Int): Int {
+    var i = desde.coerceIn(0, (r.pasos.size - 1).coerceAtLeast(0))
+    while (i < r.pasos.lastIndex && metros(pos, r.pasos[i].lat to r.pasos[i].lon) < 25) i++
+    return i
+}
+
+/** Clave del texto de la maniobra (los textos van en es/en/pt en strings.xml), como navTexto() de la web. */
+fun claveManiobra(p: Paso): String {
+    val t = p.tipo; val m = p.mod
+    return when {
+        t == "depart" -> "nav_inicie"
+        t == "arrive" -> if ("right" in m) "nav_llego_der" else if ("left" in m) "nav_llego_izq" else "nav_llego"
+        t == "roundabout" || t == "rotary" -> if (p.salida != null) "nav_rotonda_salida" else "nav_rotonda"
+        t == "exit roundabout" || t == "exit rotary" -> "nav_salga_rotonda"
+        t == "fork" -> if ("right" in m) "nav_mantengase_der" else if ("left" in m) "nav_mantengase_izq" else "nav_straight"
+        t == "merge" -> "nav_incorporese"
+        t == "on ramp" -> "nav_rampa"
+        t == "off ramp" -> if ("left" in m) "nav_salida_izq" else "nav_salida_der"
+        (t == "continue" || t == "new name") && m == "straight" -> "nav_continue"
+        else -> when (m) { "uturn" -> "nav_uturn"; "sharp right" -> "nav_sharp_right"; "right" -> "nav_right"; "slight right" -> "nav_slight_right"
+            "slight left" -> "nav_slight_left"; "left" -> "nav_left"; "sharp left" -> "nav_sharp_left"; else -> "nav_straight" }
+    }
+}
+
+/** Ángulo de la flecha de la maniobra (como navIco de la web). */
+fun giroManiobra(p: Paso): Float = when (p.mod) { "uturn" -> 180f; "sharp right" -> 135f; "right" -> 90f; "slight right" -> 45f; "slight left" -> -45f; "left" -> -90f; "sharp left" -> -135f; else -> 0f }
+
+fun distTxt(m: Double): String = if (m >= 1000) String.format(java.util.Locale.getDefault(), "%.1f km", m / 1000) else "${(m / 10).toInt() * 10} m"

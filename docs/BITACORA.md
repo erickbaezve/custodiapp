@@ -40,6 +40,7 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
   - `srvPendPrimero(list)` se aplica después de `sortSrv`: los servicios con reportes en `pendList()` van primero, ordenados por la hora del pendiente más antiguo;
   - `srvTienePend(id)` agrega la marca «Por aprobar» en la tarjeta.
 - Prueba `v1995_pend_primero.js` (4).
+- **Logo del cliente en la app del custodio o chofer**: `clientes_logos()` (`docs.php`). La sincronización del custodio le pone `clienteLogo` (solo el id de la foto) a cada uno de sus servicios: la ficha del cliente, con sus contactos, no viaja. `r=foto` deja ver ese logo solo si es de un cliente de sus servicios. Prueba `v1995_logo_cliente.php` (5).
 - Versión 1.9.95, `sw.js` v413.
 - La app nativa 1.3.2 va en la entrada «Apps nativas».
 
@@ -206,6 +207,19 @@ Mismas funciones que Android, en `docs/nativo/ios-maquetas/` (HTML + PNG). No so
 - Tipo de documento angosto en la entrega.
 
 **Web (para 1.9.95)**: en «En Ruta», el servicio con un reporte por aprobar sube al primer lugar (el que más espera, antes) y lleva la marca «Por aprobar» (`srvPendPrimero`, `srvTienePend`; prueba `v1995_pend_primero.js`).
+
+**App 1.3.2 (continuación)**
+- **Navegación dentro de la app** (`Navegar.kt`, `data/Navegacion.kt`, osmdroid). Pedido del dueño: «nada de Waze o Google Maps: que se queden en la app».
+  - Mapa de OpenStreetMap con la ruta más corta (`r=nav_ruta`, la de la web).
+  - La maniobra siguiente arriba, con flecha y distancia; voz que la anuncia a ~300 m y al llegar.
+  - Abajo, lo que falta y la hora de llegada.
+  - Recalcula si se sale más de 80 m de la ruta; la pantalla queda encendida.
+  - Se quitaron Waze y Google Maps del botón dividido y de la salida y la entrega.
+- **Encabezados**:
+  - Inicio: no se encoge (encogido, el saludo y la fecha se cortaban).
+  - Servicio: una sola fila a la altura del botón atrás, con el logo del cliente, el cliente y la ruta abreviada.
+- **Logos**: la empresa en la tarjeta de la sala; el cliente en el encabezado del servicio y en la tarjeta; Custodiapp al pie del menú.
+- Tarjeta del servicio: estado y guía a la izquierda, cliente a la derecha.
 
 **Pendiente:** iPhone (SwiftUI + Liquid Glass, compilar en GitHub Actions macOS); chat con la sala; SMS sin señal en Android (existe en la app actual); firma de la APK de producción (llave del dueño); probar en teléfonos reales.
 
