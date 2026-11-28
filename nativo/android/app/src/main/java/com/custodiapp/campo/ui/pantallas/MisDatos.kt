@@ -220,7 +220,7 @@ private fun Bloque(t: String, i: Int, icono: androidx.compose.ui.graphics.vector
 @Composable private fun Etiq(r: Int) { Text(stringResource(r), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
 
 @Composable
-private fun CampoTexto(ed: MutableMap<String, Any>, k: String, r: Int, tipo: KeyboardType = KeyboardType.Text, mayus: Boolean = false, modifier: Modifier = Modifier.fillMaxWidth(), icono: androidx.compose.ui.graphics.vector.ImageVector? = null) {
+internal fun CampoTexto(ed: MutableMap<String, Any>, k: String, r: Int, tipo: KeyboardType = KeyboardType.Text, mayus: Boolean = false, modifier: Modifier = Modifier.fillMaxWidth(), icono: androidx.compose.ui.graphics.vector.ImageVector? = null) {
     OutlinedTextField(ed[k]?.toString().orEmpty(), { ed[k] = if (mayus) it.uppercase() else it }, label = { Text(stringResource(r)) }, singleLine = true, modifier = modifier, shape = MaterialTheme.shapes.large,
         leadingIcon = icono?.let { { Icon(it, null, tint = MaterialTheme.colorScheme.primary) } },
         keyboardOptions = KeyboardOptions(keyboardType = tipo, capitalization = if (mayus) KeyboardCapitalization.Characters else KeyboardCapitalization.None))
@@ -229,7 +229,7 @@ private fun CampoTexto(ed: MutableMap<String, Any>, k: String, r: Int, tipo: Key
 /** Fecha de vencimiento con el calendario de Material 3 (se guarda AAAA-MM-DD, como la web). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun Fecha(ed: MutableMap<String, Any>, k: String, r: Int) {
+internal fun Fecha(ed: MutableMap<String, Any>, k: String, r: Int) {
     var abierto by remember { mutableStateOf(false) }; val v = ed[k]?.toString().orEmpty()
     Surface(onClick = { abierto = true }, shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {

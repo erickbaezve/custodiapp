@@ -224,6 +224,20 @@ object Campo {
     suspend fun reporteSala(sid: String, ubicacion: String, coords: String, estado: String, novedadTipo: String, novedad: String): JSONObject {
         val r = api.post("reporte_sala", JSONObject().put("servicioId", sid).put("ubicacion", ubicacion).put("coords", coords).put("estado", estado).put("novedadTipo", novedadTipo).put("novedad", novedad)); pronto(); return r
     }
+    /** 1.5.1: ¿puede crear y cambiar custodios, choferes y camiones? Coordinador siempre; operador si tiene el permiso «registros». */
+    fun puedeRegistros(): Boolean = when (almacen.rol) { "admin" -> true; "operador" -> almacen.docs().optJSONObject("perfiles/" + almacen.uid)?.optJSONObject("permisos")?.optBoolean("registros", true) != false; else -> false }
+    /** Guarda un custodio, chofer o camión (como la web: nuevo con «creado»; existente, solo los campos cambiados). Devuelve el id. */
+    fun guardarRegistro(col: String, id: String?, cuerpo: JSONObject): String {
+        val t = ahoraIso(); cuerpo.put("actualizado", t)
+        val nid = id ?: nuevoId()
+        if (id == null) encolarDoc("set", "$col/$nid", cuerpo.put("creado", t).put("creadoPor", almacen.uid)) else encolarDoc("update", "$col/$nid", cuerpo)
+        pronto(); return nid
+    }
+    /** Acceso a la app para un custodio o chofer (entra con su documento): r=escolta_habilitar, el mismo de la web. */
+    suspend fun habilitarAcceso(escoltaId: String, x: JSONObject, chofer: Boolean): JSONObject = api.post("escolta_habilitar", JSONObject().put("rol", "escolta").put("escoltaId", escoltaId)
+        .put("nombre", x.optString("nombre")).put("documento", x.optString("cedula")).put("docTipo", x.optString("docTipo")).put("tel", x.optString("tel")).put("correo", x.optString("correo"))
+        .put("telegram", x.optString("telegram")).put("empresa", x.optString("empresa")).put("chofer", chofer))
+
     /** «Cambios de datos por aprobar» (Mis datos de custodios y choferes): r=ficha_resolver. */
     suspend fun resolverFicha(uid: String, aprobar: Boolean, motivo: String = ""): JSONObject {
         val r = api.post("ficha_resolver", JSONObject().put("uid", uid).put("aprobar", aprobar).put("motivo", motivo)); pronto(); return r

@@ -206,6 +206,19 @@ fun enlaceNavegar(coords: String, lugar: String): String {
 }
 
 /* ---------- chat con la sala ---------- */
+/** 1.5.1 (sala): custodios («escoltas»), choferes («conductores») o camiones de la empresa, ordenados por nombre o placa. */
+fun registros(docs: JSONObject, col: String): List<Pair<String, JSONObject>> = docs.keys().asSequence().filter { it.startsWith("$col/") && it.count { c -> c == '/' } == 1 }
+    .mapNotNull { k -> docs.optJSONObject(k)?.let { k.substringAfter('/') to it } }.sortedBy { (it.second.optString("nombre").ifBlank { it.second.optString("placa") }).lowercase() }.toList()
+/** Documento normalizado para comparar (solo letras y números, en mayúscula), como cedN() de la web. */
+fun docNorm(s: String) = s.uppercase().filter { it.isLetterOrDigit() }
+/** ¿Ya hay otro registro con ese documento (o esa placa)? Devuelve el nombre del que choca. */
+fun duplicado(docs: JSONObject, col: String, campo: String, valor: String, exceptoId: String?): String? {
+    val v = docNorm(valor); if (v.length < 3) return null
+    return registros(docs, col).firstOrNull { (id, x) -> id != exceptoId && docNorm(x.optString(campo)) == v }?.second?.let { it.optString("nombre").ifBlank { it.optString("placa") } }
+}
+/** Quién tiene acceso a la app (invitación de custodio/chofer con su id de registro). */
+fun conAcceso(docs: JSONObject): Set<String> = docs.keys().asSequence().filter { it.startsWith("invitaciones/") }.mapNotNull { docs.optJSONObject(it)?.takeIf { x -> x.optString("rol") == "escolta" }?.optString("escoltaId") }.filter { it.isNotBlank() }.toSet()
+
 /** 1.5.0 (sala): conversaciones con custodios y choferes: primero las no leídas, después la más reciente. */
 data class ChatSala(val cid: String, val nombre: String, val ultimo: String, val texto: String, val noLeido: Int)
 fun chatsSala(docs: JSONObject): List<ChatSala> = docs.keys().asSequence().filter { it.startsWith("chats/") && it.count { c -> c == '/' } == 1 }

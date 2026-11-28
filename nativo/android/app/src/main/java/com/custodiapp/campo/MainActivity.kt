@@ -90,12 +90,14 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                         popEnterTransition = { scaleIn(spring(stiffness = 380f), initialScale = 0.96f) + fadeIn(tween(220)) },
                         popExitTransition = { slideOutHorizontally(spring(dampingRatio = 0.9f, stiffness = 380f)) { it / 3 } + fadeOut(tween(200)) }) {
                         // 1.4.0: ingreso universal: coordinador, operador y visitante ven el panel de la sala; el custodio y el chofer, sus servicios
-                        composable("inicio") { if (Campo.esSala()) com.custodiapp.campo.ui.pantallas.PantallaSala(e, abrir = { nav.navigate("sala/servicio/$it") }, abrirChat = { nav.navigate("sala/chat/$it") }) { lifecycleScope.launch { Campo.salir() } } else PantallaInicio(e, abrirChat = { nav.navigate("chat") }, reportar = { id ->
+                        composable("inicio") { if (Campo.esSala()) com.custodiapp.campo.ui.pantallas.PantallaSala(e, abrir = { nav.navigate("sala/servicio/$it") }, abrirChat = { nav.navigate("sala/chat/$it") }, registros = { nav.navigate("sala/registros/$it") }) { lifecycleScope.launch { Campo.salir() } } else PantallaInicio(e, abrirChat = { nav.navigate("chat") }, reportar = { id ->
                             val sv = e.docs.optJSONObject("servicios/$id")?.let { com.custodiapp.campo.data.Servicio(id, it) }
                             nav.navigate("reporte/$id/" + (sv?.let { com.custodiapp.campo.data.modoReporte(it, com.custodiapp.campo.data.propuestas(e.docs, Campo.almacen.uid).map { p -> p.second }) } ?: "REPORTE")) }, misDatos = { nav.navigate("misdatos") }, cambiarIdioma = { aplicarIdioma(this@MainActivity, it) }) { nav.navigate("servicio/$it") } }
                         // 1.5.0: pantallas de la sala (servicio y chat con cada custodio o chofer)
                         composable("sala/servicio/{id}") { be -> val id = be.arguments?.getString("id").orEmpty()
                             com.custodiapp.campo.ui.pantallas.PantallaServicioSala(e, id, volver = { nav.popBackStack() }, historial = { nav.navigate("historial/$id") }) { cid -> nav.navigate("sala/chat/$cid") } }
+                        composable("sala/registros/{tipo}") { be -> val t = be.arguments?.getString("tipo").orEmpty(); com.custodiapp.campo.ui.pantallas.PantallaRegistros(e, t, volver = { nav.popBackStack() }) { id -> nav.navigate("sala/registro/$t/$id") } }
+                        composable("sala/registro/{tipo}/{id}") { be -> com.custodiapp.campo.ui.pantallas.PantallaRegistro(e, be.arguments?.getString("tipo").orEmpty(), be.arguments?.getString("id").orEmpty()) { nav.popBackStack() } }
                         composable("sala/chat/{cid}") { be -> com.custodiapp.campo.ui.pantallas.PantallaChatSala(e, be.arguments?.getString("cid").orEmpty()) { nav.popBackStack() } }
                         composable("misdatos") { com.custodiapp.campo.ui.pantallas.PantallaMisDatos(e) { nav.popBackStack() } }
                         composable("chat") { com.custodiapp.campo.ui.pantallas.PantallaChat(e) { nav.popBackStack() } }

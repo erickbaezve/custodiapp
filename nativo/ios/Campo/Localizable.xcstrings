@@ -24,6 +24,52 @@
         }
       }
     },
+    "acceso_app": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App access (signs in with their ID)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acceso a la app (entra con su documento)"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acesso ao app (entra com seu documento)"
+          }
+        }
+      }
+    },
+    "acceso_ok": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App access enabled."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acceso a la app habilitado."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acesso ao app habilitado."
+          }
+        }
+      }
+    },
     "accion_entrega": {
       "extractionState": "manual",
       "localizations": {
@@ -250,6 +296,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Frente"
+          }
+        }
+      }
+    },
+    "agregar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agregar"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar"
           }
         }
       }
@@ -756,6 +825,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Buscar: guia, placa, cliente, rota, data…"
+          }
+        }
+      }
+    },
+    "buscar_registro": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search by name, ID, plate or company"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar por nombre, documento, placa o empresa"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar por nome, documento, placa ou empresa"
           }
         }
       }
@@ -1841,6 +1933,29 @@
         }
       }
     },
+    "color": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cor"
+          }
+        }
+      }
+    },
     "color_azul": {
       "extractionState": "manual",
       "localizations": {
@@ -1998,6 +2113,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Do telefone"
+          }
+        }
+      }
+    },
+    "con_acceso": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Has app access"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con acceso a la app"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Com acesso ao app"
           }
         }
       }
@@ -2324,6 +2462,29 @@
         }
       }
     },
+    "disponible": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Available to assign to services"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disponible para asignar a servicios"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disponível para atribuir a serviços"
+          }
+        }
+      }
+    },
     "doc_licencia": {
       "extractionState": "manual",
       "localizations": {
@@ -2554,6 +2715,75 @@
         }
       }
     },
+    "dup_documento": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A record with that ID already exists: %1$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya existe un registro con ese documento: %1$@."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Já existe um cadastro com esse documento: %1$@."
+          }
+        }
+      }
+    },
+    "dup_placa": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A truck with that plate already exists."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya existe un camión con esa placa."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Já existe um caminhão com essa placa."
+          }
+        }
+      }
+    },
+    "editar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar"
+          }
+        }
+      }
+    },
     "empresa": {
       "extractionState": "manual",
       "localizations": {
@@ -2573,6 +2803,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Empresa"
+          }
+        }
+      }
+    },
+    "empresa_propietaria": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Owner company"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empresa propietaria"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empresa proprietária"
           }
         }
       }
@@ -3152,6 +3405,29 @@
         }
       }
     },
+    "err_documento": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The ID is required (at least 5 digits)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El documento es obligatorio (mínimo 5 dígitos)."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O documento é obrigatório (mínimo 5 dígitos)."
+          }
+        }
+      }
+    },
     "err_ent_det": {
       "extractionState": "manual",
       "localizations": {
@@ -3194,6 +3470,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Para a entrega, peça a assinatura de quem recebe ou tire uma foto dos lacres."
+          }
+        }
+      }
+    },
+    "err_nombre": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter the name."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingrese el nombre."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informe o nome."
           }
         }
       }
@@ -3244,6 +3543,29 @@
         }
       }
     },
+    "err_placa": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter the plate."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingrese la placa."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informe a placa."
+          }
+        }
+      }
+    },
     "err_recibe": {
       "extractionState": "manual",
       "localizations": {
@@ -3263,6 +3585,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Para a entrega, informe o nome e o documento de quem recebe."
+          }
+        }
+      }
+    },
+    "err_telefono": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The phone is required."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El teléfono es obligatorio."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O telefone é obrigatório."
           }
         }
       }
@@ -3934,6 +4279,52 @@
         }
       }
     },
+    "guardado_ok": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardado."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvo."
+          }
+        }
+      }
+    },
+    "guardar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvar"
+          }
+        }
+      }
+    },
     "guardar_reporte": {
       "extractionState": "manual",
       "localizations": {
@@ -4578,6 +4969,29 @@
         }
       }
     },
+    "marca_camion": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marca"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marca"
+          }
+        }
+      }
+    },
     "mas_opciones": {
       "extractionState": "manual",
       "localizations": {
@@ -4896,6 +5310,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Meus serviços"
+          }
+        }
+      }
+    },
+    "modelo_anio": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model / year"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelo / año"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelo / ano"
           }
         }
       }
@@ -5912,6 +6349,29 @@
         }
       }
     },
+    "no_disponible": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not available"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No disponible"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indisponível"
+          }
+        }
+      }
+    },
     "no_enviar": {
       "extractionState": "manual",
       "localizations": {
@@ -5931,6 +6391,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Não enviar"
+          }
+        }
+      }
+    },
+    "nombre_completo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full name"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre completo"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nome completo"
           }
         }
       }
@@ -6211,6 +6694,75 @@
         }
       }
     },
+    "nuevo_camion": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New truck"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuevo camión"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novo caminhão"
+          }
+        }
+      }
+    },
+    "nuevo_chofer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New driver"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuevo chofer"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novo motorista"
+          }
+        }
+      }
+    },
+    "nuevo_custodio": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New escort"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuevo custodio"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novo escolta"
+          }
+        }
+      }
+    },
     "nuevo_reporte": {
       "extractionState": "manual",
       "localizations": {
@@ -6253,6 +6805,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Novo relatório"
+          }
+        }
+      }
+    },
+    "num_documento": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ID number"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Número de documento"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Número do documento"
           }
         }
       }
@@ -7269,6 +7844,75 @@
         }
       }
     },
+    "reg_camiones": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trucks"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camiones"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caminhões"
+          }
+        }
+      }
+    },
+    "reg_choferes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drivers"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choferes"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Motoristas"
+          }
+        }
+      }
+    },
+    "reg_custodios": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escorts"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custodios"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escoltas"
+          }
+        }
+      }
+    },
     "registrar_entrega": {
       "extractionState": "manual",
       "localizations": {
@@ -7311,6 +7955,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Registrar parada"
+          }
+        }
+      }
+    },
+    "registros": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Records"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registros"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadastros"
           }
         }
       }
@@ -8327,6 +8994,29 @@
         }
       }
     },
+    "sin_permiso_registros": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your user cannot change records."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su usuario no puede cambiar registros."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu usuário não pode alterar cadastros."
+          }
+        }
+      }
+    },
     "sin_permiso_reportar": {
       "extractionState": "manual",
       "localizations": {
@@ -8392,6 +9082,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sem lacre"
+          }
+        }
+      }
+    },
+    "sin_registros": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No records. Add the first one."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin registros. Agregue el primero."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem cadastros. Adicione o primeiro."
           }
         }
       }
@@ -8810,6 +9523,29 @@
         }
       }
     },
+    "tipo_camion": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type (box, tanker, flatbed…)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tipo (furgón, cisterna, plataforma…)"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tipo (baú, tanque, plataforma…)"
+          }
+        }
+      }
+    },
     "tipo_vehiculo": {
       "extractionState": "manual",
       "localizations": {
@@ -9174,6 +9910,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vencimento da carteira"
+          }
+        }
+      }
+    },
+    "vence_licencia_c": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "License expires"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vence la licencia"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carteira vence"
           }
         }
       }

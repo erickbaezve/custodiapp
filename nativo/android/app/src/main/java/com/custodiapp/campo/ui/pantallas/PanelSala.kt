@@ -36,6 +36,7 @@ import androidx.compose.material.icons.rounded.LocalShipping
 import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.TaskAlt
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
@@ -117,7 +118,7 @@ import org.json.JSONObject
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit = {}, salir: () -> Unit) {
+fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit = {}, registros: (String) -> Unit = {}, salir: () -> Unit) {
     val rol = Campo.almacen.rol; val visitante = rol == "visitante"
     val pend = remember(e.docs) { porAprobar(e.docs) }
     val chats = remember(e.docs) { if (visitante) emptyList() else chatsSala(e.docs) }
@@ -146,7 +147,7 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
                 "aprobar" -> ListaPorAprobar(e, pend, aviso)
                 "mapa" -> MapaSala(e, abrir)
                 "chat" -> ListaChats(chats, abrirChat)
-                "mas" -> MasSala(e, fichas, aviso, salir)
+                "mas" -> MasSala(e, fichas, aviso, registros, salir)
                 else -> ListaServicios(e, pend, abrir)
             }
         }
@@ -273,7 +274,7 @@ private fun ListaChats(chats: List<com.custodiapp.campo.data.ChatSala>, abrirCha
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun MasSala(e: Estado, fichas: List<Pair<String, JSONObject>>, aviso: SnackbarHostState, salir: () -> Unit) {
+private fun MasSala(e: Estado, fichas: List<Pair<String, JSONObject>>, aviso: SnackbarHostState, registros: (String) -> Unit, salir: () -> Unit) {
     val ctx = LocalContext.current; val alc = rememberCoroutineScope(); val visitante = Campo.almacen.rol == "visitante"
     var rechazar by remember { mutableStateOf<String?>(null) }; var motivo by remember { mutableStateOf("") }; var ocupado by remember { mutableStateOf(false) }
     val okA = stringResource(R.string.cambios_aprobados); val okR = stringResource(R.string.cambios_rechazados)
@@ -281,6 +282,17 @@ private fun MasSala(e: Estado, fichas: List<Pair<String, JSONObject>>, aviso: Sn
         val msg = try { Campo.resolverFicha(uid, si, m); if (si) okA else okR } catch (x: ErrorApi) { if (x.sinRed) ctx.getString(R.string.error_red) else x.message.orEmpty() }
         ocupado = false; aviso.showSnackbar(msg) } }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        // 1.5.1: registros (custodios, choferes, camiones): ver todos; agregar y editar si tiene permiso
+        if (!visitante) {
+            item { Text(stringResource(R.string.registros), style = MaterialTheme.typography.titleMediumEmphasized, color = MaterialTheme.colorScheme.primary) }
+            val R3 = listOf(Triple("custodios", R.string.reg_custodios, "escoltas"), Triple("choferes", R.string.reg_choferes, "conductores"), Triple("camiones", R.string.reg_camiones, "camiones"))
+            items(R3.size) { i -> val (k, r, col) = R3[i]
+                ListItem(onClick = { registros(k) }, shapes = androidx.compose.material3.ListItemDefaults.segmentedShapes(i, R3.size), colors = com.custodiapp.campo.ui.coloresSegmento(),
+                    leadingContent = { Icon(when (k) { "camiones" -> Icons.Rounded.LocalShipping; "choferes" -> Icons.Rounded.Badge; else -> androidx.compose.material.icons.Icons.Rounded.Shield }, null, tint = MaterialTheme.colorScheme.primary) },
+                    trailingContent = { Text(com.custodiapp.campo.data.registros(e.docs, col).size.toString(), style = MaterialTheme.typography.titleMedium) }) { Text(stringResource(r), style = MaterialTheme.typography.titleMedium) }
+            }
+            item { Spacer(Modifier.height(6.dp)) }
+        }
         if (!visitante) {
             item { Row(verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Rounded.Badge, null, tint = MaterialTheme.colorScheme.primary); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.cambios_datos), style = MaterialTheme.typography.titleMediumEmphasized, color = MaterialTheme.colorScheme.primary) } }
             if (fichas.isEmpty()) item { Text(stringResource(R.string.sin_cambios_datos), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }

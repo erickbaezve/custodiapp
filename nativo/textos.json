@@ -2053,5 +2053,170 @@
 "Nuevo reporte por aprobar",
 "New report to approve",
 "Novo relatório para aprovar"
+],
+"registros": [
+"Registros",
+"Records",
+"Cadastros"
+],
+"reg_custodios": [
+"Custodios",
+"Escorts",
+"Escoltas"
+],
+"reg_choferes": [
+"Choferes",
+"Drivers",
+"Motoristas"
+],
+"reg_camiones": [
+"Camiones",
+"Trucks",
+"Caminhões"
+],
+"agregar": [
+"Agregar",
+"Add",
+"Adicionar"
+],
+"guardar": [
+"Guardar",
+"Save",
+"Salvar"
+],
+"nuevo_custodio": [
+"Nuevo custodio",
+"New escort",
+"Novo escolta"
+],
+"nuevo_chofer": [
+"Nuevo chofer",
+"New driver",
+"Novo motorista"
+],
+"nuevo_camion": [
+"Nuevo camión",
+"New truck",
+"Novo caminhão"
+],
+"editar": [
+"Editar",
+"Edit",
+"Editar"
+],
+"nombre_completo": [
+"Nombre completo",
+"Full name",
+"Nome completo"
+],
+"num_documento": [
+"Número de documento",
+"ID number",
+"Número do documento"
+],
+"marca_camion": [
+"Marca",
+"Make",
+"Marca"
+],
+"modelo_anio": [
+"Modelo / año",
+"Model / year",
+"Modelo / ano"
+],
+"tipo_camion": [
+"Tipo (furgón, cisterna, plataforma…)",
+"Type (box, tanker, flatbed…)",
+"Tipo (baú, tanque, plataforma…)"
+],
+"color": [
+"Color",
+"Color",
+"Cor"
+],
+"empresa_propietaria": [
+"Empresa propietaria",
+"Owner company",
+"Empresa proprietária"
+],
+"disponible": [
+"Disponible para asignar a servicios",
+"Available to assign to services",
+"Disponível para atribuir a serviços"
+],
+"acceso_app": [
+"Acceso a la app (entra con su documento)",
+"App access (signs in with their ID)",
+"Acesso ao app (entra com seu documento)"
+],
+"err_nombre": [
+"Ingrese el nombre.",
+"Enter the name.",
+"Informe o nome."
+],
+"err_documento": [
+"El documento es obligatorio (mínimo 5 dígitos).",
+"The ID is required (at least 5 digits).",
+"O documento é obrigatório (mínimo 5 dígitos)."
+],
+"err_telefono": [
+"El teléfono es obligatorio.",
+"The phone is required.",
+"O telefone é obrigatório."
+],
+"err_placa": [
+"Ingrese la placa.",
+"Enter the plate.",
+"Informe a placa."
+],
+"dup_documento": [
+"Ya existe un registro con ese documento: %1$s.",
+"A record with that ID already exists: %1$s.",
+"Já existe um cadastro com esse documento: %1$s."
+],
+"dup_placa": [
+"Ya existe un camión con esa placa.",
+"A truck with that plate already exists.",
+"Já existe um caminhão com essa placa."
+],
+"guardado_ok": [
+"Guardado.",
+"Saved.",
+"Salvo."
+],
+"acceso_ok": [
+"Acceso a la app habilitado.",
+"App access enabled.",
+"Acesso ao app habilitado."
+],
+"sin_registros": [
+"Sin registros. Agregue el primero.",
+"No records. Add the first one.",
+"Sem cadastros. Adicione o primeiro."
+],
+"buscar_registro": [
+"Buscar por nombre, documento, placa o empresa",
+"Search by name, ID, plate or company",
+"Buscar por nome, documento, placa ou empresa"
+],
+"con_acceso": [
+"Con acceso a la app",
+"Has app access",
+"Com acesso ao app"
+],
+"no_disponible": [
+"No disponible",
+"Not available",
+"Indisponível"
+],
+"sin_permiso_registros": [
+"Su usuario no puede cambiar registros.",
+"Your user cannot change records.",
+"Seu usuário não pode alterar cadastros."
+],
+"vence_licencia_c": [
+"Vence la licencia",
+"License expires",
+"Carteira vence"
 ]
 }
