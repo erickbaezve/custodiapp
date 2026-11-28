@@ -241,7 +241,7 @@ App do escolta e do motorista. Seus relatórios, fotos e localização chegam à
     <string name="parada_llegue">Cheguei</string>
     <string name="parada_sali">Saí</string>
     <string name="paradas_ayuda">A central programa as paradas. Marque-as ao chegar e ao sair; a central vê no mapa.</string>
-    <string name="ubicacion_activa">Localização</string>
+    <string name="ubicacion_activa">Localização ativa</string>
     <string name="ubicacion_hace">Último sinal %1$s</string>
     <string name="ubicacion_inactiva">Localização pausada</string>
     <string name="ubicacion_consejos_t">Para a central sempre saber onde você está</string>

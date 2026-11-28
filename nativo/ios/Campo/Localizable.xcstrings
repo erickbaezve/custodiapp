@@ -5803,19 +5803,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Location"
+            "value": "Location on"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ubicación"
+            "value": "Ubicación activa"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Localização"
+            "value": "Localização ativa"
           }
         }
       }

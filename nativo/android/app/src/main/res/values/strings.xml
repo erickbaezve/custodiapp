@@ -241,7 +241,7 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="parada_llegue">Llegué</string>
     <string name="parada_sali">Salí</string>
     <string name="paradas_ayuda">La sala programa las paradas. Márquelas al llegar y al salir; la sala lo ve en el mapa.</string>
-    <string name="ubicacion_activa">Ubicación</string>
+    <string name="ubicacion_activa">Ubicación activa</string>
     <string name="ubicacion_hace">Última señal %1$s</string>
     <string name="ubicacion_inactiva">Ubicación en pausa</string>
     <string name="ubicacion_consejos_t">Para que la sala siempre sepa dónde va</string>

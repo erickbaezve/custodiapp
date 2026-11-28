@@ -241,7 +241,7 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="parada_llegue">I\'ve arrived</string>
     <string name="parada_sali">I\'ve left</string>
     <string name="paradas_ayuda">The control room schedules the stops. Mark them when you arrive and leave; the control room sees it on the map.</string>
-    <string name="ubicacion_activa">Location</string>
+    <string name="ubicacion_activa">Location on</string>
     <string name="ubicacion_hace">Last signal %1$s</string>
     <string name="ubicacion_inactiva">Location paused</string>
     <string name="ubicacion_consejos_t">So the control room always knows where you are</string>

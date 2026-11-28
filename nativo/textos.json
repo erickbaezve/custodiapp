@@ -1175,9 +1175,9 @@
 "A central programa as paradas. Marque-as ao chegar e ao sair; a central vê no mapa."
 ],
 "ubicacion_activa": [
-"Ubicación",
-"Location",
-"Localização"
+"Ubicación activa",
+"Location on",
+"Localização ativa"
 ],
 "ubicacion_hace": [
 "Última señal %1$s",
