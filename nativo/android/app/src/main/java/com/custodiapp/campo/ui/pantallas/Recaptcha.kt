@@ -1,5 +1,7 @@
 package com.custodiapp.campo.ui.pantallas
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import android.annotation.SuppressLint
 import android.os.Handler
 import android.os.Looper
@@ -28,11 +30,15 @@ fun RecaptchaWeb(servidor: String, clave: String, v3: Boolean, oscuro: Boolean, 
 <style>html,body{margin:0;background:transparent;display:flex;justify-content:center}</style>
 <script>
 function ini(){try{${if (v3) "grecaptcha.ready(function(){grecaptcha.execute($k,{action:'login'}).then(function(t){RCC.token(t)})})" else "grecaptcha.render('c',{sitekey:$k,theme:'${if (oscuro) "dark" else "light"}',callback:function(t){RCC.token(t)},'expired-callback':function(){RCC.token('')}})"}}catch(e){RCC.error()}}
+// 1.4.1: cuando Google abre el desafío de imágenes, el cuadro crece para que se vea completo; al cerrarse vuelve a la casilla
+setInterval(function(){try{var f=document.querySelector('iframe[src*="bframe"]'),v=false;if(f){var p=f;while(p&&p!==document.body){var cs=getComputedStyle(p);if(cs.visibility==='hidden'||cs.display==='none'||cs.opacity==='0'){v=false;break}v=true;p=p.parentElement}}RCC.alto(v?1:0)}catch(e){}},300);
 </script>
 <script src="https://www.google.com/recaptcha/api.js?hl=$idioma&${if (v3) "render=" + java.net.URLEncoder.encode(clave, "UTF-8") + "&onload=ini" else "render=explicit&onload=ini"}" async defer onerror="RCC.error()"></script>
 </head><body><div id="c"></div></body></html>"""
     val principal = Handler(Looper.getMainLooper())
-    AndroidView(modifier = Modifier.fillMaxWidth().height(if (v3) 1.dp else 90.dp), factory = { ctx ->
+    var desafio by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    // 1.4.1 (captura del dueño: «el captcha no se ve»): el desafío de imágenes necesita ~600 dp; el cuadro fijo de 90 dp lo cortaba
+    AndroidView(modifier = Modifier.fillMaxWidth().height(if (v3) 1.dp else if (desafio) 620.dp else 90.dp), factory = { ctx ->
         WebView(ctx).apply {
             settings.javaScriptEnabled = true; settings.domStorageEnabled = true
             setBackgroundColor(0)
@@ -40,6 +46,7 @@ function ini(){try{${if (v3) "grecaptcha.ready(function(){grecaptcha.execute($k,
             addJavascriptInterface(object {
                 @JavascriptInterface fun token(t: String) { principal.post { alToken(t) } }
                 @JavascriptInterface fun error() { principal.post { alError() } }
+                @JavascriptInterface fun alto(d: Int) { principal.post { desafio = d == 1 } }
             }, "RCC")
             loadDataWithBaseURL(servidor.trimEnd('/') + "/", html, "text/html", "utf-8", null)
         }

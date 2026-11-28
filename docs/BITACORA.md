@@ -16,6 +16,7 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
   - App: interruptor apagado por defecto; botón de abajo `MediumExtendedFloatingActionButton` con `titleMediumEmphasized`.
 - **Archivos**: `servidor/lib/tg_sala.php`, `pruebas/v1996_propuesta_app.php` (14), `nativo/android` (Reporte.kt, ServicioDetalle.kt).
 - **Versiones**: 1.9.97, `sw.js` v415, app 1.4.1 (`versionCode 16`).
+- **Captcha cortado en la app** (captura del dueño): el cuadro de reCAPTCHA medía 90 dp fijos y el desafío de imágenes no se veía. Ahora un vigía en la página detecta cuando Google abre el desafío (`bframe` visible) y el cuadro crece a 620 dp; al cerrarse vuelve a 90 dp (`Recaptcha.kt`).
 - **Pendiente**: botón «Suspender o cancelar» (web); módulo de la sala (chat, mapa en vivo, Mis datos por aprobar).
 
 ## 1.9.96 · 28 de noviembre de 2026 (Claude) — Orden de los reportes en la web
