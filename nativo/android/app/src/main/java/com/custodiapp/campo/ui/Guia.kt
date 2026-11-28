@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.toShape
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.LocalShipping
@@ -87,7 +89,7 @@ fun Sellos(precintos: List<String>, sinTxt: String, etiqueta: String) {
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun ProgresoServicio(fraccion: Float, inicio: String, fin: String) {
+fun ProgresoServicio(fraccion: Float, inicio: String, fin: String, paradas: List<Int> = emptyList()) {
     val p by animateFloatAsState(fraccion.coerceIn(0f, 1f), spring(stiffness = 60f), label = "progreso")
     val c = MaterialTheme.colorScheme
     Column {
@@ -97,6 +99,18 @@ fun ProgresoServicio(fraccion: Float, inicio: String, fin: String) {
             }
             androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).height(40.dp).padding(horizontal = 6.dp), contentAlignment = androidx.compose.ui.Alignment.CenterStart) {
                 LinearWavyProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth().height(14.dp))
+                // paradas sobre la barra, en el punto del recorrido donde el camión las alcanza (mismo cálculo que avance()):
+                // hecha = galleta llena con ✓, en parada = galleta del color terciario con «P», pendiente = galleta con borde
+                val n = paradas.size; val marca = 22.dp
+                paradas.forEachIndexed { i, e ->
+                    val x = (maxWidth - marca) * ((i + 1.5f) / (n + 2f))
+                    val forma = androidx.compose.material3.MaterialShapes.Cookie4Sided.toShape()
+                    val (fondo, tinta) = when (e) { 2 -> c.primary to c.onPrimary; 1 -> c.tertiary to c.onTertiary; else -> c.surfaceContainerHighest to c.onSurfaceVariant }
+                    androidx.compose.foundation.layout.Box(Modifier.offset(x = x).size(marca).background(fondo, forma).border(if (e == 0) 1.5.dp else 0.dp, if (e == 0) c.outline else Color.Transparent, forma), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                        if (e == 2) androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.Check, null, Modifier.size(14.dp), tint = tinta)
+                        else Text(if (e == 1) "P" else "${i + 1}", color = tinta, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
                 // el camión va encima de la barra, en el punto del avance
                 val camion = 32.dp
                 androidx.compose.material3.Surface(shape = androidx.compose.foundation.shape.CircleShape, color = c.primary, contentColor = c.onPrimary, shadowElevation = 3.dp,
@@ -109,7 +123,9 @@ fun ProgresoServicio(fraccion: Float, inicio: String, fin: String) {
             }
         }
         Row(Modifier.fillMaxWidth().padding(top = 2.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(inicio, style = MaterialTheme.typography.labelMedium); Text(fin, style = MaterialTheme.typography.labelMedium)
+            Text(inicio, style = MaterialTheme.typography.labelMedium)
+            if (paradas.isNotEmpty()) Text("🅿 " + paradas.count { it == 2 } + "/" + paradas.size, style = MaterialTheme.typography.labelMedium, color = c.onSurfaceVariant)
+            Text(fin, style = MaterialTheme.typography.labelMedium)
         }
     }
 }

@@ -164,7 +164,7 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
                 Column(Modifier.aparecer(1), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     com.custodiapp.campo.ui.GuiaBarras(s.numero)
                     com.custodiapp.campo.ui.Sellos(s.precintos, stringResource(R.string.sin_precinto), stringResource(R.string.precinto))
-                    com.custodiapp.campo.ui.ProgresoServicio(s.avance(), if (s.inicioRuta.isEmpty()) stringResource(R.string.sin_iniciar) else s.origen.substringBefore(" ("), s.destino.substringBefore(" ("))
+                    com.custodiapp.campo.ui.ProgresoServicio(s.avance(), if (s.inicioRuta.isEmpty()) stringResource(R.string.sin_iniciar) else s.origen.substringBefore(" ("), s.destino.substringBefore(" ("), s.paradas.map { if (it.salio != null) 2 else if (it.llego != null) 1 else 0 })
                     ultimaProp?.let { p -> Text(stringResource(R.string.ultimo_enviado, com.custodiapp.campo.data.fechaHora(p.optString("t"), ctx), revTxt(p.optString("rev"))), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
             }
