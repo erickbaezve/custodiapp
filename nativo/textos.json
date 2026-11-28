@@ -55,9 +55,9 @@
 "Outra imagem"
 ],
 "recaptcha_web": [
-"Este servidor usa reCAPTCHA de Google. Toque «Continuar» para resolverlo.",
-"This server uses Google reCAPTCHA. Tap «Continue» to solve it.",
-"Este servidor usa o reCAPTCHA do Google. Toque em «Continuar» para resolvê-lo."
+"Marque la casilla «No soy un robot» para continuar.",
+"Tick the «I'm not a robot» box to continue.",
+"Marque a caixa «Não sou um robô» para continuar."
 ],
 "continuar": [
 "Continuar",
@@ -553,5 +553,15 @@
 "Firme con el dedo dentro del cuadro",
 "Sign with your finger inside the box",
 "Assine com o dedo dentro do quadro"
+],
+"recaptcha_listo": [
+"Verificación lista ✓",
+"Verification done ✓",
+"Verificação pronta ✓"
+],
+"recaptcha_error": [
+"No se pudo cargar la verificación de Google. Revise la conexión y toque «Reintentar».",
+"Google verification could not load. Check the connection and tap «Retry».",
+"Não foi possível carregar a verificação do Google. Verifique a conexão e toque em «Tentar de novo»."
 ]
 }

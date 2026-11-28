@@ -1933,25 +1933,71 @@
         }
       }
     },
+    "recaptcha_error": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google verification could not load. Check the connection and tap «Retry»."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo cargar la verificación de Google. Revise la conexión y toque «Reintentar»."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível carregar a verificação do Google. Verifique a conexão e toque em «Tentar de novo»."
+          }
+        }
+      }
+    },
+    "recaptcha_listo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verification done ✓"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verificación lista ✓"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verificação pronta ✓"
+          }
+        }
+      }
+    },
     "recaptcha_web": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This server uses Google reCAPTCHA. Tap «Continue» to solve it."
+            "value": "Tick the «I'm not a robot» box to continue."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este servidor usa reCAPTCHA de Google. Toque «Continuar» para resolverlo."
+            "value": "Marque la casilla «No soy un robot» para continuar."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este servidor usa o reCAPTCHA do Google. Toque em «Continuar» para resolvê-lo."
+            "value": "Marque a caixa «Não sou um robô» para continuar."
           }
         }
       }

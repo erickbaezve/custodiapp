@@ -58,6 +58,8 @@ python3 herramientas/empaquetar.py         # deja entregas/Custodiapp-vX.Y.Z.zip
 
 **App 1.1.2 (28-nov):** «el cuadro de firma se puede ampliar para que ocupe toda la pantalla de manera horizontal» → botón «Ampliar»: pantalla completa (Dialog sin márgenes) que gira el teléfono a horizontal (`SCREEN_ORIENTATION_SENSOR_LANDSCAPE`) y vuelve a la orientación anterior al cerrar. Los trazos se guardan normalizados (0–1) con proporción fija 2,4:1 en el cuadro pequeño, en el grande y en el PNG (1440×600), así la firma se ve igual en los tres. `configChanges` en la actividad para que girar no reinicie la pantalla (se perdía lo escrito). Prueba de captura en horizontal + tamaño del PNG.
 
+**App 1.1.3 (28-nov):** «en modo oscuro no se ve bien» → las pantallas de servidor e ingreso no estaban dentro de una superficie del tema: el texto salía negro sobre fondo oscuro. Toda la app va ahora dentro de `Surface(colorScheme.background)`; capturas en oscuro de ingreso, inicio y entrega en `CapturasTest` (9). «Dice que tiene captcha de Google y me saca al explorador» → reCAPTCHA de Google dentro de la app (`RecaptchaWeb`: WebView con `loadDataWithBaseURL(servidor)`, así Google ve el dominio registrado; v2 = casilla con tema claro/oscuro, v3 = invisible con la acción «login» que exige el servidor; token por un puente JS) y «Reintentar» si no carga. No se pudo probar con Google real aquí (sin dominio registrado): probar en el teléfono.
+
 **Pendiente:** iPhone (SwiftUI + Liquid Glass, compilar en GitHub Actions macOS); chat con la sala; SMS sin señal en Android (existe en la app actual); firma de la APK de producción (llave del dueño); probar en teléfonos reales.
 
 ## 1.9.92 · 26 de noviembre de 2026 (Claude) — Paradas en el mapa, fotos visibles y destinatarios claros

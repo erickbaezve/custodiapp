@@ -101,8 +101,9 @@ fun PantallaIngreso(abrirWeb: () -> Unit) {
     var cap by remember { mutableStateOf<JSONObject?>(null) }; var capTxt by remember { mutableStateOf("") }
     var paso by remember { mutableStateOf("") }; var pide by remember { mutableStateOf<JSONObject?>(null) }; var cod by remember { mutableStateOf("") }
     var ocupado by remember { mutableStateOf(false) }; var err by remember { mutableStateOf<String?>(null) }
-    val alc = rememberCoroutineScope(); val sinRed = stringResource(R.string.error_red)
-    suspend fun nuevaImagen() { try { cap = Campo.captcha(); capTxt = "" } catch (e: ErrorApi) { err = if (e.sinRed) sinRed else e.message } }
+    var gTok by remember { mutableStateOf("") }; var capVez by remember { mutableStateOf(0) }
+    val alc = rememberCoroutineScope(); val sinRed = stringResource(R.string.error_red); val errG = stringResource(R.string.recaptcha_error)
+    suspend fun nuevaImagen() { try { cap = Campo.captcha(); capTxt = ""; gTok = ""; capVez++ } catch (e: ErrorApi) { err = if (e.sinRed) sinRed else e.message } }
     LaunchedEffect(Unit) { nuevaImagen() }
     fun fallo(e: ErrorApi) { err = if (e.sinRed) sinRed else e.message; if (e.codigo == "captcha") { paso = ""; alc.launch { nuevaImagen() } } }
 
@@ -113,7 +114,14 @@ fun PantallaIngreso(abrirWeb: () -> Unit) {
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
         }
         val c = cap
-        if (c?.has("recaptcha") == true) Text(stringResource(R.string.recaptcha_web), style = MaterialTheme.typography.bodyMedium)
+        if (c?.has("recaptcha") == true) {
+            val v3 = c.optString("v") == "v3"
+            if (!v3) Text(if (gTok.isNotEmpty()) stringResource(R.string.recaptcha_listo) else stringResource(R.string.recaptcha_web), style = MaterialTheme.typography.bodyMedium)
+            androidx.compose.runtime.key(capVez) {
+                RecaptchaWeb(Campo.almacen.servidor, c.optString("recaptcha"), v3, androidx.compose.foundation.isSystemInDarkTheme(), com.custodiapp.campo.ui.idioma(), { gTok = it }) { err = errG }
+            }
+            if (err == errG) TextButton({ err = null; alc.launch { nuevaImagen() } }) { Text(stringResource(R.string.reintentar)) }
+        }
         else if (c != null && c.optString("id").isNotEmpty()) Card(shape = MaterialTheme.shapes.large) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -127,11 +135,10 @@ fun PantallaIngreso(abrirWeb: () -> Unit) {
         }
         Error(err)
         BotonGrande(stringResource(R.string.continuar), ocupado) {
-            if (cap?.has("recaptcha") == true) { abrirWeb(); return@BotonGrande }
             ocupado = true; err = null
             alc.launch {
                 try {
-                    if (paso.isEmpty()) paso = Campo.pasoIngreso(doc.trim(), cap?.optString("id")?.takeIf { it.isNotEmpty() }?.let { "propio:$it:$capTxt" } ?: "")
+                    if (paso.isEmpty()) paso = Campo.pasoIngreso(doc.trim(), if (cap?.has("recaptcha") == true) gTok else cap?.optString("id")?.takeIf { it.isNotEmpty() }?.let { "propio:$it:$capTxt" } ?: "")
                     pide = Campo.ingresar(doc.trim(), tipo, paso)
                 } catch (e: ErrorApi) { fallo(e) }
                 ocupado = false

@@ -47,5 +47,8 @@ class CapturasTest {
         val png = com.custodiapp.campo.ui.pantallas.firmaPng(t); val bm = android.graphics.BitmapFactory.decodeByteArray(png, 0, png.size)
         org.junit.Assert.assertEquals(1440, bm.width); org.junit.Assert.assertEquals(600, bm.height)
     }
+    @Config(qualifiers = "+night") @Test fun inicioOscuro() { val e = estado(); foto("7_inicio_oscuro") { androidx.compose.material3.Surface(color = androidx.compose.material3.MaterialTheme.colorScheme.background) { PantallaInicio(e) {} } } }
+    @Config(qualifiers = "+night") @Test fun ingresoOscuro() { estado(); Campo.almacen.token = ""; foto("8_ingreso_oscuro") { androidx.compose.material3.Surface(color = androidx.compose.material3.MaterialTheme.colorScheme.background) { com.custodiapp.campo.ui.pantallas.PantallaIngreso {} } } }
+    @Config(qualifiers = "+night") @Test fun entregaOscuro() { val e = estado(); foto("9_entrega_oscuro") { androidx.compose.material3.Surface(color = androidx.compose.material3.MaterialTheme.colorScheme.background) { PantallaReporte(e, "s1", Modo.ENTREGA) {} } } }
     @Config(qualifiers = "+night") @Test fun servicioOscuro() { val e = estado(); foto("5_servicio_oscuro") { PantallaServicio(e, "s1", {}) {} } }
 }

@@ -12,7 +12,7 @@
     <string name="ingreso_tipo">Type</string>
     <string name="captcha_campo">Code in the image</string>
     <string name="captcha_otro">Another image</string>
-    <string name="recaptcha_web">This server uses Google reCAPTCHA. Tap «Continue» to solve it.</string>
+    <string name="recaptcha_web">Tick the «I\'m not a robot» box to continue.</string>
     <string name="continuar">Continue</string>
     <string name="codigo_titulo">Verification code</string>
     <string name="codigo_enviado">We sent you a code by %1$s.</string>
@@ -112,4 +112,6 @@
     <string name="firma_ampliar">Expand</string>
     <string name="firma_listo">Done</string>
     <string name="firma_ayuda">Sign with your finger inside the box</string>
+    <string name="recaptcha_listo">Verification done ✓</string>
+    <string name="recaptcha_error">Google verification could not load. Check the connection and tap «Retry».</string>
 </resources>

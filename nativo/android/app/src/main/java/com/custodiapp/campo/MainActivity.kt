@@ -41,7 +41,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(b: Bundle?) {
         super.onCreate(b); enableEdgeToEdge(); Campo.iniciar(this)
         setContent {
-            TemaCampo {
+            TemaCampo { androidx.compose.material3.Surface(color = androidx.compose.material3.MaterialTheme.colorScheme.background) {
                 val e by Campo.estado.collectAsStateWithLifecycle()
                 var servidor by remember { mutableStateOf(Campo.almacen.servidor) }
                 val nav = rememberNavController()
@@ -67,7 +67,7 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 }
-            }
+            } }
         }
     }
 

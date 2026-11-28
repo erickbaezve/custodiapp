@@ -68,7 +68,7 @@ object Campo {
 
     suspend fun captcha(): JSONObject? {
         val e = api.get("estado")
-        if (e.optString("recaptcha").isNotEmpty()) return JSONObject().put("recaptcha", e.optString("recaptcha"))
+        if (e.optString("recaptcha").isNotEmpty()) return JSONObject().put("recaptcha", e.optString("recaptcha")).put("v", e.optString("recaptcha_v", "v2"))
         if (!e.optBoolean("captcha_propio")) return null
         return api.get("captcha_img")
     }

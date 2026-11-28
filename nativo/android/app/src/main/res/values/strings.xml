@@ -12,7 +12,7 @@
     <string name="ingreso_tipo">Tipo</string>
     <string name="captcha_campo">Código de la imagen</string>
     <string name="captcha_otro">Otra imagen</string>
-    <string name="recaptcha_web">Este servidor usa reCAPTCHA de Google. Toque «Continuar» para resolverlo.</string>
+    <string name="recaptcha_web">Marque la casilla «No soy un robot» para continuar.</string>
     <string name="continuar">Continuar</string>
     <string name="codigo_titulo">Código de verificación</string>
     <string name="codigo_enviado">Le enviamos un código por %1$s.</string>
@@ -112,4 +112,6 @@
     <string name="firma_ampliar">Ampliar</string>
     <string name="firma_listo">Listo</string>
     <string name="firma_ayuda">Firme con el dedo dentro del cuadro</string>
+    <string name="recaptcha_listo">Verificación lista ✓</string>
+    <string name="recaptcha_error">No se pudo cargar la verificación de Google. Revise la conexión y toque «Reintentar».</string>
 </resources>
