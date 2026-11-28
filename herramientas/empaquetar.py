@@ -55,10 +55,13 @@ def archivos(base, excluir=()):
     base = pathlib.Path(base)
     for raiz, dirs, nombres in os.walk(base):
         dirs[:] = sorted(d for d in dirs if d not in EXCLUIR_DIR)
+        # 1.9.93: lo que genera Gradle en las apps nativas (compilación, cachés) no va en el paquete: solo el código fuente
+        if "nativo" in pathlib.Path(raiz).relative_to(base).parts or pathlib.Path(raiz).relative_to(base).as_posix() == "nativo":
+            dirs[:] = [d for d in dirs if d not in ("build", ".gradle", ".kotlin", ".idea")]
         for n in sorted(nombres):
             p = pathlib.Path(raiz) / n
             rel = p.relative_to(base).as_posix()
-            if n in EXCLUIR_ARCH or rel in excluir or re.fullmatch(r"Custodiapp-v[\d.]+\.zip", rel):  # 1.9.29: zips de entrega copiados al proyecto
+            if n in EXCLUIR_ARCH or rel in excluir or (rel.startswith("nativo/") and n == "local.properties") or re.fullmatch(r"Custodiapp-v[\d.]+\.zip", rel):  # 1.9.29: zips de entrega copiados al proyecto
                 continue
             yield p, rel
 
