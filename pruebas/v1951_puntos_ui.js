@@ -72,7 +72,7 @@ const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   const e=await p.evaluate(()=>{const r=__ev('st').d.srv;return r.origenPt+'|'+r.destinoPt+'|'+document.getElementById('s_destinoDir').value});
   T('al editar se cargan los puntos guardados',e==='10.470100,-66.910200|10.198500,-67.971200|Almacén Polar Castillito');
   await p.evaluate(()=>{const st=__ev('st');st.view='detalle';st.selId='s1';__ev('render')(true)});
-  const d=await p.evaluate(()=>(document.querySelector('.dptos')||{}).textContent||'');
+  const d=await p.evaluate(()=>(document.querySelector('.dptos2')||{}).textContent||''); // 1.9.94: salida y entrega como ubicaciones (.dptos2)
   T('el detalle muestra la salida y la entrega exactas',/Salida/.test(d)&&/Yaguara/.test(d)&&/Entrega/.test(d)&&/Almacén Polar/.test(d));
   await p.evaluate(()=>{const st=__ev('st');st.perfil={rol:'escolta',invitado:'h',escoltaId:'e1',documento:'2'};st.myInv={rol:'escolta'};st.isOwner=false;st.view='esc';st.modal=null;__ev('render')(true)});
   const c=await p.evaluate(()=>[...document.querySelectorAll('[data-enav]')].map(e=>(e.dataset.enavp||'destino')+':'+e.textContent.trim()));
