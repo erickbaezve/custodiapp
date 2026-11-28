@@ -248,6 +248,11 @@ Mismas funciones que Android, en `docs/nativo/ios-maquetas/` (HTML + PNG). No so
   - Los campos son redondeados; la cámara es un botón con forma que cambia al tocarlo.
   - «Enviar reporte» lleva ícono.
 - Botón «Paradas» (y «Registrar parada») en azul.
+- **Causa real de «no abre la cámara ni la galería»** (confirmada con prueba):
+  - Desde 1.3.1 `MainActivity` es `FragmentActivity` (para la huella), y `androidx.biometric:1.1.0` trae `fragment 1.2`. Esa versión rechaza los códigos de petición de más de 16 bits que usa `ActivityResultRegistry` («Can only use lower 16 bits for requestCode»).
+  - Arreglo: `androidx.fragment:fragment-ktx:1.8.9`.
+  - `FotosMisDatosTest` ahora corre sobre `FragmentActivity` (registrada en `src/debug/AndroidManifest.xml`). Sin el arreglo falla («debe abrir la cámara / la galería»); con él pasa.
+  - Lección: probar con la misma clase de pantalla que usa la app.
 - **Fotos a todo el ancho** (pedido: «ajusta al borde, no quiero espacios a la derecha»): miniaturas de 2 en 2 que llenan la fila, título de hasta 2 líneas («Tarjeta de propiedad · …» ya no se corta). Tocar la miniatura abre la cámara.
 
 **Pendiente:** iPhone (SwiftUI + Liquid Glass, compilar en GitHub Actions macOS); chat con la sala; SMS sin señal en Android (existe en la app actual); firma de la APK de producción (llave del dueño); probar en teléfonos reales.

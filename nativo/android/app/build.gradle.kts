@@ -47,6 +47,9 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.biometric:biometric:1.1.0")
+    // 1.3.2: biometric trae fragment 1.2, cuya FragmentActivity rechaza los códigos de la cámara y la galería
+    // («Can only use lower 16 bits for requestCode»): con fragment 1.8 abren bien (Mis datos, reportes y entrega)
+    implementation("androidx.fragment:fragment-ktx:1.8.9")
     implementation("org.osmdroid:osmdroid-android:6.1.20")         // 1.3.2: navegación dentro de la app (mapa de OpenStreetMap, como la web)           // 1.3.1: bloqueo con huella, rostro o PIN del teléfono
     implementation("androidx.navigation:navigation-compose:2.10.2")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1")

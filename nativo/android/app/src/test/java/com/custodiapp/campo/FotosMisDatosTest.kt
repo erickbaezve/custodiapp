@@ -30,7 +30,7 @@ import org.robolectric.annotation.Config
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [36], qualifiers = "es-rES-w411dp-h2400dp-xxhdpi", application = android.app.Application::class)
 class FotosMisDatosTest {
-    @get:Rule val regla = createAndroidComposeRule<ComponentActivity>()
+    @get:Rule val regla = createAndroidComposeRule<androidx.fragment.app.FragmentActivity>()
 
     private fun abrir() {
         com.custodiapp.campo.ui.Movimiento.continuo = false

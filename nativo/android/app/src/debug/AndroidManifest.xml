@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Solo para las pruebas (APK de depuración): la pantalla base de la app es una FragmentActivity y la prueba
+     de fotos (FotosMisDatosTest) la abre vacía para comprobar la cámara y la galería como en el teléfono. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity android:name="androidx.fragment.app.FragmentActivity" android:exported="false" />
+    </application>
+</manifest>
