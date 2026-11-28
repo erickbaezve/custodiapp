@@ -429,3 +429,58 @@ fun armarServicio(docs: JSONObject, numero: String, cliente: String, origen: Str
 /** Lugares ya usados (salidas y destinos de otros servicios) para autocompletar. */
 fun lugaresUsados(docs: JSONObject): List<String> = docs.keys().asSequence().filter { Regex("^servicios/[^/]+$").matches(it) }.mapNotNull { docs.optJSONObject(it) }
     .flatMap { sequenceOf(it.optString("origen"), it.optString("destino")) }.filter { it.isNotBlank() }.distinct().sorted().toList()
+
+/* ---------------- 1.5.9: formulario «Nuevo servicio» igual al de la web (guía automática, catálogos, paradas, manifiesto, fotos) ---------------- */
+
+private fun catalogo(docs: JSONObject, k: String): JSONArray? = docs.optJSONObject("catalogo/general")?.optJSONArray(k)?.takeIf { it.length() > 0 } ?: docs.optJSONObject("config/general")?.optJSONArray(k)
+private fun objetos(a: JSONArray?): List<JSONObject> = if (a == null) emptyList() else (0 until a.length()).mapNotNull { a.optJSONObject(it) }
+/** Clientes registrados (catálogo de la web). */
+fun clientesCat(docs: JSONObject): List<String> = objetos(catalogo(docs, "clientes")).map { it.optString("nombre") }.filter { it.isNotBlank() }.distinct().sortedBy { it.lowercase() }
+/** Rutas guardadas (habituales). */
+data class RutaCat(val origen: String, val destino: String, val km: String, val horas: String)
+fun rutasCat(docs: JSONObject): List<RutaCat> = objetos(catalogo(docs, "rutas")).map { RutaCat(it.optString("origen"), it.optString("destino"), it.optString("km"), it.optString("horas")) }.filter { it.origen.isNotBlank() && it.destino.isNotBlank() }
+/** Ciudades: las registradas (nombre (estado)) y las ya usadas en servicios. */
+fun ciudadesCat(docs: JSONObject): List<String> = (objetos(catalogo(docs, "ciudades")).map { c -> c.optString("nombre") + (if (c.optString("estado").isNotBlank()) " (" + c.optString("estado") + ")" else "") }.filter { it.isNotBlank() } +
+    rutasCat(docs).flatMap { listOf(it.origen, it.destino) } + lugaresUsados(docs)).distinct().sortedBy { it.lowercase() }
+/** Coordenadas de una ciudad registrada («lat,lon») o "". */
+fun coordCiudad(docs: JSONObject, nombre: String): String = objetos(catalogo(docs, "ciudades")).firstOrNull { c ->
+    (c.optString("nombre") + (if (c.optString("estado").isNotBlank()) " (" + c.optString("estado") + ")" else "")) == nombre || c.optString("nombre") == nombre.substringBefore(" (") }?.optString("coords")?.replace(" ", "")?.takeIf { parCoords(it) != null }.orEmpty()
+
+/** Abreviatura del cliente (la del catálogo o la automática: iniciales de 3 palabras, sin S.A., C.A., etc.), como abrevCliente() de la web. */
+fun abrevCliente(docs: JSONObject, nombre: String): String {
+    objetos(catalogo(docs, "clientes")).firstOrNull { docNorm(it.optString("nombre")) == docNorm(nombre) }?.optString("abrev")?.uppercase()?.filter { it.isLetterOrDigit() }?.take(4)?.takeIf { it.isNotEmpty() }?.let { return it }
+    val w = java.text.Normalizer.normalize(nombre, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}"), "").uppercase().replace(Regex("[^A-Z0-9 ]"), " ")
+        .split(Regex("\\s+")).filter { it.isNotEmpty() && it !in setOf("SA", "CA", "SAS", "SRL", "LTDA", "CIA", "INC", "LLC", "C", "A", "S") }
+    if (w.isEmpty()) return ""
+    return if (w.size >= 3) w.take(3).joinToString("") { it.take(1) } else (if (w[0].length >= 3) w[0] else w.joinToString("")).take(3)
+}
+/** Guía automática: ABREV-AAMMDD-NNN (siguiente número del día), como nuevaGuia() de la web. */
+fun nuevaGuia(docs: JSONObject, cliente: String, hoy: java.time.LocalDate = java.time.LocalDate.now()): String {
+    val k = hoy.format(java.time.format.DateTimeFormatter.ofPattern("yyMMdd")); val re = Regex("(^|-)$k-(\\d+)$")
+    val n = docs.keys().asSequence().filter { Regex("^servicios/[^/]+$").matches(it) }.mapNotNull { re.find(docs.optJSONObject(it)?.optString("numero").orEmpty())?.groupValues?.get(2)?.toIntOrNull() }.maxOrNull() ?: 0
+    val a = if (cliente.isBlank()) "" else abrevCliente(docs, cliente)
+    return (if (a.isNotEmpty()) "$a-" else "") + k + "-" + (n + 1).toString().padStart(3, '0')
+}
+data class ItemManifiesto(val desc: String, val cant: String, val unidad: String, val peso: String)
+/** Errores antes de guardar (null si está bien): guía repetida o precinto ya asignado. */
+fun validarServicio(docs: JSONObject, numero: String, precintos: List<String>): String? {
+    docs.keys().asSequence().filter { Regex("^servicios/[^/]+$").matches(it) }.mapNotNull { docs.optJSONObject(it) }.forEach { o ->
+        if (docNorm(o.optString("numero")) == docNorm(numero)) return "guia:" + numero
+        val P = lista(o.opt("precintos")).map { docNorm(it) }
+        precintos.firstOrNull { docNorm(it) in P }?.let { return "precinto:" + it + ":" + o.optString("numero") }
+    }
+    return null
+}
+/** Completa el servicio armado con lo que pone la web: coordenadas, paradas, manifiesto, fotos y destinatarios automáticos. */
+fun completarServicio(docs: JSONObject, o: JSONObject, paradas: List<String>, manifiesto: List<ItemManifiesto>, fotos: List<String>, sinPrecinto: Boolean): JSONObject {
+    coordCiudad(docs, o.optString("origen")).takeIf { it.isNotEmpty() }?.let { o.put("origenCoords", it) }
+    coordCiudad(docs, o.optString("destino")).takeIf { it.isNotEmpty() }?.let { o.put("destCoords", it) }
+    o.put("paradasP", JSONArray(paradas.map { it.trim() }.filter { it.isNotEmpty() }.take(20).map { JSONObject().put("n", it).put("min", "").put("coords", coordCiudad(docs, it).ifEmpty { if (parCoords(it) != null) it.replace(" ", "") else "" }) }))
+    fun num(v: String) = v.replace(",", ".").toDoubleOrNull()
+    o.put("manifiesto", JSONArray(manifiesto.filter { it.desc.isNotBlank() }.map { JSONObject().put("desc", it.desc.trim().take(120)).put("cant", num(it.cant) ?: JSONObject.NULL).put("unidad", it.unidad.trim().take(20)).put("peso", num(it.peso) ?: JSONObject.NULL) }))
+    o.put("fotosSoporte", JSONArray(fotos)); o.put("sinPrecinto", sinPrecinto); if (sinPrecinto) o.put("precintos", JSONArray())
+    o.put("precintosN", JSONArray(lista(o.opt("precintos")).map { docNorm(it) })); o.put("numero", o.optString("numero").uppercase())
+    o.put("correos", JSONArray(destinatariosGenerales(docs).filter { it.optBoolean("auto") }.map { aServicio(it) }))
+    o.put("ubicacion", "").put("coords", "")
+    return o
+}

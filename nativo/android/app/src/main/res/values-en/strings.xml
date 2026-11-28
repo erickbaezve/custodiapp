@@ -521,4 +521,17 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="editar_reporte">Edit report</string>
     <string name="gps_campo">GPS</string>
     <string name="convoy_n">🚚 Convoy %1$s</string>
+    <string name="ruta_guardada">Saved route</string>
+    <string name="agregar_parada">Add stop</string>
+    <string name="agregar_renglon">Add line</string>
+    <string name="descripcion">Description</string>
+    <string name="cantidad">Quantity</string>
+    <string name="unidad">Unit</string>
+    <string name="peso_kg">Weight (kg)</string>
+    <string name="fotos_soporte">Support photos</string>
+    <string name="guia_auto">Generated from the client and date</string>
+    <string name="err_guia_rep">Guide %1$s already exists.</string>
+    <string name="err_prec_rep">Seal %1$s is already assigned to service %2$s.</string>
+    <string name="err_precinto">Add at least one seal or check «No seal».</string>
+    <string name="err_misma_ruta">Departure and destination must differ.</string>
 </resources>

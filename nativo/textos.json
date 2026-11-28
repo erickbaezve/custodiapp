@@ -2558,5 +2558,70 @@
 "🚚 Convoy %1$s",
 "🚚 Convoy %1$s",
 "🚚 Comboio %1$s"
+],
+"ruta_guardada": [
+"Ruta guardada",
+"Saved route",
+"Rota salva"
+],
+"agregar_parada": [
+"Agregar parada",
+"Add stop",
+"Adicionar parada"
+],
+"agregar_renglon": [
+"Agregar renglón",
+"Add line",
+"Adicionar linha"
+],
+"descripcion": [
+"Descripción",
+"Description",
+"Descrição"
+],
+"cantidad": [
+"Cantidad",
+"Quantity",
+"Quantidade"
+],
+"unidad": [
+"Unidad",
+"Unit",
+"Unidade"
+],
+"peso_kg": [
+"Peso (kg)",
+"Weight (kg)",
+"Peso (kg)"
+],
+"fotos_soporte": [
+"Fotos de soporte",
+"Support photos",
+"Fotos de suporte"
+],
+"guia_auto": [
+"Se genera sola con el cliente y la fecha",
+"Generated from the client and date",
+"Gerada com o cliente e a data"
+],
+"err_guia_rep": [
+"La guía %1$s ya existe.",
+"Guide %1$s already exists.",
+"A guia %1$s já existe."
+],
+"err_prec_rep": [
+"El precinto %1$s ya está asignado al servicio %2$s.",
+"Seal %1$s is already assigned to service %2$s.",
+"O lacre %1$s já está no serviço %2$s."
+],
+"err_precinto": [
+"Registre al menos un precinto o marque «Sin precinto».",
+"Add at least one seal or check «No seal».",
+"Registre pelo menos um lacre ou marque «Sem lacre»."
+],
+"err_misma_ruta": [
+"La salida y el destino deben ser distintos.",
+"Departure and destination must differ.",
+"A saída e o destino devem ser diferentes."
 ]
 }

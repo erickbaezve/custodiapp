@@ -7,6 +7,14 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 
 
 
+## App 1.5.8 y 1.5.9 + servidor 1.9.99 · 28 de noviembre de 2026 (Claude) — Corregir reportes, Entregados, nuevo servicio completo y mapa
+
+- **Servidor 1.9.99** (`propuesta.php`, `api/index.php`): `propuesta_editar` (el custodio o chofer corrige su reporte pendiente; coordinador y operador cualquiera) y `propuesta_resolver` acepta `cambios` (la sala corrige al aprobar). Solo campos permitidos (ubicación, coords, novedad, estado, detalle, quién recibe); deja `editado`/`editadoPor`. Prueba `pruebas/v1999_propuesta_editar.php` (7/7), registrada en `pruebas_todas.py`.
+- **App 1.5.8**: «Revisar y editar» en Aprobar (`EditarReporte.kt`, aprueba con los cambios); el custodio toca su reporte pendiente para corregirlo; pestaña Entregados en la sala; búsqueda por precinto; textos «GPS», «🚚 Convoy» y la etiqueta del portapapeles pasan a recursos (la prueba nativo_textos lo exigía).
+- **App 1.5.9** — «Nuevo servicio» igual al de la web (`NuevoServicio.kt`): cliente con lista del catálogo, guía automática ABREV-AAMMDD-NNN (`nuevaGuia`, `abrevCliente`), ruta guardada o salida/destino con lista de ciudades (coordenadas del catálogo), calendario y reloj, equipo, paradas, carga y manifiesto, precintos o «Sin precinto», fotos de soporte (cámara trasera o galería, por la cola), observaciones; valida guía repetida y precinto ya asignado; destinatarios automáticos.
+- **Mapa de la sala**: se ajusta una sola vez tras el primer dibujo (antes quedaba en blanco), íconos pequeños por estado, posición más reciente (servicio o reportes del equipo) y tarjetas abajo para centrar y abrir el servicio.
+- **Problema**: la suite 1.9.99 falló con «fetch failed» porque se compilaba la app al mismo tiempo; se vuelve a correr sola.
+
 ## App 1.5.7 · 28 de noviembre de 2026 (Claude) — Error 404 explicado, «+» siempre visible, nuevo chat y formulario de servicio Expressive
 
 - **Error 404 al publicar o aprobar desde la app**: el servidor del dueño está en 1.9.95; `reporte_sala` y `propuesta_resolver` llegaron en 1.9.96–1.9.98. La app ahora explica «Actualice el servidor a la versión 1.9.98 o superior» (`nuevo404` en `Campo.kt`). Hay que instalar el servidor 1.9.98.

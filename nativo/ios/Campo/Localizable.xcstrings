@@ -369,6 +369,52 @@
         }
       }
     },
+    "agregar_parada": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add stop"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agregar parada"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar parada"
+          }
+        }
+      }
+    },
+    "agregar_renglon": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add line"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agregar renglón"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar linha"
+          }
+        }
+      }
+    },
     "ahora_mismo": {
       "extractionState": "manual",
       "localizations": {
@@ -1377,6 +1423,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cancelar"
+          }
+        }
+      }
+    },
+    "cantidad": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quantity"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cantidad"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quantidade"
           }
         }
       }
@@ -2968,6 +3037,29 @@
         }
       }
     },
+    "descripcion": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Description"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descripción"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descrição"
+          }
+        }
+      }
+    },
     "desde_registrados": {
       "extractionState": "manual",
       "localizations": {
@@ -4302,6 +4394,52 @@
         }
       }
     },
+    "err_guia_rep": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guide %1$@ already exists."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La guía %1$@ ya existe."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A guia %1$@ já existe."
+          }
+        }
+      }
+    },
+    "err_misma_ruta": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Departure and destination must differ."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La salida y el destino deben ser distintos."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A saída e o destino devem ser diferentes."
+          }
+        }
+      }
+    },
     "err_nombre": {
       "extractionState": "manual",
       "localizations": {
@@ -4390,6 +4528,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Informe a placa."
+          }
+        }
+      }
+    },
+    "err_prec_rep": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seal %1$@ is already assigned to service %2$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El precinto %1$@ ya está asignado al servicio %2$@."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O lacre %1$@ já está no serviço %2$@."
+          }
+        }
+      }
+    },
+    "err_precinto": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add at least one seal or check «No seal»."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registre al menos un precinto o marque «Sin precinto»."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registre pelo menos um lacre ou marque «Sem lacre»."
           }
         }
       }
@@ -5061,6 +5245,29 @@
         }
       }
     },
+    "fotos_soporte": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Support photos"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotos de soporte"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotos de suporte"
+          }
+        }
+      }
+    },
     "fotos_vehiculo": {
       "extractionState": "manual",
       "localizations": {
@@ -5287,6 +5494,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Guia"
+          }
+        }
+      }
+    },
+    "guia_auto": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Generated from the client and date"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se genera sola con el cliente y la fecha"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerada com o cliente e a data"
           }
         }
       }
@@ -8580,6 +8810,29 @@
         }
       }
     },
+    "peso_kg": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weight (kg)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peso (kg)"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peso (kg)"
+          }
+        }
+      }
+    },
     "placa": {
       "extractionState": "manual",
       "localizations": {
@@ -9680,6 +9933,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "A rota (saída, destino e paradas) é alterada no painel web para manter o mapa."
+          }
+        }
+      }
+    },
+    "ruta_guardada": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved route"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruta guardada"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rota salva"
           }
         }
       }
@@ -11336,6 +11612,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Último relatório"
+          }
+        }
+      }
+    },
+    "unidad": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unidad"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unidade"
           }
         }
       }

@@ -521,4 +521,17 @@ App do escolta e do motorista. Seus relatórios, fotos e localização chegam à
     <string name="editar_reporte">Editar relatório</string>
     <string name="gps_campo">GPS</string>
     <string name="convoy_n">🚚 Comboio %1$s</string>
+    <string name="ruta_guardada">Rota salva</string>
+    <string name="agregar_parada">Adicionar parada</string>
+    <string name="agregar_renglon">Adicionar linha</string>
+    <string name="descripcion">Descrição</string>
+    <string name="cantidad">Quantidade</string>
+    <string name="unidad">Unidade</string>
+    <string name="peso_kg">Peso (kg)</string>
+    <string name="fotos_soporte">Fotos de suporte</string>
+    <string name="guia_auto">Gerada com o cliente e a data</string>
+    <string name="err_guia_rep">A guia %1$s já existe.</string>
+    <string name="err_prec_rep">O lacre %1$s já está no serviço %2$s.</string>
+    <string name="err_precinto">Registre pelo menos um lacre ou marque «Sem lacre».</string>
+    <string name="err_misma_ruta">A saída e o destino devem ser diferentes.</string>
 </resources>

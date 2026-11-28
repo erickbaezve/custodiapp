@@ -317,7 +317,7 @@ internal fun SelectorRegistro(titulo: String, items: List<Pair<String, String>>,
 /** Bloque del formulario: tarjeta con ícono de color y título (como los bloques del reporte del custodio). */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun BloqueForm(icono: androidx.compose.ui.graphics.vector.ImageVector, titulo: String, color: Color, contenido: @Composable () -> Unit) {
+internal fun BloqueForm(icono: androidx.compose.ui.graphics.vector.ImageVector, titulo: String, color: Color, contenido: @Composable () -> Unit) {
     androidx.compose.material3.Card(shape = MaterialTheme.shapes.extraLarge, colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -329,73 +329,3 @@ private fun BloqueForm(icono: androidx.compose.ui.graphics.vector.ImageVector, t
     }
 }
 
-/** 1.5.4: nuevo servicio programado desde la app (coordinador y operador): cliente, guía, ruta, salida, camión, custodio, chofer, precintos. */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-fun DialogoNuevoServicio(e: Estado, aviso: SnackbarHostState, cerrar: () -> Unit) {
-    val alc = rememberCoroutineScope(); val ok = stringResource(R.string.servicio_creado); val errTxt = stringResource(R.string.err_ruta_cliente)
-    var numero by remember { mutableStateOf("") }; var cliente by remember { mutableStateOf("") }
-    var origen by remember { mutableStateOf("") }; var destino by remember { mutableStateOf("") }
-    var fecha by remember { mutableStateOf(java.time.LocalDate.now().toString()) }; var hora by remember { mutableStateOf("") }
-    var precintos by remember { mutableStateOf("") }; var carga by remember { mutableStateOf("") }; var obs by remember { mutableStateOf("") }
-    var cam by remember { mutableStateOf<String?>(null) }; var esc by remember { mutableStateOf<String?>(null) }; var con by remember { mutableStateOf<String?>(null) }
-    var err by remember { mutableStateOf("") }
-    val lugares = remember(e.docs) { com.custodiapp.campo.data.lugaresUsados(e.docs) }
-    val clientes = remember(e.docs) { com.custodiapp.campo.data.registros(e.docs, "clientes").map { it.second.optString("nombre") }.filter { it.isNotBlank() } }
-    fun guardar() {
-        if (cliente.isBlank() || origen.isBlank() || destino.isBlank()) { err = errTxt; return }
-        val tk = java.security.SecureRandom().let { r -> (1..24).map { "0123456789abcdef"[r.nextInt(16)] }.joinToString("") }
-        val sp = if (Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(fecha)) fecha + "T" + (if (Regex("^\\d{2}:\\d{2}$").matches(hora)) hora else "00:00") else ""
-        Campo.guardarRegistro("servicios", null, com.custodiapp.campo.data.armarServicio(e.docs, numero, cliente, origen, destino, sp, precintos, cam, esc, con, carga, obs, com.custodiapp.campo.data.ahoraIso(), tk))
-        cerrar(); alc.launch { aviso.showSnackbar(ok) }
-    }
-    @Composable fun Sugerencias(v: String, L: List<String>, poner: (String) -> Unit) {
-        val S = if (v.length < 2) emptyList() else L.filter { it.lowercase().contains(v.lowercase()) && it != v }.take(4)
-        if (S.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { S.forEach { s -> AssistChip({ poner(s) }, label = { Text(s, maxLines = 1) }) } }
-    }
-    Dialog(onDismissRequest = cerrar, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.nuevo_servicio)) }, navigationIcon = { IconButton(cerrar) { Icon(Icons.Rounded.Close, stringResource(R.string.cancelar)) } }) },
-            floatingActionButton = { androidx.compose.material3.MediumExtendedFloatingActionButton(text = { Text(stringResource(R.string.guardar)) }, icon = { Icon(Icons.Rounded.Check, null) },
-                onClick = { guardar() }, containerColor = Tono.morado, contentColor = Color.White) }) { pad ->
-            Column(Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(PaddingValues(16.dp, 8.dp, 16.dp, 120.dp)), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                val forma = MaterialTheme.shapes.large
-                BloqueForm(Icons.Rounded.Business, stringResource(R.string.cliente), Tono.morado) {
-                    OutlinedTextField(cliente, { cliente = it; err = "" }, label = { Text(stringResource(R.string.cliente)) }, leadingIcon = { Icon(Icons.Rounded.Business, null) }, singleLine = true, shape = forma, modifier = Modifier.fillMaxWidth())
-                    Sugerencias(cliente, clientes) { cliente = it }
-                    OutlinedTextField(numero, { numero = it }, label = { Text(stringResource(R.string.guia)) }, leadingIcon = { Icon(Icons.Rounded.QrCode, null) }, singleLine = true, shape = forma, modifier = Modifier.fillMaxWidth())
-                }
-                BloqueForm(Icons.Rounded.Route, stringResource(R.string.lugar_salida) + " → " + stringResource(R.string.lugar_destino), Tono.azul) {
-                    OutlinedTextField(origen, { origen = it; err = "" }, label = { Text(stringResource(R.string.lugar_salida)) }, leadingIcon = { Icon(Icons.Rounded.TripOrigin, null, tint = Tono.azul) }, singleLine = true, shape = forma, modifier = Modifier.fillMaxWidth())
-                    Sugerencias(origen, lugares) { origen = it }
-                    OutlinedTextField(destino, { destino = it; err = "" }, label = { Text(stringResource(R.string.lugar_destino)) }, leadingIcon = { Icon(Icons.Rounded.Flag, null, tint = Tono.rojo) }, singleLine = true, shape = forma, modifier = Modifier.fillMaxWidth())
-                    Sugerencias(destino, lugares) { destino = it }
-                }
-                BloqueForm(Icons.Rounded.Schedule, stringResource(R.string.salida_programada), Tono.naranja) {
-                    var verFecha by remember { mutableStateOf(false) }; var verHora by remember { mutableStateOf(false) }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        androidx.compose.material3.FilledTonalButton({ verFecha = true }, shapes = ButtonDefaults.shapes(), modifier = Modifier.weight(1.2f).height(56.dp)) { Icon(Icons.Rounded.CalendarMonth, null); Spacer(Modifier.width(8.dp)); Text(fecha.ifBlank { stringResource(R.string.fecha_aaaa) }, maxLines = 1) }
-                        androidx.compose.material3.FilledTonalButton({ verHora = true }, shapes = ButtonDefaults.shapes(), modifier = Modifier.weight(1f).height(56.dp)) { Icon(Icons.Rounded.Schedule, null); Spacer(Modifier.width(8.dp)); Text(hora.ifBlank { stringResource(R.string.hora_hhmm) }, maxLines = 1) }
-                    }
-                    if (verFecha) { val st = androidx.compose.material3.rememberDatePickerState(initialSelectedDateMillis = try { java.time.LocalDate.parse(fecha).atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli() } catch (x: Exception) { null })
-                        androidx.compose.material3.DatePickerDialog(onDismissRequest = { verFecha = false }, confirmButton = { TextButton({ st.selectedDateMillis?.let { fecha = java.time.Instant.ofEpochMilli(it).atZone(java.time.ZoneOffset.UTC).toLocalDate().toString() }; verFecha = false }) { Text(stringResource(R.string.guardar)) } },
-                            dismissButton = { TextButton({ verFecha = false }) { Text(stringResource(R.string.cancelar)) } }) { androidx.compose.material3.DatePicker(st) } }
-                    if (verHora) { val st = androidx.compose.material3.rememberTimePickerState(hora.take(2).toIntOrNull() ?: 8, hora.drop(3).toIntOrNull() ?: 0, true)
-                        AlertDialog(onDismissRequest = { verHora = false }, text = { androidx.compose.material3.TimePicker(st) },
-                            confirmButton = { TextButton({ hora = "%02d:%02d".format(st.hour, st.minute); verHora = false }) { Text(stringResource(R.string.guardar)) } },
-                            dismissButton = { TextButton({ verHora = false }) { Text(stringResource(R.string.cancelar)) } }) }
-                }
-                BloqueForm(Icons.Rounded.Groups, stringResource(R.string.equipo), Tono.verde) {
-                    SelectorRegistro(stringResource(R.string.camion_reg), com.custodiapp.campo.data.registros(e.docs, "camiones").map { (id, c) -> id to listOf(c.optString("placa"), c.optString("marca")).filter { it.isNotBlank() }.joinToString(" · ") }, cam, Icons.Rounded.LocalShipping, Tono.ambar) { cam = it }
-                    SelectorRegistro(stringResource(R.string.custodio), com.custodiapp.campo.data.registros(e.docs, "escoltas").map { (id, x) -> id to x.optString("nombre") + " · " + x.optString("cedula") }, esc, Icons.Rounded.Shield, Tono.morado) { esc = it }
-                    SelectorRegistro(stringResource(R.string.chofer), com.custodiapp.campo.data.registros(e.docs, "conductores").map { (id, x) -> id to x.optString("nombre") + " · " + x.optString("cedula") }, con, Icons.Rounded.Badge, Tono.azul) { con = it }
-                }
-                BloqueForm(Icons.Rounded.Inventory2, stringResource(R.string.carga), Tono.ambar) {
-                    OutlinedTextField(carga, { carga = it }, label = { Text(stringResource(R.string.carga)) }, singleLine = true, shape = forma, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(precintos, { precintos = it }, label = { Text(stringResource(R.string.precintos_coma)) }, leadingIcon = { Icon(Icons.Rounded.Lock, null) }, shape = forma, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(obs, { obs = it }, label = { Text(stringResource(R.string.observaciones)) }, minLines = 2, shape = forma, modifier = Modifier.fillMaxWidth())
-                }
-                if (err.isNotEmpty()) Text(err, color = MaterialTheme.colorScheme.error)
-            }
-        }
-    }
-}

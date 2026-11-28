@@ -521,4 +521,17 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="editar_reporte">Editar reporte</string>
     <string name="gps_campo">GPS</string>
     <string name="convoy_n">🚚 Convoy %1$s</string>
+    <string name="ruta_guardada">Ruta guardada</string>
+    <string name="agregar_parada">Agregar parada</string>
+    <string name="agregar_renglon">Agregar renglón</string>
+    <string name="descripcion">Descripción</string>
+    <string name="cantidad">Cantidad</string>
+    <string name="unidad">Unidad</string>
+    <string name="peso_kg">Peso (kg)</string>
+    <string name="fotos_soporte">Fotos de soporte</string>
+    <string name="guia_auto">Se genera sola con el cliente y la fecha</string>
+    <string name="err_guia_rep">La guía %1$s ya existe.</string>
+    <string name="err_prec_rep">El precinto %1$s ya está asignado al servicio %2$s.</string>
+    <string name="err_precinto">Registre al menos un precinto o marque «Sin precinto».</string>
+    <string name="err_misma_ruta">La salida y el destino deben ser distintos.</string>
 </resources>

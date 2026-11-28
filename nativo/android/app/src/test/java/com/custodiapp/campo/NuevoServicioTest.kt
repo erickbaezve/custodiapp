@@ -38,4 +38,21 @@ class NuevoServicioTest {
             .put("servicios/b", JSONObject("""{"estado":"entregado","entregadoEn":"2026-11-28T10:00:00Z"}""")).put("servicios/c", JSONObject("""{"estado":"ruta","inicioRuta":"x"}"""))
         assertEquals(listOf("b", "a"), com.custodiapp.campo.data.serviciosSala(d, "entregados").map { it.id })
     }
+
+    @Test fun guiaAutomaticaYCatalogos() {
+        val d = JSONObject().put("catalogo/general", JSONObject("""{"clientes":[{"nombre":"Aceites del Valle C.A."},{"nombre":"Polar","abrev":"POL"}],
+            "rutas":[{"origen":"Cúcuta (Norte de Santander)","destino":"Bogotá"}],"ciudades":[{"nombre":"Cúcuta","estado":"Norte de Santander","coords":"7.89,-72.5"}]}"""))
+            .put("servicios/x", JSONObject("""{"numero":"ADV-261128-004","precintos":["P9"]}"""))
+        val hoy = java.time.LocalDate.of(2026, 11, 28)
+        assertEquals("ADV", com.custodiapp.campo.data.abrevCliente(d, "Aceites del Valle C.A."))
+        assertEquals("POL-261128-005", com.custodiapp.campo.data.nuevaGuia(d, "Polar", hoy))
+        assertEquals(listOf("Aceites del Valle C.A.", "Polar"), com.custodiapp.campo.data.clientesCat(d))
+        assertTrue("Cúcuta (Norte de Santander)" in com.custodiapp.campo.data.ciudadesCat(d))
+        assertEquals("guia:adv-261128-004", com.custodiapp.campo.data.validarServicio(d, "adv-261128-004", emptyList()))
+        assertEquals("precinto:p9:ADV-261128-004", com.custodiapp.campo.data.validarServicio(d, "N1", listOf("p9")))
+        val o = com.custodiapp.campo.data.completarServicio(d, armarServicio(d, "n1", "Polar", "Cúcuta (Norte de Santander)", "Bogotá", "", "A1", null, null, null, "", "", "t", "k"),
+            listOf("Peaje", ""), listOf(com.custodiapp.campo.data.ItemManifiesto("Café", "10", "sacos", "500"), com.custodiapp.campo.data.ItemManifiesto("", "", "", "")), listOf("f1"), false)
+        assertEquals("7.89,-72.5", o.optString("origenCoords")); assertEquals(1, o.optJSONArray("paradasP")!!.length()); assertEquals(1, o.optJSONArray("manifiesto")!!.length())
+        assertEquals("N1", o.optString("numero")); assertEquals("f1", o.optJSONArray("fotosSoporte")!!.getString(0))
+    }
 }
