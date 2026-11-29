@@ -165,14 +165,18 @@ fun PantallaIngreso(abrirWeb: () -> Unit) {
                     androidx.compose.foundation.layout.Spacer(Modifier.width(10.dp)); Text(stringResource(if (listo) R.string.recaptcha_listo else R.string.recaptcha_boton), style = MaterialTheme.typography.titleMedium)
                 }
                 if (abrirCap) androidx.compose.ui.window.Dialog(onDismissRequest = { abrirCap = false }, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
-                    androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
-                        Column(Modifier.fillMaxSize().systemBarsPadding()) {
-                            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                IconButton({ abrirCap = false }) { androidx.compose.material3.Icon(Icons.Rounded.Close, stringResource(R.string.atras)) }
-                                Text(stringResource(R.string.recaptcha_web), style = MaterialTheme.typography.titleMedium)
-                            }
-                            androidx.compose.runtime.key(capVez) {
-                                RecaptchaWeb(Campo.almacen.servidor, c.optString("recaptcha"), false, androidx.compose.foundation.isSystemInDarkTheme(), com.custodiapp.campo.ui.idioma(), { gTok = it; if (it.isNotEmpty()) abrirCap = false }, pantalla = true) { err = errG; abrirCap = false }
+                    // 1.5.31: ventana emergente centrada (antes pantalla completa); crece sola si Google pide el desafío de imágenes
+                    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = 12.dp, vertical = 16.dp), contentAlignment = Alignment.Center) {
+                        androidx.compose.material3.Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerHigh, shadowElevation = 8.dp) {
+                            Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                                Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    androidx.compose.material3.Icon(Icons.Rounded.Shield, null, tint = MaterialTheme.colorScheme.primary); androidx.compose.foundation.layout.Spacer(Modifier.width(10.dp))
+                                    Text(stringResource(R.string.recaptcha_web), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                                    IconButton({ abrirCap = false }) { androidx.compose.material3.Icon(Icons.Rounded.Close, stringResource(R.string.atras)) }
+                                }
+                                androidx.compose.runtime.key(capVez) {
+                                    RecaptchaWeb(Campo.almacen.servidor, c.optString("recaptcha"), false, androidx.compose.foundation.isSystemInDarkTheme(), com.custodiapp.campo.ui.idioma(), { gTok = it; if (it.isNotEmpty()) abrirCap = false }) { err = errG; abrirCap = false }
+                                }
                             }
                         }
                     }

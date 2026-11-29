@@ -1682,6 +1682,9 @@ html body .navops{display:flex;flex-direction:column;gap:8px}html body .navops[h
 @media (min-width:601px){html body .ecard .eprec{display:inline-flex;flex-direction:column;flex-wrap:nowrap;gap:6px;width:auto;flex:0 1 auto;align-self:center}
 html body .ecard .eprec .seal.big,html body .ecard .eprec .seal.none{flex:none;box-sizing:border-box;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;height:auto;min-height:34px;padding:2px 12px;font-size:16px;white-space:nowrap}
 html body .ecard .eprec .seal.big small{margin:0}}
+
+/* 1.9.104: vista previa de la etiqueta adhesiva */
+.etqvista svg{display:block;width:62%;max-width:250px;height:auto;margin:12px auto;border:1px solid var(--line,#ccc);border-radius:8px;background:#fff}
 </style>
 <div id="app"><header class="top"><div class="top-in"><div class="brand"><i></i>Custodiapp</div></div></header><main><div class="empty ldrp"><span class="ldr" aria-hidden="true"></span>Cargando…</div></main></div>
 <script>
@@ -3270,6 +3273,50 @@ function nuevoIdL(){return Date.now().toString(36)+Math.random().toString(36).sl
 
 /* ===== Avisos de vía: la sala informa a un servicio en curso lo que viene más adelante ===== */
 /* 1.9.101: suspender o cancelar el servicio: último reporte al cliente por todos los medios con el motivo; pasa al historial */
+/* 1.9.104: etiquetas adhesivas del servicio (como la app 1.5.28): 10 × 15 cm (4×6", impresoras térmicas Zebra, Xprinter, TSC),
+   una por bulto «1 / N», con empresa, guía y código de barras, DESDE / PARA con la dirección exacta, cliente, precintos, carga, peso, placa,
+   salida y el QR del seguimiento. Se descarga un PDF del tamaño exacto de la etiqueta. */
+function etqLineas(t,max,n){t=String(t||"").trim();if(!t)return[];var w=t.split(/\s+/),L=[],cur="";w.forEach(function(x){if((cur+" "+x).trim().length>max){if(cur)L.push(cur);cur=x}else cur=(cur+" "+x).trim()});if(cur)L.push(cur);if(L.length>n){L=L.slice(0,n);L[n-1]=L[n-1].slice(0,max-1)+"…"}return L}
+function etqSvg(s,n,tot){var W=378,H=567,m=14,e=esc,y=0,o="",emp=String(MN().nombre||"").trim()||"Custodiapp";
+  function tx(t,x,yy,sz,b,anc){return '<text x="'+x+'" y="'+yy+'" font-family="Roboto,Arial,sans-serif" font-size="'+sz+'"'+(b?' font-weight="700"':'')+(anc?' text-anchor="'+anc+'"':'')+' fill="#000">'+e(t)+'</text>'}
+  o+='<rect width="'+W+'" height="'+H+'" fill="#fff"/><rect x="0" y="0" width="'+W+'" height="44" fill="#000"/>';
+  o+='<text x="'+m+'" y="29" font-family="Roboto,Arial,sans-serif" font-size="17" font-weight="700" fill="#fff">'+e(emp.slice(0,30))+'</text><text x="'+(W-m)+'" y="29" font-family="Roboto,Arial,sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="end">'+n+' / '+tot+'</text>';
+  y=72;o+=tx("GUÍA  "+(s.numero||""),m,y,20,1);
+  var bs=barrasSvg(s.numero||"",60);if(bs)o+=bs.replace('<svg class="barras" ','<svg x="'+m+'" y="'+(y+8)+'" width="'+(W-2*m)+'" height="64" ');
+  y+=84;o+='<line x1="'+m+'" y1="'+y+'" x2="'+(W-m)+'" y2="'+y+'" stroke="#000" stroke-width="1.5"/>';y+=18;
+  o+=tx("DESDE",m,y,10,1);y+=18;o+=tx(String(s.origen||"").slice(0,44),m,y,15,1);
+  etqLineas(s.origenDir,52,2).forEach(function(l){y+=15;o+=tx(l,m,y,12)});y+=10;
+  o+='<rect x="'+(m-2)+'" y="'+y+'" width="'+(W-2*m+4)+'" height="3" fill="#000"/>';y+=20;
+  o+=tx("PARA",m,y,11,1);etqLineas(s.destino,26,2).forEach(function(l){y+=24;o+=tx(l,m,y,22,1)});
+  etqLineas(s.destDir,46,2).forEach(function(l){y+=16;o+=tx(l,m,y,13)});if(s.cliente){y+=19;o+=tx(String(s.cliente).slice(0,40),m,y,14,1)}y+=10;
+  o+='<line x1="'+m+'" y1="'+y+'" x2="'+(W-m)+'" y2="'+y+'" stroke="#000" stroke-width="1.5"/>';y+=8;
+  var q=136,ini=y,filas=[["PRECINTOS",(s.precintos||[]).join(", ")],["CARGA",s.carga],["PESO",s.peso&&s.peso!=="0"?s.peso+" kg":""],["PLACA",s.placa],["SALIDA",String(s.salidaProg||"").replace("T"," ").slice(0,16)]];
+  filas.forEach(function(f){if(!f[1])return;etqLineas(f[0]+": "+f[1],30,2).forEach(function(l){y+=15;o+=tx(l,m,y,11)});y+=3});
+  if(s.tokenPublico){var qs=qrSvg(segUrl(s.tokenPublico),q);if(qs){o+=qs.replace(/ width="\d+" height="\d+"/,"").replace(/^<svg /,'<svg x="'+(W-m-q)+'" y="'+(ini+6)+'" width="'+q+'" height="'+q+'" ');o+=tx("Escanee para rastrear",W-m-q/2,ini+q+20,9,0,"middle")}}
+  o+=tx("BULTO "+n+" / "+tot,W/2,H-22,13,1,"middle")+'<rect x="1" y="1" width="'+(W-2)+'" height="'+(H-2)+'" fill="none" stroke="#000" stroke-width="1.5"/>';
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'">'+o+'</svg>'}
+/* PDF con una página de 10 × 15 cm por etiqueta (imagen JPEG por página, como el resto de los PDF del sistema) */
+function etqPdf(cvs){var enc=new TextEncoder(),W=283.46,H=425.2,parts=[],off=0,xr=[];
+  function put(x){var u=typeof x==="string"?enc.encode(x):x;parts.push(u);off+=u.length}
+  function obj(n,body){xr[n]=off;put(n+" 0 obj\n");put(body);put("\nendobj\n")}
+  put("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");var n=cvs.length,kids=[];for(var i=0;i<n;i++)kids.push((3+i*3)+" 0 R");
+  obj(1,"<< /Type /Catalog /Pages 2 0 R >>");obj(2,"<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+n+" >>");
+  cvs.forEach(function(cv,i){var b=3+i*3,d=pdfBytes(cv.toDataURL("image/jpeg",0.92));
+    obj(b,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+W+" "+H+"] /Resources << /XObject << /Im0 "+(b+2)+" 0 R >> >> /Contents "+(b+1)+" 0 R >>");
+    var cont="q "+W+" 0 0 "+H+" 0 0 cm /Im0 Do Q";obj(b+1,"<< /Length "+cont.length+" >>\nstream\n"+cont+"\nendstream");
+    xr[b+2]=off;put((b+2)+" 0 obj\n<< /Type /XObject /Subtype /Image /Width "+cv.width+" /Height "+cv.height+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+d.length+" >>\nstream\n");put(d);put("\nendstream\nendobj\n")});
+  var tot=3+n*3,xo=off;put("xref\n0 "+tot+"\n0000000000 65535 f \n");for(var k=1;k<tot;k++)put(("0000000000"+xr[k]).slice(-10)+" 00000 n \n");
+  put("trailer\n<< /Size "+tot+" /Root 1 0 R >>\nstartxref\n"+xo+"\n%%EOF");var out=new Uint8Array(off),q=0;parts.forEach(function(u){out.set(u,q);q+=u.length});return out}
+function etqForm(){var s=srvById(st.selId)||{},d=st.d.etq||{n:1};return '<div><span class="lbl">'+esc(s.numero||"")+'</span><h2 class="mt">Imprimir etiquetas</h2><span class="muted small">Etiqueta adhesiva de 10 × 15 cm (4×6"), la de las impresoras térmicas. Se descarga un PDF del tamaño exacto: ábralo e imprímalo en su impresora de etiquetas.</span></div>'+
+  '<div class="etqvista">'+etqSvg(s,1,Math.max(1,+d.n||1))+'</div>'+
+  '<div class="form"><div class="f"><label for="etq_n">Etiquetas (una por bulto)</label><input id="etq_n" type="number" min="1" max="200" inputmode="numeric" data-d="etq.n" value="'+esc(d.n)+'"></div></div>'+
+  (st.err?'<div class="note bad" role="alert">'+esc(st.err)+'</div>':"")+'<div class="actions"><button type="button" class="btn" id="mclose2">Cancelar</button><button type="button" class="btn primary" id="etqPdf"'+(st.busy?" disabled":"")+'>🏷️ Descargar PDF</button></div>'}
+function etqDescargar(){var s=srvById(st.selId);if(!s)return;var n=Math.max(1,Math.min(200,parseInt(String((st.d.etq||{}).n),10)||1));st.busy=true;render();toast("Generando etiquetas…");
+  var L=[],p=Promise.resolve();for(var i=1;i<=n;i++)(function(k){p=p.then(function(){return pdfDibujar(etqSvg(s,k,n),378,567).then(function(r){L.push(r.cv)})})})(i);
+  p.then(function(){var bytes=etqPdf(L),nom="Etiquetas_"+String(s.numero||"servicio").replace(/[^A-Za-z0-9_-]/g,"")+".pdf";st.busy=false;st.modal=null;render();
+    var dlP=window.claude&&window.claude.use?window.claude.use("downloads"):Promise.resolve(null);
+    return dlP.catch(function(){return null}).then(function(dl){if(!dl){pdfDescargarBlob(bytes,nom);toast("PDF descargado: "+nom);return}return dl.save({filename:nom,data:bytes,mimeType:"application/pdf"}).then(function(){toast("PDF descargado: "+nom)})})})
+  .catch(function(e){st.busy=false;st.err=(e&&e.message)||"No se pudieron generar las etiquetas.";render()})}
 function cierreForm(){var d=st.d.cierre||{},s=srvById(st.selId)||{};return '<div><span class="lbl">'+esc(s.numero||"")+' · '+esc(rutaTxt(s.origen,s.destino).replace(/ \([^)]*\)/g,""))+'</span><h2 class="mt">Suspender o cancelar</h2><span class="muted small">Se envía un último reporte al cliente por todos los medios con el motivo, y el servicio pasa al historial marcado como suspendido o cancelado.</span></div>'+
   '<form id="f_cierre" class="form" autocomplete="off"><div class="f"><span class="lbl">¿Qué pasa con el servicio?</span><label class="small"><input type="radio" name="ci_t" data-d="cierre.tipo" value="suspendido" style="width:auto"'+(d.tipo!=="cancelado"?" checked":"")+'> Suspendido</label> <label class="small"><input type="radio" name="ci_t" data-d="cierre.tipo" value="cancelado" style="width:auto"'+(d.tipo==="cancelado"?" checked":"")+'> Cancelado</label></div>'+
   '<div class="f"><label for="ci_m">Motivo <em>*</em></label><textarea id="ci_m" data-d="cierre.motivo" rows="3" placeholder="Ej. El cliente pidió posponer la carga">'+esc(d.motivo||"")+'</textarea></div>'+(st.err?'<div class="note bad">'+esc(st.err)+'</div>':"")+
@@ -5880,7 +5927,7 @@ function vDetalle(inPanel){
     '<div class="dkpis">'+(function(){var P=progData(s,R),exp=P.exp,eta=ini&&exp?new Date(new Date(ini).getTime()+exp*36e5).toISOString():null,tarde=!arch&&eta&&Date.now()>new Date(eta);
       return kp("Inicio",ini?esc(fecha(ini)):"Sin iniciar")+(arch?kp("Entregado",esc(fecha(s.entregadoEn||s.actualizado)))+kp("Duración",ini?esc(durTxt(new Date(s.entregadoEn||s.actualizado)-new Date(ini))):"—")+kp("Reportes",R.length):
         (s.ventHasta?kp("Entrega pactada",esc(fecha(s.ventHasta))):"")+kp("Llegada estimada",eta?'<span style="color:'+(tarde?"var(--bad)":"inherit")+'">'+esc(fecha(eta))+'</span>':"—")+kp("Avance",ini?Math.round(P.pct)+" %"+(P.last&&P.last.ubicacion?'<span class="muted small" style="display:block;font-weight:400">'+esc(P.last.ubicacion)+'</span>':""):"0 %")+kp("Último reporte",s.actualizado?"hace "+esc(hace(s.actualizado))+'<span class="muted small" style="display:block;font-weight:400">'+R.length+" reportes</span>":"—"))})()+'</div>'+progHtml(s,R)+
-    '<div class="dact"><div class="dact1">'+(!arch&&ED()?'<button class="btn primary" data-rep="'+esc(s.id)+'">'+svgI("pin",18)+' Nuevo reporte</button>'+'<button class="btn okb" id="regEntrega" title="Cierra el servicio con firma y foto de precintos">✅ Registrar entrega</button>':"")+(s.estado!=="entregado"&&!esPre(s)&&isOper()?'<button class="btn" data-vmapa="'+esc(s.id)+'">🗺 Ver en el mapa</button>':"")+(!arch&&ED()&&tieneParadas(s)?'<button type="button" class="btn" data-spar="'+esc(s.id)+'">'+paradaBtnTxt(s)+'</button>':"")+(ED()&&!arch?'<button class="btn" id="openAviso" title="Informar algo de la vía antes de que lleguen">⚠ Aviso de vía</button>':"")+'</div>'+(ED()?'<div class="dact2"><button class="btn" data-edit="'+esc(s.id)+'">'+ICN.edit+' Editar servicio</button><button class="btn danger" data-cierre="'+esc(s.id)+'" title="Último reporte al cliente con el motivo; el servicio pasa al historial">⛔ Suspender o cancelar</button><button class="btn" data-dup="'+esc(s.id)+'" title="Crear un servicio nuevo con los mismos datos">⧉ Duplicar servicio</button><button class="btn binf" data-inf="'+esc(s.id)+'" title="Informe con todos los reportes del servicio (PDF)">📄 Descargar informe</button>'+(s.estado==="entregado"?'<button class="btn primary bcump" data-cumplido="'+esc(s.id)+'" title="Cumplido de entrega: recibió, firma, fechas y horas (respaldo de pago del custodio o chofer)">🧾 Descargar cumplido</button>':"")+'</div>':"")+'</div>'+
+    '<div class="dact"><div class="dact1">'+(!arch&&ED()?'<button class="btn primary" data-rep="'+esc(s.id)+'">'+svgI("pin",18)+' Nuevo reporte</button>'+'<button class="btn okb" id="regEntrega" title="Cierra el servicio con firma y foto de precintos">✅ Registrar entrega</button>':"")+(s.estado!=="entregado"&&!esPre(s)&&isOper()?'<button class="btn" data-vmapa="'+esc(s.id)+'">🗺 Ver en el mapa</button>':"")+(!arch&&ED()&&tieneParadas(s)?'<button type="button" class="btn" data-spar="'+esc(s.id)+'">'+paradaBtnTxt(s)+'</button>':"")+(ED()&&!arch?'<button class="btn" id="openAviso" title="Informar algo de la vía antes de que lleguen">⚠ Aviso de vía</button>':"")+'</div>'+(ED()?'<div class="dact2"><button class="btn" data-edit="'+esc(s.id)+'">'+ICN.edit+' Editar servicio</button><button class="btn" data-etq="'+esc(s.id)+'">🏷️ Imprimir etiquetas</button><button class="btn danger" data-cierre="'+esc(s.id)+'" title="Último reporte al cliente con el motivo; el servicio pasa al historial">⛔ Suspender o cancelar</button><button class="btn" data-dup="'+esc(s.id)+'" title="Crear un servicio nuevo con los mismos datos">⧉ Duplicar servicio</button><button class="btn binf" data-inf="'+esc(s.id)+'" title="Informe con todos los reportes del servicio (PDF)">📄 Descargar informe</button>'+(s.estado==="entregado"?'<button class="btn primary bcump" data-cumplido="'+esc(s.id)+'" title="Cumplido de entrega: recibió, firma, fechas y horas (respaldo de pago del custodio o chofer)">🧾 Descargar cumplido</button>':"")+'</div>':"")+'</div>'+
     (ED()?'<div class="resend"><span class="lbl">Compartir servicio · reenviar último reporte</span><div class="rsb io"><button class="btn io" data-pub="'+esc(s.id)+'" title="Enlace público para el cliente" aria-label="Enlace público para el cliente">🔗</button><button class="btn io" id="openRe"'+(R.length?"":" disabled")+' title="Reenviar por correo" aria-label="Reenviar por correo">'+ICN.mail+'</button><button class="btn io wa-s" id="waShare"'+(lic("whatsapp")?"":" hidden")+(R.length?"":" disabled")+' title="Reenviar por WhatsApp" aria-label="Reenviar por WhatsApp">'+ICN.wa+'</button><button class="btn io tg-s" id="tgShare"'+(lic("telegram")?"":" hidden")+(R.length?"":" disabled")+' title="Reenviar por el bot de Telegram" aria-label="Reenviar por Telegram">'+ICN.tg+'</button>'+'<button class="btn io" id="smsShare"'+(lic("sms")?"":" hidden")+' title="Enviar por SMS (pasarela) a los destinatarios seleccionados · máx. 150 caracteres" aria-label="Enviar por SMS">'+ICN.sms+'</button>'+'</div><label class="cvis"><span class="cvt"><b>Contacto para visitantes</b><span class="muted small">'+(s.contactoVisitante!==false?"Los visitantes ven llamar, WhatsApp, Telegram y copiar":"Oculto: los visitantes no ven los botones de contacto")+'</span></span><input type="checkbox" class="swi" role="switch" data-cvis="'+esc(s.id)+'"'+(s.contactoVisitante!==false?" checked":"")+' aria-label="Mostrar botones de contacto a los visitantes"></label></div>':visitaBox(s,u))+'</article>';
   var now='<div class="now nowb nv-'+nv+'"><span class="lbl">Ubicación actual</span><b>'+esc(s.ubicacion||"Sin reportar")+'</b>'+(u?'<span class="nvt nvt-'+nv+'">'+esc(novTxt(u)||"Sin novedad")+'</span>':"")+'<span class="muted small">'+(s.coords?'<span class="mono">'+esc(s.coords)+'</span> · ':"")+esc(fecha(s.actualizado))+(m?' · <a href="'+m+'" target="_blank" rel="noopener">Ver en mapa ↗</a>':"")+'</span></div>'+vivoBox(s);head=head.replace("%%NOW%%",now);now="";
   var tabs='<div class="seg dtabs" role="tablist">'+[["rep","Reportes · "+R.length],["datos","Datos del servicio"]].concat(ED()?[["mail","Destinatarios"]]:[]).map(function(t){return '<button type="button" role="tab" data-dtab="'+t[0]+'" aria-pressed="'+(tab===t[0])+'">'+t[1]+'</button>'}).join("")+'</div>';
@@ -6089,6 +6136,7 @@ function modalHtml(){
   else if(st.modal==="ruta")c=rutaForm();
   else if(st.modal==="punto")c=puntoForm();
   else if(st.modal==="aviso")c=avisoForm();   else if(st.modal==="cierre")c=cierreForm();
+  else if(st.modal==="etq")c=etqForm();
   else if(st.modal==="reset")c=resetForm();
   else if(st.modal==="pkpedir")c=pkPedirHtml();
   else if(st.modal==="pwd")c=pwdHtml();
@@ -6525,6 +6573,8 @@ app.addEventListener("click",function(e){
   if(t.id==="ciBuscar"){geoAuto("city",true);return}
   if(t.id==="ptGps"){if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(function(p){st.d.punto=st.d.punto||{};st.d.punto.coords=p.coords.latitude.toFixed(6)+", "+p.coords.longitude.toFixed(6);render()},function(){toast("No se pudo obtener la ubicación.")},{enableHighAccuracy:true,timeout:15000});return}
   if(t.id==="openAviso"){st.d.aviso={nivel:"prec"};st.err="";st.modal="aviso";render();return}
+  if(t.dataset&&t.dataset.etq!=null){st.selId=t.dataset.etq;var s0=srvById(st.selId)||{};st.d.etq={n:Math.max(1,Math.min(200,parseInt(String(s0.bultos||"").replace(/\D/g,""),10)||1))};st.err="";st.modal="etq";render();return}
+  if(t.id==="etqPdf"){etqDescargar();return}
   if(t.dataset&&t.dataset.cierre!=null){st.selId=t.dataset.cierre;st.d.cierre={tipo:"suspendido",motivo:""};st.err="";st.modal="cierre";render();return}
   if(t.dataset&&t.dataset.tgs!=null){tgsCargar(t.dataset.tgs);return}
   if(t.dataset&&t.dataset.dossub!=null){st.dosSub=t.dataset.dossub;if(st.dosSub==="tgs")tgsCargar("");if(st.dos){st.dos.msg="";st.dos.probando=null;st.dos.uri=null;st.dos.pkq=null}render();return}

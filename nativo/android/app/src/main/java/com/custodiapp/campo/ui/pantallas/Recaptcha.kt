@@ -39,7 +39,7 @@ setInterval(function(){try{var f=document.querySelector('iframe[src*="bframe"]')
     val principal = Handler(Looper.getMainLooper())
     var desafio by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     // 1.4.1 (captura del dueño: «el captcha no se ve»): el desafío de imágenes necesita ~600 dp; el cuadro fijo de 90 dp lo cortaba
-    AndroidView(modifier = if (pantalla) Modifier.fillMaxSize() else Modifier.fillMaxWidth().height(if (v3) 1.dp else if (desafio) 620.dp else 90.dp), factory = { ctx ->
+    AndroidView(modifier = if (pantalla) Modifier.fillMaxSize() else Modifier.fillMaxWidth().height(if (v3) 1.dp else if (desafio) 620.dp else 104.dp), factory = { ctx ->
         WebView(ctx).apply {
             settings.javaScriptEnabled = true; settings.domStorageEnabled = true
             setBackgroundColor(0)

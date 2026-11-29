@@ -7,6 +7,23 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 
 
 
+## App 1.5.31 · 29 de noviembre de 2026 (Claude) — Captcha en ventana emergente
+
+- **Pedido**: «abrir el botón del captcha en un popup».
+- «No soy un robot» abre una ventana emergente centrada, del ancho de la pantalla con margen, con título y ✕ (antes era una pantalla completa casi vacía).
+- La ventana mide 104 dp y crece sola a 620 dp si Google pide el desafío de imágenes.
+
+## Servidor 1.9.104 · 29 de noviembre de 2026 (Claude) — Etiquetas en la web, fallos de la app, Firebase con la app nativa
+
+- **Web**: «🏷️ Imprimir etiquetas» en el servicio.
+  - La ventana trae vista previa y cantidad (por omisión, los bultos).
+  - Descarga un PDF con páginas de 10 × 15 cm (`etqSvg`, `etqPdf`; JPEG por página como los demás PDF), igual a la etiqueta de la app.
+  - Problema: el QR ya traía ancho y alto, y quedaban repetidos (SVG inválido). Se quitan antes de colocarlo.
+- **Servidor**:
+  - `app_fallo` guarda en la bitácora el resumen en `detalle` (255) y la pila en `despues` (4000);
+  - `fcm_leer_google_services` acepta la app nativa (`appIdNativa`, `apiKeyNativa`).
+- **Pruebas**: `v19104_etiquetas.js` (4/4) y `v19104_app_fallo.js` (6/6).
+
 ## App 1.5.30 + servidor 1.9.104 (en preparación) · 29 de noviembre de 2026 (Claude) — Auditoría, segunda vuelta: custodio, tableta, fallos, firma y avisos al instante
 
 - **Auditoría**: se agregaron 13 capturas.

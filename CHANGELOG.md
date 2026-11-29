@@ -2,6 +2,12 @@
 
 El detalle de cada versión, con los problemas encontrados y los pendientes, está en `docs/BITACORA.md`. Los informes de auditoría están en `docs/auditoria/`.
 
+## 1.9.104 (29-nov-2026)
+
+- Web: etiquetas adhesivas de 10 × 15 cm por bulto (PDF). Prueba `v19104_etiquetas.js` 4/4.
+- Servidor: `app_fallo` (cierres de la app a la bitácora); Firebase acepta la app nativa `com.custodiapp.campo`. Prueba `v19104_app_fallo.js` 6/6.
+- Apps 1.5.24 a 1.5.30: mapa de personas con GPS, acordeones, marcar puntos en el mapa, escanear guía, etiquetas, auditoría visual, registro de cierres, firma fija y avisos al instante.
+
 ## 1.9.103 (29-nov-2026)
 
 - Servidor: passkeys dentro de la app Android (`/.well-known/assetlinks.json`, origen `android:apk-key-hash`). Prueba `v19103_passkey_app.php` 9/9.

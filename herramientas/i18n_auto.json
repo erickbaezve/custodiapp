@@ -27208,5 +27208,40 @@
 "⏸ Suspendido",
 "⏸ Suspended",
 "⏸ Suspenso"
+],
+[
+"Escanee para rastrear",
+"Scan to track",
+"Escaneie para rastrear"
+],
+[
+"Etiqueta adhesiva de 10 × 15 cm (4×6\"), la de las impresoras térmicas. Se descarga un PDF del tamaño exacto: ábralo e imprímalo en su impresora de etiquetas.",
+"10 × 15 cm (4×6\") adhesive label, the size of thermal printers. A PDF of the exact size is downloaded: open it and print it on your label printer.",
+"Etiqueta adesiva de 10 × 15 cm (4×6\"), a das impressoras térmicas. É baixado um PDF do tamanho exato: abra-o e imprima na sua impressora de etiquetas."
+],
+[
+"No se pudieron generar las etiquetas.",
+"The labels could not be generated.",
+"Não foi possível gerar as etiquetas."
+],
+[
+"PARA",
+"TO",
+"PARA"
+],
+[
+"Imprimir etiquetas",
+"Print labels",
+"Imprimir etiquetas"
+],
+[
+"Etiquetas (una por bulto)",
+"Labels (one per package)",
+"Etiquetas (uma por volume)"
+],
+[
+"Generando etiquetas…",
+"Generating labels…",
+"Gerando etiquetas…"
 ]
 ]
