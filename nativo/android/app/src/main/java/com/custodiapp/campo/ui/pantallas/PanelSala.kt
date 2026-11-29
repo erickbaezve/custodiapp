@@ -97,6 +97,7 @@ import com.custodiapp.campo.data.fichasPendientes
 import com.custodiapp.campo.data.inicioRuta
 import com.custodiapp.campo.data.mensajes
 import com.custodiapp.campo.data.parCoords
+import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.material.icons.rounded.PhotoLibrary
@@ -171,8 +172,27 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
             }
         }
     }
+    // 1.5.12: menú lateral (hamburguesa) como el del custodio, con lo de la sala
+    val cajon = androidx.compose.material3.rememberDrawerState(androidx.compose.material3.DrawerValue.Closed); val alcM = rememberCoroutineScope(); val ctxM = LocalContext.current
+    var catM by remember { mutableStateOf<String?>(null) }; catM?.let { PantallaCatalogo(e, it) { catM = null } }
+    androidx.compose.material3.ModalNavigationDrawer(drawerState = cajon, drawerContent = {
+        MenuLateral(e, cerrar = { alcM.launch { cajon.close() } }, misDatos = {}, chat = {}, sincronizar = { alcM.launch { Campo.sincronizar() } }, salir = salir, cambiarIdioma = {}, sala = true, extras = {
+            fun ir(f: () -> Unit) { alcM.launch { cajon.close() }; f() }
+            if (!visitante) {
+                Item(Icons.Rounded.TaskAlt, stringResource(R.string.sala_aprobar), insignia = if (pend.isNotEmpty()) pend.size.toString() else null) { ir { sec = "aprobar" } }
+                Item(Icons.AutoMirrored.Rounded.Chat, stringResource(R.string.sala_chat), insignia = chats.sumOf { it.noLeido }.takeIf { it > 0 }?.toString()) { ir { sec = "chat" } }
+                Item(androidx.compose.material.icons.Icons.Rounded.Shield, stringResource(R.string.reg_custodios)) { ir { registros("custodios") } }
+                Item(Icons.Rounded.Badge, stringResource(R.string.reg_choferes)) { ir { registros("choferes") } }
+                Item(Icons.Rounded.LocalShipping, stringResource(R.string.reg_camiones)) { ir { registros("camiones") } }
+                Item(Icons.Rounded.Business, stringResource(R.string.reg_clientes)) { ir { catM = "clientes" } }
+                Item(Icons.Rounded.Email, stringResource(R.string.reg_destinatarios)) { ir { catM = "destinatarios" } }
+                Item(Icons.Rounded.Badge, stringResource(R.string.cambios_datos), insignia = if (fichas.isNotEmpty()) fichas.size.toString() else null) { ir { sec = "mas" } }
+            }
+            Item(Icons.AutoMirrored.Rounded.OpenInNew, stringResource(R.string.abrir_web)) { ir { try { ctxM.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Campo.almacen.servidor))) } catch (x: Exception) {} } }
+        })
+    }) {
     Scaffold(
-        topBar = { TopAppBar(title = { Column {
+        topBar = { TopAppBar(navigationIcon = { androidx.compose.material3.IconButton({ alcM.launch { cajon.open() } }) { Icon(Icons.Rounded.Menu, stringResource(R.string.menu)) } }, title = { Column {
                 Text(stringResource(R.string.sala_titulo), style = MaterialTheme.typography.titleLargeEmphasized)
                 Text(Campo.almacen.nombre + " · " + stringResource(when (rol) { "admin" -> R.string.rol_admin; "operador" -> R.string.rol_operador; else -> R.string.rol_visitante }) +
                     (if (visitante) " · " + stringResource(R.string.solo_lectura) else ""), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -205,6 +225,7 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
                 }
             }
         }
+    }
     }
 }
 
@@ -456,7 +477,8 @@ fun PantallaServicioSala(e: Estado, sid: String, volver: () -> Unit, historial: 
         LazyColumn(Modifier.fillMaxSize().padding(top = pad.calculateTopPadding()), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 120.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             item { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { com.custodiapp.campo.ui.GuiaBarras(s.numero); com.custodiapp.campo.ui.Sellos(s.precintos, stringResource(R.string.sin_precinto), stringResource(R.string.precinto)) } }
             item {
-                val (fondo, tinta) = com.custodiapp.campo.ui.colorEstado(s.estado)
+                // 1.5.12: cada estado con su color fuerte (entregado verde, en ruta azul, detenido naranja, novedad rojo, cargue ámbar)
+                val (fondo, tinta) = if (s.estado == "programado") com.custodiapp.campo.ui.colorEstado(s.estado) else com.custodiapp.campo.ui.colorFuerte(s.estado)
                 Card(shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = fondo, contentColor = tinta)) {
                     Row(Modifier.padding(16.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         FormaEstado(s.estado, 48); Spacer(Modifier.width(12.dp))
@@ -475,9 +497,11 @@ fun PantallaServicioSala(e: Estado, sid: String, volver: () -> Unit, historial: 
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     if (parCoords(d.optString("coords")) != null) Accion(Icons.Rounded.Map, stringResource(R.string.ver_en_mapa), color = "destino") { mapa() }
                     if (activo && s.enRuta) Accion(Icons.Rounded.Check, stringResource(R.string.registrar_entrega), color = "entrega") { reportar = "Llegada a destino" }
-                    if (activo && s.enRuta) Accion(androidx.compose.material.icons.Icons.Rounded.LocalParking, stringResource(R.string.registrar_parada), color = "ruta") { reportar = "Parada autorizada (programada)" }
+                    // 1.5.12: las paradas como en el panel del custodio: «Paradas · n/N» (azul) y, en una parada, «Reiniciar ruta» (naranja); marca llegada y salida
+                    if (activo && s.enRuta && s.paradas.isNotEmpty()) BotonParadas(s, true) { reportar = "PARADA" }
+                    else if (activo && s.enRuta) Accion(androidx.compose.material.icons.Icons.Rounded.LocalParking, stringResource(R.string.registrar_parada), color = "ruta") { reportar = "Parada autorizada (programada)" }
                     if (activo && !s.enRuta) Accion(Icons.Rounded.Warning, stringResource(R.string.reportar_novedad), color = "novedad") { reportar = "" }
-                    Accion(Icons.Rounded.History, stringResource(R.string.ver_historial)) { historial() }
+                    Accion(Icons.Rounded.History, stringResource(R.string.ver_historial), color = "ruta") { historial() }
                 }
             }
             if (!visitante) item { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { AccionesSalaServicio(e, s, aviso) } }
@@ -509,7 +533,9 @@ fun PantallaServicioSala(e: Estado, sid: String, volver: () -> Unit, historial: 
 private fun FormReporteSala(s: Servicio, aviso: SnackbarHostState, pre: String = "", cerrar: () -> Unit) {
     val ctx = LocalContext.current; val alc = rememberCoroutineScope()
     var ubic by remember { mutableStateOf(s.ubicacion) }; var coords by remember { mutableStateOf(s.d.optString("coords")) }
-    var nov by remember { mutableStateOf(pre) }; var estado by remember { mutableStateOf(if (pre.isNotEmpty()) estadoDe(pre) else if (s.estado in listOf("programado", "entregado")) "cargue" else s.estado) }
+    val par = if (pre == "PARADA") com.custodiapp.campo.data.paradaProx(s) else null
+    val pre2 = when { par == null -> if (pre == "PARADA") "Parada autorizada (programada)" else pre; par.second == "salio" -> com.custodiapp.campo.data.NOV_SALE; else -> com.custodiapp.campo.data.NOV_LLEGA }
+    var nov by remember { mutableStateOf(pre2) }; var estado by remember { mutableStateOf(if (pre2.isNotEmpty()) estadoDe(pre2) else if (s.estado in listOf("programado", "entregado")) "cargue" else s.estado) }
     val entrega = nov == "Llegada a destino"; var recibe by remember { mutableStateOf("") }; var recibeDoc by remember { mutableStateOf("") }
     var det by remember { mutableStateOf("") }; var verNov by remember { mutableStateOf(false) }; var ocupado by remember { mutableStateOf(false) }; var err by remember { mutableStateOf("") }
     // 1.5.10: fotos del reporte de la sala (se suben al tocarlas, antes de publicar)
@@ -526,6 +552,9 @@ private fun FormReporteSala(s: Servicio, aviso: SnackbarHostState, pre: String =
     ModalBottomSheet(onDismissRequest = cerrar) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).imePadding().padding(start = 20.dp, end = 20.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(R.string.nuevo_reporte_sala), style = MaterialTheme.typography.titleLargeEmphasized)
+            par?.let { (i, a) -> val nombre = s.paradas.getOrNull(i)?.nombre.orEmpty()
+                Card(colors = CardDefaults.cardColors(containerColor = if (a == "salio") Tono.naranja else Tono.azul, contentColor = Color.White), shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
+                    Text((if (a == "salio") stringResource(R.string.reiniciar_ruta) else stringResource(R.string.registrar_parada)) + " · " + (i + 1) + " · " + nombre, Modifier.padding(14.dp), style = MaterialTheme.typography.titleMediumEmphasized) } }
             OutlinedTextField(ubic, { ubic = it }, label = { Text(stringResource(R.string.ubicacion)) }, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large)
             OutlinedTextField(coords, { coords = it }, label = { Text(stringResource(R.string.gps_campo)) }, singleLine = true, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large)
             // 1.5.4: tomar la ubicación del custodio o del chofer (su último reporte con GPS), como «Ubicación del GPS» de la web
@@ -563,7 +592,7 @@ private fun FormReporteSala(s: Servicio, aviso: SnackbarHostState, pre: String =
                 when { ubic.isBlank() -> { err = errUb; return@Button }; nov.isBlank() -> { err = errNov; return@Button } }
                 ocupado = true; err = ""
                 alc.launch {
-                    try { Campo.reporteSala(s.id, ubic.trim(), coords.trim(), if (entrega) "entregado" else estado, nov, det.trim(), recibe.trim(), recibeDoc.trim(), fotos.map { it.first }); cerrar(); aviso.showSnackbar(okTxt) }
+                    try { Campo.reporteSala(s.id, ubic.trim(), coords.trim(), if (entrega) "entregado" else estado, nov, det.trim(), recibe.trim(), recibeDoc.trim(), fotos.map { it.first }, par?.let { (i, a) -> JSONObject().put("a", a).put("i", i).put("n", s.paradas.getOrNull(i)?.nombre.orEmpty()) }); cerrar(); aviso.showSnackbar(okTxt) }
                     catch (x: ErrorApi) { err = if (x.sinRed) ctx.getString(R.string.error_red) else x.message.orEmpty() }
                     ocupado = false
                 }
@@ -606,19 +635,44 @@ fun PantallaChatSala(e: Estado, cid: String, volver: () -> Unit, abrirServicio: 
     }
 }
 
-/** 1.5.2: un servicio en el mapa (su última posición, centrada). */
+/** 1.5.12: un servicio en el mapa con la ruta trazada (salida → paradas → destino), las paradas, el destino y su última posición. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PantallaMapaServicio(e: Estado, sid: String, volver: () -> Unit) {
-    val d = e.docs.optJSONObject("servicios/$sid") ?: run { volver(); return }; val s = Servicio(sid, d); val p = parCoords(d.optString("coords"))
+    val d = e.docs.optJSONObject("servicios/$sid") ?: run { volver(); return }; val s = Servicio(sid, d); val ctx = LocalContext.current
+    val pos = parCoords(d.optString("coords"))
+    val ori = parCoords(d.optString("origenCoords")) ?: parCoords(com.custodiapp.campo.data.coordCiudad(e.docs, s.origen))
+    val des = parCoords(d.optString("destCoords")) ?: parCoords(com.custodiapp.campo.data.coordCiudad(e.docs, s.destino))
+    val par = (0 until (d.optJSONArray("paradasP")?.length() ?: 0)).mapNotNull { d.optJSONArray("paradasP")?.optJSONObject(it)?.optString("coords")?.let { c -> parCoords(c) } }
+    var ruta by remember { mutableStateOf<List<Pair<Double, Double>>>(emptyList()) }
+    LaunchedEffect(sid) { if (ori != null && des != null) ruta = try {
+        com.custodiapp.campo.data.rutaDe(Campo.api.post("nav_ruta", JSONObject().put("servicioId", sid).put("desde", org.json.JSONArray().put(ori.first).put(ori.second)).put("hasta", org.json.JSONArray().put(des.first).put(des.second)), 30000)).puntos
+    } catch (x: Exception) { listOf(ori) + par + listOf(des) } }
+    val dens = ctx.resources.displayMetrics.density
+    fun punto(color: Int, tamDp: Int, icono: Int?): android.graphics.drawable.Drawable { val t = (tamDp * dens).toInt()
+        val b = android.graphics.Bitmap.createBitmap(t, t, android.graphics.Bitmap.Config.ARGB_8888); val cv = android.graphics.Canvas(b)
+        cv.drawCircle(t / 2f, t / 2f, t / 2f, android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { this.color = android.graphics.Color.WHITE })
+        cv.drawCircle(t / 2f, t / 2f, t / 2f - t * .12f, android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { this.color = color })
+        icono?.let { androidx.core.content.ContextCompat.getDrawable(ctx, it)?.mutate()?.apply { setTint(android.graphics.Color.WHITE); setBounds((t * .25f).toInt(), (t * .25f).toInt(), (t * .75f).toInt(), (t * .75f).toInt()); draw(cv) } }
+        return android.graphics.drawable.BitmapDrawable(ctx.resources, b) }
+    var ajustado by remember { mutableStateOf(false) }
     Scaffold(topBar = { TopAppBar(title = { Column { Text(s.rutaCorta(e.docs), style = MaterialTheme.typography.titleLargeEmphasized); Text(s.ubicacion, style = MaterialTheme.typography.labelMedium, maxLines = 1) } }, navigationIcon = { com.custodiapp.campo.ui.BotonAtras(volver) }) }) { pad ->
         AndroidView(modifier = Modifier.fillMaxSize().padding(pad), factory = { c ->
             org.osmdroid.config.Configuration.getInstance().userAgentValue = c.packageName
-            org.osmdroid.views.MapView(c).apply { setTileSource(org.osmdroid.tileprovider.tilesource.TileSourceFactory.MAPNIK); setMultiTouchControls(true); zoomController.setVisibility(org.osmdroid.views.CustomZoomButtonsController.Visibility.NEVER); controller.setZoom(15.5) }
+            org.osmdroid.views.MapView(c).apply { setTileSource(org.osmdroid.tileprovider.tilesource.TileSourceFactory.MAPNIK); setMultiTouchControls(true); zoomController.setVisibility(org.osmdroid.views.CustomZoomButtonsController.Visibility.NEVER); minZoomLevel = 3.0; controller.setZoom(7.0) }
         }, update = { m ->
             m.overlays.clear()
-            p?.let { pp -> m.overlays.add(org.osmdroid.views.overlay.Marker(m).apply { position = org.osmdroid.util.GeoPoint(pp.first, pp.second); title = s.numero; snippet = s.ubicacion
-                icon = androidx.core.content.ContextCompat.getDrawable(m.context, R.drawable.ic_frente)?.mutate()?.apply { setTint(Tono.morado.toArgb()) } }); m.controller.setCenter(org.osmdroid.util.GeoPoint(pp.first, pp.second)) }
+            fun gp(p: Pair<Double, Double>) = org.osmdroid.util.GeoPoint(p.first, p.second)
+            if (ruta.size >= 2) m.overlays.add(org.osmdroid.views.overlay.Polyline(m).apply { setPoints(ruta.map { gp(it) }); outlinePaint.color = Tono.azul.toArgb(); outlinePaint.strokeWidth = 9f * dens / 2; outlinePaint.strokeCap = android.graphics.Paint.Cap.ROUND })
+            fun marca(p: Pair<Double, Double>, ic: android.graphics.drawable.Drawable, t: String) = m.overlays.add(org.osmdroid.views.overlay.Marker(m).apply { position = gp(p); icon = ic; title = t; setAnchor(org.osmdroid.views.overlay.Marker.ANCHOR_CENTER, org.osmdroid.views.overlay.Marker.ANCHOR_CENTER) })
+            ori?.let { marca(it, punto(Tono.azul.toArgb(), 22, null), s.origen) }
+            par.forEach { marca(it, punto(android.graphics.Color.DKGRAY, 18, null), "P") }
+            des?.let { marca(it, punto(Tono.rojo.toArgb(), 26, null), s.destino) }
+            pos?.let { marca(it, punto(com.custodiapp.campo.ui.colorFuerte(s.estado).first.toArgb(), 36, R.drawable.ic_frente), s.numero) }
+            val todos = listOfNotNull(ori, des, pos) + par + ruta
+            if (!ajustado && todos.isNotEmpty()) { ajustado = ruta.size >= 2 || (ori == null || des == null)
+                val ir = { try { if (todos.size == 1) { m.controller.setZoom(14.0); m.controller.setCenter(gp(todos[0])) } else m.zoomToBoundingBox(org.osmdroid.util.BoundingBox.fromGeoPoints(todos.map { gp(it) }), false, (48 * dens).toInt()) } catch (x: Exception) {} }
+                if (m.width > 0) ir() else m.addOnFirstLayoutListener { _, _, _, _, _ -> ir() } }
             m.invalidate()
         })
     }

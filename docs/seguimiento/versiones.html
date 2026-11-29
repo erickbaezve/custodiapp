@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.99",
+  actual: "1.9.100",
   fechaActual: "24 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.100", fecha: "29 nov 2026", titulo: "Paradas desde la sala + app 1.5.12",
+      chips: [["ok","Pruebas completas"],["ok","Paradas desde la app de la sala"],["ok","App 1.5.12"]],
+      hecho: ["La sala marca llegada y salida de las paradas desde la app.","App 1.5.12: menú lateral, paradas como el custodio, estado con su color, mapa con la ruta trazada."],
+      problemas: ["«Registrar parada» de la sala publicaba el reporte sin marcar la parada: el servidor no recibía qué parada era."],
+      archivos: ["servidor/lib/propuesta.php","pruebas/v1999_propuesta_editar.php","nativo/android (1.5.12)"]
+    },
     {
       v: "1.9.99", fecha: "28 nov 2026", titulo: "La sala trabaja desde la app (apps 1.5.0–1.5.10)",
       chips: [["ok","Pruebas completas"],["ok","Corregir reportes pendientes"],["ok","App 1.5.10"]],

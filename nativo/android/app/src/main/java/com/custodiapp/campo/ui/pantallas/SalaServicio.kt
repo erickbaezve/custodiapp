@@ -115,8 +115,8 @@ internal fun AccionesSalaServicio(e: Estado, s: Servicio, aviso: SnackbarHostSta
     val enlace = enlaceSeguimiento(Campo.almacen.servidor, s)
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (s.estado != "entregado") Accion(Icons.Rounded.Warning, stringResource(R.string.aviso_via), color = "detenido") { avisoVia = true }
-        Accion(Icons.Rounded.Edit, stringResource(R.string.editar_servicio)) { editar = true }
-        if (s.estado == "entregado" && s.tokenPublico.isNotEmpty()) Accion(Icons.Rounded.Download, stringResource(R.string.descargar_informe), tono = true) { abrir(ctx, enlaceCumplido(Campo.almacen.servidor, s)) }
+        Accion(Icons.Rounded.Edit, stringResource(R.string.editar_servicio), color = "cargue") { editar = true }
+        if (s.estado == "entregado" && s.tokenPublico.isNotEmpty()) Accion(Icons.Rounded.Download, stringResource(R.string.descargar_informe), color = "entrega") { abrir(ctx, enlaceCumplido(Campo.almacen.servidor, s)) }
     }
     if (enlace.isNotEmpty()) Seccion(stringResource(R.string.compartir_servicio)) {
         val txt = s.numero.let { if (it.isBlank()) "" else "$it · " } + s.origen.substringBefore(" (") + " → " + s.destino.substringBefore(" (") + "\n" + enlace

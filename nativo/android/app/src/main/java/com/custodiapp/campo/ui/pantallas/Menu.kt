@@ -78,7 +78,7 @@ import kotlinx.coroutines.delay
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun MenuLateral(e: Estado, cerrar: () -> Unit, misDatos: () -> Unit, chat: () -> Unit, sincronizar: () -> Unit, salir: () -> Unit, cambiarIdioma: (String) -> Unit) {
+fun MenuLateral(e: Estado, cerrar: () -> Unit, misDatos: () -> Unit, chat: () -> Unit, sincronizar: () -> Unit, salir: () -> Unit, cambiarIdioma: (String) -> Unit, sala: Boolean = false, extras: (@Composable () -> Unit)? = null) {
     val perfil = e.docs.optJSONObject("perfiles/" + Campo.almacen.uid) ?: org.json.JSONObject()
     val nombre = perfil.optString("nombre").ifEmpty { Campo.almacen.nombre }; val chofer = perfil.optBoolean("chofer")
     val nl = noLeidos(e.docs, chatId(perfil, Campo.almacen.uid)); var ayuda by remember { mutableStateOf(false) }; var acerca by remember { mutableStateOf(false) }
@@ -92,12 +92,14 @@ fun MenuLateral(e: Estado, cerrar: () -> Unit, misDatos: () -> Unit, chat: () ->
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(nombre, style = MaterialTheme.typography.titleMediumEmphasized, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Text(stringResource(if (chofer) R.string.chofer else R.string.custodio), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(if (sala) (when (Campo.almacen.rol) { "admin" -> R.string.rol_admin; "operador" -> R.string.rol_operador; else -> R.string.rol_visitante }) else if (chofer) R.string.chofer else R.string.custodio), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             Spacer(Modifier.height(12.dp))
+            if (!sala) {
             Item(Icons.Rounded.Badge, stringResource(R.string.mis_datos), insignia = if (solicitud?.optString("estado") == "pendiente") "…" else null) { cerrar(); misDatos() }
             Item(Icons.Rounded.Chat, stringResource(R.string.chat_sala), insignia = if (nl > 0) "$nl" else null) { cerrar(); chat() }
+            } else extras?.invoke()
             Item(Icons.Rounded.Sync, stringResource(R.string.sincronizar), detalle = { ChipConexion(e) }) { sincronizar() }
             HorizontalDivider(Modifier.padding(vertical = 10.dp))
             Text(stringResource(R.string.preferencias), style = MaterialTheme.typography.titleSmallEmphasized, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 12.dp, bottom = 8.dp))
@@ -139,7 +141,7 @@ fun MenuLateral(e: Estado, cerrar: () -> Unit, misDatos: () -> Unit, chat: () ->
 }
 
 @Composable
-private fun Item(ic: ImageVector, txt: String, insignia: String? = null, peligro: Boolean = false, detalle: (@Composable () -> Unit)? = null, alTocar: () -> Unit) {
+internal fun Item(ic: ImageVector, txt: String, insignia: String? = null, peligro: Boolean = false, detalle: (@Composable () -> Unit)? = null, alTocar: () -> Unit) {
     val c = if (peligro) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
     NavigationDrawerItem(label = { Column { Text(txt, color = c); detalle?.invoke() } }, selected = false, onClick = alTocar, icon = { Icon(ic, null, tint = c) },
         badge = insignia?.let { { Insignia { Text(it) } } }, modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding))

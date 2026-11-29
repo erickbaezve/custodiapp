@@ -2,6 +2,11 @@
 
 El detalle de cada versión, con los problemas encontrados y los pendientes, está en `docs/BITACORA.md`. Los informes de auditoría están en `docs/auditoria/`.
 
+## 1.9.100 (29-nov-2026)
+
+- Servidor: `reporte_sala` acepta `parada` ({a: llego|salio, i, n}) y la marca con `tgs_parada_marcar`. Prueba `v1999_propuesta_editar.php` (9).
+- App 1.5.12: menú lateral de la sala, paradas como el custodio, colores de estado, mapa con ruta.
+
 ## 1.9.99 (28-nov-2026)
 
 - Servidor: `propuesta_editar` (corregir un reporte pendiente: custodio el suyo, sala cualquiera; solo campos permitidos, deja `editado`) y `propuesta_resolver` con `cambios`. `reporte_sala` acepta hasta 8 fotos ya subidas. Prueba `v1999_propuesta_editar.php` (8).

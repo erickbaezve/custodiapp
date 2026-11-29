@@ -400,7 +400,7 @@ private fun NavegarDividido(s: Servicio, navegar: (String) -> Unit) {
 /** 1.3.1: «Paradas · 2/11 · Próxima: La Parada»: abre una hoja inferior con todas las paradas y su botón «Llegué» / «Salí». */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun BotonParadas(s: Servicio, enRuta: Boolean, marcar: () -> Unit) {
+internal fun BotonParadas(s: Servicio, enRuta: Boolean, marcar: () -> Unit) {
     var abierta by remember { mutableStateOf(false) }
     val P = s.paradas; val prox = P.firstOrNull { it.llego == null || it.salio == null }; val en = prox != null && prox.llego != null
     val (f, esc) = com.custodiapp.campo.ui.rememberRebote()

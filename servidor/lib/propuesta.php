@@ -38,6 +38,9 @@ function reporte_sala($ctx, $in) {
     $co = preg_match('/^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/', str_replace(' ', '', (string) ($in['coords'] ?? ''))) ? str_replace(' ', '', (string) $in['coords']) : '';
     $rep = ['t' => gmdate('Y-m-d\TH:i:s.v\Z'), 'ubicacion' => mb_substr($ub, 0, 200), 'coords' => $co, 'estado' => $est, 'novedadTipo' => mb_substr($nov, 0, 120),
         'novedad' => mb_substr(trim((string) ($in['novedad'] ?? '')), 0, 1000), 'porId' => $ctx['id'], 'porNombre' => (string) (($ctx['perfil']['nombre'] ?? '') ?: ($ctx['nombre'] ?? 'Sala')), 'fotos' => array_values(array_slice(array_filter(array_map('strval', (array) ($in['fotos'] ?? [])), fn($f) => preg_match('/^[A-Za-z0-9_-]{8,64}$/', $f)), 0, 8)), 'fuente' => 'app']; // 1.9.99: fotos ya subidas por la app
+    // 1.9.99: la sala marca la llegada o la salida de una parada (mismo formato que el reporte del custodio; lo aplica tgs_parada_marcar)
+    $pa = $in['parada'] ?? null;
+    if (is_array($pa) && in_array($pa['a'] ?? '', ['llego', 'salio'], true)) $rep['parada'] = ['a' => $pa['a'], 'i' => (int) ($pa['i'] ?? -1), 'n' => mb_substr(trim((string) ($pa['n'] ?? '')), 0, 120)];
     // 1.9.98: la sala registra la entrega desde la app: quién recibe (sin firma en el teléfono)
     $rn = trim((string) ($in['recibeNombre'] ?? '')); if ($rn !== '') { $rep['recibeNombre'] = mb_substr($rn, 0, 120); $rep['recibe'] = $rep['recibeNombre']; $rep['recibeDoc'] = mb_substr(trim((string) ($in['recibeDoc'] ?? '')), 0, 40); $rep['entregaTipo'] = 'completa'; }
     [$rid, $correo] = tgs_publicar($sid, $s, $rep, $ctx['id']);

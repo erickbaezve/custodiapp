@@ -25,5 +25,11 @@ try {
   $r2 = reporte_sala($cA, ['servicioId' => $S, 'ubicacion' => 'Km 5', 'estado' => 'ruta', 'novedadTipo' => 'Sin novedad', 'fotos' => ['abcdef1234567890', 'mala id!', 'x']]);
   $rp = doc_get('servicios/' . $S . '/reportes/' . ($r2['reporteId'] ?? '')) ?: [];
   $T('el reporte de la sala lleva solo las fotos con id válido', ($rp['fotos'] ?? null) === ['abcdef1234567890']);
+  doc_put('servicios/' . $S, array_merge(doc_get('servicios/' . $S), ['estado' => 'ruta', 'paradasP' => [['n' => 'Peaje', 'nombre' => 'Peaje']], 'paradasEst' => []]), 't');
+  reporte_sala($cA, ['servicioId' => $S, 'ubicacion' => 'Peaje', 'estado' => 'detenido', 'novedadTipo' => 'Parada autorizada (programada)', 'parada' => ['a' => 'llego', 'i' => 0, 'n' => 'Peaje']]);
+  $e1 = (doc_get('servicios/' . $S)['paradasEst'][0] ?? []);
+  reporte_sala($cA, ['servicioId' => $S, 'ubicacion' => 'Peaje', 'estado' => 'ruta', 'novedadTipo' => 'Reanuda la marcha tras parada', 'parada' => ['a' => 'salio', 'i' => 0, 'n' => 'Peaje']]);
+  $e2 = (doc_get('servicios/' . $S)['paradasEst'][0] ?? []);
+  $T('la sala marca la llegada y la salida de la parada', !empty($e1['llego']) && empty($e1['salio']) && !empty($e2['salio']));
 } catch (Throwable $e) { $T('excepción: ' . $e->getMessage(), false); }
 echo "\n$ok/$n\n"; exit($ok === $n ? 0 : 1);

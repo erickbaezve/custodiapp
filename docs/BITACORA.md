@@ -7,6 +7,13 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 
 
 
+## Servidor 1.9.100 + app 1.5.12 · 29 de noviembre de 2026 (Claude)
+
+- **Pedidos**: «Entregado debe estar en verde, cada estado tiene su color; no veo los botones en colores; la ruta no se ve trazada»; «menú hamburguesa en la sala como el del custodio»; «las paradas se ejecutan mal en el panel de operador y coordinador».
+- **Servidor 1.9.100**: `reporte_sala` acepta `parada` y la marca (llegada/salida) con `tgs_parada_marcar`, igual que el reporte del custodio. Prueba `v1999_propuesta_editar.php` 9/9.
+- **App 1.5.12**: tarjeta de estado con `colorFuerte` (entregado verde, ruta azul, detenido naranja, novedad rojo, cargue ámbar); botones con color (historial azul, editar ámbar, informe verde); `BotonParadas` del custodio en la sala («Paradas · n/N» → «Reiniciar ruta»), el formulario de la sala muestra la parada y envía `parada`; mapa del servicio con la ruta trazada (`nav_ruta` desde la salida al destino, si falla línea por las paradas), salida, paradas, destino y posición; menú lateral (`MenuLateral` con `sala = true`: aprobar, chat, registros, clientes, destinatarios, cambios de datos, panel web, preferencias y huella).
+- **Versión**: 1.9.100 (version_compare la ordena después de 1.9.99).
+
 ## Servidor 1.9.99 empaquetado + apps 1.5.10 y 1.5.11 · 28 de noviembre de 2026 (Claude)
 
 - **Servidor 1.9.99** empaquetado (3414/3414). `reporte_sala` acepta hasta 8 fotos ya subidas. Suite: fallas previas eran del entorno (servidores de prueba huérfanos ocupando puertos 8089/8098); se cierran antes de correr.
