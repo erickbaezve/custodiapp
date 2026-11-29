@@ -65,6 +65,9 @@ object Vigia {
                     val cid = k.split("/")[1]; L += Aviso("mensaje_de", (despues.optJSONObject("chats/$cid")?.optString("nombre").orEmpty() + ": " + n.optString("texto").ifBlank { "🎤" }).trimStart(':', ' '), k)
                 }
                 k.startsWith("fichacambios/") && n.optString("estado") == "pendiente" -> L += Aviso("ficha", n.optString("nombre"), k)
+                // 1.5.17: solicitudes nuevas de clientes y minutas de turno (estas, para el coordinador)
+                Regex("^solicitudes/[^/]+$").matches(k) && n.optString("estado") == "pendiente" -> L += Aviso("solicitud", n.optString("cliente") + " · " + n.optString("origen").substringBefore(" (") + " → " + n.optString("destino").substringBefore(" ("), k)
+                Regex("^minutas/[^/]+$").matches(k) && Campo.almacen.rol == "admin" && n.optString("uid") != Campo.almacen.uid -> L += Aviso("minuta", n.optString("nombre"), k)
             }
         }
         // una solicitud de «Mis datos» que vuelve a quedar pendiente también avisa
@@ -74,7 +77,7 @@ object Vigia {
 
     fun avisarSala(ctx: Context, antes: JSONObject, despues: JSONObject) {
         avisosSala(antes, despues).take(5).forEach { a ->
-            val t = when (a.tipo) { "por_aprobar" -> ctx.getString(R.string.notif_por_aprobar); "ficha" -> ctx.getString(R.string.cambios_datos); else -> ctx.getString(R.string.notif_mensaje) }
+            val t = when (a.tipo) { "por_aprobar" -> ctx.getString(R.string.notif_por_aprobar); "ficha" -> ctx.getString(R.string.cambios_datos); "solicitud" -> ctx.getString(R.string.notif_solicitud); "minuta" -> ctx.getString(R.string.notif_minuta); else -> ctx.getString(R.string.notif_mensaje) }
             notificar(ctx, 4000 + (a.clave.hashCode() and 0xfff), t, a.texto)
         }
     }
@@ -126,6 +129,16 @@ object Vigia {
         if (System.currentTimeMillis() - desde >= INACT_GRACIA * 60_000L && !p.getBoolean("aviso_sala", false)) {
             p.edit().putBoolean("aviso_sala", true).apply()
             try { Campo.enviarChat(ctx.getString(R.string.inact_sala, min.toInt(), Campo.almacen.ultimaPos.ifBlank { "—" })) } catch (e: Exception) {}
+        }
+    }
+
+    /** 1.5.17: aviso de servicios sin reportar (más de 60 min); un aviso por servicio y por hora. */
+    fun avisarSinReportar(ctx: Context) {
+        val p = ctx.getSharedPreferences("vigia", Context.MODE_PRIVATE)
+        sinReportar(Campo.almacen.docs()).take(5).forEach { (s, m) ->
+            val clave = "sr:" + s.id + ":" + (m / 60)
+            if (!p.getBoolean(clave, false)) { p.edit().putBoolean(clave, true).apply()
+                notificar(ctx, 5000 + (s.id.hashCode() and 0xfff), ctx.getString(R.string.notif_sin_reportar), listOf(s.numero, s.rutaCorta(Campo.almacen.docs()), ctx.getString(R.string.hace_min, m.toInt())).filter { it.isNotBlank() }.joinToString(" · ")) }
         }
     }
 }

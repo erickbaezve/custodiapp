@@ -11,8 +11,8 @@ android {
         applicationId = "com.custodiapp.campo"
         minSdk = 26
         targetSdk = 37
-        versionCode = 35
-        versionName = "1.5.16"
+        versionCode = 36
+        versionName = "1.5.17"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {
@@ -47,6 +47,7 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.biometric:biometric:1.1.0")
+    implementation("androidx.work:work-runtime-ktx:2.10.0") // 1.5.17: avisos de la sala con la app cerrada
     // 1.3.2: biometric trae fragment 1.2, cuya FragmentActivity rechaza los códigos de la cámara y la galería
     // («Can only use lower 16 bits for requestCode»): con fragment 1.8 abren bien (Mis datos, reportes y entrega)
     implementation("androidx.fragment:fragment-ktx:1.8.9")

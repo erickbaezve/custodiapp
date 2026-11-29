@@ -492,3 +492,17 @@ fun cambiosEdicion(o: JSONObject): JSONObject {
 }
 /** Itinerario: programados por fecha y hora de salida (los sin fecha al final). */
 fun itinerario(docs: JSONObject): List<Servicio> = serviciosSala(docs, "programados").sortedWith(compareBy<Servicio> { it.d.optString("salidaProg").ifBlank { "9999" } }.thenBy { it.numero })
+
+/* ---------------- 1.5.17: servicios sin reportar, minutas de turno ---------------- */
+
+/** Servicios en ruta (en ruta, detenido o con novedad) con más de [limite] minutos sin actividad: (servicio, minutos), el más viejo primero. */
+fun sinReportar(docs: JSONObject, limite: Long = 60, ahora: java.time.Instant = java.time.Instant.now()): List<Pair<Servicio, Long>> =
+    serviciosSala(docs, "ruta").filter { it.estado in setOf("ruta", "detenido", "novedad") }.mapNotNull { s ->
+        val ult = listOf(s.d.optString("ultimoRep"), s.actualizado, s.inicioRuta).mapNotNull { t -> try { java.time.Instant.parse(t) } catch (x: Exception) { null } }.maxOrNull() ?: return@mapNotNull null
+        val m = java.time.Duration.between(ult, ahora).toMinutes(); if (m >= limite) s to m else null
+    }.sortedByDescending { it.second }
+/** Minutas de turno (entradas y salidas de los operadores), la más reciente primero. */
+fun minutas(docs: JSONObject): List<Pair<String, JSONObject>> = docs.keys().asSequence().filter { Regex("^minutas/[^/]+$").matches(it) }
+    .mapNotNull { k -> docs.optJSONObject(k)?.let { k.substringAfter('/') to it } }.sortedByDescending { it.second.optString("t") }.toList()
+/** ¿Este operador está en turno? (turno/actual es suyo) */
+fun enTurno(docs: JSONObject, uid: String) = docs.optJSONObject("turno/actual")?.optString("uid") == uid

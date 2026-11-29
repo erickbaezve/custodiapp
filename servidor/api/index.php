@@ -1098,6 +1098,10 @@ case 'reporte_sala': { // 1.9.98 (app 1.5.0): reporte de la sala desde la app, d
     solo_post(); $u = usuario_actual(); if (!in_array($u['rol'], ['admin', 'operador'], true)) err('Sin permiso.', 403); limite('rsala:' . $u['id'], 60, 15);
     require_once __DIR__ . '/../lib/propuesta.php';
     try { responder(reporte_sala(ctx_usuario($u) + ['nombre' => $u['nombre']], entrada())); } catch (DomainException $e) { err($e->getMessage()); } }
+case 'servicio_cerrar': { // 1.9.101 (app 1.5.17): suspender o cancelar el servicio con el último reporte al cliente
+    solo_post(); $u = usuario_actual(); if (!in_array($u['rol'], ['admin', 'operador'], true)) err('Sin permiso.', 403); limite('prop:' . $u['id'], 120, 15);
+    require_once __DIR__ . '/../lib/propuesta.php';
+    try { responder(servicio_cerrar(ctx_usuario($u) + ['nombre' => $u['nombre']], entrada())); } catch (DomainException $e) { err($e->getMessage()); } }
 case 'propuesta_editar': { // 1.9.99 (app 1.5.8): corregir un reporte pendiente (custodio el suyo; sala cualquiera)
     solo_post(); $u = usuario_actual(); if (!in_array($u['rol'], ['admin', 'operador', 'escolta'], true)) err('Sin permiso.', 403); limite('prop:' . $u['id'], 120, 15);
     require_once __DIR__ . '/../lib/propuesta.php';

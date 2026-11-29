@@ -97,6 +97,8 @@ import com.custodiapp.campo.data.fichasPendientes
 import com.custodiapp.campo.data.inicioRuta
 import com.custodiapp.campo.data.mensajes
 import com.custodiapp.campo.data.parCoords
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Inbox
 import androidx.compose.foundation.background
@@ -180,6 +182,10 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
     var verSol by remember { mutableStateOf(false) }; var verAna by remember { mutableStateOf(false) }; var pedir by remember { mutableStateOf(false) }
     if (verSol) PantallaSolicitudes(e, aviso) { verSol = false }; if (verAna) PantallaAnalitica(e) { verAna = false }; if (pedir) DialogoSolicitar(e, aviso) { pedir = false }
     val nSol = remember(e.docs) { solicitudes(e.docs).count { it.second.optString("estado") == "pendiente" } }
+    var verMin by remember { mutableStateOf(false) }; var verMinutas by remember { mutableStateOf(false) }
+    if (verMin) DialogoMinuta(e, aviso) { verMin = false }; if (verMinutas) PantallaMinutas(e) { verMinutas = false }
+    val nMin = remember(e.docs) { if (rol == "admin") com.custodiapp.campo.data.minutas(e.docs).count { !it.second.optBoolean("leida") && it.second.optString("uid") != Campo.almacen.uid } else 0 }
+    LaunchedEffect(Unit) { if (!visitante) com.custodiapp.campo.data.Vigilante.programar(ctxM) }
     androidx.compose.material3.ModalNavigationDrawer(drawerState = cajon, drawerContent = {
         MenuLateral(e, cerrar = { alcM.launch { cajon.close() } }, misDatos = {}, chat = {}, sincronizar = { alcM.launch { Campo.sincronizar() } }, salir = salir, cambiarIdioma = {}, sala = true, extras = {
             fun ir(f: () -> Unit) { alcM.launch { cajon.close() }; f() }
@@ -188,6 +194,8 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
                 Item(Icons.AutoMirrored.Rounded.Chat, stringResource(R.string.sala_chat), insignia = chats.sumOf { it.noLeido }.takeIf { it > 0 }?.toString()) { ir { sec = "chat" } }
                 Item(Icons.Rounded.Inbox, stringResource(R.string.solicitudes), insignia = if (nSol > 0) nSol.toString() else null) { ir { verSol = true } }
                 Item(Icons.Rounded.BarChart, stringResource(R.string.analitica)) { ir { verAna = true } }
+                if (rol == "operador") Item(Icons.Rounded.EditNote, stringResource(R.string.minuta), detalle = { Text(if (com.custodiapp.campo.data.enTurno(e.docs, Campo.almacen.uid)) stringResource(R.string.en_turno_desde, fechaHora(e.docs.optJSONObject("turno/actual")?.optString("desde").orEmpty(), ctxM)) else stringResource(R.string.fuera_turno), style = MaterialTheme.typography.labelSmall) }) { ir { verMin = true } }
+                if (rol == "admin") Item(Icons.Rounded.EditNote, stringResource(R.string.minutas), insignia = nMin.takeIf { it > 0 }?.toString()) { ir { verMinutas = true } }
                 Item(androidx.compose.material.icons.Icons.Rounded.Shield, stringResource(R.string.reg_custodios)) { ir { registros("custodios") } }
                 Item(Icons.Rounded.Badge, stringResource(R.string.reg_choferes)) { ir { registros("choferes") } }
                 Item(Icons.Rounded.LocalShipping, stringResource(R.string.reg_camiones)) { ir { registros("camiones") } }
@@ -261,6 +269,18 @@ private fun ListaServicios(e: Estado, pend: List<Pair<String, JSONObject>>, abri
         androidx.compose.foundation.pager.HorizontalPager(pager, Modifier.fillMaxSize(), beyondViewportPageCount = 1) { pg ->
             val L = listas[pg]
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 120.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                // 1.5.17: alerta de servicios sin reportar hace más de 60 min, con llamar y escribir en un toque
+                if (pg == 0) { val SR = com.custodiapp.campo.data.sinReportar(e.docs); if (SR.isNotEmpty()) item(key = "sinrep") { var abierta by remember { mutableStateOf(false) }; val ctxS = LocalContext.current
+                    Card(onClick = { abierta = !abierta }, shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = Tono.rojo, contentColor = Color.White)) {
+                        Column(Modifier.padding(14.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Rounded.Warning, null); Spacer(Modifier.width(10.dp)); Text(stringResource(R.string.sin_reportar_n, SR.size), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f)); Icon(if (abierta) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown, null) }
+                            if (abierta) SR.forEach { (sv, m) -> Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f).clickable { abrir(sv.id) }) { Text(sv.numero + " · " + sv.rutaCorta(e.docs), style = MaterialTheme.typography.labelLarge, maxLines = 1); Text(listOf(sv.persona("escolta"), stringResource(R.string.hace_min, m.toInt())).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodySmall, maxLines = 1) }
+                                val tel = sv.telefono("escolta").ifBlank { sv.telefono("conductor") }
+                                if (tel.isNotBlank()) androidx.compose.material3.FilledIconButton({ com.custodiapp.campo.ui.abrirUrl(ctxS, "tel:$tel") }, colors = androidx.compose.material3.IconButtonDefaults.filledIconButtonColors(containerColor = Color.White, contentColor = Tono.rojo)) { Icon(Icons.Rounded.Call, null) }
+                            } }
+                        }
+                    } } }
                 if (L.isEmpty()) item { Text(stringResource(R.string.sin_servicios), Modifier.padding(24.dp), style = MaterialTheme.typography.bodyLarge) }
                 if (com.custodiapp.campo.data.Pref.vista == "lista") itemsIndexed(L, key = { _, s -> s.id }) { i, s -> FilaServicioLista(s, e.docs, i, L.size, s.id in conPend) { abrir(s.id) } }
                 else items(L, key = { it.id }) { s ->
@@ -496,12 +516,13 @@ fun PantallaServicioSala(e: Estado, sid: String, volver: () -> Unit, historial: 
             item { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { com.custodiapp.campo.ui.GuiaBarras(s.numero); com.custodiapp.campo.ui.Sellos(s.precintos, stringResource(R.string.sin_precinto), stringResource(R.string.precinto)) } }
             item {
                 // 1.5.12: cada estado con su color fuerte (entregado verde, en ruta azul, detenido naranja, novedad rojo, cargue ámbar)
-                val (fondo, tinta) = if (s.estado == "programado") com.custodiapp.campo.ui.colorEstado(s.estado) else com.custodiapp.campo.ui.colorFuerte(s.estado)
+                val (fondo, tinta) = if (d.optString("cierre").isNotBlank()) com.custodiapp.campo.ui.colorFuerte("novedad") else if (s.estado == "programado") com.custodiapp.campo.ui.colorEstado(s.estado) else com.custodiapp.campo.ui.colorFuerte(s.estado)
                 Card(shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = fondo, contentColor = tinta)) {
                     Row(Modifier.padding(16.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         FormaEstado(s.estado, 48); Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(nombreEstado(s.estado), style = MaterialTheme.typography.titleLargeEmphasized)
+                            Text(when (d.optString("cierre")) { "cancelado" -> stringResource(R.string.cancelado); "suspendido" -> stringResource(R.string.suspendido); else -> nombreEstado(s.estado) }, style = MaterialTheme.typography.titleLargeEmphasized)
+                            if (d.optString("cierreMotivo").isNotBlank()) Text(d.optString("cierreMotivo"), style = MaterialTheme.typography.bodySmall)
                             Text(stringResource(R.string.ultima_ubicacion) + ": " + s.ubicacion.ifBlank { stringResource(R.string.sin_reportar) }, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             if (s.actualizado.isNotBlank()) Text(fechaHora(s.actualizado, ctx), style = MaterialTheme.typography.labelSmall)
                         }

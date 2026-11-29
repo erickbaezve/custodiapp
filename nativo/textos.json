@@ -2793,5 +2793,145 @@
 "Indique la empresa, el origen y el destino.",
 "Enter the company, origin and destination.",
 "Informe a empresa, a origem e o destino."
+],
+"suspender_cancelar": [
+"Suspender o cancelar",
+"Suspend or cancel",
+"Suspender ou cancelar"
+],
+"suspendido": [
+"Suspendido",
+"Suspended",
+"Suspenso"
+],
+"cancelado": [
+"Cancelado",
+"Cancelled",
+"Cancelado"
+],
+"cierre_ayuda": [
+"Se envía un último reporte al cliente por todos los medios con el motivo, y el servicio pasa al historial.",
+"A last report with the reason goes to the client through every channel, and the service moves to history.",
+"Um último relatório com o motivo vai ao cliente por todos os meios, e o serviço passa ao histórico."
+],
+"motivo_campo": [
+"Motivo",
+"Reason",
+"Motivo"
+],
+"enviar_cerrar": [
+"Enviar y cerrar",
+"Send and close",
+"Enviar e encerrar"
+],
+"servicio_cerrado": [
+"Servicio cerrado: se avisó al cliente.",
+"Service closed: the client was notified.",
+"Serviço encerrado: o cliente foi avisado."
+],
+"sin_reportar_n": [
+"%1$d sin reportar hace más de 60 min",
+"%1$d without a report for over 60 min",
+"%1$d sem relatório há mais de 60 min"
+],
+"minuta": [
+"Minuta de turno",
+"Shift log",
+"Ata de turno"
+],
+"minutas": [
+"Minutas de turno",
+"Shift logs",
+"Atas de turno"
+],
+"marcar_entrada": [
+"Enviar minuta y marcar entrada",
+"Send log and clock in",
+"Enviar ata e registrar entrada"
+],
+"marcar_salida": [
+"Enviar minuta y marcar salida",
+"Send log and clock out",
+"Enviar ata e registrar saída"
+],
+"en_turno_desde": [
+"En turno desde %1$s",
+"On shift since %1$s",
+"Em turno desde %1$s"
+],
+"fuera_turno": [
+"Fuera de turno",
+"Off shift",
+"Fora de turno"
+],
+"min_entrada": [
+"Entrada",
+"Clock in",
+"Entrada"
+],
+"min_salida": [
+"Salida",
+"Clock out",
+"Saída"
+],
+"sin_minutas": [
+"Sin minutas todavía.",
+"No logs yet.",
+"Sem atas ainda."
+],
+"complete_campo": [
+"Complete: %1$s",
+"Fill in: %1$s",
+"Preencha: %1$s"
+],
+"mt_recibe": [
+"¿Cómo recibe el turno?",
+"How do you receive the shift?",
+"Como recebe o turno?"
+],
+"mt_servicios": [
+"Servicios en curso que recibe",
+"Ongoing services received",
+"Serviços em curso recebidos"
+],
+"mt_pend_rec": [
+"Pendientes recibidos",
+"Pending items received",
+"Pendências recebidas"
+],
+"mt_resumen": [
+"Resumen de su turno",
+"Summary of your shift",
+"Resumo do seu turno"
+],
+"mt_novedades": [
+"Novedades ocurridas",
+"Incidents",
+"Ocorrências"
+],
+"mt_pend_ent": [
+"Pendientes que entrega",
+"Pending items handed over",
+"Pendências entregues"
+],
+"mt_obs": [
+"Observaciones para el coordinador",
+"Notes for the coordinator",
+"Observações para o coordenador"
+],
+"notif_sin_reportar": [
+"Servicio sin reportar",
+"Service without a report",
+"Serviço sem relatório"
+],
+"notif_solicitud": [
+"Nueva solicitud de servicio",
+"New service request",
+"Nova solicitação de serviço"
+],
+"notif_minuta": [
+"Nueva minuta de turno",
+"New shift log",
+"Nova ata de turno"
 ]
 }

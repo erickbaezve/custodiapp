@@ -55,4 +55,17 @@ class NuevoServicioTest {
         assertEquals("7.89,-72.5", o.optString("origenCoords")); assertEquals(1, o.optJSONArray("paradasP")!!.length()); assertEquals(1, o.optJSONArray("manifiesto")!!.length())
         assertEquals("N1", o.optString("numero")); assertEquals("f1", o.optJSONArray("fotosSoporte")!!.getString(0))
     }
+
+    @Test fun sinReportarYMinutas() {
+        val ahora = java.time.Instant.parse("2026-11-29T12:00:00Z")
+        val d = JSONObject().put("servicios/a", JSONObject("""{"estado":"ruta","inicioRuta":"2026-11-29T09:00:00Z","ultimoRep":"2026-11-29T10:30:00Z"}"""))
+            .put("servicios/b", JSONObject("""{"estado":"ruta","inicioRuta":"2026-11-29T11:30:00Z","ultimoRep":"2026-11-29T11:30:00Z"}"""))
+            .put("servicios/c", JSONObject("""{"estado":"programado"}"""))
+            .put("minutas/m1", JSONObject("""{"t":"2026-11-29T08:00:00Z","tipo":"inicio"}""")).put("minutas/m2", JSONObject("""{"t":"2026-11-29T18:00:00Z","tipo":"entrega"}"""))
+            .put("turno/actual", JSONObject("""{"uid":"op1"}"""))
+        val sr = com.custodiapp.campo.data.sinReportar(d, 60, ahora)
+        assertEquals(listOf("a"), sr.map { it.first.id }); assertEquals(90L, sr[0].second)
+        assertEquals(listOf("m2", "m1"), com.custodiapp.campo.data.minutas(d).map { it.first })
+        assertTrue(com.custodiapp.campo.data.enTurno(d, "op1")); assertTrue(!com.custodiapp.campo.data.enTurno(d, "op2"))
+    }
 }

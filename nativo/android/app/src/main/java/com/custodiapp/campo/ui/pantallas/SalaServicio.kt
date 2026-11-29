@@ -111,11 +111,12 @@ import org.json.JSONObject
 @Composable
 internal fun AccionesSalaServicio(e: Estado, s: Servicio, aviso: SnackbarHostState) {
     val ctx = LocalContext.current; val alc = rememberCoroutineScope()
-    var avisoVia by remember { mutableStateOf(false) }; var editar by remember { mutableStateOf(false) }
+    var avisoVia by remember { mutableStateOf(false) }; var editar by remember { mutableStateOf(false) }; var cierre by remember { mutableStateOf(false) }
     val enlace = enlaceSeguimiento(Campo.almacen.servidor, s)
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (s.estado != "entregado") Accion(Icons.Rounded.Warning, stringResource(R.string.aviso_via), color = "detenido") { avisoVia = true }
         Accion(Icons.Rounded.Edit, stringResource(R.string.editar_servicio), color = "cargue") { editar = true }
+        if (s.estado != "entregado") Accion(Icons.Rounded.Close, stringResource(R.string.suspender_cancelar), color = "novedad") { cierre = true }
         if (s.estado == "entregado" && s.tokenPublico.isNotEmpty()) Accion(Icons.Rounded.Download, stringResource(R.string.descargar_informe), color = "entrega") { abrir(ctx, enlaceCumplido(Campo.almacen.servidor, s)) }
     }
     if (enlace.isNotEmpty()) Seccion(stringResource(R.string.compartir_servicio)) {
@@ -144,6 +145,21 @@ internal fun AccionesSalaServicio(e: Estado, s: Servicio, aviso: SnackbarHostSta
     Destinatarios(e, s, aviso)
     if (avisoVia) DialogoAviso(e, s, aviso) { avisoVia = false }
     if (editar) DialogoNuevoServicio(e, aviso, s) { editar = false }
+    // 1.5.17: suspender o cancelar: último reporte al cliente con el motivo y pasa al historial
+    if (cierre) { var tipo by remember { mutableStateOf("suspendido") }; var motivo by remember { mutableStateOf("") }; var err by remember { mutableStateOf("") }; var ocup by remember { mutableStateOf(false) }
+        AlertDialog(onDismissRequest = { if (!ocup) cierre = false }, icon = { Icon(Icons.Rounded.Close, null, tint = Tono.rojo) }, title = { Text(stringResource(R.string.suspender_cancelar)) },
+            text = { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(stringResource(R.string.cierre_ayuda), style = MaterialTheme.typography.bodySmall)
+                val T = listOf("suspendido" to R.string.suspendido, "cancelado" to R.string.cancelado)
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) { T.forEachIndexed { i, (k, r) -> SegmentedButton(tipo == k, { tipo = k }, SegmentedButtonDefaults.itemShape(i, T.size)) { Text(stringResource(r)) } } }
+                OutlinedTextField(motivo, { motivo = it; err = "" }, label = { Text(stringResource(R.string.motivo_campo)) }, minLines = 3, modifier = Modifier.fillMaxWidth())
+                if (err.isNotEmpty()) Text(err, color = MaterialTheme.colorScheme.error)
+            } },
+            confirmButton = { androidx.compose.material3.Button(onClick = { if (motivo.isBlank()) return@Button; ocup = true; alc.launch {
+                try { Campo.cerrarServicio(s.id, tipo, motivo.trim()); cierre = false; aviso.showSnackbar(ctx.getString(R.string.servicio_cerrado)) }
+                catch (x: com.custodiapp.campo.data.ErrorApi) { err = if (x.sinRed) ctx.getString(R.string.error_red) else x.message.orEmpty() }; ocup = false } },
+                enabled = motivo.isNotBlank() && !ocup, colors = ButtonDefaults.buttonColors(containerColor = Tono.rojo, contentColor = Color.White)) { Text(stringResource(R.string.enviar_cerrar)) } },
+            dismissButton = { TextButton({ cierre = false }, enabled = !ocup) { Text(stringResource(R.string.cancelar)) } }) }
 }
 
 private fun copiar(ctx: Context, t: String) { (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText(ctx.getString(R.string.copiar_enlace), t)) }

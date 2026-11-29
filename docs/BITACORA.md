@@ -7,6 +7,14 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 
 
 
+## Servidor 1.9.101 + app 1.5.17 · 29 de noviembre de 2026 (Claude) — Suspender o cancelar, sin reportar, minutas y avisos
+
+- **Pedido**: «hazlo (avisos, sin reportar, suspender o cancelar) y también la minuta en operadores; esa minuta la ve el coordinador».
+- **Servidor 1.9.101**: `servicio_cerrar` (propuesta.php + api): último reporte al cliente por el camino normal de la sala (como novedad: «Servicio suspendido/cancelado» con el motivo, sin aviso de entrega) y el servicio pasa al historial (estado entregado + `cierre`, `cierreMotivo`, `cierreEn`, `cierrePor`). Pruebas en `v1999_propuesta_editar.php` (13/13).
+- **Web**: botón «⛔ Suspender o cancelar» junto a «Editar servicio» (ventana con tipo y motivo; `st.db.cerrarServicio` en rcc-offline.js); las listas muestran «⛔ Cancelado» / «⏸ Suspendido» en lugar de «Entregado» (`cierreLab`). Textos en es/en/pt.
+- **App 1.5.17**: «Suspender o cancelar» (rojo) en el servicio; alerta roja «N sin reportar hace más de 60 min» arriba de En ruta, con llamar al custodio; minuta de turno del operador (entrada/salida, mismos campos que la web; `turno/actual`), «Minutas de turno» para el coordinador con contador de no leídas; avisos con la app cerrada (`Vigilante`, WorkManager cada 15 min: por aprobar, mensajes, solicitudes, minutas y sin reportar). Prueba `NuevoServicioTest.sinReportarYMinutas`.
+- **Límite**: Android no deja revisar más seguido que cada 15 min con la app cerrada; para avisos instantáneos hace falta Firebase en la app (pendiente).
+
 ## App 1.5.16 · 29 de noviembre de 2026 (Claude) — Barra alineada con el «+», solicitudes, analítica y solicitar servicio
 
 - **Pedidos**: «alinea el menú flotante con el botón +, sin diferencia de espacio ni tamaño»; «¿qué menús adicionales de la web para operador y coordinador?».

@@ -79,3 +79,25 @@ function propuesta_editar($ctx, $in) {
     $d = propuesta_aplicar($path, $d, $in['cambios'], $ctx);
     return ['ok' => true];
 }
+
+/**
+ * 1.9.101 (app 1.5.17): «Suspender o cancelar» el servicio. Sale un último reporte al cliente por todos los medios (el camino normal
+ * de la sala, como novedad, para que no se envíe el aviso de entrega) con el motivo, y el servicio pasa al historial marcado
+ * como suspendido o cancelado (estado entregado + cierre).
+ */
+function servicio_cerrar($ctx, $in) {
+    if (!in_array($ctx['rol'] ?? '', ['admin', 'operador'], true)) throw new DomainException('Sin permiso.');
+    $tipo = (string) ($in['tipo'] ?? ''); if (!in_array($tipo, ['suspendido', 'cancelado'], true)) throw new DomainException('Indique si el servicio se suspende o se cancela.');
+    $mot = trim((string) ($in['motivo'] ?? '')); if ($mot === '') throw new DomainException('Indique el motivo.');
+    $sid = preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($in['servicioId'] ?? '')); $s = $sid !== '' ? doc_get('servicios/' . $sid) : null;
+    if (!$s) throw new DomainException('El servicio ya no existe.');
+    if (($s['estado'] ?? '') === 'entregado') throw new DomainException('El servicio ya está cerrado.');
+    $r = reporte_sala($ctx, ['servicioId' => $sid, 'ubicacion' => trim((string) ($in['ubicacion'] ?? '')) ?: (($s['ubicacion'] ?? '') ?: ($s['origen'] ?? '—')), 'coords' => $in['coords'] ?? ($s['coords'] ?? ''),
+        'estado' => 'novedad', 'novedadTipo' => $tipo === 'suspendido' ? 'Servicio suspendido' : 'Servicio cancelado', 'novedad' => mb_substr($mot, 0, 1000)]);
+    $s = doc_get('servicios/' . $sid) ?: $s; $t = gmdate('Y-m-d\TH:i:s.v\Z');
+    db()->beginTransaction();
+    doc_put('servicios/' . $sid, array_merge($s, ['estado' => 'entregado', 'cierre' => $tipo, 'cierreMotivo' => mb_substr($mot, 0, 500), 'cierreEn' => $t,
+        'cierrePor' => (string) (($ctx['perfil']['nombre'] ?? '') ?: ($ctx['nombre'] ?? 'Sala')), 'entregadoEn' => $t, 'actualizado' => $t]), $ctx['id']);
+    db()->commit();
+    return ['ok' => true, 'cierre' => $tipo, 'reporteId' => $r['reporteId'] ?? null];
+}

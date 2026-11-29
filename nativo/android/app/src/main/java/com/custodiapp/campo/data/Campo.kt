@@ -90,6 +90,16 @@ object Campo {
         if (x.status == 404) throw ErrorApi(404, x.codigo, appCtx?.getString(com.custodiapp.campo.R.string.servidor_viejo) ?: (x.message ?: "404")) else throw x }
     /** 1.5.8: corregir un reporte pendiente (r=propuesta_editar; custodio el suyo, sala cualquiera). */
     suspend fun editarPropuesta(path: String, cambios: JSONObject): JSONObject { val r = nuevo404 { api.post("propuesta_editar", JSONObject().put("path", path).put("cambios", cambios)) }; pronto(); return r }
+    /** 1.5.17: suspender o cancelar el servicio (r=servicio_cerrar): último reporte al cliente y pasa al historial. */
+    suspend fun cerrarServicio(sid: String, tipo: String, motivo: String): JSONObject { val r = nuevo404 { api.post("servicio_cerrar", JSONObject().put("servicioId", sid).put("tipo", tipo).put("motivo", motivo)) }; pronto(); return r }
+    /** 1.5.17: minuta de turno del operador (igual que la web): entrada o salida con sus campos; el coordinador la ve en «Minutas». */
+    fun minuta(entrada: Boolean, campos: JSONObject) {
+        val t = ahoraIso(); val docs = almacen.docs()
+        val activos = docs.keys().asSequence().filter { Regex("^servicios/[^/]+$").matches(it) }.count { docs.optJSONObject(it)?.optString("estado") != "entregado" }
+        encolarDoc("set", "minutas/" + nuevoId(), JSONObject().put("uid", almacen.uid).put("nombre", almacen.nombre).put("tipo", if (entrada) "inicio" else "entrega").put("t", t)
+            .put("campos", campos).put("activos", activos).put("leida", false).put("inicioTurno", if (entrada) t else docs.optJSONObject("turno/actual")?.optString("desde").orEmpty()))
+        encolarDoc("set", "turno/actual", if (entrada) JSONObject().put("uid", almacen.uid).put("nombre", almacen.nombre).put("desde", t) else JSONObject().put("uid", "").put("nombre", "").put("desde", ""))
+    }
     fun esSala(): Boolean = almacen.rol in setOf("admin", "operador", "visitante")
 
     /** Paso 2: sin código pide que se envíe uno; con código entra. Devuelve la respuesta (requiere_codigo o token). */

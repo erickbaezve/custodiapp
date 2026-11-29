@@ -633,6 +633,7 @@ try { (function () { var tm = localStorage.getItem("rcc_tema") || "auto", hh = n
     licencia: function () { return api("licencia"); },
     correoConfig: function (d) { return d ? api("correo_config", d, { timeout: 60000 }) : api("correo_config"); },
     usoServidor: function () { return api("uso_servidor"); },
+    cerrarServicio: function (b) { return api("servicio_cerrar", b); }, // 1.9.101: suspender o cancelar
     traerReportes: function (id) { return api("reportes_servicio", { id: id }).then(function (r) { return aplicar({ docs: r.docs || [] }, []).then(function () { notify(); return (r.docs || []).length; }); }); }, // 1.6.82
     optimizar: function (d) { return api("optimizar", d, { timeout: 120000 }); },
     telegram: function (x) { return api("telegram_prueba", x || {}); },

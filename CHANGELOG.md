@@ -2,6 +2,11 @@
 
 El detalle de cada versión, con los problemas encontrados y los pendientes, está en `docs/BITACORA.md`. Los informes de auditoría están en `docs/auditoria/`.
 
+## 1.9.101 (29-nov-2026)
+
+- Servidor: `servicio_cerrar` (suspender o cancelar con último reporte al cliente). Web: botón y etiquetas Suspendido/Cancelado. Prueba `v1999_propuesta_editar.php` (13).
+- App 1.5.17: suspender o cancelar, alerta sin reportar, minutas de turno, avisos en segundo plano.
+
 ## 1.9.100 (29-nov-2026)
 
 - Servidor: `reporte_sala` acepta `parada` ({a: llego|salio, i, n}) y la marca con `tgs_parada_marcar`. Prueba `v1999_propuesta_editar.php` (9).

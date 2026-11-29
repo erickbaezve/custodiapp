@@ -31,5 +31,12 @@ try {
   reporte_sala($cA, ['servicioId' => $S, 'ubicacion' => 'Peaje', 'estado' => 'ruta', 'novedadTipo' => 'Reanuda la marcha tras parada', 'parada' => ['a' => 'salio', 'i' => 0, 'n' => 'Peaje']]);
   $e2 = (doc_get('servicios/' . $S)['paradasEst'][0] ?? []);
   $T('la sala marca la llegada y la salida de la parada', !empty($e1['llego']) && empty($e1['salio']) && !empty($e2['salio']));
+  $S9 = 'c' . $X; doc_put('servicios/' . $S9, ['numero' => 'PC-' . $X, 'estado' => 'programado', 'origen' => 'Cúcuta'], 't');
+  $T('cerrar exige motivo', $falla(fn() => servicio_cerrar($cA, ['servicioId' => $S9, 'tipo' => 'cancelado', 'motivo' => ''])) === 'Indique el motivo.');
+  $T('el visitante no puede cerrar', $falla(fn() => servicio_cerrar($cV, ['servicioId' => $S9, 'tipo' => 'cancelado', 'motivo' => 'x'])) === 'Sin permiso.');
+  $rc = servicio_cerrar($cA, ['servicioId' => $S9, 'tipo' => 'cancelado', 'motivo' => 'El cliente canceló la carga']);
+  $s9 = doc_get('servicios/' . $S9); $r9 = doc_get('servicios/' . $S9 . '/reportes/' . ($rc['reporteId'] ?? '')) ?: [];
+  $T('cancelar: último reporte con el motivo y el servicio pasa al historial como cancelado', ($s9['estado'] ?? '') === 'entregado' && ($s9['cierre'] ?? '') === 'cancelado' && ($r9['novedadTipo'] ?? '') === 'Servicio cancelado' && ($r9['novedad'] ?? '') === 'El cliente canceló la carga');
+  $T('un servicio cerrado no se vuelve a cerrar', $falla(fn() => servicio_cerrar($cA, ['servicioId' => $S9, 'tipo' => 'suspendido', 'motivo' => 'x'])) === 'El servicio ya está cerrado.');
 } catch (Throwable $e) { $T('excepción: ' . $e->getMessage(), false); }
 echo "\n$ok/$n\n"; exit($ok === $n ? 0 : 1);

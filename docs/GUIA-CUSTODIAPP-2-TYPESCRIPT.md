@@ -161,7 +161,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 
 ### 5.2 Agregado en la versión PHP 1.7.8 a 1.9.0 (paridad obligatoria)
 
-**1.9.99 — corregir reportes pendientes**: `propuesta_editar` (path, cambios): el custodio o chofer solo los suyos; coordinador y operador cualquiera; solo mientras `rev = pendiente`; campos permitidos: ubicacion, coords (lat,lon), novedadTipo, novedad, estado (cargue/ruta/detenido/novedad/entregado/programado), recibeNombre, recibeDoc; deja `editado` y `editadoPor`. `propuesta_resolver` acepta `cambios` y los aplica antes de aprobar. `reporte_sala` acepta `fotos` (ids ya subidos, máx. 8) y `parada` ({a: llego|salio, i, n}) como el reporte del custodio (1.9.100).
+**1.9.99 — corregir reportes pendientes**: `propuesta_editar` (path, cambios): el custodio o chofer solo los suyos; coordinador y operador cualquiera; solo mientras `rev = pendiente`; campos permitidos: ubicacion, coords (lat,lon), novedadTipo, novedad, estado (cargue/ruta/detenido/novedad/entregado/programado), recibeNombre, recibeDoc; deja `editado` y `editadoPor`. `propuesta_resolver` acepta `cambios` y los aplica antes de aprobar. `reporte_sala` acepta `fotos` (ids ya subidos, máx. 8) y `parada` ({a: llego|salio, i, n}) como el reporte del custodio (1.9.100). **1.9.101 — `servicio_cerrar`** (servicioId, tipo suspendido|cancelado, motivo): publica el último reporte como novedad («Servicio suspendido/cancelado») y deja el servicio en estado entregado con `cierre`, `cierreMotivo`, `cierreEn`, `cierrePor`; las listas lo muestran como Suspendido/Cancelado.
 
 **Nombres**
 - Los administradores de cada empresa se llaman **«Coordinador / Coordinadores»** en todas las pantallas, correos, mensajes y el instalador (en/pt: *Coordinator* / *Coordenador*). «Superadministrador» es solo el dueño en el panel de licencias. No cambie la palabra en «administrador de archivos», «administrador del servidor» ni «administrador de Microsoft 365».
@@ -481,7 +481,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 18. **Ids que solo difieren en mayúsculas** (`navx` y `navX`) chocan en páginas sin doctype (modo quirks). Use nombres distintos y siempre `<!doctype html>`.
 19. **Pantallas con mapa que se actualizan solas** (navegación): créelas fuera del render general para que el mapa no se destruya en cada actualización de datos.
 
-## 11. Estado al 29-nov-2026 (versión PHP 1.9.100)
+## 11. Estado al 29-nov-2026 (versión PHP 1.9.101)
 
 - Hecho y probado: todo lo de las secciones 5, 5.1 y 5.2. Detalle versión por versión en `docs/BITACORA.md` y `docs/seguimiento/versiones.html`.
 - Pendiente del dueño (no es código): revocar el token del bot de Telegram que se compartió en un chat; endurecer el VPS (llave SSH, firewall, fail2ban, MySQL cerrado); reglas de Nginx si se usa; SPF/DKIM/DMARC; almacenamiento S3 para respaldos; correr las pruebas en el VPS con MySQL.

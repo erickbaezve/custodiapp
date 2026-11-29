@@ -27138,5 +27138,75 @@
 "Iniciar ruta",
 "Start route",
 "Iniciar rota"
+],
+[
+"Enviar y cerrar el servicio",
+"Send and close the service",
+"Enviar e encerrar o serviço"
+],
+[
+"Indique el motivo.",
+"Enter the reason.",
+"Informe o motivo."
+],
+[
+"No se pudo cerrar el servicio.",
+"The service could not be closed.",
+"Não foi possível encerrar o serviço."
+],
+[
+"Se envía un último reporte al cliente por todos los medios con el motivo, y el servicio pasa al historial marcado como suspendido o cancelado.",
+"A last report with the reason is sent to the client through every channel, and the service moves to history marked as suspended or cancelled.",
+"Um último relatório com o motivo é enviado ao cliente por todos os meios, e o serviço passa ao histórico como suspenso ou cancelado."
+],
+[
+"Suspender o cancelar",
+"Suspend or cancel",
+"Suspender ou cancelar"
+],
+[
+"¿Qué pasa con el servicio?",
+"What happens to the service?",
+"O que acontece com o serviço?"
+],
+[
+"Último reporte al cliente con el motivo; el servicio pasa al historial",
+"Last report to the client with the reason; the service moves to history",
+"Último relatório ao cliente com o motivo; o serviço passa ao histórico"
+],
+[
+"Suspendido",
+"Suspended",
+"Suspenso"
+],
+[
+"Cancelado",
+"Cancelled",
+"Cancelado"
+],
+[
+"Ej. El cliente pidió posponer la carga",
+"E.g. The client asked to postpone the load",
+"Ex. O cliente pediu para adiar a carga"
+],
+[
+"Servicio cancelado: se avisó al cliente.",
+"Service cancelled: the client was notified.",
+"Serviço cancelado: o cliente foi avisado."
+],
+[
+"Servicio suspendido: se avisó al cliente.",
+"Service suspended: the client was notified.",
+"Serviço suspenso: o cliente foi avisado."
+],
+[
+"⛔ Cancelado",
+"⛔ Cancelled",
+"⛔ Cancelado"
+],
+[
+"⏸ Suspendido",
+"⏸ Suspended",
+"⏸ Suspenso"
 ]
 ]
