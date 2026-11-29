@@ -1,5 +1,9 @@
 [
 {
+"v": "v418 · 1.9.100",
+"t": "**Paradas desde la sala.** El reporte que coordinador u operador publican desde la app marca la llegada o la salida de la parada, igual que el del custodio. App 1.5.12: menú lateral en la sala, paradas con «Reiniciar ruta», estado con su color, mapa del servicio con la ruta trazada."
+},
+{
 "v": "v417 · 1.9.99",
 "t": "**La sala trabaja desde la app.** Corregir un reporte que sigue pendiente: el custodio o chofer corrige el suyo y la sala lo revisa y lo aprueba con los cambios (r=propuesta_editar y «cambios» al aprobar). El reporte que la sala publica desde la app puede llevar hasta 8 fotos. Apps 1.5.0–1.5.10: panel de la sala completo (servicios en ruta, programados por fecha y entregados; aprobar con revisión; crear y editar servicios con el formulario de la web; aviso de vía, destinatarios, compartir; chat estilo Telegram; mapa con los servicios; clientes y destinatarios; huella por usuario)."
 },

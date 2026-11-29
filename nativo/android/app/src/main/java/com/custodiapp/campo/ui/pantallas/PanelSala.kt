@@ -97,6 +97,7 @@ import com.custodiapp.campo.data.fichasPendientes
 import com.custodiapp.campo.data.inicioRuta
 import com.custodiapp.campo.data.mensajes
 import com.custodiapp.campo.data.parCoords
+import androidx.compose.foundation.background
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
@@ -232,24 +233,40 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ListaServicios(e: Estado, pend: List<Pair<String, JSONObject>>, abrir: (String) -> Unit) {
-    var tab by remember { mutableStateOf(0) }; var busca by remember { mutableStateOf("") }
+    // 1.5.13: pestañas en píldora con su cantidad (como Telegram / WhatsApp) y se pasa de una a otra deslizando el dedo
+    var busca by remember { mutableStateOf("") }; val alc = rememberCoroutineScope()
     val conPend = pend.map { it.second.optString("servicioId") }.toSet()
+    val pager = androidx.compose.foundation.pager.rememberPagerState { 3 }
+    val q = busca.trim().lowercase()
+    val listas = remember(e.docs, busca) { listOf(serviciosSala(e.docs, "ruta"), com.custodiapp.campo.data.itinerario(e.docs), serviciosSala(e.docs, "entregados")).map { L -> L.filter { s ->
+        q.isEmpty() || (listOf(s.numero, s.placa, s.cliente, s.origen, s.destino, s.persona("escolta"), s.persona("conductor")) + s.precintos).any { it.lowercase().contains(q) } } } }
     Column(Modifier.fillMaxSize()) {
-        PrimaryTabRow(selectedTabIndex = tab) {
-            listOf(R.string.tab_en_ruta, R.string.tab_programados, R.string.entregados).forEachIndexed { i, r -> Tab(selected = tab == i, onClick = { tab = i }, text = { Text(stringResource(r)) }) }
+        Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp)) { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { androidx.compose.material3.OutlinedTextField(busca, { busca = it }, placeholder = { Text(stringResource(R.string.buscar), maxLines = 1) }, leadingIcon = { Icon(Icons.Rounded.Search, null) }, singleLine = true, modifier = Modifier.weight(1f).height(52.dp), shape = MaterialTheme.shapes.extraLarge, textStyle = MaterialTheme.typography.bodyMedium); BotonesVista() } }
+        androidx.compose.foundation.lazy.LazyRow(Modifier.fillMaxWidth().padding(vertical = 10.dp), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(3) { k -> val sel = pager.currentPage == k
+                val fondo by androidx.compose.animation.animateColorAsState(if (sel) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh, label = "pil")
+                androidx.compose.material3.Surface(onClick = { alc.launch { pager.animateScrollToPage(k) } }, shape = androidx.compose.foundation.shape.CircleShape, color = fondo,
+                    border = if (sel) null else androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+                    Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(listOf(R.string.tab_en_ruta, R.string.tab_programados, R.string.entregados)[k]), style = if (sel) MaterialTheme.typography.labelLargeEmphasized else MaterialTheme.typography.labelLarge,
+                            color = if (sel) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
+                        Spacer(Modifier.width(6.dp))
+                        Box(Modifier.background(if (sel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant, androidx.compose.foundation.shape.CircleShape).padding(horizontal = 7.dp, vertical = 1.dp)) {
+                            Text(listas[k].size.toString(), style = MaterialTheme.typography.labelMedium, color = if (sel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface) }
+                    }
+                }
+            }
         }
-        val L = remember(e.docs, tab, busca) {
-            val q = busca.trim().lowercase()
-            (if (tab == 1) com.custodiapp.campo.data.itinerario(e.docs) else serviciosSala(e.docs, if (tab == 0) "ruta" else "entregados")).filter { s -> q.isEmpty() || (listOf(s.numero, s.placa, s.cliente, s.origen, s.destino, s.persona("escolta"), s.persona("conductor")) + s.precintos).any { it.lowercase().contains(q) } }
-        }
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 120.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            item { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { androidx.compose.material3.OutlinedTextField(busca, { busca = it }, placeholder = { Text(stringResource(R.string.buscar), maxLines = 1) }, leadingIcon = { Icon(Icons.Rounded.Search, null) }, singleLine = true, modifier = Modifier.weight(1f).height(52.dp), shape = MaterialTheme.shapes.extraLarge, textStyle = MaterialTheme.typography.bodyMedium); BotonesVista() } }
-            if (L.isEmpty()) item { Text(stringResource(R.string.sin_servicios), Modifier.padding(24.dp), style = MaterialTheme.typography.bodyLarge) }
-            if (com.custodiapp.campo.data.Pref.vista == "lista") itemsIndexed(L, key = { _, s -> s.id }) { i, s -> FilaServicioLista(s, e.docs, i, L.size, s.id in conPend) { abrir(s.id) } }
-            else items(L, key = { it.id }) { s ->
-                Box {
-                    TarjetaServicio(s, s.rutaCorta(e.docs)) { abrir(s.id) }
-                    if (s.id in conPend) Badge(Modifier.align(Alignment.BottomEnd).padding(18.dp), containerColor = Tono.naranja, contentColor = Color.White) { Text(stringResource(R.string.tab_por_aprobar)) }
+        androidx.compose.foundation.pager.HorizontalPager(pager, Modifier.fillMaxSize(), beyondViewportPageCount = 1) { pg ->
+            val L = listas[pg]
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 120.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (L.isEmpty()) item { Text(stringResource(R.string.sin_servicios), Modifier.padding(24.dp), style = MaterialTheme.typography.bodyLarge) }
+                if (com.custodiapp.campo.data.Pref.vista == "lista") itemsIndexed(L, key = { _, s -> s.id }) { i, s -> FilaServicioLista(s, e.docs, i, L.size, s.id in conPend) { abrir(s.id) } }
+                else items(L, key = { it.id }) { s ->
+                    Box {
+                        TarjetaServicio(s, s.rutaCorta(e.docs)) { abrir(s.id) }
+                        if (s.id in conPend) Badge(Modifier.align(Alignment.BottomEnd).padding(18.dp), containerColor = Tono.naranja, contentColor = Color.White) { Text(stringResource(R.string.tab_por_aprobar)) }
+                    }
                 }
             }
         }

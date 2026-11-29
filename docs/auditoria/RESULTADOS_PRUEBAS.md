@@ -259,3 +259,7 @@ Pruebas actualizadas: `v1951_puntos_ui` (salida y entrega en `.dptos2`) y `v1987
 **Pruebas nuevas:**
 - `v1999_propuesta_editar.php`: 8/8 (corregir reporte pendiente: custodio el suyo, sala cualquiera y al aprobar; campos y estados válidos; fotos del reporte de la sala).
 - Apps Android 1.5.x: `SalaServicioChatTest`, `NuevoServicioTest`, `SalaTest` (pruebas unitarias del panel de la sala).
+
+## 1.9.100 (29-nov-2026)
+
+**Suite completa:** **3415/3415 comprobaciones**, versión 1.9.100. Nueva comprobación en `v1999_propuesta_editar.php` (9/9): la sala marca llegada y salida de la parada desde la app.

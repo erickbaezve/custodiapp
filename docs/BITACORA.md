@@ -7,6 +7,12 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 
 
 
+## App 1.5.13 · 29 de noviembre de 2026 (Claude) — Pestañas en píldora que se deslizan
+
+- **Pedido**: «el menú de arriba me gusta, pero más como el de Telegram o WhatsApp, que se mueva al deslizar el dedo».
+- `PanelSala.kt` (`ListaServicios`): buscador arriba; píldoras En ruta / Programados / Entregados con su cantidad; `HorizontalPager` para pasar de una a otra deslizando; la píldora elegida se resalta con el color del tema.
+- Servidor 1.9.100 empaquetado (3415/3415). La suite falló antes por el reinicio del contenedor: Docker, MariaDB y moto se levantan de nuevo (las claves de moto se regeneran sin mostrarlas).
+
 ## Servidor 1.9.100 + app 1.5.12 · 29 de noviembre de 2026 (Claude)
 
 - **Pedidos**: «Entregado debe estar en verde, cada estado tiene su color; no veo los botones en colores; la ruta no se ve trazada»; «menú hamburguesa en la sala como el del custodio»; «las paradas se ejecutan mal en el panel de operador y coordinador».
