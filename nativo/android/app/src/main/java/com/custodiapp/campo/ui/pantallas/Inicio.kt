@@ -100,6 +100,7 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.CloudUpload
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.ViewAgenda
+import androidx.compose.material.icons.rounded.ViewHeadline
 import androidx.compose.material.icons.automirrored.rounded.ViewList
 import com.custodiapp.campo.data.Pref
 import com.custodiapp.campo.data.convoy
@@ -184,7 +185,8 @@ fun PantallaInicio(e: Estado, abrirChat: () -> Unit = {}, reportar: (String) -> 
                     if (servicios.isEmpty()) item { Vacio(stringResource(R.string.sin_servicios)) }
                     // 1.3.0: todos los servicios con el mismo tamaño (ninguno pesa más que otro); el color y la forma dicen el estado.
                     // Botones de vista: tarjetas (con ruta y ubicación) o lista compacta.
-                    if (Pref.vista == "lista") itemsIndexed(servicios, key = { _, s -> s.id }) { i, s ->
+                    if (Pref.vista == "compacta") itemsIndexed(servicios, key = { _, s -> "c" + s.id }) { i, s -> Box(Modifier.animateItem()) { FilaServicioCompacta(s, e.docs, i, servicios.size) { abrir(s.id) } } }
+                    else if (Pref.vista == "lista") itemsIndexed(servicios, key = { _, s -> s.id }) { i, s ->
                         ListItem(
                             modifier = Modifier.animateItem().aparecer(i + 1),
                             onClick = { abrir(s.id) }, shapes = ListItemDefaults.segmentedShapes(i, servicios.size), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp), colors = com.custodiapp.campo.ui.coloresSegmentoEstado(s.estado),
@@ -298,10 +300,11 @@ fun TarjetaServicio(s: Servicio, corta: String, alTocar: () -> Unit) {
 @Composable
 internal fun BotonesVista() {
     Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-        listOf("tarjetas" to Icons.Rounded.ViewAgenda, "lista" to Icons.AutoMirrored.Rounded.ViewList).forEach { (k, ic) ->
-            com.custodiapp.campo.ui.ConAyuda(stringResource(if (k == "lista") R.string.vista_lista else R.string.vista_tarjetas)) {
+        // 1.5.19: tercera vista, compacta (una fila por servicio)
+        listOf(Triple("tarjetas", Icons.Rounded.ViewAgenda, R.string.vista_tarjetas), Triple("lista", Icons.AutoMirrored.Rounded.ViewList, R.string.vista_lista), Triple("compacta", Icons.Rounded.ViewHeadline, R.string.vista_compacta)).forEach { (k, ic, r) ->
+            com.custodiapp.campo.ui.ConAyuda(stringResource(r)) {
             androidx.compose.material3.IconToggleButton(checked = Pref.vista == k, onCheckedChange = { Pref.ponerVista(k) }, shapes = androidx.compose.material3.IconButtonDefaults.toggleableShapes(), modifier = Modifier.size(40.dp),
-                colors = androidx.compose.material3.IconButtonDefaults.filledTonalIconToggleButtonColors()) { Icon(ic, stringResource(if (k == "lista") R.string.vista_lista else R.string.vista_tarjetas)) } }
+                colors = androidx.compose.material3.IconButtonDefaults.filledTonalIconToggleButtonColors()) { Icon(ic, stringResource(r)) } }
         }
     }
 }
@@ -430,8 +433,19 @@ internal fun FilaServicioLista(s: Servicio, docs: org.json.JSONObject, i: Int, n
     ListItem(
         onClick = abrir, shapes = ListItemDefaults.segmentedShapes(i, n), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp), colors = com.custodiapp.campo.ui.coloresSegmentoEstado(s.estado),
         leadingContent = { FormaEstado(s.estado, 40) },
-        overlineContent = { Text(nombreEstado(s.estado) + (if (s.cliente.isNotBlank()) " · " + s.cliente else ""), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        overlineContent = { Text(listOf(s.numero, nombreEstado(s.estado), s.cliente).filter { it.isNotBlank() }.joinToString(" · "), maxLines = 1, overflow = TextOverflow.Ellipsis) },
         supportingContent = { Text(listOf(s.placa, s.persona("escolta"), s.ubicacion).filter { it.isNotBlank() }.joinToString(" · ").ifBlank { s.rutaLarga() }, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         trailingContent = { if (pendiente) androidx.compose.material3.Badge(containerColor = com.custodiapp.campo.ui.Tono.naranja, contentColor = androidx.compose.ui.graphics.Color.White) { Text("!") } else Icon(Icons.AutoMirrored.Rounded.ArrowForward, null) },
     ) { Text(s.rutaCorta(docs), style = MaterialTheme.typography.titleLargeEmphasized, maxLines = 1) }
+}
+
+/** 1.5.19: vista compacta (una fila por servicio, como Google Drive): ícono de estado, ruta y guía · placa; para ver muchos servicios a la vez. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun FilaServicioCompacta(s: Servicio, docs: org.json.JSONObject, i: Int, n: Int, pendiente: Boolean = false, abrir: () -> Unit) {
+    ListItem(onClick = abrir, shapes = ListItemDefaults.segmentedShapes(i, n), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 2.dp), colors = com.custodiapp.campo.ui.coloresSegmentoEstado(s.estado),
+        leadingContent = { FormaEstado(s.estado, 30) },
+        supportingContent = { Text(listOf(s.numero, s.placa, s.cliente).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        trailingContent = { if (pendiente) androidx.compose.material3.Badge(containerColor = com.custodiapp.campo.ui.Tono.naranja, contentColor = androidx.compose.ui.graphics.Color.White) { Text("!") } }
+    ) { Text(s.rutaCorta(docs), style = MaterialTheme.typography.titleSmallEmphasized, maxLines = 1) }
 }

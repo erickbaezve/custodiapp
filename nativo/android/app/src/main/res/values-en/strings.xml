@@ -596,4 +596,15 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="notif_sin_reportar">Service without a report</string>
     <string name="notif_solicitud">New service request</string>
     <string name="notif_minuta">New shift log</string>
+    <string name="nombre">Name</string>
+    <string name="codigo_conf">Confirmation code</string>
+    <string name="perfil_guardado">Profile saved</string>
+    <string name="perfil_contacto_ayuda">Email, phone and Telegram receive your access codes: changing them asks for a code.</string>
+    <string name="gps_de">🛰️ GPS · %1$s</string>
+    <string name="btn_entrada">Clock in</string>
+    <string name="btn_salida">Clock out</string>
+    <string name="coordinacion">Coordination</string>
+    <string name="operadores_chat">Operators</string>
+    <string name="coordinadores">Coordinators</string>
+    <string name="vista_compacta">Compact view</string>
 </resources>

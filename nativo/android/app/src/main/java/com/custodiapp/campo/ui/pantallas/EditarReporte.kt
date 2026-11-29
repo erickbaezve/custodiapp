@@ -8,6 +8,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.PhotoCamera
+import androidx.compose.material.icons.rounded.PhotoLibrary
+import androidx.compose.ui.Alignment
+import com.custodiapp.campo.data.Campo
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -31,7 +35,18 @@ import org.json.JSONObject
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun HojaEditarReporte(p: JSONObject, sala: Boolean, cerrar: () -> Unit, guardar: suspend (JSONObject) -> String?) {
-    val alc = rememberCoroutineScope()
+    val alc = rememberCoroutineScope(); val ctx = androidx.compose.ui.platform.LocalContext.current
+    // 1.5.18: tomar otra vez la ubicación (GPS en vivo o el último reporte del custodio o chofer) y agregar fotos
+    val sv = remember { Campo.almacen.docs().optJSONObject("servicios/" + p.optString("servicioId"))?.let { com.custodiapp.campo.data.Servicio(p.optString("servicioId"), it) } }
+    val fotos = remember { mutableStateListOf<String>().apply { val a = p.optJSONArray("fotos"); if (a != null) for (i in 0 until a.length()) add(a.optString(i)) } }
+    var subiendo by remember { mutableStateOf(false) }
+    fun subir(f: java.io.File) { subiendo = true; alc.launch {
+        try { val (mx, q) = com.custodiapp.campo.data.Fotos.calidad(Campo.marca()); val b = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.custodiapp.campo.data.Fotos.comprimir(f, mx, q) }; fotos.add(Campo.subirFotoFicha(b, "reportes")) }
+        catch (x: Throwable) { if (x is kotlinx.coroutines.CancellationException) throw x } finally { f.delete(); subiendo = false } } }
+    var pendF by remember { mutableStateOf<java.io.File?>(null) }
+    val camara = androidx.activity.compose.rememberLauncherForActivityResult(com.custodiapp.campo.data.CamaraTrasera()) { si -> pendF?.let { f -> if (si && f.length() > 0) subir(f) else f.delete() }; pendF = null }
+    val galeria = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { u -> u?.let {
+        val f = java.io.File(ctx.cacheDir, "er" + System.nanoTime() + ".jpg"); try { ctx.contentResolver.openInputStream(it)?.use { i -> f.outputStream().use { o -> i.copyTo(o) } }; subir(f) } catch (x: Exception) {} } }
     var ubic by remember { mutableStateOf(p.optString("ubicacion")) }; var coords by remember { mutableStateOf(p.optString("coords")) }
     var nov by remember { mutableStateOf(p.optString("novedadTipo")) }; var estado by remember { mutableStateOf(p.optString("estado").ifBlank { "ruta" }) }
     var det by remember { mutableStateOf(p.optString("novedad")) }
@@ -43,6 +58,17 @@ fun HojaEditarReporte(p: JSONObject, sala: Boolean, cerrar: () -> Unit, guardar:
             Text(stringResource(R.string.enviado_por, p.optString("porNombre").ifBlank { p.optString("nombre") }), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedTextField(ubic, { ubic = it }, label = { Text(stringResource(R.string.ubicacion)) }, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large)
             OutlinedTextField(coords, { coords = it }, label = { Text(stringResource(R.string.gps_campo)) }, singleLine = true, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large)
+            if (sv != null) {
+                val gv = sv.d.optJSONObject("gpsVivo")?.takeIf { com.custodiapp.campo.data.parCoords(it.optString("coords")) != null }
+                val opc = listOf("escolta", "escolta2", "conductor", "conductor2").mapNotNull { k -> com.custodiapp.campo.data.ubicacionPersona(Campo.almacen.docs(), sv, k)?.let { u -> sv.d.optJSONObject(k)?.optString("nombre").orEmpty() to u } }
+                if (gv != null || opc.isNotEmpty()) {
+                    Text(stringResource(R.string.tomar_ubicacion), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (gv != null) AssistChip({ coords = gv.optString("coords").replace(" ", "") }, label = { Text(stringResource(R.string.gps_de, gv.optString("quien").ifBlank { stringResource(R.string.custodio) }), maxLines = 1) })
+                        opc.forEach { (n, u) -> AssistChip({ ubic = u.first.ifBlank { u.second }; coords = u.second }, label = { Text("📍 " + n, maxLines = 1) }) }
+                    }
+                }
+            }
             val (cN, tN) = if (nov.isEmpty()) MaterialTheme.colorScheme.surfaceContainerHighest to MaterialTheme.colorScheme.onSurface else com.custodiapp.campo.ui.colorFuerte(estadoDe(nov))
             Card(onClick = { verNov = true }, shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = cN, contentColor = tN), modifier = Modifier.fillMaxWidth()) {
                 Row(Modifier.padding(16.dp)) { Text(if (nov.isEmpty()) stringResource(R.string.novedad) else nombreNovedad(nov), Modifier.weight(1f), style = MaterialTheme.typography.titleMediumEmphasized); Icon(Icons.Rounded.Edit, null) }
@@ -52,13 +78,21 @@ fun HojaEditarReporte(p: JSONObject, sala: Boolean, cerrar: () -> Unit, guardar:
                 OutlinedTextField(recibeDoc, { recibeDoc = it }, label = { Text(stringResource(R.string.num_documento)) }, singleLine = true, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large)
             } else com.custodiapp.campo.ui.BotonesConectados(listOf("cargue", "ruta", "detenido", "novedad").map { it to nombreEstado(it) }, estado, colores = true) { estado = it }
             OutlinedTextField(det, { det = it }, label = { Text(stringResource(R.string.detalle)) }, minLines = 2, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("📷 " + fotos.size, style = MaterialTheme.typography.labelLarge)
+                if (subiendo) CircularProgressIndicator(Modifier.size(24.dp))
+                FilledTonalIconButton({ val f = java.io.File(java.io.File(ctx.cacheDir, "camara").apply { mkdirs() }, "er" + System.currentTimeMillis() + ".jpg"); pendF = f
+                    try { camara.launch(androidx.core.content.FileProvider.getUriForFile(ctx, ctx.packageName + ".fotos", f)) } catch (x: Exception) { pendF = null } }) { Icon(Icons.Rounded.PhotoCamera, stringResource(R.string.tomar_foto)) }
+                FilledTonalIconButton({ galeria.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly)) }) { Icon(Icons.Rounded.PhotoLibrary, stringResource(R.string.agregar_foto)) }
+            }
             if (err.isNotEmpty()) Text(err, color = MaterialTheme.colorScheme.error)
             Button(onClick = {
                 ocupado = true; err = ""
                 val c = JSONObject().put("ubicacion", ubic.trim()).put("coords", coords.trim()).put("novedadTipo", nov).put("estado", estado).put("novedad", det.trim())
                 if (estado == "entregado") c.put("recibeNombre", recibe.trim()).put("recibeDoc", recibeDoc.trim())
+                c.put("fotos", org.json.JSONArray(fotos.toList()))
                 alc.launch { val m = guardar(c); ocupado = false; if (m == null) cerrar() else err = m }
-            }, enabled = !ocupado, modifier = Modifier.fillMaxWidth().height(56.dp), shapes = ButtonDefaults.shapes(),
+            }, enabled = !ocupado && !subiendo, modifier = Modifier.fillMaxWidth().height(56.dp), shapes = ButtonDefaults.shapes(),
                 colors = ButtonDefaults.buttonColors(containerColor = if (sala) Tono.verde else Tono.morado, contentColor = Color.White)) {
                 Icon(Icons.Rounded.Check, null); Spacer(Modifier.width(8.dp)); Text(stringResource(if (sala) R.string.aprobar_cambios else R.string.guardar_cambios), style = MaterialTheme.typography.titleMedium)
             }

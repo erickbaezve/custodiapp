@@ -35,12 +35,17 @@ def ciudades():
             elif h[k] == "}":
                 prof -= 1
                 if prof == 0: return json.loads(h[b:k + 1])
-    C = {}
+    C = {}; G = {}
     for pais, filas in objeto("PAIS_CIU").items():
         for r in filas:
-            n, e, _, _, c = (r.split("|") + ["", "", "", "", ""])[:5]
-            if c: C.setdefault(n + (" (" + e + ")" if e else ""), c)
+            n, e, la, lo, c = (r.split("|") + ["", "", "", "", ""])[:5]
+            full = n + (" (" + e + ")" if e else "")
+            if c: C.setdefault(full, c)
+            try: G.setdefault(full, (float(la), float(lo))); G.setdefault(n, (float(la), float(lo)))
+            except ValueError: pass
     for k, v in objeto("IATA").items(): C.setdefault(k, v)
+    for k, v in objeto("CCOORD").items(): G.setdefault(k, (float(v[0]), float(v[1])))
+    ciudades.coords = G  # 1.5.18: coordenadas para trazar la ruta en la app (como cityCoord de la web)
     return C
 
 def xml_txt(t): return escape(t).replace("'", "\\'").replace('"', '\\"')
@@ -87,6 +92,9 @@ def main():
     kc = ["// Generado por herramientas/gen_textos_nativos.py (PAIS_CIU e IATA de app/rastreo.html): no editar a mano", "package com.custodiapp.campo.data", "",
           "/** Código corto de cada ciudad (como la web): «Villa Del Rosario (Norte de Santander)» -> «VRS». */", "val CODIGOS_CIUDAD: Map<String, String> = hashMapOf("]
     kc += [f"    {kstr(k)} to {kstr(v)}," for k, v in sorted(C.items())]
+    kc.append(")")
+    kc += ["", "/** 1.5.18: coordenadas de cada ciudad (PAIS_CIU y CCOORD de la web) para trazar la ruta: «Ciudad (Estado)» o «Ciudad» -> lat,lon. */", "val COORD_CIUDAD: Map<String, String> = hashMapOf("]
+    kc += [f"    {kstr(k)} to {kstr(f'{v[0]},{v[1]}')}," for k, v in sorted(ciudades.coords.items())]
     kc.append(")")
     (R / "nativo/android/app/src/main/java/com/custodiapp/campo/data/Ciudades.kt").write_text("\n".join(kc) + "\n", encoding="utf-8")
     sc = ["// Generado por herramientas/gen_textos_nativos.py (PAIS_CIU e IATA de app/rastreo.html): no editar a mano", "import Foundation", "",

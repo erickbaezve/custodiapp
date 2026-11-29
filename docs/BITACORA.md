@@ -7,6 +7,18 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 
 
 
+## App 1.5.19 · 29 de noviembre de 2026 (Claude) — Chat del coordinador con los operadores y vista compacta
+
+- **Pedidos**: «el chat del panel de coordinador es solamente con los operadores»; «en la vista de lista falta la guía; una vista adicional más pequeña tipo lista (como Drive)».
+- Chat de coordinación como la web (`chatsadm/<operador>__<coordinador>`, mensajes «adm»/«op», contadores noLeidoAdm/noLeidoOp): el coordinador ve solo sus hilos con los operadores y «Nuevo chat» busca operadores; el operador ve «Coordinación» arriba y sus chats con custodios y choferes debajo, y en «Nuevo chat» también los coordinadores (`directorio/admins`). Avisos de esos mensajes con la app cerrada. Prueba `chatDeCoordinacion`.
+- Vista de lista con la guía en la primera línea; tercera vista «compacta» (una fila por servicio: estado, ruta, guía · placa · cliente) en la sala y en el custodio.
+
+## Servidor 1.9.102 + app 1.5.18 · 29 de noviembre de 2026 (Claude) — Mapa como la web, GPS en reportes, mi perfil, fotos al corregir, turno arriba
+
+- **Pedidos**: «el mapa sigue sin la ruta trazada ni la ubicación actual, guíate de la web»; «el coordinador y operador no pueden editar su perfil»; «al reportar se puede extraer la ubicación de choferes y custodios con GPS»; «en compartir faltan los íconos de WhatsApp y Telegram»; «al editar un reporte se puede agregar foto y volver a tomar la ubicación»; «el botón de turno arriba a la derecha»; «menú flotante con movimiento».
+- **Servidor 1.9.102**: `propuesta_editar` y la aprobación con cambios aceptan `fotos` (ids válidos, máx. 12). Prueba 14/14.
+- **App 1.5.18**: posición actual como `posActual` de la web (`gpsVivo` del custodio o chofer si es más nuevo que el último reporte); ruta trazada por carretera con OSRM pasando por salida, paradas y destino (`RutasOsrm`, `puntosRuta`), en el mapa del servicio y en el mapa general al elegir una tarjeta; coordenadas de ~650 ciudades generadas desde PAIS_CIU y CCOORD de la web (`COORD_CIUDAD` en Ciudades.kt, por gen_textos_nativos.py); chip «🛰️ GPS · quién» en el reporte de la sala y en «Editar reporte» (más la última ubicación de cada custodio o chofer); fotos al editar un reporte; «Mi perfil» (nombre directo; correo, teléfono y Telegram con código por `contacto_cambiar`); íconos reales de WhatsApp y Telegram en «Compartir»; botón de turno arriba a la derecha (verde Entrada / rojo Salida); barra inferior con movimiento (píldora que se desliza con resorte, ícono que rebota, vibración).
+
 ## Servidor 1.9.101 + app 1.5.17 · 29 de noviembre de 2026 (Claude) — Suspender o cancelar, sin reportar, minutas y avisos
 
 - **Pedido**: «hazlo (avisos, sin reportar, suspender o cancelar) y también la minuta en operadores; esa minuta la ve el coordinador».

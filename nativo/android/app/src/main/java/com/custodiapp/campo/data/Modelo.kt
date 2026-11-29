@@ -444,7 +444,8 @@ fun ciudadesCat(docs: JSONObject): List<String> = (objetos(catalogo(docs, "ciuda
     rutasCat(docs).flatMap { listOf(it.origen, it.destino) } + lugaresUsados(docs)).distinct().sortedBy { it.lowercase() }
 /** Coordenadas de una ciudad registrada («lat,lon») o "". */
 fun coordCiudad(docs: JSONObject, nombre: String): String = objetos(catalogo(docs, "ciudades")).firstOrNull { c ->
-    (c.optString("nombre") + (if (c.optString("estado").isNotBlank()) " (" + c.optString("estado") + ")" else "")) == nombre || c.optString("nombre") == nombre.substringBefore(" (") }?.optString("coords")?.replace(" ", "")?.takeIf { parCoords(it) != null }.orEmpty()
+    (c.optString("nombre") + (if (c.optString("estado").isNotBlank()) " (" + c.optString("estado") + ")" else "")) == nombre || c.optString("nombre") == nombre.substringBefore(" (") }?.optString("coords")?.replace(" ", "")?.takeIf { parCoords(it) != null }
+    ?: COORD_CIUDAD[nombre] ?: COORD_CIUDAD[nombre.substringBefore(" (")] ?: "" // 1.5.18: las ciudades del país (como cityCoord de la web)
 
 /** Abreviatura del cliente (la del catálogo o la automática: iniciales de 3 palabras, sin S.A., C.A., etc.), como abrevCliente() de la web. */
 fun abrevCliente(docs: JSONObject, nombre: String): String {
@@ -506,3 +507,42 @@ fun minutas(docs: JSONObject): List<Pair<String, JSONObject>> = docs.keys().asSe
     .mapNotNull { k -> docs.optJSONObject(k)?.let { k.substringAfter('/') to it } }.sortedByDescending { it.second.optString("t") }.toList()
 /** ¿Este operador está en turno? (turno/actual es suyo) */
 fun enTurno(docs: JSONObject, uid: String) = docs.optJSONObject("turno/actual")?.optString("uid") == uid
+
+/* ---------------- 1.5.18: posición actual y ruta del servicio como en la web ---------------- */
+
+/** Posición actual del servicio (posActual de la web): el GPS en vivo del custodio o chofer si es más nuevo que el último reporte; si no, la del reporte. (coords, de quién, hora) */
+fun posActual(s: Servicio): Triple<String, String, String>? {
+    val g = s.d.optJSONObject("gpsVivo"); val gc = g?.optString("coords")?.replace(" ", "")?.takeIf { parCoords(it) != null }
+    if (gc != null && (s.actualizado.isBlank() || g.optString("t") >= s.actualizado)) return Triple(gc, g.optString("quien"), g.optString("t"))
+    s.d.optString("coords").replace(" ", "").takeIf { parCoords(it) != null }?.let { return Triple(it, "", s.actualizado) }
+    return gc?.let { Triple(it, g.optString("quien"), g.optString("t")) }
+}
+/** Puntos de la ruta planificada: salida, paradas y destino (srvO / paradas / srvD de la web). */
+fun puntosRuta(docs: JSONObject, s: Servicio): List<Pair<Double, Double>> {
+    val o = parCoords(s.origenCoords) ?: parCoords(coordCiudad(docs, s.origen)); val d = parCoords(s.d.optString("destCoords")) ?: parCoords(coordCiudad(docs, s.destino))
+    val P = s.d.optJSONArray("paradasP"); val par = (0 until (P?.length() ?: 0)).mapNotNull { i -> P?.optJSONObject(i)?.let { x -> parCoords(x.optString("coords")) ?: parCoords(coordCiudad(docs, x.optString("n").ifBlank { x.optString("nombre") })) } }
+    return if (o != null && d != null) listOf(o) + par + listOf(d) else emptyList()
+}
+
+/* ---------------- 1.5.19: chat coordinador ↔ operador (chatsadm, como la web) ---------------- */
+
+/** Clave de cada persona en el chat de administración (miCadId de la web): el «invitado» del perfil o su uid. */
+fun cadId(docs: JSONObject, uid: String) = docs.optJSONObject("perfiles/$uid")?.optString("invitado")?.ifBlank { null } ?: uid
+/** Hilos de chat con la administración: el coordinador ve los suyos con cada operador; el operador los suyos con cada coordinador. */
+data class HiloAdm(val clave: String, val nombre: String, val ultimo: String, val texto: String, val noLeido: Int)
+fun hilosAdm(docs: JSONObject, uid: String, coordinador: Boolean): List<HiloAdm> {
+    val me = cadId(docs, uid)
+    return docs.keys().asSequence().filter { Regex("^chatsadm/[^/]+$").matches(it) }.mapNotNull { k ->
+        val key = k.substringAfter('/'); val p = key.split("__"); val x = docs.optJSONObject(k) ?: return@mapNotNull null
+        val mio = if (coordinador) (p.size == 1 || p[1] == me) else p[0] == me
+        if (!mio) null else HiloAdm(key, if (coordinador) x.optString("nombre").ifBlank { p[0] } else x.optString("adminNombre").ifBlank { "Coordinación" }, x.optString("ultimo"), x.optString("ultimoTexto"), x.optInt(if (coordinador) "noLeidoAdm" else "noLeidoOp", 0))
+    }.sortedWith(compareByDescending<HiloAdm> { it.noLeido > 0 }.thenByDescending { it.ultimo }).toList()
+}
+/** Mensajes de un hilo de administración (de = "adm" coordinador, "op" operador). */
+fun mensajesAdm(docs: JSONObject, clave: String): List<Mensaje> = docs.keys().asSequence().filter { it.startsWith("chatsadm/$clave/msgs/") }.mapNotNull { p ->
+    docs.optJSONObject(p)?.let { m -> Mensaje(p.substringAfterLast('/'), m.optString("t"), m.optString("de") == "adm", m.optString("nombre"), m.optString("texto"), m.optString("audio")) } }.sortedBy { it.t }.toList()
+/** Operadores (para que el coordinador abra un chat) y coordinadores (directorio/admins, para el operador). (clave, nombre) */
+fun operadores(docs: JSONObject): List<Pair<String, String>> = docs.keys().asSequence().filter { Regex("^perfiles/[^/]+$").matches(it) }.mapNotNull { k ->
+    docs.optJSONObject(k)?.takeIf { it.optString("rol") == "operador" }?.let { (it.optString("invitado").ifBlank { k.substringAfter('/') }) to it.optString("nombre").ifBlank { it.optString("usuario") } } }.sortedBy { it.second.lowercase() }.toList()
+fun coordinadores(docs: JSONObject): List<Pair<String, String>> = docs.optJSONObject("directorio/admins")?.optJSONArray("lista")?.let { a ->
+    (0 until a.length()).mapNotNull { a.optJSONObject(it) }.map { it.optString("id") to it.optString("nombre") }.filter { it.first.isNotBlank() } } ?: emptyList()

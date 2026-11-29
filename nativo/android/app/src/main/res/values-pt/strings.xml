@@ -596,4 +596,15 @@ App do escolta e do motorista. Seus relatórios, fotos e localização chegam à
     <string name="notif_sin_reportar">Serviço sem relatório</string>
     <string name="notif_solicitud">Nova solicitação de serviço</string>
     <string name="notif_minuta">Nova ata de turno</string>
+    <string name="nombre">Nome</string>
+    <string name="codigo_conf">Código de confirmação</string>
+    <string name="perfil_guardado">Perfil salvo</string>
+    <string name="perfil_contacto_ayuda">E-mail, telefone e Telegram recebem seus códigos de acesso: ao alterá-los é pedido um código.</string>
+    <string name="gps_de">🛰️ GPS · %1$s</string>
+    <string name="btn_entrada">Entrada</string>
+    <string name="btn_salida">Saída</string>
+    <string name="coordinacion">Coordenação</string>
+    <string name="operadores_chat">Operadores</string>
+    <string name="coordinadores">Coordenadores</string>
+    <string name="vista_compacta">Visualização compacta</string>
 </resources>

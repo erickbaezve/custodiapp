@@ -82,3 +82,21 @@ fun PantallaMinutas(e: Estado, cerrar: () -> Unit) {
         }
     }
 }
+
+/** 1.5.19: chat de administración (coordinador ↔ operador), con el mismo diseño del chat de la sala. */
+@Composable
+fun PantallaChatAdm(e: Estado, clave: String, nombre: String, cerrar: () -> Unit) {
+    val coord = Campo.almacen.rol == "admin"
+    val M = remember(e.docs) { mensajesAdm(e.docs, clave) }
+    LaunchedEffect(M.size) { Campo.chatAdmLeido(clave) }
+    val sinLeer = e.docs.optJSONObject("chatsadm/$clave")?.optInt(if (coord) "noLeidoOp" else "noLeidoAdm", 0) ?: 0
+    Dialog(onDismissRequest = cerrar, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        com.custodiapp.campo.ui.FondoChat {
+            Column(Modifier.fillMaxSize()) {
+                com.custodiapp.campo.ui.CabeceraChat(nombre, stringResource(if (coord) R.string.rol_operador else R.string.rol_admin), cerrar)
+                com.custodiapp.campo.ui.MensajesChat(M, { if (coord) it.deSala else !it.deSala }, sinLeer, { m -> if ((coord && !m.deSala) || (!coord && m.deSala)) m.nombre else "" }, stringResource(R.string.chat_vacio), Modifier.weight(1f))
+                com.custodiapp.campo.ui.BarraChat({ Campo.enviarChatAdm(clave, it, nombreOtro = nombre) }) { Campo.enviarNotaAdm(clave, it) }
+            }
+        }
+    }
+}

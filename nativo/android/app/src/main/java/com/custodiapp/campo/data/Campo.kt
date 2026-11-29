@@ -100,6 +100,21 @@ object Campo {
             .put("campos", campos).put("activos", activos).put("leida", false).put("inicioTurno", if (entrada) t else docs.optJSONObject("turno/actual")?.optString("desde").orEmpty()))
         encolarDoc("set", "turno/actual", if (entrada) JSONObject().put("uid", almacen.uid).put("nombre", almacen.nombre).put("desde", t) else JSONObject().put("uid", "").put("nombre", "").put("desde", ""))
     }
+    /** 1.5.19: mensaje en el chat de administración (chatsadm, como enviarChatAdm de la web). */
+    fun enviarChatAdm(clave: String, texto: String, audio: String = "", nombreOtro: String = "") {
+        val t = ahoraIso(); val txt = texto.trim(); if (clave.isEmpty() || (txt.isEmpty() && audio.isEmpty())) return
+        val coord = almacen.rol == "admin"
+        encolarDoc("set", "chatsadm/$clave/msgs/" + nuevoId(), JSONObject().put("t", t).put("de", if (coord) "adm" else "op").put("nombre", almacen.nombre).put("texto", txt).put("audio", audio))
+        val cur = almacen.docs().optJSONObject("chatsadm/$clave") ?: JSONObject(); val kp = clave.split("__")
+        val idx = JSONObject(cur.toString()).put("ultimo", t).put("ultimoTexto", txt.ifEmpty { "Nota de voz" }.take(80)).put("de", if (coord) "adm" else "op").put("op", kp[0])
+        if (kp.size > 1) idx.put("adm", kp[1])
+        if (coord) idx.put("adminNombre", almacen.nombre).put("noLeidoOp", cur.optInt("noLeidoOp", 0) + 1).put("nombre", cur.optString("nombre").ifBlank { nombreOtro })
+        else idx.put("nombre", almacen.nombre).put("adminNombre", cur.optString("adminNombre").ifBlank { nombreOtro }).put("noLeidoAdm", cur.optInt("noLeidoAdm", 0) + 1)
+        encolarDoc("set", "chatsadm/$clave", idx)
+    }
+    fun enviarNotaAdm(clave: String, bytes: ByteArray) { if (bytes.size >= 800) enviarChatAdm(clave, "", encolarFoto(bytes, "chat", "audio/mp4", null)) }
+    fun chatAdmLeido(clave: String) { val cur = almacen.docs().optJSONObject("chatsadm/$clave") ?: return; val k = if (almacen.rol == "admin") "noLeidoAdm" else "noLeidoOp"
+        if (cur.optInt(k, 0) > 0) encolarDoc("set", "chatsadm/$clave", JSONObject(cur.toString()).put(k, 0)) }
     fun esSala(): Boolean = almacen.rol in setOf("admin", "operador", "visitante")
 
     /** Paso 2: sin código pide que se envíe uno; con código entra. Devuelve la respuesta (requiere_codigo o token). */

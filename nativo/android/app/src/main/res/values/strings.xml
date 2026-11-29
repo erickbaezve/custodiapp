@@ -596,4 +596,15 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="notif_sin_reportar">Servicio sin reportar</string>
     <string name="notif_solicitud">Nueva solicitud de servicio</string>
     <string name="notif_minuta">Nueva minuta de turno</string>
+    <string name="nombre">Nombre</string>
+    <string name="codigo_conf">Código de confirmación</string>
+    <string name="perfil_guardado">Perfil guardado</string>
+    <string name="perfil_contacto_ayuda">El correo, el teléfono y el Telegram reciben sus códigos de acceso: al cambiarlos se pide un código.</string>
+    <string name="gps_de">🛰️ GPS · %1$s</string>
+    <string name="btn_entrada">Entrada</string>
+    <string name="btn_salida">Salida</string>
+    <string name="coordinacion">Coordinación</string>
+    <string name="operadores_chat">Operadores</string>
+    <string name="coordinadores">Coordinadores</string>
+    <string name="vista_compacta">Vista compacta</string>
 </resources>

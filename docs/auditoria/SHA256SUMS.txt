@@ -6,3 +6,6 @@
 0b4d205decbfabee272c78e193677c1a18dd27215df444ac9adb870140b208ad  Custodiapp-Ruta-1.4.1.apk
 3620648899d889420b389cac0ea945da53d29eb2c8e160358f58603c20ef8ce4  Custodiapp-v1.9.99.zip
 a25f6f6d92c9bcd0ad065f57d10274f9a67df90e9b903163fb44ad6d7cb686d0  Custodiapp-v1.9.100.zip
+bd5bc527e412c6d77f231a1fb5addff91a2956159d47a84dc1cbf8740bae80b7  Custodiapp-v1.9.101.zip
+  Custodiapp-v1.9.102.zip
+779f31642ea9b4dfbb72d9b6a95dc9cc1fbfc7f0a3f80e073e0cc2eb05deab8f  Custodiapp-v1.9.102.zip

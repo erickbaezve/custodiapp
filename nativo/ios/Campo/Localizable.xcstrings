@@ -1082,6 +1082,52 @@
         }
       }
     },
+    "btn_entrada": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clock in"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrada"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrada"
+          }
+        }
+      }
+    },
+    "btn_salida": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clock out"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salida"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saída"
+          }
+        }
+      }
+    },
     "buscando_ubicacion": {
       "extractionState": "manual",
       "localizations": {
@@ -2347,6 +2393,29 @@
         }
       }
     },
+    "codigo_conf": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmation code"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código de confirmación"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código de confirmação"
+          }
+        }
+      }
+    },
     "codigo_enviado": {
       "extractionState": "manual",
       "localizations": {
@@ -3079,6 +3148,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Relatório para todo o comboio"
+          }
+        }
+      }
+    },
+    "coordinacion": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coordination"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coordinación"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coordenação"
+          }
+        }
+      }
+    },
+    "coordinadores": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coordinators"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coordinadores"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coordenadores"
           }
         }
       }
@@ -5889,6 +6004,29 @@
         }
       }
     },
+    "gps_de": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🛰️ GPS · %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🛰️ GPS · %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🛰️ GPS · %1$@"
+          }
+        }
+      }
+    },
     "gps_permiso": {
       "extractionState": "manual",
       "localizations": {
@@ -8626,6 +8764,29 @@
         }
       }
     },
+    "nombre": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nome"
+          }
+        }
+      }
+    },
     "nombre_completo": {
       "extractionState": "manual",
       "localizations": {
@@ -9339,6 +9500,29 @@
         }
       }
     },
+    "operadores_chat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Operators"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Operadores"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Operadores"
+          }
+        }
+      }
+    },
     "panico": {
       "extractionState": "manual",
       "localizations": {
@@ -9776,6 +9960,29 @@
         }
       }
     },
+    "perfil_contacto_ayuda": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Email, phone and Telegram receive your access codes: changing them asks for a code."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El correo, el teléfono y el Telegram reciben sus códigos de acceso: al cambiarlos se pide un código."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-mail, telefone e Telegram recebem seus códigos de acesso: ao alterá-los é pedido um código."
+          }
+        }
+      }
+    },
     "perfil_doc": {
       "extractionState": "manual",
       "localizations": {
@@ -9795,6 +10002,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Documento %1$@"
+          }
+        }
+      }
+    },
+    "perfil_guardado": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profile saved"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perfil guardado"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perfil salvo"
           }
         }
       }
@@ -13383,6 +13613,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Versão %1$@"
+          }
+        }
+      }
+    },
+    "vista_compacta": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compact view"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista compacta"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visualização compacta"
           }
         }
       }

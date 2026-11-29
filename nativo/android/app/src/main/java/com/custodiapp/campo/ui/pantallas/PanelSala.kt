@@ -97,6 +97,8 @@ import com.custodiapp.campo.data.fichasPendientes
 import com.custodiapp.campo.data.inicioRuta
 import com.custodiapp.campo.data.mensajes
 import com.custodiapp.campo.data.parCoords
+import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.BarChart
@@ -151,11 +153,17 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
     val secciones = buildList { add("servicios"); if (!visitante) add("aprobar"); add("mapa"); if (!visitante) add("chat"); add("mas") }
     var sec by remember { mutableStateOf("servicios") }; val aviso = remember { SnackbarHostState() }; var nuevo by remember { mutableStateOf(false) }
     if (nuevo) DialogoNuevoServicio(e, aviso) { nuevo = false }
+    // 1.5.19: chat con la coordinación (coordinador ↔ operador)
+    var chatAdm by remember { mutableStateOf<Pair<String, String>?>(null) }; chatAdm?.let { (k, n) -> PantallaChatAdm(e, k, n) { chatAdm = null } }
+    val hilos = remember(e.docs) { if (rol == "admin" || rol == "operador") com.custodiapp.campo.data.hilosAdm(e.docs, Campo.almacen.uid, rol == "admin") else emptyList() }
+    val miCad = remember(e.docs) { com.custodiapp.campo.data.cadId(e.docs, Campo.almacen.uid) }
     // 1.5.7: nuevo chat: se busca al custodio o chofer y se abre su conversación
     var nuevoChat by remember { mutableStateOf(false) }
     if (nuevoChat) {
         var q by remember { mutableStateOf("") }
-        val P = remember(e.docs) { (com.custodiapp.campo.data.registros(e.docs, "escoltas").map { (id, x) -> Triple(id, x.optString("nombre"), R.string.custodio) } +
+        val P = remember(e.docs) { if (rol == "admin") com.custodiapp.campo.data.operadores(e.docs).map { (k, n) -> Triple("adm:" + k + "__" + com.custodiapp.campo.data.cadId(e.docs, Campo.almacen.uid), n, R.string.operadores_chat) }
+            else (com.custodiapp.campo.data.coordinadores(e.docs).map { (k, n) -> Triple("adm:" + com.custodiapp.campo.data.cadId(e.docs, Campo.almacen.uid) + "__" + k, n, R.string.coordinadores) } +
+            com.custodiapp.campo.data.registros(e.docs, "escoltas").map { (id, x) -> Triple(id, x.optString("nombre"), R.string.custodio) } +
             com.custodiapp.campo.data.registros(e.docs, "conductores").map { (id, x) -> Triple(id, x.optString("nombre"), R.string.chofer) }).filter { it.second.isNotBlank() } }
         androidx.compose.material3.ModalBottomSheet(onDismissRequest = { nuevoChat = false }, sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
@@ -163,13 +171,13 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
                 com.custodiapp.campo.ui.CampoBusqueda(q, { q = it }, stringResource(R.string.buscar_persona), Modifier.fillMaxWidth())
                 val t = q.trim().lowercase(); val L = P.filter { t.isEmpty() || it.second.lowercase().contains(t) }
                 LazyColumn(Modifier.fillMaxWidth().padding(top = 12.dp), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    listOf(R.string.custodio, R.string.chofer).forEach { tipo ->
+                    listOf(R.string.operadores_chat, R.string.coordinadores, R.string.custodio, R.string.chofer).forEach { tipo ->
                         val G = L.filter { it.third == tipo }
                         if (G.isNotEmpty()) item { Text(stringResource(tipo) + " · " + G.size, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 8.dp, top = 10.dp, bottom = 6.dp)) }
                         items(G.size) { i -> val (id, n, _) = G[i]; val inf = remember(e.docs, id) { com.custodiapp.campo.data.infoChat(e.docs, id) }
-                            ListItem(onClick = { nuevoChat = false; abrirChat(id) }, shapes = androidx.compose.material3.ListItemDefaults.segmentedShapes(i, G.size), colors = com.custodiapp.campo.ui.coloresSegmento(),
+                            ListItem(onClick = { nuevoChat = false; if (id.startsWith("adm:")) chatAdm = id.removePrefix("adm:") to n else abrirChat(id) }, shapes = androidx.compose.material3.ListItemDefaults.segmentedShapes(i, G.size), colors = com.custodiapp.campo.ui.coloresSegmento(),
                                 leadingContent = { com.custodiapp.campo.ui.Avatar(n, 44) },
-                                supportingContent = { Text(inf.servicio?.let { s -> listOf(s.numero, s.rutaCorta(e.docs), nombreEstado(s.estado)).filter { it.isNotBlank() }.joinToString(" · ") } ?: stringResource(R.string.sin_servicio_activo), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                                supportingContent = { if (!id.startsWith("adm:")) Text(inf.servicio?.let { s -> listOf(s.numero, s.rutaCorta(e.docs), nombreEstado(s.estado)).filter { it.isNotBlank() }.joinToString(" · ") } ?: stringResource(R.string.sin_servicio_activo), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                                 trailingContent = { Icon(Icons.AutoMirrored.Rounded.Chat, null, tint = Tono.morado) }) { Text(n, style = MaterialTheme.typography.titleMedium, maxLines = 1) } }
                     }
                 }
@@ -183,12 +191,14 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
     if (verSol) PantallaSolicitudes(e, aviso) { verSol = false }; if (verAna) PantallaAnalitica(e) { verAna = false }; if (pedir) DialogoSolicitar(e, aviso) { pedir = false }
     val nSol = remember(e.docs) { solicitudes(e.docs).count { it.second.optString("estado") == "pendiente" } }
     var verMin by remember { mutableStateOf(false) }; var verMinutas by remember { mutableStateOf(false) }
+    var verPerfil by remember { mutableStateOf(false) }; if (verPerfil) DialogoMiPerfil(e, aviso) { verPerfil = false }
     if (verMin) DialogoMinuta(e, aviso) { verMin = false }; if (verMinutas) PantallaMinutas(e) { verMinutas = false }
     val nMin = remember(e.docs) { if (rol == "admin") com.custodiapp.campo.data.minutas(e.docs).count { !it.second.optBoolean("leida") && it.second.optString("uid") != Campo.almacen.uid } else 0 }
     LaunchedEffect(Unit) { if (!visitante) com.custodiapp.campo.data.Vigilante.programar(ctxM) }
     androidx.compose.material3.ModalNavigationDrawer(drawerState = cajon, drawerContent = {
         MenuLateral(e, cerrar = { alcM.launch { cajon.close() } }, misDatos = {}, chat = {}, sincronizar = { alcM.launch { Campo.sincronizar() } }, salir = salir, cambiarIdioma = {}, sala = true, extras = {
             fun ir(f: () -> Unit) { alcM.launch { cajon.close() }; f() }
+            Item(Icons.Rounded.Person, stringResource(R.string.mi_perfil)) { ir { verPerfil = true } }
             if (!visitante) {
                 Item(Icons.Rounded.TaskAlt, stringResource(R.string.sala_aprobar), insignia = if (pend.isNotEmpty()) pend.size.toString() else null) { ir { sec = "aprobar" } }
                 Item(Icons.AutoMirrored.Rounded.Chat, stringResource(R.string.sala_chat), insignia = chats.sumOf { it.noLeido }.takeIf { it > 0 }?.toString()) { ir { sec = "chat" } }
@@ -208,7 +218,13 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
         })
     }) {
     Scaffold(
-        topBar = { TopAppBar(navigationIcon = { androidx.compose.material3.IconButton({ alcM.launch { cajon.open() } }) { Icon(Icons.Rounded.Menu, stringResource(R.string.menu)) } }, title = { Column {
+        topBar = { TopAppBar(navigationIcon = { androidx.compose.material3.IconButton({ alcM.launch { cajon.open() } }) { Icon(Icons.Rounded.Menu, stringResource(R.string.menu)) } },
+            // 1.5.18: turno del operador arriba a la derecha: verde «Entrada» o rojo «Salida»; abre la minuta
+            actions = { if (rol == "operador") { val dentro = com.custodiapp.campo.data.enTurno(e.docs, Campo.almacen.uid)
+                androidx.compose.material3.Button(onClick = { verMin = true }, shapes = ButtonDefaults.shapes(), contentPadding = PaddingValues(horizontal = 14.dp), modifier = Modifier.padding(end = 8.dp).height(40.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = if (dentro) Tono.rojo else Tono.verde, contentColor = Color.White)) {
+                    Icon(if (dentro) Icons.Rounded.Stop else Icons.Rounded.PlayArrow, null, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text(stringResource(if (dentro) R.string.btn_salida else R.string.btn_entrada), style = MaterialTheme.typography.labelLarge) } } },
+            title = { Column {
                 Text(stringResource(R.string.sala_titulo), style = MaterialTheme.typography.titleLargeEmphasized)
                 Text(Campo.almacen.nombre + " · " + stringResource(when (rol) { "admin" -> R.string.rol_admin; "operador" -> R.string.rol_operador; else -> R.string.rol_visitante }) +
                     (if (visitante) " · " + stringResource(R.string.solo_lectura) else ""), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -219,7 +235,7 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
             when (sec) {
                 "aprobar" -> ListaPorAprobar(e, pend, aviso)
                 "mapa" -> MapaSala(e, abrir)
-                "chat" -> ListaChats(chats, abrirChat, e.docs)
+                "chat" -> ListaChats(if (rol == "admin") emptyList() else chats, abrirChat, e.docs, hilos) { k, n -> chatAdm = k to n }
                 "mas" -> MasSala(e, fichas, aviso, registros, salir)
                 else -> ListaServicios(e, pend, abrir)
             }
@@ -282,7 +298,8 @@ private fun ListaServicios(e: Estado, pend: List<Pair<String, JSONObject>>, abri
                         }
                     } } }
                 if (L.isEmpty()) item { Text(stringResource(R.string.sin_servicios), Modifier.padding(24.dp), style = MaterialTheme.typography.bodyLarge) }
-                if (com.custodiapp.campo.data.Pref.vista == "lista") itemsIndexed(L, key = { _, s -> s.id }) { i, s -> FilaServicioLista(s, e.docs, i, L.size, s.id in conPend) { abrir(s.id) } }
+                if (com.custodiapp.campo.data.Pref.vista == "compacta") itemsIndexed(L, key = { _, s -> s.id }) { i, s -> FilaServicioCompacta(s, e.docs, i, L.size, s.id in conPend) { abrir(s.id) } }
+                else if (com.custodiapp.campo.data.Pref.vista == "lista") itemsIndexed(L, key = { _, s -> s.id }) { i, s -> FilaServicioLista(s, e.docs, i, L.size, s.id in conPend) { abrir(s.id) } }
                 else items(L, key = { it.id }) { s ->
                     Box {
                         TarjetaServicio(s, s.rutaCorta(e.docs)) { abrir(s.id) }
@@ -349,11 +366,14 @@ private fun MapaSala(e: Estado, abrir: (String) -> Unit) {
     // 1.5.9: servicios con ubicación (la más reciente entre el último reporte del servicio y los reportes del equipo), tarjetas abajo para ir al servicio y reportar
     val L = remember(e.docs) { serviciosSala(e.docs, "ruta") + serviciosSala(e.docs, "programados") }
     val conPos = remember(e.docs) { L.mapNotNull { s ->
-        val eq = listOf("escolta", "escolta2", "conductor", "conductor2").mapNotNull { k -> com.custodiapp.campo.data.ubicacionPersona(e.docs, s, k) }.maxByOrNull { it.third }
-        val c = if (eq != null && eq.third > s.actualizado) eq.second else s.d.optString("coords").ifBlank { eq?.second.orEmpty() }
-        parCoords(c)?.let { s to it } } }
+        // 1.5.18: posición actual como la web (GPS en vivo del custodio o chofer, o el último reporte)
+        com.custodiapp.campo.data.posActual(s)?.let { parCoords(it.first) }?.let { s to it } } }
     val colores = mapOf("ruta" to Tono.azul, "detenido" to Tono.naranja, "novedad" to Tono.rojo, "cargue" to Tono.ambar).mapValues { it.value.toArgb() }
     var elegido by remember { mutableStateOf<String?>(null) }; val ctx = LocalContext.current
+    // ruta del servicio elegido por carretera (salida → paradas → destino), como la web
+    var rutaSel by remember { mutableStateOf<List<Pair<Double, Double>>>(emptyList()) }
+    LaunchedEffect(elegido) { rutaSel = emptyList(); val sv = L.firstOrNull { it.id == elegido } ?: return@LaunchedEffect
+        val P = com.custodiapp.campo.data.puntosRuta(e.docs, sv); if (P.size >= 2) { rutaSel = P; com.custodiapp.campo.data.RutasOsrm.ruta(P)?.let { rutaSel = it } } }
     var mapa by remember { mutableStateOf<org.osmdroid.views.MapView?>(null) }; var ajustado by remember { mutableStateOf(false) }
     val tam = (34 * ctx.resources.displayMetrics.density).toInt()
     fun icono(color: Int, sel: Boolean): android.graphics.drawable.Drawable { val t = if (sel) (tam * 1.35f).toInt() else tam
@@ -369,6 +389,7 @@ private fun MapaSala(e: Estado, abrir: (String) -> Unit) {
                 minZoomLevel = 3.0; controller.setZoom(6.0); mapa = this }
         }, update = { m ->
             m.overlays.clear()
+            if (rutaSel.size >= 2) m.overlays.add(org.osmdroid.views.overlay.Polyline(m).apply { setPoints(rutaSel.map { org.osmdroid.util.GeoPoint(it.first, it.second) }); outlinePaint.color = Tono.azul.toArgb(); outlinePaint.strokeWidth = 4f * ctx.resources.displayMetrics.density; outlinePaint.strokeCap = android.graphics.Paint.Cap.ROUND })
             conPos.forEach { (s, p) ->
                 m.overlays.add(org.osmdroid.views.overlay.Marker(m).apply {
                     position = org.osmdroid.util.GeoPoint(p.first, p.second); title = s.numero; setAnchor(org.osmdroid.views.overlay.Marker.ANCHOR_CENTER, org.osmdroid.views.overlay.Marker.ANCHOR_CENTER)
@@ -389,7 +410,8 @@ private fun MapaSala(e: Estado, abrir: (String) -> Unit) {
         androidx.compose.foundation.lazy.LazyRow(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = 96.dp), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             items(conPos, key = { it.first.id }) { (s, p) ->
                 val (fondo, tinta) = com.custodiapp.campo.ui.colorEstado(s.estado)
-                Card(onClick = { elegido = s.id; mapa?.controller?.animateTo(org.osmdroid.util.GeoPoint(p.first, p.second), 14.0, 600L) }, shape = MaterialTheme.shapes.extraLarge,
+                Card(onClick = { elegido = s.id; val P = com.custodiapp.campo.data.puntosRuta(e.docs, s) + listOf(p)
+                        mapa?.let { m -> try { m.zoomToBoundingBox(org.osmdroid.util.BoundingBox.fromGeoPoints(P.map { org.osmdroid.util.GeoPoint(it.first, it.second) }), true, (64 * ctx.resources.displayMetrics.density).toInt()) } catch (x: Exception) { m.controller.animateTo(org.osmdroid.util.GeoPoint(p.first, p.second), 14.0, 600L) } } }, shape = MaterialTheme.shapes.extraLarge,
                     colors = CardDefaults.cardColors(containerColor = if (s.id == elegido) fondo else MaterialTheme.colorScheme.surfaceContainerLowest, contentColor = if (s.id == elegido) tinta else MaterialTheme.colorScheme.onSurface),
                     elevation = CardDefaults.cardElevation(4.dp), modifier = Modifier.width(260.dp)) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -406,10 +428,19 @@ private fun MapaSala(e: Estado, abrir: (String) -> Unit) {
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun ListaChats(chats: List<com.custodiapp.campo.data.ChatSala>, abrirChat: (String) -> Unit, docs: JSONObject = JSONObject()) {
+private fun ListaChats(chats: List<com.custodiapp.campo.data.ChatSala>, abrirChat: (String) -> Unit, docs: JSONObject = JSONObject(), hilos: List<com.custodiapp.campo.data.HiloAdm> = emptyList(), abrirAdm: (String, String) -> Unit = { _, _ -> }) {
     val ctx = LocalContext.current
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 120.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        if (chats.isEmpty()) item { Text(stringResource(R.string.sin_chats), Modifier.padding(24.dp), style = MaterialTheme.typography.bodyLarge) }
+        if (hilos.isNotEmpty()) {
+            item { Text(stringResource(if (Campo.almacen.rol == "admin") R.string.operadores_chat else R.string.coordinacion), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 8.dp, bottom = 4.dp)) }
+            items(hilos, key = { "adm" + it.clave }) { h -> val i = hilos.indexOf(h)
+                ListItem(onClick = { abrirAdm(h.clave, h.nombre) }, shapes = androidx.compose.material3.ListItemDefaults.segmentedShapes(i, hilos.size), colors = com.custodiapp.campo.ui.coloresSegmento(),
+                    leadingContent = { com.custodiapp.campo.ui.Avatar(h.nombre, 48) }, supportingContent = { Text(h.texto, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    trailingContent = { Column(horizontalAlignment = Alignment.End) { Text(fechaHora(h.ultimo, ctx), style = MaterialTheme.typography.labelSmall); if (h.noLeido > 0) Badge(containerColor = Tono.azul, contentColor = Color.White) { Text(h.noLeido.toString()) } } }) {
+                    Text(h.nombre, style = if (h.noLeido > 0) MaterialTheme.typography.titleMediumEmphasized else MaterialTheme.typography.titleMedium, maxLines = 1) } }
+            if (chats.isNotEmpty()) item { Spacer(Modifier.height(12.dp)); Text(stringResource(R.string.sala_chat), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 8.dp, bottom = 4.dp)) }
+        }
+        if (chats.isEmpty() && hilos.isEmpty()) item { Text(stringResource(R.string.sin_chats), Modifier.padding(24.dp), style = MaterialTheme.typography.bodyLarge) }
         items(chats, key = { it.cid }) { c ->
             val i = chats.indexOf(c); val info = remember(docs, c.cid) { com.custodiapp.campo.data.infoChat(docs, c.cid) }
             ListItem(onClick = { abrirChat(c.cid) }, shapes = androidx.compose.material3.ListItemDefaults.segmentedShapes(i, chats.size), colors = com.custodiapp.campo.ui.coloresSegmento(),
@@ -599,6 +630,11 @@ private fun FormReporteSala(s: Servicio, aviso: SnackbarHostState, pre: String =
             // 1.5.4: tomar la ubicación del custodio o del chofer (su último reporte con GPS), como «Ubicación del GPS» de la web
             val docsU = Campo.almacen.docs()
             val opc = listOf("escolta", "escolta2", "conductor", "conductor2").mapNotNull { k -> com.custodiapp.campo.data.ubicacionPersona(docsU, s, k)?.let { u -> (s.d.optJSONObject(k)?.optString("nombre").orEmpty()) to u } }
+            // 1.5.18: el GPS en vivo del custodio o chofer (si lo tiene activado), como «Ubicación del GPS» de la web
+            val gv = s.d.optJSONObject("gpsVivo")?.takeIf { parCoords(it.optString("coords")) != null }
+            if (gv != null) androidx.compose.material3.AssistChip({ coords = gv.optString("coords").replace(" ", ""); if (ubic.isBlank()) ubic = gv.optString("coords") },
+                label = { Text(stringResource(R.string.gps_de, gv.optString("quien").ifBlank { stringResource(R.string.custodio) } + " · " + fechaHora(gv.optString("t"), ctx)), maxLines = 1) },
+                colors = androidx.compose.material3.AssistChipDefaults.assistChipColors(containerColor = Tono.verde.copy(alpha = .15f)))
             if (opc.isNotEmpty() || s.d.optString("coords").isNotBlank()) {
                 Text(stringResource(R.string.tomar_ubicacion), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -679,14 +715,11 @@ fun PantallaChatSala(e: Estado, cid: String, volver: () -> Unit, abrirServicio: 
 @Composable
 fun PantallaMapaServicio(e: Estado, sid: String, volver: () -> Unit) {
     val d = e.docs.optJSONObject("servicios/$sid") ?: run { volver(); return }; val s = Servicio(sid, d); val ctx = LocalContext.current
-    val pos = parCoords(d.optString("coords"))
-    val ori = parCoords(d.optString("origenCoords")) ?: parCoords(com.custodiapp.campo.data.coordCiudad(e.docs, s.origen))
-    val des = parCoords(d.optString("destCoords")) ?: parCoords(com.custodiapp.campo.data.coordCiudad(e.docs, s.destino))
+    val pa = com.custodiapp.campo.data.posActual(s); val pos = pa?.let { parCoords(it.first) }
+    val PR = remember(e.docs) { com.custodiapp.campo.data.puntosRuta(e.docs, s) }; val ori = PR.firstOrNull(); val des = PR.lastOrNull()
     val par = (0 until (d.optJSONArray("paradasP")?.length() ?: 0)).mapNotNull { d.optJSONArray("paradasP")?.optJSONObject(it)?.optString("coords")?.let { c -> parCoords(c) } }
     var ruta by remember { mutableStateOf<List<Pair<Double, Double>>>(emptyList()) }
-    LaunchedEffect(sid) { if (ori != null && des != null) ruta = try {
-        com.custodiapp.campo.data.rutaDe(Campo.api.post("nav_ruta", JSONObject().put("servicioId", sid).put("desde", org.json.JSONArray().put(ori.first).put(ori.second)).put("hasta", org.json.JSONArray().put(des.first).put(des.second)), 30000)).puntos
-    } catch (x: Exception) { listOf(ori) + par + listOf(des) } }
+    LaunchedEffect(sid) { val P = com.custodiapp.campo.data.puntosRuta(e.docs, s); if (P.size >= 2) ruta = com.custodiapp.campo.data.RutasOsrm.ruta(P) ?: P }
     val dens = ctx.resources.displayMetrics.density
     fun punto(color: Int, tamDp: Int, icono: Int?): android.graphics.drawable.Drawable { val t = (tamDp * dens).toInt()
         val b = android.graphics.Bitmap.createBitmap(t, t, android.graphics.Bitmap.Config.ARGB_8888); val cv = android.graphics.Canvas(b)

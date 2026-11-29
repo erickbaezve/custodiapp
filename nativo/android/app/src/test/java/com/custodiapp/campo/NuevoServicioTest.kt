@@ -68,4 +68,16 @@ class NuevoServicioTest {
         assertEquals(listOf("m2", "m1"), com.custodiapp.campo.data.minutas(d).map { it.first })
         assertTrue(com.custodiapp.campo.data.enTurno(d, "op1")); assertTrue(!com.custodiapp.campo.data.enTurno(d, "op2"))
     }
+
+    @Test fun chatDeCoordinacion() {
+        val d = JSONObject().put("perfiles/adm1", JSONObject("""{"rol":"admin"}""")).put("perfiles/op1", JSONObject("""{"rol":"operador","nombre":"Laura"}"""))
+            .put("chatsadm/op1__adm1", JSONObject("""{"nombre":"Laura","adminNombre":"Erick","ultimo":"2026-11-29T10:00:00Z","noLeidoAdm":2,"noLeidoOp":0}"""))
+            .put("chatsadm/op1__adm2", JSONObject("""{"nombre":"Laura","adminNombre":"Otro","ultimo":"2026-11-29T09:00:00Z"}"""))
+            .put("chatsadm/op1__adm1/msgs/m1", JSONObject("""{"t":"2026-11-29T10:00:00Z","de":"op","texto":"Hola"}"""))
+        assertEquals(listOf("op1__adm1"), com.custodiapp.campo.data.hilosAdm(d, "adm1", true).map { it.clave })
+        assertEquals(2, com.custodiapp.campo.data.hilosAdm(d, "adm1", true)[0].noLeido)
+        assertEquals(setOf("op1__adm1", "op1__adm2"), com.custodiapp.campo.data.hilosAdm(d, "op1", false).map { it.clave }.toSet())
+        assertEquals(listOf("op1" to "Laura"), com.custodiapp.campo.data.operadores(d))
+        assertTrue(!com.custodiapp.campo.data.mensajesAdm(d, "op1__adm1")[0].deSala)
+    }
 }

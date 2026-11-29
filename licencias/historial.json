@@ -1,5 +1,13 @@
 [
 {
+"v": "v420 · 1.9.102",
+"t": "**Fotos al corregir un reporte.** El custodio o la sala pueden agregar fotos al corregir un reporte pendiente. App 1.5.18: mapa con la ruta trazada y la ubicación del GPS en vivo, GPS del custodio o chofer en los reportes, «Mi perfil» para coordinador y operador, botón de turno arriba."
+},
+{
+"v": "v419 · 1.9.101",
+"t": "**Suspender o cancelar.** En la web y en la app de la sala: se envía al cliente un último reporte con el motivo por todos los medios y el servicio pasa al historial marcado como Suspendido o Cancelado. App 1.5.17: alerta de servicios sin reportar, minuta de turno del operador (el coordinador la ve en Minutas) y avisos con la app cerrada."
+},
+{
 "v": "v418 · 1.9.100",
 "t": "**Paradas desde la sala.** El reporte que coordinador u operador publican desde la app marca la llegada o la salida de la parada, igual que el del custodio. App 1.5.12: menú lateral en la sala, paradas con «Reiniciar ruta», estado con su color, mapa del servicio con la ruta trazada."
 },

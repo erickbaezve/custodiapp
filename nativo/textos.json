@@ -2933,5 +2933,60 @@
 "Nueva minuta de turno",
 "New shift log",
 "Nova ata de turno"
+],
+"nombre": [
+"Nombre",
+"Name",
+"Nome"
+],
+"codigo_conf": [
+"Código de confirmación",
+"Confirmation code",
+"Código de confirmação"
+],
+"perfil_guardado": [
+"Perfil guardado",
+"Profile saved",
+"Perfil salvo"
+],
+"perfil_contacto_ayuda": [
+"El correo, el teléfono y el Telegram reciben sus códigos de acceso: al cambiarlos se pide un código.",
+"Email, phone and Telegram receive your access codes: changing them asks for a code.",
+"E-mail, telefone e Telegram recebem seus códigos de acesso: ao alterá-los é pedido um código."
+],
+"gps_de": [
+"🛰️ GPS · %1$s",
+"🛰️ GPS · %1$s",
+"🛰️ GPS · %1$s"
+],
+"btn_entrada": [
+"Entrada",
+"Clock in",
+"Entrada"
+],
+"btn_salida": [
+"Salida",
+"Clock out",
+"Saída"
+],
+"coordinacion": [
+"Coordinación",
+"Coordination",
+"Coordenação"
+],
+"operadores_chat": [
+"Operadores",
+"Operators",
+"Operadores"
+],
+"coordinadores": [
+"Coordinadores",
+"Coordinators",
+"Coordenadores"
+],
+"vista_compacta": [
+"Vista compacta",
+"Compact view",
+"Visualização compacta"
 ]
 }

@@ -16,6 +16,8 @@ try {
   propuesta_editar($cE, ['path' => $P, 'cambios' => ['ubicacion' => 'Peaje La Parada', 'novedad' => 'Todo bien', 'porId' => 'hack']]);
   $d = doc_get($P);
   $T('el custodio corrige su reporte pendiente (solo campos permitidos)', $d['ubicacion'] === 'Peaje La Parada' && $d['novedad'] === 'Todo bien' && $d['porId'] === $U && !empty($d['editado']));
+  propuesta_editar($cE, ['path' => $P, 'cambios' => ['fotos' => ['abcdef1234567890', 'mala!']]]);
+  $T('al corregir se pueden agregar fotos (solo ids válidos)', (doc_get($P)['fotos'] ?? null) === ['abcdef1234567890']);
   $T('un estado inválido se rechaza', $falla(fn() => propuesta_editar($cE, ['path' => $P, 'cambios' => ['estado' => 'volando']])) === 'Estado no válido.');
   $T('coordenadas inválidas se rechazan', $falla(fn() => propuesta_editar($cE, ['path' => $P, 'cambios' => ['coords' => 'abc']])) === 'Coordenadas no válidas.');
   propuesta_resolver($cA, ['path' => $P, 'aprobar' => true, 'cambios' => ['novedadTipo' => 'Parada para comer', 'estado' => 'detenido']]);

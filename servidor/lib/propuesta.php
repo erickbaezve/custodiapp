@@ -60,6 +60,11 @@ function propuesta_aplicar($path, $d, $cambios, $ctx) {
         if ($k === 'coords' && $v !== '' && !preg_match('/^-?\d{1,2}(\.\d+)?,\s?-?\d{1,3}(\.\d+)?$/', $v)) throw new DomainException('Coordenadas no válidas.');
         if (($d[$k] ?? '') !== $v) { $d[$k] = $v; $n++; }
     }
+    // 1.9.101: también se pueden agregar fotos (ids ya subidos; máx. 12)
+    if (array_key_exists('fotos', $cambios) && is_array($cambios['fotos'])) {
+        $F = array_values(array_slice(array_unique(array_filter(array_map('strval', $cambios['fotos']), fn($f) => preg_match('/^[A-Za-z0-9_-]{8,64}$/', $f))), 0, 12));
+        if ($F !== array_values((array) ($d['fotos'] ?? []))) { $d['fotos'] = $F; $n++; }
+    }
     if ($n) {
         $d['editado'] = gmdate('Y-m-d\TH:i:s.v\Z'); $d['editadoPor'] = (string) (($ctx['perfil']['nombre'] ?? '') ?: ($ctx['nombre'] ?? ''));
         db()->beginTransaction(); doc_put($path, $d, $ctx['id']); db()->commit();

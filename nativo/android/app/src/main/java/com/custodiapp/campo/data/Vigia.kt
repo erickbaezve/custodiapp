@@ -65,6 +65,8 @@ object Vigia {
                     val cid = k.split("/")[1]; L += Aviso("mensaje_de", (despues.optJSONObject("chats/$cid")?.optString("nombre").orEmpty() + ": " + n.optString("texto").ifBlank { "🎤" }).trimStart(':', ' '), k)
                 }
                 k.startsWith("fichacambios/") && n.optString("estado") == "pendiente" -> L += Aviso("ficha", n.optString("nombre"), k)
+                // 1.5.19: chat de coordinación: al coordinador le avisan los mensajes de operadores y al operador los del coordinador
+                k.startsWith("chatsadm/") && k.contains("/msgs/") && n.optString("de") == (if (Campo.almacen.rol == "admin") "op" else "adm") -> L += Aviso("mensaje_de", n.optString("nombre") + ": " + n.optString("texto").ifBlank { "🎤" }, k)
                 // 1.5.17: solicitudes nuevas de clientes y minutas de turno (estas, para el coordinador)
                 Regex("^solicitudes/[^/]+$").matches(k) && n.optString("estado") == "pendiente" -> L += Aviso("solicitud", n.optString("cliente") + " · " + n.optString("origen").substringBefore(" (") + " → " + n.optString("destino").substringBefore(" ("), k)
                 Regex("^minutas/[^/]+$").matches(k) && Campo.almacen.rol == "admin" && n.optString("uid") != Campo.almacen.uid -> L += Aviso("minuta", n.optString("nombre"), k)

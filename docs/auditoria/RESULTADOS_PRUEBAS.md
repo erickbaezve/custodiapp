@@ -263,3 +263,11 @@ Pruebas actualizadas: `v1951_puntos_ui` (salida y entrega en `.dptos2`) y `v1987
 ## 1.9.100 (29-nov-2026)
 
 **Suite completa:** **3415/3415 comprobaciones**, versión 1.9.100. Nueva comprobación en `v1999_propuesta_editar.php` (9/9): la sala marca llegada y salida de la parada desde la app.
+
+## 1.9.101 (29-nov-2026)
+
+**Suite completa:** **3419/3419 comprobaciones**, versión 1.9.101. Nuevas en `v1999_propuesta_editar.php` (13/13): suspender o cancelar (`servicio_cerrar`).
+
+## 1.9.102 (29-nov-2026)
+
+**Suite completa:** **3420/3420 comprobaciones**, versión 1.9.102. `v1999_propuesta_editar.php` 14/14 (fotos al corregir un reporte).

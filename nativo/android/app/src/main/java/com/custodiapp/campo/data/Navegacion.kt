@@ -78,3 +78,22 @@ fun rumboVia(pos: Pair<Double, Double>, r: Ruta): Float? {
     return if (j == i) null else rumbo(r.puntos[i], r.puntos[j])
 }
 
+
+/** 1.5.18: ruta por carretera que pasa por todos los puntos (OSRM, como osrmRuta de la web). Se guarda en memoria; null si no responde. */
+object RutasOsrm {
+    private val cache = java.util.concurrent.ConcurrentHashMap<String, List<Pair<Double, Double>>>()
+    suspend fun ruta(pts: List<Pair<Double, Double>>): List<Pair<Double, Double>>? = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        if (pts.size < 2) return@withContext null
+        val k = pts.joinToString(";") { "%.5f,%.5f".format(java.util.Locale.US, it.second, it.first) }
+        cache[k]?.let { return@withContext it }
+        try {
+            val c = java.net.URL("https://router.project-osrm.org/route/v1/driving/$k?overview=full&geometries=geojson").openConnection() as java.net.HttpURLConnection
+            c.connectTimeout = 12000; c.readTimeout = 20000; c.setRequestProperty("User-Agent", "Custodiapp")
+            if (c.responseCode != 200) return@withContext null
+            val j = org.json.JSONObject(c.inputStream.bufferedReader().readText())
+            val a = j.optJSONArray("routes")?.optJSONObject(0)?.optJSONObject("geometry")?.optJSONArray("coordinates") ?: return@withContext null
+            val L = (0 until a.length()).map { val p = a.getJSONArray(it); p.getDouble(1) to p.getDouble(0) }
+            if (L.size >= 2) cache[k] = L; L
+        } catch (x: Exception) { null }
+    }
+}

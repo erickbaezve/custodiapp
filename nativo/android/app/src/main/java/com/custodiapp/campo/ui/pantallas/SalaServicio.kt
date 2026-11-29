@@ -126,9 +126,9 @@ internal fun AccionesSalaServicio(e: Estado, s: Servicio, aviso: SnackbarHostSta
             FilledTonalIconButton({ copiar(ctx, enlace); alc.launch { aviso.showSnackbar(copiado) } }, shapes = IconButtonDefaults.shapes()) { Icon(Icons.Rounded.ContentCopy, stringResource(R.string.copiar_enlace)) }
             FilledTonalIconButton({ intentar(ctx, Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")).putExtra(Intent.EXTRA_SUBJECT, s.numero.ifBlank { s.cliente }).putExtra(Intent.EXTRA_TEXT, txt)) }, shapes = IconButtonDefaults.shapes()) { Icon(Icons.Rounded.Email, stringResource(R.string.correo)) }
             FilledTonalIconButton({ intentar(ctx, Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/?text=" + Uri.encode(txt)))) }, shapes = IconButtonDefaults.shapes(),
-                colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = Tono.verde, contentColor = Color.White)) { Icon(Icons.AutoMirrored.Rounded.Send, stringResource(R.string.whatsapp)) }
+                colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = Tono.verde, contentColor = Color.White)) { Icon(com.custodiapp.campo.ui.IcoWhatsApp, stringResource(R.string.whatsapp)) }
             FilledTonalIconButton({ intentar(ctx, Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/share/url?url=" + Uri.encode(enlace) + "&text=" + Uri.encode(txt.substringBefore("\n"))))) }, shapes = IconButtonDefaults.shapes(),
-                colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = Tono.azul, contentColor = Color.White)) { Icon(Icons.AutoMirrored.Rounded.Send, stringResource(R.string.telegram)) }
+                colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = Tono.azul, contentColor = Color.White)) { Icon(com.custodiapp.campo.ui.IcoTelegram, stringResource(R.string.telegram)) }
             FilledTonalIconButton({ intentar(ctx, Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, txt), null)) }, shapes = IconButtonDefaults.shapes()) { Icon(Icons.Rounded.Share, stringResource(R.string.mas_opciones)) }
         }
     }
