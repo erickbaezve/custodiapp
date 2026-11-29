@@ -28,6 +28,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.TaskAlt
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.Search
@@ -117,7 +118,10 @@ internal fun AccionesSalaServicio(e: Estado, s: Servicio, aviso: SnackbarHostSta
         if (s.estado != "entregado") Accion(Icons.Rounded.Warning, stringResource(R.string.aviso_via), color = "detenido") { avisoVia = true }
         Accion(Icons.Rounded.Edit, stringResource(R.string.editar_servicio), color = "cargue") { editar = true }
         if (s.estado != "entregado") Accion(Icons.Rounded.Close, stringResource(R.string.suspender_cancelar), color = "novedad") { cierre = true }
-        if (s.estado == "entregado" && s.tokenPublico.isNotEmpty()) Accion(Icons.Rounded.Download, stringResource(R.string.descargar_informe), color = "entrega") { abrir(ctx, enlaceCumplido(Campo.almacen.servidor, s)) }
+        if (s.estado == "entregado" && s.tokenPublico.isNotEmpty()) {
+            Accion(Icons.Rounded.Download, stringResource(R.string.descargar_informe), tono = true) { abrir(ctx, com.custodiapp.campo.data.enlaceInforme(Campo.almacen.servidor, s)) }
+            Accion(Icons.Rounded.TaskAlt, stringResource(R.string.descargar_cumplido), color = "entrega") { abrir(ctx, enlaceCumplido(Campo.almacen.servidor, s)) }
+        }
     }
     if (enlace.isNotEmpty()) Seccion(stringResource(R.string.compartir_servicio)) {
         val txt = s.numero.let { if (it.isBlank()) "" else "$it · " } + s.origen.substringBefore(" (") + " → " + s.destino.substringBefore(" (") + "\n" + enlace
@@ -147,7 +151,7 @@ internal fun AccionesSalaServicio(e: Estado, s: Servicio, aviso: SnackbarHostSta
     if (editar) DialogoNuevoServicio(e, aviso, s) { editar = false }
     // 1.5.17: suspender o cancelar: último reporte al cliente con el motivo y pasa al historial
     if (cierre) { var tipo by remember { mutableStateOf("suspendido") }; var motivo by remember { mutableStateOf("") }; var err by remember { mutableStateOf("") }; var ocup by remember { mutableStateOf(false) }
-        AlertDialog(properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false), modifier = androidx.compose.ui.Modifier.fillMaxWidth().padding(horizontal = 16.dp), onDismissRequest = { if (!ocup) cierre = false }, icon = { Icon(Icons.Rounded.Close, null, tint = Tono.rojo) }, title = { Text(stringResource(R.string.suspender_cancelar)) },
+        com.custodiapp.campo.ui.DialogoAncho(onDismissRequest = { if (!ocup) cierre = false }, icon = { Icon(Icons.Rounded.Close, null, tint = Tono.rojo) }, title = { Text(stringResource(R.string.suspender_cancelar)) },
             text = { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(R.string.cierre_ayuda), style = MaterialTheme.typography.bodySmall)
                 val T = listOf("suspendido" to R.string.suspendido, "cancelado" to R.string.cancelado)
@@ -170,41 +174,44 @@ private fun intentar(ctx: Context, i: Intent) { try { ctx.startActivity(i) } cat
 @Composable
 private fun Destinatarios(e: Estado, s: Servicio, aviso: SnackbarHostState) {
     val (L, propia) = remember(e.docs, s.d) { destinatariosServicio(e.docs, s) }
+    Seccion(stringResource(R.string.destinatarios)) { EditorDestinatarios(e, L, propia) { N -> Campo.actualizarServicio(s.id, JSONObject().put("correos", JSONArray(N.map { JSONObject(it.toString()) }))) } }
+}
+
+/** 1.5.22: lista de destinatarios editable (la usa el servicio y el formulario de nuevo servicio). */
+@Composable
+internal fun EditorDestinatarios(e: Estado, L: List<JSONObject>, propia: Boolean, guardar: (List<JSONObject>) -> Unit) {
     var form by remember { mutableStateOf<Int?>(null) } // -1 = nuevo
-    fun guardar(N: List<JSONObject>) = Campo.actualizarServicio(s.id, JSONObject().put("correos", JSONArray(N.map { JSONObject(it.toString()) })))
-    Seccion(stringResource(R.string.destinatarios)) {
-        Text(stringResource(R.string.destinatarios_activos, L.count { it.optBoolean("activo", true) }), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (!propia) Text(stringResource(R.string.destinatarios_generales), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (L.isEmpty()) Text(stringResource(R.string.sin_destinatarios), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
-        L.forEachIndexed { i, c ->
-            val act = c.optBoolean("activo", true)
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Switch(act, { guardar(L.mapIndexed { j, x -> if (j == i) JSONObject(x.toString()).put("activo", it) else x }) }, Modifier.padding(end = 10.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(c.optString("nombre").ifBlank { c.optString("correo") }, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (c.optString("nombre").isNotBlank()) Text(c.optString("correo"), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(listOfNotNull(c.optString("telegram").takeIf { it.isNotBlank() }?.let { "Telegram $it" }, c.optString("tel").takeIf { it.isNotBlank() }?.let { "WhatsApp/SMS $it" })
-                        .joinToString(" · ").ifBlank { stringResource(if (act) R.string.envio_activo else R.string.envio_pausado) }, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                IconButton({ form = i }) { Icon(Icons.Rounded.Edit, stringResource(R.string.editar_destinatario)) }
-                IconButton({ guardar(L.filterIndexed { j, _ -> j != i }) }) { Icon(Icons.Rounded.Delete, stringResource(R.string.quitar)) }
+    Text(stringResource(R.string.destinatarios_activos, L.count { it.optBoolean("activo", true) }), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    if (!propia) Text(stringResource(R.string.destinatarios_generales), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    if (L.isEmpty()) Text(stringResource(R.string.sin_destinatarios), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+    L.forEachIndexed { i, c ->
+        val act = c.optBoolean("activo", true)
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Switch(act, { guardar(L.mapIndexed { j, x -> if (j == i) JSONObject(x.toString()).put("activo", it) else x }) }, Modifier.padding(end = 10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(c.optString("nombre").ifBlank { c.optString("correo") }, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (c.optString("nombre").isNotBlank()) Text(c.optString("correo"), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(listOfNotNull(c.optString("telegram").takeIf { it.isNotBlank() }?.let { "Telegram $it" }, c.optString("tel").takeIf { it.isNotBlank() }?.let { "WhatsApp/SMS $it" })
+                    .joinToString(" · ").ifBlank { stringResource(if (act) R.string.envio_activo else R.string.envio_pausado) }, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+            IconButton({ form = i }) { Icon(Icons.Rounded.Edit, stringResource(R.string.editar_destinatario)) }
+            IconButton({ guardar(L.filterIndexed { j, _ -> j != i }) }) { Icon(Icons.Rounded.Delete, stringResource(R.string.quitar)) }
         }
-        androidx.compose.material3.Button({ form = -1 }, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = Tono.morado, contentColor = Color.White)) { Icon(Icons.Rounded.Add, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.agregar_destinatario)) }
-        // 1.5.6: buscador de destinatarios registrados (antes salían todos como botones y la pantalla se llenaba)
-        val sug = remember(e.docs, L) { destinatariosSugeridos(e.docs, L) }
-        if (sug.isNotEmpty()) {
-            var q by remember { mutableStateOf("") }
-            com.custodiapp.campo.ui.CampoBusqueda(q, { q = it }, stringResource(R.string.buscar_destinatario), Modifier.fillMaxWidth().padding(top = 6.dp))
-            val t = q.trim().lowercase()
-            if (t.isNotEmpty()) sug.filter { x -> listOf("nombre", "correo", "empresa", "telegram", "tel").any { x.optString(it).lowercase().contains(t) } || lista(x.opt("clientes")).any { it.lowercase().contains(t) } }.take(6).forEach { x ->
-                androidx.compose.material3.ListItem(onClick = { agregarDestinatario(e.docs, L, x.optString("correo"), "", "", "")?.let { guardar(it) }; q = "" },
-                    leadingContent = { com.custodiapp.campo.ui.Avatar(x.optString("nombre").ifBlank { x.optString("correo") }, 36) },
-                    supportingContent = { Text(x.optString("correo"), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                    trailingContent = { Icon(Icons.Rounded.Add, stringResource(R.string.agregar_destinatario), tint = Tono.morado) }) {
-                    Text(x.optString("nombre").ifBlank { x.optString("correo") }, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
+    }
+    androidx.compose.material3.Button({ form = -1 }, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth(),
+        colors = ButtonDefaults.buttonColors(containerColor = Tono.morado, contentColor = Color.White)) { Icon(Icons.Rounded.Add, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.agregar_destinatario)) }
+    // 1.5.6: buscador de destinatarios registrados (antes salían todos como botones y la pantalla se llenaba)
+    val sug = remember(e.docs, L) { destinatariosSugeridos(e.docs, L) }
+    if (sug.isNotEmpty()) {
+        var q by remember { mutableStateOf("") }
+        com.custodiapp.campo.ui.CampoBusqueda(q, { q = it }, stringResource(R.string.buscar_destinatario), Modifier.fillMaxWidth().padding(top = 6.dp))
+        val t = q.trim().lowercase()
+        if (t.isNotEmpty()) sug.filter { x -> listOf("nombre", "correo", "empresa", "telegram", "tel").any { x.optString(it).lowercase().contains(t) } || lista(x.opt("clientes")).any { it.lowercase().contains(t) } }.take(6).forEach { x ->
+            androidx.compose.material3.ListItem(onClick = { agregarDestinatario(e.docs, L, x.optString("correo"), "", "", "")?.let { guardar(it) }; q = "" },
+                leadingContent = { com.custodiapp.campo.ui.Avatar(x.optString("nombre").ifBlank { x.optString("correo") }, 36) },
+                supportingContent = { Text(x.optString("correo"), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                trailingContent = { Icon(Icons.Rounded.Add, stringResource(R.string.agregar_destinatario), tint = Tono.morado) }) {
+                Text(x.optString("nombre").ifBlank { x.optString("correo") }, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -223,7 +230,7 @@ private fun DialogoDestinatario(x: JSONObject?, cerrar: () -> Unit, listo: (Stri
     var tg by remember { mutableStateOf(x?.optString("telegram").orEmpty()) }; var tel by remember { mutableStateOf(x?.optString("tel").orEmpty()) }
     var error by remember { mutableStateOf("") }
     val eInv = stringResource(R.string.correo_invalido); val eRep = stringResource(R.string.correo_repetido)
-    AlertDialog(properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false), modifier = androidx.compose.ui.Modifier.fillMaxWidth().padding(horizontal = 16.dp), onDismissRequest = cerrar, title = { Text(stringResource(if (x == null) R.string.agregar_destinatario else R.string.editar_destinatario)) },
+    com.custodiapp.campo.ui.DialogoAncho(onDismissRequest = cerrar, title = { Text(stringResource(if (x == null) R.string.agregar_destinatario else R.string.editar_destinatario)) },
         text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(correo, { correo = it; error = "" }, label = { Text(stringResource(R.string.correo)) }, singleLine = true, enabled = x == null, isError = error.isNotEmpty(),
                 supportingText = if (error.isNotEmpty()) ({ Text(error) }) else null, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), modifier = Modifier.fillMaxWidth())
@@ -241,7 +248,7 @@ private fun DialogoDestinatario(x: JSONObject?, cerrar: () -> Unit, listo: (Stri
 private fun DialogoAviso(e: Estado, s: Servicio, aviso: SnackbarHostState, cerrar: () -> Unit) {
     val alc = rememberCoroutineScope(); val ctx = LocalContext.current
     var texto by remember { mutableStateOf("") }; var lugar by remember { mutableStateOf("") }; var nivel by remember { mutableStateOf("prec") }; var todos by remember { mutableStateOf(false) }
-    AlertDialog(properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false), modifier = androidx.compose.ui.Modifier.fillMaxWidth().padding(horizontal = 16.dp), onDismissRequest = cerrar, icon = { Icon(Icons.Rounded.Warning, null, tint = Tono.naranja) }, title = { Text(stringResource(R.string.aviso_via)) },
+    com.custodiapp.campo.ui.DialogoAncho(onDismissRequest = cerrar, icon = { Icon(Icons.Rounded.Warning, null, tint = Tono.naranja) }, title = { Text(stringResource(R.string.aviso_via)) },
         text = { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(texto, { texto = it.take(500) }, label = { Text(stringResource(R.string.aviso_texto)) }, placeholder = { Text(stringResource(R.string.aviso_ej)) }, minLines = 3, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(lugar, { lugar = it }, label = { Text(stringResource(R.string.aviso_lugar)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
@@ -316,7 +323,7 @@ internal fun SelectorRegistro(titulo: String, items: List<Pair<String, String>>,
             Icon(if (txt != null) Icons.Rounded.Edit else Icons.Rounded.Add, null, tint = color)
         }
     }
-    if (abierto) AlertDialog(properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false), modifier = androidx.compose.ui.Modifier.fillMaxWidth().padding(horizontal = 16.dp), onDismissRequest = { abierto = false }, icon = { Icon(icono, null, tint = color) }, title = { Text(titulo) },
+    if (abierto) com.custodiapp.campo.ui.DialogoAncho(onDismissRequest = { abierto = false }, icon = { Icon(icono, null, tint = color) }, title = { Text(titulo) },
         text = { Column {
             com.custodiapp.campo.ui.CampoBusqueda(q, { q = it }, stringResource(R.string.buscar), Modifier.fillMaxWidth())
             androidx.compose.foundation.lazy.LazyColumn(Modifier.padding(top = 8.dp).fillMaxWidth().height(360.dp)) {

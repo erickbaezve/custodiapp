@@ -136,8 +136,8 @@ fun MenuLateral(e: Estado, cerrar: () -> Unit, misDatos: () -> Unit, chat: () ->
             }
         }
     }
-    if (ayuda) AlertDialog(properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false), modifier = androidx.compose.ui.Modifier.fillMaxWidth().padding(horizontal = 16.dp), onDismissRequest = { ayuda = false }, title = { Text(stringResource(R.string.ayuda)) }, text = { Text(stringResource(R.string.ayuda_texto)) }, confirmButton = { TextButton({ ayuda = false }, shapes = androidx.compose.material3.ButtonDefaults.shapes()) { Text(stringResource(R.string.aceptar)) } })
-    if (acerca) AlertDialog(properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false), modifier = androidx.compose.ui.Modifier.fillMaxWidth().padding(horizontal = 16.dp), onDismissRequest = { acerca = false }, title = { Text(stringResource(R.string.acerca)) }, text = { Text(stringResource(R.string.acerca_texto, BuildConfig.VERSION_NAME) + "\n" + Campo.almacen.servidor) }, confirmButton = { TextButton({ acerca = false }, shapes = androidx.compose.material3.ButtonDefaults.shapes()) { Text(stringResource(R.string.aceptar)) } })
+    if (ayuda) com.custodiapp.campo.ui.DialogoAncho(onDismissRequest = { ayuda = false }, title = { Text(stringResource(R.string.ayuda)) }, text = { Text(stringResource(R.string.ayuda_texto)) }, confirmButton = { TextButton({ ayuda = false }, shapes = androidx.compose.material3.ButtonDefaults.shapes()) { Text(stringResource(R.string.aceptar)) } })
+    if (acerca) com.custodiapp.campo.ui.DialogoAncho(onDismissRequest = { acerca = false }, title = { Text(stringResource(R.string.acerca)) }, text = { Text(stringResource(R.string.acerca_texto, BuildConfig.VERSION_NAME) + "\n" + Campo.almacen.servidor) }, confirmButton = { TextButton({ acerca = false }, shapes = androidx.compose.material3.ButtonDefaults.shapes()) { Text(stringResource(R.string.aceptar)) } })
 }
 
 @Composable

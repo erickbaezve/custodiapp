@@ -5,6 +5,9 @@ import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Campaign
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -93,6 +96,7 @@ import com.custodiapp.campo.data.avance
 import com.custodiapp.campo.data.chatsSala
 import com.custodiapp.campo.data.estadoDe
 import com.custodiapp.campo.data.fechaHora
+import com.custodiapp.campo.data.tokenPublico
 import com.custodiapp.campo.data.fichasPendientes
 import com.custodiapp.campo.data.inicioRuta
 import com.custodiapp.campo.data.mensajes
@@ -153,6 +157,10 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
     val secciones = buildList { add("servicios"); if (!visitante) add("aprobar"); add("mapa"); if (!visitante) add("chat") } // 1.5.20: sin «Más» (todo está en el menú lateral)
     var sec by remember { mutableStateOf("servicios") }; val aviso = remember { SnackbarHostState() }; var nuevo by remember { mutableStateOf(false) }
     if (nuevo) DialogoNuevoServicio(e, aviso) { nuevo = false }
+    // 1.5.22: «Nuevo reporte» universal: elegir el servicio y abrir su formulario de reporte
+    var menuMas by remember { mutableStateOf(false) }; var elegirRep by remember { mutableStateOf(false) }; var reporteDe by remember { mutableStateOf<String?>(null) }
+    if (elegirRep) DialogoElegirReporte(e, { elegirRep = false }) { id -> elegirRep = false; reporteDe = id }
+    reporteDe?.let { id -> e.docs.optJSONObject("servicios/$id")?.let { d -> FormReporteSala(Servicio(id, d), aviso, "") { reporteDe = null } } ?: run { reporteDe = null } }
     // 1.5.19: chat con la coordinación (coordinador ↔ operador)
     var chatAdm by remember { mutableStateOf<Pair<String, String>?>(null) }; chatAdm?.let { (k, n) -> PantallaChatAdm(e, k, n) { chatAdm = null } }
     val hilos = remember(e.docs) { if (rol == "admin" || rol == "operador") com.custodiapp.campo.data.hilosAdm(e.docs, Campo.almacen.uid, rol == "admin") else emptyList() }
@@ -238,7 +246,7 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
                 "mapa" -> MapaSala(e, abrir)
                 "chat" -> ListaChats(if (rol == "admin") emptyList() else chats, abrirChat, e.docs, hilos) { k, n -> chatAdm = k to n }
                 "mas" -> MasSala(e, fichas, aviso, registros, salir)
-                else -> ListaServicios(e, pend, abrir)
+                else -> ListaServicios(e, pend, abrir) { reporteDe = it }
             }
             // 1.5.5: menú flotante en píldora, igual al del custodio y chofer (la elegida muestra su nombre)
             // 1.5.16: barra y «+» en la misma fila, misma altura (56 dp) y misma base
@@ -248,8 +256,16 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
                     stringResource(when (k) { "servicios" -> R.string.sala_servicios; "aprobar" -> R.string.sala_aprobar; "mapa" -> R.string.sala_mapa; "chat" -> R.string.sala_chat; else -> R.string.sala_mas }),
                     when (k) { "aprobar" -> pend.size; "chat" -> chats.sumOf { it.noLeido }; "mas" -> fichas.size; else -> 0 }) },
                 secciones.indexOf(sec), { sec = secciones[it] }, Modifier.weight(1f))
-            if (!visitante) androidx.compose.material3.FloatingActionButton(onClick = { if (sec == "chat") nuevoChat = true else nuevo = true }, containerColor = Tono.morado, contentColor = Color.White, shape = androidx.compose.foundation.shape.CircleShape, modifier = Modifier.size(56.dp)) {
-                Icon(Icons.Rounded.Add, stringResource(if (sec == "chat") R.string.nuevo_chat else R.string.nuevo_servicio)) }
+            if (!visitante) Box {
+                androidx.compose.material3.FloatingActionButton(onClick = { if (sec == "chat") nuevoChat = true else menuMas = true }, containerColor = Tono.morado, contentColor = Color.White, shape = androidx.compose.foundation.shape.CircleShape, modifier = Modifier.size(56.dp)) {
+                    Icon(Icons.Rounded.Add, stringResource(if (sec == "chat") R.string.nuevo_chat else R.string.nuevo_servicio)) }
+                androidx.compose.material3.DropdownMenu(menuMas, { menuMas = false }, shape = MaterialTheme.shapes.extraLarge) {
+                    androidx.compose.material3.DropdownMenuItem({ Text(stringResource(R.string.nuevo_reporte), style = MaterialTheme.typography.titleSmall) }, { menuMas = false; elegirRep = true },
+                        leadingIcon = { Icon(Icons.Rounded.Campaign, null, tint = Tono.azul) })
+                    androidx.compose.material3.DropdownMenuItem({ Text(stringResource(R.string.nuevo_servicio), style = MaterialTheme.typography.titleSmall) }, { menuMas = false; nuevo = true },
+                        leadingIcon = { Icon(Icons.Rounded.LocalShipping, null, tint = Tono.morado) })
+                }
+            }
             }
         }
     }
@@ -258,7 +274,7 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun ListaServicios(e: Estado, pend: List<Pair<String, JSONObject>>, abrir: (String) -> Unit) {
+private fun ListaServicios(e: Estado, pend: List<Pair<String, JSONObject>>, abrir: (String) -> Unit, reportar: (String) -> Unit) {
     // 1.5.13: pestañas en píldora con su cantidad (como Telegram / WhatsApp) y se pasa de una a otra deslizando el dedo
     var busca by remember { mutableStateOf("") }; val alc = rememberCoroutineScope()
     val conPend = pend.map { it.second.optString("servicioId") }.toSet()
@@ -285,7 +301,7 @@ private fun ListaServicios(e: Estado, pend: List<Pair<String, JSONObject>>, abri
         }
         androidx.compose.foundation.pager.HorizontalPager(pager, Modifier.fillMaxSize(), beyondViewportPageCount = 1) { pg ->
             val L = listas[pg]
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 120.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 120.dp), verticalArrangement = Arrangement.spacedBy(if (com.custodiapp.campo.data.Pref.vista == "tarjetas") 10.dp else 3.dp)) {
                 // 1.5.17: alerta de servicios sin reportar hace más de 60 min, con llamar y escribir en un toque
                 if (pg == 0) { val SR = com.custodiapp.campo.data.sinReportar(e.docs); if (SR.isNotEmpty()) item(key = "sinrep") { var abierta by remember { mutableStateOf(false) }; val ctxS = LocalContext.current
                     Card(onClick = { abierta = !abierta }, shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = Tono.rojo, contentColor = Color.White)) {
@@ -294,12 +310,15 @@ private fun ListaServicios(e: Estado, pend: List<Pair<String, JSONObject>>, abri
                             if (abierta) SR.forEach { (sv, m) -> Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f).clickable { abrir(sv.id) }) { Text(sv.numero + " · " + sv.rutaCorta(e.docs), style = MaterialTheme.typography.labelLarge, maxLines = 1); Text(listOf(sv.persona("escolta"), stringResource(R.string.hace_min, m.toInt())).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodySmall, maxLines = 1) }
                                 val tel = sv.telefono("escolta").ifBlank { sv.telefono("conductor") }
+                                androidx.compose.material3.FilledIconButton({ reportar(sv.id) }, colors = androidx.compose.material3.IconButtonDefaults.filledIconButtonColors(containerColor = Tono.naranja, contentColor = Color.White)) { Icon(Icons.Rounded.Campaign, stringResource(R.string.reportar)) }
                                 if (tel.isNotBlank()) androidx.compose.material3.FilledIconButton({ com.custodiapp.campo.ui.abrirUrl(ctxS, "tel:$tel") }, colors = androidx.compose.material3.IconButtonDefaults.filledIconButtonColors(containerColor = Color.White, contentColor = Tono.rojo)) { Icon(Icons.Rounded.Call, null) }
                             } }
                         }
                     } } }
                 if (L.isEmpty()) item { Text(stringResource(R.string.sin_servicios), Modifier.padding(24.dp), style = MaterialTheme.typography.bodyLarge) }
-                if (com.custodiapp.campo.data.Pref.vista == "compacta") itemsIndexed(L, key = { _, s -> s.id }) { i, s -> FilaServicioCompacta(s, e.docs, i, L.size, s.id in conPend) { abrir(s.id) } }
+                // 1.5.22: el visitante ve sus entregados con «Descargar cumplido» a la mano, como el portal del cliente de la web
+                if (pg == 2 && Campo.almacen.rol == "visitante") items(L, key = { it.id }) { s -> TarjetaCumplido(s, e.docs) { abrir(s.id) } }
+                else if (com.custodiapp.campo.data.Pref.vista == "compacta") itemsIndexed(L, key = { _, s -> s.id }) { i, s -> FilaServicioCompacta(s, e.docs, i, L.size, s.id in conPend) { abrir(s.id) } }
                 else if (com.custodiapp.campo.data.Pref.vista == "lista") itemsIndexed(L, key = { _, s -> s.id }) { i, s -> FilaServicioLista(s, e.docs, i, L.size, s.id in conPend) { abrir(s.id) } }
                 else items(L, key = { it.id }) { s ->
                     Box {
@@ -354,7 +373,7 @@ private fun ListaPorAprobar(e: Estado, pend: List<Pair<String, JSONObject>>, avi
             }
         }
     }
-    rechazar?.let { path -> AlertDialog(properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false), modifier = androidx.compose.ui.Modifier.fillMaxWidth().padding(horizontal = 16.dp), onDismissRequest = { rechazar = null },
+    rechazar?.let { path -> com.custodiapp.campo.ui.DialogoAncho(onDismissRequest = { rechazar = null },
         title = { Text(stringResource(R.string.no_enviar)) },
         text = { OutlinedTextField(motivo, { motivo = it }, label = { Text(stringResource(R.string.motivo_no_envio)) }, minLines = 2, modifier = Modifier.fillMaxWidth()) },
         confirmButton = { TextButton({ if (motivo.isNotBlank()) { rechazar = null; resolver(path, false, motivo.trim()) } }, enabled = motivo.isNotBlank()) { Text(stringResource(R.string.no_enviar)) } },
@@ -493,7 +512,7 @@ private fun MasSala(e: Estado, fichas: List<Pair<String, JSONObject>>, aviso: Sn
             }
         }
     }
-    rechazar?.let { uid -> AlertDialog(properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false), modifier = androidx.compose.ui.Modifier.fillMaxWidth().padding(horizontal = 16.dp), onDismissRequest = { rechazar = null }, title = { Text(stringResource(R.string.rechazar)) },
+    rechazar?.let { uid -> com.custodiapp.campo.ui.DialogoAncho(onDismissRequest = { rechazar = null }, title = { Text(stringResource(R.string.rechazar)) },
         text = { OutlinedTextField(motivo, { motivo = it }, label = { Text(stringResource(R.string.motivo_rechazo)) }, minLines = 2, modifier = Modifier.fillMaxWidth()) },
         confirmButton = { TextButton({ if (motivo.isNotBlank()) { rechazar = null; resolver(uid, false, motivo.trim()) } }, enabled = motivo.isNotBlank()) { Text(stringResource(R.string.rechazar)) } },
         dismissButton = { TextButton({ rechazar = null }) { Text(stringResource(R.string.atras)) } }) }
@@ -558,6 +577,9 @@ fun PantallaServicioSala(e: Estado, sid: String, volver: () -> Unit, historial: 
                 }
             }
             if (!visitante) item { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { AccionesSalaServicio(e, s, aviso) } }
+            if (visitante && s.estado == "entregado" && s.tokenPublico.isNotEmpty()) item { Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Accion(Icons.Rounded.Download, stringResource(R.string.descargar_cumplido), color = "entrega") { com.custodiapp.campo.ui.abrirUrl(ctx, com.custodiapp.campo.data.enlaceCumplido(Campo.almacen.servidor, s)) }
+                Accion(Icons.Rounded.Download, stringResource(R.string.descargar_informe), tono = true) { com.custodiapp.campo.ui.abrirUrl(ctx, com.custodiapp.campo.data.enlaceInforme(Campo.almacen.servidor, s)) } } }
             item { com.custodiapp.campo.ui.TarjetaCamion(s.placa, s.marca, d.optString("carga")) }
             item {
                 Seccion(stringResource(R.string.equipo)) {
@@ -609,7 +631,7 @@ private fun FormReporteSala(s: Servicio, aviso: SnackbarHostState, pre: String =
                 Card(colors = CardDefaults.cardColors(containerColor = if (a == "salio") Tono.naranja else Tono.azul, contentColor = Color.White), shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
                     Text((if (a == "salio") stringResource(R.string.reiniciar_ruta) else stringResource(R.string.registrar_parada)) + " · " + (i + 1) + " · " + nombre, Modifier.padding(14.dp), style = MaterialTheme.typography.titleMediumEmphasized) } }
             OutlinedTextField(ubic, { ubic = it }, label = { Text(stringResource(R.string.ubicacion)) }, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large)
-            OutlinedTextField(coords, { coords = it }, label = { Text(stringResource(R.string.gps_campo)) }, singleLine = true, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large)
+            CampoGps(coords, { coords = it }, s.d.optJSONObject("gpsVivo") == null)
             // 1.5.4: tomar la ubicación del custodio o del chofer (su último reporte con GPS), como «Ubicación del GPS» de la web
             val docsU = Campo.almacen.docs()
             val opc = listOf("escolta", "escolta2", "conductor", "conductor2").mapNotNull { k -> com.custodiapp.campo.data.ubicacionPersona(docsU, s, k)?.let { u -> (s.d.optJSONObject(k)?.optString("nombre").orEmpty()) to u } }
@@ -733,3 +755,41 @@ fun PantallaMapaServicio(e: Estado, sid: String, volver: () -> Unit) {
     }
 }
 
+
+/** 1.5.22: elegir a qué servicio (en ruta o programado) se le hace el reporte; con buscador. */
+@Composable
+private fun DialogoElegirReporte(e: Estado, cerrar: () -> Unit, elegir: (String) -> Unit) {
+    var q by remember { mutableStateOf("") }
+    val todos = remember(e.docs) { serviciosSala(e.docs, "ruta") + com.custodiapp.campo.data.itinerario(e.docs) }
+    val L = todos.filter { s -> q.isBlank() || (listOf(s.numero, s.placa, s.cliente, s.origen, s.destino, s.persona("escolta"), s.persona("conductor")) + s.precintos).any { it.lowercase().contains(q.trim().lowercase()) } }
+    com.custodiapp.campo.ui.DialogoAncho(onDismissRequest = cerrar, icon = { Icon(Icons.Rounded.Campaign, null) }, title = { Text(stringResource(R.string.reporte_elegir)) },
+        dismissButton = { androidx.compose.material3.TextButton(cerrar) { Text(stringResource(R.string.cancelar)) } },
+        text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            com.custodiapp.campo.ui.CampoBusqueda(q, { q = it }, stringResource(R.string.buscar), Modifier.fillMaxWidth())
+            if (L.isEmpty()) Text(stringResource(R.string.sin_resultados), Modifier.padding(12.dp))
+            androidx.compose.foundation.lazy.LazyColumn(Modifier.heightIn(max = 460.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                itemsIndexed(L, key = { _, s -> s.id }) { i, s -> FilaServicioCompacta(s, e.docs, i, L.size) { elegir(s.id) } }
+            }
+        } })
+}
+
+/** 1.5.22: tarjeta de entregado del visitante (guía, estado, ruta, cliente, placa, fecha y botón de cumplido), como «Entregados y cumplidos» de la web. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun TarjetaCumplido(s: Servicio, docs: JSONObject, abrir: () -> Unit) {
+    val ctx = LocalContext.current; val (cf, ct) = com.custodiapp.campo.ui.colorFuerte("entrega")
+    Card(onClick = abrir, shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(s.numero, style = MaterialTheme.typography.titleMediumEmphasized, modifier = Modifier.weight(1f), maxLines = 1)
+                androidx.compose.material3.Surface(shape = androidx.compose.foundation.shape.CircleShape, color = Tono.verde.copy(alpha = .18f)) {
+                    Text(stringResource(R.string.estado_entregado), Modifier.padding(horizontal = 10.dp, vertical = 3.dp), style = MaterialTheme.typography.labelMedium, color = Tono.verde) }
+            }
+            Text(s.origen.substringBefore(" (") + " → " + s.destino.substringBefore(" ("), style = MaterialTheme.typography.bodyLarge, maxLines = 2)
+            Text(listOfNotNull(s.cliente.ifBlank { null }, s.placa.ifBlank { null }, s.d.optString("entregadoEn").ifBlank { s.actualizado }.takeIf { it.isNotBlank() }?.let { stringResource(R.string.entregado_el, fechaHora(it, ctx)) }).joinToString(" · "),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (s.tokenPublico.isNotEmpty()) androidx.compose.material3.Button({ com.custodiapp.campo.ui.abrirUrl(ctx, com.custodiapp.campo.data.enlaceCumplido(Campo.almacen.servidor, s)) }, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth().height(48.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = cf, contentColor = ct)) { Icon(Icons.Rounded.Download, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.descargar_cumplido)) }
+        }
+    }
+}

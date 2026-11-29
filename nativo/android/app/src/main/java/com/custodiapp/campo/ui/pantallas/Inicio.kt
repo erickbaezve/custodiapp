@@ -234,7 +234,7 @@ fun PantallaInicio(e: Estado, abrirChat: () -> Unit = {}, reportar: (String) -> 
         }
     }
     }
-    if (salir) AlertDialog(properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false), modifier = androidx.compose.ui.Modifier.fillMaxWidth().padding(horizontal = 16.dp), onDismissRequest = { salir = false },
+    if (salir) com.custodiapp.campo.ui.DialogoAncho(onDismissRequest = { salir = false },
         title = { Text(stringResource(R.string.salir)) },
         text = { if (e.pendientes > 0) Text(stringResource(R.string.salir_pend, e.pendientes)) },
         confirmButton = { TextButton({ salir = false; alc.launch { Campo.salir() } }, shapes = androidx.compose.material3.ButtonDefaults.shapes()) { Text(stringResource(R.string.salir)) } },
@@ -443,9 +443,19 @@ internal fun FilaServicioLista(s: Servicio, docs: org.json.JSONObject, i: Int, n
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun FilaServicioCompacta(s: Servicio, docs: org.json.JSONObject, i: Int, n: Int, pendiente: Boolean = false, abrir: () -> Unit) {
-    ListItem(onClick = abrir, shapes = ListItemDefaults.segmentedShapes(i, n), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 2.dp), colors = com.custodiapp.campo.ui.coloresSegmentoEstado(s.estado),
-        leadingContent = { FormaEstado(s.estado, 30) },
-        supportingContent = { Text(listOf(s.numero, s.placa, s.cliente).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        trailingContent = { if (pendiente) androidx.compose.material3.Badge(containerColor = com.custodiapp.campo.ui.Tono.naranja, contentColor = androidx.compose.ui.graphics.Color.White) { Text("!") } }
-    ) { Text(s.rutaCorta(docs), style = MaterialTheme.typography.titleSmallEmphasized, maxLines = 1) }
+    // 1.5.22: fila propia (el ListItem segmentado dejaba mucho alto vacío abajo): una línea de ruta y otra de guía, centradas y juntas.
+    val g = 18.dp; val c = 4.dp
+    val forma = androidx.compose.foundation.shape.RoundedCornerShape(if (i == 0) g else c, if (i == 0) g else c, if (i == n - 1) g else c, if (i == n - 1) g else c)
+    val fondo = androidx.compose.ui.graphics.lerp(MaterialTheme.colorScheme.surfaceContainerHigh, com.custodiapp.campo.ui.colorEstado(s.estado).first, 0.4f)
+    androidx.compose.material3.Surface(onClick = abrir, shape = forma, color = fondo, modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            FormaEstado(s.estado, 28)
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(s.rutaCorta(docs), style = MaterialTheme.typography.titleSmallEmphasized, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(listOf(s.numero, s.placa, s.cliente).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (pendiente) androidx.compose.material3.Badge(containerColor = com.custodiapp.campo.ui.Tono.naranja, contentColor = androidx.compose.ui.graphics.Color.White) { Text("!") }
+        }
+    }
 }

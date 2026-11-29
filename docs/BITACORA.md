@@ -7,6 +7,33 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 
 
 
+## App 1.5.22 · 29 de noviembre de 2026 (Claude) — Vista compacta, ventanas, reporte universal, formulario completo, ingreso y visitante
+
+- **Vista compacta**: fila propia de 2 líneas, sin el espacio vacío de abajo; en la sala, 3 dp entre filas (lista y compacta).
+- **Ventanas emergentes**: `DialogoAncho` (Comun.kt) reemplaza los 12 AlertDialog. Ocupa el ancho de la pantalla con 10 dp de margen y 10 a 14 dp de margen interno (antes 24 dp).
+- **Entregados**:
+  - «Descargar informe» abre el recorrido completo (`seguimiento.html?t=…&imprimir=reporte`, `enlaceInforme`).
+  - Se agrega «Descargar cumplido» (`&imprimir=cumplido`).
+  - El visitante ve cada entregado como tarjeta con guía, estado, ruta, cliente, placa, fecha y «Descargar cumplido»; en el detalle, informe y cumplido.
+- **GPS del reporte de la sala** (`CampoGps`):
+  - acepta coordenadas o un enlace de Google Maps (`coordsDeTexto`: !3d!4d, @, q=, query=, ll=, geo:) y tiene botón Pegar;
+  - si el servicio no tiene GPS, lo dice;
+  - los enlaces cortos (maps.app.goo.gl) no traen coordenadas y se avisa.
+- **Nuevo reporte universal**:
+  - el «+» de la sala abre un menú con Nuevo reporte y Nuevo servicio;
+  - Nuevo reporte pide el servicio (en ruta o programado, con buscador) y abre su formulario;
+  - la alerta de «sin reportar» tiene un botón Reportar por servicio.
+- **Formulario de nuevo servicio igual al de la web** (`ExtrasServicio`, `aplicarExtras`, `extrasDe` con los mismos campos de saveSrv):
+  - convoy;
+  - punto exacto de salida y de entrega (dirección más coordenadas o enlace);
+  - entrega pactada hasta y desde; frecuencia de reporte;
+  - «va con custodio», segundo chofer, segundo custodio;
+  - detalle de la mercancía: peso, volumen, bultos, HAZMAT y cadena de frío;
+  - destinatarios al crear (`EditorDestinatarios` reutilizable).
+- **Ingreso**: logo, CUSTODIAPP, lema, versión, selector de idioma (es/en/pt), servidor y pie con créditos, como la web.
+- **Pruebas**: CoordsTextoTest y ServicioExtrasTest. Textos nuevos en es/en/pt (nativo/textos.json).
+- **Pendiente**: el estado inicial del servicio (la web permite elegirlo; la app crea «programado»); «Tengo un código de invitación» en el ingreso.
+
 ## App 1.5.21 · 29 de noviembre de 2026 (Claude) — Ventanas emergentes a lo ancho
 
 - **Pedido**: «los popups se ven muy angostos; deben ir hasta los bordes».

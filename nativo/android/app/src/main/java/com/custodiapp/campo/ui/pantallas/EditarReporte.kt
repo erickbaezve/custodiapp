@@ -19,6 +19,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.custodiapp.campo.R
+import androidx.compose.material.icons.rounded.ContentPaste
+import androidx.compose.foundation.layout.fillMaxWidth
 import com.custodiapp.campo.data.NOVEDADES
 import com.custodiapp.campo.data.estadoDe
 import com.custodiapp.campo.ui.FormaEstado
@@ -57,7 +59,7 @@ fun HojaEditarReporte(p: JSONObject, sala: Boolean, cerrar: () -> Unit, guardar:
             Text(stringResource(if (sala) R.string.revisar_editar else R.string.editar_reporte), style = MaterialTheme.typography.titleLargeEmphasized)
             Text(stringResource(R.string.enviado_por, p.optString("porNombre").ifBlank { p.optString("nombre") }), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedTextField(ubic, { ubic = it }, label = { Text(stringResource(R.string.ubicacion)) }, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large)
-            OutlinedTextField(coords, { coords = it }, label = { Text(stringResource(R.string.gps_campo)) }, singleLine = true, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large)
+            CampoGps(coords, { coords = it }, sv?.d?.optJSONObject("gpsVivo") == null)
             if (sv != null) {
                 val gv = sv.d.optJSONObject("gpsVivo")?.takeIf { com.custodiapp.campo.data.parCoords(it.optString("coords")) != null }
                 val opc = listOf("escolta", "escolta2", "conductor", "conductor2").mapNotNull { k -> com.custodiapp.campo.data.ubicacionPersona(Campo.almacen.docs(), sv, k)?.let { u -> sv.d.optJSONObject(k)?.optString("nombre").orEmpty() to u } }
@@ -106,4 +108,18 @@ fun HojaEditarReporte(p: JSONObject, sala: Boolean, cerrar: () -> Unit, guardar:
             }
         }
     }
+}
+
+/** 1.5.22: campo de GPS de la sala: acepta coordenadas o un enlace de Google Maps (lo convierte a coordenadas) y tiene botón para pegar.
+ *  Si el servicio no tiene GPS (ni en vivo ni de los equipos), lo dice: «pegue aquí las coordenadas o el enlace». */
+@androidx.compose.runtime.Composable
+internal fun CampoGps(coords: String, cambiar: (String) -> Unit, sinGps: Boolean, etiqueta: Int = R.string.gps_campo) {
+    val portapapeles = androidx.compose.ui.platform.LocalClipboardManager.current
+    var malo by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    fun poner(t: String) { val c = com.custodiapp.campo.data.coordsDeTexto(t); malo = c == null && t.contains("http"); cambiar(c ?: t) }
+    androidx.compose.material3.OutlinedTextField(coords, { poner(it) }, label = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(etiqueta)) },
+        singleLine = true, modifier = androidx.compose.ui.Modifier.fillMaxWidth(), shape = androidx.compose.material3.MaterialTheme.shapes.large, isError = malo,
+        trailingIcon = { androidx.compose.material3.IconButton({ portapapeles.getText()?.text?.let { poner(it) } }) {
+            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.ContentPaste, androidx.compose.ui.res.stringResource(R.string.pegar)) } },
+        supportingText = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(when { malo -> R.string.gps_no_reconocido; sinGps -> R.string.gps_ayuda_sin; else -> R.string.gps_ayuda })) })
 }

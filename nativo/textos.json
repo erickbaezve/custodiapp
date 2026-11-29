@@ -2550,9 +2550,9 @@
 "Editar relatório"
 ],
 "gps_campo": [
-"GPS",
-"GPS",
-"GPS"
+"GPS: coordenadas o enlace",
+"GPS: coordinates or link",
+"GPS: coordenadas ou link"
 ],
 "convoy_n": [
 "🚚 Convoy %1$s",
@@ -2988,5 +2988,230 @@
 "Vista compacta",
 "Compact view",
 "Visualização compacta"
+],
+"gps_ayuda_sin": [
+"Este servicio no tiene GPS: pegue aquí las coordenadas o el enlace de Google Maps de la ubicación.",
+"This service has no GPS: paste the coordinates or the Google Maps link of the location here.",
+"Este serviço não tem GPS: cole aqui as coordenadas ou o link do Google Maps da localização."
+],
+"gps_ayuda": [
+"Coordenadas (7.83, -72.47) o enlace de Google Maps.",
+"Coordinates (7.83, -72.47) or a Google Maps link.",
+"Coordenadas (7.83, -72.47) ou link do Google Maps."
+],
+"gps_no_reconocido": [
+"No se encontraron coordenadas en el enlace. Abra el enlace, copie las coordenadas y péguelas aquí.",
+"No coordinates were found in the link. Open the link, copy the coordinates and paste them here.",
+"Não foram encontradas coordenadas no link. Abra o link, copie as coordenadas e cole aqui."
+],
+"pegar": [
+"Pegar",
+"Paste",
+"Colar"
+],
+"reportar": [
+"Reportar",
+"Report",
+"Reportar"
+],
+"reporte_elegir": [
+"¿A qué servicio le hace el reporte?",
+"Which service is the report for?",
+"Para qual serviço é o relatório?"
+],
+"sin_resultados": [
+"Sin resultados",
+"No results",
+"Sem resultados"
+],
+"convoy_opcional": [
+"Convoy (opcional: camiones que salen juntos)",
+"Convoy (optional: trucks leaving together)",
+"Comboio (opcional: caminhões que saem juntos)"
+],
+"punto_exacto": [
+"Punto exacto de salida y de entrega",
+"Exact pickup and delivery point",
+"Ponto exato de saída e de entrega"
+],
+"punto_ayuda": [
+"La navegación del custodio y del chofer lleva a estos puntos. Sin punto exacto, lleva al centro de la ciudad.",
+"The escort and driver navigation goes to these points. Without an exact point, it goes to the city center.",
+"A navegação do escolta e do motorista leva a estes pontos. Sem ponto exato, leva ao centro da cidade."
+],
+"dir_carga": [
+"Dirección de carga: empresa, galpón, calle…",
+"Pickup address: company, warehouse, street…",
+"Endereço de carga: empresa, galpão, rua…"
+],
+"dir_entrega": [
+"Dirección de entrega: cliente, almacén, calle…",
+"Delivery address: customer, warehouse, street…",
+"Endereço de entrega: cliente, armazém, rua…"
+],
+"pt_salida": [
+"Ubicación exacta de salida (coordenadas o enlace)",
+"Exact pickup location (coordinates or link)",
+"Localização exata de saída (coordenadas ou link)"
+],
+"pt_entrega": [
+"Ubicación exacta de entrega (coordenadas o enlace)",
+"Exact delivery location (coordinates or link)",
+"Localização exata de entrega (coordenadas ou link)"
+],
+"programacion": [
+"Programación",
+"Schedule",
+"Programação"
+],
+"entrega_hasta": [
+"Entrega pactada (hasta)",
+"Agreed delivery (by)",
+"Entrega combinada (até)"
+],
+"entrega_hasta_ayuda": [
+"Si el servicio va a llegar después de esta hora, la sala recibe una alerta.",
+"If the service will arrive after this time, the control room gets an alert.",
+"Se o serviço for chegar depois deste horário, a sala recebe um alerta."
+],
+"entrega_desde": [
+"Entrega pactada (desde, opcional)",
+"Agreed delivery (from, optional)",
+"Entrega combinada (a partir de, opcional)"
+],
+"fecha": [
+"Fecha",
+"Date",
+"Data"
+],
+"frecuencia_rep": [
+"Frecuencia de reporte",
+"Report frequency",
+"Frequência de relatório"
+],
+"frecuencia_ayuda": [
+"La sala recibe un aviso cuando toque reportar y si se atrasa.",
+"The control room is notified when a report is due and if it is late.",
+"A sala recebe um aviso quando for hora de reportar e se atrasar."
+],
+"cada_min": [
+"Cada %1$d min",
+"Every %1$d min",
+"A cada %1$d min"
+],
+"cada_hora": [
+"Cada hora",
+"Every hour",
+"A cada hora"
+],
+"cada_2h": [
+"Cada 2 horas",
+"Every 2 hours",
+"A cada 2 horas"
+],
+"con_custodio": [
+"El servicio va con custodio",
+"The service has an escort",
+"O serviço tem escolta"
+],
+"sin_custodio_ayuda": [
+"Este servicio sale sin custodio. No se pedirán reportes al custodio.",
+"This service leaves without an escort. No escort reports will be requested.",
+"Este serviço sai sem escolta. Não serão pedidos relatórios ao escolta."
+],
+"segundo_custodio": [
+"Segundo custodio",
+"Second escort",
+"Segundo escolta"
+],
+"segundo_chofer": [
+"Segundo chofer",
+"Second driver",
+"Segundo motorista"
+],
+"agregar_segundo_custodio": [
+"Agregar segundo custodio",
+"Add second escort",
+"Adicionar segundo escolta"
+],
+"agregar_segundo_chofer": [
+"Agregar segundo chofer",
+"Add second driver",
+"Adicionar segundo motorista"
+],
+"detalle_mercancia": [
+"Detalle de la mercancía",
+"Goods details",
+"Detalhe da mercadoria"
+],
+"tipo_carga": [
+"Tipo de carga",
+"Cargo type",
+"Tipo de carga"
+],
+"volumen_m3": [
+"Volumen (m³)",
+"Volume (m³)",
+"Volume (m³)"
+],
+"bultos": [
+"Bultos / pallets",
+"Packages / pallets",
+"Volumes / paletes"
+],
+"hazmat": [
+"Carga peligrosa (HAZMAT)",
+"Hazardous cargo (HAZMAT)",
+"Carga perigosa (HAZMAT)"
+],
+"hazmat_info": [
+"Clase / N.º ONU",
+"Class / UN No.",
+"Classe / N.º ONU"
+],
+"cadena_frio": [
+"Cadena de frío",
+"Cold chain",
+"Cadeia de frio"
+],
+"t_min": [
+"Temperatura mínima (°C)",
+"Minimum temperature (°C)",
+"Temperatura mínima (°C)"
+],
+"t_max": [
+"Temperatura máxima (°C)",
+"Maximum temperature (°C)",
+"Temperatura máxima (°C)"
+],
+"lema": [
+"Control en cada kilómetro",
+"Control at every kilometer",
+"Controle em cada quilômetro"
+],
+"pie_ingreso": [
+"© %1$d Custodiapp – Control en cada kilómetro · Desarrollado por Erick Baez",
+"© %1$d Custodiapp – Control at every kilometer · Developed by Erick Baez",
+"© %1$d Custodiapp – Controle em cada quilômetro · Desenvolvido por Erick Baez"
+],
+"servidor_es": [
+"Servidor: %1$s",
+"Server: %1$s",
+"Servidor: %1$s"
+],
+"entregado_el": [
+"Entregado %1$s",
+"Delivered %1$s",
+"Entregue %1$s"
+],
+"entregados_cumplidos": [
+"Entregados y cumplidos",
+"Delivered and proofs of delivery",
+"Entregues e comprovantes"
+],
+"marca_mayus": [
+"CUSTODIAPP",
+"CUSTODIAPP",
+"CUSTODIAPP"
 ]
 }

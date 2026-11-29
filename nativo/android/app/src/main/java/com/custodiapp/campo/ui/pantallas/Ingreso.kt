@@ -11,6 +11,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -74,13 +77,35 @@ fun BotonGrande(texto: String, ocupado: Boolean, modifier: Modifier = Modifier, 
 @Composable
 private fun Marco(titulo: String, ayuda: String?, contenido: @Composable () -> Unit) {
     Column(Modifier.fillMaxSize().systemBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Spacer(Modifier.height(8.dp))
-        Box(Modifier.size(72.dp).background(MaterialTheme.colorScheme.primaryContainer, MaterialShapes.Cookie12Sided.toShape()), contentAlignment = Alignment.Center) {
-            Icon(Icons.Rounded.Shield, null, Modifier.size(36.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
+        // 1.5.22: cabecera como la web: logo, nombre, lema y versión
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+            Box(Modifier.size(64.dp).background(Color(0xFF1D5FA8), MaterialShapes.Cookie12Sided.toShape()), contentAlignment = Alignment.Center) {
+                Icon(androidx.compose.ui.res.painterResource(com.custodiapp.campo.R.drawable.ic_frente), null, Modifier.requiredSize(96.dp), tint = Color.Unspecified) }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.marca_mayus), style = MaterialTheme.typography.titleLargeEmphasized, maxLines = 1)
+                Text(stringResource(R.string.lema), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+            }
+            androidx.compose.material3.Surface(shape = androidx.compose.foundation.shape.CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                Text("v" + com.custodiapp.campo.BuildConfig.VERSION_NAME, Modifier.padding(horizontal = 10.dp, vertical = 4.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
-        Text(titulo, style = MaterialTheme.typography.headlineLargeEmphasized)
+        Spacer(Modifier.height(4.dp))
+        Text(titulo, style = MaterialTheme.typography.headlineMediumEmphasized)
         ayuda?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         contenido()
+        Spacer(Modifier.height(12.dp))
+        androidx.compose.material3.HorizontalDivider()
+        // idioma (como el pie de la web) y créditos
+        val act = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity
+        val actual = com.custodiapp.campo.ui.idioma()
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.Language, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            listOf("es" to "Español", "en" to "English", "pt" to "Português").forEach { (k, n) ->
+                androidx.compose.material3.FilterChip(actual == k, { act?.let { com.custodiapp.campo.aplicarIdioma(it, k) } }, label = { Text(n) }) }
+        }
+        if (com.custodiapp.campo.data.Campo.almacen.servidor.isNotBlank()) Text(stringResource(R.string.servidor_es, com.custodiapp.campo.data.Campo.almacen.servidor.removePrefix("https://").removePrefix("http://").trimEnd('/')),
+            style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.pie_ingreso, java.time.Year.now().value), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

@@ -461,6 +461,52 @@
         }
       }
     },
+    "agregar_segundo_chofer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add second driver"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agregar segundo chofer"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar segundo motorista"
+          }
+        }
+      }
+    },
+    "agregar_segundo_custodio": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add second escort"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agregar segundo custodio"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar segundo escolta"
+          }
+        }
+      }
+    },
     "ahora_mismo": {
       "extractionState": "manual",
       "localizations": {
@@ -1128,6 +1174,29 @@
         }
       }
     },
+    "bultos": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Packages / pallets"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bultos / pallets"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volumes / paletes"
+          }
+        }
+      }
+    },
     "buscando_ubicacion": {
       "extractionState": "manual",
       "localizations": {
@@ -1285,6 +1354,98 @@
           "stringUnit": {
             "state": "translated",
             "value": "Guia, placa ou cliente"
+          }
+        }
+      }
+    },
+    "cada_2h": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every 2 hours"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada 2 horas"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A cada 2 horas"
+          }
+        }
+      }
+    },
+    "cada_hora": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every hour"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada hora"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A cada hora"
+          }
+        }
+      }
+    },
+    "cada_min": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every %1$lld min"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada %1$lld min"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A cada %1$lld min"
+          }
+        }
+      }
+    },
+    "cadena_frio": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cold chain"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadena de frío"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadeia de frio"
           }
         }
       }
@@ -2876,6 +3037,29 @@
         }
       }
     },
+    "con_custodio": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The service has an escort"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El servicio va con custodio"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O serviço tem escolta"
+          }
+        }
+      }
+    },
     "con_novedad": {
       "extractionState": "manual",
       "localizations": {
@@ -3125,6 +3309,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "🚚 Comboio %1$@"
+          }
+        }
+      }
+    },
+    "convoy_opcional": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Convoy (optional: trucks leaving together)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Convoy (opcional: camiones que salen juntos)"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comboio (opcional: caminhões que saem juntos)"
           }
         }
       }
@@ -3608,6 +3815,75 @@
           "stringUnit": {
             "state": "translated",
             "value": "Detalhe"
+          }
+        }
+      }
+    },
+    "detalle_mercancia": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goods details"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detalle de la mercancía"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detalhe da mercadoria"
+          }
+        }
+      }
+    },
+    "dir_carga": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pickup address: company, warehouse, street…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dirección de carga: empresa, galpón, calle…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Endereço de carga: empresa, galpão, rua…"
+          }
+        }
+      }
+    },
+    "dir_entrega": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delivery address: customer, warehouse, street…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dirección de entrega: cliente, almacén, calle…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Endereço de entrega: cliente, armazém, rua…"
           }
         }
       }
@@ -4486,6 +4762,29 @@
         }
       }
     },
+    "entrega_desde": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agreed delivery (from, optional)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrega pactada (desde, opcional)"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrega combinada (a partir de, opcional)"
+          }
+        }
+      }
+    },
     "entrega_det": {
       "extractionState": "manual",
       "localizations": {
@@ -4505,6 +4804,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Detalhe da entrega"
+          }
+        }
+      }
+    },
+    "entrega_hasta": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agreed delivery (by)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrega pactada (hasta)"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrega combinada (até)"
+          }
+        }
+      }
+    },
+    "entrega_hasta_ayuda": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If the service will arrive after this time, the control room gets an alert."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si el servicio va a llegar después de esta hora, la sala recibe una alerta."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se o serviço for chegar depois deste horário, a sala recebe um alerta."
           }
         }
       }
@@ -4578,6 +4923,29 @@
         }
       }
     },
+    "entregado_el": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delivered %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entregado %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entregue %1$@"
+          }
+        }
+      }
+    },
     "entregados": {
       "extractionState": "manual",
       "localizations": {
@@ -4597,6 +4965,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Entregues"
+          }
+        }
+      }
+    },
+    "entregados_cumplidos": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delivered and proofs of delivery"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entregados y cumplidos"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entregues e comprovantes"
           }
         }
       }
@@ -5544,6 +5935,29 @@
         }
       }
     },
+    "fecha": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fecha"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data"
+          }
+        }
+      }
+    },
     "fecha_aaaa": {
       "extractionState": "manual",
       "localizations": {
@@ -5912,6 +6326,52 @@
         }
       }
     },
+    "frecuencia_ayuda": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The control room is notified when a report is due and if it is late."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sala recibe un aviso cuando toque reportar y si se atrasa."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A sala recebe um aviso quando for hora de reportar e se atrasar."
+          }
+        }
+      }
+    },
+    "frecuencia_rep": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Report frequency"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frecuencia de reporte"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frequência de relatório"
+          }
+        }
+      }
+    },
     "fuera_turno": {
       "extractionState": "manual",
       "localizations": {
@@ -5958,25 +6418,71 @@
         }
       }
     },
+    "gps_ayuda": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coordinates (7.83, -72.47) or a Google Maps link."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coordenadas (7.83, -72.47) o enlace de Google Maps."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coordenadas (7.83, -72.47) ou link do Google Maps."
+          }
+        }
+      }
+    },
+    "gps_ayuda_sin": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This service has no GPS: paste the coordinates or the Google Maps link of the location here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este servicio no tiene GPS: pegue aquí las coordenadas o el enlace de Google Maps de la ubicación."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este serviço não tem GPS: cole aqui as coordenadas ou o link do Google Maps da localização."
+          }
+        }
+      }
+    },
     "gps_campo": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "GPS"
+            "value": "GPS: coordinates or link"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "GPS"
+            "value": "GPS: coordenadas o enlace"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "GPS"
+            "value": "GPS: coordenadas ou link"
           }
         }
       }
@@ -6023,6 +6529,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "🛰️ GPS · %1$@"
+          }
+        }
+      }
+    },
+    "gps_no_reconocido": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No coordinates were found in the link. Open the link, copy the coordinates and paste them here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontraron coordenadas en el enlace. Abra el enlace, copie las coordenadas y péguelas aquí."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foram encontradas coordenadas no link. Abra o link, copie as coordenadas e cole aqui."
           }
         }
       }
@@ -6207,6 +6736,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "há %1$lld min"
+          }
+        }
+      }
+    },
+    "hazmat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hazardous cargo (HAZMAT)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carga peligrosa (HAZMAT)"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carga perigosa (HAZMAT)"
+          }
+        }
+      }
+    },
+    "hazmat_info": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Class / UN No."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clase / N.º ONU"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Classe / N.º ONU"
           }
         }
       }
@@ -6694,6 +7269,29 @@
         }
       }
     },
+    "lema": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control at every kilometer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control en cada kilómetro"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controle em cada quilômetro"
+          }
+        }
+      }
+    },
     "licencia_docs": {
       "extractionState": "manual",
       "localizations": {
@@ -6920,6 +7518,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Marca"
+          }
+        }
+      }
+    },
+    "marca_mayus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CUSTODIAPP"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CUSTODIAPP"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CUSTODIAPP"
           }
         }
       }
@@ -9960,6 +10581,29 @@
         }
       }
     },
+    "pegar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pegar"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colar"
+          }
+        }
+      }
+    },
     "perfil_contacto_ayuda": {
       "extractionState": "manual",
       "localizations": {
@@ -10071,6 +10715,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Peso (kg)"
+          }
+        }
+      }
+    },
+    "pie_ingreso": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© %1$lld Custodiapp – Control at every kilometer · Developed by Erick Baez"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© %1$lld Custodiapp – Control en cada kilómetro · Desarrollado por Erick Baez"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© %1$lld Custodiapp – Controle em cada quilômetro · Desenvolvido por Erick Baez"
           }
         }
       }
@@ -10328,6 +10995,75 @@
         }
       }
     },
+    "programacion": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schedule"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Programación"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Programação"
+          }
+        }
+      }
+    },
+    "pt_entrega": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exact delivery location (coordinates or link)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ubicación exacta de entrega (coordenadas o enlace)"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Localização exata de entrega (coordenadas ou link)"
+          }
+        }
+      }
+    },
+    "pt_salida": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exact pickup location (coordinates or link)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ubicación exacta de salida (coordenadas o enlace)"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Localização exata de saída (coordenadas ou link)"
+          }
+        }
+      }
+    },
     "publicar": {
       "extractionState": "manual",
       "localizations": {
@@ -10347,6 +11083,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Publicar"
+          }
+        }
+      }
+    },
+    "punto_ayuda": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The escort and driver navigation goes to these points. Without an exact point, it goes to the city center."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La navegación del custodio y del chofer lleva a estos puntos. Sin punto exacto, lleva al centro de la ciudad."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A navegação do escolta e do motorista leva a estes pontos. Sem ponto exato, leva ao centro da cidade."
+          }
+        }
+      }
+    },
+    "punto_exacto": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exact pickup and delivery point"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Punto exacto de salida y de entrega"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ponto exato de saída e de entrega"
           }
         }
       }
@@ -10834,6 +11616,29 @@
         }
       }
     },
+    "reportar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Report"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reportar"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reportar"
+          }
+        }
+      }
+    },
     "reportar_novedad": {
       "extractionState": "manual",
       "localizations": {
@@ -10876,6 +11681,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Relatório corrigido"
+          }
+        }
+      }
+    },
+    "reporte_elegir": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Which service is the report for?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿A qué servicio le hace el reporte?"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para qual serviço é o relatório?"
           }
         }
       }
@@ -11570,6 +12398,52 @@
         }
       }
     },
+    "segundo_chofer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Second driver"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segundo chofer"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segundo motorista"
+          }
+        }
+      }
+    },
+    "segundo_custodio": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Second escort"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segundo custodio"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segundo escolta"
+          }
+        }
+      }
+    },
     "servicio": {
       "extractionState": "manual",
       "localizations": {
@@ -11750,6 +12624,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Não foi possível conectar a esse servidor. Verifique o endereço e sua conexão."
+          }
+        }
+      }
+    },
+    "servidor_es": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server: %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servidor: %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servidor: %1$@"
           }
         }
       }
@@ -11957,6 +12854,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "O comprovante estará disponível quando a sala enviar o relatório de entrega."
+          }
+        }
+      }
+    },
+    "sin_custodio_ayuda": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This service leaves without an escort. No escort reports will be requested."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este servicio sale sin custodio. No se pedirán reportes al custodio."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este serviço sai sem escolta. Não serão pedidos relatórios ao escolta."
           }
         }
       }
@@ -12233,6 +13153,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$lld sem relatório há mais de 60 min"
+          }
+        }
+      }
+    },
+    "sin_resultados": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No results"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin resultados"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem resultados"
           }
         }
       }
@@ -12651,6 +13594,52 @@
         }
       }
     },
+    "t_max": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maximum temperature (°C)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temperatura máxima (°C)"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temperatura máxima (°C)"
+          }
+        }
+      }
+    },
+    "t_min": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minimum temperature (°C)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temperatura mínima (°C)"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temperatura mínima (°C)"
+          }
+        }
+      }
+    },
     "tab_en_ruta": {
       "extractionState": "manual",
       "localizations": {
@@ -12923,6 +13912,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tipo (baú, tanque, plataforma…)"
+          }
+        }
+      }
+    },
+    "tipo_carga": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargo type"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tipo de carga"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tipo de carga"
           }
         }
       }
@@ -13682,6 +14694,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Visualização em cartões"
+          }
+        }
+      }
+    },
+    "volumen_m3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume (m³)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volumen (m³)"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume (m³)"
           }
         }
       }

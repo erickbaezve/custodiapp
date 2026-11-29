@@ -199,6 +199,8 @@ fun entregados(docs: JSONObject, perfil: JSONObject, q: String = ""): List<Servi
 
 /** Enlace del cumplido (pantalla de descarga del enlace público, la misma del correo). Vacío si el servicio aún no tiene enlace. */
 fun enlaceCumplido(servidor: String, s: Servicio) = if (s.tokenPublico.isEmpty()) "" else servidor.trimEnd('/') + "/seguimiento.html?t=" + s.tokenPublico + "&imprimir=cumplido"
+/** 1.5.22: informe con todas las ubicaciones desde la salida hasta la llegada (el cumplido es otro documento). */
+fun enlaceInforme(servidor: String, s: Servicio) = if (s.tokenPublico.isEmpty()) "" else servidor.trimEnd('/') + "/seguimiento.html?t=" + s.tokenPublico + "&imprimir=reporte"
 fun enlaceSeguimiento(servidor: String, s: Servicio) = if (s.tokenPublico.isEmpty()) "" else servidor.trimEnd('/') + "/seguimiento.html?t=" + s.tokenPublico
 
 /** Navegación con Google Maps (o la app de mapas): coordenadas si las hay, si no el nombre del lugar. */
@@ -546,3 +548,58 @@ fun operadores(docs: JSONObject): List<Pair<String, String>> = docs.keys().asSeq
     docs.optJSONObject(k)?.takeIf { it.optString("rol") == "operador" }?.let { (it.optString("invitado").ifBlank { k.substringAfter('/') }) to it.optString("nombre").ifBlank { it.optString("usuario") } } }.sortedBy { it.second.lowercase() }.toList()
 fun coordinadores(docs: JSONObject): List<Pair<String, String>> = docs.optJSONObject("directorio/admins")?.optJSONArray("lista")?.let { a ->
     (0 until a.length()).mapNotNull { a.optJSONObject(it) }.map { it.optString("id") to it.optString("nombre") }.filter { it.first.isNotBlank() } } ?: emptyList()
+
+/** 1.5.22: coordenadas «lat,lng» desde lo que pegue la sala: coordenadas sueltas o un enlace de Google Maps (lugar !3d!4d, @lat,lng, q=, query=, ll=, destination=).
+ *  null si no se encuentran (p. ej. enlace corto maps.app.goo.gl, que no trae las coordenadas). */
+fun coordsDeTexto(texto: String): String? {
+    val t = try { java.net.URLDecoder.decode(texto.trim(), "UTF-8") } catch (_: Exception) { texto.trim() }
+    val n = "(-?\\d{1,3}(?:\\.\\d+)?)"
+    val pats = listOf("!3d$n!4d$n", "[?&](?:q|query|ll|destination|daddr|center)=(?:loc:)?$n\\s*,\\s*$n", "@$n,$n", "^$n\\s*[,;\\s]\\s*$n$", "geo:$n,$n")
+    for (p in pats) { val m = Regex(p).find(t) ?: continue
+        val la = m.groupValues[1].toDoubleOrNull() ?: continue; val lo = m.groupValues[2].toDoubleOrNull() ?: continue
+        if (la in -90.0..90.0 && lo in -180.0..180.0 && !(la == 0.0 && lo == 0.0)) return m.groupValues[1] + "," + m.groupValues[2] }
+    return null
+}
+
+/* ---------------- 1.5.22: lo que faltaba del formulario de la web (convoy, punto exacto, frecuencia, entrega pactada, 2.º chofer y custodio, mercancía) ---------------- */
+
+data class ExtrasServicio(
+    val convoy: String = "", val origenDir: String = "", val origenPt: String = "", val destinoDir: String = "", val destinoPt: String = "",
+    val frecuencia: Int = 30, val ventHasta: String = "", val ventDesde: String = "",
+    val sinEscolta: Boolean = false, val esc2: String? = null, val con2: String? = null,
+    val peso: String = "", val volumen: String = "", val bultos: String = "",
+    val hazmat: Boolean = false, val hazmatInfo: String = "", val frio: Boolean = false, val tMin: String = "", val tMax: String = "",
+)
+/** Frecuencias de reporte de la web (minutos). */
+val FRECUENCIAS = listOf(15, 30, 60, 120)
+/** Frecuencia por omisión de la empresa (config/general.frecuencia) o 30. */
+fun frecuenciaPorOmision(docs: JSONObject): Int = docs.optJSONObject("config/general")?.optInt("frecuencia", 30)?.takeIf { it > 0 } ?: 30
+
+/** Lee los extras de un servicio guardado (para editarlo). */
+fun extrasDe(d: JSONObject?, docs: JSONObject): ExtrasServicio = if (d == null) ExtrasServicio(frecuencia = frecuenciaPorOmision(docs)) else ExtrasServicio(
+    d.optString("convoy"), d.optString("origenDir"), d.optString("origenCoords").takeIf { it.isNotBlank() && it.replace(" ", "") != coordCiudad(docs, d.optString("origen")) }.orEmpty(),
+    d.optString("destDir"), if (d.optBoolean("destExacto")) d.optString("destCoords") else "",
+    d.optInt("frecuencia", frecuenciaPorOmision(docs)).takeIf { it > 0 } ?: 30, d.optString("ventHasta"), d.optString("ventDesde"),
+    d.optBoolean("sinEscolta"), d.optJSONObject("escolta2")?.optString("escId")?.ifBlank { null }, d.optJSONObject("conductor2")?.optString("conId")?.ifBlank { null },
+    d.optString("peso"), d.optString("volumen"), d.optString("bultos"), d.optBoolean("hazmat"), d.optString("hazmatInfo"), d.optBoolean("frio"), d.optString("tMin"), d.optString("tMax"))
+
+/** Pone los extras en el servicio con los mismos nombres que saveSrv() de la web. Va después de completarServicio (el punto exacto gana a la ciudad). */
+fun aplicarExtras(docs: JSONObject, o: JSONObject, x: ExtrasServicio): JSONObject {
+    fun dec(v: String) = v.trim().replace(",", ".")
+    o.put("convoy", x.convoy.trim().replace(Regex("\\s+"), " ").take(40))
+    o.put("origenDir", x.origenDir.trim()).put("destDir", x.destinoDir.trim())
+    coordsDeTexto(x.origenPt)?.let { o.put("origenCoords", it) }
+    val dp = coordsDeTexto(x.destinoPt); if (dp != null) o.put("destCoords", dp); o.put("destExacto", dp != null)
+    o.put("frecuencia", x.frecuencia.takeIf { it in FRECUENCIAS } ?: frecuenciaPorOmision(docs))
+    o.put("ventHasta", x.ventHasta.trim()).put("ventDesde", x.ventDesde.trim())
+    o.put("peso", dec(x.peso)).put("volumen", dec(x.volumen)).put("bultos", x.bultos.trim())
+    o.put("hazmat", x.hazmat).put("hazmatInfo", if (x.hazmat) x.hazmatInfo.trim() else "")
+    o.put("frio", x.frio).put("tMin", if (x.frio) dec(x.tMin) else "").put("tMax", if (x.frio) dec(x.tMax) else "")
+    o.put("sinEscolta", x.sinEscolta)
+    if (x.sinEscolta) o.put("escolta", JSONObject())
+    val e2 = if (x.sinEscolta) null else x.esc2?.takeIf { it != o.optJSONObject("escolta")?.optString("escId") }?.let { id -> docs.optJSONObject("escoltas/$id")?.let { id to it } }
+    o.put("escolta2", e2?.let { (id, e) -> JSONObject().put("nombre", e.optString("nombre")).put("cedula", e.optString("cedula")).put("tel", e.optString("tel")).put("vehiculo", e.optString("vehiculo")).put("tipoVeh", e.optString("tipoVeh").ifBlank { "moto" }).put("armado", e.optBoolean("armado")).put("escId", id) } ?: JSONObject())
+    val c2 = x.con2?.takeIf { it != o.optJSONObject("conductor")?.optString("conId") }?.let { id -> docs.optJSONObject("conductores/$id")?.let { id to it } }
+    o.put("conductor2", c2?.let { (id, c) -> JSONObject().put("nombre", c.optString("nombre")).put("cedula", c.optString("cedula")).put("tel", c.optString("tel")).put("conId", id) } ?: JSONObject())
+    return o
+}

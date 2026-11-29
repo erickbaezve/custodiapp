@@ -156,3 +156,33 @@ fun ConAyuda(txt: String, contenido: @Composable () -> Unit) {
     androidx.compose.material3.TooltipBox(positionProvider = androidx.compose.material3.TooltipDefaults.rememberPlainTooltipPositionProvider(),
         tooltip = { PlainTooltip { Text(txt) } }, state = androidx.compose.material3.rememberTooltipState()) { contenido() }
 }
+
+/** 1.5.22: ventana emergente a lo ancho con poco margen interno (el AlertDialog estándar deja 24 dp a cada lado). Mismos espacios que AlertDialog. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+fun DialogoAncho(
+    onDismissRequest: () -> Unit,
+    confirmButton: @Composable () -> Unit = {},
+    modifier: Modifier = Modifier,
+    dismissButton: (@Composable () -> Unit)? = null,
+    icon: (@Composable () -> Unit)? = null,
+    title: (@Composable () -> Unit)? = null,
+    text: (@Composable () -> Unit)? = null,
+) {
+    androidx.compose.material3.BasicAlertDialog(onDismissRequest, modifier.fillMaxWidth().padding(horizontal = 10.dp),
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+        androidx.compose.material3.Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+            androidx.compose.foundation.layout.Column(Modifier.padding(top = 18.dp, bottom = 10.dp)) {
+                if (icon != null) androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().padding(bottom = 10.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides MaterialTheme.colorScheme.secondary) { icon() } }
+                if (title != null) androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 10.dp), contentAlignment = if (icon != null) androidx.compose.ui.Alignment.Center else androidx.compose.ui.Alignment.CenterStart) {
+                    androidx.compose.material3.ProvideTextStyle(MaterialTheme.typography.headlineSmall) { title() } }
+                if (text != null) androidx.compose.foundation.layout.Box(Modifier.weight(1f, fill = false).padding(horizontal = 10.dp)) {
+                    androidx.compose.material3.ProvideTextStyle(MaterialTheme.typography.bodyMedium) { text() } }
+                androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp, top = 8.dp),
+                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp, androidx.compose.ui.Alignment.End),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) { dismissButton?.invoke(); confirmButton() }
+            }
+        }
+    }
+}

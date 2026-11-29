@@ -60,7 +60,7 @@ fun PantallaCatalogo(e: Estado, tipo: String, cerrar: () -> Unit) {
             else listOf("nombre" to R.string.nombre_opcional, "correo" to R.string.correo, "telegram" to R.string.tg_opcional, "tel" to R.string.wa_opcional)
         val v = remember(idx) { mutableStateMapOf<String, String>().apply { campos.forEach { (k, _) -> put(k, x0.optString(k)) }; put("clientes", lista(x0.opt("clientes")).joinToString(", ")) } }
         var auto by remember(idx) { mutableStateOf(x0.optBoolean("auto")) }
-        AlertDialog(properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false), modifier = androidx.compose.ui.Modifier.fillMaxWidth().padding(horizontal = 16.dp), onDismissRequest = { editar = null }, title = { Text(stringResource(if (idx < 0) (if (cli) R.string.nuevo_cliente else R.string.nuevo_destinatario) else R.string.guardar_cambios)) },
+        com.custodiapp.campo.ui.DialogoAncho(onDismissRequest = { editar = null }, title = { Text(stringResource(if (idx < 0) (if (cli) R.string.nuevo_cliente else R.string.nuevo_destinatario) else R.string.guardar_cambios)) },
             text = { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 campos.forEach { (k, r) -> OutlinedTextField(v[k].orEmpty(), { v[k] = it }, label = { Text(stringResource(r)) }, singleLine = true, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) }
                 if (!cli) {
