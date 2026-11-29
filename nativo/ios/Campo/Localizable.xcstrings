@@ -3612,6 +3612,29 @@
         }
       }
     },
+    "cumplido_corto": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proof of delivery"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cumplido"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprovante"
+          }
+        }
+      }
+    },
     "custodio": {
       "extractionState": "manual",
       "localizations": {
@@ -7637,6 +7660,29 @@
         }
       }
     },
+    "informe_corto": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Report"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informe"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relatório"
+          }
+        }
+      }
+    },
     "ingresar": {
       "extractionState": "manual",
       "localizations": {
@@ -11313,6 +11359,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Saída · %1$@"
+          }
+        }
+      }
+    },
+    "parada_saltada": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Left behind without being marked"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quedó atrás sin marcar"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ficou para trás sem marcar"
           }
         }
       }

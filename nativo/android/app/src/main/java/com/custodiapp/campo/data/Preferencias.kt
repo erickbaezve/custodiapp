@@ -41,7 +41,8 @@ object Pref {
 fun usa24(ctx: Context? = null): Boolean = when (Pref.hora) { "12" -> false; "24" -> true; else -> ctx?.let { android.text.format.DateFormat.is24HourFormat(it) } ?: true }
 
 /** Instante de un texto ISO del servidor o de la web («…Z» o «…+00:00»). null si no se entiende. */
-fun instante(iso: String): Instant? = if (iso.isBlank()) null else try { Instant.parse(iso) } catch (e: Exception) {
+// 1.5.35: la web guarda algunas horas (paradas) en milisegundos: «1795967211000» se veía tal cual
+fun instante(iso: String): Instant? = if (iso.isBlank()) null else if (iso.all { it.isDigit() } && iso.length in 10..13) (if (iso.length == 13) Instant.ofEpochMilli(iso.toLong()) else Instant.ofEpochSecond(iso.toLong())) else try { Instant.parse(iso) } catch (e: Exception) {
     try { java.time.OffsetDateTime.parse(iso).toInstant() } catch (e2: Exception) { null }
 }
 

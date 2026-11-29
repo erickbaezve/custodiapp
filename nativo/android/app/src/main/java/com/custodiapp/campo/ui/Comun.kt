@@ -1,5 +1,6 @@
 package com.custodiapp.campo.ui
 
+import kotlinx.coroutines.launch
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -185,5 +186,17 @@ fun DialogoAncho(
                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) { dismissButton?.invoke(); confirmButton() }
             }
         }
+    }
+}
+
+/**
+ * 1.5.35: abre el informe («reporte»), el cumplido («cumplido») o el seguimiento («») del servicio. Si el servicio aún no tiene
+ * enlace público, lo pide al servidor (antes el botón no aparecía hasta que la sala enviaba el reporte de entrega).
+ */
+fun abrirDocServicio(ctx: android.content.Context, alc: kotlinx.coroutines.CoroutineScope, s: com.custodiapp.campo.data.Servicio, tipo: String) {
+    alc.launch {
+        val tk = s.d.optString("tokenPublico").ifEmpty { try { com.custodiapp.campo.data.Campo.enlaceServicio(s.id) } catch (e: com.custodiapp.campo.data.ErrorApi) {
+            android.widget.Toast.makeText(ctx, if (e.sinRed) ctx.getString(com.custodiapp.campo.R.string.error_red) else e.message.orEmpty(), android.widget.Toast.LENGTH_LONG).show(); "" } }
+        if (tk.isNotEmpty()) abrirUrl(ctx, com.custodiapp.campo.data.Campo.almacen.servidor.trimEnd('/') + "/seguimiento.html?t=" + tk + (if (tipo.isNotEmpty()) "&imprimir=$tipo" else ""))
     }
 }

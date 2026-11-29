@@ -105,10 +105,10 @@ fun ProgresoServicio(fraccion: Float, inicio: String, fin: String, paradas: List
                 paradas.forEachIndexed { i, e ->
                     val x = (maxWidth - marca) * ((i + 1f) / (n + 1f)) // 1.4.0: mismo reparto que avance()
                     val forma = androidx.compose.material3.MaterialShapes.Cookie4Sided.toShape()
-                    val (fondo, tinta) = when (e) { 2 -> c.primary to c.onPrimary; 1 -> c.tertiary to c.onTertiary; else -> c.surfaceContainerHighest to c.onSurfaceVariant }
+                    val (fondo, tinta) = when (e) { 2 -> c.primary to c.onPrimary; 1 -> c.tertiary to c.onTertiary; 3 -> c.surfaceContainerHigh to c.outline; else -> c.surfaceContainerHighest to c.onSurfaceVariant }
                     androidx.compose.foundation.layout.Box(Modifier.offset(x = x).size(marca).background(fondo, forma).border(if (e == 0) 1.5.dp else 0.dp, if (e == 0) c.outline else Color.Transparent, forma), contentAlignment = androidx.compose.ui.Alignment.Center) {
                         if (e == 2) androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.Check, null, Modifier.size(14.dp), tint = tinta)
-                        else Text(if (e == 1) "P" else "${i + 1}", color = tinta, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        else Text(if (e == 1) "P" else if (e == 3) "–" else "${i + 1}", color = tinta, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                 }
                 // el camión va encima de la barra, en el punto del avance

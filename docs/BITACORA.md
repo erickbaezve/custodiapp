@@ -7,6 +7,19 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 
 
 
+## Servidor 1.9.106 + app 1.5.35 · 29 de noviembre de 2026 (Claude) — Reanudar marcha en todos lados, cumplido siempre, horas de paradas
+
+- **Pedido** (capturas del dueño): no aparece «Descargar cumplido»; las paradas que marca la sala quedan «En parada» sin «Reanudar»; en el entregado no hay informe ni cumplido; la barra de avance se adelanta a paradas no hechas; el reporte del custodio debe venir con datos puestos y, en una parada, el botón de reporte debe ser «Reanudar». Ajustar también la web.
+- **Causas**:
+  - la acción de parada era «la primera sin terminar» en orden: con la parada 4 marcada por la sala y la 3 sin marcar, se pedía «Llegué» a la 3;
+  - el cumplido y el informe dependían de `tokenPublico`, que solo crea la sala al enviar el reporte;
+  - la web guarda las horas de paradas en milisegundos y la app las mostraba como texto.
+- **Servidor**: `enlace_servicio` (crea el enlace si falta; solo para quien puede leer el servicio).
+- **Web**: `paradaProx` prioriza la parada activa; `paradaSaltada` («quedó atrás sin marcar»).
+- **App 1.5.35**: `paradaProx`/`paradaActiva`/`paradaSaltada`/`estadosParadas`; `modoReporte` = PARADA si hay parada activa (el botón dice «Reanudar marcha», naranja); `instante` acepta milisegundos; avance hasta la última parada marcada; marca «–» en la barra para las saltadas; `abrirDocServicio` (cumplido, informe, seguimiento) en entregados del custodio, del visitante y de la sala; reporte con «Sin novedad» por omisión.
+- **Pruebas**: `v19106_enlace_servicio.js` 6/6; app `ParadasActivasTest` 5/5.
+- **Pendiente**: la barra de avance de la web usa la posición del último reporte (no las paradas); revisar si el dueño lo nota.
+
 ## Servidor 1.9.105 + app 1.5.34 · 29 de noviembre de 2026 (Claude) — Passkey del custodio, seguridad de la app, ruta entre paradas, foto de perfil
 
 - **Pedido**: «haz lo que falte» (pendientes listados: passkey para custodios y choferes, opciones de seguridad que elige la empresa, ruta entre paradas y orden por recorrido en la app, foto de perfil de la sala).

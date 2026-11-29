@@ -340,7 +340,7 @@ private fun ListaServicios(e: Estado, pend: List<Pair<String, JSONObject>>, abri
                 if (pg == 2 && Campo.almacen.rol == "visitante" && com.custodiapp.campo.data.Pref.vista == "tarjetas") items(L, key = { it.id }) { s -> TarjetaCumplido(s, e.docs) { abrir(s.id) } }
                 // 1.5.32: en lista o compacta el visitante ve filas, con el cumplido como botón de ícono
                 else if (pg == 2 && Campo.almacen.rol == "visitante") itemsIndexed(L, key = { _, s -> s.id }) { i, s ->
-                    BotonesFilaEntregado(s, i, L.size, if (s.tokenPublico.isNotEmpty()) com.custodiapp.campo.data.enlaceCumplido(Campo.almacen.servidor, s) else "", com.custodiapp.campo.data.Pref.vista == "compacta") { abrir(s.id) } }
+                    BotonesFilaEntregado(s, i, L.size, com.custodiapp.campo.data.Pref.vista == "compacta") { abrir(s.id) } }
                 else if (com.custodiapp.campo.data.Pref.vista == "compacta") itemsIndexed(L, key = { _, s -> s.id }) { i, s -> FilaServicioCompacta(s, e.docs, i, L.size, s.id in conPend) { abrir(s.id) } }
                 else if (com.custodiapp.campo.data.Pref.vista == "lista") itemsIndexed(L, key = { _, s -> s.id }) { i, s -> FilaServicioLista(s, e.docs, i, L.size, s.id in conPend) { abrir(s.id) } }
                 else items(L, key = { it.id }) { s ->
@@ -643,7 +643,7 @@ fun PantallaServicioSala(e: Estado, sid: String, volver: () -> Unit, historial: 
                     }
                 }
             }
-            item { com.custodiapp.campo.ui.ProgresoServicio(s.avance(d.optString("coords")), if (s.inicioRuta.isEmpty()) stringResource(R.string.sin_iniciar) else s.origen.substringBefore(" ("), s.destino.substringBefore(" ("), s.paradas.map { if (it.salio != null) 2 else if (it.llego != null) 1 else 0 }) }
+            item { com.custodiapp.campo.ui.ProgresoServicio(s.avance(d.optString("coords")), if (s.inicioRuta.isEmpty()) stringResource(R.string.sin_iniciar) else s.origen.substringBefore(" ("), s.destino.substringBefore(" ("), com.custodiapp.campo.data.estadosParadas(s)) }
             reportesDe(e.docs, sid).firstOrNull()?.let { r0 -> item { Text(stringResource(R.string.ultimo_reporte) + ": " + nombreNovedad(r0.optString("novedadTipo")) + " · " + fechaHora(r0.optString("t"), ctx), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis) } }
             // acciones de la sala con el mismo código de colores que el panel del custodio
             item {
@@ -658,9 +658,9 @@ fun PantallaServicioSala(e: Estado, sid: String, volver: () -> Unit, historial: 
                 }
             }
             if (!visitante) item { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { AccionesSalaServicio(e, s, aviso, menu, volver) } }
-            if (visitante && s.estado == "entregado" && s.tokenPublico.isNotEmpty()) item { Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Accion(Icons.Rounded.Download, stringResource(R.string.descargar_cumplido), color = "entrega") { com.custodiapp.campo.ui.abrirUrl(ctx, com.custodiapp.campo.data.enlaceCumplido(Campo.almacen.servidor, s)) }
-                Accion(Icons.Rounded.Download, stringResource(R.string.descargar_informe), tono = true) { com.custodiapp.campo.ui.abrirUrl(ctx, com.custodiapp.campo.data.enlaceInforme(Campo.almacen.servidor, s)) } } }
+            if (visitante && s.estado == "entregado") item { val alcD = rememberCoroutineScope(); Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Accion(Icons.Rounded.TaskAlt, stringResource(R.string.descargar_cumplido), color = "entrega") { com.custodiapp.campo.ui.abrirDocServicio(ctx, alcD, s, "cumplido") }
+                Accion(Icons.Rounded.Download, stringResource(R.string.descargar_informe), tono = true) { com.custodiapp.campo.ui.abrirDocServicio(ctx, alcD, s, "reporte") } } }
             item { com.custodiapp.campo.ui.TarjetaCamion(s.placa, s.marca, d.optString("carga")) }
             if (!visitante || d.optBoolean("contactoVisitante")) item {
                 Seccion(stringResource(R.string.equipo)) {
@@ -874,8 +874,13 @@ private fun TarjetaCumplido(s: Servicio, docs: JSONObject, abrir: () -> Unit) {
             Text(s.origen.substringBefore(" (") + " → " + s.destino.substringBefore(" ("), style = MaterialTheme.typography.bodyLarge, maxLines = 2)
             Text(listOfNotNull(s.cliente.ifBlank { null }, s.placa.ifBlank { null }, s.d.optString("entregadoEn").ifBlank { s.actualizado }.takeIf { it.isNotBlank() }?.let { stringResource(R.string.entregado_el, fechaHora(it, ctx)) }).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (s.tokenPublico.isNotEmpty()) androidx.compose.material3.Button({ com.custodiapp.campo.ui.abrirUrl(ctx, com.custodiapp.campo.data.enlaceCumplido(Campo.almacen.servidor, s)) }, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth().height(48.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = cf, contentColor = ct)) { Icon(Icons.Rounded.Download, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.descargar_cumplido)) }
+            val alcT = rememberCoroutineScope()
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                androidx.compose.material3.Button({ com.custodiapp.campo.ui.abrirDocServicio(ctx, alcT, s, "cumplido") }, shapes = ButtonDefaults.shapes(), modifier = Modifier.weight(1f).height(48.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = cf, contentColor = ct)) { Icon(Icons.Rounded.TaskAlt, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.cumplido_corto), maxLines = 1) }
+                androidx.compose.material3.OutlinedButton({ com.custodiapp.campo.ui.abrirDocServicio(ctx, alcT, s, "reporte") }, shapes = ButtonDefaults.shapes(), modifier = Modifier.weight(1f).height(48.dp)) {
+                    Icon(Icons.Rounded.Download, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.informe_corto), maxLines = 1) }
+            }
         }
     }
 }

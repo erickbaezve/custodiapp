@@ -2,6 +2,12 @@
 
 El detalle de cada versión, con los problemas encontrados y los pendientes, está en `docs/BITACORA.md`. Los informes de auditoría están en `docs/auditoria/`.
 
+## 1.9.106 (29-nov-2026)
+
+- Servidor: `enlace_servicio` da (y crea si falta) el enlace público del servicio para el informe y el cumplido. Prueba `v19106_enlace_servicio.js` 6/6.
+- Web: «Reanudar marcha» con cualquier parada en curso (aunque esté fuera de orden); paradas que quedaron atrás sin marcar.
+- App 1.5.35: Reanudar en el botón de reporte, horas de paradas, barra de avance, cumplido e informe siempre, reporte con «Sin novedad».
+
 ## 1.9.105 (29-nov-2026)
 
 - Servidor: custodios y choferes entran con passkey (`login_escolta` con `pk_directo`) y manejan sus passkeys en `dos_pasos` (solo registrar, ver y quitar). Prueba `v19105_passkey_custodio.js` 9/9.

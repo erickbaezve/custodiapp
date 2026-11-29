@@ -3573,5 +3573,20 @@
 "Ordenar por recorrido",
 "Sort by route",
 "Ordenar pelo percurso"
+],
+"parada_saltada": [
+"Quedó atrás sin marcar",
+"Left behind without being marked",
+"Ficou para trás sem marcar"
+],
+"cumplido_corto": [
+"Cumplido",
+"Proof of delivery",
+"Comprovante"
+],
+"informe_corto": [
+"Informe",
+"Report",
+"Relatório"
 ]
 }

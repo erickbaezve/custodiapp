@@ -724,4 +724,7 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="paso_usuario">User</string>
     <string name="paso_codigo">Code</string>
     <string name="ordenar_recorrido">Sort by route</string>
+    <string name="parada_saltada">Left behind without being marked</string>
+    <string name="cumplido_corto">Proof of delivery</string>
+    <string name="informe_corto">Report</string>
 </resources>

@@ -129,10 +129,9 @@ internal fun AccionesSalaServicio(e: Estado, s: Servicio, aviso: SnackbarHostSta
         if (s.estado != "entregado") Accion(Icons.Rounded.Warning, stringResource(R.string.aviso_via), color = "detenido") { avisoVia = true }
         // 1.5.24: Editar, Suspender o cancelar y Eliminar van en el menú de tres puntos de arriba
         Accion(Icons.Rounded.Print, stringResource(R.string.imprimir_etiquetas), tono = true) { etiquetas = true }
-        if (s.estado == "entregado" && s.tokenPublico.isNotEmpty()) {
-            Accion(Icons.Rounded.Download, stringResource(R.string.descargar_informe), tono = true) { abrir(ctx, com.custodiapp.campo.data.enlaceInforme(Campo.almacen.servidor, s)) }
-            Accion(Icons.Rounded.TaskAlt, stringResource(R.string.descargar_cumplido), color = "entrega") { abrir(ctx, enlaceCumplido(Campo.almacen.servidor, s)) }
-        }
+        // 1.5.35: informe siempre; cumplido al entregar (el enlace se pide al servidor si el servicio aún no tiene)
+        if (s.estado == "entregado") Accion(Icons.Rounded.TaskAlt, stringResource(R.string.descargar_cumplido), color = "entrega") { com.custodiapp.campo.ui.abrirDocServicio(ctx, alc, s, "cumplido") }
+        Accion(Icons.Rounded.Download, stringResource(R.string.descargar_informe), tono = true) { com.custodiapp.campo.ui.abrirDocServicio(ctx, alc, s, "reporte") }
     }
     if (enlace.isNotEmpty()) Seccion(stringResource(R.string.compartir_servicio)) {
         val txt = s.numero.let { if (it.isBlank()) "" else "$it · " } + s.origen.substringBefore(" (") + " → " + s.destino.substringBefore(" (") + "\n" + enlace

@@ -129,7 +129,7 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
     val s = Servicio(sid, d); val ctx = LocalContext.current; val alc = rememberCoroutineScope()
     val b = remember { Borrador(estado = s.estado) }
     var ubic by remember { mutableStateOf("") }; var coords by remember { mutableStateOf("") }; var buscando by remember { mutableStateOf(false) }
-    var nov by remember { mutableStateOf(when (modo) { Modo.ENTREGA -> "Llegada a destino"; Modo.ESPERA -> com.custodiapp.campo.data.NOV_ESPERA; Modo.INICIO -> "Inicio de ruta"; else -> "" }) }; var det by remember { mutableStateOf("") }
+    var nov by remember { mutableStateOf(when (modo) { Modo.ENTREGA -> "Llegada a destino"; Modo.ESPERA -> com.custodiapp.campo.data.NOV_ESPERA; Modo.INICIO -> "Inicio de ruta"; Modo.REPORTE -> if (s.enRuta && com.custodiapp.campo.data.paradaActiva(s) == null) "Sin novedad" else ""; else -> "" }) }; var det by remember { mutableStateOf("") }
     var estado by remember { mutableStateOf(when (modo) { Modo.ENTREGA -> "entregado"; Modo.ESPERA -> "cargue"; Modo.INICIO -> "ruta"; else -> s.estado }) }
     val fotos = remember { mutableStateListOf<String>() }
     val chk = remember { mutableStateListOf<Int>() } // 1.4.0: revisión antes de salir (solo «Iniciar ruta»)

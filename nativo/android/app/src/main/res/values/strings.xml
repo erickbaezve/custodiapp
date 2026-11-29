@@ -724,4 +724,7 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="paso_usuario">Usuario</string>
     <string name="paso_codigo">Código</string>
     <string name="ordenar_recorrido">Ordenar por recorrido</string>
+    <string name="parada_saltada">Quedó atrás sin marcar</string>
+    <string name="cumplido_corto">Cumplido</string>
+    <string name="informe_corto">Informe</string>
 </resources>

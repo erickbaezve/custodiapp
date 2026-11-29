@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.105",
+  actual: "1.9.106",
   fechaActual: "24 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.106", fecha: "29 nov 2026", titulo: "Reanudar marcha en todos lados + cumplido siempre + app 1.5.35",
+      chips: [["ok","Reanudar marcha"],["ok","Cumplido e informe"],["ok","Horas de paradas"]],
+      hecho: ["Con una parada en curso, «Reanudar marcha» en la web y en las apps, la marque quien la marque.","Paradas que quedaron atrás sin marcar se distinguen y no se piden.","Cumplido e informe siempre en los entregados (el enlace se crea si falta).","El reporte del custodio viene con ubicación y «Sin novedad»."],
+      problemas: ["Las horas de paradas guardadas en milisegundos se veían como número en la app (corregido)."],
+      archivos: ["servidor/api/extra.php","app/rastreo.html","nativo/android (1.5.35)"]
+    },
     {
       v: "1.9.105", fecha: "29 nov 2026", titulo: "Passkey para custodios y choferes + seguridad de la app + apps 1.5.31–1.5.34",
       chips: [["ok","Passkey del custodio"],["ok","Bloqueo con huella"],["ok","Ruta entre paradas"]],

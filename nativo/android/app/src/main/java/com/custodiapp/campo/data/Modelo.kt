@@ -92,9 +92,18 @@ val PAR_LL = listOf(NOV_LLEGA, "Parada para descanso", "Parada para comer", "Aba
 
 /** La acción que toca: «salio» si están en una parada (llegaron y no salieron); si no, «llego» a la próxima. */
 fun paradaProx(s: Servicio): Pair<Int, String>? {
-    for (p in s.paradas) { if (p.llego != null && p.salio == null) return p.i to "salio"; if (p.llego == null) return p.i to "llego" }
+    // 1.5.35: una parada activa (aunque la haya marcado la sala o esté fuera de orden) siempre pide «Reanudar»
+    val P = s.paradas
+    P.firstOrNull { it.llego != null && it.salio == null }?.let { return it.i to "salio" }
+    P.firstOrNull { it.llego == null && !paradaSaltada(P, it.i) }?.let { return it.i to "llego" }
     return null
 }
+/** 1.5.35: estado de cada parada para la barra: 2 hecha, 1 en parada, 3 quedó atrás sin marcar, 0 pendiente. */
+fun estadosParadas(s: Servicio): List<Int> { val P = s.paradas; return P.map { if (it.salio != null) 2 else if (it.llego != null) 1 else if (paradaSaltada(P, it.i)) 3 else 0 } }
+/** 1.5.35: la parada activa (llegaron y no salieron), la marque quien la marque. */
+fun paradaActiva(s: Servicio): Parada? = s.paradas.firstOrNull { it.llego != null && it.salio == null }
+/** 1.5.35: parada que quedó atrás sin marcar (ya se marcó una posterior). */
+fun paradaSaltada(P: List<Parada>, i: Int): Boolean = P.getOrNull(i)?.llego == null && P.drop(i + 1).any { it.llego != null }
 data class OpcionParada(val valor: String, val accion: String, val i: Int, val nombre: String, val deshabilitada: Boolean = false)
 fun paradaOpciones(s: Servicio): List<OpcionParada> = s.paradas.map { p ->
     when {
@@ -179,6 +188,7 @@ fun enOrigen(s: Servicio, props: List<JSONObject>): Boolean = !s.enRuta &&
  * el segundo, siempre «Inicio de ruta»; después, los reportes normales. Devuelve el modo del formulario.
  */
 fun modoReporte(s: Servicio, props: List<JSONObject>): String = when {
+    s.enRuta && paradaActiva(s) != null -> "PARADA" // 1.5.35: en una parada, el reporte es «Reanudar marcha»
     s.enRuta || s.estado == "entregado" -> "REPORTE"
     enOrigen(s, props) -> "INICIO"
     else -> "ESPERA"
@@ -268,10 +278,11 @@ fun Servicio.avance(pos: String = ""): Float {
     // Las marcas de las paradas están en (i + 1) / (n + 1) de la barra; en una parada (llegó y no salió) el camión queda sobre ella;
     // entre paradas, a un tercio del tramo que está recorriendo. Así nunca se adelanta a una parada que no ha hecho.
     if (P.isNotEmpty()) {
-        val n = P.size; val hechas = P.count { it.salio != null }
+        // 1.5.35: lo hecho cuenta hasta la última parada marcada (las que quedaron atrás sin marcar se dan por pasadas)
+        val n = P.size; val ult = P.indexOfLast { it.llego != null }
         val en = P.indexOfFirst { it.llego != null && it.salio == null }
         if (en >= 0) return (en + 1f) / (n + 1f)
-        return ((hechas + 0.33f) / (n + 1f)).coerceIn(0.03f, 0.95f)
+        return ((ult + 1 + 0.33f) / (n + 1f)).coerceIn(0.03f, 0.95f)
     }
     // sin paradas: lo recorrido / (lo recorrido + lo que falta), con la posición GPS y las coordenadas de salida y entrega
     val o = parCoords(origenCoords); val dd = parCoords(destinoCoords); val p = parCoords(pos)

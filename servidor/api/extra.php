@@ -443,6 +443,16 @@ case 'cambio_operador': {
     try { auditar('cambio_operador', $nom . ' · ' . $ok . ' servicios', $u['id']); } catch (Throwable $e) {}
     responder(['ok' => true, 'servicios' => $ok, 'avisos' => $avisos, 'nombre' => $nom]);
 }
+case 'enlace_servicio': {
+    /* 1.9.106: enlace público del servicio (informe y cumplido) para quien puede ver el servicio. Si aún no tiene, se crea
+       (antes solo lo creaba la sala al enviar el reporte, y el custodio o el visitante no podían descargar el cumplido). */
+    solo_post(); $u = usuario_actual(); $in = entrada(); limite('enl:' . $u['id'], 60, 10);
+    $sid = preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($in['servicioId'] ?? '')); $sv = doc_get('servicios/' . $sid);
+    $ctx = ctx_usuario($u); if (!$sv || !puede_leer($ctx, 'servicios/' . $sid, $sv)) err('Servicio no encontrado.', 404);
+    $tk = (string) ($sv['tokenPublico'] ?? '');
+    if ($tk === '') { $tk = bin2hex(random_bytes(12)); $sv['tokenPublico'] = $tk; doc_put('servicios/' . $sid, $sv, 'servidor'); auditar('enlace_creado', (string) ($sv['numero'] ?? $sid), $u['id']); }
+    responder(['ok' => true, 'token' => $tk]);
+}
 case 'nav_ruta': {
     /* 1.9.51: ruta más corta hasta el destino para la navegación del custodio o chofer (o de la sala de control) */
     solo_post(); $u = usuario_actual(); $in = entrada(); limite('nav:' . $u['id'], 40, 10); require_once __DIR__ . '/../lib/navegar.php';

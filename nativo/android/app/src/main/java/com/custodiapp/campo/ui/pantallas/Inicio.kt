@@ -310,24 +310,23 @@ internal fun BotonesVista() {
     }
 }
 
-/** Servicio entregado: ruta, guía, fecha de entrega y «Descargar cumplido» (pantalla de descarga del enlace público, como en el correo). */
+/** Servicio entregado: ruta, guía, fecha de entrega, «Descargar informe» y «Descargar cumplido» (1.5.35: siempre; el enlace se pide si falta). */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun FilaEntregado(s: Servicio, i: Int, n: Int) {
-    val ctx = LocalContext.current; val cum = enlaceCumplido(Campo.almacen.servidor, s)
-    // 1.5.32 (captura del dueño): «lista» y «compacta» se ven como lista; el cumplido queda como botón de ícono a la derecha
-    if (Pref.vista != "tarjetas") { BotonesFilaEntregado(s, i, n, cum, Pref.vista == "compacta") { abrir(ctx, enlaceSeguimiento(Campo.almacen.servidor, s)) }; return }
-    ListItem(onClick = { abrir(ctx, enlaceSeguimiento(Campo.almacen.servidor, s)) }, enabled = true, shapes = ListItemDefaults.segmentedShapes(i, n), colors = com.custodiapp.campo.ui.coloresSegmento(),
+    val ctx = LocalContext.current; val alc = rememberCoroutineScope()
+    if (Pref.vista != "tarjetas") { BotonesFilaEntregado(s, i, n, Pref.vista == "compacta") { com.custodiapp.campo.ui.abrirDocServicio(ctx, alc, s, "") }; return }
+    ListItem(onClick = { com.custodiapp.campo.ui.abrirDocServicio(ctx, alc, s, "") }, enabled = true, shapes = ListItemDefaults.segmentedShapes(i, n), colors = com.custodiapp.campo.ui.coloresSegmento(),
         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
         leadingContent = { FormaEstado("entregado", 38) },
-        // 1.3.1: en la vista de lista el cumplido sigue a mano, como botón de ícono
-        trailingContent = if (Pref.vista == "lista" && cum.isNotEmpty()) ({ com.custodiapp.campo.ui.ConAyuda(stringResource(R.string.descargar_cumplido)) { androidx.compose.material3.FilledTonalIconButton({ abrir(ctx, cum) }, shapes = androidx.compose.material3.IconButtonDefaults.shapes()) { Icon(Icons.Rounded.Download, stringResource(R.string.descargar_cumplido)) } } }) else null,
         overlineContent = { Text(com.custodiapp.campo.data.fechaHora(s.entregadoEn, ctx)) },
         supportingContent = {
             Column {
                 Text(listOf(stringResource(R.string.guia) + " " + s.numero, s.placa, s.cliente).filter { it.isNotBlank() }.joinToString(" · "), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                if (Pref.vista == "lista") {} else if (cum.isNotEmpty()) FilledTonalButton({ abrir(ctx, cum) }, shapes = ButtonDefaults.shapes(), modifier = Modifier.padding(top = 4.dp)) { Icon(Icons.Rounded.Download, null, Modifier.size(18.dp)); Text(" " + stringResource(R.string.descargar_cumplido)) }
-                else Text(stringResource(R.string.sin_cumplido), style = MaterialTheme.typography.bodySmall)
+                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
+                    FilledTonalButton({ com.custodiapp.campo.ui.abrirDocServicio(ctx, alc, s, "cumplido") }, shapes = ButtonDefaults.shapes()) { Icon(Icons.Rounded.TaskAlt, null, Modifier.size(18.dp)); Text(" " + stringResource(R.string.descargar_cumplido)) }
+                    androidx.compose.material3.OutlinedButton({ com.custodiapp.campo.ui.abrirDocServicio(ctx, alc, s, "reporte") }, shapes = ButtonDefaults.shapes()) { Icon(Icons.Rounded.Download, null, Modifier.size(18.dp)); Text(" " + stringResource(R.string.descargar_informe)) }
+                }
             }
         },
     ) { Column { Text(s.rutaCorta(Campo.almacen.docs()), style = MaterialTheme.typography.titleLargeEmphasized, maxLines = 1); Text(s.rutaLarga(), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis) } }
@@ -336,11 +335,15 @@ private fun FilaEntregado(s: Servicio, i: Int, n: Int) {
 /** 1.5.32: entregado en vista de lista o compacta (fila de lista con «Descargar cumplido» como ícono). */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun BotonesFilaEntregado(s: Servicio, i: Int, n: Int, cum: String, compacta: Boolean, abrirFila: () -> Unit) {
-    val ctx = LocalContext.current
-    val accion: @Composable () -> Unit = { if (cum.isNotEmpty()) com.custodiapp.campo.ui.ConAyuda(stringResource(R.string.descargar_cumplido)) {
-        androidx.compose.material3.FilledTonalIconButton({ abrir(ctx, cum) }, shapes = androidx.compose.material3.IconButtonDefaults.shapes(), modifier = if (compacta) Modifier.size(36.dp) else Modifier) {
-            Icon(Icons.Rounded.Download, stringResource(R.string.descargar_cumplido), Modifier.size(if (compacta) 18.dp else 24.dp)) } } }
+internal fun BotonesFilaEntregado(s: Servicio, i: Int, n: Int, compacta: Boolean, abrirFila: () -> Unit) {
+    val ctx = LocalContext.current; val alc = rememberCoroutineScope()
+    val accion: @Composable () -> Unit = { Row {
+        com.custodiapp.campo.ui.ConAyuda(stringResource(R.string.descargar_informe)) {
+            androidx.compose.material3.IconButton({ com.custodiapp.campo.ui.abrirDocServicio(ctx, alc, s, "reporte") }, shapes = androidx.compose.material3.IconButtonDefaults.shapes(), modifier = if (compacta) Modifier.size(36.dp) else Modifier) {
+                Icon(Icons.Rounded.Download, stringResource(R.string.descargar_informe), Modifier.size(if (compacta) 18.dp else 24.dp)) } }
+        com.custodiapp.campo.ui.ConAyuda(stringResource(R.string.descargar_cumplido)) {
+            androidx.compose.material3.FilledTonalIconButton({ com.custodiapp.campo.ui.abrirDocServicio(ctx, alc, s, "cumplido") }, shapes = androidx.compose.material3.IconButtonDefaults.shapes(), modifier = if (compacta) Modifier.size(36.dp) else Modifier) {
+                Icon(Icons.Rounded.TaskAlt, stringResource(R.string.descargar_cumplido), Modifier.size(if (compacta) 18.dp else 24.dp)) } } } }
     val docs = Campo.almacen.docs()
     if (compacta) FilaServicioCompacta(s, docs, i, n, accion = accion, abrir = abrirFila)
     else FilaServicioLista(s, docs, i, n, accion = accion, abrir = abrirFila)

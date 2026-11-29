@@ -1,5 +1,7 @@
 package com.custodiapp.campo.ui.pantallas
 
+import androidx.compose.material.icons.rounded.TaskAlt
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -140,10 +142,10 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
                 val (fF, eF) = com.custodiapp.campo.ui.rememberRebote()
                 val paso = com.custodiapp.campo.data.modoReporte(s, props)
                 androidx.compose.material3.MediumExtendedFloatingActionButton(
-                    text = { Text(stringResource(when (paso) { "REPORTE" -> R.string.enviar_reporte_btn; "INICIO" -> R.string.iniciar_ruta; else -> R.string.fab_en_salida }), maxLines = 1, style = MaterialTheme.typography.titleMediumEmphasized) },
-                    icon = { Icon(when (paso) { "ESPERA" -> Icons.Rounded.HourglassTop; "INICIO" -> Icons.Rounded.PlayArrow; else -> Icons.Rounded.Send }, null) }, onClick = { reportar(Modo.valueOf(paso)) }, expanded = fabAbierto,
+                    text = { Text(stringResource(when (paso) { "REPORTE" -> R.string.enviar_reporte_btn; "PARADA" -> R.string.reanudar_marcha; "INICIO" -> R.string.iniciar_ruta; else -> R.string.fab_en_salida }), maxLines = 1, style = MaterialTheme.typography.titleMediumEmphasized) },
+                    icon = { Icon(when (paso) { "ESPERA" -> Icons.Rounded.HourglassTop; "INICIO", "PARADA" -> Icons.Rounded.PlayArrow; else -> Icons.Rounded.Send }, null) }, onClick = { reportar(Modo.valueOf(paso)) }, expanded = fabAbierto,
                     // 1.4.0: el botón de abajo sigue la secuencia: «Ya estoy en el punto de salida» (naranja) → «Iniciar ruta» (azul) → «Enviar reporte»
-                    containerColor = when (paso) { "ESPERA" -> com.custodiapp.campo.ui.Tono.naranja; "INICIO" -> com.custodiapp.campo.ui.Tono.azul; else -> com.custodiapp.campo.ui.Tono.morado },
+                    containerColor = when (paso) { "ESPERA", "PARADA" -> com.custodiapp.campo.ui.Tono.naranja; "INICIO" -> com.custodiapp.campo.ui.Tono.azul; else -> com.custodiapp.campo.ui.Tono.morado },
                     contentColor = androidx.compose.ui.graphics.Color.White,
                     modifier = eF, interactionSource = fF)
             }
@@ -187,7 +189,7 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
             // guía con código de barras, precintos como sellos y avance del servicio (como la tarjeta de la web)
             item {
                 Column(Modifier.aparecer(1), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    com.custodiapp.campo.ui.ProgresoServicio(s.avance(Campo.almacen.ultimaPos.ifEmpty { reportesDe(e.docs, s.id).firstOrNull { it.optString("coords").isNotEmpty() }?.optString("coords").orEmpty() }), if (s.inicioRuta.isEmpty()) stringResource(R.string.sin_iniciar) else s.origen.substringBefore(" ("), s.destino.substringBefore(" ("), s.paradas.map { if (it.salio != null) 2 else if (it.llego != null) 1 else 0 })
+                    com.custodiapp.campo.ui.ProgresoServicio(s.avance(Campo.almacen.ultimaPos.ifEmpty { reportesDe(e.docs, s.id).firstOrNull { it.optString("coords").isNotEmpty() }?.optString("coords").orEmpty() }), if (s.inicioRuta.isEmpty()) stringResource(R.string.sin_iniciar) else s.origen.substringBefore(" ("), s.destino.substringBefore(" ("), com.custodiapp.campo.data.estadosParadas(s))
                     ultimaProp?.let { p -> Text(stringResource(R.string.ultimo_enviado, com.custodiapp.campo.data.fechaHora(p.optString("t"), ctx), revTxt(p.optString("rev"))), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
             }
@@ -227,6 +229,11 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
                             else Accion(Icons.Rounded.LocalParking, stringResource(R.string.registrar_parada), color = "ruta") { reportar(Modo.PARADA) }
                         }
                         // «Escanear precinto» ya no va suelto: se verifica en la entrega («Precintos al llegar») y al cambiarlo en un reporte
+                    }
+                    // 1.5.35: entregado: el cumplido y el informe a la mano (antes no aparecían en el servicio entregado)
+                    if (s.estado == "entregado") {
+                        Accion(androidx.compose.material.icons.Icons.Rounded.TaskAlt, stringResource(R.string.descargar_cumplido), color = "entrega") { com.custodiapp.campo.ui.abrirDocServicio(ctx, alc, s, "cumplido") }
+                        Accion(androidx.compose.material.icons.Icons.Rounded.Download, stringResource(R.string.descargar_informe), tono = true) { com.custodiapp.campo.ui.abrirDocServicio(ctx, alc, s, "reporte") }
                     }
                     BotonPanico { com.custodiapp.campo.gps.GpsServicio.panico(ctx); alc.launch { val m = try { Campo.panico(sid); msgOk } catch (x: ErrorApi) { msgMal }; aviso.showSnackbar(m) } }
                     Accion(Icons.Rounded.History, stringResource(R.string.ver_historial)) { historial() }
@@ -404,7 +411,7 @@ private fun NavegarDividido(s: Servicio, navegar: (String) -> Unit) {
 @Composable
 internal fun BotonParadas(s: Servicio, enRuta: Boolean, marcar: () -> Unit) {
     var abierta by remember { mutableStateOf(false) }
-    val P = s.paradas; val prox = P.firstOrNull { it.llego == null || it.salio == null }; val en = prox != null && prox.llego != null
+    val P = s.paradas; val prox = com.custodiapp.campo.data.paradaProx(s)?.let { P[it.first] }; val en = prox != null && prox.llego != null
     val (f, esc) = com.custodiapp.campo.ui.rememberRebote()
     // 1.4.0 (pedido del dueño): al marcar «Llegué», el botón entero pasa a «Reiniciar ruta» (naranja): un toque abre la salida de esa parada.
     // Al salir, vuelve a ser «Paradas» (azul) para la próxima.

@@ -176,7 +176,8 @@ private fun Punto(ic: ImageVector, k: String, dir: String, color: Color, linea: 
 fun LineaParadas(P: List<Parada>, enRuta: Boolean, marcar: () -> Unit) {
     if (P.isEmpty()) return
     val ctx = LocalContext.current
-    val prox = P.indexOfFirst { it.llego == null || it.salio == null }
+    // 1.5.35: la que toca: la activa (aunque esté fuera de orden) o la próxima sin marcar que no quedó atrás
+    val prox = P.indexOfFirst { it.llego != null && it.salio == null }.takeIf { it >= 0 } ?: P.indexOfFirst { it.llego == null && !com.custodiapp.campo.data.paradaSaltada(P, it.i) }
     Card(shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), modifier = Modifier.fillMaxWidth().aparecer(5).animateContentSize()) {
         Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
             Text(stringResource(R.string.paradas) + " · " + P.count { it.salio != null } + "/" + P.size, style = MaterialTheme.typography.titleMediumEmphasized, color = MaterialTheme.colorScheme.primary)
@@ -193,7 +194,7 @@ fun LineaParadas(P: List<Parada>, enRuta: Boolean, marcar: () -> Unit) {
                     Column(Modifier.weight(1f).padding(bottom = 10.dp)) {
                         Text(stringResource(R.string.parada_n, p.i + 1, p.nombre), style = if (esProx) MaterialTheme.typography.titleSmallEmphasized else MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         val horas = listOfNotNull(p.llego?.let { "🅿 " + fechaHora(it, ctx) }, p.salio?.let { "▶ " + fechaHora(it, ctx) }).joinToString("   ")
-                        Text(horas.ifEmpty { stringResource(if (esProx) R.string.parada_proxima else R.string.parada_pendiente) }, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(horas.ifEmpty { stringResource(if (esProx) R.string.parada_proxima else if (com.custodiapp.campo.data.paradaSaltada(P, p.i)) R.string.parada_saltada else R.string.parada_pendiente) }, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         if (esProx && enRuta) FilledTonalButton(marcar, shapes = ButtonDefaults.shapes(), modifier = Modifier.padding(top = 4.dp).height(40.dp)) {
                             Icon(if (en) Icons.Rounded.PlayArrow else Icons.Rounded.LocalParking, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
                             Text(stringResource(if (en) R.string.parada_sali else R.string.parada_llegue))
