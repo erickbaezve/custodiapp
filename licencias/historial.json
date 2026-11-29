@@ -1,5 +1,9 @@
 [
 {
+"v": "v423 · 1.9.105",
+"t": "**Passkey para custodios y choferes, y seguridad de la app a elección de la empresa.** Los custodios y choferes entran a la app con su huella, rostro o PIN (passkey) escribiendo su documento, sin esperar el código; la registran al entrar o en **Menú → Mis datos → Seguridad de la cuenta**. En **Configuración → Seguridad** la empresa elige **«Pedir passkey a custodios y choferes»** (encendido por omisión) y **«Bloquear la app con huella o PIN»** (al abrirla y al volver después de 5 minutos). En la app: mapa de las paradas con la ruta trazada y **«Ordenar por recorrido»**, foto de perfil para coordinadores y operadores, código de ingreso en 6 casillas y desafío del captcha completo (apps 1.5.31 a 1.5.34)."
+},
+{
 "v": "v422 · 1.9.104",
 "t": "**Etiquetas adhesivas en la web y avisos al instante en la app.** En el servicio, «🏷️ Imprimir etiquetas» descarga un PDF de 10 × 15 cm, una por bulto (guía con código de barras, desde/para, precintos y QR del seguimiento). La app Android recibe los avisos al instante si en Firebase se agrega la app `com.custodiapp.campo` y se sube de nuevo el google-services.json. La app envía sus cierres a la bitácora («app_fallo»)."
 },
