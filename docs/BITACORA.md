@@ -7,6 +7,13 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 
 
 
+## App 1.5.33 · 29 de noviembre de 2026 (Claude) — Desafío del captcha completo
+
+- **Problema** (captura del dueño): el desafío de imágenes de Google salía cortado (solo la franja azul de arriba).
+- **Causa**: Google mide el desafío con el alto de la vista web en el momento en que lo abre. La vista medía 104 dp (solo la casilla) y crecía después, pero el desafío ya estaba armado chico.
+- **Solución** (`Recaptcha.kt`): la vista web mide siempre 620 dp y se recorta lo visible (104 dp con la casilla, 620 dp con el desafío, con animación). La casilla queda arriba (sin `min-height:100vh`).
+- Pendiente: confirmarlo en el teléfono (Google no carga el captcha en las pruebas locales).
+
 ## App 1.5.32 · 29 de noviembre de 2026 (Claude) — Ingreso Material 3 Expressive, código en 6 casillas, perfil de la sala, entregados en lista
 
 - **Ingreso reestructurado** (`ui/pantallas/Ingreso.kt`):
