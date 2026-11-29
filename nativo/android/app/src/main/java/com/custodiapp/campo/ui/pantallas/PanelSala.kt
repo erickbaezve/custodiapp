@@ -297,9 +297,9 @@ private fun ListaServicios(e: Estado, pend: List<Pair<String, JSONObject>>, abri
     val pager = androidx.compose.foundation.pager.rememberPagerState { pags.size }
     val q = busca.trim().lowercase()
     val listas = remember(e.docs, busca) { listOf(serviciosSala(e.docs, "ruta"), com.custodiapp.campo.data.itinerario(e.docs), serviciosSala(e.docs, "entregados")).map { L -> L.filter { s ->
-        q.isEmpty() || (listOf(s.numero, s.placa, s.cliente, s.origen, s.destino, s.persona("escolta"), s.persona("conductor")) + s.precintos).any { it.lowercase().contains(q) } } } }
+        q.isEmpty() || (listOf(s.numero, s.placa, s.cliente, s.origen, s.destino, s.persona("escolta"), s.persona("conductor"), s.d.optString("tokenPublico")) + s.precintos).any { it.lowercase().contains(q) } } } }
     Column(Modifier.fillMaxSize()) {
-        Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp)) { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { com.custodiapp.campo.ui.CampoBusqueda(busca, { busca = it }, stringResource(R.string.buscar), Modifier.weight(1f)); BotonesVista() } }
+        Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp)) { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { com.custodiapp.campo.ui.CampoBusqueda(busca, { busca = it }, stringResource(R.string.buscar), Modifier.weight(1f), escanear = true); BotonesVista() } }
         androidx.compose.foundation.lazy.LazyRow(Modifier.fillMaxWidth().padding(vertical = 10.dp), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(pags.size) { k -> val sel = pager.currentPage == k; val kk = pags[k]
                 val fondo by androidx.compose.animation.animateColorAsState(if (sel) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh, label = "pil")
@@ -839,11 +839,11 @@ fun PantallaMapaServicio(e: Estado, sid: String, volver: () -> Unit) {
 private fun DialogoElegirReporte(e: Estado, cerrar: () -> Unit, elegir: (String) -> Unit) {
     var q by remember { mutableStateOf("") }
     val todos = remember(e.docs) { serviciosSala(e.docs, "ruta") + com.custodiapp.campo.data.itinerario(e.docs) }
-    val L = todos.filter { s -> q.isBlank() || (listOf(s.numero, s.placa, s.cliente, s.origen, s.destino, s.persona("escolta"), s.persona("conductor")) + s.precintos).any { it.lowercase().contains(q.trim().lowercase()) } }
+    val L = todos.filter { s -> q.isBlank() || (listOf(s.numero, s.placa, s.cliente, s.origen, s.destino, s.persona("escolta"), s.persona("conductor"), s.d.optString("tokenPublico")) + s.precintos).any { it.lowercase().contains(q.trim().lowercase()) } }
     com.custodiapp.campo.ui.DialogoAncho(onDismissRequest = cerrar, icon = { Icon(Icons.Rounded.Campaign, null) }, title = { Text(stringResource(R.string.reporte_elegir)) },
         dismissButton = { androidx.compose.material3.TextButton(cerrar) { Text(stringResource(R.string.cancelar)) } },
         text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            com.custodiapp.campo.ui.CampoBusqueda(q, { q = it }, stringResource(R.string.buscar), Modifier.fillMaxWidth())
+            com.custodiapp.campo.ui.CampoBusqueda(q, { q = it }, stringResource(R.string.buscar), Modifier.fillMaxWidth(), escanear = true)
             if (L.isEmpty()) Text(stringResource(R.string.sin_resultados), Modifier.padding(12.dp))
             androidx.compose.foundation.lazy.LazyColumn(Modifier.heightIn(max = 460.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 itemsIndexed(L, key = { _, s -> s.id }) { i, s -> FilaServicioCompacta(s, e.docs, i, L.size) { elegir(s.id) } }

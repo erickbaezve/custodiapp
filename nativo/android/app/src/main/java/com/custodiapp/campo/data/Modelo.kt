@@ -193,7 +193,7 @@ fun precintoCoincide(s: Servicio, leido: String) = s.precintos.any { normPrec(it
 fun entregados(docs: JSONObject, perfil: JSONObject, q: String = ""): List<Servicio> {
     val n = q.trim().lowercase()
     return misServicios(docs, perfil, todos = true).filter { it.estado == "entregado" }
-        .filter { s -> n.isEmpty() || listOf(s.numero, s.placa, s.marca, s.cliente, s.origen, s.destino, s.persona("conductor"), s.persona("escolta"), s.persona("escolta2"), s.precintos.joinToString(" "), s.entregadoEn.take(10)).any { it.lowercase().contains(n) } }
+        .filter { s -> n.isEmpty() || listOf(s.numero, s.placa, s.marca, s.cliente, s.origen, s.destino, s.persona("conductor"), s.persona("escolta"), s.persona("escolta2"), s.precintos.joinToString(" "), s.d.optString("tokenPublico"), s.entregadoEn.take(10)).any { it.lowercase().contains(n) } }
         .sortedByDescending { it.entregadoEn }
 }
 

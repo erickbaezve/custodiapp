@@ -7,6 +7,14 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 
 
 
+## App 1.5.26 · 29 de noviembre de 2026 (Claude) — Escanear en el buscador
+
+- **Pedido**: «en el buscar, un botón de escanear código de barras o QR, en todos los paneles con buscador de servicios».
+- `CampoBusqueda(escanear = true)` muestra un botón con el lector de Google (ML Kit, sin permiso de cámara); con texto escrito sale la «✕».
+- Se activó en la lista de la sala (coordinador, operador y visitante), en «¿A qué servicio le hace el reporte?» y en los entregados del custodio y del chofer.
+- Si se escanea el QR del enlace de seguimiento (`?t=TOKEN`), se busca por el token: las listas y `entregados()` ahora buscan también por `tokenPublico`.
+- Prueba `EscanerTest`.
+
 ## App 1.5.25 · 29 de noviembre de 2026 (Claude) — Mapa que carga, acordeones, marcar en el mapa, cámara, visitante como la web
 
 - **Mapa.** CARTO pedía clave y mostraba «API KEY REQUIRED». `MapaBase` usa los mosaicos de OpenStreetMap, como la web, con el nombre de la app y la caché de la app. En modo oscuro los colores se invierten con un filtro.

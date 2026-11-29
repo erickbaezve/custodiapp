@@ -5820,6 +5820,29 @@
         }
       }
     },
+    "escanear_codigo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan barcode or QR"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanear código de barras o QR"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanear código de barras ou QR"
+          }
+        }
+      }
+    },
     "escanear_precinto": {
       "extractionState": "manual",
       "localizations": {
@@ -5839,6 +5862,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Escanear lacre"
+          }
+        }
+      }
+    },
+    "escaner_no_abre": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The code reader could not open. Update Google Play services."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo abrir el lector de códigos. Actualice los servicios de Google Play."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível abrir o leitor de códigos. Atualize os serviços do Google Play."
           }
         }
       }

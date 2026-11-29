@@ -705,4 +705,6 @@ App do escolta e do motorista. Seus relatórios, fotos e localização chegam à
     <string name="buscar_lugar">Buscar um lugar</string>
     <string name="toque_mapa">Busque o lugar ou toque no mapa para marcar o ponto. Você pode arrastar o marcador.</string>
     <string name="usar_este_punto">Usar este ponto</string>
+    <string name="escanear_codigo">Escanear código de barras ou QR</string>
+    <string name="escaner_no_abre">Não foi possível abrir o leitor de códigos. Atualize os serviços do Google Play.</string>
 </resources>

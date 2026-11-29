@@ -36,3 +36,11 @@ class CoordsTextoTest {
         assertTrue(enlaceCumplido("https://x.com", s).endsWith("seguimiento.html?t=abc&imprimir=cumplido"))
     }
 }
+
+/** 1.5.26: lo que se escanea en el buscador: el QR del enlace de seguimiento busca por su token; un código de barras va tal cual. */
+class EscanerTest {
+    @Test fun textoEscaneado() {
+        assertEquals("abc123", com.custodiapp.campo.ui.textoEscaneado("https://empresa.com/seguimiento.html?t=abc123&imprimir=cumplido"))
+        assertEquals("EJ-2601", com.custodiapp.campo.ui.textoEscaneado("EJ-2601"))
+    }
+}

@@ -705,4 +705,6 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="buscar_lugar">Search a place</string>
     <string name="toque_mapa">Search the place or tap the map to mark the point. You can drag the marker.</string>
     <string name="usar_este_punto">Use this point</string>
+    <string name="escanear_codigo">Scan barcode or QR</string>
+    <string name="escaner_no_abre">The code reader could not open. Update Google Play services.</string>
 </resources>

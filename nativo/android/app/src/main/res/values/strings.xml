@@ -705,4 +705,6 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="buscar_lugar">Buscar un lugar</string>
     <string name="toque_mapa">Busque el lugar o toque el mapa para marcar el punto. Puede arrastrar el marcador.</string>
     <string name="usar_este_punto">Usar este punto</string>
+    <string name="escanear_codigo">Escanear código de barras o QR</string>
+    <string name="escaner_no_abre">No se pudo abrir el lector de códigos. Actualice los servicios de Google Play.</string>
 </resources>

@@ -3478,5 +3478,15 @@
 "Usar este punto",
 "Use this point",
 "Usar este ponto"
+],
+"escanear_codigo": [
+"Escanear código de barras o QR",
+"Scan barcode or QR",
+"Escanear código de barras ou QR"
+],
+"escaner_no_abre": [
+"No se pudo abrir el lector de códigos. Actualice los servicios de Google Play.",
+"The code reader could not open. Update Google Play services.",
+"Não foi possível abrir o leitor de códigos. Atualize os serviços do Google Play."
 ]
 }
