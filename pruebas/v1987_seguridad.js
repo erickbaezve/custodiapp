@@ -15,7 +15,7 @@ const PELIGRO=/^(logout|sistema_restablecer|actualizar|actualizacion_deshacer|re
 // públicas a propósito (sin sesión): ingreso, contacto, webhooks con su propia firma y la baja de difusión con su enlace
 const PUBLICAS=new Set(['login_paso','login','login_escolta','activar','contacto','gps','telegram','sms_entrante','difusion_baja']);
 // con sesión, cualquier rol puede usarlas porque solo tocan lo propio
-const PROPIAS=new Set(['yo','espera','sync','foto_subir','foto','reportes_servicio','contacto_cambiar','panico','gps_app','gps_sms_clave','dos_pasos','nav_ruta','push_clave','push_suscribir','push_baja','push_fcm_app','push_fcm_registrar','consentimiento','mis_datos','ficha_mia','ficha_solicitar']);
+const PROPIAS=new Set(['yo','espera','sync','foto_subir','foto','reportes_servicio','contacto_cambiar','panico','gps_app','gps_sms_clave','dos_pasos','nav_ruta','push_clave','push_suscribir','push_baja','push_fcm_app','push_fcm_registrar','consentimiento','mis_datos','ficha_mia','ficha_solicitar','app_fallo']);
 (async()=>{try{
  const tok=JSON.parse(php(`$o=[];foreach(['escolta','visitante','cliente'] as $r){q("DELETE FROM usuarios WHERE id='au_$r'");q('INSERT INTO usuarios (id, rol, usuario, cedula, clave_hash, nombre, creado, activo) VALUES (?,?,?,?,?,?,?,1)',["au_$r",$r,"au_$r","au_$r",'',"Audit $r",ahora_ms()]);$o[$r]=crear_sesion(q1("SELECT * FROM usuarios WHERE id='au_$r'"));}
    q("DELETE FROM usuarios WHERE id='au_op'");q('INSERT INTO usuarios (id, rol, usuario, clave_hash, nombre, creado, activo) VALUES (?,?,?,?,?,?,1)',['au_op','operador','au_op','','Audit op',ahora_ms()]);$o['operador']=crear_sesion(q1("SELECT * FROM usuarios WHERE id='au_op'"));echo json_encode($o);`));
