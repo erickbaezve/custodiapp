@@ -7,6 +7,21 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 
 
 
+## App 1.5.28 · 29 de noviembre de 2026 (Claude) — Etiquetas adhesivas y menú del «+» sobre el botón
+
+- **Pedido**: «imprimir etiquetas adhesivas con la información base del servicio, como las transportadoras».
+- `ui/Etiquetas.kt`: PDF de 10 × 15 cm (4×6", el tamaño estándar de las impresoras térmicas Zebra, Xprinter o TSC), una etiqueta por bulto («1 / N»; por omisión, los bultos del servicio). Lleva:
+  - la empresa;
+  - la guía con código de barras Code 128 (el mismo de la web);
+  - DESDE con su dirección exacta, y PARA en grande con su dirección y el cliente;
+  - precintos, carga, peso, placa y salida;
+  - el QR del enlace de seguimiento (ZXing 3.5.3).
+- En el servicio (coordinador y operador), «Imprimir etiquetas» muestra la vista previa y la cantidad, y abre la impresión de Android con papel de 10 × 15 cm o comparte el PDF con la app de la impresora.
+- **Problema**: repo.maven.apache.org respondía 429. ZXing se baja del espejo repo1.maven.org solo para ese grupo (`exclusiveContent` en settings.gradle.kts).
+- **Menú del «+»**: ahora es un Popup anclado encima del botón, alineado a la derecha (antes salía corrido a la izquierda).
+- Prueba `EtiquetasTest`, que guarda la imagen de ejemplo en build/capturas/30_etiqueta.png.
+- **Pendiente**: la misma etiqueta en la web (próximo servidor) e impresión directa por Bluetooth cuando se sepa el modelo de la impresora.
+
 ## App 1.5.27 · 29 de noviembre de 2026 (Claude) — Escanear guía y precintos en el formulario
 
 - **Pedido**: «para precintos o guías, principalmente guías».

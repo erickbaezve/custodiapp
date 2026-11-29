@@ -707,4 +707,17 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="usar_este_punto">Usar este punto</string>
     <string name="escanear_codigo">Escanear código de barras o QR</string>
     <string name="escaner_no_abre">No se pudo abrir el lector de códigos. Actualice los servicios de Google Play.</string>
+    <string name="imprimir_etiquetas">Imprimir etiquetas</string>
+    <string name="imprimir">Imprimir</string>
+    <string name="et_guia">GUÍA</string>
+    <string name="et_desde">DESDE</string>
+    <string name="et_para">PARA</string>
+    <string name="et_peso">PESO</string>
+    <string name="et_placa">PLACA</string>
+    <string name="et_fecha">SALIDA</string>
+    <string name="et_rastrear">Escanee para rastrear</string>
+    <string name="et_bulto">BULTO</string>
+    <string name="et_ayuda">Etiqueta de 10 × 15 cm (4×6\"), la de las impresoras térmicas. Elija su impresora en la ventana de impresión o comparta el PDF con la app de la impresora.</string>
+    <string name="et_cantidad">Etiquetas (una por bulto)</string>
+    <string name="et_compartir">PDF</string>
 </resources>

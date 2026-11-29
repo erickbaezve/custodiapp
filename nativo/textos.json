@@ -3488,5 +3488,70 @@
 "No se pudo abrir el lector de códigos. Actualice los servicios de Google Play.",
 "The code reader could not open. Update Google Play services.",
 "Não foi possível abrir o leitor de códigos. Atualize os serviços do Google Play."
+],
+"imprimir_etiquetas": [
+"Imprimir etiquetas",
+"Print labels",
+"Imprimir etiquetas"
+],
+"imprimir": [
+"Imprimir",
+"Print",
+"Imprimir"
+],
+"et_guia": [
+"GUÍA",
+"WAYBILL",
+"GUIA"
+],
+"et_desde": [
+"DESDE",
+"FROM",
+"DE"
+],
+"et_para": [
+"PARA",
+"TO",
+"PARA"
+],
+"et_peso": [
+"PESO",
+"WEIGHT",
+"PESO"
+],
+"et_placa": [
+"PLACA",
+"PLATE",
+"PLACA"
+],
+"et_fecha": [
+"SALIDA",
+"DEPARTURE",
+"SAÍDA"
+],
+"et_rastrear": [
+"Escanee para rastrear",
+"Scan to track",
+"Escaneie para rastrear"
+],
+"et_bulto": [
+"BULTO",
+"PACKAGE",
+"VOLUME"
+],
+"et_ayuda": [
+"Etiqueta de 10 × 15 cm (4×6\"), la de las impresoras térmicas. Elija su impresora en la ventana de impresión o comparta el PDF con la app de la impresora.",
+"10 × 15 cm (4×6\") label, the size of thermal printers. Choose your printer in the print window or share the PDF with the printer app.",
+"Etiqueta de 10 × 15 cm (4×6\"), a das impressoras térmicas. Escolha sua impressora na janela de impressão ou compartilhe o PDF com o app da impressora."
+],
+"et_cantidad": [
+"Etiquetas (una por bulto)",
+"Labels (one per package)",
+"Etiquetas (uma por volume)"
+],
+"et_compartir": [
+"PDF",
+"PDF",
+"PDF"
 ]
 }

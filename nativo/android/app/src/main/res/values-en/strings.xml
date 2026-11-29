@@ -707,4 +707,17 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="usar_este_punto">Use this point</string>
     <string name="escanear_codigo">Scan barcode or QR</string>
     <string name="escaner_no_abre">The code reader could not open. Update Google Play services.</string>
+    <string name="imprimir_etiquetas">Print labels</string>
+    <string name="imprimir">Print</string>
+    <string name="et_guia">WAYBILL</string>
+    <string name="et_desde">FROM</string>
+    <string name="et_para">TO</string>
+    <string name="et_peso">WEIGHT</string>
+    <string name="et_placa">PLATE</string>
+    <string name="et_fecha">DEPARTURE</string>
+    <string name="et_rastrear">Scan to track</string>
+    <string name="et_bulto">PACKAGE</string>
+    <string name="et_ayuda">10 × 15 cm (4×6\") label, the size of thermal printers. Choose your printer in the print window or share the PDF with the printer app.</string>
+    <string name="et_cantidad">Labels (one per package)</string>
+    <string name="et_compartir">PDF</string>
 </resources>

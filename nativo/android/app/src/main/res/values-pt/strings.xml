@@ -707,4 +707,17 @@ App do escolta e do motorista. Seus relatórios, fotos e localização chegam à
     <string name="usar_este_punto">Usar este ponto</string>
     <string name="escanear_codigo">Escanear código de barras ou QR</string>
     <string name="escaner_no_abre">Não foi possível abrir o leitor de códigos. Atualize os serviços do Google Play.</string>
+    <string name="imprimir_etiquetas">Imprimir etiquetas</string>
+    <string name="imprimir">Imprimir</string>
+    <string name="et_guia">GUIA</string>
+    <string name="et_desde">DE</string>
+    <string name="et_para">PARA</string>
+    <string name="et_peso">PESO</string>
+    <string name="et_placa">PLACA</string>
+    <string name="et_fecha">SAÍDA</string>
+    <string name="et_rastrear">Escaneie para rastrear</string>
+    <string name="et_bulto">VOLUME</string>
+    <string name="et_ayuda">Etiqueta de 10 × 15 cm (4×6\"), a das impressoras térmicas. Escolha sua impressora na janela de impressão ou compartilhe o PDF com o app da impressora.</string>
+    <string name="et_cantidad">Etiquetas (uma por volume)</string>
+    <string name="et_compartir">PDF</string>
 </resources>

@@ -84,6 +84,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.animation.animateContentSize
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material.icons.rounded.Print
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
@@ -117,11 +123,12 @@ import org.json.JSONObject
 @Composable
 internal fun AccionesSalaServicio(e: Estado, s: Servicio, aviso: SnackbarHostState, menu: MenuServicio = remember { MenuServicio() }, volver: () -> Unit = {}) {
     val ctx = LocalContext.current; val alc = rememberCoroutineScope()
-    var avisoVia by remember { mutableStateOf(false) }; var editar by menu.editar; var cierre by menu.cierre; var borrar by menu.borrar
+    var etiquetas by remember { mutableStateOf(false) }; var avisoVia by remember { mutableStateOf(false) }; var editar by menu.editar; var cierre by menu.cierre; var borrar by menu.borrar
     val enlace = enlaceSeguimiento(Campo.almacen.servidor, s)
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (s.estado != "entregado") Accion(Icons.Rounded.Warning, stringResource(R.string.aviso_via), color = "detenido") { avisoVia = true }
         // 1.5.24: Editar, Suspender o cancelar y Eliminar van en el menú de tres puntos de arriba
+        Accion(Icons.Rounded.Print, stringResource(R.string.imprimir_etiquetas), tono = true) { etiquetas = true }
         if (s.estado == "entregado" && s.tokenPublico.isNotEmpty()) {
             Accion(Icons.Rounded.Download, stringResource(R.string.descargar_informe), tono = true) { abrir(ctx, com.custodiapp.campo.data.enlaceInforme(Campo.almacen.servidor, s)) }
             Accion(Icons.Rounded.TaskAlt, stringResource(R.string.descargar_cumplido), color = "entrega") { abrir(ctx, enlaceCumplido(Campo.almacen.servidor, s)) }
@@ -153,6 +160,7 @@ internal fun AccionesSalaServicio(e: Estado, s: Servicio, aviso: SnackbarHostSta
     Destinatarios(e, s, aviso)
     if (avisoVia) DialogoAviso(e, s, aviso) { avisoVia = false }
     if (editar) DialogoNuevoServicio(e, aviso, s) { editar = false }
+    if (etiquetas) DialogoEtiquetas(e, s) { etiquetas = false }
     if (borrar) com.custodiapp.campo.ui.DialogoAncho(onDismissRequest = { borrar = false }, icon = { Icon(Icons.Rounded.Delete, null, tint = Tono.rojo) },
         title = { Text(stringResource(R.string.eliminar_servicio)) }, text = { Text(stringResource(R.string.eliminar_servicio_ayuda, s.numero)) },
         dismissButton = { TextButton({ borrar = false }) { Text(stringResource(R.string.cancelar)) } },
@@ -366,3 +374,31 @@ internal fun BloqueForm(icono: androidx.compose.ui.graphics.vector.ImageVector, 
 
 /** 1.5.24: lo que abre el menú de tres puntos de la pantalla del servicio. */
 class MenuServicio { val editar = androidx.compose.runtime.mutableStateOf(false); val cierre = androidx.compose.runtime.mutableStateOf(false); val borrar = androidx.compose.runtime.mutableStateOf(false) }
+
+/** 1.5.28: etiquetas adhesivas del servicio (10 × 15 cm, una por bulto), con vista previa; imprimir o compartir el PDF. */
+@Composable
+internal fun DialogoEtiquetas(e: Estado, s: Servicio, cerrar: () -> Unit) {
+    val ctx = LocalContext.current; val alc = rememberCoroutineScope()
+    var n by remember { mutableStateOf(com.custodiapp.campo.ui.Etiquetas.bultos(s)) }; var ocupado by remember { mutableStateOf(false) }
+    val d = remember(e.docs, s.d) { com.custodiapp.campo.ui.Etiquetas.datos(e.docs, s, Campo.almacen.servidor) }
+    val textos = mapOf("guia" to stringResource(R.string.et_guia), "desde" to stringResource(R.string.et_desde), "para" to stringResource(R.string.et_para), "precintos" to stringResource(R.string.precintos),
+        "carga" to stringResource(R.string.carga), "peso" to stringResource(R.string.et_peso), "placa" to stringResource(R.string.et_placa), "fecha" to stringResource(R.string.et_fecha), "rastrear" to stringResource(R.string.et_rastrear), "bulto" to stringResource(R.string.et_bulto))
+    val vista = remember(d, n) { val k = 2f; android.graphics.Bitmap.createBitmap((com.custodiapp.campo.ui.Etiquetas.ANCHO * k).toInt(), (com.custodiapp.campo.ui.Etiquetas.ALTO * k).toInt(), android.graphics.Bitmap.Config.ARGB_8888).also { b ->
+        val c = android.graphics.Canvas(b); c.scale(k, k); com.custodiapp.campo.ui.Etiquetas.dibujar(c, d, 1, n, textos) } }
+    fun hacer(accion: (java.io.File) -> Unit) { ocupado = true; alc.launch { try { val f = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { com.custodiapp.campo.ui.Etiquetas.pdf(ctx, d, n) }; accion(f) } catch (x: Exception) {} ; ocupado = false } }
+    com.custodiapp.campo.ui.DialogoAncho(onDismissRequest = cerrar, icon = { Icon(Icons.Rounded.Print, null) }, title = { Text(stringResource(R.string.imprimir_etiquetas)) },
+        text = { Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            androidx.compose.foundation.Image(vista.asImageBitmap(), null, Modifier.fillMaxWidth(0.72f).aspectRatio(com.custodiapp.campo.ui.Etiquetas.ANCHO / com.custodiapp.campo.ui.Etiquetas.ALTO)
+                .clip(MaterialTheme.shapes.medium).border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.medium))
+            Text(stringResource(R.string.et_ayuda), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.et_cantidad), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                androidx.compose.material3.FilledTonalIconButton({ if (n > 1) n-- }) { Icon(Icons.Rounded.Remove, null) }
+                Text(n.toString(), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 14.dp))
+                androidx.compose.material3.FilledTonalIconButton({ if (n < 200) n++ }) { Icon(Icons.Rounded.Add, null) }
+            }
+        } },
+        dismissButton = { TextButton({ hacer { com.custodiapp.campo.ui.Etiquetas.compartir(ctx, it) } }, enabled = !ocupado) { Icon(Icons.Rounded.Share, null); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.et_compartir)) } },
+        confirmButton = { androidx.compose.material3.Button({ hacer { com.custodiapp.campo.ui.Etiquetas.imprimir(ctx, it, "Etiquetas " + s.numero); cerrar() } }, enabled = !ocupado, shapes = ButtonDefaults.shapes()) {
+            Icon(Icons.Rounded.Print, null); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.imprimir)) } })
+}

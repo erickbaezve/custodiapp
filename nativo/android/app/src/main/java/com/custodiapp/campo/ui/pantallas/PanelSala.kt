@@ -270,7 +270,7 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
                 androidx.compose.material3.FloatingActionButton(onClick = { if (sec == "chat") nuevoChat = true else menuMas = true }, containerColor = Tono.morado, contentColor = Color.White, shape = androidx.compose.foundation.shape.CircleShape, modifier = Modifier.size(56.dp)) {
                     Icon(Icons.Rounded.Add, stringResource(if (sec == "chat") R.string.nuevo_chat else R.string.nuevo_servicio)) }
                 // 1.5.25: opciones grandes en píldora (como el menú flotante del custodio)
-                androidx.compose.material3.DropdownMenu(menuMas, { menuMas = false }, containerColor = Color.Transparent, shadowElevation = 0.dp, tonalElevation = 0.dp, offset = androidx.compose.ui.unit.DpOffset((-150).dp, (-8).dp)) {
+                if (menuMas) androidx.compose.ui.window.Popup(alignment = Alignment.BottomEnd, offset = androidx.compose.ui.unit.IntOffset(0, with(androidx.compose.ui.platform.LocalDensity.current) { (-68).dp.roundToPx() }), onDismissRequest = { menuMas = false }, properties = androidx.compose.ui.window.PopupProperties(focusable = true)) {
                     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(4.dp)) {
                         listOf(Triple(R.string.nuevo_reporte, Icons.Rounded.Campaign, Tono.azul), Triple(R.string.nuevo_servicio, Icons.Rounded.LocalShipping, Tono.morado)).forEach { (t, ic, c) ->
                             androidx.compose.material3.Surface(onClick = { menuMas = false; if (t == R.string.nuevo_reporte) elegirRep = true else nuevo = true }, shape = androidx.compose.foundation.shape.CircleShape,
