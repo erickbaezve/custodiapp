@@ -54,9 +54,11 @@ object Campo {
 
     fun arrancar() {
         lazo?.cancel()
-        lazo = alcance.launch { while (isActive) { sincronizar(); delay(20_000) } }
+        lazo = alcance.launch { try { Fallos.enviar(api) } catch (e: Exception) {}; registrarAvisos(); while (isActive) { sincronizar(); delay(20_000) } } // 1.5.29: los fallos guardados van al servidor
     }
     fun pronto() { alcance.launch { sincronizar() } }
+    /** 1.5.29: registra el teléfono para los avisos al instante (Firebase), si la empresa lo configuró. */
+    suspend fun registrarAvisos() { val c = appCtx ?: return; try { AvisosFcm.registrar(c, api) } catch (e: Exception) {} }
 
     /* ---------------- ingreso ---------------- */
     suspend fun probarServidor(dir: String): Boolean {
@@ -155,7 +157,7 @@ object Campo {
 
     suspend fun salir() {
         lazo?.cancel(); try { api.post("logout") } catch (e: ErrorApi) {}
-        almacen.cerrarSesion(); Pref.ponerBloqueo(false); publicar() // 1.5.10: la huella es de cada usuario: al salir se apaga y el que entre la activa la suya
+        appCtx?.let { AvisosFcm.olvidar(it) }; almacen.cerrarSesion(); Pref.ponerBloqueo(false); publicar() // 1.5.10: la huella es de cada usuario: al salir se apaga y el que entre la activa la suya
     }
 
     /* ---------------- cola ---------------- */

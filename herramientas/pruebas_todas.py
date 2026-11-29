@@ -231,6 +231,7 @@ P = [
     ("1.9.96: la sala aprueba o no envía desde la app un reporte del custodio (mismo camino que Telegram)", ["php", "pruebas/v1996_propuesta_app.php", str(srv)]),
     ("1.9.99: corregir un reporte pendiente (custodio el suyo; la sala cualquiera y al aprobar)", ["php", "pruebas/v1999_propuesta_editar.php", str(srv)]),
     ("1.9.103: passkeys dentro de la app Android (assetlinks y origen de la app)", ["php", "pruebas/v19103_passkey_app.php", str(srv)]),
+    ("1.9.104: la app Android manda sus cierres a la bitácora (app_fallo)", ["node", "pruebas/v19104_app_fallo.js"]),
     ("1.9.96: la ruta larga se aligera para que la navegación llegue rápido", ["php", "pruebas/v1996_nav_aligerar.php", str(srv)]),
     ("1.9.91: fotos más livianas: el sello usa la calidad de Configuración (no 85 %) y las fotos suben de a 3", ["php", "pruebas/v1991_fotos_livianas.php", str(srv)]),
     ("1.9.90: correo más rápido: sale antes que Telegram, 20 destinatarios en un envío, fotos de Telegram en álbum subido una vez, correos con error no frenan los nuevos, Telegram después de responder", ["php", "pruebas/v1990_correo_rapido.php", str(srv)]),

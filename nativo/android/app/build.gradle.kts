@@ -11,11 +11,16 @@ android {
         applicationId = "com.custodiapp.campo"
         minSdk = 26
         targetSdk = 37
-        versionCode = 48
-        versionName = "1.5.29"
+        versionCode = 49
+        versionName = "1.5.30"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
+    // 1.5.29: la app se firma siempre con la misma llave (firma/custodiapp.keystore, no va al repositorio; el dueño guarda una copia).
+    // Si la llave cambia, la app no se instala encima de la anterior y las passkeys de la app dejan de servir. Huella SHA-256: DC:A0:…:08:3E.
+    val llave = rootProject.file("firma/custodiapp.keystore")
+    signingConfigs { if (llave.exists()) create("custodiapp") { storeFile = llave; storePassword = "android"; keyAlias = "androiddebugkey"; keyPassword = "android" } }
     buildTypes {
+        debug { if (llave.exists()) signingConfig = signingConfigs.getByName("custodiapp") }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -47,6 +52,7 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.biometric:biometric:1.1.0")
+    implementation("com.google.firebase:firebase-messaging:24.1.1")               // 1.5.29: avisos al instante (configuración desde el servidor)
     implementation("com.google.zxing:core:3.5.3")                                // 1.5.28: QR de las etiquetas adhesivas
     implementation("androidx.credentials:credentials:1.5.0")                     // 1.5.23: passkeys dentro de la app
     implementation("androidx.credentials:credentials-play-services-auth:1.5.0")

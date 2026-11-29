@@ -720,4 +720,5 @@ App do escolta e do motorista. Seus relatórios, fotos e localização chegam à
     <string name="et_ayuda">Etiqueta de 10 × 15 cm (4×6\"), a das impressoras térmicas. Escolha sua impressora na janela de impressão ou compartilhe o PDF com o app da impressora.</string>
     <string name="et_cantidad">Etiquetas (uma por volume)</string>
     <string name="et_compartir">PDF</string>
+    <string name="enviar_fallo">Enviar relatório de falha</string>
 </resources>

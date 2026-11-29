@@ -720,4 +720,5 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="et_ayuda">Etiqueta de 10 × 15 cm (4×6\"), la de las impresoras térmicas. Elija su impresora en la ventana de impresión o comparta el PDF con la app de la impresora.</string>
     <string name="et_cantidad">Etiquetas (una por bulto)</string>
     <string name="et_compartir">PDF</string>
+    <string name="enviar_fallo">Enviar informe de fallo</string>
 </resources>

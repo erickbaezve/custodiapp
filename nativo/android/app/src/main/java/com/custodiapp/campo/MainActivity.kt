@@ -41,7 +41,7 @@ import com.custodiapp.campo.ui.pantallas.PantallaServidor
 import com.custodiapp.campo.ui.theme.TemaCampo
 import org.json.JSONObject
 
-class CampoApp : Application() { override fun onCreate() { super.onCreate(); com.custodiapp.campo.data.Pref.iniciar(this); Campo.iniciar(this) } }
+class CampoApp : Application() { override fun onCreate() { super.onCreate(); com.custodiapp.campo.data.Fallos.instalar(this); com.custodiapp.campo.data.AvisosFcm.iniciar(this); com.custodiapp.campo.data.Pref.iniciar(this); Campo.iniciar(this) } }
 
 /** 1.3.0: idioma elegido en el menú. Android 13+ lo guarda el sistema (por app); antes, se aplica al crear la pantalla. */
 fun aplicarIdioma(a: android.app.Activity, idioma: String) {

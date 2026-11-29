@@ -137,7 +137,11 @@ fun MenuLateral(e: Estado, cerrar: () -> Unit, misDatos: () -> Unit, chat: () ->
         }
     }
     if (ayuda) com.custodiapp.campo.ui.DialogoAncho(onDismissRequest = { ayuda = false }, title = { Text(stringResource(R.string.ayuda)) }, text = { Text(stringResource(R.string.ayuda_texto)) }, confirmButton = { TextButton({ ayuda = false }, shapes = androidx.compose.material3.ButtonDefaults.shapes()) { Text(stringResource(R.string.aceptar)) } })
-    if (acerca) com.custodiapp.campo.ui.DialogoAncho(onDismissRequest = { acerca = false }, title = { Text(stringResource(R.string.acerca)) }, text = { Text(stringResource(R.string.acerca_texto, BuildConfig.VERSION_NAME) + "\n" + Campo.almacen.servidor) }, confirmButton = { TextButton({ acerca = false }, shapes = androidx.compose.material3.ButtonDefaults.shapes()) { Text(stringResource(R.string.aceptar)) } })
+    if (acerca) com.custodiapp.campo.ui.DialogoAncho(onDismissRequest = { acerca = false }, title = { Text(stringResource(R.string.acerca)) }, text = { Text(stringResource(R.string.acerca_texto, BuildConfig.VERSION_NAME) + "\n" + Campo.almacen.servidor) }, confirmButton = { TextButton({ acerca = false }, shapes = androidx.compose.material3.ButtonDefaults.shapes()) { Text(stringResource(R.string.aceptar)) } },
+        // 1.5.29: si la app se cerró por un error, se puede mandar el detalle a soporte
+        dismissButton = { val c = androidx.compose.ui.platform.LocalContext.current; if (com.custodiapp.campo.data.Fallos.pendientes().isNotEmpty() || (java.io.File(c.filesDir, "fallos").listFiles()?.isNotEmpty() == true)) TextButton({
+            try { c.startActivity(android.content.Intent.createChooser(android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_SUBJECT, "Custodiapp Ruta " + BuildConfig.VERSION_NAME)
+                .putExtra(android.content.Intent.EXTRA_TEXT, com.custodiapp.campo.data.Fallos.informe()), null)) } catch (x: Exception) {} }) { Text(stringResource(R.string.enviar_fallo)) } })
 }
 
 @Composable

@@ -30,7 +30,7 @@ fun rememberTomarFoto(prefijo: String, listo: (File) -> Unit): () -> Unit {
     fun abrir() {
         val f = File(File(ctx.cacheDir, "camara").apply { mkdirs() }, prefijo + System.currentTimeMillis() + ".jpg"); pend = f.path
         try { camara.launch(FileProvider.getUriForFile(ctx, ctx.packageName + ".fotos", f)) }
-        catch (x: Exception) { pend = null; Toast.makeText(ctx, R.string.foto_no_abre, Toast.LENGTH_LONG).show() }
+        catch (x: Exception) { pend = null; com.custodiapp.campo.data.Fallos.guardar(x, "camara"); Toast.makeText(ctx, R.string.foto_no_abre, Toast.LENGTH_LONG).show() }
     }
     val permiso = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { si ->
         if (si) abrir() else Toast.makeText(ctx, R.string.camara_permiso, Toast.LENGTH_LONG).show() }

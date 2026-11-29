@@ -100,6 +100,22 @@ abstract class AuditoriaBase(private val tema: String) {
     @Test fun a24_visitante() { rol("visitante", "Visitante Ejemplo"); com.custodiapp.campo.data.Pref.ponerVista("lista"); val x = e; foto("24_visitante") { PantallaSala(x, {}) {} } }
     @Config(qualifiers = "+h1500dp") @Test fun a25_visitante_servicio() { rol("visitante", "Visitante Ejemplo"); val x = e; foto("25_visitante_servicio") { PantallaServicioSala(x, "s1", {}, {}) {} } }
     @Test fun a26_solicitar() { rol("visitante", "Visitante Ejemplo"); val x = e; foto("26_solicitar") { DialogoSolicitar(x, SnackbarHostState()) {} } }
+    // custodio y chofer (perfil u9 = custodio e1)
+    private fun custodio() { rol("", "Billy Loaiza Ceballos"); Campo.almacen.uid = "u9" }
+    @Test fun b01_custodio_inicio() { custodio(); com.custodiapp.campo.data.Pref.ponerVista("tarjetas"); val x = e; foto("31_custodio_inicio") { PantallaInicio(x) {} } }
+    @Test fun b02_custodio_lista() { custodio(); com.custodiapp.campo.data.Pref.ponerVista("lista"); val x = e; foto("32_custodio_lista") { PantallaInicio(x) {} } }
+    @Test fun b03_custodio_menu() { custodio(); val x = e; foto("33_custodio_menu") { PantallaInicio(x, menuAbierto = true) {} } }
+    @Test fun b04_custodio_fab() { custodio(); val x = e; foto("34_custodio_menu_reporte") { PantallaInicio(x, fabAbierto = true) {} } }
+    @Config(qualifiers = "+h2000dp") @Test fun b05_custodio_servicio() { custodio(); val x = e; foto("35_custodio_servicio") { PantallaServicio(x, "s1", {}) {} } }
+    @Config(qualifiers = "+h1800dp") @Test fun b06_reporte() { custodio(); val x = e; foto("36_custodio_reporte") { PantallaReporte(x, "s1", Modo.REPORTE) {} } }
+    @Config(qualifiers = "+h1800dp") @Test fun b07_parada() { custodio(); val x = e; foto("37_custodio_parada") { PantallaReporte(x, "s1", Modo.PARADA) {} } }
+    @Config(qualifiers = "+h2000dp") @Test fun b08_entrega() { custodio(); val x = e; foto("38_custodio_entrega") { PantallaReporte(x, "s1", Modo.ENTREGA) {} } }
+    @Test fun b09_chat() { custodio(); val x = e; foto("39_custodio_chat") { PantallaChat(x) {} } }
+    @Test fun b10_historial() { custodio(); val x = e; foto("40_custodio_historial") { PantallaHistorial(x, "s1") {} } }
+    // tableta (10")
+    @Config(qualifiers = "+w800dp-h1280dp") @Test fun c01_tableta_sala() { rol("admin", "Erick Baez"); com.custodiapp.campo.data.Pref.ponerVista("tarjetas"); val x = e; foto("41_tableta_sala") { PantallaSala(x, {}) {} } }
+    @Config(qualifiers = "+w800dp-h1280dp") @Test fun c02_tableta_servicio() { rol("admin", "Erick Baez"); val x = e; foto("42_tableta_servicio") { PantallaServicioSala(x, "s1", {}, {}) {} } }
+    @Config(qualifiers = "+w800dp-h1280dp") @Test fun c03_tableta_custodio() { custodio(); val x = e; foto("43_tableta_custodio") { PantallaInicio(x) {} } }
     @Test fun a27_ingreso() { rol("", ""); Campo.almacen.token = ""; foto("27_ingreso") { PantallaIngreso {} } }
 }
 

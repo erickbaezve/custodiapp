@@ -3553,5 +3553,10 @@
 "PDF",
 "PDF",
 "PDF"
+],
+"enviar_fallo": [
+"Enviar informe de fallo",
+"Send error report",
+"Enviar relatório de falha"
 ]
 }

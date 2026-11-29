@@ -720,4 +720,5 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="et_ayuda">10 × 15 cm (4×6\") label, the size of thermal printers. Choose your printer in the print window or share the PDF with the printer app.</string>
     <string name="et_cantidad">Labels (one per package)</string>
     <string name="et_compartir">PDF</string>
+    <string name="enviar_fallo">Send error report</string>
 </resources>

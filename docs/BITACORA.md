@@ -7,6 +7,26 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 
 
 
+## App 1.5.30 + servidor 1.9.104 (en preparación) · 29 de noviembre de 2026 (Claude) — Auditoría, segunda vuelta: custodio, tableta, fallos, firma y avisos al instante
+
+- **Auditoría**: se agregaron 13 capturas.
+  - Custodio y chofer: inicio en tarjetas y lista, menú, menú del reporte, servicio, reporte, parada, entrega, chat e historial. Se ven consistentes y no se cambió nada.
+  - Tableta de 10": la sala y el servicio se estiraban a todo el ancho; ahora el contenido va centrado con un máximo de 760 dp (el mapa sigue a pantalla completa).
+- **Registro de cierres** (`data/Fallos.kt`):
+  - si la app se cierra, guarda versión, teléfono, Android, mensaje y pila (los 20 más recientes);
+  - al abrir, los manda al servidor (`app_fallo`, bitácora de auditoría nivel «aviso», pila en `despues`);
+  - «Acerca de» tiene «Enviar informe de fallo» para compartirlos;
+  - también se guardan los errores de la cámara.
+- **Firma fija**: `nativo/android/firma/custodiapp.keystore` (fuera del repositorio; huella DC:A0:…:08:3E, la de todas las versiones entregadas, válida hasta 2056). `build.gradle.kts` la usa si está; ver `firma/LEEME.md`. El dueño guarda una copia.
+- **Avisos al instante** (Firebase Cloud Messaging, `data/AvisosFcm.kt`):
+  - la app no lleva google-services.json: pide al servidor la configuración (`push_fcm_app`), arranca Firebase y registra el teléfono (`push_fcm_registrar`);
+  - con la app cerrada, `ServicioAvisos` muestra el aviso y sincroniza;
+  - el servidor 1.9.104 acepta en el google-services.json la app nativa `com.custodiapp.campo` (`appIdNativa`, `apiKeyNativa`), además de la anterior.
+  - **Requisito del dueño**: en Firebase, agregar la app Android `com.custodiapp.campo` al proyecto, descargar el google-services.json y subirlo de nuevo en la web (Configuración → Notificaciones).
+- **Pruebas**:
+  - servidor: `pruebas/v19104_app_fallo.js` (6/6) y `v197_push_fcm.js` (20/20);
+  - app: 74 pruebas, incluidas las 40 capturas de la auditoría.
+
 ## App 1.5.29 · 29 de noviembre de 2026 (Claude) — Auditoría visual completa (primera vuelta)
 
 - **Pedido**: «que esté más completa, más pulida». Se hizo una revisión completa con capturas automáticas.

@@ -337,6 +337,16 @@ if (!defined('RCC_CARPETAS_FOTOS')) define('RCC_CARPETAS_FOTOS', ['custodios', '
 
 switch ($r) {
 
+// 1.9.104: la app Android manda los cierres que guardó (versión, teléfono, error y pila) a la bitácora de auditoría
+case 'app_fallo': {
+    solo_post(); $u = usuario_actual(); limite('appfallo:' . $u['id'], 20, 60); $in = entrada();
+    $l = fn($k, $n) => mb_substr(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/u', '', (string) ($in[$k] ?? '')), 0, $n);
+    // resumen en «detalle» (255) y la pila completa en «despues» (hasta 4000)
+    $det = 'v' . $l('version', 20) . ' · ' . $l('telefono', 60) . ' · Android ' . $l('android', 10) . ' · ' . $l('tipo', 20) . ' · ' . $l('mensaje', 150);
+    auditar('app_fallo', $det, $u['id'], 'aviso', null, $l('t', 30) . "\n" . $l('mensaje', 300) . "\n" . $l('pila', 3500));
+    responder(['ok' => true]);
+}
+
 case 'login_paso': {
     // Paso 1 del ingreso: usuario + captcha (una sola vez). Responde con los métodos que ese usuario puede usar en el paso 2.
     solo_post(); $in = entrada(); limite('lp:' . ip_cliente(), 30, 15);

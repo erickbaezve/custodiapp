@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.rounded.Route
 import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material.icons.rounded.MoreVert
@@ -251,13 +253,15 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
         snackbarHost = { SnackbarHost(aviso) },
     ) { pad ->
         Box(Modifier.fillMaxSize().padding(top = pad.calculateTopPadding())) {
+            // 1.5.29: en tableta el contenido va centrado con un ancho cómodo (antes las tarjetas se estiraban a todo el ancho); el mapa, completo
+            if (sec == "mapa") MapaSala(e, abrir) else Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) { Box(Modifier.fillMaxHeight().widthIn(max = 760.dp)) {
             when (sec) {
                 "aprobar" -> ListaPorAprobar(e, pend, aviso)
-                "mapa" -> MapaSala(e, abrir)
                 "chat" -> ListaChats(if (rol == "admin") emptyList() else chats, abrirChat, e.docs, hilos) { k, n -> chatAdm = k to n }
                 "mas" -> MasSala(e, fichas, aviso, registros, salir)
                 else -> ListaServicios(e, pend, abrir) { reporteDe = it }
             }
+            } }
             // 1.5.5: menú flotante en píldora, igual al del custodio y chofer (la elegida muestra su nombre)
             // 1.5.16: barra y «+» en la misma fila, misma altura (56 dp) y misma base
             Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(start = 12.dp, end = 12.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -619,7 +623,7 @@ fun PantallaServicioSala(e: Estado, sid: String, volver: () -> Unit, historial: 
                 containerColor = when (paso) { "ESPERA" -> Tono.naranja; "INICIO" -> Tono.azul; else -> Tono.morado }, contentColor = Color.White)
         } },
         snackbarHost = { SnackbarHost(aviso) }) { pad ->
-        LazyColumn(Modifier.fillMaxSize().padding(top = pad.calculateTopPadding()), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 120.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) { LazyColumn(Modifier.fillMaxHeight().widthIn(max = 760.dp).padding(top = pad.calculateTopPadding()), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 120.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             item { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { com.custodiapp.campo.ui.GuiaBarras(s.numero); com.custodiapp.campo.ui.Sellos(s.precintos, stringResource(R.string.sin_precinto), stringResource(R.string.precinto)) } }
             item {
                 // 1.5.12: cada estado con su color fuerte (entregado verde, en ruta azul, detenido naranja, novedad rojo, cargue ámbar)
@@ -671,6 +675,7 @@ fun PantallaServicioSala(e: Estado, sid: String, volver: () -> Unit, historial: 
             }
             item { com.custodiapp.campo.ui.TarjetaRecorrido(s.origenDir.ifBlank { s.origen }, s.destinoDir.ifBlank { s.destino }, {}, { mapa() }) }
             if (!visitante && s.manifiesto.isNotEmpty()) item { Manifiesto(s.manifiesto) }
+        }
         }
     }
     reportar?.let { pre -> FormReporteSala(s, aviso, pre) { reportar = null } }

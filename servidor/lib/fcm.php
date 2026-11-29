@@ -16,11 +16,16 @@ function fcm_cuenta() { $c = json_decode((string) cfg('fcm_cuenta', ''), true); 
 function fcm_listo() { $a = fcm_app(); $c = fcm_cuenta(); return $a && $c && ($c['project_id'] ?? '') === $a['projectId']; }
 
 // Lee google-services.json y devuelve los datos públicos que necesita la app (del cliente Android con el paquete de Custodiapp)
+const FCM_PAQUETE_NATIVA = 'com.custodiapp.campo'; // 1.9.104: app nativa Custodiapp Ruta
 function fcm_leer_google_services($txt) {
     $j = json_decode((string) $txt, true); if (!is_array($j) || empty($j['project_info']['project_id'])) throw new RuntimeException('El archivo no parece un google-services.json de Firebase.');
-    $cl = null; foreach ((array) ($j['client'] ?? []) as $c) if (($c['client_info']['android_client_info']['package_name'] ?? '') === FCM_PAQUETE) { $cl = $c; break; }
-    if (!$cl) throw new RuntimeException('El google-services.json no tiene una app Android con el paquete ' . FCM_PAQUETE . '. Agréguela en Firebase y descárguelo de nuevo.');
-    $o = ['projectId' => (string) $j['project_info']['project_id'], 'senderId' => (string) ($j['project_info']['project_number'] ?? ''), 'appId' => (string) ($cl['client_info']['mobilesdk_app_id'] ?? ''), 'apiKey' => (string) ($cl['api_key'][0]['current_key'] ?? '')];
+    $de = function ($paq) use ($j) { foreach ((array) ($j['client'] ?? []) as $c) if (($c['client_info']['android_client_info']['package_name'] ?? '') === $paq) return $c; return null; };
+    // 1.9.104: sirve la app anterior (FCM_PAQUETE), la nativa (FCM_PAQUETE_NATIVA) o las dos
+    $cl = $de(FCM_PAQUETE); $na = $de(FCM_PAQUETE_NATIVA);
+    if (!$cl && !$na) throw new RuntimeException('El google-services.json no tiene una app Android con el paquete ' . FCM_PAQUETE_NATIVA . ' (ni ' . FCM_PAQUETE . '). Agréguela en Firebase y descárguelo de nuevo.');
+    $base = $cl ?: $na;
+    $o = ['projectId' => (string) $j['project_info']['project_id'], 'senderId' => (string) ($j['project_info']['project_number'] ?? ''), 'appId' => (string) ($base['client_info']['mobilesdk_app_id'] ?? ''), 'apiKey' => (string) ($base['api_key'][0]['current_key'] ?? '')];
+    if ($na) { $o['appIdNativa'] = (string) ($na['client_info']['mobilesdk_app_id'] ?? ''); $o['apiKeyNativa'] = (string) ($na['api_key'][0]['current_key'] ?? ''); }
     foreach ($o as $k => $v) if ($v === '' || !preg_match('/^[A-Za-z0-9:._-]{3,200}$/', $v)) throw new RuntimeException('Al google-services.json le falta un dato válido (' . $k . ').');
     return $o;
 }

@@ -5268,6 +5268,29 @@
         }
       }
     },
+    "enviar_fallo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send error report"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar informe de fallo"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar relatório de falha"
+          }
+        }
+      }
+    },
     "enviar_reporte": {
       "extractionState": "manual",
       "localizations": {
