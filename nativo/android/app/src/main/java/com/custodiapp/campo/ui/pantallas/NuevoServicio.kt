@@ -1,6 +1,7 @@
 package com.custodiapp.campo.ui.pantallas
 
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.ui.text.input.KeyboardType
 import android.graphics.BitmapFactory
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -126,7 +127,9 @@ fun DialogoNuevoServicio(e: Estado, aviso: SnackbarHostState, editar: Servicio? 
                 BloqueForm(Icons.Rounded.Business, stringResource(R.string.cliente), Tono.morado, plegable = true, abierto0 = true, resumen = listOf(cliente, numero).filter { it.isNotBlank() }.joinToString(" · ").ifBlank { pendTxt }) {
                     CampoLista(cliente, { cliente = it; err = "" }, stringResource(R.string.cliente), Icons.Rounded.Business, clientes)
                     OutlinedTextField(numero, { numero = it.uppercase(); guiaPropia = true }, label = { Text(stringResource(R.string.guia)) }, leadingIcon = { Icon(Icons.Rounded.QrCode, null) },
-                        supportingText = { Text(stringResource(R.string.guia_auto)) }, trailingIcon = { IconButton({ guiaPropia = false; numero = nuevaGuia(e.docs, cliente) }) { Icon(Icons.Rounded.Refresh, null) } },
+                        supportingText = { Text(stringResource(R.string.guia_auto)) }, trailingIcon = { Row { // 1.5.27: escanear la guía (código de barras o QR) o volver a la automática
+                            IconButton({ com.custodiapp.campo.ui.escanearCodigo(ctx) { v -> numero = v.uppercase(); guiaPropia = true; err = "" } }) { Icon(Icons.Rounded.QrCodeScanner, stringResource(R.string.escanear_codigo), tint = Tono.morado) }
+                            IconButton({ guiaPropia = false; numero = nuevaGuia(e.docs, cliente) }) { Icon(Icons.Rounded.Refresh, null) } } },
                         singleLine = true, shape = forma, modifier = Modifier.fillMaxWidth())
                     val convoyes = remember(e.docs) { com.custodiapp.campo.data.serviciosSala(e.docs, "ruta").plus(com.custodiapp.campo.data.itinerario(e.docs)).map { it.d.optString("convoy") }.filter { it.isNotBlank() }.distinct() }
                     CampoLista(x.convoy, { x = x.copy(convoy = it.take(40)) }, stringResource(R.string.convoy_opcional), Icons.Rounded.LocalShipping, convoyes)
@@ -229,7 +232,8 @@ fun DialogoNuevoServicio(e: Estado, aviso: SnackbarHostState, editar: Servicio? 
                     // 1.5.11: un campo por precinto (a veces llevan 2 o 3), como en la web
                     if (!sinPrecinto) {
                         precL.forEachIndexed { i, pr -> Row(verticalAlignment = Alignment.CenterVertically) {
-                            OutlinedTextField(pr, { precL[i] = it.uppercase().trim(); err = "" }, label = { Text(stringResource(R.string.precinto_n, i + 1)) }, leadingIcon = { Icon(Icons.Rounded.Lock, null, tint = Tono.rojo) }, singleLine = true, shape = forma, modifier = Modifier.weight(1f))
+                            OutlinedTextField(pr, { precL[i] = it.uppercase().trim(); err = "" }, label = { Text(stringResource(R.string.precinto_n, i + 1)) }, leadingIcon = { Icon(Icons.Rounded.Lock, null, tint = Tono.rojo) },
+                                trailingIcon = { IconButton({ com.custodiapp.campo.ui.escanearCodigo(ctx) { v -> precL[i] = v.uppercase().trim(); err = "" } }) { Icon(Icons.Rounded.QrCodeScanner, stringResource(R.string.escanear_codigo), tint = Tono.rojo) } }, singleLine = true, shape = forma, modifier = Modifier.weight(1f))
                             if (precL.size > 1) IconButton({ precL.removeAt(i) }) { Icon(Icons.Rounded.Delete, stringResource(R.string.quitar)) } } }
                         if (precL.size < 10) OutlinedButton({ precL.add("") }, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth()) { Icon(Icons.Rounded.Add, null); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.agregar_precinto)) }
                     }

@@ -7,6 +7,12 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 
 
 
+## App 1.5.27 · 29 de noviembre de 2026 (Claude) — Escanear guía y precintos en el formulario
+
+- **Pedido**: «para precintos o guías, principalmente guías».
+- En «Nuevo servicio» y «Editar servicio», el campo Guía y cada campo de precinto tienen un botón para escanear el código de barras o QR (`escanearCodigo`).
+- La guía escaneada queda como guía propia (no la reemplaza la automática).
+
 ## App 1.5.26 · 29 de noviembre de 2026 (Claude) — Escanear en el buscador
 
 - **Pedido**: «en el buscar, un botón de escanear código de barras o QR, en todos los paneles con buscador de servicios».
