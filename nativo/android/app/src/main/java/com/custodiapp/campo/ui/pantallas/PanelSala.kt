@@ -354,7 +354,7 @@ private fun ListaPorAprobar(e: Estado, pend: List<Pair<String, JSONObject>>, avi
             }
         }
     }
-    rechazar?.let { path -> AlertDialog(onDismissRequest = { rechazar = null },
+    rechazar?.let { path -> AlertDialog(properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false), modifier = androidx.compose.ui.Modifier.fillMaxWidth().padding(horizontal = 16.dp), onDismissRequest = { rechazar = null },
         title = { Text(stringResource(R.string.no_enviar)) },
         text = { OutlinedTextField(motivo, { motivo = it }, label = { Text(stringResource(R.string.motivo_no_envio)) }, minLines = 2, modifier = Modifier.fillMaxWidth()) },
         confirmButton = { TextButton({ if (motivo.isNotBlank()) { rechazar = null; resolver(path, false, motivo.trim()) } }, enabled = motivo.isNotBlank()) { Text(stringResource(R.string.no_enviar)) } },
@@ -493,7 +493,7 @@ private fun MasSala(e: Estado, fichas: List<Pair<String, JSONObject>>, aviso: Sn
             }
         }
     }
-    rechazar?.let { uid -> AlertDialog(onDismissRequest = { rechazar = null }, title = { Text(stringResource(R.string.rechazar)) },
+    rechazar?.let { uid -> AlertDialog(properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false), modifier = androidx.compose.ui.Modifier.fillMaxWidth().padding(horizontal = 16.dp), onDismissRequest = { rechazar = null }, title = { Text(stringResource(R.string.rechazar)) },
         text = { OutlinedTextField(motivo, { motivo = it }, label = { Text(stringResource(R.string.motivo_rechazo)) }, minLines = 2, modifier = Modifier.fillMaxWidth()) },
         confirmButton = { TextButton({ if (motivo.isNotBlank()) { rechazar = null; resolver(uid, false, motivo.trim()) } }, enabled = motivo.isNotBlank()) { Text(stringResource(R.string.rechazar)) } },
         dismissButton = { TextButton({ rechazar = null }) { Text(stringResource(R.string.atras)) } }) }

@@ -124,7 +124,7 @@ fun DialogoNuevoServicio(e: Estado, aviso: SnackbarHostState, editar: Servicio? 
                         DatePickerDialog(onDismissRequest = { verFecha = false }, confirmButton = { TextButton({ st.selectedDateMillis?.let { fecha = java.time.Instant.ofEpochMilli(it).atZone(java.time.ZoneOffset.UTC).toLocalDate().toString() }; verFecha = false }) { Text(stringResource(R.string.guardar)) } },
                             dismissButton = { TextButton({ verFecha = false }) { Text(stringResource(R.string.cancelar)) } }) { DatePicker(st) } }
                     if (verHora) { val st = rememberTimePickerState(hora.take(2).toIntOrNull() ?: 8, hora.drop(3).toIntOrNull() ?: 0, true)
-                        AlertDialog(onDismissRequest = { verHora = false }, text = { TimePicker(st) }, confirmButton = { TextButton({ hora = "%02d:%02d".format(st.hour, st.minute); verHora = false }) { Text(stringResource(R.string.guardar)) } },
+                        AlertDialog(properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false), modifier = androidx.compose.ui.Modifier.fillMaxWidth().padding(horizontal = 16.dp), onDismissRequest = { verHora = false }, text = { TimePicker(st) }, confirmButton = { TextButton({ hora = "%02d:%02d".format(st.hour, st.minute); verHora = false }) { Text(stringResource(R.string.guardar)) } },
                             dismissButton = { TextButton({ verHora = false }) { Text(stringResource(R.string.cancelar)) } }) }
                 }
                 BloqueForm(Icons.Rounded.Groups, stringResource(R.string.equipo), Tono.verde) {

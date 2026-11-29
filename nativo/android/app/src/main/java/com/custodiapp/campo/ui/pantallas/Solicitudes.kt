@@ -66,7 +66,7 @@ fun PantallaSolicitudes(e: Estado, aviso: SnackbarHostState, cerrar: () -> Unit)
         }
     }
     crear?.let { (id, x) -> DialogoNuevoServicio(e, aviso, null, x, { sid, num -> marcar(id, JSONObject().put("estado", "aceptada").put("servicioId", sid).put("numero", num)) }) { crear = null } }
-    rechazar?.let { id -> AlertDialog(onDismissRequest = { rechazar = null }, title = { Text(stringResource(R.string.rechazar)) },
+    rechazar?.let { id -> AlertDialog(properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false), modifier = androidx.compose.ui.Modifier.fillMaxWidth().padding(horizontal = 16.dp), onDismissRequest = { rechazar = null }, title = { Text(stringResource(R.string.rechazar)) },
         text = { OutlinedTextField(motivo, { motivo = it }, label = { Text(stringResource(R.string.motivo_rechazo)) }, minLines = 2, modifier = Modifier.fillMaxWidth()) },
         confirmButton = { TextButton({ if (motivo.isNotBlank()) { marcar(id, JSONObject().put("estado", "rechazada").put("motivo", motivo.trim().take(300))); rechazar = null } }, enabled = motivo.isNotBlank()) { Text(stringResource(R.string.rechazar)) } },
         dismissButton = { TextButton({ rechazar = null }) { Text(stringResource(R.string.cancelar)) } }) }

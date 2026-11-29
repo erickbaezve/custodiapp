@@ -147,7 +147,7 @@ internal fun AccionesSalaServicio(e: Estado, s: Servicio, aviso: SnackbarHostSta
     if (editar) DialogoNuevoServicio(e, aviso, s) { editar = false }
     // 1.5.17: suspender o cancelar: último reporte al cliente con el motivo y pasa al historial
     if (cierre) { var tipo by remember { mutableStateOf("suspendido") }; var motivo by remember { mutableStateOf("") }; var err by remember { mutableStateOf("") }; var ocup by remember { mutableStateOf(false) }
-        AlertDialog(onDismissRequest = { if (!ocup) cierre = false }, icon = { Icon(Icons.Rounded.Close, null, tint = Tono.rojo) }, title = { Text(stringResource(R.string.suspender_cancelar)) },
+        AlertDialog(properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false), modifier = androidx.compose.ui.Modifier.fillMaxWidth().padding(horizontal = 16.dp), onDismissRequest = { if (!ocup) cierre = false }, icon = { Icon(Icons.Rounded.Close, null, tint = Tono.rojo) }, title = { Text(stringResource(R.string.suspender_cancelar)) },
             text = { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(R.string.cierre_ayuda), style = MaterialTheme.typography.bodySmall)
                 val T = listOf("suspendido" to R.string.suspendido, "cancelado" to R.string.cancelado)
@@ -223,7 +223,7 @@ private fun DialogoDestinatario(x: JSONObject?, cerrar: () -> Unit, listo: (Stri
     var tg by remember { mutableStateOf(x?.optString("telegram").orEmpty()) }; var tel by remember { mutableStateOf(x?.optString("tel").orEmpty()) }
     var error by remember { mutableStateOf("") }
     val eInv = stringResource(R.string.correo_invalido); val eRep = stringResource(R.string.correo_repetido)
-    AlertDialog(onDismissRequest = cerrar, title = { Text(stringResource(if (x == null) R.string.agregar_destinatario else R.string.editar_destinatario)) },
+    AlertDialog(properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false), modifier = androidx.compose.ui.Modifier.fillMaxWidth().padding(horizontal = 16.dp), onDismissRequest = cerrar, title = { Text(stringResource(if (x == null) R.string.agregar_destinatario else R.string.editar_destinatario)) },
         text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(correo, { correo = it; error = "" }, label = { Text(stringResource(R.string.correo)) }, singleLine = true, enabled = x == null, isError = error.isNotEmpty(),
                 supportingText = if (error.isNotEmpty()) ({ Text(error) }) else null, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), modifier = Modifier.fillMaxWidth())
@@ -241,7 +241,7 @@ private fun DialogoDestinatario(x: JSONObject?, cerrar: () -> Unit, listo: (Stri
 private fun DialogoAviso(e: Estado, s: Servicio, aviso: SnackbarHostState, cerrar: () -> Unit) {
     val alc = rememberCoroutineScope(); val ctx = LocalContext.current
     var texto by remember { mutableStateOf("") }; var lugar by remember { mutableStateOf("") }; var nivel by remember { mutableStateOf("prec") }; var todos by remember { mutableStateOf(false) }
-    AlertDialog(onDismissRequest = cerrar, icon = { Icon(Icons.Rounded.Warning, null, tint = Tono.naranja) }, title = { Text(stringResource(R.string.aviso_via)) },
+    AlertDialog(properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false), modifier = androidx.compose.ui.Modifier.fillMaxWidth().padding(horizontal = 16.dp), onDismissRequest = cerrar, icon = { Icon(Icons.Rounded.Warning, null, tint = Tono.naranja) }, title = { Text(stringResource(R.string.aviso_via)) },
         text = { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(texto, { texto = it.take(500) }, label = { Text(stringResource(R.string.aviso_texto)) }, placeholder = { Text(stringResource(R.string.aviso_ej)) }, minLines = 3, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(lugar, { lugar = it }, label = { Text(stringResource(R.string.aviso_lugar)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
@@ -316,9 +316,9 @@ internal fun SelectorRegistro(titulo: String, items: List<Pair<String, String>>,
             Icon(if (txt != null) Icons.Rounded.Edit else Icons.Rounded.Add, null, tint = color)
         }
     }
-    if (abierto) AlertDialog(onDismissRequest = { abierto = false }, icon = { Icon(icono, null, tint = color) }, title = { Text(titulo) },
+    if (abierto) AlertDialog(properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false), modifier = androidx.compose.ui.Modifier.fillMaxWidth().padding(horizontal = 16.dp), onDismissRequest = { abierto = false }, icon = { Icon(icono, null, tint = color) }, title = { Text(titulo) },
         text = { Column {
-            com.custodiapp.campo.ui.CampoBusqueda(q, { q = it }, stringResource(R.string.buscar_servicio), Modifier.fillMaxWidth())
+            com.custodiapp.campo.ui.CampoBusqueda(q, { q = it }, stringResource(R.string.buscar), Modifier.fillMaxWidth())
             androidx.compose.foundation.lazy.LazyColumn(Modifier.padding(top = 8.dp).fillMaxWidth().height(360.dp)) {
                 if (permitirNinguno) item { androidx.compose.material3.ListItem(onClick = { alElegir(null); abierto = false }, leadingContent = { Icon(Icons.Rounded.Close, null) }) { Text(stringResource(R.string.ninguno)) } }
                 val L = items.filter { q.isBlank() || it.second.lowercase().contains(q.trim().lowercase()) }

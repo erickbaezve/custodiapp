@@ -234,7 +234,7 @@ fun PantallaInicio(e: Estado, abrirChat: () -> Unit = {}, reportar: (String) -> 
         }
     }
     }
-    if (salir) AlertDialog(onDismissRequest = { salir = false },
+    if (salir) AlertDialog(properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false), modifier = androidx.compose.ui.Modifier.fillMaxWidth().padding(horizontal = 16.dp), onDismissRequest = { salir = false },
         title = { Text(stringResource(R.string.salir)) },
         text = { if (e.pendientes > 0) Text(stringResource(R.string.salir_pend, e.pendientes)) },
         confirmButton = { TextButton({ salir = false; alc.launch { Campo.salir() } }, shapes = androidx.compose.material3.ButtonDefaults.shapes()) { Text(stringResource(R.string.salir)) } },

@@ -7,6 +7,11 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 
 
 
+## App 1.5.21 · 29 de noviembre de 2026 (Claude) — Ventanas emergentes a lo ancho
+
+- **Pedido**: «los popups se ven muy angostos; deben ir hasta los bordes».
+- Las 12 ventanas emergentes (AlertDialog) de la app usan `usePlatformDefaultWidth = false` y ocupan el ancho con 16 dp de margen. El buscador del selector de custodio, chofer o camión dice «Buscar» (antes «Guía, placa o cliente»).
+
 ## App 1.5.20 · 29 de noviembre de 2026 (Claude) — Sin repetidos en la sala
 
 - **Pedido**: «revisa la app de coordinador y operador, hay cosas que se repiten».
