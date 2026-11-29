@@ -138,6 +138,9 @@ object Campo {
 
     /** 1.5.23: seguridad de la cuenta de la sala (métodos de verificación y passkeys registradas). */
     suspend fun seguridad(): JSONObject = api.get("dos_pasos")
+    /** 1.5.24: recorrido real del servicio (GPS de los equipos o, si no hay, los reportes), como el mapa del correo. Solo coordinador y operador. */
+    suspend fun recorrido(sid: String): List<Pair<Double, Double>> { val a = api.get("servicio_recorrido&sid=" + java.net.URLEncoder.encode(sid, "UTF-8")).optJSONArray("puntos") ?: return emptyList()
+        return (0 until a.length()).mapNotNull { i -> a.optJSONArray(i)?.let { p -> if (p.length() >= 2) p.optDouble(0) to p.optDouble(1) else null } } }
     suspend fun passkeyOpciones(): JSONObject = api.post("dos_pasos", JSONObject().put("accion", "passkey_opciones"))
     suspend fun passkeyRegistrar(r: JSONObject, nombre: String): JSONObject = api.post("dos_pasos", JSONObject(r.toString()).put("accion", "passkey_registrar").put("nombre", nombre))
 
@@ -161,6 +164,14 @@ object Campo {
         // se ve en el teléfono enseguida, aunque no haya señal
         val d = almacen.docs(); val prev = d.optJSONObject(path)
         d.put(path, if (k == "update" && prev != null) JSONObject(prev.toString()).also { m -> data.keys().forEach { m.put(it, data.get(it)) } } else data)
+        almacen.guardarDocs(d); publicar(); pronto()
+    }
+
+    /** 1.5.24: elimina el servicio y sus reportes (como delSrv de la web; el servidor revisa el permiso «eliminar»). */
+    fun eliminarServicio(id: String) {
+        val d = almacen.docs()
+        d.keys().asSequence().filter { it.startsWith("servicios/$id/reportes/") }.toList().forEach { p -> almacen.encolar(JSONObject().put("id", nuevoId()).put("k", "delete").put("path", p).put("data", JSONObject()).put("t", System.currentTimeMillis())); d.remove(p) }
+        almacen.encolar(JSONObject().put("id", nuevoId()).put("k", "delete").put("path", "servicios/$id").put("data", JSONObject()).put("t", System.currentTimeMillis())); d.remove("servicios/$id")
         almacen.guardarDocs(d); publicar(); pronto()
     }
 

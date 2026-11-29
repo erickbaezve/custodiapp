@@ -6,6 +6,14 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.rounded.Route
+import androidx.compose.material.icons.rounded.Place
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Block
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Directions
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Campaign
 import androidx.compose.foundation.layout.Column
@@ -213,13 +221,14 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
             Item(Icons.Rounded.Person, stringResource(R.string.mi_perfil)) { ir { verPerfil = true } }
             if (!visitante) {
                 Item(Icons.Rounded.Inbox, stringResource(R.string.solicitudes), insignia = if (nSol > 0) nSol.toString() else null) { ir { verSol = true } }
-                Item(Icons.Rounded.BarChart, stringResource(R.string.analitica)) { ir { verAna = true } }
                 if (rol == "operador") Item(Icons.Rounded.EditNote, stringResource(R.string.minuta), detalle = { Text(if (com.custodiapp.campo.data.enTurno(e.docs, Campo.almacen.uid)) stringResource(R.string.en_turno_desde, fechaHora(e.docs.optJSONObject("turno/actual")?.optString("desde").orEmpty(), ctxM)) else stringResource(R.string.fuera_turno), style = MaterialTheme.typography.labelSmall) }) { ir { verMin = true } }
                 if (rol == "admin") Item(Icons.Rounded.EditNote, stringResource(R.string.minutas), insignia = nMin.takeIf { it > 0 }?.toString()) { ir { verMinutas = true } }
                 Item(androidx.compose.material.icons.Icons.Rounded.Shield, stringResource(R.string.reg_custodios)) { ir { registros("custodios") } }
                 Item(Icons.Rounded.Badge, stringResource(R.string.reg_choferes)) { ir { registros("choferes") } }
                 Item(Icons.Rounded.LocalShipping, stringResource(R.string.reg_camiones)) { ir { registros("camiones") } }
                 Item(Icons.Rounded.Business, stringResource(R.string.reg_clientes)) { ir { catM = "clientes" } }
+                Item(Icons.Rounded.Route, stringResource(R.string.reg_rutas)) { ir { catM = "rutas" } }
+                Item(Icons.Rounded.Place, stringResource(R.string.reg_puntos)) { ir { catM = "puntos" } }
                 Item(Icons.Rounded.Email, stringResource(R.string.reg_destinatarios)) { ir { catM = "destinatarios" } }
                 Item(Icons.Rounded.Badge, stringResource(R.string.cambios_datos), insignia = if (fichas.isNotEmpty()) fichas.size.toString() else null) { ir { verFichas = true } }
             }
@@ -304,7 +313,7 @@ private fun ListaServicios(e: Estado, pend: List<Pair<String, JSONObject>>, abri
             val L = listas[pg]
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 120.dp), verticalArrangement = Arrangement.spacedBy(if (com.custodiapp.campo.data.Pref.vista == "tarjetas") 10.dp else 3.dp)) {
                 // 1.5.17: alerta de servicios sin reportar hace más de 60 min, con llamar y escribir en un toque
-                if (pg == 0) { val SR = com.custodiapp.campo.data.sinReportar(e.docs); if (SR.isNotEmpty()) item(key = "sinrep") { var abierta by remember { mutableStateOf(false) }; val ctxS = LocalContext.current
+                if (pg == 0 && Campo.almacen.rol != "visitante") { val SR = com.custodiapp.campo.data.sinReportar(e.docs); if (SR.isNotEmpty()) item(key = "sinrep") { var abierta by remember { mutableStateOf(false) }; val ctxS = LocalContext.current
                     Card(onClick = { abierta = !abierta }, shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = Tono.rojo, contentColor = Color.White)) {
                         Column(Modifier.padding(14.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Rounded.Warning, null); Spacer(Modifier.width(10.dp)); Text(stringResource(R.string.sin_reportar_n, SR.size), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f)); Icon(if (abierta) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown, null) }
@@ -382,67 +391,117 @@ private fun ListaPorAprobar(e: Estado, pend: List<Pair<String, JSONObject>>, avi
 }
 
 /** Mapa en vivo: cada servicio activo en su última posición, del color de su estado; tocar el punto abre el servicio. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun MapaSala(e: Estado, abrir: (String) -> Unit) {
-    // 1.5.9: servicios con ubicación (la más reciente entre el último reporte del servicio y los reportes del equipo), tarjetas abajo para ir al servicio y reportar
-    val L = remember(e.docs) { serviciosSala(e.docs, "ruta") + serviciosSala(e.docs, "programados") }
-    val conPos = remember(e.docs) { L.mapNotNull { s ->
-        // 1.5.18: posición actual como la web (GPS en vivo del custodio o chofer, o el último reporte)
-        com.custodiapp.campo.data.posActual(s)?.let { parCoords(it.first) }?.let { s to it } } }
-    val colores = mapOf("ruta" to Tono.azul, "detenido" to Tono.naranja, "novedad" to Tono.rojo, "cargue" to Tono.ambar).mapValues { it.value.toArgb() }
-    var elegido by remember { mutableStateOf<String?>(null) }; val ctx = LocalContext.current
-    // ruta del servicio elegido por carretera (salida → paradas → destino), como la web
-    var rutaSel by remember { mutableStateOf<List<Pair<Double, Double>>>(emptyList()) }
-    LaunchedEffect(elegido) { rutaSel = emptyList(); val sv = L.firstOrNull { it.id == elegido } ?: return@LaunchedEffect
-        val P = com.custodiapp.campo.data.puntosRuta(e.docs, sv); if (P.size >= 2) { rutaSel = P; com.custodiapp.campo.data.RutasOsrm.ruta(P)?.let { rutaSel = it } } }
+    // 1.5.24: estilo «Personas»: cada custodio o chofer con ubicación sale abajo; al elegirlo, el mapa va a su posición,
+    // dibuja lo que lleva recorrido (GPS de los equipos o reportes) y la ruta planificada, y abajo sale su ficha con el servicio.
+    val ctx = LocalContext.current; val dens = ctx.resources.displayMetrics.density; val noche = MaterialTheme.colorScheme.background.luminance() < .5f
+    val P = remember(e.docs) { com.custodiapp.campo.data.personasGps(e.docs) }
+    val total = remember(e.docs) { serviciosSala(e.docs, "ruta").size + serviciosSala(e.docs, "programados").size }
+    var elegido by remember { mutableStateOf<String?>(null) }
+    val sel = P.firstOrNull { it.servicio.id == elegido }
+    var recorrido by remember { mutableStateOf<List<Pair<Double, Double>>>(emptyList()) }; var planeada by remember { mutableStateOf<List<Pair<Double, Double>>>(emptyList()) }
+    LaunchedEffect(elegido) { recorrido = emptyList(); planeada = emptyList(); val p = P.firstOrNull { it.servicio.id == elegido } ?: return@LaunchedEffect
+        recorrido = com.custodiapp.campo.data.recorridoReportes(e.docs, p.servicio)
+        if (Campo.almacen.rol != "visitante") try { Campo.recorrido(p.servicio.id).takeIf { it.size >= 2 }?.let { recorrido = it } } catch (x: Exception) {}
+        val R = com.custodiapp.campo.data.puntosRuta(e.docs, p.servicio); if (R.size >= 2) { planeada = R; com.custodiapp.campo.data.RutasOsrm.ruta(R)?.let { planeada = it } } }
     var mapa by remember { mutableStateOf<org.osmdroid.views.MapView?>(null) }; var ajustado by remember { mutableStateOf(false) }
-    val tam = (34 * ctx.resources.displayMetrics.density).toInt()
-    fun icono(color: Int, sel: Boolean): android.graphics.drawable.Drawable { val t = if (sel) (tam * 1.35f).toInt() else tam
-        val b = android.graphics.Bitmap.createBitmap(t, t, android.graphics.Bitmap.Config.ARGB_8888); val cv = android.graphics.Canvas(b)
-        cv.drawCircle(t / 2f, t / 2f, t / 2f, android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { this.color = android.graphics.Color.WHITE })
-        cv.drawCircle(t / 2f, t / 2f, t / 2f - t * .1f, android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { this.color = color })
-        androidx.core.content.ContextCompat.getDrawable(ctx, R.drawable.ic_frente)?.mutate()?.apply { setTint(android.graphics.Color.WHITE); setBounds((t * .25f).toInt(), (t * .25f).toInt(), (t * .75f).toInt(), (t * .75f).toInt()); draw(cv) }
+    fun color(st: String) = (mapOf("ruta" to Tono.azul, "detenido" to Tono.naranja, "novedad" to Tono.rojo, "cargue" to Tono.ambar, "programado" to Tono.morado)[st] ?: Tono.azul).toArgb()
+    // marcador: círculo con las iniciales (como la foto en Google Maps) y un pico abajo
+    fun icono(nombre: String, c: Int, grande: Boolean): android.graphics.drawable.Drawable {
+        val t = ((if (grande) 52 else 40) * dens).toInt(); val h = (t * 1.18f).toInt()
+        val b = android.graphics.Bitmap.createBitmap(t, h, android.graphics.Bitmap.Config.ARGB_8888); val cv = android.graphics.Canvas(b)
+        val pb = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.WHITE }
+        cv.drawPath(android.graphics.Path().apply { moveTo(t * .36f, t * .9f); lineTo(t / 2f, h.toFloat()); lineTo(t * .64f, t * .9f); close() }, pb)
+        cv.drawCircle(t / 2f, t / 2f, t / 2f, pb)
+        cv.drawCircle(t / 2f, t / 2f, t / 2f - t * .09f, android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = c })
+        val ini = nombre.split(" ").filter { it.isNotBlank() }.take(2).joinToString("") { it.take(1).uppercase() }.ifEmpty { "?" }
+        val pt = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.WHITE; textSize = t * .36f; textAlign = android.graphics.Paint.Align.CENTER; typeface = android.graphics.Typeface.DEFAULT_BOLD }
+        cv.drawText(ini, t / 2f, t / 2f - (pt.descent() + pt.ascent()) / 2, pt)
         return android.graphics.drawable.BitmapDrawable(ctx.resources, b) }
-    Box(Modifier.fillMaxSize()) {
-        AndroidView(modifier = Modifier.fillMaxSize(), factory = { c ->
-            org.osmdroid.config.Configuration.getInstance().userAgentValue = c.packageName
-            org.osmdroid.views.MapView(c).apply { setTileSource(org.osmdroid.tileprovider.tilesource.TileSourceFactory.MAPNIK); setMultiTouchControls(true); zoomController.setVisibility(org.osmdroid.views.CustomZoomButtonsController.Visibility.NEVER)
-                minZoomLevel = 3.0; controller.setZoom(6.0); mapa = this }
-        }, update = { m ->
-            m.overlays.clear()
-            if (rutaSel.size >= 2) m.overlays.add(org.osmdroid.views.overlay.Polyline(m).apply { setPoints(rutaSel.map { org.osmdroid.util.GeoPoint(it.first, it.second) }); outlinePaint.color = Tono.azul.toArgb(); outlinePaint.strokeWidth = 4f * ctx.resources.displayMetrics.density; outlinePaint.strokeCap = android.graphics.Paint.Cap.ROUND })
-            conPos.forEach { (s, p) ->
-                m.overlays.add(org.osmdroid.views.overlay.Marker(m).apply {
-                    position = org.osmdroid.util.GeoPoint(p.first, p.second); title = s.numero; setAnchor(org.osmdroid.views.overlay.Marker.ANCHOR_CENTER, org.osmdroid.views.overlay.Marker.ANCHOR_CENTER)
-                    icon = icono(colores[s.estado] ?: Tono.azul.toArgb(), s.id == elegido)
-                    setOnMarkerClickListener { _, _ -> elegido = s.id; true }
-                })
+    fun gp(p: Pair<Double, Double>) = org.osmdroid.util.GeoPoint(p.first, p.second)
+    fun encuadrar(m: org.osmdroid.views.MapView, pts: List<Pair<Double, Double>>, anim: Boolean) { if (pts.isEmpty()) return
+        try { if (pts.size == 1) { m.controller.setZoom(15.5); m.controller.animateTo(gp(pts[0])) } else m.zoomToBoundingBox(org.osmdroid.util.BoundingBox.fromGeoPoints(pts.map { gp(it) }).increaseByScale(1.25f), anim, (48 * dens).toInt()) } catch (x: Exception) {} }
+    LaunchedEffect(elegido, recorrido) { val m = mapa ?: return@LaunchedEffect; val p = sel ?: return@LaunchedEffect
+        val c = parCoords(p.coords) ?: return@LaunchedEffect; encuadrar(m, (recorrido.takeLast(60) + listOf(c)), true) }
+    Column(Modifier.fillMaxSize()) {
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            AndroidView(modifier = Modifier.fillMaxSize(), factory = { c -> com.custodiapp.campo.ui.MapaBase.nuevo(c, noche).apply { controller.setZoom(6.0); mapa = this } }, update = { m ->
+                m.overlays.clear()
+                if (sel != null && planeada.size >= 2) m.overlays.add(org.osmdroid.views.overlay.Polyline(m).apply { setPoints(planeada.map { gp(it) })
+                    outlinePaint.color = android.graphics.Color.argb(150, 120, 144, 200); outlinePaint.strokeWidth = 5f * dens; outlinePaint.pathEffect = android.graphics.DashPathEffect(floatArrayOf(14f * dens, 10f * dens), 0f) })
+                val c0 = sel?.let { parCoords(it.coords) }
+                if (sel != null && recorrido.isNotEmpty() && c0 != null) m.overlays.add(org.osmdroid.views.overlay.Polyline(m).apply { setPoints((recorrido + listOf(c0)).map { gp(it) })
+                    outlinePaint.color = Tono.verde.toArgb(); outlinePaint.strokeWidth = 6f * dens; outlinePaint.strokeCap = android.graphics.Paint.Cap.ROUND; outlinePaint.strokeJoin = android.graphics.Paint.Join.ROUND })
+                if (c0 != null) m.overlays.add(org.osmdroid.views.overlay.Polygon(m).apply { points = org.osmdroid.views.overlay.Polygon.pointsAsCircle(gp(c0), 120.0)
+                    fillPaint.color = android.graphics.Color.argb(50, 66, 133, 244); outlinePaint.color = android.graphics.Color.argb(140, 66, 133, 244); outlinePaint.strokeWidth = 1.5f * dens })
+                P.forEach { p -> parCoords(p.coords)?.let { c ->
+                    m.overlays.add(org.osmdroid.views.overlay.Marker(m).apply { position = gp(c); title = p.nombre; setAnchor(org.osmdroid.views.overlay.Marker.ANCHOR_CENTER, org.osmdroid.views.overlay.Marker.ANCHOR_BOTTOM)
+                        icon = icono(p.nombre, color(p.servicio.estado), p.servicio.id == elegido); setOnMarkerClickListener { _, _ -> elegido = p.servicio.id; true } }) } }
+                if (!ajustado && P.isNotEmpty()) { ajustado = true; val pts = P.mapNotNull { parCoords(it.coords) }
+                    m.addOnFirstLayoutListener { _, _, _, _, _ -> encuadrar(m, pts, false) }; if (m.width > 0) encuadrar(m, pts, false) }
+                m.invalidate()
+            })
+            Text(stringResource(R.string.mapa_creditos), Modifier.align(Alignment.BottomStart).padding(8.dp).background(MaterialTheme.colorScheme.surface.copy(alpha = .7f), MaterialTheme.shapes.small).padding(horizontal = 6.dp, vertical = 2.dp), style = MaterialTheme.typography.labelSmall)
+            if (sel != null) androidx.compose.material3.FilledTonalIconButton({ elegido = null; mapa?.let { m -> encuadrar(m, P.mapNotNull { parCoords(it.coords) }, true) } }, Modifier.align(Alignment.TopStart).padding(12.dp)) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.atras)) }
+        }
+        // hoja de abajo
+        androidx.compose.material3.Surface(Modifier.fillMaxWidth(), shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), color = MaterialTheme.colorScheme.surfaceContainer, shadowElevation = 8.dp) {
+            Column(Modifier.fillMaxWidth().padding(bottom = 92.dp)) {
+                Box(Modifier.padding(top = 10.dp, bottom = 6.dp).align(Alignment.CenterHorizontally).size(36.dp, 4.dp).background(MaterialTheme.colorScheme.outlineVariant, androidx.compose.foundation.shape.CircleShape))
+                if (sel == null) {
+                    Row(Modifier.padding(horizontal = 20.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.con_gps_n, P.size), style = MaterialTheme.typography.titleMediumEmphasized, modifier = Modifier.weight(1f))
+                        if (total > P.size) Text(stringResource(R.string.sin_ubicacion_mapa, total - P.size), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    if (P.isEmpty()) Text(stringResource(R.string.nadie_gps), Modifier.padding(20.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    LazyColumn(Modifier.heightIn(max = 300.dp)) { items(P, key = { it.servicio.id }) { p -> FilaPersonaGps(p, e.docs) { elegido = p.servicio.id } } }
+                } else FichaPersonaGps(sel, e.docs, recorrido.size, abrir)
             }
-            if (!ajustado && conPos.isNotEmpty()) { ajustado = true
-                val pts = conPos.map { org.osmdroid.util.GeoPoint(it.second.first, it.second.second) }
-                m.addOnFirstLayoutListener { _, _, _, _, _ -> try { if (pts.size == 1) { m.controller.setZoom(13.0); m.controller.setCenter(pts[0]) } else m.zoomToBoundingBox(org.osmdroid.util.BoundingBox.fromGeoPoints(pts), false, 120) } catch (x: Exception) {} }
-                if (m.width > 0) try { if (pts.size == 1) { m.controller.setZoom(13.0); m.controller.setCenter(pts[0]) } else m.zoomToBoundingBox(org.osmdroid.util.BoundingBox.fromGeoPoints(pts), false, 120) } catch (x: Exception) {}
-            }
-            m.invalidate()
-        })
-        val sin = L.size - conPos.size
-        if (sin > 0) Card(Modifier.align(Alignment.TopCenter).padding(12.dp), shape = MaterialTheme.shapes.extraLarge) { Text(stringResource(R.string.sin_ubicacion_mapa, sin), Modifier.padding(horizontal = 14.dp, vertical = 8.dp), style = MaterialTheme.typography.labelLarge) }
-        // tarjetas de los servicios con ubicación: tocar centra el mapa; «Ver» abre el servicio para reportar
-        androidx.compose.foundation.lazy.LazyRow(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = 96.dp), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(conPos, key = { it.first.id }) { (s, p) ->
-                val (fondo, tinta) = com.custodiapp.campo.ui.colorEstado(s.estado)
-                Card(onClick = { elegido = s.id; val P = com.custodiapp.campo.data.puntosRuta(e.docs, s) + listOf(p)
-                        mapa?.let { m -> try { m.zoomToBoundingBox(org.osmdroid.util.BoundingBox.fromGeoPoints(P.map { org.osmdroid.util.GeoPoint(it.first, it.second) }), true, (64 * ctx.resources.displayMetrics.density).toInt()) } catch (x: Exception) { m.controller.animateTo(org.osmdroid.util.GeoPoint(p.first, p.second), 14.0, 600L) } } }, shape = MaterialTheme.shapes.extraLarge,
-                    colors = CardDefaults.cardColors(containerColor = if (s.id == elegido) fondo else MaterialTheme.colorScheme.surfaceContainerLowest, contentColor = if (s.id == elegido) tinta else MaterialTheme.colorScheme.onSurface),
-                    elevation = CardDefaults.cardElevation(4.dp), modifier = Modifier.width(260.dp)) {
-                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) { FormaEstado(s.estado, 32); Spacer(Modifier.width(8.dp))
-                            Column(Modifier.weight(1f)) { Text(s.rutaCorta(e.docs), style = MaterialTheme.typography.titleMediumEmphasized, maxLines = 1); Text(s.numero + " · " + nombreEstado(s.estado), style = MaterialTheme.typography.labelMedium, maxLines = 1) } }
-                        Text("📍 " + s.ubicacion.ifBlank { p.first.toString().take(8) + "," + p.second.toString().take(9) }, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Button(onClick = { abrir(s.id) }, modifier = Modifier.fillMaxWidth(), shapes = ButtonDefaults.shapes(), colors = ButtonDefaults.buttonColors(containerColor = Tono.morado, contentColor = Color.White)) { Text(stringResource(R.string.ver_servicio)) }
-                    }
-                }
-            }
+        }
+    }
+}
+
+@Composable
+private fun hace(t: String): String { val m = com.custodiapp.campo.data.minutosDesde(t)
+    return when { m < 0 -> ""; m < 2 -> stringResource(R.string.ahora_mismo); m < 60 -> stringResource(R.string.hace_min, m.toInt()); m < 1440 -> stringResource(R.string.hace_h, (m / 60).toInt()); else -> stringResource(R.string.hace_d, (m / 1440).toInt()) } }
+
+@Composable
+private fun FilaPersonaGps(p: com.custodiapp.campo.data.PersonaGps, docs: JSONObject, elegir: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable(onClick = elegir).padding(horizontal = 20.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box { com.custodiapp.campo.ui.Avatar(p.nombre, 48)
+            Box(Modifier.align(Alignment.BottomEnd).size(14.dp).background(MaterialTheme.colorScheme.surfaceContainer, androidx.compose.foundation.shape.CircleShape).padding(2.dp).background(com.custodiapp.campo.ui.colorEstado(p.servicio.estado).first, androidx.compose.foundation.shape.CircleShape)) }
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(p.nombre, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(p.ubicacion.ifBlank { p.coords }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(if (p.rol == "chofer") R.string.chofer else R.string.custodio) + " · " + p.servicio.rutaCorta(docs) + " · " + p.servicio.numero, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Text(hace(p.t), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun FichaPersonaGps(p: com.custodiapp.campo.data.PersonaGps, docs: JSONObject, nRec: Int, abrir: (String) -> Unit) {
+    val ctx = LocalContext.current; val s = p.servicio; val (fondo, tinta) = com.custodiapp.campo.ui.colorEstado(s.estado)
+    Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) { com.custodiapp.campo.ui.Avatar(p.nombre, 52); Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) { Text(p.nombre, style = MaterialTheme.typography.headlineSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(if (p.rol == "chofer") R.string.chofer else R.string.custodio) + " · " + hace(p.t), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) } }
+        Text("📍 " + p.ubicacion.ifBlank { p.coords }, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        // servicio
+        Card(onClick = { abrir(s.id) }, shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh), modifier = Modifier.fillMaxWidth()) {
+            Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) { FormaEstado(s.estado, 36); Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) { Text(s.rutaCorta(docs) + "  ·  " + s.numero, style = MaterialTheme.typography.titleSmallEmphasized, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(listOf(s.cliente, s.placa).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.recorrido_puntos, nRec), style = MaterialTheme.typography.labelSmall, color = Tono.verde) }
+                androidx.compose.material3.Surface(shape = androidx.compose.foundation.shape.CircleShape, color = fondo) { Text(nombreEstado(s.estado), Modifier.padding(horizontal = 10.dp, vertical = 4.dp), style = MaterialTheme.typography.labelMedium, color = tinta) } } }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button({ abrir(s.id) }, shapes = ButtonDefaults.shapes(), modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = Tono.morado, contentColor = Color.White)) { Text(stringResource(R.string.ver_servicio), maxLines = 1) }
+            androidx.compose.material3.FilledTonalButton({ com.custodiapp.campo.ui.abrirUrl(ctx, "https://www.google.com/maps/dir/?api=1&destination=" + p.coords.replace(" ", "")) }, shapes = ButtonDefaults.shapes(), modifier = Modifier.weight(1f)) {
+                Icon(Icons.Rounded.Directions, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.como_llegar), maxLines = 1) }
+            if (p.tel.isNotBlank()) androidx.compose.material3.FilledTonalIconButton({ com.custodiapp.campo.ui.abrirUrl(ctx, "tel:" + p.tel) }) { Icon(Icons.Rounded.Call, stringResource(R.string.llamar)) }
         }
     }
 }
@@ -530,8 +589,15 @@ fun PantallaServicioSala(e: Estado, sid: String, volver: () -> Unit, historial: 
     val d = e.docs.optJSONObject("servicios/$sid") ?: run { volver(); return }
     val s = Servicio(sid, d); val ctx = LocalContext.current; val visitante = Campo.almacen.rol == "visitante"
     var reportar by remember { mutableStateOf<String?>(null) }; val aviso = remember { SnackbarHostState() }
-    val activo = !visitante && s.estado != "entregado"
-    Scaffold(topBar = { TopAppBar(title = { Row(verticalAlignment = Alignment.CenterVertically) {
+    val activo = !visitante && s.estado != "entregado"; val menu = remember { MenuServicio() }; var verMenu by remember { mutableStateOf(false) }
+    Scaffold(topBar = { TopAppBar(actions = { if (!visitante) Box {
+                androidx.compose.material3.IconButton({ verMenu = true }) { Icon(Icons.Rounded.MoreVert, stringResource(R.string.mas_opciones)) }
+                androidx.compose.material3.DropdownMenu(verMenu, { verMenu = false }, shape = MaterialTheme.shapes.extraLarge) {
+                    androidx.compose.material3.DropdownMenuItem({ Text(stringResource(R.string.editar_servicio)) }, { verMenu = false; menu.editar.value = true }, leadingIcon = { Icon(Icons.Rounded.Edit, null, tint = Tono.ambar) })
+                    if (s.estado != "entregado") androidx.compose.material3.DropdownMenuItem({ Text(stringResource(R.string.suspender_cancelar)) }, { verMenu = false; menu.cierre.value = true }, leadingIcon = { Icon(Icons.Rounded.Block, null, tint = Tono.naranja) })
+                    androidx.compose.material3.DropdownMenuItem({ Text(stringResource(R.string.eliminar_servicio), color = Tono.rojo) }, { verMenu = false; menu.borrar.value = true }, leadingIcon = { Icon(Icons.Rounded.Delete, null, tint = Tono.rojo) })
+                } } },
+        title = { Row(verticalAlignment = Alignment.CenterVertically) {
                 com.custodiapp.campo.ui.LogoFoto(d.optString("clienteLogo"), 40.dp, androidx.compose.material.icons.Icons.Rounded.Business, MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
                 Spacer(Modifier.width(10.dp))
                 Column { if (s.cliente.isNotBlank()) Text(s.cliente, style = MaterialTheme.typography.labelLargeEmphasized, color = MaterialTheme.colorScheme.primary, maxLines = 1); Text(s.rutaCorta(e.docs), style = MaterialTheme.typography.titleLargeEmphasized, maxLines = 1) } } },
@@ -577,7 +643,7 @@ fun PantallaServicioSala(e: Estado, sid: String, volver: () -> Unit, historial: 
                     Accion(Icons.Rounded.History, stringResource(R.string.ver_historial), color = "ruta") { historial() }
                 }
             }
-            if (!visitante) item { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { AccionesSalaServicio(e, s, aviso) } }
+            if (!visitante) item { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { AccionesSalaServicio(e, s, aviso, menu, volver) } }
             if (visitante && s.estado == "entregado" && s.tokenPublico.isNotEmpty()) item { Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Accion(Icons.Rounded.Download, stringResource(R.string.descargar_cumplido), color = "entrega") { com.custodiapp.campo.ui.abrirUrl(ctx, com.custodiapp.campo.data.enlaceCumplido(Campo.almacen.servidor, s)) }
                 Accion(Icons.Rounded.Download, stringResource(R.string.descargar_informe), tono = true) { com.custodiapp.campo.ui.abrirUrl(ctx, com.custodiapp.campo.data.enlaceInforme(Campo.almacen.servidor, s)) } } }
@@ -733,11 +799,10 @@ fun PantallaMapaServicio(e: Estado, sid: String, volver: () -> Unit) {
         cv.drawCircle(t / 2f, t / 2f, t / 2f - t * .12f, android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { this.color = color })
         icono?.let { androidx.core.content.ContextCompat.getDrawable(ctx, it)?.mutate()?.apply { setTint(android.graphics.Color.WHITE); setBounds((t * .25f).toInt(), (t * .25f).toInt(), (t * .75f).toInt(), (t * .75f).toInt()); draw(cv) } }
         return android.graphics.drawable.BitmapDrawable(ctx.resources, b) }
-    var ajustado by remember { mutableStateOf(false) }
+    var ajustado by remember { mutableStateOf(false) }; val noche = MaterialTheme.colorScheme.background.luminance() < .5f
     Scaffold(topBar = { TopAppBar(title = { Column { Text(s.rutaCorta(e.docs), style = MaterialTheme.typography.titleLargeEmphasized); Text(s.ubicacion, style = MaterialTheme.typography.labelMedium, maxLines = 1) } }, navigationIcon = { com.custodiapp.campo.ui.BotonAtras(volver) }) }) { pad ->
         AndroidView(modifier = Modifier.fillMaxSize().padding(pad), factory = { c ->
-            org.osmdroid.config.Configuration.getInstance().userAgentValue = c.packageName
-            org.osmdroid.views.MapView(c).apply { setTileSource(org.osmdroid.tileprovider.tilesource.TileSourceFactory.MAPNIK); setMultiTouchControls(true); zoomController.setVisibility(org.osmdroid.views.CustomZoomButtonsController.Visibility.NEVER); minZoomLevel = 3.0; controller.setZoom(7.0) }
+            com.custodiapp.campo.ui.MapaBase.nuevo(c, noche).apply { controller.setZoom(7.0) }
         }, update = { m ->
             m.overlays.clear()
             fun gp(p: Pair<Double, Double>) = org.osmdroid.util.GeoPoint(p.first, p.second)

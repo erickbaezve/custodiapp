@@ -7,6 +7,22 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 
 
 
+## App 1.5.24 · 29 de noviembre de 2026 (Claude) — Editar sin cierre, mapa de personas con GPS, menú del servicio, rutas y puntos
+
+- **Editar servicio cerraba la app.** La etiqueta de cada parada usaba el texto «Parada %1$d · %2$s» con un solo dato (MissingFormatArgumentException), así que fallaba con cualquier servicio con paradas. Ahora usa `parada_num`.
+  - Prueba `EditarServicioTest`, que abre el formulario con un servicio completo.
+  - `pruebas/nativo_textos.py` revisa que cada texto reciba tantos datos como marcadores tiene (8/8).
+- **Mapa en blanco.** osmdroid usaba una carpeta de caché que Android ya no permite y los mosaicos de OpenStreetMap, que rechazan a muchas apps. `ui/MapaBase.kt` usa la caché de la app, el nombre de la app en las peticiones y mapas de CARTO (claro u oscuro). Aplica a los 3 mapas (sala, servicio y navegación del custodio, sin cambiar nada más de su pantalla).
+- **Mapa de la sala estilo «Personas»**:
+  - abajo, la lista de custodios y choferes con ubicación (`personasGps`), con el tiempo desde la última posición;
+  - al elegir uno: el mapa va a su posición, dibuja el recorrido real en verde (`servicio_recorrido` del servidor, o los reportes) y la ruta planificada punteada; abajo sale su ficha con el servicio, «Ver servicio», «Cómo llegar» y «Llamar»;
+  - los marcadores muestran las iniciales. Prueba `MapaPersonasTest`.
+- **Menú de tres puntos** en el servicio (coordinador y operador): Editar, Suspender o cancelar, Eliminar.
+  - Eliminar borra el servicio y sus reportes por la cola, como `delSrv` de la web; el servidor revisa el permiso «eliminar».
+  - Esos botones salieron de la lista de acciones.
+- **Menú lateral**: se quitó Analítica. Se agregaron «Rutas» (origen, destino, km, horas) y «Puntos de control» (nombre, tipo de la web, coordenadas o enlace, vía, km y radio de geocerca para zona de riesgo o prohibida) en `catalogo/general`.
+- **Visitante**: ya no ve la alerta de «sin reportar» ni puede abrir el formulario de reporte desde ella.
+
 ## Servidor 1.9.103 + app 1.5.23 · 29 de noviembre de 2026 (Claude) — Passkey dentro de la app
 
 - **Pedido**: «cada usuario debe tener un passkey; si no lo tiene, pedir que lo registren. Esto también en la app».

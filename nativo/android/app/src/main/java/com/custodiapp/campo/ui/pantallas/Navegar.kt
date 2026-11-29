@@ -146,8 +146,7 @@ fun PantallaNavegar(sid: String, destino: Pair<Double, Double>?, destinoTxt: Str
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         // mapa de OpenStreetMap (osmdroid): la ruta, el destino y su posición; la cámara sigue al vehículo
         AndroidView(modifier = Modifier.fillMaxSize(), factory = { c ->
-            Configuration.getInstance().userAgentValue = c.packageName
-            MapView(c).apply { setTileSource(TileSourceFactory.MAPNIK); setMultiTouchControls(true); controller.setZoom(16.5); zoomController.setVisibility(org.osmdroid.views.CustomZoomButtonsController.Visibility.NEVER) }
+            com.custodiapp.campo.ui.MapaBase.nuevo(c, false).apply { controller.setZoom(16.5) } // 1.5.24: mosaicos que cargan
         }, update = { m ->
             m.overlays.clear()
             r?.let { rr -> m.overlays.add(Polyline(m).apply { setPoints(rr.puntos.map { GeoPoint(it.first, it.second) }); outlinePaint.color = primario; outlinePaint.strokeWidth = 14f }) }

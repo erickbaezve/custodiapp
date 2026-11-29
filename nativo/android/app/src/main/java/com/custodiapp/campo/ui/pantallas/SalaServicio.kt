@@ -110,14 +110,13 @@ import org.json.JSONObject
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun AccionesSalaServicio(e: Estado, s: Servicio, aviso: SnackbarHostState) {
+internal fun AccionesSalaServicio(e: Estado, s: Servicio, aviso: SnackbarHostState, menu: MenuServicio = remember { MenuServicio() }, volver: () -> Unit = {}) {
     val ctx = LocalContext.current; val alc = rememberCoroutineScope()
-    var avisoVia by remember { mutableStateOf(false) }; var editar by remember { mutableStateOf(false) }; var cierre by remember { mutableStateOf(false) }
+    var avisoVia by remember { mutableStateOf(false) }; var editar by menu.editar; var cierre by menu.cierre; var borrar by menu.borrar
     val enlace = enlaceSeguimiento(Campo.almacen.servidor, s)
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (s.estado != "entregado") Accion(Icons.Rounded.Warning, stringResource(R.string.aviso_via), color = "detenido") { avisoVia = true }
-        Accion(Icons.Rounded.Edit, stringResource(R.string.editar_servicio), color = "cargue") { editar = true }
-        if (s.estado != "entregado") Accion(Icons.Rounded.Close, stringResource(R.string.suspender_cancelar), color = "novedad") { cierre = true }
+        // 1.5.24: Editar, Suspender o cancelar y Eliminar van en el menú de tres puntos de arriba
         if (s.estado == "entregado" && s.tokenPublico.isNotEmpty()) {
             Accion(Icons.Rounded.Download, stringResource(R.string.descargar_informe), tono = true) { abrir(ctx, com.custodiapp.campo.data.enlaceInforme(Campo.almacen.servidor, s)) }
             Accion(Icons.Rounded.TaskAlt, stringResource(R.string.descargar_cumplido), color = "entrega") { abrir(ctx, enlaceCumplido(Campo.almacen.servidor, s)) }
@@ -149,6 +148,10 @@ internal fun AccionesSalaServicio(e: Estado, s: Servicio, aviso: SnackbarHostSta
     Destinatarios(e, s, aviso)
     if (avisoVia) DialogoAviso(e, s, aviso) { avisoVia = false }
     if (editar) DialogoNuevoServicio(e, aviso, s) { editar = false }
+    if (borrar) com.custodiapp.campo.ui.DialogoAncho(onDismissRequest = { borrar = false }, icon = { Icon(Icons.Rounded.Delete, null, tint = Tono.rojo) },
+        title = { Text(stringResource(R.string.eliminar_servicio)) }, text = { Text(stringResource(R.string.eliminar_servicio_ayuda, s.numero)) },
+        dismissButton = { TextButton({ borrar = false }) { Text(stringResource(R.string.cancelar)) } },
+        confirmButton = { TextButton({ borrar = false; Campo.eliminarServicio(s.id); volver(); alc.launch { aviso.showSnackbar(ctx.getString(R.string.servicio_eliminado)) } }) { Text(stringResource(R.string.eliminar), color = Tono.rojo) } })
     // 1.5.17: suspender o cancelar: último reporte al cliente con el motivo y pasa al historial
     if (cierre) { var tipo by remember { mutableStateOf("suspendido") }; var motivo by remember { mutableStateOf("") }; var err by remember { mutableStateOf("") }; var ocup by remember { mutableStateOf(false) }
         com.custodiapp.campo.ui.DialogoAncho(onDismissRequest = { if (!ocup) cierre = false }, icon = { Icon(Icons.Rounded.Close, null, tint = Tono.rojo) }, title = { Text(stringResource(R.string.suspender_cancelar)) },
@@ -351,3 +354,6 @@ internal fun BloqueForm(icono: androidx.compose.ui.graphics.vector.ImageVector, 
     }
 }
 
+
+/** 1.5.24: lo que abre el menú de tres puntos de la pantalla del servicio. */
+class MenuServicio { val editar = androidx.compose.runtime.mutableStateOf(false); val cierre = androidx.compose.runtime.mutableStateOf(false); val borrar = androidx.compose.runtime.mutableStateOf(false) }

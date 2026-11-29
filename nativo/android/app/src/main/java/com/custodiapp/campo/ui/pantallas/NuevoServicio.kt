@@ -174,7 +174,7 @@ fun DialogoNuevoServicio(e: Estado, aviso: SnackbarHostState, editar: Servicio? 
                     paradas.forEachIndexed { i, p -> Row(verticalAlignment = Alignment.CenterVertically) {
                         // 1.5.11: campo simple con sugerencias debajo (el menú desplegable dentro de la fila cerraba la app)
                         Column(Modifier.weight(1f)) {
-                            OutlinedTextField(p, { paradas[i] = it }, label = { Text(stringResource(R.string.parada_n, i + 1)) }, leadingIcon = { Icon(Icons.Rounded.LocalParking, null, tint = Tono.azul) }, singleLine = true, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth())
+                            OutlinedTextField(p, { paradas[i] = it }, label = { Text(stringResource(R.string.parada_num, i + 1)) }, leadingIcon = { Icon(Icons.Rounded.LocalParking, null, tint = Tono.azul) }, singleLine = true, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth())
                             val S = if (p.length < 2) emptyList() else ciudades.filter { it.lowercase().contains(p.lowercase()) && it != p }.take(3)
                             if (S.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { S.forEach { c -> SuggestionChip({ paradas[i] = c }, label = { Text(c, maxLines = 1) }) } }
                         }

@@ -24,6 +24,15 @@ usadas = set(re.findall(r"R\.string\.([a-z_0-9]+)", src))
 T("todo R.string usado en el código existe en textos.json", usadas <= set(X))
 duros = [m for m in re.findall(r'Text\("([^"$]{3,})"', src) if re.search(r"[a-záéíóúñ]{3}", m, re.I) and not re.fullmatch(r"[a-z0-9.-]+\.[a-z]{2,}", m)]
 T("sin textos visibles escritos a mano en las pantallas (" + ", ".join(duros[:3]) + ")", not duros)
+# 1.5.24: cada stringResource/getString recibe tantos datos como marcadores %N$ tiene el texto (uno de menos cerraba la app al editar un servicio)
+def _args(t, i):
+    d, n, j = 1, 0, i
+    while j < len(t) and d > 0:
+        c = t[j]; d += c in "([{"; d -= c in ")]}"; n += (c == "," and d == 1); j += 1
+    return n
+mal = [k for m in re.finditer(r"(?:stringResource|getString)\(R\.string\.([a-z_0-9]+)", src) for k in [m.group(1)]
+       if k in X and _args(src, m.end()) != max(len(set(re.findall(r"%(\d+)\$", v))) for v in X[k])]
+T("cada texto recibe tantos datos como marcadores tiene (" + ", ".join(mal[:3]) + ")", not mal)
 xs = json.loads((R / "nativo/ios/Campo/Localizable.xcstrings").read_text(encoding="utf-8"))
 T("iPhone: Localizable.xcstrings con es/en/pt por cada texto", all(set(v["localizations"]) == {"es", "en", "pt"} for v in xs["strings"].values()) and set(xs["strings"]) == set(X))
 print(f"\n{ok}/{n}"); sys.exit(0 if ok == n else 1)

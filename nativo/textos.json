@@ -3298,5 +3298,150 @@
 "Agregar passkey en este teléfono",
 "Add passkey on this phone",
 "Adicionar passkey neste telefone"
+],
+"con_gps_n": [
+"Con GPS (%1$d)",
+"With GPS (%1$d)",
+"Com GPS (%1$d)"
+],
+"nadie_gps": [
+"Nadie con ubicación todavía. Aparecen aquí cuando el custodio o el chofer comparten su GPS o reportan con coordenadas.",
+"No one with a location yet. They appear here when the escort or driver shares GPS or reports with coordinates.",
+"Ninguém com localização ainda. Aparecem aqui quando o escolta ou o motorista compartilham o GPS ou reportam com coordenadas."
+],
+"hace_h": [
+"hace %1$d h",
+"%1$d h ago",
+"há %1$d h"
+],
+"hace_d": [
+"hace %1$d d",
+"%1$d d ago",
+"há %1$d d"
+],
+"como_llegar": [
+"Cómo llegar",
+"Directions",
+"Como chegar"
+],
+"recorrido_puntos": [
+"Recorrido: %1$d puntos",
+"Route travelled: %1$d points",
+"Percurso: %1$d pontos"
+],
+"parada_num": [
+"Parada %1$d",
+"Stop %1$d",
+"Parada %1$d"
+],
+"mapa_creditos": [
+"© OpenStreetMap © CARTO",
+"© OpenStreetMap © CARTO",
+"© OpenStreetMap © CARTO"
+],
+"eliminar_servicio": [
+"Eliminar servicio",
+"Delete service",
+"Excluir serviço"
+],
+"eliminar_servicio_ayuda": [
+"Se eliminará el servicio %1$s con todos sus reportes. No se puede deshacer.",
+"Service %1$s will be deleted with all its reports. This cannot be undone.",
+"O serviço %1$s será excluído com todos os seus relatórios. Não pode ser desfeito."
+],
+"servicio_eliminado": [
+"Servicio eliminado",
+"Service deleted",
+"Serviço excluído"
+],
+"reg_rutas": [
+"Rutas",
+"Routes",
+"Rotas"
+],
+"reg_puntos": [
+"Puntos de control",
+"Checkpoints",
+"Pontos de controle"
+],
+"nueva_ruta": [
+"Nueva ruta",
+"New route",
+"Nova rota"
+],
+"nuevo_punto": [
+"Nuevo punto",
+"New point",
+"Novo ponto"
+],
+"km": [
+"Km",
+"Km",
+"Km"
+],
+"horas": [
+"Horas de viaje",
+"Travel hours",
+"Horas de viagem"
+],
+"via": [
+"Vía",
+"Road",
+"Via"
+],
+"radio_m": [
+"Radio de la geocerca (m)",
+"Geofence radius (m)",
+"Raio da cerca (m)"
+],
+"tipo": [
+"Tipo",
+"Type",
+"Tipo"
+],
+"pt_control": [
+"Punto de control / alcabala",
+"Checkpoint",
+"Ponto de controle"
+],
+"pt_peaje": [
+"Peaje",
+"Toll",
+"Pedágio"
+],
+"pt_estacion": [
+"Estación de servicio",
+"Gas station",
+"Posto de combustível"
+],
+"pt_descanso": [
+"Área de descanso",
+"Rest area",
+"Área de descanso"
+],
+"pt_base": [
+"Base / patio",
+"Base / yard",
+"Base / pátio"
+],
+"pt_cliente": [
+"Sede de cliente",
+"Customer site",
+"Sede do cliente"
+],
+"pt_referencia": [
+"Referencia de vía",
+"Road reference",
+"Referência da via"
+],
+"pt_riesgo": [
+"Zona de riesgo (geocerca)",
+"Risk zone (geofence)",
+"Zona de risco (cerca)"
+],
+"pt_prohibida": [
+"Zona prohibida para detenerse",
+"No-stopping zone",
+"Zona proibida para parar"
 ]
 }

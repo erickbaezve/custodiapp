@@ -603,3 +603,26 @@ fun aplicarExtras(docs: JSONObject, o: JSONObject, x: ExtrasServicio): JSONObjec
     o.put("conductor2", c2?.let { (id, c) -> JSONObject().put("nombre", c.optString("nombre")).put("cedula", c.optString("cedula")).put("tel", c.optString("tel")).put("conId", id) } ?: JSONObject())
     return o
 }
+
+/* ---------------- 1.5.24: mapa de la sala estilo «Personas» (cada quien con GPS abajo; al elegirlo, su ubicación, su recorrido y el servicio) ---------------- */
+
+data class PersonaGps(val servicio: Servicio, val nombre: String, val rol: String, val coords: String, val t: String, val ubicacion: String, val tel: String)
+
+/** Custodios y choferes con ubicación en servicios activos (en ruta o programados), la más reciente primero. */
+fun personasGps(docs: JSONObject): List<PersonaGps> = (serviciosSala(docs, "ruta") + serviciosSala(docs, "programados")).mapNotNull { s ->
+    val p = posActual(s) ?: return@mapNotNull null
+    val quien = p.second.trim()
+    val esChofer = quien.isNotEmpty() && listOf("conductor", "conductor2").any { s.persona(it).equals(quien, true) }
+    val nombre = quien.ifEmpty { s.persona("escolta").ifEmpty { s.persona("conductor") } }.ifEmpty { s.numero }
+    val rol = if (esChofer || (quien.isEmpty() && s.persona("escolta").isEmpty())) "chofer" else "custodio"
+    val tel = if (rol == "chofer") s.telefono("conductor").ifEmpty { s.telefono("escolta") } else s.telefono("escolta").ifEmpty { s.telefono("conductor") }
+    PersonaGps(s, nombre, rol, p.first, p.third, if (p.second.isEmpty()) s.ubicacion else s.ubicacion.ifBlank { "" }, tel)
+}.sortedByDescending { it.t }
+
+/** Recorrido hecho según los reportes con coordenadas (cuando el servidor no da el del GPS), del más viejo al más nuevo. */
+fun recorridoReportes(docs: JSONObject, s: Servicio): List<Pair<Double, Double>> =
+    reportesDe(docs, s.id).reversed().mapNotNull { parCoords(it.optString("coords")) }
+
+/** Minutos desde una fecha ISO (o -1). */
+fun minutosDesde(iso: String, ahora: java.time.Instant = java.time.Instant.now()): Long =
+    try { java.time.Duration.between(java.time.Instant.parse(iso), ahora).toMinutes().coerceAtLeast(0) } catch (e: Exception) { -1 }
