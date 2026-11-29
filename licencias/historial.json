@@ -1,5 +1,9 @@
 [
 {
+"v": "v424 · 1.9.106",
+"t": "**Paradas más claras y cumplido siempre a mano.** Si hay una parada en curso (la marque el custodio, el chofer o la sala, aunque sea fuera de orden), en todos lados aparece **«Reanudar marcha»**: en la web, en la app de la sala y en la del custodio (el botón «Enviar reporte» pasa a «Reanudar marcha»). Una parada que quedó atrás sin marcar se muestra como «quedó atrás sin marcar» y ya no se pide. Las horas de las paradas se ven como hora (antes salía un número largo) y el camión de la barra no se adelanta. Los servicios entregados traen siempre **«Descargar cumplido»** y **«Descargar informe»** (el enlace se crea si aún no existía). El reporte del custodio viene con la ubicación tomada y «Sin novedad» elegido (app 1.5.35)."
+},
+{
 "v": "v423 · 1.9.105",
 "t": "**Passkey para custodios y choferes, y seguridad de la app a elección de la empresa.** Los custodios y choferes entran a la app con su huella, rostro o PIN (passkey) escribiendo su documento, sin esperar el código; la registran al entrar o en **Menú → Mis datos → Seguridad de la cuenta**. En **Configuración → Seguridad** la empresa elige **«Pedir passkey a custodios y choferes»** (encendido por omisión) y **«Bloquear la app con huella o PIN»** (al abrirla y al volver después de 5 minutos). En la app: mapa de las paradas con la ruta trazada y **«Ordenar por recorrido»**, foto de perfil para coordinadores y operadores, código de ingreso en 6 casillas y desafío del captcha completo (apps 1.5.31 a 1.5.34)."
 },
