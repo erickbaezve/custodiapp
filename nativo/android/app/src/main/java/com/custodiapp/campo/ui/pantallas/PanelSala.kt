@@ -150,7 +150,7 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
     val pend = remember(e.docs) { porAprobar(e.docs) }
     val chats = remember(e.docs) { if (visitante) emptyList() else chatsSala(e.docs) }
     val fichas = remember(e.docs) { if (visitante) emptyList() else fichasPendientes(e.docs) }
-    val secciones = buildList { add("servicios"); if (!visitante) add("aprobar"); add("mapa"); if (!visitante) add("chat"); add("mas") }
+    val secciones = buildList { add("servicios"); if (!visitante) add("aprobar"); add("mapa"); if (!visitante) add("chat") } // 1.5.20: sin «Más» (todo está en el menú lateral)
     var sec by remember { mutableStateOf("servicios") }; val aviso = remember { SnackbarHostState() }; var nuevo by remember { mutableStateOf(false) }
     if (nuevo) DialogoNuevoServicio(e, aviso) { nuevo = false }
     // 1.5.19: chat con la coordinación (coordinador ↔ operador)
@@ -192,6 +192,9 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
     val nSol = remember(e.docs) { solicitudes(e.docs).count { it.second.optString("estado") == "pendiente" } }
     var verMin by remember { mutableStateOf(false) }; var verMinutas by remember { mutableStateOf(false) }
     var verPerfil by remember { mutableStateOf(false) }; if (verPerfil) DialogoMiPerfil(e, aviso) { verPerfil = false }
+    var verFichas by remember { mutableStateOf(false) }
+    if (verFichas) androidx.compose.ui.window.Dialog(onDismissRequest = { verFichas = false }, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.cambios_datos)) }, navigationIcon = { com.custodiapp.campo.ui.BotonAtras { verFichas = false } }) }) { pd -> Box(Modifier.padding(pd)) { MasSala(e, fichas, aviso, registros, salir) } } }
     if (verMin) DialogoMinuta(e, aviso) { verMin = false }; if (verMinutas) PantallaMinutas(e) { verMinutas = false }
     val nMin = remember(e.docs) { if (rol == "admin") com.custodiapp.campo.data.minutas(e.docs).count { !it.second.optBoolean("leida") && it.second.optString("uid") != Campo.almacen.uid } else 0 }
     LaunchedEffect(Unit) { if (!visitante) com.custodiapp.campo.data.Vigilante.programar(ctxM) }
@@ -200,8 +203,6 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
             fun ir(f: () -> Unit) { alcM.launch { cajon.close() }; f() }
             Item(Icons.Rounded.Person, stringResource(R.string.mi_perfil)) { ir { verPerfil = true } }
             if (!visitante) {
-                Item(Icons.Rounded.TaskAlt, stringResource(R.string.sala_aprobar), insignia = if (pend.isNotEmpty()) pend.size.toString() else null) { ir { sec = "aprobar" } }
-                Item(Icons.AutoMirrored.Rounded.Chat, stringResource(R.string.sala_chat), insignia = chats.sumOf { it.noLeido }.takeIf { it > 0 }?.toString()) { ir { sec = "chat" } }
                 Item(Icons.Rounded.Inbox, stringResource(R.string.solicitudes), insignia = if (nSol > 0) nSol.toString() else null) { ir { verSol = true } }
                 Item(Icons.Rounded.BarChart, stringResource(R.string.analitica)) { ir { verAna = true } }
                 if (rol == "operador") Item(Icons.Rounded.EditNote, stringResource(R.string.minuta), detalle = { Text(if (com.custodiapp.campo.data.enTurno(e.docs, Campo.almacen.uid)) stringResource(R.string.en_turno_desde, fechaHora(e.docs.optJSONObject("turno/actual")?.optString("desde").orEmpty(), ctxM)) else stringResource(R.string.fuera_turno), style = MaterialTheme.typography.labelSmall) }) { ir { verMin = true } }
@@ -211,7 +212,7 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
                 Item(Icons.Rounded.LocalShipping, stringResource(R.string.reg_camiones)) { ir { registros("camiones") } }
                 Item(Icons.Rounded.Business, stringResource(R.string.reg_clientes)) { ir { catM = "clientes" } }
                 Item(Icons.Rounded.Email, stringResource(R.string.reg_destinatarios)) { ir { catM = "destinatarios" } }
-                Item(Icons.Rounded.Badge, stringResource(R.string.cambios_datos), insignia = if (fichas.isNotEmpty()) fichas.size.toString() else null) { ir { sec = "mas" } }
+                Item(Icons.Rounded.Badge, stringResource(R.string.cambios_datos), insignia = if (fichas.isNotEmpty()) fichas.size.toString() else null) { ir { verFichas = true } }
             }
             if (visitante) Item(Icons.Rounded.Add, stringResource(R.string.solicitar_servicio)) { ir { pedir = true } }
             Item(Icons.AutoMirrored.Rounded.OpenInNew, stringResource(R.string.abrir_web)) { ir { try { ctxM.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Campo.almacen.servidor))) } catch (x: Exception) {} } }
@@ -471,18 +472,6 @@ private fun MasSala(e: Estado, fichas: List<Pair<String, JSONObject>>, aviso: Sn
         val msg = try { Campo.resolverFicha(uid, si, m); if (si) okA else okR } catch (x: ErrorApi) { if (x.sinRed) ctx.getString(R.string.error_red) else x.message.orEmpty() }
         ocupado = false; aviso.showSnackbar(msg) } }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 120.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item { InterruptorHuella() }
-        // 1.5.1: registros (custodios, choferes, camiones): ver todos; agregar y editar si tiene permiso
-        if (!visitante) {
-            item { Text(stringResource(R.string.registros), style = MaterialTheme.typography.titleMediumEmphasized, color = MaterialTheme.colorScheme.primary) }
-            val R3 = listOf(Triple("custodios", R.string.reg_custodios, "escoltas"), Triple("choferes", R.string.reg_choferes, "conductores"), Triple("camiones", R.string.reg_camiones, "camiones"), Triple("clientes", R.string.reg_clientes, "catalogo/general"), Triple("destinatarios", R.string.reg_destinatarios, "config/general"))
-            items(R3.size) { i -> val (k, r, col) = R3[i]
-                ListItem(onClick = { if (k == "clientes" || k == "destinatarios") catalogo = k else registros(k) }, shapes = androidx.compose.material3.ListItemDefaults.segmentedShapes(i, R3.size), colors = com.custodiapp.campo.ui.coloresSegmento(),
-                    leadingContent = { Icon(when (k) { "camiones" -> Icons.Rounded.LocalShipping; "choferes" -> Icons.Rounded.Badge; "clientes" -> Icons.Rounded.Business; "destinatarios" -> Icons.Rounded.Email; else -> androidx.compose.material.icons.Icons.Rounded.Shield }, null, tint = MaterialTheme.colorScheme.primary) },
-                    trailingContent = { Text((if (col.contains("/")) (e.docs.optJSONObject(col)?.optJSONArray(k)?.length() ?: 0) else com.custodiapp.campo.data.registros(e.docs, col).size).toString(), style = MaterialTheme.typography.titleMedium) }) { Text(stringResource(r), style = MaterialTheme.typography.titleMedium) }
-            }
-            item { Spacer(Modifier.height(6.dp)) }
-        }
         if (!visitante) {
             item { Row(verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Rounded.Badge, null, tint = MaterialTheme.colorScheme.primary); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.cambios_datos), style = MaterialTheme.typography.titleMediumEmphasized, color = MaterialTheme.colorScheme.primary) } }
             if (fichas.isEmpty()) item { Text(stringResource(R.string.sin_cambios_datos), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -503,12 +492,6 @@ private fun MasSala(e: Estado, fichas: List<Pair<String, JSONObject>>, aviso: Sn
                 }
             }
         }
-        item {
-            Spacer(Modifier.height(8.dp))
-            FilledTonalButton({ ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Campo.almacen.servidor))) }, Modifier.fillMaxWidth().height(52.dp)) { Icon(Icons.AutoMirrored.Rounded.OpenInNew, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.abrir_web)) }
-        }
-        item { OutlinedButton(salir, Modifier.fillMaxWidth().height(52.dp)) { Icon(Icons.AutoMirrored.Rounded.Logout, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.salir)) } }
-        item { Text(stringResource(R.string.version_app, com.custodiapp.campo.BuildConfig.VERSION_NAME), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) }
     }
     rechazar?.let { uid -> AlertDialog(onDismissRequest = { rechazar = null }, title = { Text(stringResource(R.string.rechazar)) },
         text = { OutlinedTextField(motivo, { motivo = it }, label = { Text(stringResource(R.string.motivo_rechazo)) }, minLines = 2, modifier = Modifier.fillMaxWidth()) },

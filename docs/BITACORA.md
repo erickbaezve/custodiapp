@@ -7,6 +7,12 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 
 
 
+## App 1.5.20 · 29 de noviembre de 2026 (Claude) — Sin repetidos en la sala
+
+- **Pedido**: «revisa la app de coordinador y operador, hay cosas que se repiten».
+- Barra inferior: Servicios, Aprobar, Mapa, Chat (se quita «Más», que repetía el menú lateral: registros, cambios de datos, huella, panel web, cerrar sesión).
+- Menú lateral: se quitan «Aprobar» y «Chat» (ya están en la barra); «Cambios de datos por aprobar» abre su propia pantalla (solo la lista para aprobar o rechazar).
+
 ## App 1.5.19 · 29 de noviembre de 2026 (Claude) — Chat del coordinador con los operadores y vista compacta
 
 - **Pedidos**: «el chat del panel de coordinador es solamente con los operadores»; «en la vista de lista falta la guía; una vista adicional más pequeña tipo lista (como Drive)».
