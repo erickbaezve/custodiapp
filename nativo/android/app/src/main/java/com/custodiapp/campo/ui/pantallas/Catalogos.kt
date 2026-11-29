@@ -40,7 +40,7 @@ fun PantallaCatalogo(e: Estado, tipo: String, cerrar: () -> Unit) {
         Scaffold(topBar = { TopAppBar(title = { Text(stringResource(if (cli) R.string.reg_clientes else R.string.reg_destinatarios) + " · " + L.size) }, navigationIcon = { com.custodiapp.campo.ui.BotonAtras(cerrar) }) },
             floatingActionButton = { if (puede) FloatingActionButton({ editar = -1 }, containerColor = Tono.morado, contentColor = Color.White) { Icon(Icons.Rounded.Add, stringResource(if (cli) R.string.nuevo_cliente else R.string.nuevo_destinatario)) } }) { pad ->
             LazyColumn(Modifier.fillMaxSize().padding(pad), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 120.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                item { OutlinedTextField(q, { q = it }, placeholder = { Text(stringResource(R.string.buscar)) }, leadingIcon = { Icon(Icons.Rounded.Search, null) }, singleLine = true, shape = MaterialTheme.shapes.extraLarge, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) }
+                item { com.custodiapp.campo.ui.CampoBusqueda(q, { q = it }, stringResource(R.string.buscar), Modifier.fillMaxWidth().padding(bottom = 8.dp)) }
                 if (!puede) item { Text(stringResource(R.string.solo_coordinador), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 8.dp)) }
                 val t = q.trim().lowercase(); val F = L.withIndex().filter { (_, x) -> t.isEmpty() || x.toString().lowercase().contains(t) }
                 itemsIndexed(F, key = { _, it -> it.index }) { i, (idx, x) ->

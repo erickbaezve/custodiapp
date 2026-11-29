@@ -141,7 +141,7 @@
     <string name="precinto_mal">⚠ Seal %1$s does NOT match the registered one. The control room was notified.</string>
     <string name="sin_precinto">No seal</string>
     <string name="entregados">Delivered</string>
-    <string name="buscar_entregados">Search: waybill, plate, client, route, date…</string>
+    <string name="buscar_entregados">Search delivered</string>
     <string name="descargar_cumplido">Download proof of delivery</string>
     <string name="ver_seguimiento">View tracking</string>
     <string name="sin_cumplido">The proof of delivery will be available once the control room sends the delivery report.</string>
@@ -401,7 +401,7 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="sala_mapa">Map</string>
     <string name="sala_chat">Chat</string>
     <string name="sala_mas">More</string>
-    <string name="buscar_servicio">Search waybill, plate, client or person</string>
+    <string name="buscar_servicio">Guide, plate or client</string>
     <string name="nuevo_reporte_sala">New report</string>
     <string name="reporte_publicado">Report published and sent to the client.</string>
     <string name="equipo_servicio">Service team</string>
@@ -448,7 +448,7 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="guardado_ok">Saved.</string>
     <string name="acceso_ok">App access enabled.</string>
     <string name="sin_registros">No records. Add the first one.</string>
-    <string name="buscar_registro">Search by name, ID, plate or company</string>
+    <string name="buscar_registro">Name, ID or plate</string>
     <string name="con_acceso">Has app access</string>
     <string name="no_disponible">Not available</string>
     <string name="sin_permiso_registros">Your user cannot change records.</string>
@@ -512,7 +512,7 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="lugar_salida">Departure</string>
     <string name="lugar_destino">Destination</string>
     <string name="nuevo_chat">New chat</string>
-    <string name="buscar_persona">Search escort or driver</string>
+    <string name="buscar_persona">Search person</string>
     <string name="revisar_editar">Review and edit</string>
     <string name="aprobar_cambios">Approve with changes</string>
     <string name="guardar_cambios">Save changes</string>
@@ -548,4 +548,5 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="buscar">Search</string>
     <string name="agregar_precinto">Add seal</string>
     <string name="precinto_n">Seal %1$d</string>
+    <string name="buscar_destinatario">Search recipient</string>
 </resources>

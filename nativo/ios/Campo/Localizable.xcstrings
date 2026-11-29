@@ -1105,25 +1105,48 @@
         }
       }
     },
+    "buscar_destinatario": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search recipient"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar destinatario"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar destinatário"
+          }
+        }
+      }
+    },
     "buscar_entregados": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Search: waybill, plate, client, route, date…"
+            "value": "Search delivered"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buscar: guía, placa, cliente, ruta, fecha…"
+            "value": "Buscar entregados"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buscar: guia, placa, cliente, rota, data…"
+            "value": "Buscar entregues"
           }
         }
       }
@@ -1134,19 +1157,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Search escort or driver"
+            "value": "Search person"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buscar custodio o chofer"
+            "value": "Buscar persona"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buscar escolta ou motorista"
+            "value": "Buscar pessoa"
           }
         }
       }
@@ -1157,19 +1180,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Search by name, ID, plate or company"
+            "value": "Name, ID or plate"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buscar por nombre, documento, placa o empresa"
+            "value": "Nombre, documento o placa"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buscar por nome, documento, placa ou empresa"
+            "value": "Nome, documento ou placa"
           }
         }
       }
@@ -1180,19 +1203,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Search waybill, plate, client or person"
+            "value": "Guide, plate or client"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buscar guía, placa, cliente o persona"
+            "value": "Guía, placa o cliente"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buscar guia, placa, cliente ou pessoa"
+            "value": "Guia, placa ou cliente"
           }
         }
       }

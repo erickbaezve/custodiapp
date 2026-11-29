@@ -7,6 +7,11 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 
 
 
+## App 1.5.15 · 29 de noviembre de 2026 (Claude) — Buscadores iguales y compactos
+
+- **Pedido**: «revisa todos los labels de búsqueda, algunos están muy grandes».
+- `ui/Busqueda.kt` (`CampoBusqueda`): un solo buscador para toda la app (una línea, texto normal, lupa y «✕» para limpiar). Reemplaza los 7 que había (servicios de la sala, entregados del custodio, registros, clientes/destinatarios, destinatarios del servicio, nuevo chat, selector de registros). Pistas más cortas en es/en/pt.
+
 ## App 1.5.14 · 29 de noviembre de 2026 (Claude) — Barra inferior como la de Telegram
 
 - **Pedido**: «el menú flotante como el de Telegram, en todos los paneles, con el botón + a la derecha cumpliendo su función en cada panel».

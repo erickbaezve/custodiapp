@@ -141,7 +141,7 @@
     <string name="precinto_mal">⚠ O lacre %1$s NÃO coincide com o registrado. A sala de controle foi avisada.</string>
     <string name="sin_precinto">Sem lacre</string>
     <string name="entregados">Entregues</string>
-    <string name="buscar_entregados">Buscar: guia, placa, cliente, rota, data…</string>
+    <string name="buscar_entregados">Buscar entregues</string>
     <string name="descargar_cumplido">Baixar comprovante</string>
     <string name="ver_seguimiento">Ver rastreamento</string>
     <string name="sin_cumplido">O comprovante estará disponível quando a sala enviar o relatório de entrega.</string>
@@ -401,7 +401,7 @@ App do escolta e do motorista. Seus relatórios, fotos e localização chegam à
     <string name="sala_mapa">Mapa</string>
     <string name="sala_chat">Chat</string>
     <string name="sala_mas">Mais</string>
-    <string name="buscar_servicio">Buscar guia, placa, cliente ou pessoa</string>
+    <string name="buscar_servicio">Guia, placa ou cliente</string>
     <string name="nuevo_reporte_sala">Novo relatório</string>
     <string name="reporte_publicado">Relatório publicado e enviado ao cliente.</string>
     <string name="equipo_servicio">Equipe do serviço</string>
@@ -448,7 +448,7 @@ App do escolta e do motorista. Seus relatórios, fotos e localização chegam à
     <string name="guardado_ok">Salvo.</string>
     <string name="acceso_ok">Acesso ao app habilitado.</string>
     <string name="sin_registros">Sem cadastros. Adicione o primeiro.</string>
-    <string name="buscar_registro">Buscar por nome, documento, placa ou empresa</string>
+    <string name="buscar_registro">Nome, documento ou placa</string>
     <string name="con_acceso">Com acesso ao app</string>
     <string name="no_disponible">Indisponível</string>
     <string name="sin_permiso_registros">Seu usuário não pode alterar cadastros.</string>
@@ -512,7 +512,7 @@ App do escolta e do motorista. Seus relatórios, fotos e localização chegam à
     <string name="lugar_salida">Saída</string>
     <string name="lugar_destino">Destino</string>
     <string name="nuevo_chat">Nova conversa</string>
-    <string name="buscar_persona">Buscar escolta ou motorista</string>
+    <string name="buscar_persona">Buscar pessoa</string>
     <string name="revisar_editar">Revisar e editar</string>
     <string name="aprobar_cambios">Aprovar com as alterações</string>
     <string name="guardar_cambios">Salvar alterações</string>
@@ -548,4 +548,5 @@ App do escolta e do motorista. Seus relatórios, fotos e localização chegam à
     <string name="buscar">Buscar</string>
     <string name="agregar_precinto">Adicionar lacre</string>
     <string name="precinto_n">Lacre %1$d</string>
+    <string name="buscar_destinatario">Buscar destinatário</string>
 </resources>

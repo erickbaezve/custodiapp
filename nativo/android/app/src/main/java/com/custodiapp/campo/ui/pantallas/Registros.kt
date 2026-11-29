@@ -84,7 +84,7 @@ fun PantallaRegistros(e: Estado, tipo: String, volver: () -> Unit, editar: (Stri
     Scaffold(topBar = { TopAppBar(title = { Text(titulo + " · " + L.size, style = MaterialTheme.typography.titleLargeEmphasized) }, navigationIcon = { com.custodiapp.campo.ui.BotonAtras(volver) }) },
         floatingActionButton = { if (Campo.puedeRegistros()) androidx.compose.material3.MediumExtendedFloatingActionButton(text = { Text(stringResource(R.string.agregar)) }, icon = { Icon(Icons.Rounded.Add, null) }, onClick = { editar("nuevo") }, containerColor = Tono.morado, contentColor = Color.White) }) { pad ->
         LazyColumn(Modifier.fillMaxSize().padding(top = pad.calculateTopPadding()), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 120.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            item { OutlinedTextField(busca, { busca = it }, placeholder = { Text(stringResource(R.string.buscar_registro)) }, leadingIcon = { Icon(Icons.Rounded.Search, null) }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp), shape = MaterialTheme.shapes.extraLarge) }
+            item { com.custodiapp.campo.ui.CampoBusqueda(busca, { busca = it }, stringResource(R.string.buscar_registro), Modifier.fillMaxWidth().padding(bottom = 8.dp)) }
             if (L.isEmpty()) item { Text(stringResource(R.string.sin_registros), Modifier.padding(24.dp), style = MaterialTheme.typography.bodyLarge) }
             itemsIndexed(L, key = { _, it -> it.first }) { i, (id, x) ->
                 val camion = tipo == "camiones"

@@ -700,9 +700,9 @@
 "Entregues"
 ],
 "buscar_entregados": [
-"Buscar: guía, placa, cliente, ruta, fecha…",
-"Search: waybill, plate, client, route, date…",
-"Buscar: guia, placa, cliente, rota, data…"
+"Buscar entregados",
+"Search delivered",
+"Buscar entregues"
 ],
 "descargar_cumplido": [
 "Descargar cumplido",
@@ -1960,9 +1960,9 @@
 "Mais"
 ],
 "buscar_servicio": [
-"Buscar guía, placa, cliente o persona",
-"Search waybill, plate, client or person",
-"Buscar guia, placa, cliente ou pessoa"
+"Guía, placa o cliente",
+"Guide, plate or client",
+"Guia, placa ou cliente"
 ],
 "nuevo_reporte_sala": [
 "Nuevo reporte",
@@ -2195,9 +2195,9 @@
 "Sem cadastros. Adicione o primeiro."
 ],
 "buscar_registro": [
-"Buscar por nombre, documento, placa o empresa",
-"Search by name, ID, plate or company",
-"Buscar por nome, documento, placa ou empresa"
+"Nombre, documento o placa",
+"Name, ID or plate",
+"Nome, documento ou placa"
 ],
 "con_acceso": [
 "Con acceso a la app",
@@ -2515,9 +2515,9 @@
 "Nova conversa"
 ],
 "buscar_persona": [
-"Buscar custodio o chofer",
-"Search escort or driver",
-"Buscar escolta ou motorista"
+"Buscar persona",
+"Search person",
+"Buscar pessoa"
 ],
 "revisar_editar": [
 "Revisar y editar",
@@ -2693,5 +2693,10 @@
 "Precinto %1$d",
 "Seal %1$d",
 "Lacre %1$d"
+],
+"buscar_destinatario": [
+"Buscar destinatario",
+"Search recipient",
+"Buscar destinatário"
 ]
 }

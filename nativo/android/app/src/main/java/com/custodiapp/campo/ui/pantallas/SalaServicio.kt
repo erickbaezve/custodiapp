@@ -180,8 +180,7 @@ private fun Destinatarios(e: Estado, s: Servicio, aviso: SnackbarHostState) {
         val sug = remember(e.docs, L) { destinatariosSugeridos(e.docs, L) }
         if (sug.isNotEmpty()) {
             var q by remember { mutableStateOf("") }
-            OutlinedTextField(q, { q = it }, placeholder = { Text(stringResource(R.string.desde_registrados)) }, leadingIcon = { Icon(Icons.Rounded.Search, null) }, singleLine = true,
-                shape = MaterialTheme.shapes.extraLarge, modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
+            com.custodiapp.campo.ui.CampoBusqueda(q, { q = it }, stringResource(R.string.buscar_destinatario), Modifier.fillMaxWidth().padding(top = 6.dp))
             val t = q.trim().lowercase()
             if (t.isNotEmpty()) sug.filter { x -> listOf("nombre", "correo", "empresa", "telegram", "tel").any { x.optString(it).lowercase().contains(t) } || lista(x.opt("clientes")).any { it.lowercase().contains(t) } }.take(6).forEach { x ->
                 androidx.compose.material3.ListItem(onClick = { agregarDestinatario(e.docs, L, x.optString("correo"), "", "", "")?.let { guardar(it) }; q = "" },
@@ -303,7 +302,7 @@ internal fun SelectorRegistro(titulo: String, items: List<Pair<String, String>>,
     }
     if (abierto) AlertDialog(onDismissRequest = { abierto = false }, icon = { Icon(icono, null, tint = color) }, title = { Text(titulo) },
         text = { Column {
-            OutlinedTextField(q, { q = it }, placeholder = { Text(stringResource(R.string.buscar_servicio)) }, leadingIcon = { Icon(Icons.Rounded.Search, null) }, singleLine = true, shape = MaterialTheme.shapes.extraLarge, modifier = Modifier.fillMaxWidth())
+            com.custodiapp.campo.ui.CampoBusqueda(q, { q = it }, stringResource(R.string.buscar_servicio), Modifier.fillMaxWidth())
             androidx.compose.foundation.lazy.LazyColumn(Modifier.padding(top = 8.dp).fillMaxWidth().height(360.dp)) {
                 if (permitirNinguno) item { androidx.compose.material3.ListItem(onClick = { alElegir(null); abierto = false }, leadingContent = { Icon(Icons.Rounded.Close, null) }) { Text(stringResource(R.string.ninguno)) } }
                 val L = items.filter { q.isBlank() || it.second.lowercase().contains(q.trim().lowercase()) }

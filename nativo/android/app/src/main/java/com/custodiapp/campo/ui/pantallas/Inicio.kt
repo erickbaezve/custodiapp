@@ -197,7 +197,7 @@ fun PantallaInicio(e: Estado, abrirChat: () -> Unit = {}, reportar: (String) -> 
                         Box(Modifier.animateItem().aparecer(i + 1).padding(bottom = 10.dp)) { TarjetaServicio(s, s.rutaCorta(e.docs)) { abrir(s.id) } }
                     }
                 } else if (pestana == 2) {
-                    item(key = "busca") { OutlinedTextField(busca, { busca = it }, placeholder = { Text(stringResource(R.string.buscar_entregados)) }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp), shape = MaterialTheme.shapes.extraLarge, leadingIcon = { Icon(Icons.Rounded.Search, null) }) }
+                    item(key = "busca") { com.custodiapp.campo.ui.CampoBusqueda(busca, { busca = it }, stringResource(R.string.buscar_entregados), Modifier.fillMaxWidth().padding(bottom = 8.dp)) }
                     val E = entregados(e.docs, perfil, busca)
                     if (E.isEmpty()) item { Vacio(stringResource(R.string.sin_entregados)) }
                     itemsIndexed(E, key = { _, s -> "e" + s.id }) { i, s -> Box(Modifier.animateItem().aparecer(i)) { FilaEntregado(s, i, E.size) } }

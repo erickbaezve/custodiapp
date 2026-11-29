@@ -156,8 +156,7 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
         androidx.compose.material3.ModalBottomSheet(onDismissRequest = { nuevoChat = false }, sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                 Text(stringResource(R.string.nuevo_chat), style = MaterialTheme.typography.headlineSmallEmphasized, modifier = Modifier.padding(start = 8.dp, bottom = 12.dp))
-                OutlinedTextField(q, { q = it }, placeholder = { Text(stringResource(R.string.buscar_persona)) }, leadingIcon = { Icon(Icons.Rounded.Search, null) }, singleLine = true,
-                    shape = MaterialTheme.shapes.extraLarge, modifier = Modifier.fillMaxWidth())
+                com.custodiapp.campo.ui.CampoBusqueda(q, { q = it }, stringResource(R.string.buscar_persona), Modifier.fillMaxWidth())
                 val t = q.trim().lowercase(); val L = P.filter { t.isEmpty() || it.second.lowercase().contains(t) }
                 LazyColumn(Modifier.fillMaxWidth().padding(top = 12.dp), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     listOf(R.string.custodio, R.string.chofer).forEach { tipo ->
@@ -231,7 +230,7 @@ private fun ListaServicios(e: Estado, pend: List<Pair<String, JSONObject>>, abri
     val listas = remember(e.docs, busca) { listOf(serviciosSala(e.docs, "ruta"), com.custodiapp.campo.data.itinerario(e.docs), serviciosSala(e.docs, "entregados")).map { L -> L.filter { s ->
         q.isEmpty() || (listOf(s.numero, s.placa, s.cliente, s.origen, s.destino, s.persona("escolta"), s.persona("conductor")) + s.precintos).any { it.lowercase().contains(q) } } } }
     Column(Modifier.fillMaxSize()) {
-        Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp)) { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { androidx.compose.material3.OutlinedTextField(busca, { busca = it }, placeholder = { Text(stringResource(R.string.buscar), maxLines = 1) }, leadingIcon = { Icon(Icons.Rounded.Search, null) }, singleLine = true, modifier = Modifier.weight(1f).height(52.dp), shape = MaterialTheme.shapes.extraLarge, textStyle = MaterialTheme.typography.bodyMedium); BotonesVista() } }
+        Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp)) { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { com.custodiapp.campo.ui.CampoBusqueda(busca, { busca = it }, stringResource(R.string.buscar), Modifier.weight(1f)); BotonesVista() } }
         androidx.compose.foundation.lazy.LazyRow(Modifier.fillMaxWidth().padding(vertical = 10.dp), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(3) { k -> val sel = pager.currentPage == k
                 val fondo by androidx.compose.animation.animateColorAsState(if (sel) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh, label = "pil")

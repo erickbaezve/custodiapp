@@ -141,7 +141,7 @@
     <string name="precinto_mal">⚠ El precinto %1$s NO coincide con el registrado. Se avisó a la sala de control.</string>
     <string name="sin_precinto">Sin precinto</string>
     <string name="entregados">Entregados</string>
-    <string name="buscar_entregados">Buscar: guía, placa, cliente, ruta, fecha…</string>
+    <string name="buscar_entregados">Buscar entregados</string>
     <string name="descargar_cumplido">Descargar cumplido</string>
     <string name="ver_seguimiento">Ver seguimiento</string>
     <string name="sin_cumplido">El cumplido estará disponible cuando la sala envíe el reporte de entrega.</string>
@@ -401,7 +401,7 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="sala_mapa">Mapa</string>
     <string name="sala_chat">Chat</string>
     <string name="sala_mas">Más</string>
-    <string name="buscar_servicio">Buscar guía, placa, cliente o persona</string>
+    <string name="buscar_servicio">Guía, placa o cliente</string>
     <string name="nuevo_reporte_sala">Nuevo reporte</string>
     <string name="reporte_publicado">Reporte publicado y enviado al cliente.</string>
     <string name="equipo_servicio">Equipo del servicio</string>
@@ -448,7 +448,7 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="guardado_ok">Guardado.</string>
     <string name="acceso_ok">Acceso a la app habilitado.</string>
     <string name="sin_registros">Sin registros. Agregue el primero.</string>
-    <string name="buscar_registro">Buscar por nombre, documento, placa o empresa</string>
+    <string name="buscar_registro">Nombre, documento o placa</string>
     <string name="con_acceso">Con acceso a la app</string>
     <string name="no_disponible">No disponible</string>
     <string name="sin_permiso_registros">Su usuario no puede cambiar registros.</string>
@@ -512,7 +512,7 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="lugar_salida">Salida</string>
     <string name="lugar_destino">Destino</string>
     <string name="nuevo_chat">Nuevo chat</string>
-    <string name="buscar_persona">Buscar custodio o chofer</string>
+    <string name="buscar_persona">Buscar persona</string>
     <string name="revisar_editar">Revisar y editar</string>
     <string name="aprobar_cambios">Aprobar con los cambios</string>
     <string name="guardar_cambios">Guardar cambios</string>
@@ -548,4 +548,5 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="buscar">Buscar</string>
     <string name="agregar_precinto">Agregar precinto</string>
     <string name="precinto_n">Precinto %1$d</string>
+    <string name="buscar_destinatario">Buscar destinatario</string>
 </resources>
