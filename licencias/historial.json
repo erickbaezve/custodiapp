@@ -1,5 +1,9 @@
 [
 {
+"v": "v421 · 1.9.103",
+"t": "**Passkey dentro de la app.** Coordinadores, operadores y visitantes entran a la app con su huella, rostro o PIN (passkey); si no tienen, la app les pide registrarla al entrar, igual que la web. El servidor publica el vínculo con la app (`/.well-known/assetlinks.json`). En Nginx agregue la regla de `docs/HARDENING.md`. App 1.5.22 y 1.5.23: vista compacta, ventanas a lo ancho, nuevo reporte universal, formulario de servicio completo, ingreso con logo e idioma, cumplido del visitante."
+},
+{
 "v": "v420 · 1.9.102",
 "t": "**Fotos al corregir un reporte.** El custodio o la sala pueden agregar fotos al corregir un reporte pendiente. App 1.5.18: mapa con la ruta trazada y la ubicación del GPS en vivo, GPS del custodio o chofer en los reportes, «Mi perfil» para coordinador y operador, botón de turno arriba."
 },
