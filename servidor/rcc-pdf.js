@@ -20,7 +20,13 @@ function pdfFijar(root){var im=[].slice.call(root.querySelectorAll("img"));
       var bx=sv.getBoundingClientRect(),g=document.createElement("img");g.className="barras";g.alt=sv.getAttribute("aria-label")||"";g.src=c.toDataURL("image/png");g.style.cssText="display:block;width:"+(Math.round(bx.width)||190)+"px;height:"+(Math.round(bx.height)||34)+"px;border-radius:3px;background:#fff";sv.parentNode.replaceChild(g,sv)});
     return Promise.all([].slice.call(root.querySelectorAll("img.barras")).map(function(i){return i.decode?i.decode().catch(function(){}):0}))})}
 function pdfImgsData(root){var im=[].slice.call(root.querySelectorAll("img"));return Promise.all(im.map(pdfImgUna)).then(function(){return Promise.all(im.map(function(i){return i.complete?0:new Promise(function(r){i.onload=i.onerror=r})}))})}
-function pdfClonarEstilos(src,dst){var cs=(src.ownerDocument.defaultView||window).getComputedStyle(src),t="";for(var k=0;k<cs.length;k++){var p=cs[k];t+=p+":"+cs.getPropertyValue(p)+";"}dst.setAttribute("style",t);var a=src.children,b=dst.children;for(var j=0;j<a.length&&j<b.length;j++)pdfClonarEstilos(a[j],b[j])}
+/* 1.9.107 (capturas del dueño: textos encimados y fuera del margen en el cumplido, el reporte y la trazabilidad): el documento se dibuja
+   como imagen y ahí no están las fuentes web; con otra fuente el texto ocupa más y se salía de las alturas fijas copiadas. Ahora
+   (1) todo el documento usa fuentes del sistema que existen en todos los teléfonos y computadores (pdfFuentes), y (2) a los cuadros con
+   texto no se les copia la altura calculada: crecen con su contenido si la letra sale más ancha. */
+var PDF_ALTO=/^(height|min-height|max-height|block-size|min-block-size|max-block-size)$/;
+function pdfFuentes(root){var w=root.ownerDocument.defaultView||window;[root].concat([].slice.call(root.querySelectorAll("*"))).forEach(function(n){var f=w.getComputedStyle(n).fontFamily||"";n.style.setProperty("font-family",/mono|courier|consolas/i.test(f)?'"Courier New",Courier,monospace':'Arial,Helvetica,sans-serif',"important")})}
+function pdfClonarEstilos(src,dst){var cs=(src.ownerDocument.defaultView||window).getComputedStyle(src),t="",fijo=/^(IMG|SVG|CANVAS|IFRAME|svg|image|path|rect|g)$/.test(src.tagName)||!!(src.style&&src.style.height);for(var k=0;k<cs.length;k++){var p=cs[k];if(!fijo&&PDF_ALTO.test(p))continue;t+=p+":"+cs.getPropertyValue(p)+";"}dst.setAttribute("style",t);var a=src.children,b=dst.children;for(var j=0;j<a.length&&j<b.length;j++)pdfClonarEstilos(a[j],b[j])}
 function pdfBytes(u){var b=atob(u.split(",")[1]),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
 function pdfArmar(pags,wpx){var enc=new TextEncoder(),W=612,H=792,parts=[],off=0,xr=[];
   function put(x){var u=typeof x==="string"?enc.encode(x):x;parts.push(u);off+=u.length}
@@ -55,7 +61,7 @@ function pdfDibujar(svg,WPX,H){return new Promise(function(ok,ko){var im=new Ima
 /* html: texto HTML del documento; devuelve Promise con los bytes del PDF (hoja carta, varias páginas) */
 function pdfDesdeHtml(html){var WPX=816,PH=Math.round(WPX*792/612),MG=34,fr=null;
   var fin=function(){try{fr&&fr.remove()}catch(e){}};
-  return pdfMarco(WPX).then(function(f){fr=f;var d=f.contentDocument,box=d.createElement("div");box.id="printArea";box.className="pdfoff pdfdoc";box.style.cssText="display:block;width:"+WPX+"px;background:#fff;color:#16202b;padding:"+MG+"px 40px;box-sizing:border-box;margin:0;overflow:hidden";box.innerHTML=html;d.body.appendChild(box);pdfTraducir(box);
+  return pdfMarco(WPX).then(function(f){fr=f;var d=f.contentDocument,box=d.createElement("div");box.id="printArea";box.className="pdfoff pdfdoc";box.style.cssText="display:block;width:"+WPX+"px;background:#fff;color:#16202b;padding:"+MG+"px 40px;box-sizing:border-box;margin:0;overflow:hidden";box.innerHTML=html;d.body.appendChild(box);pdfTraducir(box);pdfFuentes(box);
     return pdfSvgImgs(box).then(function(){return pdfImgsData(box)}).then(function(){return pdfFijar(box)}).then(function(){return new Promise(function(r){setTimeout(r,150)})}).then(function(){
       var H=Math.max(box.scrollHeight,200),Y=pdfCortes(box),cl=box.cloneNode(true);pdfClonarEstilos(box,cl);cl.setAttribute("xmlns","http://www.w3.org/1999/xhtml");cl.style.position="static";cl.style.left="0";cl.style.top="0";
       var xml=new XMLSerializer().serializeToString(cl),svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+WPX+'" height="'+H+'"><foreignObject x="0" y="0" width="100%" height="100%">'+xml+'</foreignObject></svg>';

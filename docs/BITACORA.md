@@ -17,6 +17,7 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 - **Web**: `propTomar` antes de aprobar y de «no enviar»; panel del custodio: «Ya estoy en el punto de salida» (mismo texto que la app), `enSalida`, «Reanudar marcha» como botón principal en una parada.
 - **App 1.5.36**: `textosMinuta` (igual a `turnoTextos` de la web); `enOrigen` con `enSalida`; `MapaSinSenal` (ruta de `nav_ruta` en archivo y mosaicos zoom 11–15 del corredor, tope 2500) y la navegación usa la ruta guardada sin señal; aviso «Mapa de la ruta guardado».
 - **Paradas**: ya iguales en todos (1.9.106: `paradaProx` con la parada activa en web y app; la sala usa la misma función).
+- **PDF (capturas del dueño: textos encimados y fuera del margen en trazabilidad, cumplido y reporte)**: el documento se dibuja como imagen (SVG) y ahí no están las fuentes web: en el teléfono la letra salía más ancha y el texto se pasaba de las alturas fijas copiadas. Ahora `pdfFuentes` pone Arial/Courier (del sistema) antes de medir y `pdfClonarEstilos` no copia la altura calculada de los cuadros con texto. Además: franja azul de la trazabilidad con ajuste de línea, título «TRAZABILIDAD GPS» sin partirse, filas de paradas y de novedades del cumplido con columnas que no se montan.
 - **Pruebas**: `v19107_revision_unica.js` 9/9; app `Minuta1536Test` 3/3.
 - **Pendiente**: OpenStreetMap no permite descargas masivas de mosaicos; con muchos camiones conviene un servidor de mapas propio (se puede configurar como el de rutas).
 
