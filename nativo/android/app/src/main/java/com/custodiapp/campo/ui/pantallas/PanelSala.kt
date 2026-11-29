@@ -210,21 +210,11 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
                 else -> ListaServicios(e, pend, abrir)
             }
             // 1.5.5: menú flotante en píldora, igual al del custodio y chofer (la elegida muestra su nombre)
-            androidx.compose.material3.HorizontalFloatingToolbar(expanded = true, colors = androidx.compose.material3.FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
-                modifier = Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(start = 16.dp, bottom = 16.dp)) {
-                secciones.forEach { k ->
-                    val n = when (k) { "aprobar" -> pend.size; "chat" -> chats.sumOf { it.noLeido }; "mas" -> fichas.size; else -> 0 }
-                    val sel = sec == k
-                    val fondo by androidx.compose.animation.animateColorAsState(if (sel) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = .14f) else Color.Transparent, label = "sec")
-                    val txt = stringResource(when (k) { "servicios" -> R.string.sala_servicios; "aprobar" -> R.string.sala_aprobar; "mapa" -> R.string.sala_mapa; "chat" -> R.string.sala_chat; else -> R.string.sala_mas })
-                    androidx.compose.material3.Surface(onClick = { sec = k }, shape = MaterialTheme.shapes.extraLarge, color = fondo, modifier = Modifier.animateContentSize()) {
-                        Row(Modifier.padding(horizontal = if (sel) 12.dp else 9.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            BadgedBox(badge = { if (n > 0) Badge { Text(n.toString()) } }) { Icon(when (k) { "servicios" -> Icons.Rounded.LocalShipping; "aprobar" -> Icons.Rounded.TaskAlt; "mapa" -> Icons.Rounded.Map; "chat" -> Icons.AutoMirrored.Rounded.Chat; else -> Icons.Rounded.MoreHoriz }, txt) }
-                            if (sel) { Spacer(Modifier.width(6.dp)); Text(txt, style = MaterialTheme.typography.labelLargeEmphasized, maxLines = 1) }
-                        }
-                    }
-                }
-            }
+            com.custodiapp.campo.ui.BarraTelegram(secciones.map { k ->
+                com.custodiapp.campo.ui.ItemBarra(when (k) { "servicios" -> Icons.Rounded.LocalShipping; "aprobar" -> Icons.Rounded.TaskAlt; "mapa" -> Icons.Rounded.Map; "chat" -> Icons.AutoMirrored.Rounded.Chat; else -> Icons.Rounded.MoreHoriz },
+                    stringResource(when (k) { "servicios" -> R.string.sala_servicios; "aprobar" -> R.string.sala_aprobar; "mapa" -> R.string.sala_mapa; "chat" -> R.string.sala_chat; else -> R.string.sala_mas }),
+                    when (k) { "aprobar" -> pend.size; "chat" -> chats.sumOf { it.noLeido }; "mas" -> fichas.size; else -> 0 }) },
+                secciones.indexOf(sec), { sec = secciones[it] }, Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(start = 12.dp, end = 84.dp, bottom = 16.dp).fillMaxWidth())
         }
     }
     }

@@ -7,6 +7,11 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 
 
 
+## App 1.5.14 · 29 de noviembre de 2026 (Claude) — Barra inferior como la de Telegram
+
+- **Pedido**: «el menú flotante como el de Telegram, en todos los paneles, con el botón + a la derecha cumpliendo su función en cada panel».
+- `ui/BarraInferior.kt` (`BarraTelegram`): píldora con sombra, cada sección con ícono y nombre, la elegida en una píldora del color del tema, contadores en rojo. Se usa en el custodio (Servicios, Reportes, Entregados; el «+» sigue abriendo el menú para reportar) y en la sala (Servicios, Aprobar, Mapa, Chat, Más; el «+» crea un servicio o, en Chat, abre «Nuevo chat»). Ocupa el ancho dejando lugar al «+».
+
 ## App 1.5.13 · 29 de noviembre de 2026 (Claude) — Pestañas en píldora que se deslizan
 
 - **Pedido**: «el menú de arriba me gusta, pero más como el de Telegram o WhatsApp, que se mueva al deslizar el dedo».

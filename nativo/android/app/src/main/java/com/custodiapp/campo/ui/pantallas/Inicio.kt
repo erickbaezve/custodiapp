@@ -226,7 +226,7 @@ fun PantallaInicio(e: Estado, abrirChat: () -> Unit = {}, reportar: (String) -> 
                 }
             }
             val pend = propuestas(e.docs, Campo.almacen.uid).count { it.second.optString("rev") == "pendiente" }
-            BarraFlotante(pestana, { pestana = it }, barra, pend, Modifier.align(Alignment.BottomStart).padding(start = 16.dp, bottom = pad.calculateBottomPadding() + 16.dp))
+            BarraFlotante(pestana, { pestana = it }, barra, pend, Modifier.align(Alignment.BottomStart).padding(start = 12.dp, end = 84.dp, bottom = pad.calculateBottomPadding() + 16.dp).fillMaxWidth())
             // 1.3.1: el «+» abre un menú (FAB Menu de Material 3 Expressive) para elegir a qué servicio hacerle el reporte
             MenuReporte(servicios, e, reportar, abrirChat, fabAbierto, Modifier.align(Alignment.BottomEnd).padding(end = 8.dp, bottom = pad.calculateBottomPadding()))
         }
@@ -334,24 +334,9 @@ private fun FilaEntregado(s: Servicio, i: Int, n: Int) {
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
 private fun BarraFlotante(pestana: Int, elegir: (Int) -> Unit, barra: androidx.compose.material3.FloatingToolbarScrollBehavior, pendientes: Int, modifier: Modifier) {
-    androidx.compose.material3.HorizontalFloatingToolbar(
-        expanded = true, modifier = modifier, scrollBehavior = barra,
-        colors = androidx.compose.material3.FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
-    ) {
-        listOf(Triple(Icons.Rounded.LocalShipping, R.string.servicios_tab, 0), Triple(Icons.Rounded.Inbox, R.string.reportes_tab, 1), Triple(Icons.Rounded.TaskAlt, R.string.entregados, 2)).forEach { (ic, txt, i) ->
-            val sel = pestana == i
-            val fondo by androidx.compose.animation.animateColorAsState(if (sel) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = .14f) else androidx.compose.ui.graphics.Color.Transparent, label = "pest")
-            val (fP, eP) = com.custodiapp.campo.ui.rememberRebote()
-            com.custodiapp.campo.ui.ConAyuda(stringResource(txt)) {
-                androidx.compose.material3.Surface(onClick = { elegir(i) }, shape = MaterialTheme.shapes.extraLarge, color = fondo, interactionSource = fP, modifier = eP.animateContentSize(androidx.compose.animation.core.spring(dampingRatio = 0.7f, stiffness = 500f))) {
-                    Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        androidx.compose.material3.BadgedBox(badge = { if (i == 1 && pendientes > 0) androidx.compose.material3.Badge { Text("$pendientes") } }) { Icon(ic, stringResource(txt)) }
-                        if (sel) { Spacer(Modifier.width(6.dp)); Text(stringResource(txt), style = MaterialTheme.typography.labelLargeEmphasized, maxLines = 1) }
-                    }
-                }
-            }
-        }
-    }
+    // 1.5.14: como la barra de Telegram (ícono y nombre en cada sección)
+    com.custodiapp.campo.ui.BarraTelegram(listOf(com.custodiapp.campo.ui.ItemBarra(Icons.Rounded.LocalShipping, stringResource(R.string.servicios_tab)),
+        com.custodiapp.campo.ui.ItemBarra(Icons.Rounded.Inbox, stringResource(R.string.reportes_tab), pendientes), com.custodiapp.campo.ui.ItemBarra(Icons.Rounded.TaskAlt, stringResource(R.string.entregados))), pestana, elegir, modifier)
 }
 
 /** FAB Menu: el «+» se transforma en «×» y despliega un elemento por servicio (ruta, guía y placa) y el chat con la sala. */
