@@ -55,10 +55,10 @@ internal fun CampoLista(valor: String, cambiar: (String) -> Unit, etiqueta: Stri
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun DialogoNuevoServicio(e: Estado, aviso: SnackbarHostState, editar: Servicio? = null, cerrar: () -> Unit) {
-    val d0 = editar?.d
+fun DialogoNuevoServicio(e: Estado, aviso: SnackbarHostState, editar: Servicio? = null, pre: org.json.JSONObject? = null, creado: (String, String) -> Unit = { _, _ -> }, cerrar: () -> Unit) {
+    val d0 = editar?.d ?: pre?.let { p -> org.json.JSONObject().put("cliente", p.optString("cliente")).put("origen", p.optString("origen")).put("destino", p.optString("destino")).put("salidaProg", p.optString("fecha")).put("carga", p.optString("carga")).put("observaciones", listOf(p.optString("notas"), p.optString("contacto")).filter { it.isNotBlank() }.joinToString(" · ")) }
     val ctx = LocalContext.current; val alc = rememberCoroutineScope(); val ok = stringResource(R.string.servicio_creado)
-    var cliente by remember { mutableStateOf(d0?.optString("cliente").orEmpty()) }; var numero by remember { mutableStateOf(d0?.optString("numero").orEmpty()) }; var guiaPropia by remember { mutableStateOf(d0 != null) }
+    var cliente by remember { mutableStateOf(d0?.optString("cliente").orEmpty()) }; var numero by remember { mutableStateOf(d0?.optString("numero").orEmpty()) }; var guiaPropia by remember { mutableStateOf(editar != null) }
     var origen by remember { mutableStateOf(d0?.optString("origen").orEmpty()) }; var destino by remember { mutableStateOf(d0?.optString("destino").orEmpty()) }; var ruta by remember { mutableStateOf("") }
     var fecha by remember { mutableStateOf(d0?.optString("salidaProg")?.take(10)?.takeIf { it.length == 10 } ?: java.time.LocalDate.now().toString()) }; var hora by remember { mutableStateOf(d0?.optString("salidaProg")?.takeIf { it.length >= 16 }?.substring(11, 16).orEmpty()) }
     val precL = remember { mutableStateListOf<String>().apply { addAll(lista(d0?.opt("precintos")).ifEmpty { listOf("") }) } }; val precintos = precL.filter { it.isNotBlank() }.joinToString(","); var sinPrecinto by remember { mutableStateOf(d0?.optBoolean("sinPrecinto") == true) }; var carga by remember { mutableStateOf(d0?.optString("carga").orEmpty()) }; var obs by remember { mutableStateOf(d0?.optString("observaciones").orEmpty()) }
@@ -94,7 +94,7 @@ fun DialogoNuevoServicio(e: Estado, aviso: SnackbarHostState, editar: Servicio? 
         val sp = if (Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(fecha)) fecha + "T" + (if (Regex("^\\d{2}:\\d{2}$").matches(hora)) hora else "00:00") else ""
         val o = armarServicio(e.docs, numero, cliente, origen, destino, sp, precintos, cam, esc, con, carga, obs, ahoraIso(), tk)
         val c = completarServicio(e.docs, o, paradas.toList(), man.toList(), fotosPrevias + fotos.map { it.first }, sinPrecinto)
-        if (editar != null) Campo.actualizarServicio(editar.id, cambiosEdicion(c)) else Campo.guardarRegistro("servicios", null, c)
+        if (editar != null) Campo.actualizarServicio(editar.id, cambiosEdicion(c)) else creado(Campo.guardarRegistro("servicios", null, c), c.optString("numero"))
         cerrar(); alc.launch { aviso.showSnackbar(if (editar != null) ctx.getString(R.string.servicio_guardado) else ok) }
     }
     Dialog(onDismissRequest = cerrar, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {

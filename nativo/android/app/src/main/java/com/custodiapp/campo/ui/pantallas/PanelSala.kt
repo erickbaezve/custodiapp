@@ -97,6 +97,8 @@ import com.custodiapp.campo.data.fichasPendientes
 import com.custodiapp.campo.data.inicioRuta
 import com.custodiapp.campo.data.mensajes
 import com.custodiapp.campo.data.parCoords
+import androidx.compose.material.icons.rounded.BarChart
+import androidx.compose.material.icons.rounded.Inbox
 import androidx.compose.foundation.background
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.ui.draw.clip
@@ -175,12 +177,17 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
     // 1.5.12: menú lateral (hamburguesa) como el del custodio, con lo de la sala
     val cajon = androidx.compose.material3.rememberDrawerState(androidx.compose.material3.DrawerValue.Closed); val alcM = rememberCoroutineScope(); val ctxM = LocalContext.current
     var catM by remember { mutableStateOf<String?>(null) }; catM?.let { PantallaCatalogo(e, it) { catM = null } }
+    var verSol by remember { mutableStateOf(false) }; var verAna by remember { mutableStateOf(false) }; var pedir by remember { mutableStateOf(false) }
+    if (verSol) PantallaSolicitudes(e, aviso) { verSol = false }; if (verAna) PantallaAnalitica(e) { verAna = false }; if (pedir) DialogoSolicitar(e, aviso) { pedir = false }
+    val nSol = remember(e.docs) { solicitudes(e.docs).count { it.second.optString("estado") == "pendiente" } }
     androidx.compose.material3.ModalNavigationDrawer(drawerState = cajon, drawerContent = {
         MenuLateral(e, cerrar = { alcM.launch { cajon.close() } }, misDatos = {}, chat = {}, sincronizar = { alcM.launch { Campo.sincronizar() } }, salir = salir, cambiarIdioma = {}, sala = true, extras = {
             fun ir(f: () -> Unit) { alcM.launch { cajon.close() }; f() }
             if (!visitante) {
                 Item(Icons.Rounded.TaskAlt, stringResource(R.string.sala_aprobar), insignia = if (pend.isNotEmpty()) pend.size.toString() else null) { ir { sec = "aprobar" } }
                 Item(Icons.AutoMirrored.Rounded.Chat, stringResource(R.string.sala_chat), insignia = chats.sumOf { it.noLeido }.takeIf { it > 0 }?.toString()) { ir { sec = "chat" } }
+                Item(Icons.Rounded.Inbox, stringResource(R.string.solicitudes), insignia = if (nSol > 0) nSol.toString() else null) { ir { verSol = true } }
+                Item(Icons.Rounded.BarChart, stringResource(R.string.analitica)) { ir { verAna = true } }
                 Item(androidx.compose.material.icons.Icons.Rounded.Shield, stringResource(R.string.reg_custodios)) { ir { registros("custodios") } }
                 Item(Icons.Rounded.Badge, stringResource(R.string.reg_choferes)) { ir { registros("choferes") } }
                 Item(Icons.Rounded.LocalShipping, stringResource(R.string.reg_camiones)) { ir { registros("camiones") } }
@@ -188,6 +195,7 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
                 Item(Icons.Rounded.Email, stringResource(R.string.reg_destinatarios)) { ir { catM = "destinatarios" } }
                 Item(Icons.Rounded.Badge, stringResource(R.string.cambios_datos), insignia = if (fichas.isNotEmpty()) fichas.size.toString() else null) { ir { sec = "mas" } }
             }
+            if (visitante) Item(Icons.Rounded.Add, stringResource(R.string.solicitar_servicio)) { ir { pedir = true } }
             Item(Icons.AutoMirrored.Rounded.OpenInNew, stringResource(R.string.abrir_web)) { ir { try { ctxM.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Campo.almacen.servidor))) } catch (x: Exception) {} } }
         })
     }) {
@@ -197,7 +205,6 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
                 Text(Campo.almacen.nombre + " · " + stringResource(when (rol) { "admin" -> R.string.rol_admin; "operador" -> R.string.rol_operador; else -> R.string.rol_visitante }) +
                     (if (visitante) " · " + stringResource(R.string.solo_lectura) else ""), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } }) },
-        floatingActionButton = { if (!visitante) androidx.compose.material3.FloatingActionButton(onClick = { if (sec == "chat") nuevoChat = true else nuevo = true }, containerColor = Tono.morado, contentColor = Color.White) { Icon(Icons.Rounded.Add, stringResource(if (sec == "chat") R.string.nuevo_chat else R.string.nuevo_servicio)) } },
         snackbarHost = { SnackbarHost(aviso) },
     ) { pad ->
         Box(Modifier.fillMaxSize().padding(top = pad.calculateTopPadding())) {
@@ -209,11 +216,16 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
                 else -> ListaServicios(e, pend, abrir)
             }
             // 1.5.5: menú flotante en píldora, igual al del custodio y chofer (la elegida muestra su nombre)
+            // 1.5.16: barra y «+» en la misma fila, misma altura (56 dp) y misma base
+            Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(start = 12.dp, end = 12.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             com.custodiapp.campo.ui.BarraTelegram(secciones.map { k ->
                 com.custodiapp.campo.ui.ItemBarra(when (k) { "servicios" -> Icons.Rounded.LocalShipping; "aprobar" -> Icons.Rounded.TaskAlt; "mapa" -> Icons.Rounded.Map; "chat" -> Icons.AutoMirrored.Rounded.Chat; else -> Icons.Rounded.MoreHoriz },
                     stringResource(when (k) { "servicios" -> R.string.sala_servicios; "aprobar" -> R.string.sala_aprobar; "mapa" -> R.string.sala_mapa; "chat" -> R.string.sala_chat; else -> R.string.sala_mas }),
                     when (k) { "aprobar" -> pend.size; "chat" -> chats.sumOf { it.noLeido }; "mas" -> fichas.size; else -> 0 }) },
-                secciones.indexOf(sec), { sec = secciones[it] }, Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(start = 12.dp, end = 84.dp, bottom = 16.dp).fillMaxWidth())
+                secciones.indexOf(sec), { sec = secciones[it] }, Modifier.weight(1f))
+            if (!visitante) androidx.compose.material3.FloatingActionButton(onClick = { if (sec == "chat") nuevoChat = true else nuevo = true }, containerColor = Tono.morado, contentColor = Color.White, shape = androidx.compose.foundation.shape.CircleShape, modifier = Modifier.size(56.dp)) {
+                Icon(Icons.Rounded.Add, stringResource(if (sec == "chat") R.string.nuevo_chat else R.string.nuevo_servicio)) }
+            }
         }
     }
     }

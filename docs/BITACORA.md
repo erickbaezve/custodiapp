@@ -7,6 +7,14 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 
 
 
+## App 1.5.16 · 29 de noviembre de 2026 (Claude) — Barra alineada con el «+», solicitudes, analítica y solicitar servicio
+
+- **Pedidos**: «alinea el menú flotante con el botón +, sin diferencia de espacio ni tamaño»; «¿qué menús adicionales de la web para operador y coordinador?».
+- Barra y «+» con la misma altura (56 dp) y la misma base: en la sala van en una sola fila; el «+» del custodio pasa a redondo y morado como el de la sala.
+- **Solicitudes de clientes** (`Solicitudes.kt`, menú lateral con contador): pendientes primero; «Crear servicio» abre «Nuevo servicio» con cliente, ruta, fecha, carga y notas ya puestos y deja la solicitud aceptada con el número; «Rechazar» con motivo (lo ve el cliente).
+- **Analítica** (menú lateral): en ruta, programados, con novedad, por aprobar, entregados hoy y del mes, y clientes del mes.
+- **Visitante: «Solicitar servicio»** (menú lateral): empresa de sus empresas, salida, destino, fecha, carga, camiones, contacto y notas; el servidor ya lo permitía (portal del cliente).
+
 ## App 1.5.15 · 29 de noviembre de 2026 (Claude) — Buscadores iguales y compactos
 
 - **Pedido**: «revisa todos los labels de búsqueda, algunos están muy grandes».

@@ -549,4 +549,23 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="agregar_precinto">Add seal</string>
     <string name="precinto_n">Seal %1$d</string>
     <string name="buscar_destinatario">Search recipient</string>
+    <string name="solicitudes">Client requests</string>
+    <string name="sin_solicitudes">No pending requests.</string>
+    <string name="crear_servicio">Create service</string>
+    <string name="sol_pendiente">Pending</string>
+    <string name="sol_aceptada">Accepted</string>
+    <string name="sol_rechazada">Rejected</string>
+    <string name="camiones_n">%1$d trucks</string>
+    <string name="solicitar_servicio">Request service</string>
+    <string name="solicitud_enviada">Request sent. The control room will confirm it.</string>
+    <string name="fecha_salida">Departure date</string>
+    <string name="num_camiones">Trucks</string>
+    <string name="notas">Notes</string>
+    <string name="analitica">Analytics</string>
+    <string name="este_mes">This month</string>
+    <string name="con_novedad">With incident</string>
+    <string name="top_clientes">Clients this month</string>
+    <string name="entregados_hoy">Delivered today</string>
+    <string name="entregados_mes">Delivered this month</string>
+    <string name="err_sol">Enter the company, origin and destination.</string>
 </resources>

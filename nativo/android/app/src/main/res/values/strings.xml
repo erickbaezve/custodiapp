@@ -549,4 +549,23 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="agregar_precinto">Agregar precinto</string>
     <string name="precinto_n">Precinto %1$d</string>
     <string name="buscar_destinatario">Buscar destinatario</string>
+    <string name="solicitudes">Solicitudes de clientes</string>
+    <string name="sin_solicitudes">Sin solicitudes pendientes.</string>
+    <string name="crear_servicio">Crear servicio</string>
+    <string name="sol_pendiente">Pendiente</string>
+    <string name="sol_aceptada">Aceptada</string>
+    <string name="sol_rechazada">Rechazada</string>
+    <string name="camiones_n">%1$d camiones</string>
+    <string name="solicitar_servicio">Solicitar servicio</string>
+    <string name="solicitud_enviada">Solicitud enviada. La sala de control se la confirmará.</string>
+    <string name="fecha_salida">Fecha de salida</string>
+    <string name="num_camiones">Camiones</string>
+    <string name="notas">Notas</string>
+    <string name="analitica">Analítica</string>
+    <string name="este_mes">Este mes</string>
+    <string name="con_novedad">Con novedad</string>
+    <string name="top_clientes">Clientes del mes</string>
+    <string name="entregados_hoy">Entregados hoy</string>
+    <string name="entregados_mes">Entregados este mes</string>
+    <string name="err_sol">Indique la empresa, el origen y el destino.</string>
 </resources>

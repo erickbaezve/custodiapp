@@ -348,9 +348,9 @@ private fun MenuReporte(servicios: List<Servicio>, e: Estado, reportar: (String)
     androidx.compose.material3.FloatingActionButtonMenu(
         expanded = abierto, modifier = modifier, horizontalAlignment = Alignment.End,
         button = {
-            androidx.compose.material3.ToggleFloatingActionButton(checked = abierto, onCheckedChange = { abierto = it }) {
+            androidx.compose.material3.ToggleFloatingActionButton(checked = abierto, onCheckedChange = { abierto = it }, containerColor = { com.custodiapp.campo.ui.Tono.morado }, containerCornerRadius = { 28.dp }) {
                 val giro = checkedProgress * 135f
-                Icon(Icons.Rounded.Add, stringResource(if (abierto) R.string.cancelar else R.string.nuevo_reporte), Modifier.graphicsLayer { rotationZ = giro })
+                Icon(Icons.Rounded.Add, stringResource(if (abierto) R.string.cancelar else R.string.nuevo_reporte), Modifier.graphicsLayer { rotationZ = giro }, tint = androidx.compose.ui.graphics.Color.White)
             }
         },
     ) {

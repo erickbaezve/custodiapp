@@ -2698,5 +2698,100 @@
 "Buscar destinatario",
 "Search recipient",
 "Buscar destinatário"
+],
+"solicitudes": [
+"Solicitudes de clientes",
+"Client requests",
+"Solicitações de clientes"
+],
+"sin_solicitudes": [
+"Sin solicitudes pendientes.",
+"No pending requests.",
+"Sem solicitações pendentes."
+],
+"crear_servicio": [
+"Crear servicio",
+"Create service",
+"Criar serviço"
+],
+"sol_pendiente": [
+"Pendiente",
+"Pending",
+"Pendente"
+],
+"sol_aceptada": [
+"Aceptada",
+"Accepted",
+"Aceita"
+],
+"sol_rechazada": [
+"Rechazada",
+"Rejected",
+"Recusada"
+],
+"camiones_n": [
+"%1$d camiones",
+"%1$d trucks",
+"%1$d caminhões"
+],
+"solicitar_servicio": [
+"Solicitar servicio",
+"Request service",
+"Solicitar serviço"
+],
+"solicitud_enviada": [
+"Solicitud enviada. La sala de control se la confirmará.",
+"Request sent. The control room will confirm it.",
+"Solicitação enviada. A central confirmará."
+],
+"fecha_salida": [
+"Fecha de salida",
+"Departure date",
+"Data de saída"
+],
+"num_camiones": [
+"Camiones",
+"Trucks",
+"Caminhões"
+],
+"notas": [
+"Notas",
+"Notes",
+"Notas"
+],
+"analitica": [
+"Analítica",
+"Analytics",
+"Análise"
+],
+"este_mes": [
+"Este mes",
+"This month",
+"Este mês"
+],
+"con_novedad": [
+"Con novedad",
+"With incident",
+"Com ocorrência"
+],
+"top_clientes": [
+"Clientes del mes",
+"Clients this month",
+"Clientes do mês"
+],
+"entregados_hoy": [
+"Entregados hoy",
+"Delivered today",
+"Entregues hoje"
+],
+"entregados_mes": [
+"Entregados este mes",
+"Delivered this month",
+"Entregues este mês"
+],
+"err_sol": [
+"Indique la empresa, el origen y el destino.",
+"Enter the company, origin and destination.",
+"Informe a empresa, a origem e o destino."
 ]
 }

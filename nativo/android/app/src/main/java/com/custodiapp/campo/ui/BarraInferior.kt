@@ -23,18 +23,18 @@ data class ItemBarra(val icono: ImageVector, val texto: String, val insignia: In
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun BarraTelegram(items: List<ItemBarra>, elegida: Int, elegir: (Int) -> Unit, modifier: Modifier = Modifier) {
-    Surface(modifier, shape = RoundedCornerShape(36.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, shadowElevation = 6.dp, tonalElevation = 2.dp) {
-        Row(Modifier.padding(horizontal = 6.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+    Surface(modifier.height(56.dp), shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, shadowElevation = 6.dp, tonalElevation = 2.dp) {
+        Row(Modifier.fillMaxHeight().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             items.forEachIndexed { i, it ->
                 val sel = i == elegida
                 val fondo by animateColorAsState(if (sel) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent, label = "barra")
                 val tinta = if (sel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                Surface(onClick = { elegir(i) }, shape = RoundedCornerShape(28.dp), color = fondo, modifier = Modifier.weight(1f)) {
-                    Column(Modifier.padding(horizontal = 2.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Surface(onClick = { elegir(i) }, shape = RoundedCornerShape(24.dp), color = fondo, modifier = Modifier.weight(1f).fillMaxHeight()) {
+                    Column(Modifier.padding(horizontal = 2.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                         BadgedBox(badge = { if (it.insignia > 0) Badge(containerColor = Tono.rojo, contentColor = Color.White) { Text(if (it.insignia > 99) "99+" else it.insignia.toString()) } }) {
-                            Icon(it.icono, it.texto, tint = tinta, modifier = Modifier.size(24.dp))
+                            Icon(it.icono, it.texto, tint = tinta, modifier = Modifier.size(22.dp))
                         }
-                        Text(it.texto, style = if (sel) MaterialTheme.typography.labelMediumEmphasized else MaterialTheme.typography.labelMedium, color = tinta, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(it.texto, style = if (sel) MaterialTheme.typography.labelSmallEmphasized else MaterialTheme.typography.labelSmall, color = tinta, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }

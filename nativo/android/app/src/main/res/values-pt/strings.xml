@@ -549,4 +549,23 @@ App do escolta e do motorista. Seus relatórios, fotos e localização chegam à
     <string name="agregar_precinto">Adicionar lacre</string>
     <string name="precinto_n">Lacre %1$d</string>
     <string name="buscar_destinatario">Buscar destinatário</string>
+    <string name="solicitudes">Solicitações de clientes</string>
+    <string name="sin_solicitudes">Sem solicitações pendentes.</string>
+    <string name="crear_servicio">Criar serviço</string>
+    <string name="sol_pendiente">Pendente</string>
+    <string name="sol_aceptada">Aceita</string>
+    <string name="sol_rechazada">Recusada</string>
+    <string name="camiones_n">%1$d caminhões</string>
+    <string name="solicitar_servicio">Solicitar serviço</string>
+    <string name="solicitud_enviada">Solicitação enviada. A central confirmará.</string>
+    <string name="fecha_salida">Data de saída</string>
+    <string name="num_camiones">Caminhões</string>
+    <string name="notas">Notas</string>
+    <string name="analitica">Análise</string>
+    <string name="este_mes">Este mês</string>
+    <string name="con_novedad">Com ocorrência</string>
+    <string name="top_clientes">Clientes do mês</string>
+    <string name="entregados_hoy">Entregues hoje</string>
+    <string name="entregados_mes">Entregues este mês</string>
+    <string name="err_sol">Informe a empresa, a origem e o destino.</string>
 </resources>
