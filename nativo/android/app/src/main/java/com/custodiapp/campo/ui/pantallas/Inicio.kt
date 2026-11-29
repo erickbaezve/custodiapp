@@ -119,7 +119,7 @@ import org.json.JSONObject
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun PantallaInicio(e: Estado, abrirChat: () -> Unit = {}, reportar: (String) -> Unit = {}, misDatos: () -> Unit = {}, cambiarIdioma: (String) -> Unit = {}, menuAbierto: Boolean = false, fabAbierto: Boolean = false, abrir: (String) -> Unit) {
+fun PantallaInicio(e: Estado, abrirChat: () -> Unit = {}, reportar: (String) -> Unit = {}, misDatos: () -> Unit = {}, cambiarIdioma: (String) -> Unit = {}, menuAbierto: Boolean = false, fabAbierto: Boolean = false, pestana0: Int = 0, abrir: (String) -> Unit) {
     val perfil = e.docs.optJSONObject("perfiles/" + Campo.almacen.uid) ?: JSONObject()
     val nombre = perfil.optString("nombre").ifEmpty { Campo.almacen.nombre }.substringBefore(' ')
     val servicios = misServicios(e.docs, perfil)
@@ -128,7 +128,7 @@ fun PantallaInicio(e: Estado, abrirChat: () -> Unit = {}, reportar: (String) -> 
     editando?.let { (pid, p) -> HojaEditarReporte(p, false, { editando = null }) { c ->
         try { Campo.editarPropuesta("propuestas/" + Campo.almacen.uid + "/items/" + pid, c); android.widget.Toast.makeText(ctxE, ctxE.getString(R.string.reporte_corregido), android.widget.Toast.LENGTH_SHORT).show(); null }
         catch (x: com.custodiapp.campo.data.ErrorApi) { if (x.sinRed) ctxE.getString(R.string.error_red) else x.message.orEmpty() } } }
-    var pestana by remember { mutableIntStateOf(0) }; var busca by remember { mutableStateOf("") }; var salir by remember { mutableStateOf(false) }; var actualizando by remember { mutableStateOf(false) }
+    var pestana by remember { mutableIntStateOf(pestana0) }; var busca by remember { mutableStateOf("") }; var salir by remember { mutableStateOf(false) }; var actualizando by remember { mutableStateOf(false) }
     // 1.3.2: el encabezado no se encoge (encogido, el saludo y la fecha se cortaban junto al estado de la derecha)
     val desp = TopAppBarDefaults.pinnedScrollBehavior(); val alc = rememberCoroutineScope(); val tirar = rememberPullToRefreshState()
     // barra flotante (Material 3 Expressive): se esconde al bajar por la lista y vuelve al subir
@@ -314,6 +314,8 @@ internal fun BotonesVista() {
 @Composable
 private fun FilaEntregado(s: Servicio, i: Int, n: Int) {
     val ctx = LocalContext.current; val cum = enlaceCumplido(Campo.almacen.servidor, s)
+    // 1.5.32 (captura del dueño): «lista» y «compacta» se ven como lista; el cumplido queda como botón de ícono a la derecha
+    if (Pref.vista != "tarjetas") { BotonesFilaEntregado(s, i, n, cum, Pref.vista == "compacta") { abrir(ctx, enlaceSeguimiento(Campo.almacen.servidor, s)) }; return }
     ListItem(onClick = { abrir(ctx, enlaceSeguimiento(Campo.almacen.servidor, s)) }, enabled = true, shapes = ListItemDefaults.segmentedShapes(i, n), colors = com.custodiapp.campo.ui.coloresSegmento(),
         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
         leadingContent = { FormaEstado("entregado", 38) },
@@ -328,6 +330,19 @@ private fun FilaEntregado(s: Servicio, i: Int, n: Int) {
             }
         },
     ) { Column { Text(s.rutaCorta(Campo.almacen.docs()), style = MaterialTheme.typography.titleLargeEmphasized, maxLines = 1); Text(s.rutaLarga(), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis) } }
+}
+
+/** 1.5.32: entregado en vista de lista o compacta (fila de lista con «Descargar cumplido» como ícono). */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun BotonesFilaEntregado(s: Servicio, i: Int, n: Int, cum: String, compacta: Boolean, abrirFila: () -> Unit) {
+    val ctx = LocalContext.current
+    val accion: @Composable () -> Unit = { if (cum.isNotEmpty()) com.custodiapp.campo.ui.ConAyuda(stringResource(R.string.descargar_cumplido)) {
+        androidx.compose.material3.FilledTonalIconButton({ abrir(ctx, cum) }, shapes = androidx.compose.material3.IconButtonDefaults.shapes(), modifier = if (compacta) Modifier.size(36.dp) else Modifier) {
+            Icon(Icons.Rounded.Download, stringResource(R.string.descargar_cumplido), Modifier.size(if (compacta) 18.dp else 24.dp)) } } }
+    val docs = Campo.almacen.docs()
+    if (compacta) FilaServicioCompacta(s, docs, i, n, accion = accion, abrir = abrirFila)
+    else FilaServicioLista(s, docs, i, n, accion = accion, abrir = abrirFila)
 }
 
 /**
@@ -429,20 +444,20 @@ private fun ColaEnvios(cerrar: () -> Unit) {
 /** 1.5.3: fila de la vista de lista (custodio y sala): estado con su color, cliente, ruta. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun FilaServicioLista(s: Servicio, docs: org.json.JSONObject, i: Int, n: Int, pendiente: Boolean = false, abrir: () -> Unit) {
+internal fun FilaServicioLista(s: Servicio, docs: org.json.JSONObject, i: Int, n: Int, pendiente: Boolean = false, accion: (@Composable () -> Unit)? = null, abrir: () -> Unit) {
     ListItem(
         onClick = abrir, shapes = ListItemDefaults.segmentedShapes(i, n), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp), colors = com.custodiapp.campo.ui.coloresSegmentoEstado(s.estado),
         leadingContent = { FormaEstado(s.estado, 40) },
         overlineContent = { Text(listOf(s.numero, nombreEstado(s.estado), s.cliente).filter { it.isNotBlank() }.joinToString(" · "), maxLines = 1, overflow = TextOverflow.Ellipsis) },
         supportingContent = { Text(listOf(s.placa, s.persona("escolta"), s.ubicacion).filter { it.isNotBlank() }.joinToString(" · ").ifBlank { s.rutaLarga() }, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        trailingContent = { if (pendiente) androidx.compose.material3.Badge(containerColor = com.custodiapp.campo.ui.Tono.naranja, contentColor = androidx.compose.ui.graphics.Color.White) { Text("!") } else Icon(Icons.AutoMirrored.Rounded.ArrowForward, null) },
+        trailingContent = { if (accion != null) accion() else if (pendiente) androidx.compose.material3.Badge(containerColor = com.custodiapp.campo.ui.Tono.naranja, contentColor = androidx.compose.ui.graphics.Color.White) { Text("!") } else Icon(Icons.AutoMirrored.Rounded.ArrowForward, null) },
     ) { Text(s.rutaCorta(docs), style = MaterialTheme.typography.titleLargeEmphasized, maxLines = 1) }
 }
 
 /** 1.5.19: vista compacta (una fila por servicio, como Google Drive): ícono de estado, ruta y guía · placa; para ver muchos servicios a la vez. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun FilaServicioCompacta(s: Servicio, docs: org.json.JSONObject, i: Int, n: Int, pendiente: Boolean = false, abrir: () -> Unit) {
+internal fun FilaServicioCompacta(s: Servicio, docs: org.json.JSONObject, i: Int, n: Int, pendiente: Boolean = false, accion: (@Composable () -> Unit)? = null, abrir: () -> Unit) {
     // 1.5.22: fila propia (el ListItem segmentado dejaba mucho alto vacío abajo): una línea de ruta y otra de guía, centradas y juntas.
     val g = 18.dp; val c = 4.dp
     val forma = androidx.compose.foundation.shape.RoundedCornerShape(if (i == 0) g else c, if (i == 0) g else c, if (i == n - 1) g else c, if (i == n - 1) g else c)
@@ -456,6 +471,7 @@ internal fun FilaServicioCompacta(s: Servicio, docs: org.json.JSONObject, i: Int
                 Text(listOf(s.numero, s.placa, s.cliente).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (pendiente) androidx.compose.material3.Badge(containerColor = com.custodiapp.campo.ui.Tono.naranja, contentColor = androidx.compose.ui.graphics.Color.White) { Text("!") }
+            accion?.invoke()
         }
     }
 }

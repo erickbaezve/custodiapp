@@ -206,7 +206,7 @@ private fun EstadoSolicitud(s: JSONObject) {
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun Bloque(t: String, i: Int, icono: androidx.compose.ui.graphics.vector.ImageVector? = null, c: @Composable () -> Unit) {
+internal fun Bloque(t: String, i: Int, icono: androidx.compose.ui.graphics.vector.ImageVector? = null, c: @Composable () -> Unit) {
     Card(shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), modifier = Modifier.fillMaxWidth().aparecer(i)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

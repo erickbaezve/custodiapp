@@ -721,4 +721,6 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="et_cantidad">Labels (one per package)</string>
     <string name="et_compartir">PDF</string>
     <string name="enviar_fallo">Send error report</string>
+    <string name="paso_usuario">User</string>
+    <string name="paso_codigo">Code</string>
 </resources>

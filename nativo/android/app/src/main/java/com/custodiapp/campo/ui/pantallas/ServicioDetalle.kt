@@ -195,10 +195,12 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
             s.avisos().forEach { a ->
                 item {
                     val crit = a.optString("nivel") == "crit"
-                    Card(colors = CardDefaults.cardColors(containerColor = if (crit) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.tertiaryContainer), shape = MaterialTheme.shapes.large) {
-                        Row(Modifier.padding(12.dp)) {
+                    Card(colors = CardDefaults.cardColors(containerColor = if (crit) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.tertiaryContainer), shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
+                        // 1.5.32: a todo el ancho y el lugar en su propia línea (antes se cortaba)
+                        Row(Modifier.fillMaxWidth().padding(12.dp)) {
                             Icon(Icons.Rounded.Warning, null); Spacer(Modifier.width(8.dp))
-                            Column { Text(stringResource(R.string.aviso_via) + (a.optString("lugar").takeIf { it.isNotBlank() }?.let { " · $it" } ?: ""), style = MaterialTheme.typography.titleSmallEmphasized)
+                            Column(Modifier.weight(1f)) { Text(stringResource(R.string.aviso_via), style = MaterialTheme.typography.titleSmallEmphasized)
+                                a.optString("lugar").takeIf { it.isNotBlank() }?.let { Text("📍 $it", style = MaterialTheme.typography.labelLarge) }
                                 Text(a.optString("texto"), style = MaterialTheme.typography.bodyMedium)
                                 Text(a.optString("por").ifBlank { stringResource(R.string.sala_nombre) } + " · " + com.custodiapp.campo.data.fechaHora(a.optString("t"), ctx), style = MaterialTheme.typography.labelSmall) }
                         }

@@ -7,6 +7,21 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 
 
 
+## App 1.5.32 · 29 de noviembre de 2026 (Claude) — Ingreso Material 3 Expressive, código en 6 casillas, perfil de la sala, entregados en lista
+
+- **Ingreso reestructurado** (`ui/pantallas/Ingreso.kt`):
+  - logo en forma de galleta de 12 lados que gira despacio y «respira»; versión arriba a la derecha;
+  - pasos en píldoras (1 · Usuario, 2 · Código): la activa se alarga con resorte y la hecha muestra ✓;
+  - el contenido va en una tarjeta `extraLarge` y los dos pasos se deslizan (`AnimatedContent`);
+  - **código en 6 casillas** (`CampoCodigo`): un `BasicTextField` oculto con las 6 casillas como decoración; la que toca se resalta y crece; cada número entra con animación; pegar funciona; se envía solo al completar; si el código es incorrecto, las casillas tiemblan y se vacían;
+  - los otros métodos («Recibir por…») como chips; «Atrás» con ícono.
+- **Aviso de vía** en el servicio del custodio: a todo el ancho y el lugar en su propia línea (antes se cortaba).
+- **Entregados**: en «lista» y «compacta» se ven como filas (antes siempre como tarjetas), con «Descargar cumplido» como botón de ícono (`BotonesFilaEntregado`). También el visitante en la sala.
+- **Perfil del coordinador y del operador** con el diseño de «Mis datos» del custodio: cabecera con degradado, avatar en galleta, nombre, rol en píldora y bloques con ícono (`Bloque` ahora es `internal`).
+- Textos nuevos: `paso_usuario`, `paso_codigo` (es/en/pt).
+- **Pruebas**: `Ingreso1532Test` (6 casillas, filtra letras, envío automático una sola vez); auditoría con `28_ingreso_codigo`, `44_custodio_entregados_compacta`, `45_custodio_entregados_lista`.
+- **Servidor**: `v1987_seguridad.js` marcaba `app_fallo` como escalada de permisos; es a propósito (cualquier usuario con sesión informa sus fallos) y se agregó a las rutas propias.
+
 ## App 1.5.31 · 29 de noviembre de 2026 (Claude) — Captcha en ventana emergente
 
 - **Pedido**: «abrir el botón del captcha en un popup».

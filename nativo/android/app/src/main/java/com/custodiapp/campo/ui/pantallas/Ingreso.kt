@@ -8,6 +8,15 @@ import android.util.Base64
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.material.icons.rounded.Badge
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -74,40 +83,96 @@ fun BotonGrande(texto: String, ocupado: Boolean, modifier: Modifier = Modifier, 
     }
 }
 
+/** 1.5.32: ingreso Material 3 Expressive: logo en forma que gira, pasos en píldoras y el contenido en una tarjeta que se desliza de un paso al otro. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun Marco(titulo: String, ayuda: String?, contenido: @Composable () -> Unit) {
-    Column(Modifier.fillMaxSize().systemBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        // 1.5.22: cabecera como la web: logo, nombre, lema y versión
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
-            Box(Modifier.size(64.dp).background(Color(0xFF1D5FA8), MaterialShapes.Cookie12Sided.toShape()), contentAlignment = Alignment.Center) {
-                Icon(androidx.compose.ui.res.painterResource(com.custodiapp.campo.R.drawable.ic_frente), null, Modifier.requiredSize(96.dp), tint = Color.Unspecified) }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.marca_mayus), style = MaterialTheme.typography.titleLargeEmphasized, maxLines = 1)
-                Text(stringResource(R.string.lema), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-            }
+private fun Marco(paso: Int = 0, contenido: @Composable () -> Unit) {
+    Column(Modifier.fillMaxSize().systemBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        // cabecera: versión arriba a la derecha, logo grande en forma de galleta que gira despacio
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             androidx.compose.material3.Surface(shape = androidx.compose.foundation.shape.CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-                Text("v" + com.custodiapp.campo.BuildConfig.VERSION_NAME, Modifier.padding(horizontal = 10.dp, vertical = 4.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                Text("v" + com.custodiapp.campo.BuildConfig.VERSION_NAME, Modifier.padding(horizontal = 10.dp, vertical = 4.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) } }
+        val giro = androidx.compose.animation.core.rememberInfiniteTransition(label = "logo")
+        val ang by giro.animateFloat(0f, 360f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(24000, easing = androidx.compose.animation.core.LinearEasing)), label = "ang")
+        val lat by giro.animateFloat(1f, 1.06f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(1600), androidx.compose.animation.core.RepeatMode.Reverse), label = "lat")
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Box(Modifier.size(112.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(104.dp).graphicsLayer { rotationZ = if (com.custodiapp.campo.ui.Movimiento.continuo) ang else 0f; scaleX = lat; scaleY = lat }
+                    .background(Color(0xFF1D5FA8), MaterialShapes.Cookie12Sided.toShape()))
+                Icon(androidx.compose.ui.res.painterResource(com.custodiapp.campo.R.drawable.ic_frente), null, Modifier.requiredSize(150.dp), tint = Color.Unspecified)
+            }
+            Text(stringResource(R.string.marca_mayus), style = MaterialTheme.typography.headlineMediumEmphasized)
+            Text(stringResource(R.string.lema), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Spacer(Modifier.height(4.dp))
-        Text(titulo, style = MaterialTheme.typography.headlineMediumEmphasized)
-        ayuda?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-        contenido()
-        Spacer(Modifier.height(12.dp))
-        androidx.compose.material3.HorizontalDivider()
+        // pasos: 1 usuario, 2 código (la píldora activa se alarga)
+        if (paso > 0) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
+            listOf(1 to R.string.paso_usuario, 2 to R.string.paso_codigo).forEach { (n, r) ->
+                val activo = n == paso; val hecho = n < paso
+                val ancho by androidx.compose.animation.core.animateDpAsState(if (activo) 120.dp else 40.dp, androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow), label = "paso")
+                val fondo by androidx.compose.animation.animateColorAsState(if (activo) MaterialTheme.colorScheme.primary else if (hecho) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest, label = "pfondo")
+                Box(Modifier.width(ancho).height(32.dp).background(fondo, androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
+                    if (activo) Text("$n · " + stringResource(r), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimary, maxLines = 1)
+                    else if (hecho) Icon(Icons.Rounded.CheckCircle, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                    else Text(n.toString(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        androidx.compose.material3.Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) { contenido() }
+        }
         // idioma (como el pie de la web) y créditos
         val act = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity
         val actual = com.custodiapp.campo.ui.idioma()
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.Language, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             listOf("es" to "Español", "en" to "English", "pt" to "Português").forEach { (k, n) ->
                 androidx.compose.material3.FilterChip(actual == k, { act?.let { com.custodiapp.campo.aplicarIdioma(it, k) } }, label = { Text(n) }) }
         }
-        if (com.custodiapp.campo.data.Campo.almacen.servidor.isNotBlank()) Text(stringResource(R.string.servidor_es, com.custodiapp.campo.data.Campo.almacen.servidor.removePrefix("https://").removePrefix("http://").trimEnd('/')),
-            style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(stringResource(R.string.pie_ingreso, java.time.Year.now().value), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            if (Campo.almacen.servidor.isNotBlank()) Text(stringResource(R.string.servidor_es, Campo.almacen.servidor.removePrefix("https://").removePrefix("http://").trimEnd('/')),
+                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.pie_ingreso, java.time.Year.now().value), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        }
     }
+}
+
+@Composable
+private fun Titulo(t: String, ayuda: String? = null) {
+    Text(t, style = MaterialTheme.typography.headlineSmallEmphasized)
+    ayuda?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+}
+
+/**
+ * 1.5.32: código de verificación en 6 casillas (una por número). La casilla que toca se resalta y crece; cada número entra con
+ * una animación; al completar los 6 se envía solo. Si el código es incorrecto, las casillas tiemblan ([sacudir] cambia).
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun CampoCodigo(valor: String, cambiar: (String) -> Unit, sacudir: Int, alCompletar: (String) -> Unit) {
+    val foco = remember { androidx.compose.ui.focus.FocusRequester() }
+    LaunchedEffect(Unit) { try { foco.requestFocus() } catch (e: Exception) {} }
+    val temblor = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(sacudir) { if (sacudir > 0) { for (x in listOf(18f, -16f, 12f, -8f, 4f, 0f)) temblor.animateTo(x, androidx.compose.animation.core.tween(45)) } }
+    androidx.compose.foundation.text.BasicTextField(valor, { v -> val d = v.filter(Char::isDigit).take(6); cambiar(d); if (d.length == 6 && valor.length < 6) alCompletar(d) },
+        modifier = Modifier.fillMaxWidth().focusRequester(foco).graphicsLayer { translationX = temblor.value * density },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done), singleLine = true,
+        decorationBox = { _ ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (i in 0 until 6) {
+                    val ch = valor.getOrNull(i); val activo = i == valor.length.coerceAtMost(5) && valor.length < 6
+                    val esc by androidx.compose.animation.core.animateFloatAsState(if (activo) 1.08f else 1f, androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = androidx.compose.animation.core.Spring.StiffnessMedium), label = "esc")
+                    val borde by androidx.compose.animation.animateColorAsState(when { sacudir > 0 && valor.isEmpty() -> MaterialTheme.colorScheme.error; activo -> MaterialTheme.colorScheme.primary; ch != null -> MaterialTheme.colorScheme.primary.copy(alpha = .5f); else -> MaterialTheme.colorScheme.outlineVariant }, label = "borde")
+                    val fondo by androidx.compose.animation.animateColorAsState(if (ch != null) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest, label = "fondo")
+                    Box(Modifier.weight(1f).aspectRatio(0.82f).graphicsLayer { scaleX = esc; scaleY = esc }
+                        .background(fondo, MaterialTheme.shapes.large).border(if (activo) 2.5.dp else 1.dp, borde, MaterialTheme.shapes.large), contentAlignment = Alignment.Center) {
+                        androidx.compose.animation.AnimatedContent(ch, transitionSpec = { (androidx.compose.animation.slideInVertically { it / 2 } + androidx.compose.animation.fadeIn()) togetherWith androidx.compose.animation.fadeOut() }, label = "dig") { c ->
+                            if (c != null) Text(c.toString(), style = MaterialTheme.typography.headlineMediumEmphasized, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                            else if (activo) Box(Modifier.width(2.dp).height(26.dp).background(MaterialTheme.colorScheme.primary))
+                        }
+                    }
+                }
+            }
+        })
 }
 
 @Composable
@@ -117,7 +182,8 @@ private fun Error(e: String?) { e?.let { Text(it, color = MaterialTheme.colorSch
 fun PantallaServidor(listo: () -> Unit) {
     var dir by remember { mutableStateOf("") }; var ocupado by remember { mutableStateOf(false) }; var err by remember { mutableStateOf<String?>(null) }
     val alc = rememberCoroutineScope(); val msgErr = stringResource(R.string.servidor_error)
-    Marco(stringResource(R.string.servidor_titulo), stringResource(R.string.servidor_ayuda)) {
+    Marco {
+        Titulo(stringResource(R.string.servidor_titulo), stringResource(R.string.servidor_ayuda))
         OutlinedTextField(dir, { dir = it.trim() }, label = { Text(stringResource(R.string.servidor_campo)) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
             placeholder = { Text("rastreo.suempresa.com") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go))
         Error(err)
@@ -125,6 +191,7 @@ fun PantallaServidor(listo: () -> Unit) {
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun PantallaIngreso(abrirWeb: () -> Unit) {
     var doc by remember { mutableStateOf("") }; var tipo by remember { mutableStateOf("V") }
@@ -139,15 +206,23 @@ fun PantallaIngreso(abrirWeb: () -> Unit) {
     LaunchedEffect(Unit) { nuevaImagen() }
     fun fallo(e: ErrorApi) { err = if (e.sinRed) sinRed else e.message; if (e.codigo == "captcha") { paso = ""; alc.launch { nuevaImagen() } } }
 
-    if (pide == null) Marco(stringResource(R.string.ingreso_titulo), null) {
+    var sacudir by remember { mutableStateOf(0) }
+    Marco(if (pide == null) 1 else 2) {
+    // 1.5.32: los dos pasos se deslizan (usuario → código y de vuelta)
+    androidx.compose.animation.AnimatedContent(pide == null, transitionSpec = {
+        if (targetState) (androidx.compose.animation.slideInHorizontally { -it } + androidx.compose.animation.fadeIn()) togetherWith (androidx.compose.animation.slideOutHorizontally { it } + androidx.compose.animation.fadeOut())
+        else (androidx.compose.animation.slideInHorizontally { it } + androidx.compose.animation.fadeIn()) togetherWith (androidx.compose.animation.slideOutHorizontally { -it } + androidx.compose.animation.fadeOut()) }, label = "pasos") { primero ->
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    if (primero) {
         // 1.4.0: ingreso universal: un solo campo. El tipo de documento aparece solo cuando lo escrito parece un número de documento.
         val pareceDoc = doc.isNotBlank() && doc.trim().count(Char::isDigit) >= 5 && doc.trim().none(Char::isWhitespace) && doc.trim().count(Char::isLetter) <= 2
-        Text(stringResource(R.string.ingreso_ayuda_univ), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Titulo(stringResource(R.string.ingreso_titulo), stringResource(R.string.ingreso_ayuda_univ))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             androidx.compose.animation.AnimatedVisibility(pareceDoc, modifier = Modifier.weight(0.3f, fill = false)) {
                 OutlinedTextField(tipo, { tipo = it.uppercase().take(3) }, label = { Text(stringResource(R.string.ingreso_tipo)) }, singleLine = true, modifier = Modifier.width(96.dp))
             }
-            OutlinedTextField(doc, { doc = it }, label = { Text(stringResource(R.string.ingreso_doc)) }, singleLine = true, modifier = Modifier.weight(1f),
+            OutlinedTextField(doc, { doc = it }, label = { Text(stringResource(R.string.ingreso_doc)) }, singleLine = true, modifier = Modifier.weight(1f), shape = MaterialTheme.shapes.large,
+                leadingIcon = { Icon(if (pareceDoc) Icons.Rounded.Badge else Icons.Rounded.Person, null) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, autoCorrectEnabled = false, capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.None))
         }
         val c = cap
@@ -234,23 +309,23 @@ fun PantallaIngreso(abrirWeb: () -> Unit) {
             }
         }, shapes = androidx.compose.material3.ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth().height(56.dp), enabled = !ocupado) {
             Icon(Icons.Rounded.Fingerprint, null); androidx.compose.foundation.layout.Spacer(Modifier.width(10.dp)); Text(stringResource(R.string.ingresar_passkey), style = MaterialTheme.typography.titleMedium) }
-    } else Marco(stringResource(R.string.codigo_titulo), if (pide!!.optString("metodo") == "app") stringResource(R.string.codigo_app) else stringResource(R.string.codigo_enviado, canal(pide!!.optString("metodo")))) {
-        OutlinedTextField(cod, { cod = it.filter(Char::isDigit).take(6) }, label = { Text(stringResource(R.string.codigo_campo)) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), textStyle = MaterialTheme.typography.headlineMedium)
+    } else {
+        val metodo = pide?.optString("metodo").orEmpty()
+        Titulo(stringResource(R.string.codigo_titulo), if (metodo == "app") stringResource(R.string.codigo_app) else stringResource(R.string.codigo_enviado, canal(metodo)))
+        fun ingresar(c: String) { if (ocupado || c.length < 6) return; ocupado = true; err = null
+            alc.launch { try { if (esEsc) Campo.ingresar(doc.trim(), tipo, paso, c, metodo) else Campo.ingresarUsuario(doc.trim(), paso, c, metodo) }
+                catch (e: ErrorApi) { fallo(e); cod = ""; sacudir++ }; ocupado = false } }
+        CampoCodigo(cod, { cod = it; if (err != null) err = null }, sacudir) { ingresar(it) }
         Error(err)
-        BotonGrande(stringResource(R.string.ingresar), ocupado) {
-            ocupado = true; err = null
-            alc.launch { try { if (esEsc) Campo.ingresar(doc.trim(), tipo, paso, cod, pide!!.optString("metodo")) else Campo.ingresarUsuario(doc.trim(), paso, cod, pide!!.optString("metodo")) } catch (e: ErrorApi) { fallo(e) }; ocupado = false }
-        }
-        val alt = pide!!.optJSONArray("alternos")
-        if (alt != null) for (i in 0 until alt.length()) {
-            val m = alt.getString(i)
-            if (m != "passkey") FilledTonalButton({ alc.launch { try { pide = if (esEsc) Campo.ingresar(doc.trim(), tipo, paso, metodo = m) else Campo.ingresarUsuario(doc.trim(), paso, metodo = m) } catch (e: ErrorApi) { fallo(e) } } }, Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.codigo_por, canal(m)))
-            }
-        }
-        TextButton({ pide = null; paso = ""; cod = ""; alc.launch { nuevaImagen() } }, shapes = androidx.compose.material3.ButtonDefaults.shapes()) { Text(stringResource(R.string.atras)) }
+        BotonGrande(stringResource(R.string.ingresar), ocupado) { ingresar(cod) }
+        val alt = pide?.optJSONArray("alternos")
+        if (alt != null) androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (i in 0 until alt.length()) { val m = alt.getString(i)
+                if (m != "passkey") androidx.compose.material3.AssistChip({ alc.launch { try { cod = ""; pide = if (esEsc) Campo.ingresar(doc.trim(), tipo, paso, metodo = m) else Campo.ingresarUsuario(doc.trim(), paso, metodo = m) } catch (e: ErrorApi) { fallo(e) } } },
+                    label = { Text(stringResource(R.string.codigo_por, canal(m))) }, leadingIcon = { Icon(Icons.Rounded.Refresh, null, Modifier.size(18.dp)) }) } }
+        TextButton({ pide = null; paso = ""; cod = ""; alc.launch { nuevaImagen() } }, shapes = androidx.compose.material3.ButtonDefaults.shapes()) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.atras)) }
     }
+    } } }
 }
 
 @Composable

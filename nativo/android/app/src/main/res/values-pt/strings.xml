@@ -721,4 +721,6 @@ App do escolta e do motorista. Seus relatórios, fotos e localização chegam à
     <string name="et_cantidad">Etiquetas (uma por volume)</string>
     <string name="et_compartir">PDF</string>
     <string name="enviar_fallo">Enviar relatório de falha</string>
+    <string name="paso_usuario">Usuário</string>
+    <string name="paso_codigo">Código</string>
 </resources>

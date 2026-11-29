@@ -12,6 +12,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -48,18 +54,41 @@ fun DialogoMiPerfil(e: Estado, aviso: SnackbarHostState, cerrar: () -> Unit) {
             if (x.codigo == "confirmar" || x.status == 403 && conf == null) { conf = ""; msg = x.message.orEmpty() } else err = if (x.sinRed) ctx.getString(R.string.error_red) else x.message.orEmpty()
         }
         ocup = false } }
+    // 1.5.32 (pedido del dueño): el perfil del coordinador y del operador se ve como «Mis datos» del custodio: cabecera con degradado,
+    // avatar en forma de galleta, nombre, rol en una píldora y los bloques con su ícono.
     Dialog(onDismissRequest = cerrar, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.mi_perfil)) }, navigationIcon = { IconButton(cerrar) { Icon(Icons.Rounded.Close, stringResource(R.string.cancelar)) } }) },
-            floatingActionButton = { ExtendedFloatingActionButton(text = { Text(stringResource(R.string.guardar)) }, icon = { Icon(Icons.Rounded.Check, null) }, onClick = { if (!ocup) guardar() }, containerColor = Tono.morado, contentColor = Color.White) }) { pad ->
-            Column(Modifier.fillMaxSize().padding(pad).imePadding().verticalScroll(rememberScrollState()).padding(16.dp, 8.dp, 16.dp, 120.dp), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                com.custodiapp.campo.ui.Avatar(nombre, 88)
-                Text(stringResource(when (Campo.almacen.rol) { "admin" -> R.string.rol_admin; "operador" -> R.string.rol_operador; else -> R.string.rol_visitante }), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                BloqueForm(Icons.Rounded.Person, stringResource(R.string.nombre), Tono.morado) {
-                    OutlinedTextField(nombre, { nombre = it }, label = { Text(stringResource(R.string.nombre)) }, singleLine = true, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) }
-                BloqueForm(Icons.Rounded.Lock, stringResource(R.string.contacto), Tono.azul) {
-                    Text(stringResource(R.string.perfil_contacto_ayuda), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    OutlinedTextField(correo, { correo = it }, label = { Text(stringResource(R.string.correo)) }, leadingIcon = { Icon(Icons.Rounded.Email, null) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth())
+        val desp = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+        Scaffold(modifier = Modifier.nestedScroll(desp.nestedScrollConnection),
+            topBar = { MediumFlexibleTopAppBar(title = { Text(stringResource(R.string.mi_perfil), style = MaterialTheme.typography.headlineMediumEmphasized) },
+                navigationIcon = { com.custodiapp.campo.ui.BotonAtras(cerrar) }, scrollBehavior = desp) },
+            floatingActionButton = { MediumExtendedFloatingActionButton(text = { Text(stringResource(R.string.guardar)) }, icon = { if (ocup) CircularWavyProgressIndicator(Modifier.size(24.dp)) else Icon(Icons.Rounded.Check, null) }, onClick = { if (!ocup) guardar() }) }) { pad ->
+            Column(Modifier.fillMaxSize().padding(top = pad.calculateTopPadding()).imePadding().verticalScroll(rememberScrollState()).padding(16.dp, 4.dp, 16.dp, 120.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                val rol = Campo.almacen.rol
+                Card(shape = MaterialTheme.shapes.extraLarge, modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+                    Box(Modifier.fillMaxWidth()) {
+                        Box(Modifier.fillMaxWidth().height(96.dp).background(Brush.horizontalGradient(listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.tertiaryContainer))))
+                        Column(Modifier.fillMaxWidth().padding(top = 36.dp, bottom = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            val forma = MaterialShapes.Cookie9Sided.toShape()
+                            Box(Modifier.size(124.dp).background(MaterialTheme.colorScheme.surface, forma).padding(5.dp).clip(forma).background(MaterialTheme.colorScheme.secondaryContainer), contentAlignment = Alignment.Center) {
+                                Text(nombre.split(" ").filter { it.isNotBlank() }.take(2).joinToString("") { it.take(1).uppercase() }, style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.onSecondaryContainer) }
+                            Spacer(Modifier.height(12.dp))
+                            Text(nombre.ifBlank { "—" }, style = MaterialTheme.typography.headlineSmallEmphasized, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 16.dp))
+                            pf.optString("usuario").takeIf { it.isNotBlank() }?.let { Text("@$it", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                            Spacer(Modifier.height(10.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                AssistChip({}, label = { Text(stringResource(when (rol) { "admin" -> R.string.rol_admin; "operador" -> R.string.rol_operador; else -> R.string.rol_visitante })) },
+                                    leadingIcon = { Icon(when (rol) { "admin" -> Icons.Rounded.AdminPanelSettings; "operador" -> Icons.Rounded.SupportAgent; else -> Icons.Rounded.Visibility }, null, Modifier.size(18.dp)) })
+                                if (correo.isNotBlank()) AssistChip({}, label = { Text(stringResource(R.string.chip_aprobado)) }, leadingIcon = { Box(Modifier.size(10.dp).background(Tono.verde, CircleShape)) })
+                            }
+                        }
+                    }
+                }
+                Text(stringResource(R.string.perfil_contacto_ayuda), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
+                Bloque(stringResource(R.string.nombre), 1, Icons.Rounded.Person) {
+                    OutlinedTextField(nombre, { nombre = it }, label = { Text(stringResource(R.string.nombre)) }, leadingIcon = { Icon(Icons.Rounded.Badge, null) }, singleLine = true, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) }
+                Bloque(stringResource(R.string.contacto), 2, Icons.Rounded.ContactPhone) {
                     OutlinedTextField(tel, { tel = it }, label = { Text(stringResource(R.string.telefono)) }, leadingIcon = { Icon(Icons.Rounded.Phone, null) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(correo, { correo = it }, label = { Text(stringResource(R.string.correo)) }, leadingIcon = { Icon(Icons.Rounded.Email, null) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth())
                     OutlinedTextField(tg, { tg = it }, label = { Text(stringResource(R.string.telegram)) }, leadingIcon = { Icon(Icons.AutoMirrored.Rounded.Send, null) }, singleLine = true, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth())
                     conf?.let { c -> if (msg.isNotBlank()) Text(msg, style = MaterialTheme.typography.bodySmall, color = Tono.naranja)
                         OutlinedTextField(c, { conf = it.filter { ch -> ch.isDigit() }.take(8) }, label = { Text(stringResource(R.string.codigo_conf)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) }

@@ -1,4 +1,5 @@
 package com.custodiapp.campo.auditoria
+import androidx.compose.foundation.layout.padding
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
@@ -116,6 +117,9 @@ abstract class AuditoriaBase(private val tema: String) {
     @Config(qualifiers = "+w800dp-h1280dp") @Test fun c01_tableta_sala() { rol("admin", "Erick Baez"); com.custodiapp.campo.data.Pref.ponerVista("tarjetas"); val x = e; foto("41_tableta_sala") { PantallaSala(x, {}) {} } }
     @Config(qualifiers = "+w800dp-h1280dp") @Test fun c02_tableta_servicio() { rol("admin", "Erick Baez"); val x = e; foto("42_tableta_servicio") { PantallaServicioSala(x, "s1", {}, {}) {} } }
     @Config(qualifiers = "+w800dp-h1280dp") @Test fun c03_tableta_custodio() { custodio(); val x = e; foto("43_tableta_custodio") { PantallaInicio(x) {} } }
+    @Test fun a28_codigo() { rol("", ""); foto("28_ingreso_codigo") { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.padding(androidx.compose.ui.unit.Dp(20f))) { com.custodiapp.campo.ui.pantallas.CampoCodigo("123", {}, 0) {} } } }
+    @Test fun b11_entregados_compacta() { custodio(); com.custodiapp.campo.data.Pref.ponerVista("compacta"); val x = e; foto("44_custodio_entregados_compacta") { PantallaInicio(x, pestana0 = 2) {} } }
+    @Test fun b12_entregados_lista() { custodio(); com.custodiapp.campo.data.Pref.ponerVista("lista"); val x = e; foto("45_custodio_entregados_lista") { PantallaInicio(x, pestana0 = 2) {} } }
     @Test fun a27_ingreso() { rol("", ""); Campo.almacen.token = ""; foto("27_ingreso") { PantallaIngreso {} } }
 }
 

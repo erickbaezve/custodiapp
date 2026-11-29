@@ -337,7 +337,10 @@ private fun ListaServicios(e: Estado, pend: List<Pair<String, JSONObject>>, abri
                     } } }
                 if (L.isEmpty()) item { Text(stringResource(R.string.sin_servicios), Modifier.padding(24.dp), style = MaterialTheme.typography.bodyLarge) }
                 // 1.5.22: el visitante ve sus entregados con «Descargar cumplido» a la mano, como el portal del cliente de la web
-                if (pg == 2 && Campo.almacen.rol == "visitante") items(L, key = { it.id }) { s -> TarjetaCumplido(s, e.docs) { abrir(s.id) } }
+                if (pg == 2 && Campo.almacen.rol == "visitante" && com.custodiapp.campo.data.Pref.vista == "tarjetas") items(L, key = { it.id }) { s -> TarjetaCumplido(s, e.docs) { abrir(s.id) } }
+                // 1.5.32: en lista o compacta el visitante ve filas, con el cumplido como botón de ícono
+                else if (pg == 2 && Campo.almacen.rol == "visitante") itemsIndexed(L, key = { _, s -> s.id }) { i, s ->
+                    BotonesFilaEntregado(s, i, L.size, if (s.tokenPublico.isNotEmpty()) com.custodiapp.campo.data.enlaceCumplido(Campo.almacen.servidor, s) else "", com.custodiapp.campo.data.Pref.vista == "compacta") { abrir(s.id) } }
                 else if (com.custodiapp.campo.data.Pref.vista == "compacta") itemsIndexed(L, key = { _, s -> s.id }) { i, s -> FilaServicioCompacta(s, e.docs, i, L.size, s.id in conPend) { abrir(s.id) } }
                 else if (com.custodiapp.campo.data.Pref.vista == "lista") itemsIndexed(L, key = { _, s -> s.id }) { i, s -> FilaServicioLista(s, e.docs, i, L.size, s.id in conPend) { abrir(s.id) } }
                 else items(L, key = { it.id }) { s ->

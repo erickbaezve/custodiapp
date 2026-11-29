@@ -3558,5 +3558,15 @@
 "Enviar informe de fallo",
 "Send error report",
 "Enviar relatório de falha"
+],
+"paso_usuario": [
+"Usuario",
+"User",
+"Usuário"
+],
+"paso_codigo": [
+"Código",
+"Code",
+"Código"
 ]
 }
