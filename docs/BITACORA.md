@@ -7,6 +7,28 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 
 
 
+## App 1.5.29 · 29 de noviembre de 2026 (Claude) — Auditoría visual completa (primera vuelta)
+
+- **Pedido**: «que esté más completa, más pulida». Se hizo una revisión completa con capturas automáticas.
+- **Método**: `auditoria/Auditoria.kt` captura 27 pantallas de la sala, el visitante y el ingreso, ventanas emergentes incluidas (`captureScreenRoboImage`), con datos realistas: 6 servicios en todos los estados, reportes, chat, solicitud, minuta y catálogos.
+  - Corre en claro (`AuditoriaClaro`) y oscuro (`AuditoriaOscuro`) y deja las imágenes en `build/auditoria/<tema>/`.
+  - Las pantallas altas usan «+hNNNNdp» para conservar el idioma y el tema.
+- **Arreglos encontrados**:
+  1. La pestaña «Entregados» se cortaba en el borde: píldoras más angostas.
+  2. Custodios, choferes y camiones tenían un hueco al pie de cada fila (renglón superior vacío): ya no.
+  3. El historial decía «Aprobado por» con el nombre de quien envió: ahora «Enviado por» y, si se revisó, «Aprobado por» con el revisor.
+  4. El visitante veía la marca «!» de reporte por aprobar: ya no.
+  5. «Con novedad» se cortaba en los botones de estado: menos margen interno.
+  6. Rutas y puntos mostraban iniciales raras («B→»): ahora un ícono por tipo (ruta, peaje, gasolinera, descanso, base, cliente, riesgo).
+  7. «Seguridad de la cuenta» sin red decía «sin red»: ahora el mensaje normal de conexión.
+  8. La etiqueta del convoy ocupaba dos renglones: «Convoy (opcional)».
+  9. Las pantallas de la sala se cerraban si Android no dejaba programar la revisión en segundo plano (WorkManager): ahora se ignora ese fallo.
+- **Pendiente de esta auditoría**:
+  - pantallas del custodio y chofer (sus capturas viejas siguen en CapturasTest);
+  - tableta;
+  - mapa (osmdroid no dibuja en las pruebas);
+  - la siguiente vuelta: firma fija, avisos al instante (FCM) y registro de fallos.
+
 ## App 1.5.28 · 29 de noviembre de 2026 (Claude) — Etiquetas adhesivas y menú del «+» sobre el botón
 
 - **Pedido**: «imprimir etiquetas adhesivas con la información base del servicio, como las transportadoras».

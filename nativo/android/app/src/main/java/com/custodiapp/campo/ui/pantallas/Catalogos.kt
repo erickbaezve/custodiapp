@@ -17,6 +17,19 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.custodiapp.campo.R
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
+import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.TripOrigin
+import androidx.compose.material.icons.rounded.Place
+import androidx.compose.material.icons.rounded.Business
+import androidx.compose.material.icons.rounded.Warehouse
+import androidx.compose.material.icons.rounded.Hotel
+import androidx.compose.material.icons.rounded.LocalGasStation
+import androidx.compose.material.icons.rounded.Toll
+import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material.icons.rounded.Route
 import com.custodiapp.campo.data.Campo
 import com.custodiapp.campo.data.Estado
 import com.custodiapp.campo.data.lista
@@ -48,7 +61,11 @@ fun PantallaCatalogo(e: Estado, tipo: String, cerrar: () -> Unit) {
                 itemsIndexed(F, key = { _, it -> it.index }) { i, (idx, x) ->
                     val n = if (ruta) x.optString("origen") + " → " + x.optString("destino") else x.optString("nombre").ifBlank { x.optString("correo") }
                     ListItem(onClick = { if (puede) editar = idx }, shapes = ListItemDefaults.segmentedShapes(i, F.size), colors = com.custodiapp.campo.ui.coloresSegmento(),
-                        leadingContent = { com.custodiapp.campo.ui.Avatar(n, 40) },
+                        leadingContent = { if (ruta || pto) { // 1.5.29: ícono propio (las iniciales «B→» se veían mal)
+                                val (ic, col) = if (ruta) Icons.Rounded.Route to Tono.azul else when (x.optString("tipo", "control")) { "riesgo", "prohibida" -> Icons.Rounded.Warning to Tono.rojo; "peaje" -> Icons.Rounded.Toll to Tono.ambar
+                                    "estacion" -> Icons.Rounded.LocalGasStation to Tono.verde; "descanso" -> Icons.Rounded.Hotel to Tono.morado; "base" -> Icons.Rounded.Warehouse to Tono.azul; "cliente" -> Icons.Rounded.Business to Tono.morado; else -> Icons.Rounded.Place to Tono.naranja }
+                                Box(Modifier.size(40.dp).background(col.copy(alpha = .16f), androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) { Icon(ic, null, tint = col) }
+                            } else com.custodiapp.campo.ui.Avatar(n, 40) },
                         supportingContent = { Text(if (ruta) listOf(x.optString("km").takeIf { it.isNotBlank() }?.let { "$it km" }, x.optString("horas").takeIf { it.isNotBlank() }?.let { "$it h" }).filterNotNull().joinToString(" · ")
                             else if (pto) listOf(nombreTipoPunto(x.optString("tipo", "control")), x.optString("via"), x.optString("coords")).filter { it.isNotBlank() }.joinToString(" · ")
                             else if (cli) listOf(x.optString("abrev"), x.optString("ciudad"), x.optString("tel")).filter { it.isNotBlank() }.joinToString(" · ")

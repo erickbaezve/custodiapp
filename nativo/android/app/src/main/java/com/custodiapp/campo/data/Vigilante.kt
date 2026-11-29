@@ -23,7 +23,8 @@ class Vigilante(ctx: Context, p: WorkerParameters) : CoroutineWorker(ctx, p) {
         } catch (x: Exception) { Result.retry() }
     }
     companion object {
-        fun programar(ctx: Context) = WorkManager.getInstance(ctx).enqueueUniquePeriodicWork("vigilante_sala", ExistingPeriodicWorkPolicy.KEEP,
-            PeriodicWorkRequestBuilder<Vigilante>(15, TimeUnit.MINUTES).build())
+        /** 1.5.29: si el sistema no deja programar la revisión, la pantalla sigue (antes cerraba la app). */
+        fun programar(ctx: Context) { try { WorkManager.getInstance(ctx).enqueueUniquePeriodicWork("vigilante_sala", ExistingPeriodicWorkPolicy.KEEP,
+            PeriodicWorkRequestBuilder<Vigilante>(15, TimeUnit.MINUTES).build()) } catch (e: Exception) {} }
     }
 }

@@ -171,8 +171,9 @@ fun PantallaHistorial(e: Estado, sid: String, volver: () -> Unit) {
                         Column {
                             if (r.optString("ubicacion").isNotBlank()) Text(r.optString("ubicacion"))
                             if (r.optString("novedad").isNotBlank()) Text(r.optString("novedad"), maxLines = 3, overflow = TextOverflow.Ellipsis)
-                            val por = r.optString("revisadoNombre").ifEmpty { r.optString("porNombre") }
-                            if (por.isNotBlank()) Text(stringResource(R.string.aprobado_por, por), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                            // 1.5.29: antes decía «Aprobado por» con el nombre de quien envió el reporte
+                            r.optString("porNombre").takeIf { it.isNotBlank() }?.let { Text(stringResource(R.string.enviado_por, it), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                            r.optString("revisadoNombre").takeIf { it.isNotBlank() }?.let { Text(stringResource(R.string.aprobado_por, it), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary) }
                         }
                     }) { Text(nombreNovedad(r.optString("novedadTipo")), style = MaterialTheme.typography.titleMedium) }
             }

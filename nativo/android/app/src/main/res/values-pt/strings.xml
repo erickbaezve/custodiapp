@@ -614,7 +614,7 @@ App do escolta e do motorista. Seus relatórios, fotos e localização chegam à
     <string name="reportar">Reportar</string>
     <string name="reporte_elegir">Para qual serviço é o relatório?</string>
     <string name="sin_resultados">Sem resultados</string>
-    <string name="convoy_opcional">Comboio (opcional: caminhões que saem juntos)</string>
+    <string name="convoy_opcional">Comboio (opcional)</string>
     <string name="punto_exacto">Ponto exato de saída e de entrega</string>
     <string name="punto_ayuda">A navegação do escolta e do motorista leva a estes pontos. Sem ponto exato, leva ao centro da cidade.</string>
     <string name="dir_carga">Endereço de carga: empresa, galpão, rua…</string>

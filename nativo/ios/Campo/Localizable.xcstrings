@@ -3411,19 +3411,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Convoy (optional: trucks leaving together)"
+            "value": "Convoy (optional)"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Convoy (opcional: camiones que salen juntos)"
+            "value": "Convoy (opcional)"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comboio (opcional: caminhões que saem juntos)"
+            "value": "Comboio (opcional)"
           }
         }
       }

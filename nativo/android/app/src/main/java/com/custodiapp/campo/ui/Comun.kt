@@ -101,6 +101,7 @@ fun BotonesConectados(opciones: List<Pair<String, String>>, elegido: String, col
         opciones.forEachIndexed { i, (k, txt) ->
             androidx.compose.material3.ToggleButton(
                 checked = elegido == k, onCheckedChange = { alElegir(k) }, modifier = Modifier.weight(1f).semantics { role = androidx.compose.ui.semantics.Role.RadioButton },
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp), // 1.5.29: «Con novedad» completo
                 shapes = when (i) { 0 -> androidx.compose.material3.ButtonGroupDefaults.connectedLeadingButtonShapes(); opciones.lastIndex -> androidx.compose.material3.ButtonGroupDefaults.connectedTrailingButtonShapes(); else -> androidx.compose.material3.ButtonGroupDefaults.connectedMiddleButtonShapes() },
                 colors = if (colores) colorFuerte(k).let { (c, t) -> androidx.compose.material3.ToggleButtonDefaults.colors().copy(
                     containerColor = c.copy(alpha = 0.14f), contentColor = MaterialTheme.colorScheme.onSurface, checkedContainerColor = c, checkedContentColor = t) }

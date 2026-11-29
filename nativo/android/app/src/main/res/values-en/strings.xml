@@ -614,7 +614,7 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="reportar">Report</string>
     <string name="reporte_elegir">Which service is the report for?</string>
     <string name="sin_resultados">No results</string>
-    <string name="convoy_opcional">Convoy (optional: trucks leaving together)</string>
+    <string name="convoy_opcional">Convoy (optional)</string>
     <string name="punto_exacto">Exact pickup and delivery point</string>
     <string name="punto_ayuda">The escort and driver navigation goes to these points. Without an exact point, it goes to the city center.</string>
     <string name="dir_carga">Pickup address: company, warehouse, street…</string>

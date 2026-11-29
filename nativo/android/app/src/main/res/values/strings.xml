@@ -614,7 +614,7 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="reportar">Reportar</string>
     <string name="reporte_elegir">¿A qué servicio le hace el reporte?</string>
     <string name="sin_resultados">Sin resultados</string>
-    <string name="convoy_opcional">Convoy (opcional: camiones que salen juntos)</string>
+    <string name="convoy_opcional">Convoy (opcional)</string>
     <string name="punto_exacto">Punto exacto de salida y de entrega</string>
     <string name="punto_ayuda">La navegación del custodio y del chofer lleva a estos puntos. Sin punto exacto, lleva al centro de la ciudad.</string>
     <string name="dir_carga">Dirección de carga: empresa, galpón, calle…</string>

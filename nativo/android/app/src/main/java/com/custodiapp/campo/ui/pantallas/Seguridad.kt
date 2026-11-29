@@ -74,7 +74,7 @@ internal fun PedirPasskey() {
 internal fun SeccionSeguridad() {
     val ctx = LocalContext.current; val alc = rememberCoroutineScope()
     var info by remember { mutableStateOf<JSONObject?>(null) }; var err by remember { mutableStateOf("") }; var ocupado by remember { mutableStateOf(false) }; var vez by remember { mutableStateOf(0) }
-    LaunchedEffect(vez) { try { info = Campo.seguridad() } catch (e: ErrorApi) { err = e.message ?: "" } }
+    LaunchedEffect(vez) { try { info = Campo.seguridad(); err = "" } catch (e: ErrorApi) { err = if (e.sinRed) ctx.getString(R.string.error_red) else e.message ?: "" } }
     BloqueForm(Icons.Rounded.Key, stringResource(R.string.seguridad_cuenta), Tono.verde) {
         val L = info?.optJSONArray("passkeys")
         if (info != null && (L == null || L.length() == 0)) Text(stringResource(R.string.pk_ninguna), color = Tono.naranja, style = MaterialTheme.typography.bodyMedium)

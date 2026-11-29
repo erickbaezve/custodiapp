@@ -157,13 +157,13 @@ import org.json.JSONObject
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit = {}, registros: (String) -> Unit = {}, salir: () -> Unit) {
+fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit = {}, registros: (String) -> Unit = {}, seccion0: String = "servicios", cajonAbierto: Boolean = false, salir: () -> Unit) {
     val rol = Campo.almacen.rol; val visitante = rol == "visitante"
     val pend = remember(e.docs) { porAprobar(e.docs) }
     val chats = remember(e.docs) { if (visitante) emptyList() else chatsSala(e.docs) }
     val fichas = remember(e.docs) { if (visitante) emptyList() else fichasPendientes(e.docs) }
     val secciones = buildList { add("servicios"); if (!visitante) { add("aprobar"); add("mapa"); add("chat") } } // 1.5.25: el visitante sin mapa (como la web) // 1.5.20: sin «Más» (todo está en el menú lateral)
-    var sec by remember { mutableStateOf("servicios") }; val aviso = remember { SnackbarHostState() }; var nuevo by remember { mutableStateOf(false) }
+    var sec by remember { mutableStateOf(seccion0) }; val aviso = remember { SnackbarHostState() }; var nuevo by remember { mutableStateOf(false) }
     if (nuevo) DialogoNuevoServicio(e, aviso) { nuevo = false }
     // 1.5.22: «Nuevo reporte» universal: elegir el servicio y abrir su formulario de reporte
     var menuMas by remember { mutableStateOf(false) }; var elegirRep by remember { mutableStateOf(false) }; var reporteDe by remember { mutableStateOf<String?>(null) }
@@ -201,7 +201,7 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
         }
     }
     // 1.5.12: menú lateral (hamburguesa) como el del custodio, con lo de la sala
-    val cajon = androidx.compose.material3.rememberDrawerState(androidx.compose.material3.DrawerValue.Closed); val alcM = rememberCoroutineScope(); val ctxM = LocalContext.current
+    val cajon = androidx.compose.material3.rememberDrawerState(if (cajonAbierto) androidx.compose.material3.DrawerValue.Open else androidx.compose.material3.DrawerValue.Closed); val alcM = rememberCoroutineScope(); val ctxM = LocalContext.current
     var catM by remember { mutableStateOf<String?>(null) }; catM?.let { PantallaCatalogo(e, it) { catM = null } }
     var verSol by remember { mutableStateOf(false) }; var verAna by remember { mutableStateOf(false) }; var pedir by remember { mutableStateOf(false) }
     if (verSol) PantallaSolicitudes(e, aviso) { verSol = false }; if (verAna) PantallaAnalitica(e) { verAna = false }; if (pedir) DialogoSolicitar(e, aviso) { pedir = false }
@@ -291,7 +291,7 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
 private fun ListaServicios(e: Estado, pend: List<Pair<String, JSONObject>>, abrir: (String) -> Unit, reportar: (String) -> Unit) {
     // 1.5.13: pestañas en píldora con su cantidad (como Telegram / WhatsApp) y se pasa de una a otra deslizando el dedo
     var busca by remember { mutableStateOf("") }; val alc = rememberCoroutineScope()
-    val conPend = pend.map { it.second.optString("servicioId") }.toSet()
+    val conPend = if (Campo.almacen.rol == "visitante") emptySet() else pend.map { it.second.optString("servicioId") }.toSet() // 1.5.29: el visitante no ve lo interno
     // 1.5.25: el visitante solo ve En ruta y Entregados (como el portal de la web)
     val pags = if (Campo.almacen.rol == "visitante") listOf(0, 2) else listOf(0, 1, 2)
     val pager = androidx.compose.foundation.pager.rememberPagerState { pags.size }
@@ -305,7 +305,7 @@ private fun ListaServicios(e: Estado, pend: List<Pair<String, JSONObject>>, abri
                 val fondo by androidx.compose.animation.animateColorAsState(if (sel) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh, label = "pil")
                 androidx.compose.material3.Surface(onClick = { alc.launch { pager.animateScrollToPage(k) } }, shape = androidx.compose.foundation.shape.CircleShape, color = fondo,
                     border = if (sel) null else androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
-                    Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(listOf(R.string.tab_en_ruta, R.string.tab_programados, R.string.entregados)[kk]), style = if (sel) MaterialTheme.typography.labelLargeEmphasized else MaterialTheme.typography.labelLarge,
                             color = if (sel) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.width(6.dp))
@@ -349,7 +349,7 @@ private fun ListaServicios(e: Estado, pend: List<Pair<String, JSONObject>>, abri
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun ListaPorAprobar(e: Estado, pend: List<Pair<String, JSONObject>>, aviso: SnackbarHostState) {
+internal fun ListaPorAprobar(e: Estado, pend: List<Pair<String, JSONObject>>, aviso: SnackbarHostState) {
     val ctx = LocalContext.current; val alc = rememberCoroutineScope()
     var ocupado by remember { mutableStateOf("") }; var rechazar by remember { mutableStateOf<String?>(null) }; var motivo by remember { mutableStateOf("") }
     var revisar by remember { mutableStateOf<Pair<String, JSONObject>?>(null) }
@@ -399,7 +399,7 @@ private fun ListaPorAprobar(e: Estado, pend: List<Pair<String, JSONObject>>, avi
 /** Mapa en vivo: cada servicio activo en su última posición, del color de su estado; tocar el punto abre el servicio. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun MapaSala(e: Estado, abrir: (String) -> Unit) {
+internal fun MapaSala(e: Estado, abrir: (String) -> Unit) {
     // 1.5.24: estilo «Personas»: cada custodio o chofer con ubicación sale abajo; al elegirlo, el mapa va a su posición,
     // dibuja lo que lleva recorrido (GPS de los equipos o reportes) y la ruta planificada, y abajo sale su ficha con el servicio.
     val ctx = LocalContext.current; val dens = ctx.resources.displayMetrics.density; val noche = MaterialTheme.colorScheme.background.luminance() < .5f
@@ -515,7 +515,7 @@ private fun FichaPersonaGps(p: com.custodiapp.campo.data.PersonaGps, docs: JSONO
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun ListaChats(chats: List<com.custodiapp.campo.data.ChatSala>, abrirChat: (String) -> Unit, docs: JSONObject = JSONObject(), hilos: List<com.custodiapp.campo.data.HiloAdm> = emptyList(), abrirAdm: (String, String) -> Unit = { _, _ -> }) {
+internal fun ListaChats(chats: List<com.custodiapp.campo.data.ChatSala>, abrirChat: (String) -> Unit, docs: JSONObject = JSONObject(), hilos: List<com.custodiapp.campo.data.HiloAdm> = emptyList(), abrirAdm: (String, String) -> Unit = { _, _ -> }) {
     val ctx = LocalContext.current
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 120.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         if (hilos.isNotEmpty()) {
@@ -679,7 +679,7 @@ fun PantallaServicioSala(e: Estado, sid: String, volver: () -> Unit, historial: 
 /** «Nuevo reporte» de la sala: ubicación, novedad, estado y detalle; sale directo al cliente. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun FormReporteSala(s: Servicio, aviso: SnackbarHostState, pre: String = "", cerrar: () -> Unit) {
+internal fun FormReporteSala(s: Servicio, aviso: SnackbarHostState, pre: String = "", cerrar: () -> Unit) {
     val ctx = LocalContext.current; val alc = rememberCoroutineScope()
     var ubic by remember { mutableStateOf(s.ubicacion) }; var coords by remember { mutableStateOf(s.d.optString("coords")) }
     val par = if (pre == "PARADA") com.custodiapp.campo.data.paradaProx(s) else null
@@ -836,7 +836,7 @@ fun PantallaMapaServicio(e: Estado, sid: String, volver: () -> Unit) {
 
 /** 1.5.22: elegir a qué servicio (en ruta o programado) se le hace el reporte; con buscador. */
 @Composable
-private fun DialogoElegirReporte(e: Estado, cerrar: () -> Unit, elegir: (String) -> Unit) {
+internal fun DialogoElegirReporte(e: Estado, cerrar: () -> Unit, elegir: (String) -> Unit) {
     var q by remember { mutableStateOf("") }
     val todos = remember(e.docs) { serviciosSala(e.docs, "ruta") + com.custodiapp.campo.data.itinerario(e.docs) }
     val L = todos.filter { s -> q.isBlank() || (listOf(s.numero, s.placa, s.cliente, s.origen, s.destino, s.persona("escolta"), s.persona("conductor"), s.d.optString("tokenPublico")) + s.precintos).any { it.lowercase().contains(q.trim().lowercase()) } }
