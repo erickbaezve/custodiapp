@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -132,7 +133,7 @@ fun PantallaIngreso(abrirWeb: () -> Unit) {
     var ocupado by remember { mutableStateOf(false) }; var err by remember { mutableStateOf<String?>(null) }
     var gTok by remember { mutableStateOf("") }; var capVez by remember { mutableStateOf(0) }
     var esEsc by remember { mutableStateOf(true) } // 1.4.0: lo decide el servidor en el paso 1 (documento → custodio/chofer; usuario → sala)
-    val msgPk = stringResource(R.string.passkey_no_app)
+    val msgPk = stringResource(R.string.passkey_no_app); val msgUsr = stringResource(R.string.pk_escriba_usuario); val msgSinPk = stringResource(R.string.pk_sin_soporte); val ctxI = androidx.compose.ui.platform.LocalContext.current
     val alc = rememberCoroutineScope(); val sinRed = stringResource(R.string.error_red); val errG = stringResource(R.string.recaptcha_error)
     suspend fun nuevaImagen() { try { cap = Campo.captcha(); capTxt = ""; gTok = ""; capVez++ } catch (e: ErrorApi) { err = if (e.sinRed) sinRed else e.message } }
     LaunchedEffect(Unit) { nuevaImagen() }
@@ -198,17 +199,37 @@ fun PantallaIngreso(abrirWeb: () -> Unit) {
                     if (paso.isEmpty()) { val r = Campo.pasoIngreso(doc.trim(), if (cap?.has("recaptcha") == true) gTok else cap?.optString("id")?.takeIf { it.isNotEmpty() }?.let { "propio:$it:$capTxt" } ?: "")
                         paso = r.optString("paso"); esEsc = r.optBoolean("escolta"); r.optString("tipo").takeIf { it.isNotBlank() }?.let { tipo = it } }
                     var r = if (esEsc) Campo.ingresar(doc.trim(), tipo, paso) else Campo.ingresarUsuario(doc.trim(), paso)
-                    // la passkey no se puede usar dentro de la app: si hay otro método, se pide ese; si no, se explica
+                    // 1.5.23: la passkey se usa dentro de la app (huella, rostro o PIN). Si se cancela o el teléfono no tiene, se pide otro método.
                     if (r.optString("metodo") == "passkey") {
-                        val alt = r.optJSONArray("alternos")
-                        if (alt != null && alt.length() > 0) r = Campo.ingresarUsuario(doc.trim(), paso, metodo = alt.getString(0))
-                        if (r.optString("metodo") == "passkey") { err = msgPk; r = JSONObject() }
+                        val firma = try { com.custodiapp.campo.data.Passkey.firmar(ctxI, r.optJSONObject("opciones") ?: JSONObject()) } catch (e: ErrorApi) { throw e } catch (e: Exception) { null }
+                        if (firma != null) r = Campo.ingresarUsuario(doc.trim(), paso, metodo = "passkey", passkey = firma)
+                        else {
+                            val alt = r.optJSONArray("alternos")
+                            if (alt != null && alt.length() > 0) r = Campo.ingresarUsuario(doc.trim(), paso, metodo = alt.getString(0))
+                            if (r.optString("metodo") == "passkey") { err = msgPk; r = JSONObject() }
+                        }
                     }
                     pide = r.takeIf { it.has("requiere_codigo") }
                 } catch (e: ErrorApi) { fallo(e) }
                 ocupado = false
             }
         }
+        // 1.5.23: ingreso directo con passkey (sin captcha ni código): huella, rostro o PIN del teléfono
+        if (!pareceDoc) androidx.compose.material3.OutlinedButton({
+            if (doc.isBlank()) { err = msgUsr; return@OutlinedButton }
+            ocupado = true; err = null
+            alc.launch {
+                try {
+                    val r0 = Campo.ingresarUsuario(doc.trim(), "", directo = true)
+                    if (r0.optBoolean("requiere_passkey")) {
+                        val firma = try { com.custodiapp.campo.data.Passkey.firmar(ctxI, r0.optJSONObject("opciones") ?: JSONObject()) } catch (e: com.custodiapp.campo.data.Passkey.Cancelada) { null } catch (e: Exception) { err = msgSinPk; null }
+                        if (firma != null) Campo.ingresarUsuario(doc.trim(), "", passkey = firma, directo = true)
+                    }
+                } catch (e: ErrorApi) { err = if (e.sinRed) sinRed else e.message }
+                ocupado = false
+            }
+        }, shapes = androidx.compose.material3.ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth().height(56.dp), enabled = !ocupado) {
+            Icon(Icons.Rounded.Fingerprint, null); androidx.compose.foundation.layout.Spacer(Modifier.width(10.dp)); Text(stringResource(R.string.ingresar_passkey), style = MaterialTheme.typography.titleMedium) }
     } else Marco(stringResource(R.string.codigo_titulo), if (pide!!.optString("metodo") == "app") stringResource(R.string.codigo_app) else stringResource(R.string.codigo_enviado, canal(pide!!.optString("metodo")))) {
         OutlinedTextField(cod, { cod = it.filter(Char::isDigit).take(6) }, label = { Text(stringResource(R.string.codigo_campo)) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), textStyle = MaterialTheme.typography.headlineMedium)

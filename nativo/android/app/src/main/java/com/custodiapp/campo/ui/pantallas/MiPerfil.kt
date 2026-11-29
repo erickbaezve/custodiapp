@@ -64,6 +64,7 @@ fun DialogoMiPerfil(e: Estado, aviso: SnackbarHostState, cerrar: () -> Unit) {
                     conf?.let { c -> if (msg.isNotBlank()) Text(msg, style = MaterialTheme.typography.bodySmall, color = Tono.naranja)
                         OutlinedTextField(c, { conf = it.filter { ch -> ch.isDigit() }.take(8) }, label = { Text(stringResource(R.string.codigo_conf)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) }
                 }
+                SeccionSeguridad() // 1.5.23: passkeys de la cuenta
                 if (err.isNotEmpty()) Text(err, color = MaterialTheme.colorScheme.error)
             }
         }

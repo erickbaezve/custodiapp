@@ -30,6 +30,7 @@ Si usa **nginx**, el `.htaccess` NO se aplica. Agregue en el bloque `server {}` 
 ```
 location ~ ^/(lib|datos|herramientas|cli|\.git)(/|$) { deny all; return 404; }   # 1.9.68: cli/ (herramienta de la clave maestra)
 location ~ ^/(config\.local\.php|config\.ejemplo\.php|cron\.php)$ { deny all; return 404; }
+location = /.well-known/assetlinks.json { rewrite ^ /api/index.php?r=assetlinks last; }   # 1.9.103: passkeys dentro de la app Android (va antes de la regla de archivos ocultos)
 location ~ /\. { deny all; }
 location ~* \.(sqlite|sqlite-wal|sqlite-shm|sql|bak|log|zip|ini|lock|md)$ { deny all; }
 location ~ ^/blob/([a-f0-9]{32})$ { rewrite ^ /api/index.php?r=foto&id=$1 last; }

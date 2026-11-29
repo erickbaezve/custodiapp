@@ -126,14 +126,20 @@ object Campo {
     }
 
     /** 1.4.0: ingreso de un usuario de la sala (coordinador, operador o visitante): mismo paso 1, después `login` con su código. */
-    suspend fun ingresarUsuario(usuario: String, paso: String, codigo: String = "", metodo: String = ""): JSONObject {
+    suspend fun ingresarUsuario(usuario: String, paso: String, codigo: String = "", metodo: String = "", passkey: JSONObject? = null, directo: Boolean = false): JSONObject {
         val b = JSONObject().put("usuario", usuario).put("paso", paso)
         if (codigo.isNotEmpty()) b.put("codigo", codigo); if (metodo.isNotEmpty()) b.put("metodo", metodo)
+        passkey?.let { b.put("passkey", it) }; if (directo) b.put("pk_directo", true) // 1.5.23: passkey dentro de la app
         if (almacen.dispositivo.isNotEmpty()) b.put("dispositivo", almacen.dispositivo)
         val r = api.post("login", b)
         r.optString("dispositivo").takeIf { it.isNotEmpty() }?.let { almacen.dispositivo = it }
         return tomarSesion(r)
     }
+
+    /** 1.5.23: seguridad de la cuenta de la sala (métodos de verificación y passkeys registradas). */
+    suspend fun seguridad(): JSONObject = api.get("dos_pasos")
+    suspend fun passkeyOpciones(): JSONObject = api.post("dos_pasos", JSONObject().put("accion", "passkey_opciones"))
+    suspend fun passkeyRegistrar(r: JSONObject, nombre: String): JSONObject = api.post("dos_pasos", JSONObject(r.toString()).put("accion", "passkey_registrar").put("nombre", nombre))
 
     private fun tomarSesion(r: JSONObject): JSONObject {
         if (r.optString("token").isNotEmpty()) {

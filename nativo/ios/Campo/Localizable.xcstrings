@@ -7085,6 +7085,29 @@
         }
       }
     },
+    "ingresar_passkey": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in with passkey"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingresar con passkey"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrar com passkey"
+          }
+        }
+      }
+    },
     "ingreso_ayuda_univ": {
       "extractionState": "manual",
       "localizations": {
@@ -10564,19 +10587,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your account uses a passkey: sign in on the web or ask the coordinator for another verification method."
+            "value": "The passkey could not be used on this phone and your account has no other method. Update Google Play services or ask the coordinator for another verification method."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Su cuenta usa passkey: entre desde la web o pida al coordinador otro método de verificación."
+            "value": "No se pudo usar la passkey en este teléfono y su cuenta no tiene otro método. Actualice los servicios de Google Play o pida al coordinador otro método de verificación."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sua conta usa passkey: entre pela web ou peça ao coordenador outro método de verificação."
+            "value": "Não foi possível usar a passkey neste telefone e sua conta não tem outro método. Atualize os serviços do Google Play ou peça ao coordenador outro método de verificação."
           }
         }
       }
@@ -10738,6 +10761,351 @@
           "stringUnit": {
             "state": "translated",
             "value": "© %1$lld Custodiapp – Controle em cada quilômetro · Desenvolvido por Erick Baez"
+          }
+        }
+      }
+    },
+    "pk_agregar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add passkey on this phone"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agregar passkey en este teléfono"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar passkey neste telefone"
+          }
+        }
+      }
+    },
+    "pk_ayuda": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The passkey is saved in your Google account and also works on the web. To remove one, use «Account security» on the web."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La passkey queda guardada en su cuenta de Google y sirve también en la web. Para quitar una, use «Seguridad de mi cuenta» en la web."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A passkey fica salva na sua conta Google e também funciona na web. Para remover uma, use «Segurança da conta» na web."
+          }
+        }
+      }
+    },
+    "pk_cancelada": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The passkey was cancelled."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se canceló la passkey."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A passkey foi cancelada."
+          }
+        }
+      }
+    },
+    "pk_escriba_usuario": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type your username to sign in with a passkey."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escriba su usuario para ingresar con passkey."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Digite seu usuário para entrar com passkey."
+          }
+        }
+      }
+    },
+    "pk_mas_tarde": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Later"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más tarde"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mais tarde"
+          }
+        }
+      }
+    },
+    "pk_ninguna": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You do not have a passkey yet. Register one to sign in with fingerprint, face or PIN."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no tiene passkey. Regístrela para ingresar con huella, rostro o PIN."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você ainda não tem passkey. Registre uma para entrar com digital, rosto ou PIN."
+          }
+        }
+      }
+    },
+    "pk_nombre_dispositivo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phone %1$@ (app)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teléfono %1$@ (app)"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefone %1$@ (app)"
+          }
+        }
+      }
+    },
+    "pk_pedir_nota": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We will ask again each time you open the app until you register it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se lo volveremos a pedir cada vez que abra la app hasta que la registre."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pediremos novamente cada vez que abrir o app até que você a registre."
+          }
+        }
+      }
+    },
+    "pk_pedir_texto": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With a passkey you sign in with your fingerprint, face or PIN, without waiting for codes and without anyone being able to steal your access. It is the safest and fastest way."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con una passkey ingresa con su huella, rostro o PIN, sin esperar códigos y sin que nadie pueda robarle el acceso. Es lo más seguro y lo más rápido."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Com uma passkey você entra com sua digital, rosto ou PIN, sem esperar códigos e sem que ninguém possa roubar seu acesso. É o mais seguro e o mais rápido."
+          }
+        }
+      }
+    },
+    "pk_pedir_titulo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Register your passkey"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registre su passkey"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registre sua passkey"
+          }
+        }
+      }
+    },
+    "pk_registrada": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can now sign in with fingerprint, face or PIN, in the app and on the web."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya puede ingresar con huella, rostro o PIN, en la app y en la web."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agora você pode entrar com digital, rosto ou PIN, no app e na web."
+          }
+        }
+      }
+    },
+    "pk_registrada_titulo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passkey registered"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passkey registrada"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passkey registrada"
+          }
+        }
+      }
+    },
+    "pk_registrar_ahora": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Register passkey"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrar passkey"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrar passkey"
+          }
+        }
+      }
+    },
+    "pk_sin_soporte": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This phone could not use the passkey. Update Google Play services or use another method."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este teléfono no pudo usar la passkey. Actualice los servicios de Google Play o use otro método."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este telefone não conseguiu usar a passkey. Atualize os serviços do Google Play ou use outro método."
+          }
+        }
+      }
+    },
+    "pk_ultimo_uso": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last used: %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Último uso: %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Último uso: %1$@"
           }
         }
       }
@@ -12440,6 +12808,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Segundo escolta"
+          }
+        }
+      }
+    },
+    "seguridad_cuenta": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account security"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seguridad de la cuenta"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segurança da conta"
           }
         }
       }

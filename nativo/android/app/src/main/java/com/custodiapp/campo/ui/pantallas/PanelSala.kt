@@ -206,6 +206,7 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
     if (verMin) DialogoMinuta(e, aviso) { verMin = false }; if (verMinutas) PantallaMinutas(e) { verMinutas = false }
     val nMin = remember(e.docs) { if (rol == "admin") com.custodiapp.campo.data.minutas(e.docs).count { !it.second.optBoolean("leida") && it.second.optString("uid") != Campo.almacen.uid } else 0 }
     LaunchedEffect(Unit) { if (!visitante) com.custodiapp.campo.data.Vigilante.programar(ctxM) }
+    PedirPasskey() // 1.5.23: cada usuario de la sala debe tener passkey; si no la tiene, se le pide al entrar (como la web)
     androidx.compose.material3.ModalNavigationDrawer(drawerState = cajon, drawerContent = {
         MenuLateral(e, cerrar = { alcM.launch { cajon.close() } }, misDatos = {}, chat = {}, sincronizar = { alcM.launch { Campo.sincronizar() } }, salir = salir, cambiarIdioma = {}, sala = true, extras = {
             fun ir(f: () -> Unit) { alcM.launch { cajon.close() }; f() }

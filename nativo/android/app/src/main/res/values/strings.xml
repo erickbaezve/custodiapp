@@ -327,7 +327,7 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="nov_sugeridas">Sugeridas ahora</string>
     <string name="ingreso_ayuda_univ">Custodios y choferes: su número de documento. Coordinadores, operadores y visitantes: su usuario.</string>
     <string name="canal_app">su app de códigos</string>
-    <string name="passkey_no_app">Su cuenta usa passkey: entre desde la web o pida al coordinador otro método de verificación.</string>
+    <string name="passkey_no_app">No se pudo usar la passkey en este teléfono y su cuenta no tiene otro método. Actualice los servicios de Google Play o pida al coordinador otro método de verificación.</string>
     <string name="codigo_app">Escriba el código que muestra ahora su app de códigos.</string>
     <string name="rol_admin">Coordinador</string>
     <string name="rol_operador">Operador</string>
@@ -652,4 +652,21 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="entregado_el">Entregado %1$s</string>
     <string name="entregados_cumplidos">Entregados y cumplidos</string>
     <string name="marca_mayus">CUSTODIAPP</string>
+    <string name="ingresar_passkey">Ingresar con passkey</string>
+    <string name="pk_escriba_usuario">Escriba su usuario para ingresar con passkey.</string>
+    <string name="pk_sin_soporte">Este teléfono no pudo usar la passkey. Actualice los servicios de Google Play o use otro método.</string>
+    <string name="pk_cancelada">Se canceló la passkey.</string>
+    <string name="pk_pedir_titulo">Registre su passkey</string>
+    <string name="pk_pedir_texto">Con una passkey ingresa con su huella, rostro o PIN, sin esperar códigos y sin que nadie pueda robarle el acceso. Es lo más seguro y lo más rápido.</string>
+    <string name="pk_pedir_nota">Se lo volveremos a pedir cada vez que abra la app hasta que la registre.</string>
+    <string name="pk_mas_tarde">Más tarde</string>
+    <string name="pk_registrar_ahora">Registrar passkey</string>
+    <string name="pk_registrada_titulo">Passkey registrada</string>
+    <string name="pk_registrada">Ya puede ingresar con huella, rostro o PIN, en la app y en la web.</string>
+    <string name="pk_nombre_dispositivo">Teléfono %1$s (app)</string>
+    <string name="seguridad_cuenta">Seguridad de la cuenta</string>
+    <string name="pk_ninguna">Aún no tiene passkey. Regístrela para ingresar con huella, rostro o PIN.</string>
+    <string name="pk_ultimo_uso">Último uso: %1$s</string>
+    <string name="pk_ayuda">La passkey queda guardada en su cuenta de Google y sirve también en la web. Para quitar una, use «Seguridad de mi cuenta» en la web.</string>
+    <string name="pk_agregar">Agregar passkey en este teléfono</string>
 </resources>

@@ -294,6 +294,8 @@ function icono_fondo($im, $hex) {
     for ($x = 0; $x < $w; $x += $paso) for ($y = 0; $y < $h; $y += $paso) { $c = imagecolorat($im, $x, $y); $a = ($c >> 24) & 0x7F; if ($a > 100) { $tr++; continue; } $n++; $L += (0.2126 * (($c >> 16) & 255) + 0.7152 * (($c >> 8) & 255) + 0.0722 * ($c & 255)) / 255; }
     return ($tr > 0 && $n && $L / $n > 0.82) ? [22, 32, 43] : null; // logo claro sobre transparente: fondo oscuro
 }
+// 1.9.103: vínculo con la app Android para que pueda usar las passkeys de este dominio (/.well-known/assetlinks.json)
+if ($r === 'assetlinks') { require_once __DIR__ . '/../lib/app_firma.php'; header('Content-Type: application/json'); header('Cache-Control: public, max-age=3600'); echo json_encode(app_assetlinks(), JSON_UNESCAPED_SLASHES); exit; }
 if ($r === 'manifest' || $r === 'icono') {
     $c = json_decode((string) ajuste('licencia_cache', ''), true); $P = is_array($c) && is_array($c['proveedor'] ?? null) ? $c['proveedor'] : [];
     $ic = (string) ($P['app_icono'] ?? ''); $ok = (bool) preg_match('#^data:image/png;base64,[A-Za-z0-9+/=]+$#', $ic) && strlen($ic) < 450000;

@@ -327,7 +327,7 @@ App do escolta e do motorista. Seus relatórios, fotos e localização chegam à
     <string name="nov_sugeridas">Sugeridas agora</string>
     <string name="ingreso_ayuda_univ">Escoltas e motoristas: seu número de documento. Coordenadores, operadores e visitantes: seu usuário.</string>
     <string name="canal_app">seu app de códigos</string>
-    <string name="passkey_no_app">Sua conta usa passkey: entre pela web ou peça ao coordenador outro método de verificação.</string>
+    <string name="passkey_no_app">Não foi possível usar a passkey neste telefone e sua conta não tem outro método. Atualize os serviços do Google Play ou peça ao coordenador outro método de verificação.</string>
     <string name="codigo_app">Digite o código que seu app de códigos mostra agora.</string>
     <string name="rol_admin">Coordenador</string>
     <string name="rol_operador">Operador</string>
@@ -652,4 +652,21 @@ App do escolta e do motorista. Seus relatórios, fotos e localização chegam à
     <string name="entregado_el">Entregue %1$s</string>
     <string name="entregados_cumplidos">Entregues e comprovantes</string>
     <string name="marca_mayus">CUSTODIAPP</string>
+    <string name="ingresar_passkey">Entrar com passkey</string>
+    <string name="pk_escriba_usuario">Digite seu usuário para entrar com passkey.</string>
+    <string name="pk_sin_soporte">Este telefone não conseguiu usar a passkey. Atualize os serviços do Google Play ou use outro método.</string>
+    <string name="pk_cancelada">A passkey foi cancelada.</string>
+    <string name="pk_pedir_titulo">Registre sua passkey</string>
+    <string name="pk_pedir_texto">Com uma passkey você entra com sua digital, rosto ou PIN, sem esperar códigos e sem que ninguém possa roubar seu acesso. É o mais seguro e o mais rápido.</string>
+    <string name="pk_pedir_nota">Pediremos novamente cada vez que abrir o app até que você a registre.</string>
+    <string name="pk_mas_tarde">Mais tarde</string>
+    <string name="pk_registrar_ahora">Registrar passkey</string>
+    <string name="pk_registrada_titulo">Passkey registrada</string>
+    <string name="pk_registrada">Agora você pode entrar com digital, rosto ou PIN, no app e na web.</string>
+    <string name="pk_nombre_dispositivo">Telefone %1$s (app)</string>
+    <string name="seguridad_cuenta">Segurança da conta</string>
+    <string name="pk_ninguna">Você ainda não tem passkey. Registre uma para entrar com digital, rosto ou PIN.</string>
+    <string name="pk_ultimo_uso">Último uso: %1$s</string>
+    <string name="pk_ayuda">A passkey fica salva na sua conta Google e também funciona na web. Para remover uma, use «Segurança da conta» na web.</string>
+    <string name="pk_agregar">Adicionar passkey neste telefone</string>
 </resources>

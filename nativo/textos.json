@@ -1590,9 +1590,9 @@
 "seu app de códigos"
 ],
 "passkey_no_app": [
-"Su cuenta usa passkey: entre desde la web o pida al coordinador otro método de verificación.",
-"Your account uses a passkey: sign in on the web or ask the coordinator for another verification method.",
-"Sua conta usa passkey: entre pela web ou peça ao coordenador outro método de verificação."
+"No se pudo usar la passkey en este teléfono y su cuenta no tiene otro método. Actualice los servicios de Google Play o pida al coordinador otro método de verificación.",
+"The passkey could not be used on this phone and your account has no other method. Update Google Play services or ask the coordinator for another verification method.",
+"Não foi possível usar a passkey neste telefone e sua conta não tem outro método. Atualize os serviços do Google Play ou peça ao coordenador outro método de verificação."
 ],
 "codigo_app": [
 "Escriba el código que muestra ahora su app de códigos.",
@@ -3213,5 +3213,90 @@
 "CUSTODIAPP",
 "CUSTODIAPP",
 "CUSTODIAPP"
+],
+"ingresar_passkey": [
+"Ingresar con passkey",
+"Sign in with passkey",
+"Entrar com passkey"
+],
+"pk_escriba_usuario": [
+"Escriba su usuario para ingresar con passkey.",
+"Type your username to sign in with a passkey.",
+"Digite seu usuário para entrar com passkey."
+],
+"pk_sin_soporte": [
+"Este teléfono no pudo usar la passkey. Actualice los servicios de Google Play o use otro método.",
+"This phone could not use the passkey. Update Google Play services or use another method.",
+"Este telefone não conseguiu usar a passkey. Atualize os serviços do Google Play ou use outro método."
+],
+"pk_cancelada": [
+"Se canceló la passkey.",
+"The passkey was cancelled.",
+"A passkey foi cancelada."
+],
+"pk_pedir_titulo": [
+"Registre su passkey",
+"Register your passkey",
+"Registre sua passkey"
+],
+"pk_pedir_texto": [
+"Con una passkey ingresa con su huella, rostro o PIN, sin esperar códigos y sin que nadie pueda robarle el acceso. Es lo más seguro y lo más rápido.",
+"With a passkey you sign in with your fingerprint, face or PIN, without waiting for codes and without anyone being able to steal your access. It is the safest and fastest way.",
+"Com uma passkey você entra com sua digital, rosto ou PIN, sem esperar códigos e sem que ninguém possa roubar seu acesso. É o mais seguro e o mais rápido."
+],
+"pk_pedir_nota": [
+"Se lo volveremos a pedir cada vez que abra la app hasta que la registre.",
+"We will ask again each time you open the app until you register it.",
+"Pediremos novamente cada vez que abrir o app até que você a registre."
+],
+"pk_mas_tarde": [
+"Más tarde",
+"Later",
+"Mais tarde"
+],
+"pk_registrar_ahora": [
+"Registrar passkey",
+"Register passkey",
+"Registrar passkey"
+],
+"pk_registrada_titulo": [
+"Passkey registrada",
+"Passkey registered",
+"Passkey registrada"
+],
+"pk_registrada": [
+"Ya puede ingresar con huella, rostro o PIN, en la app y en la web.",
+"You can now sign in with fingerprint, face or PIN, in the app and on the web.",
+"Agora você pode entrar com digital, rosto ou PIN, no app e na web."
+],
+"pk_nombre_dispositivo": [
+"Teléfono %1$s (app)",
+"Phone %1$s (app)",
+"Telefone %1$s (app)"
+],
+"seguridad_cuenta": [
+"Seguridad de la cuenta",
+"Account security",
+"Segurança da conta"
+],
+"pk_ninguna": [
+"Aún no tiene passkey. Regístrela para ingresar con huella, rostro o PIN.",
+"You do not have a passkey yet. Register one to sign in with fingerprint, face or PIN.",
+"Você ainda não tem passkey. Registre uma para entrar com digital, rosto ou PIN."
+],
+"pk_ultimo_uso": [
+"Último uso: %1$s",
+"Last used: %1$s",
+"Último uso: %1$s"
+],
+"pk_ayuda": [
+"La passkey queda guardada en su cuenta de Google y sirve también en la web. Para quitar una, use «Seguridad de mi cuenta» en la web.",
+"The passkey is saved in your Google account and also works on the web. To remove one, use «Account security» on the web.",
+"A passkey fica salva na sua conta Google e também funciona na web. Para remover uma, use «Segurança da conta» na web."
+],
+"pk_agregar": [
+"Agregar passkey en este teléfono",
+"Add passkey on this phone",
+"Adicionar passkey neste telefone"
 ]
 }

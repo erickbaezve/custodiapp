@@ -7,6 +7,25 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 
 
 
+## Servidor 1.9.103 + app 1.5.23 · 29 de noviembre de 2026 (Claude) — Passkey dentro de la app
+
+- **Pedido**: «cada usuario debe tener un passkey; si no lo tiene, pedir que lo registren. Esto también en la app».
+- **Servidor**:
+  - `lib/app_firma.php`: paquete y huellas SHA-256 del certificado de la app (más `android_huellas` en la configuración para una app firmada por la empresa).
+  - `wa_origen_ok` acepta `android:apk-key-hash:…` solo de esas huellas.
+  - `?r=assetlinks` responde el JSON de Digital Asset Links. `.htaccess` reescribe `/.well-known/assetlinks.json` antes de la regla que bloquea rutas con punto; la regla de Nginx está en HARDENING.md.
+  - Prueba `pruebas/v19103_passkey_app.php` (9/9), con una firma ES256 real de origen Android y el rechazo de otra app.
+- **App 1.5.23** (Credential Manager 1.5.0, `data/Passkey.kt`):
+  - si el método es passkey, la app la usa (antes decía «entre desde la web»); si se cancela, pasa al método alterno;
+  - botón «Ingresar con passkey» (sin captcha ni código, `pk_directo`);
+  - al entrar a la sala, si la cuenta no tiene passkey, se pide registrarla («Más tarde» vale hasta volver a abrir la app);
+  - «Mi perfil» tiene «Seguridad de la cuenta» con las passkeys y el botón para agregar una.
+  - Prueba `PasskeyTest`.
+- **Problema / riesgo**:
+  - el APK se firma con la llave de depuración de este entorno, con huella DC:A0:…:08:3E. Si la llave cambia, las passkeys creadas en la app dejan de servir y la app no se instala encima.
+  - Pendiente: una llave de firma fija para producción (variable RCC_KS del workflow) y agregar su huella.
+- **Pendiente**: passkey para custodios y choferes (hoy entran con documento y código, y en la app usan el bloqueo con huella). Requiere cambiar `login_escolta`.
+
 ## App 1.5.22 · 29 de noviembre de 2026 (Claude) — Vista compacta, ventanas, reporte universal, formulario completo, ingreso y visitante
 
 - **Vista compacta**: fila propia de 2 líneas, sin el espacio vacío de abajo; en la sala, 3 dp entre filas (lista y compacta).

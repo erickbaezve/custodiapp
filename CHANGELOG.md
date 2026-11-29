@@ -2,6 +2,12 @@
 
 El detalle de cada versión, con los problemas encontrados y los pendientes, está en `docs/BITACORA.md`. Los informes de auditoría están en `docs/auditoria/`.
 
+## 1.9.103 (29-nov-2026)
+
+- Servidor: passkeys dentro de la app Android (`/.well-known/assetlinks.json`, origen `android:apk-key-hash`). Prueba `v19103_passkey_app.php` 9/9.
+- App 1.5.22: vista compacta, ventanas a lo ancho, nuevo reporte universal, GPS por enlace, formulario de servicio igual a la web, ingreso con logo, versión e idioma, cumplido del visitante.
+- App 1.5.23: ingresar con passkey, pedir registrarla al entrar, seguridad en «Mi perfil».
+
 ## 1.9.102 (29-nov-2026)
 
 - Servidor: fotos al corregir un reporte (`propuesta_editar`). Prueba 14/14.

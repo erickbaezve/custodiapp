@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.102",
+  actual: "1.9.103",
   fechaActual: "24 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.103", fecha: "29 nov 2026", titulo: "Passkey dentro de la app + apps 1.5.22 y 1.5.23",
+      chips: [["ok","Passkey en la app"],["ok","App 1.5.23"],["ok","Formulario igual a la web"]],
+      hecho: ["Passkey en la app: ingresar con huella, rostro o PIN; si el usuario no tiene, se le pide registrarla al entrar.","El servidor publica /.well-known/assetlinks.json y acepta la firma de la app.","App 1.5.22: vista compacta, ventanas a lo ancho, nuevo reporte universal, GPS por enlace de Maps, formulario de servicio completo, ingreso con logo e idioma, cumplido del visitante."],
+      problemas: ["La app se firma con una llave que debe ser siempre la misma: si cambia, las passkeys de la app dejan de servir. En Nginx hay que agregar la regla de assetlinks."],
+      archivos: ["servidor/lib/app_firma.php","servidor/lib/seguridad.php","servidor/api/index.php","servidor/.htaccess","nativo/android (1.5.22, 1.5.23)"]
+    },
     {
       v: "1.9.102", fecha: "29 nov 2026", titulo: "Fotos al corregir + app 1.5.18 (mapa como la web)",
       chips: [["ok","3420/3420 pruebas"],["ok","Ruta trazada y GPS en vivo"],["ok","App 1.5.18"]],

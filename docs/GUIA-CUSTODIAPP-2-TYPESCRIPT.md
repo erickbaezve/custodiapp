@@ -162,6 +162,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 ### 5.2 Agregado en la versión PHP 1.7.8 a 1.9.0 (paridad obligatoria)
 
 **1.9.99 — corregir reportes pendientes**: `propuesta_editar` (path, cambios): el custodio o chofer solo los suyos; coordinador y operador cualquiera; solo mientras `rev = pendiente`; campos permitidos: ubicacion, coords (lat,lon), novedadTipo, novedad, estado (cargue/ruta/detenido/novedad/entregado/programado), recibeNombre, recibeDoc; deja `editado` y `editadoPor`. `propuesta_resolver` acepta `cambios` y los aplica antes de aprobar. `reporte_sala` acepta `fotos` (ids ya subidos, máx. 8) y `parada` ({a: llego|salio, i, n}) como el reporte del custodio (1.9.100). **1.9.101 — `servicio_cerrar`** (servicioId, tipo suspendido|cancelado, motivo): publica el último reporte como novedad («Servicio suspendido/cancelado») y deja el servicio en estado entregado con `cierre`, `cierreMotivo`, `cierreEn`, `cierrePor`; las listas lo muestran como Suspendido/Cancelado.
+**1.9.103 — passkeys dentro de la app Android**: `GET /.well-known/assetlinks.json` (ruta `?r=assetlinks`) publica el paquete `com.custodiapp.campo` con las huellas SHA-256 del certificado de la app y los permisos `handle_all_urls` y `get_login_creds`. `wa_origen_ok` acepta, además del origen web, `android:apk-key-hash:<base64url del SHA-256 del certificado>` solo para esas huellas (lista fija en `lib/app_firma.php` más `android_huellas` en la configuración). La app usa Credential Manager con las mismas opciones de `login` (passkey como segundo paso o `pk_directo`) y de `dos_pasos` (`passkey_opciones` y `passkey_registrar`); al entrar a la sala, si la cuenta no tiene passkey, se le pide registrarla.
 
 **Nombres**
 - Los administradores de cada empresa se llaman **«Coordinador / Coordinadores»** en todas las pantallas, correos, mensajes y el instalador (en/pt: *Coordinator* / *Coordenador*). «Superadministrador» es solo el dueño en el panel de licencias. No cambie la palabra en «administrador de archivos», «administrador del servidor» ni «administrador de Microsoft 365».
@@ -481,7 +482,7 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 18. **Ids que solo difieren en mayúsculas** (`navx` y `navX`) chocan en páginas sin doctype (modo quirks). Use nombres distintos y siempre `<!doctype html>`.
 19. **Pantallas con mapa que se actualizan solas** (navegación): créelas fuera del render general para que el mapa no se destruya en cada actualización de datos.
 
-## 11. Estado al 29-nov-2026 (versión PHP 1.9.102)
+## 11. Estado al 29-nov-2026 (versión PHP 1.9.103)
 
 - Hecho y probado: todo lo de las secciones 5, 5.1 y 5.2. Detalle versión por versión en `docs/BITACORA.md` y `docs/seguimiento/versiones.html`.
 - Pendiente del dueño (no es código): revocar el token del bot de Telegram que se compartió en un chat; endurecer el VPS (llave SSH, firewall, fail2ban, MySQL cerrado); reglas de Nginx si se usa; SPF/DKIM/DMARC; almacenamiento S3 para respaldos; correr las pruebas en el VPS con MySQL.
@@ -577,3 +578,4 @@ La especificación detallada está en `docs/MANUAL.md` (secciones 7 a 17) y en `
 85. **Un reporte nunca debe llegar antes que sus archivos** (1.9.83): en una cola sin conexión, retenga las operaciones que referencian un archivo pendiente (y las siguientes del mismo documento). Y no infiera «la carga salió» de «es el primer reporte»: use el estado/tipo del reporte.
 102. **La configuración local es de cada usuario, no del teléfono**: el bloqueo con huella se guardaba para el teléfono; al cambiar de usuario (custodio → coordinador) se pedía la huella del otro. Todo ajuste de seguridad local se borra al cerrar sesión o se guarda por usuario.
 103. **El servidor instalado puede ser más viejo que la app**: una ruta nueva responde 404 en servidores viejos; la app debe explicar «actualice el servidor a la versión X», no mostrar «Error 404».
+104. **Una passkey de la app no es la de la web**: Android firma con el origen `android:apk-key-hash:…` (no con `https://dominio`) y solo la deja usar si el dominio publica `/.well-known/assetlinks.json` con el paquete y la huella del certificado. Cambiar la llave con que se firma la app rompe las passkeys de la app (y la instalación encima): use siempre la misma llave de firma.

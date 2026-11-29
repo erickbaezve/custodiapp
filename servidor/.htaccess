@@ -12,6 +12,8 @@ DirectoryIndex index.html index.php
   # Archivos privados: librerías, datos, configuración, tareas y archivos internos de la API
   RewriteRule ^(lib|datos|herramientas|\.git)(/|$) - [F,L]
   RewriteRule ^(config\.local\.php|config\.ejemplo\.php|cron\.php|api/extra\.php)$ - [F,L]
+  # 1.9.103: vínculo con la app Android (passkeys dentro de la app)
+  RewriteRule ^\.well-known/assetlinks\.json$ api/index.php?r=assetlinks [L]
   RewriteRule (^|/)\. - [F,L]
   # Fotos: blob/<id> → api
   RewriteRule ^blob/([a-f0-9]{32})$ api/index.php?r=foto&id=$1 [L,QSA]

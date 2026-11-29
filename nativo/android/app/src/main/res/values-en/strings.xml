@@ -327,7 +327,7 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="nov_sugeridas">Suggested now</string>
     <string name="ingreso_ayuda_univ">Escorts and drivers: your ID number. Coordinators, operators and visitors: your username.</string>
     <string name="canal_app">your authenticator app</string>
-    <string name="passkey_no_app">Your account uses a passkey: sign in on the web or ask the coordinator for another verification method.</string>
+    <string name="passkey_no_app">The passkey could not be used on this phone and your account has no other method. Update Google Play services or ask the coordinator for another verification method.</string>
     <string name="codigo_app">Type the code your authenticator app shows now.</string>
     <string name="rol_admin">Coordinator</string>
     <string name="rol_operador">Operator</string>
@@ -652,4 +652,21 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="entregado_el">Delivered %1$s</string>
     <string name="entregados_cumplidos">Delivered and proofs of delivery</string>
     <string name="marca_mayus">CUSTODIAPP</string>
+    <string name="ingresar_passkey">Sign in with passkey</string>
+    <string name="pk_escriba_usuario">Type your username to sign in with a passkey.</string>
+    <string name="pk_sin_soporte">This phone could not use the passkey. Update Google Play services or use another method.</string>
+    <string name="pk_cancelada">The passkey was cancelled.</string>
+    <string name="pk_pedir_titulo">Register your passkey</string>
+    <string name="pk_pedir_texto">With a passkey you sign in with your fingerprint, face or PIN, without waiting for codes and without anyone being able to steal your access. It is the safest and fastest way.</string>
+    <string name="pk_pedir_nota">We will ask again each time you open the app until you register it.</string>
+    <string name="pk_mas_tarde">Later</string>
+    <string name="pk_registrar_ahora">Register passkey</string>
+    <string name="pk_registrada_titulo">Passkey registered</string>
+    <string name="pk_registrada">You can now sign in with fingerprint, face or PIN, in the app and on the web.</string>
+    <string name="pk_nombre_dispositivo">Phone %1$s (app)</string>
+    <string name="seguridad_cuenta">Account security</string>
+    <string name="pk_ninguna">You do not have a passkey yet. Register one to sign in with fingerprint, face or PIN.</string>
+    <string name="pk_ultimo_uso">Last used: %1$s</string>
+    <string name="pk_ayuda">The passkey is saved in your Google account and also works on the web. To remove one, use «Account security» on the web.</string>
+    <string name="pk_agregar">Add passkey on this phone</string>
 </resources>

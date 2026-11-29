@@ -246,7 +246,9 @@ function wa_origen_ok($origin) {
     $h = host_peticion(); $esp = [(es_https() ? 'https' : 'http') . '://' . $h];
     if ($h && !es_https() && preg_match('/^(localhost|127\.0\.0\.1)(:\d+)?$/', $h)) $esp[] = 'http://' . $h;
     $u = rtrim((string) cfg('url_publica', ''), '/'); if ($u) { $p = parse_url($u); if (!empty($p['host'])) $esp[] = ($p['scheme'] ?? 'https') . '://' . $p['host'] . (isset($p['port']) ? ':' . $p['port'] : ''); }
-    return in_array(strtolower((string) $origin), array_map('strtolower', $esp), true);
+    if (in_array(strtolower((string) $origin), array_map('strtolower', $esp), true)) return true;
+    // 1.9.103: la app Android firma con «android:apk-key-hash:…» (sensible a mayúsculas: es base64url)
+    require_once __DIR__ . '/app_firma.php'; return in_array((string) $origin, app_origenes(), true);
 }
 // Desafío de un solo uso (vence en 5 min)
 function wa_desafio($uid, $tipo) { $c = b64u_enc(random_bytes(32)); ajuste_guardar('wa_ch:' . $tipo . ':' . $uid, json_encode(['c' => $c, 'e' => time() + 300])); return $c; }
