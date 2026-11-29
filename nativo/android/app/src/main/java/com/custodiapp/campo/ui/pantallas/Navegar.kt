@@ -124,7 +124,11 @@ fun PantallaNavegar(sid: String, destino: Pair<Double, Double>?, destinoTxt: Str
         if ((r == null || fueraDeRuta(p, r) > 80) && !calculando && ahora - ultimoCalculo > 20_000) {
             calculando = true; ultimoCalculo = ahora
             try { ruta = rutaDe(Campo.api.post("nav_ruta", JSONObject().put("servicioId", sid).put("desde", JSONArray().put(p.first).put(p.second)).put("hasta", JSONArray().put(d.first).put(d.second)), 30000)); iPaso = 0; error = "" }
-            catch (e: ErrorApi) { error = e.message.orEmpty() } finally { calculando = false }
+            catch (e: ErrorApi) {
+                // 1.5.36: sin señal, la ruta que se guardó antes de salir (con sus maniobras); el mapa usa los mosaicos guardados
+                val g = if (r == null) com.custodiapp.campo.data.MapaSinSenal.rutaGuardada(ctx, sid) else null
+                if (g != null) { ruta = rutaDe(g); iPaso = 0; error = "" } else if (r == null) error = e.message.orEmpty()
+            } finally { calculando = false }
         }
         ruta?.let { iPaso = pasoActual(p, it, iPaso) }
     }

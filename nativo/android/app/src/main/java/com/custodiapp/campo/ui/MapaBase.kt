@@ -14,7 +14,7 @@ import java.io.File
 object MapaBase {
     // 1.5.25: CARTO pide clave («API KEY REQUIRED» sobre el mapa): se usan los mosaicos de OpenStreetMap, como la web.
     // En modo oscuro se invierten los colores del mapa (como el modo noche de Google Maps).
-    private val osm = XYTileSource("OSM", 0, 19, 256, ".png", arrayOf("https://tile.openstreetmap.org/"), "© OpenStreetMap")
+    internal val osm = XYTileSource("OSM", 0, 19, 256, ".png", arrayOf("https://tile.openstreetmap.org/"), "© OpenStreetMap")
 
     /** Mapa de noche: colores invertidos y algo más oscuros (el agua y las calles quedan legibles). */
     private fun noche() = android.graphics.ColorMatrixColorFilter(android.graphics.ColorMatrix(floatArrayOf(

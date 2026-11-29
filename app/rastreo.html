@@ -2885,6 +2885,8 @@ function rvForm(){var e=st.d.rv,p=st.rvItem;
   '<div class="f"><label for="rv_mot">Motivo (obligatorio si no se envía)</label><input id="rv_mot" data-d="rv.motivo" value="'+esc(e.motivo||"")+'"></div>'+
   (st.err?'<div class="note bad" role="alert">'+esc(st.err)+'</div>':"")+'<div class="actions"><button type="button" class="btn danger" id="rechazar"'+(st.busy?" disabled":"")+'>No enviar</button><button class="btn primary" type="submit"'+(st.busy?" disabled":"")+'>'+(st.busy?"Procesando…":"Aprobar y enviar al cliente")+'</button></div></form>';
 }
+/* 1.9.107: un reporte se revisa una sola vez en cualquier plataforma (web, app, Telegram): antes de aprobar o rechazar se toma el turno en el servidor */
+function propTomar(p){if(!SA())return Promise.resolve();return llamarAPI("propuesta_tomar",{path:"propuestas/"+p.uid+"/items/"+p.id})}
 function aprobar(){if(!perm("aprobar")){toast("No tiene permiso para aprobar reportes.");return}var p=st.rvItem,e=st.d.rv,s=srvById(p.servicioId);if(!s){st.err="Servicio no disponible.";render();return}
   var rep={t:p.t,ubicacion:String(e.ubicacion||"").trim(),coords:parseCoords(e.coords)||"",estado:e.estado||p.estado,novedadTipo:e.novedadTipo||"",novedad:String(e.novedad||"").trim(),porId:p.porId,porNombre:"Custodio",escoltaNombre:p.porNombre,fotos:p.fotos||[],fuente:"escolta",aprobadoPor:st.uid,aprobadoNombre:miFirma()};if(e.gpsQuien&&rep.coords)rep.gpsQuien=String(e.gpsQuien).slice(0,80);
   ["presentes","vel","km","fuenteGps","gpsQuien","precintosNuevos","recibe","recibeNombre","recibeDoc","recibeDocTipo","entregaTipo","entregaDet","firma","parada"].forEach(function(k){if(p[k]!=null&&p[k]!=="")rep[k]=p[k]});if(rep.firma)rep.firmaValidadaPor=miFirma();
@@ -2894,14 +2896,14 @@ function aprobar(){if(!perm("aprobar")){toast("No tiene permiso para aprobar rep
   var cambios=["ubicacion","coords","estado","novedadTipo","novedad"].some(function(k){return String(rep[k]||"")!==String(p[k]||"")});
   st.busy=true;st.err="";render();
   var ref=st.db.collection("servicios/"+s.id+"/reportes").doc(),xs=extraServicio(s,rep);
-  ref.set(rep).then(function(){return st.db.doc("servicios/"+s.id).update(Object.assign({ubicacion:rep.ubicacion,coords:rep.coords,estado:estadoTras(s,rep),ultimaNovedad:novTxt(rep),ultimoNivel:nivel(rep),actualizado:new Date().toISOString(),ultimoRep:rep.t,ultimoEnvio:s.ultimoEnvio&&s.ultimoEnvio>p.t?s.ultimoEnvio:p.t,inicioRuta:s.inicioRuta||((rep.novedadTipo==="Inicio de ruta"||rep.estado==="ruta")?rep.t:null),entregadoEn:rep.estado==="entregado"?(s.entregadoEn||rep.t):null},xs))})
+  propTomar(p).then(function(){return ref.set(rep)}).then(function(){return st.db.doc("servicios/"+s.id).update(Object.assign({ubicacion:rep.ubicacion,coords:rep.coords,estado:estadoTras(s,rep),ultimaNovedad:novTxt(rep),ultimoNivel:nivel(rep),actualizado:new Date().toISOString(),ultimoRep:rep.t,ultimoEnvio:s.ultimoEnvio&&s.ultimoEnvio>p.t?s.ultimoEnvio:p.t,inicioRuta:s.inicioRuta||((rep.novedadTipo==="Inicio de ruta"||rep.estado==="ruta")?rep.t:null),entregadoEn:rep.estado==="entregado"?(s.entregadoEn||rep.t):null},xs))})
   .then(function(){return enviarCorreo(s,rep)}).then(function(res){ref.update({correo:res}).catch(function(){});
     return st.db.doc("propuestas/"+p.uid+"/items/"+p.id).update({rev:"aprobado",revisadoPor:st.uid,revisadoNombre:miFirma(),revisadoEn:new Date().toISOString(),reporteId:ref.id,editadoAlAprobar:cambios}).then(function(){return res})})
   .then(function(res){st.busy=false;st.modal=null;render();toast(res==="enviado"?"Reporte aprobado y notificado.":"Reporte aprobado. Notificación: "+res)}).catch(fail);
 }
 function rechazar(){if(!perm("aprobar")){toast("No tiene permiso para aprobar reportes.");return}var p=st.rvItem,m=String(st.d.rv.motivo||"").trim();if(!m){st.err="Indique el motivo por el que no se envía.";render();return}
   st.busy=true;st.err="";render();
-  st.db.doc("propuestas/"+p.uid+"/items/"+p.id).update({rev:"rechazado",motivo:m,revisadoPor:st.uid,revisadoNombre:miFirma(),revisadoEn:new Date().toISOString()}).then(function(){st.busy=false;st.modal=null;render();toast("Reporte no enviado. Se notificó el motivo al custodio.")}).catch(fail)}
+  propTomar(p).then(function(){return st.db.doc("propuestas/"+p.uid+"/items/"+p.id).update({rev:"rechazado",motivo:m,revisadoPor:st.uid,revisadoNombre:miFirma(),revisadoEn:new Date().toISOString()})}).then(function(){st.busy=false;st.modal=null;render();toast("Reporte no enviado. Se notificó el motivo al custodio.")}).catch(fail)}
 function conById(id){for(var i=0;i<(st.conductores||[]).length;i++)if(st.conductores[i].id===id)return st.conductores[i];return null}
 function vConductores(){
   var f=norm(st.filtroCon||""),L=(st.conductores||[]).filter(function(x){return !f||[x.nombre,x.cedula,x.tel,x.licencia,x.empresa].some(function(v){return norm(v).indexOf(f)>=0})}).sort(function(a,b){return String(a.nombre).localeCompare(b.nombre,"es")});
@@ -4308,16 +4310,17 @@ function vEscolta0(){
     /* 1.9.55: tarjeta ordenada: ruta y cliente al mismo nivel; guía con código de barras y precintos; datos; botones por orden de importancia
        según el momento: antes de llegar al origen «Navegar a la salida» y «Ya estoy en el punto de salida»; en el origen, el reporte de inicio;
        en ruta «Navegar al destino», reporte y entrega. Celular: una columna; tableta y computador: dos. */
-    var enOrigen=!x.inicioRuta&&(x.estado==="cargue"||(st.misProp||[]).some(function(p){return p.servicioId===x.id&&p.novedadTipo==="En el punto de salida, esperando la carga"&&p.rev!=="rechazado"})),antes=!x.inicioRuta&&!enOrigen,
+    var enOrigen=!x.inicioRuta&&(x.estado==="cargue"||!!x.enSalida/* 1.9.107: lo avisó el otro del servicio */||(st.misProp||[]).some(function(p){return p.servicioId===x.id&&p.novedadTipo==="En el punto de salida, esperando la carga"&&p.rev!=="rechazado"})),antes=!x.inicioRuta&&!enOrigen,
       nav='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 21 3l-8 18-2-8z"/></svg>',B=[];
     if(antes&&(x.origenCoords||x.origenDir))B.push('<button type="button" class="btn navb navs big-btn" data-enav="'+esc(x.id)+'" data-enavp="salida">'+nav+' Navegar a la salida</button>');
-    if(antes)B.push('<button type="button" class="btn big-btn esperab" data-eespera="'+esc(x.id)+'">Ya estoy en el punto de salida (esperando la carga)</button>');
+    if(antes)B.push('<button type="button" class="btn big-btn esperab" data-eespera="'+esc(x.id)+'">Ya estoy en el punto de salida</button>');
     if(x.inicioRuta)B.push('<button type="button" class="btn navb big-btn" data-enav="'+esc(x.id)+'">'+nav+' Navegar al destino</button>');
     /* 1.9.98: misma secuencia que la app: «Ya estoy en el punto de salida» → «Iniciar ruta» → «Enviar reporte»; antes de iniciar, «Reportar una novedad» */
-    if(!antes)B.push('<button class="btn primary big-btn" data-eprop="'+esc(x.id)+'">'+svgI("pin",16)+(x.inicioRuta?' Enviar reporte':' Iniciar ruta')+'</button>');
+    var enPar=x.inicioRuta&&(paradaProx(x)||{}).a==="salio"; /* 1.9.107: en una parada el botón principal es «Reanudar marcha» (igual que la app) */
+    if(!antes)B.push(enPar?'<button type="button" class="btn primary big-btn" data-epar="'+esc(x.id)+'">▶ Reanudar marcha</button>':'<button class="btn primary big-btn" data-eprop="'+esc(x.id)+'">'+svgI("pin",16)+(x.inicioRuta?' Enviar reporte':' Iniciar ruta')+'</button>');
     if(!x.inicioRuta)B.push('<button type="button" class="btn big-btn" data-repnov="'+esc(x.id)+'">'+svgI("alert",16)+' Reportar una novedad</button>');
     if(x.inicioRuta)B.push('<button class="btn okb big-btn" data-eent="'+esc(x.id)+'"'+(pendEnt(x.id)?' disabled':'')+'>'+(pendEnt(x.id)?'Entrega pendiente de aprobación':'✔ Registrar entrega')+'</button>');
-    if(tieneParadas(x))B.push('<button type="button" class="btn big-btn" data-epar="'+esc(x.id)+'">'+paradaBtnTxt(x)+'</button>'); // 1.9.84: un solo botón (después del reporte y la entrega); en el formulario se elige la parada
+    if(tieneParadas(x)&&!enPar)B.push('<button type="button" class="btn big-btn" data-epar="'+esc(x.id)+'">'+paradaBtnTxt(x)+'</button>'); // 1.9.84: un solo botón (después del reporte y la entrega); en el formulario se elige la parada
     B.push('<button type="button" class="btn big-btn escpb" data-escprec="'+esc(x.id)+'">Escanear precinto</button>');
     B.push('<button class="btn panic big-btn" data-panico="'+esc(x.id)+'"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-3px;margin-right:4px" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.5"/></svg>Pánico</button>');
     B.push('<button class="btn big-btn" data-esel="'+esc(x.id)+'">Ver historial</button>');

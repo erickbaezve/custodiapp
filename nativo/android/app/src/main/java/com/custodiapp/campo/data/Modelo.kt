@@ -181,8 +181,10 @@ fun parseIso(s: String): Long = try { java.time.Instant.parse(s).toEpochMilli() 
 
 const val NOV_ESPERA = "En el punto de salida, esperando la carga"
 /** En el origen esperando la carga: estado «cargue» o ya mandó ese reporte (y no se lo rechazaron). Igual que la web. */
+// 1.5.36: también si otro del mismo servicio (custodio o chofer) ya avisó que está en la salida (el servidor lo deja en «enSalida»):
+// antes cada uno veía su propio botón y el chofer decía «Ya estoy en el punto de salida» mientras el custodio decía «Iniciar ruta»
 fun enOrigen(s: Servicio, props: List<JSONObject>): Boolean = !s.enRuta &&
-    (s.estado == "cargue" || props.any { it.optString("servicioId") == s.id && it.optString("novedadTipo") == NOV_ESPERA && it.optString("rev") != "rechazado" })
+    (s.estado == "cargue" || s.d.optJSONObject("enSalida") != null || props.any { it.optString("servicioId") == s.id && it.optString("novedadTipo") == NOV_ESPERA && it.optString("rev") != "rechazado" })
 /**
  * 1.3.2, orden de los reportes (pedido del dueño): el primero es «En el punto de salida, esperando la carga»;
  * el segundo, siempre «Inicio de ruta»; después, los reportes normales. Devuelve el modo del formulario.
@@ -654,4 +656,30 @@ fun limpiarRecorrido(pts: List<Pair<Double, Double>>, minM: Double = 40.0, salto
     val o = mutableListOf(sinSaltos.first()); sinSaltos.drop(1).forEach { if (distanciaM(o.last(), it) >= minM) o.add(it) }
     if (o.last() != sinSaltos.last()) o.add(sinSaltos.last())
     return o
+}
+
+
+/* ---------- 1.5.36: minuta con el resumen de servicios ya escrito (igual que turnoTextos de la web) ---------- */
+private fun todosServicios(docs: JSONObject) = docs.keys().asSequence().filter { it.startsWith("servicios/") && it.count { c -> c == '/' } == 1 }
+    .mapNotNull { k -> docs.optJSONObject(k)?.let { Servicio(k.substringAfter('/'), it) } }.filter { !it.d.optBoolean("ejemplo") }.toList()
+fun esPreSalida(s: Servicio) = s.estado in listOf("programado", "cargue") && s.inicioRuta.isEmpty()
+private fun lineaMinuta(s: Servicio) = "• " + s.numero.ifBlank { "s/g" } + " · " + s.origen.substringBefore(" (") + " → " + s.destino.substringBefore(" (") +
+    (if (s.placa.isNotBlank()) " · " + s.placa else "") + (if (s.cliente.isNotBlank()) " · " + s.cliente else "")
+/**
+ * Textos de la minuta por campo (la clave es el nombre del campo en español, como en la web): servicios en ruta, por salir,
+ * con novedad o detenidos y (al salir) los entregados durante el turno. [desde] = inicio del turno (ISO).
+ */
+fun textosMinuta(docs: JSONObject, entrada: Boolean, desde: String = ""): Map<String, String> {
+    val S = todosServicios(docs); val enRuta = S.filter { it.estado != "entregado" && !esPreSalida(it) }; val porSalir = S.filter { esPreSalida(it) }
+    val nov = enRuta.filter { it.estado == "novedad" || it.estado == "detenido" }
+    val ini = instante(desde)?.toEpochMilli() ?: (System.currentTimeMillis() - 12 * 3600_000L)
+    val ent = S.filter { it.estado == "entregado" && (instante(it.entregadoEn)?.toEpochMilli() ?: 0L) >= ini }
+    fun bloque(t: String, L: List<Servicio>, extra: (Servicio) -> String = { "" }) = "$t (${L.size}):" + if (L.isEmpty()) " ninguno" else "\n" + L.joinToString("\n") { lineaMinuta(it) + extra(it) }
+    val sal: (Servicio) -> String = { x -> x.d.optString("salidaProg").takeIf { it.length >= 16 }?.let { " · sale " + it.substring(8, 10) + "/" + it.substring(5, 7) + " " + it.substring(11, 16) }.orEmpty() }
+    val novX: (Servicio) -> String = { x -> x.d.optString("ultimaNovedad").takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty() }
+    return if (entrada) mapOf("Servicios en curso que recibe" to bloque("En ruta", enRuta) + "\n\n" + bloque("Por salir", porSalir, sal),
+        "Pendientes recibidos" to (if (nov.isNotEmpty()) bloque("Con novedad o detenidos", nov, novX) else ""))
+    else mapOf("Resumen de su turno" to bloque("Entregados en el turno", ent) + "\n\n" + bloque("En ruta", enRuta) + "\n\n" + bloque("Por salir", porSalir, sal),
+        "Novedades ocurridas" to (if (nov.isNotEmpty()) bloque("Con novedad o detenidos", nov, novX) else "Sin novedades críticas."),
+        "Pendientes que entrega" to (if (porSalir.isNotEmpty()) "Despachar las salidas programadas pendientes." else ""))
 }

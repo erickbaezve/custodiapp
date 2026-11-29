@@ -727,4 +727,8 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="parada_saltada">Quedó atrás sin marcar</string>
     <string name="cumplido_corto">Cumplido</string>
     <string name="informe_corto">Informe</string>
+    <string name="minuta_ayuda">%1$d servicio(s) activos ahora. Ya va escrito el resumen de servicios: revíselo y agregue lo que haga falta. El coordinador recibirá esta minuta.</string>
+    <string name="mapa_guardando">Guardando el mapa de la ruta para usarlo sin señal…</string>
+    <string name="mapa_listo">Mapa de la ruta guardado: puede navegar sin señal</string>
+    <string name="mapa_sin">No se pudo guardar el mapa de la ruta (sin señal o sin ubicación de salida y entrega). Se intentará de nuevo.</string>
 </resources>

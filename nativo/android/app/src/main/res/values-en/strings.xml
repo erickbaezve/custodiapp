@@ -727,4 +727,8 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="parada_saltada">Left behind without being marked</string>
     <string name="cumplido_corto">Proof of delivery</string>
     <string name="informe_corto">Report</string>
+    <string name="minuta_ayuda">%1$d active service(s) now. The service summary is already written: review it and add anything missing. The coordinator will receive this report.</string>
+    <string name="mapa_guardando">Saving the route map for use without signal…</string>
+    <string name="mapa_listo">Route map saved: you can navigate without signal</string>
+    <string name="mapa_sin">Could not save the route map (no signal or no pickup/delivery location). It will retry.</string>
 </resources>

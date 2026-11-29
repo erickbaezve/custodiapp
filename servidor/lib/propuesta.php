@@ -20,7 +20,7 @@ function propuesta_resolver($ctx, $in) {
     }
     $mot = trim((string) ($in['motivo'] ?? ''));
     if ($mot === '') throw new DomainException('Indique el motivo por el que no se envía.');
-    if (tgs_rechazar($path, $d, $u, mb_substr($mot, 0, 500), 'app') === false) throw new DomainException('No tiene permiso para aprobar reportes.');
+    $rr = tgs_rechazar($path, $d, $u, mb_substr($mot, 0, 500), 'app'); if ($rr === false) throw new DomainException('No tiene permiso para aprobar reportes.'); if ($rr === null) throw new DomainException('Ese reporte ya fue revisado.');
     return ['ok' => true, 'rev' => 'rechazado'];
 }
 

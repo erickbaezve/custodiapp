@@ -34,13 +34,16 @@ fun DialogoMinuta(e: Estado, aviso: SnackbarHostState, cerrar: () -> Unit) {
     val ctx = LocalContext.current; val alc = rememberCoroutineScope()
     val entrada = !enTurno(e.docs, Campo.almacen.uid); val C = if (entrada) CAMPOS_INI else CAMPOS_FIN
     val v = remember { mutableStateMapOf<String, String>() }; var err by remember { mutableStateOf("") }
-    LaunchedEffect(Unit) { if (entrada) v["Servicios en curso que recibe"] = serviciosSala(e.docs, "ruta").joinToString("\n") { "• " + it.numero + " · " + it.rutaCorta(e.docs) + (if (it.placa.isNotBlank()) " · " + it.placa else "") } }
+    // 1.5.36: al recibir y al entregar el turno, la minuta ya trae los servicios en ruta, por salir, con novedad y (al salir) los entregados
+    LaunchedEffect(Unit) { com.custodiapp.campo.data.textosMinuta(e.docs, entrada, e.docs.optJSONObject("turno/actual")?.optString("desde").orEmpty()).forEach { (k, t) -> if (t.isNotBlank() && v[k].isNullOrBlank()) v[k] = t } }
+    val activos = remember(e.docs) { com.custodiapp.campo.data.serviciosSala(e.docs, "ruta").size }
     val color = if (entrada) Tono.verde else Tono.rojo
     Dialog(onDismissRequest = cerrar, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Scaffold(topBar = { TopAppBar(title = { Column { Text(stringResource(R.string.minuta)); Text(stringResource(if (entrada) R.string.min_entrada else R.string.min_salida), style = MaterialTheme.typography.labelMedium, color = color) } },
             navigationIcon = { IconButton(cerrar) { Icon(Icons.Rounded.Close, stringResource(R.string.cancelar)) } }) }) { pad ->
             Column(Modifier.fillMaxSize().padding(pad).imePadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 e.docs.optJSONObject("turno/actual")?.takeIf { !entrada && it.optString("desde").isNotBlank() }?.let { Text(stringResource(R.string.en_turno_desde, fechaHora(it.optString("desde"), ctx)), style = MaterialTheme.typography.labelLarge) }
+                Text(stringResource(R.string.minuta_ayuda, activos), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 C.forEach { (k, r, req) -> OutlinedTextField(v[k].orEmpty(), { v[k] = it }, label = { Text(stringResource(r) + if (req) " *" else "") }, minLines = 3, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) }
                 if (err.isNotEmpty()) Text(err, color = MaterialTheme.colorScheme.error)
                 Button(onClick = {

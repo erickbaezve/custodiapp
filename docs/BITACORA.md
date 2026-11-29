@@ -7,6 +7,19 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 
 
 
+## Servidor 1.9.107 + app 1.5.36 · 29 de noviembre de 2026 (Claude) — Aprobación única, mismo botón para custodio y chofer, minutas con servicios, mapa sin señal
+
+- **Pedido**: minutas de la app con los servicios en ruta y pendientes; un entregado aprobado en una plataforma no se puede aprobar en otra; precargar el mapa de la ruta antes de iniciar para navegar sin señal; paradas iguales para todos; botón principal dinámico y con el mismo texto en todos los paneles (el chofer veía otro texto que el custodio).
+- **Causas**:
+  - el botón principal («Ya estoy en el punto de salida» / «Iniciar ruta») se decidía con los reportes propios: el custodio avisó y el chofer seguía viendo el primer botón;
+  - la web aprueba escribiendo directo y la app/Telegram por el servidor: no había un turno común.
+- **Servidor**: `propuesta_tomar`; `tgs_reclamar($path, $uid)` y `tgs_turno`; `tgs_rechazar` toma el turno y devuelve null si ya fue revisado (Telegram lo avisa); la sincronización rechaza cambios de `rev` de lo ya revisado o en revisión por otro; `enSalida` en el servicio.
+- **Web**: `propTomar` antes de aprobar y de «no enviar»; panel del custodio: «Ya estoy en el punto de salida» (mismo texto que la app), `enSalida`, «Reanudar marcha» como botón principal en una parada.
+- **App 1.5.36**: `textosMinuta` (igual a `turnoTextos` de la web); `enOrigen` con `enSalida`; `MapaSinSenal` (ruta de `nav_ruta` en archivo y mosaicos zoom 11–15 del corredor, tope 2500) y la navegación usa la ruta guardada sin señal; aviso «Mapa de la ruta guardado».
+- **Paradas**: ya iguales en todos (1.9.106: `paradaProx` con la parada activa en web y app; la sala usa la misma función).
+- **Pruebas**: `v19107_revision_unica.js` 9/9; app `Minuta1536Test` 3/3.
+- **Pendiente**: OpenStreetMap no permite descargas masivas de mosaicos; con muchos camiones conviene un servidor de mapas propio (se puede configurar como el de rutas).
+
 ## Servidor 1.9.106 + app 1.5.35 · 29 de noviembre de 2026 (Claude) — Reanudar marcha en todos lados, cumplido siempre, horas de paradas
 
 - **Pedido** (capturas del dueño): no aparece «Descargar cumplido»; las paradas que marca la sala quedan «En parada» sin «Reanudar»; en el entregado no hay informe ni cumplido; la barra de avance se adelanta a paradas no hechas; el reporte del custodio debe venir con datos puestos y, en una parada, el botón de reporte debe ser «Reanudar». Ajustar también la web.

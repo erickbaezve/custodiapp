@@ -130,6 +130,11 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
     val props = propuestas(e.docs, Campo.almacen.uid).map { it.second }
     val ultimaProp = propuestas(e.docs, Campo.almacen.uid).firstOrNull { it.second.optString("servicioId") == sid }?.second
     val enRuta = s.enRuta; val origen = enOrigen(s, props); val antes = !enRuta && !origen
+    // 1.5.36: antes de salir (y al iniciar) se guardan la ruta y el mapa del recorrido para navegar sin señal
+    var mapaEst by remember { mutableStateOf(com.custodiapp.campo.data.MapaSinSenal.estado[sid]) }
+    androidx.compose.runtime.LaunchedEffect(sid, s.estado) { if (s.estado != "entregado" && com.custodiapp.campo.data.MapaSinSenal.extremos(e.docs, s) != null) {
+        if (com.custodiapp.campo.data.MapaSinSenal.estado[sid] != "listo") mapaEst = "guardando"
+        com.custodiapp.campo.data.MapaSinSenal.precargar(ctx, e.docs, s); mapaEst = com.custodiapp.campo.data.MapaSinSenal.estado[sid] } }
     val msgOk = stringResource(R.string.panico_enviado); val msgMal = stringResource(R.string.panico_error)
     val precOk = stringResource(R.string.precinto_ok, "%s"); val precMal = stringResource(R.string.precinto_mal, "%s")
     val lista = androidx.compose.foundation.lazy.rememberLazyListState(); val desp = androidx.compose.material3.TopAppBarDefaults.pinnedScrollBehavior()
@@ -212,6 +217,11 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
             // ACCIONES, en el orden del panel web
             item {
                 Column(Modifier.aparecer(2), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (s.estado != "entregado") mapaEst?.let { st -> Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp)) {
+                        if (st == "guardando") androidx.compose.material3.CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
+                        else Icon(if (st == "listo") Icons.Rounded.CheckCircle else Icons.Rounded.Warning, null, Modifier.size(16.dp), tint = if (st == "listo") com.custodiapp.campo.ui.Tono.verde else com.custodiapp.campo.ui.Tono.naranja)
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(when (st) { "guardando" -> R.string.mapa_guardando; "listo" -> R.string.mapa_listo; else -> R.string.mapa_sin }), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) } }
                     if (s.estado != "entregado") {
                         if (antes) {
                             if (s.origenCoords.isNotBlank() || s.origen.isNotBlank()) Accion(Icons.Rounded.Navigation, stringResource(R.string.navegar_salida), color = "salida") { navegar("salida") }

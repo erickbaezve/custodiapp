@@ -3588,5 +3588,25 @@
 "Informe",
 "Report",
 "Relatório"
+],
+"minuta_ayuda": [
+"%1$d servicio(s) activos ahora. Ya va escrito el resumen de servicios: revíselo y agregue lo que haga falta. El coordinador recibirá esta minuta.",
+"%1$d active service(s) now. The service summary is already written: review it and add anything missing. The coordinator will receive this report.",
+"%1$d serviço(s) ativos agora. O resumo dos serviços já está escrito: revise e acrescente o que faltar. O coordenador receberá esta ata."
+],
+"mapa_guardando": [
+"Guardando el mapa de la ruta para usarlo sin señal…",
+"Saving the route map for use without signal…",
+"Salvando o mapa da rota para usar sem sinal…"
+],
+"mapa_listo": [
+"Mapa de la ruta guardado: puede navegar sin señal",
+"Route map saved: you can navigate without signal",
+"Mapa da rota salvo: pode navegar sem sinal"
+],
+"mapa_sin": [
+"No se pudo guardar el mapa de la ruta (sin señal o sin ubicación de salida y entrega). Se intentará de nuevo.",
+"Could not save the route map (no signal or no pickup/delivery location). It will retry.",
+"Não foi possível salvar o mapa da rota (sem sinal ou sem local de saída e entrega). Tentará de novo."
 ]
 }

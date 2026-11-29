@@ -297,13 +297,16 @@ function tgs_tg_html($s, $rep, $filas, $mapa) {
 /* 1.9.96: un reporte se aprueba UNA vez. Al tocar «Aprobar» el servidor publica y manda el correo (varios segundos) antes de marcarlo;
    un segundo toque en ese rato lo veía aún pendiente y lo publicaba otra vez («tengo que aprobar 2 veces»). Ahora el primero lo
    reclama con una fila única en la base (atómico); si el proceso se cae, el reclamo vence a los 2 minutos. */
-function tgs_reclamar($path) { $k = 'apr:' . sha1($path);
-    try { q('INSERT INTO ajustes (clave, valor) VALUES (?,?)', [$k, (string) time()]); return true; }
-    catch (Throwable $e) { if (time() - (int) ajuste($k, '0') > 120) { ajuste_guardar($k, (string) time()); return true; } return false; } }
+/* Turno para revisar un reporte (atómico: la clave es única). 1.9.107: guarda también quién lo tomó; vence a los 2 minutos. */
+function tgs_reclamar($path, $uid = '') { $k = 'apr:' . sha1($path); $v = time() . '|' . $uid;
+    try { q('INSERT INTO ajustes (clave, valor) VALUES (?,?)', [$k, $v]); return true; }
+    catch (Throwable $e) { $d = tgs_turno($path); if (!$d || time() - $d[0] > 120 || ($uid !== '' && $d[1] === $uid)) { ajuste_guardar($k, $v); return true; } return false; } }
+/** [hora, uid] del turno vigente o null. */
+function tgs_turno($path) { $v = (string) ajuste('apr:' . sha1($path), ''); if ($v === '') return null; $x = explode('|', $v, 2); return [(int) $x[0], (string) ($x[1] ?? '')]; }
 function tgs_soltar($path) { try { q('DELETE FROM ajustes WHERE clave=?', ['apr:' . sha1($path)]); } catch (Throwable $e) {} }
 function tgs_aprobar($path, $d, $u, $canal = 'Telegram') { $suf = $canal !== '' ? ' (' . $canal . ')' : '';
     $pfa = doc_get('perfiles/' . ($u['uid'] ?? '')) ?: []; if (($pfa['rol'] ?? '') === 'operador' && (($pfa['permisos']['aprobar'] ?? true) === false)) return [false, 'No tiene permiso para aprobar reportes.']; // 1.9.62
-    if (!tgs_reclamar($path)) return [false, 'Ese reporte ya se está aprobando.'];
+    if (!tgs_reclamar($path, (string) ($u['uid'] ?? ''))) return [false, 'Ese reporte lo está revisando otra persona.'];
     $d = doc_get($path) ?: $d; if (($d['rev'] ?? '') !== 'pendiente') { tgs_soltar($path); return [false, 'Ese reporte ya fue revisado.']; }
     try { return tgs_aprobar_1($path, $d, $u, $suf); } finally { tgs_soltar($path); }
 }
@@ -322,9 +325,12 @@ function tgs_aprobar_1($path, $d, $u, $suf) {
 }
 function tgs_rechazar($path, $d, $u, $motivo, $canal = 'Telegram') { $suf = $canal !== '' ? ' (' . $canal . ')' : ''; // 1.9.96: también desde la app
     $pfa = doc_get('perfiles/' . ($u['uid'] ?? '')) ?: []; if (($pfa['rol'] ?? '') === 'operador' && (($pfa['permisos']['aprobar'] ?? true) === false)) return false; // 1.9.62
+    // 1.9.107: también el «no enviar» toma el turno y comprueba que siga pendiente (una sola revisión en cualquier plataforma)
+    if (!tgs_reclamar($path, (string) ($u['uid'] ?? ''))) return null; $d = doc_get($path) ?: $d; if (($d['rev'] ?? '') !== 'pendiente') { tgs_soltar($path); return null; }
     doc_put($path, array_merge($d, ['rev' => 'rechazado', 'motivo' => $motivo, 'revisadoPor' => $u['uid'], 'revisadoNombre' => $u['nombre'] . $suf, 'revisadoEn' => gmdate('Y-m-d\TH:i:s.v\Z')]), $u['uid']);
     try { require_once __DIR__ . '/tg_mas.php'; tgm_avisar_revision(doc_get($path) ?: []); } catch (Throwable $e) {} // 1.9.35
     try { auditar('reporte_rechazado_tg', ($d['numero'] ?? '') . ' · ' . $motivo, $u['uid']); } catch (Throwable $e) {}
+    tgs_soltar($path); return true;
 }
 function tgs_aviso_toca($path, $d) { if (empty($d['convoyGrupo'])) return true; $G = tgs_convoy_pend((string) $d['convoyGrupo']); if (count($G) < 2) return true; ksort($G); return array_key_first($G) === $path; }
 /* aviso al instante a la sala vinculada cuando llega un reporte por aprobar (desde la app o desde Telegram) */
@@ -366,7 +372,7 @@ function tgs_mensaje($chat, $m) {
     if ($x && ($x['t'] ?? 0) > time() - 900 && $txt !== '' && $txt[0] !== '/') {
         ajuste_guardar('tgsx:' . $chat, ''); $pd = tgs_pend_de((string) $x['h']);
         if (!$pd) { tgr_enviar($chat, tgr_aviso('ℹ️', 'Ya revisado', 'Ese reporte ya fue revisado por otra persona.')); return true; }
-        if (tgs_rechazar($pd[0], $pd[1], $u, mb_substr($txt, 0, 300)) === false) { tgr_enviar($chat, tgr_aviso('⛔', 'Sin permiso', 'No tiene permiso para aprobar o rechazar reportes. Pídaselo a un coordinador.')); return true; }
+        $rrT = tgs_rechazar($pd[0], $pd[1], $u, mb_substr($txt, 0, 300)); if ($rrT === null) return tgs_pend_lista($chat, 0, '⚠️ Ese reporte ya fue revisado por otra persona.'); if ($rrT === false) { tgr_enviar($chat, tgr_aviso('⛔', 'Sin permiso', 'No tiene permiso para aprobar o rechazar reportes. Pídaselo a un coordinador.')); return true; }
         return tgs_pend_lista($chat, 0, tgr_tarjeta('✖ Reporte no enviado · Guía ' . tgh($pd[1]['numero'] ?? ''), [['👤', 'Avisado', $pd[1]['porNombre'] ?? 'quien lo hizo'], ['📝', 'Motivo', mb_substr($txt, 0, 300)]]) . (count(tgs_pendientes()) ? "\n\n" . '➡️ <b>Siguiente:</b>' : ''));
     }
     if ($txt === '' || preg_match('#^/(start|menu|sala|inicio)\b#i', $txt)) return tgs_menu($chat, $u);
@@ -429,7 +435,7 @@ function tgs_boton($chat, $data, $msgId = null) {
     if (preg_match('/^g:xm:([0-9a-f]{16}):(\d)$/', $data, $mm)) {
         ajuste_guardar('tgsx:' . $chat, ''); $pd = tgs_pend_de($mm[1]); $mo = TGS_MOTIVOS[(int) $mm[2]] ?? '';
         if (!$pd || $mo === '') { tgr_enviar($chat, tgr_aviso('ℹ️', 'Ya revisado', 'Ese reporte ya fue revisado.'), tgs_kb_menu([[['text' => '📋 Por aprobar', 'callback_data' => 'g:p']]])); return true; }
-        if (tgs_rechazar($pd[0], $pd[1], $u, $mo) === false) { tgr_enviar($chat, tgr_aviso('⛔', 'Sin permiso', 'No tiene permiso para aprobar o rechazar reportes. Pídaselo a un coordinador.')); return true; }
+        $rrT = tgs_rechazar($pd[0], $pd[1], $u, $mo); if ($rrT === null) return tgs_pend_lista($chat, 0, '⚠️ Ese reporte ya fue revisado por otra persona.'); if ($rrT === false) { tgr_enviar($chat, tgr_aviso('⛔', 'Sin permiso', 'No tiene permiso para aprobar o rechazar reportes. Pídaselo a un coordinador.')); return true; }
         return tgs_pend_lista($chat, 0, '✖ <b>No enviado</b> · Guía ' . tgh($pd[1]['numero'] ?? '') . "\n" . '📝 <i>' . tgh($mo) . '</i> · se avisó a ' . tgh($pd[1]['porNombre'] ?? 'quien lo hizo') . (count(tgs_pendientes()) ? "\n" . TGR_LINEA . "\n" . '➡️ <b>Siguiente:</b>' : ''));
     }
     if (preg_match('/^g:ac:([0-9a-f]{16})$/', $data, $mm)) {

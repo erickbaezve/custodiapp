@@ -8189,6 +8189,75 @@
         }
       }
     },
+    "mapa_guardando": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saving the route map for use without signal…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardando el mapa de la ruta para usarlo sin señal…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvando o mapa da rota para usar sem sinal…"
+          }
+        }
+      }
+    },
+    "mapa_listo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Route map saved: you can navigate without signal"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapa de la ruta guardado: puede navegar sin señal"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapa da rota salvo: pode navegar sem sinal"
+          }
+        }
+      }
+    },
+    "mapa_sin": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not save the route map (no signal or no pickup/delivery location). It will retry."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo guardar el mapa de la ruta (sin señal o sin ubicación de salida y entrega). Se intentará de nuevo."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível salvar o mapa da rota (sem sinal ou sem local de saída e entrega). Tentará de novo."
+          }
+        }
+      }
+    },
     "marca_camion": {
       "extractionState": "manual",
       "localizations": {
@@ -8461,6 +8530,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ata de turno"
+          }
+        }
+      }
+    },
+    "minuta_ayuda": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld active service(s) now. The service summary is already written: review it and add anything missing. The coordinator will receive this report."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld servicio(s) activos ahora. Ya va escrito el resumen de servicios: revíselo y agregue lo que haga falta. El coordinador recibirá esta minuta."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld serviço(s) ativos agora. O resumo dos serviços já está escrito: revise e acrescente o que faltar. O coordenador receberá esta ata."
           }
         }
       }

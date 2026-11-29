@@ -746,7 +746,22 @@ case 'sync': {
                 $MSG = ['es' => ['No se puede iniciar el servicio: documentos vencidos — ', '. Actualice la ficha antes de salir.'], 'en' => ['The trip cannot start: expired documents — ', '. Update the record before leaving.'], 'pt' => ['O serviço não pode iniciar: documentos vencidos — ', '. Atualize o cadastro antes de sair.']][$idi];
                 if ($sv && empty($sv['inicioRuta']) && ($ven = fichas_vencidas($sv, $idi))) throw new DomainException($MSG[0] . implode('; ', $ven) . $MSG[1]); // 1.9.19: en el idioma de quien envía
             }
+            // 1.9.107: un reporte se revisa una sola vez: lo ya aprobado o no enviado no cambia de estado, y si otra persona tiene el turno, espera
+            $rvSoltar = false;
+            if ($old !== null && $new !== null && preg_match('#^propuestas/[A-Za-z0-9_-]+/items/[A-Za-z0-9_-]+$#', $path)) {
+                $rO = (string) (a_arr($old)['rev'] ?? ''); $rN = (string) (a_arr($new)['rev'] ?? '');
+                if ($rO !== $rN && in_array($rO, ['aprobado', 'rechazado'], true)) throw new DomainException('Ese reporte ya fue revisado' . (!empty(a_arr($old)['revisadoNombre']) ? ' por ' . a_arr($old)['revisadoNombre'] : '') . '.');
+                if ($rO === 'pendiente' && in_array($rN, ['aprobado', 'rechazado'], true)) { require_once __DIR__ . '/../lib/tg_sala.php'; $tu = tgs_turno($path);
+                    if ($tu && $tu[1] !== '' && $tu[1] !== $u['id'] && time() - $tu[0] <= 120) throw new DomainException('Ese reporte lo está revisando otra persona.'); $rvSoltar = true; }
+            }
             if (!($k === 'delete' && $old === null)) doc_put($path, $new, $u['id']);
+            if ($rvSoltar) tgs_soltar($path);
+            // 1.9.107: «En el punto de salida» que manda el custodio o el chofer queda en el servicio, para que el otro (y la sala) vean lo mismo:
+            // el botón principal es igual para todos los del servicio («Iniciar ruta»), no solo para quien mandó el reporte
+            if ($old === null && $new !== null && preg_match('#^propuestas/[A-Za-z0-9_-]+/items/[A-Za-z0-9_-]+$#', $path) && (a_arr($new)['novedadTipo'] ?? '') === 'En el punto de salida, esperando la carga') {
+                $sidS = preg_replace('/[^A-Za-z0-9_-]/', '', (string) (a_arr($new)['servicioId'] ?? '')); $svS = $sidS !== '' ? doc_get('servicios/' . $sidS) : null;
+                if ($svS && empty($svS['inicioRuta']) && empty($svS['enSalida'])) { $svS['enSalida'] = ['t' => (string) (a_arr($new)['t'] ?? gmdate('c')), 'por' => (string) (a_arr($new)['porNombre'] ?? ''), 'uid' => (string) $u['id']]; doc_put('servicios/' . $sidS, $svS, 'servidor'); }
+            }
             // 1.9.28: al eliminar la ficha de un custodio o chofer también se eliminan su usuario, su acceso y su invitación (mismo id interno)
             if ($k === 'delete' && $old !== null && in_array($u['rol'], ['admin', 'operador'], true) && preg_match('#^(escoltas|conductores)/[A-Za-z0-9_-]+$#', $path)) purgar_persona($path, $u['id']);
             if ($old !== null && $new !== null && preg_match('#^propuestas/[A-Za-z0-9_-]+/items/[A-Za-z0-9_-]+$#', $path) && ((a_arr($old)['rev'] ?? '') === 'pendiente') && in_array(a_arr($new)['rev'] ?? '', ['aprobado', 'rechazado'], true)) $revTg[] = $path; // 1.9.35
@@ -1132,6 +1147,17 @@ case 'propuesta_editar': { // 1.9.99 (app 1.5.8): corregir un reporte pendiente 
     solo_post(); $u = usuario_actual(); if (!in_array($u['rol'], ['admin', 'operador', 'escolta'], true)) err('Sin permiso.', 403); limite('prop:' . $u['id'], 120, 15);
     require_once __DIR__ . '/../lib/propuesta.php';
     try { responder(propuesta_editar(ctx_usuario($u) + ['nombre' => $u['nombre']], entrada())); } catch (DomainException $e) { err($e->getMessage()); } }
+case 'propuesta_tomar': {
+    /* 1.9.107: la web toma el turno antes de aprobar o «no enviar» un reporte; así no lo revisan dos personas (web, app o Telegram) */
+    solo_post(); $u = usuario_actual(); if (!in_array($u['rol'], ['admin', 'operador'], true)) err('Sin permiso.', 403);
+    $ctx = ctx_usuario($u); if (!permiso_op($ctx, 'aprobar')) err('No tiene permiso para aprobar reportes.', 403);
+    $path = (string) (entrada()['path'] ?? ''); if (!preg_match('#^propuestas/[A-Za-z0-9_-]{1,80}/items/[A-Za-z0-9_-]{1,80}$#', $path)) err('Reporte no válido.');
+    $d = doc_get($path); if (!$d) err('El reporte ya no existe.', 404);
+    if (($d['rev'] ?? '') !== 'pendiente') err('Ese reporte ya fue revisado' . (!empty($d['revisadoNombre']) ? ' por ' . $d['revisadoNombre'] : '') . '.', 409);
+    require_once __DIR__ . '/../lib/tg_sala.php';
+    if (!tgs_reclamar($path, $u['id'])) err('Ese reporte lo está revisando otra persona. Intente en un momento.', 409);
+    responder(['ok' => true]);
+}
 case 'propuesta_resolver': { // 1.9.96 (app 1.4.0): la sala aprueba o no envía desde la app un reporte del custodio (mismo camino que Telegram)
     solo_post(); $u = usuario_actual(); if (!in_array($u['rol'], ['admin', 'operador'], true)) err('Sin permiso.', 403); limite('prop:' . $u['id'], 120, 15);
     require_once __DIR__ . '/../lib/propuesta.php';
