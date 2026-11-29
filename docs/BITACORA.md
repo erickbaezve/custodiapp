@@ -7,6 +7,24 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 
 
 
+## App 1.5.25 · 29 de noviembre de 2026 (Claude) — Mapa que carga, acordeones, marcar en el mapa, cámara, visitante como la web
+
+- **Mapa.** CARTO pedía clave y mostraba «API KEY REQUIRED». `MapaBase` usa los mosaicos de OpenStreetMap, como la web, con el nombre de la app y la caché de la app. En modo oscuro los colores se invierten con un filtro.
+- **Recorrido sin garabato.** `limpiarRecorrido` quita los saltos sueltos del GPS (más de 1,5 km) y los puntos a menos de 40 m del anterior. Línea más fina.
+- **Cámara de la sala.** No abría porque la app declara el permiso de cámara y Android exige pedirlo; el error se tragaba en silencio. `ui/Camara.kt` (`rememberTomarFoto`) pide el permiso y guarda el archivo pendiente aunque Android cierre la pantalla. Se usa en el reporte de la sala, en «Nuevo servicio» y al editar un reporte.
+- **Acordeones.**
+  - `BloqueForm(plegable, abierto0, resumen)`.
+  - «Nuevo servicio»: cada sección se pliega y, cerrada, muestra su resumen («Pendiente» si falta algo); la primera va abierta.
+  - Reporte de la sala: 3 bloques (Ubicación, Novedad, Fotos), y la hoja abre a pantalla completa.
+- **Marcar en el mapa** (`DialogoElegirPunto`, `data/Geocodificar.kt` con Nominatim como la web): buscar el lugar o tocar el mapa, arrastrar el marcador, y el nombre se llena solo.
+  - Sirve para el punto de salida, el de entrega y cada parada; también hay «Agregar parada en el mapa».
+  - `completarServicio` recibe las coordenadas de cada parada.
+- **Opciones del «+»** grandes, en píldora.
+- **Visitante como el portal de la web.**
+  - Solo «En ruta» y «Entregados»; sin barra, sin mapa, sin historial interno ni manifiesto.
+  - El equipo (custodio y chofer) solo aparece si el servicio tiene «Contacto para visitantes».
+- **Pruebas**: `MapaPersonasTest` (recorrido limpio y paradas con coordenadas) y todas las de la sala, en verde.
+
 ## App 1.5.24 · 29 de noviembre de 2026 (Claude) — Editar sin cierre, mapa de personas con GPS, menú del servicio, rutas y puntos
 
 - **Editar servicio cerraba la app.** La etiqueta de cada parada usaba el texto «Parada %1$d · %2$s» con un solo dato (MissingFormatArgumentException), así que fallaba con cualquier servicio con paradas. Ahora usa `parada_num`.

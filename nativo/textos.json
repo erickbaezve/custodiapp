@@ -3335,9 +3335,9 @@
 "Parada %1$d"
 ],
 "mapa_creditos": [
-"© OpenStreetMap © CARTO",
-"© OpenStreetMap © CARTO",
-"© OpenStreetMap © CARTO"
+"© OpenStreetMap",
+"© OpenStreetMap",
+"© OpenStreetMap"
 ],
 "eliminar_servicio": [
 "Eliminar servicio",
@@ -3443,5 +3443,40 @@
 "Zona prohibida para detenerse",
 "No-stopping zone",
 "Zona proibida para parar"
+],
+"camara_permiso": [
+"Para tomar la foto, permita el uso de la cámara en los ajustes de la app.",
+"To take the photo, allow camera access in the app settings.",
+"Para tirar a foto, permita o uso da câmera nas configurações do app."
+],
+"pendiente": [
+"Pendiente",
+"Pending",
+"Pendente"
+],
+"marcar_mapa": [
+"Marcar en el mapa",
+"Mark on the map",
+"Marcar no mapa"
+],
+"parada_en_mapa": [
+"Agregar parada en el mapa",
+"Add stop on the map",
+"Adicionar parada no mapa"
+],
+"buscar_lugar": [
+"Buscar un lugar",
+"Search a place",
+"Buscar um lugar"
+],
+"toque_mapa": [
+"Busque el lugar o toque el mapa para marcar el punto. Puede arrastrar el marcador.",
+"Search the place or tap the map to mark the point. You can drag the marker.",
+"Busque o lugar ou toque no mapa para marcar o ponto. Você pode arrastar o marcador."
+],
+"usar_este_punto": [
+"Usar este punto",
+"Use this point",
+"Usar este ponto"
 ]
 }

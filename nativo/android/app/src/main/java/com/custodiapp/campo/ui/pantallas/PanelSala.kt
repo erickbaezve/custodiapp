@@ -162,7 +162,7 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
     val pend = remember(e.docs) { porAprobar(e.docs) }
     val chats = remember(e.docs) { if (visitante) emptyList() else chatsSala(e.docs) }
     val fichas = remember(e.docs) { if (visitante) emptyList() else fichasPendientes(e.docs) }
-    val secciones = buildList { add("servicios"); if (!visitante) add("aprobar"); add("mapa"); if (!visitante) add("chat") } // 1.5.20: sin «Más» (todo está en el menú lateral)
+    val secciones = buildList { add("servicios"); if (!visitante) { add("aprobar"); add("mapa"); add("chat") } } // 1.5.25: el visitante sin mapa (como la web) // 1.5.20: sin «Más» (todo está en el menú lateral)
     var sec by remember { mutableStateOf("servicios") }; val aviso = remember { SnackbarHostState() }; var nuevo by remember { mutableStateOf(false) }
     if (nuevo) DialogoNuevoServicio(e, aviso) { nuevo = false }
     // 1.5.22: «Nuevo reporte» universal: elegir el servicio y abrir su formulario de reporte
@@ -261,7 +261,7 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
             // 1.5.5: menú flotante en píldora, igual al del custodio y chofer (la elegida muestra su nombre)
             // 1.5.16: barra y «+» en la misma fila, misma altura (56 dp) y misma base
             Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(start = 12.dp, end = 12.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            com.custodiapp.campo.ui.BarraTelegram(secciones.map { k ->
+            if (secciones.size > 1) com.custodiapp.campo.ui.BarraTelegram(secciones.map { k ->
                 com.custodiapp.campo.ui.ItemBarra(when (k) { "servicios" -> Icons.Rounded.LocalShipping; "aprobar" -> Icons.Rounded.TaskAlt; "mapa" -> Icons.Rounded.Map; "chat" -> Icons.AutoMirrored.Rounded.Chat; else -> Icons.Rounded.MoreHoriz },
                     stringResource(when (k) { "servicios" -> R.string.sala_servicios; "aprobar" -> R.string.sala_aprobar; "mapa" -> R.string.sala_mapa; "chat" -> R.string.sala_chat; else -> R.string.sala_mas }),
                     when (k) { "aprobar" -> pend.size; "chat" -> chats.sumOf { it.noLeido }; "mas" -> fichas.size; else -> 0 }) },
@@ -269,11 +269,15 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
             if (!visitante) Box {
                 androidx.compose.material3.FloatingActionButton(onClick = { if (sec == "chat") nuevoChat = true else menuMas = true }, containerColor = Tono.morado, contentColor = Color.White, shape = androidx.compose.foundation.shape.CircleShape, modifier = Modifier.size(56.dp)) {
                     Icon(Icons.Rounded.Add, stringResource(if (sec == "chat") R.string.nuevo_chat else R.string.nuevo_servicio)) }
-                androidx.compose.material3.DropdownMenu(menuMas, { menuMas = false }, shape = MaterialTheme.shapes.extraLarge) {
-                    androidx.compose.material3.DropdownMenuItem({ Text(stringResource(R.string.nuevo_reporte), style = MaterialTheme.typography.titleSmall) }, { menuMas = false; elegirRep = true },
-                        leadingIcon = { Icon(Icons.Rounded.Campaign, null, tint = Tono.azul) })
-                    androidx.compose.material3.DropdownMenuItem({ Text(stringResource(R.string.nuevo_servicio), style = MaterialTheme.typography.titleSmall) }, { menuMas = false; nuevo = true },
-                        leadingIcon = { Icon(Icons.Rounded.LocalShipping, null, tint = Tono.morado) })
+                // 1.5.25: opciones grandes en píldora (como el menú flotante del custodio)
+                androidx.compose.material3.DropdownMenu(menuMas, { menuMas = false }, containerColor = Color.Transparent, shadowElevation = 0.dp, tonalElevation = 0.dp, offset = androidx.compose.ui.unit.DpOffset((-150).dp, (-8).dp)) {
+                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(4.dp)) {
+                        listOf(Triple(R.string.nuevo_reporte, Icons.Rounded.Campaign, Tono.azul), Triple(R.string.nuevo_servicio, Icons.Rounded.LocalShipping, Tono.morado)).forEach { (t, ic, c) ->
+                            androidx.compose.material3.Surface(onClick = { menuMas = false; if (t == R.string.nuevo_reporte) elegirRep = true else nuevo = true }, shape = androidx.compose.foundation.shape.CircleShape,
+                                color = c, contentColor = Color.White, shadowElevation = 6.dp, modifier = Modifier.height(64.dp)) {
+                                Row(Modifier.padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) { Icon(ic, null, Modifier.size(28.dp)); Spacer(Modifier.width(14.dp)); Text(stringResource(t), style = MaterialTheme.typography.titleLargeEmphasized) } }
+                        }
+                    }
                 }
             }
             }
@@ -288,28 +292,30 @@ private fun ListaServicios(e: Estado, pend: List<Pair<String, JSONObject>>, abri
     // 1.5.13: pestañas en píldora con su cantidad (como Telegram / WhatsApp) y se pasa de una a otra deslizando el dedo
     var busca by remember { mutableStateOf("") }; val alc = rememberCoroutineScope()
     val conPend = pend.map { it.second.optString("servicioId") }.toSet()
-    val pager = androidx.compose.foundation.pager.rememberPagerState { 3 }
+    // 1.5.25: el visitante solo ve En ruta y Entregados (como el portal de la web)
+    val pags = if (Campo.almacen.rol == "visitante") listOf(0, 2) else listOf(0, 1, 2)
+    val pager = androidx.compose.foundation.pager.rememberPagerState { pags.size }
     val q = busca.trim().lowercase()
     val listas = remember(e.docs, busca) { listOf(serviciosSala(e.docs, "ruta"), com.custodiapp.campo.data.itinerario(e.docs), serviciosSala(e.docs, "entregados")).map { L -> L.filter { s ->
         q.isEmpty() || (listOf(s.numero, s.placa, s.cliente, s.origen, s.destino, s.persona("escolta"), s.persona("conductor")) + s.precintos).any { it.lowercase().contains(q) } } } }
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp)) { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { com.custodiapp.campo.ui.CampoBusqueda(busca, { busca = it }, stringResource(R.string.buscar), Modifier.weight(1f)); BotonesVista() } }
         androidx.compose.foundation.lazy.LazyRow(Modifier.fillMaxWidth().padding(vertical = 10.dp), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(3) { k -> val sel = pager.currentPage == k
+            items(pags.size) { k -> val sel = pager.currentPage == k; val kk = pags[k]
                 val fondo by androidx.compose.animation.animateColorAsState(if (sel) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh, label = "pil")
                 androidx.compose.material3.Surface(onClick = { alc.launch { pager.animateScrollToPage(k) } }, shape = androidx.compose.foundation.shape.CircleShape, color = fondo,
                     border = if (sel) null else androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
                     Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(listOf(R.string.tab_en_ruta, R.string.tab_programados, R.string.entregados)[k]), style = if (sel) MaterialTheme.typography.labelLargeEmphasized else MaterialTheme.typography.labelLarge,
+                        Text(stringResource(listOf(R.string.tab_en_ruta, R.string.tab_programados, R.string.entregados)[kk]), style = if (sel) MaterialTheme.typography.labelLargeEmphasized else MaterialTheme.typography.labelLarge,
                             color = if (sel) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.width(6.dp))
                         Box(Modifier.background(if (sel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant, androidx.compose.foundation.shape.CircleShape).padding(horizontal = 7.dp, vertical = 1.dp)) {
-                            Text(listas[k].size.toString(), style = MaterialTheme.typography.labelMedium, color = if (sel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface) }
+                            Text(listas[kk].size.toString(), style = MaterialTheme.typography.labelMedium, color = if (sel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface) }
                     }
                 }
             }
         }
-        androidx.compose.foundation.pager.HorizontalPager(pager, Modifier.fillMaxSize(), beyondViewportPageCount = 1) { pg ->
+        androidx.compose.foundation.pager.HorizontalPager(pager, Modifier.fillMaxSize(), beyondViewportPageCount = 1) { pgi -> val pg = pags[pgi]
             val L = listas[pg]
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 120.dp), verticalArrangement = Arrangement.spacedBy(if (com.custodiapp.campo.data.Pref.vista == "tarjetas") 10.dp else 3.dp)) {
                 // 1.5.17: alerta de servicios sin reportar hace más de 60 min, con llamar y escribir en un toque
@@ -405,6 +411,7 @@ private fun MapaSala(e: Estado, abrir: (String) -> Unit) {
     LaunchedEffect(elegido) { recorrido = emptyList(); planeada = emptyList(); val p = P.firstOrNull { it.servicio.id == elegido } ?: return@LaunchedEffect
         recorrido = com.custodiapp.campo.data.recorridoReportes(e.docs, p.servicio)
         if (Campo.almacen.rol != "visitante") try { Campo.recorrido(p.servicio.id).takeIf { it.size >= 2 }?.let { recorrido = it } } catch (x: Exception) {}
+        recorrido = com.custodiapp.campo.data.limpiarRecorrido(recorrido)
         val R = com.custodiapp.campo.data.puntosRuta(e.docs, p.servicio); if (R.size >= 2) { planeada = R; com.custodiapp.campo.data.RutasOsrm.ruta(R)?.let { planeada = it } } }
     var mapa by remember { mutableStateOf<org.osmdroid.views.MapView?>(null) }; var ajustado by remember { mutableStateOf(false) }
     fun color(st: String) = (mapOf("ruta" to Tono.azul, "detenido" to Tono.naranja, "novedad" to Tono.rojo, "cargue" to Tono.ambar, "programado" to Tono.morado)[st] ?: Tono.azul).toArgb()
@@ -433,7 +440,7 @@ private fun MapaSala(e: Estado, abrir: (String) -> Unit) {
                     outlinePaint.color = android.graphics.Color.argb(150, 120, 144, 200); outlinePaint.strokeWidth = 5f * dens; outlinePaint.pathEffect = android.graphics.DashPathEffect(floatArrayOf(14f * dens, 10f * dens), 0f) })
                 val c0 = sel?.let { parCoords(it.coords) }
                 if (sel != null && recorrido.isNotEmpty() && c0 != null) m.overlays.add(org.osmdroid.views.overlay.Polyline(m).apply { setPoints((recorrido + listOf(c0)).map { gp(it) })
-                    outlinePaint.color = Tono.verde.toArgb(); outlinePaint.strokeWidth = 6f * dens; outlinePaint.strokeCap = android.graphics.Paint.Cap.ROUND; outlinePaint.strokeJoin = android.graphics.Paint.Join.ROUND })
+                    outlinePaint.color = Tono.verde.copy(alpha = .85f).toArgb(); outlinePaint.strokeWidth = 4f * dens; outlinePaint.strokeCap = android.graphics.Paint.Cap.ROUND; outlinePaint.strokeJoin = android.graphics.Paint.Join.ROUND })
                 if (c0 != null) m.overlays.add(org.osmdroid.views.overlay.Polygon(m).apply { points = org.osmdroid.views.overlay.Polygon.pointsAsCircle(gp(c0), 120.0)
                     fillPaint.color = android.graphics.Color.argb(50, 66, 133, 244); outlinePaint.color = android.graphics.Color.argb(140, 66, 133, 244); outlinePaint.strokeWidth = 1.5f * dens })
                 P.forEach { p -> parCoords(p.coords)?.let { c ->
@@ -640,7 +647,7 @@ fun PantallaServicioSala(e: Estado, sid: String, volver: () -> Unit, historial: 
                     if (activo && s.enRuta && s.paradas.isNotEmpty()) BotonParadas(s, true) { reportar = "PARADA" }
                     else if (activo && s.enRuta) Accion(androidx.compose.material.icons.Icons.Rounded.LocalParking, stringResource(R.string.registrar_parada), color = "ruta") { reportar = "Parada autorizada (programada)" }
                     if (activo && !s.enRuta) Accion(Icons.Rounded.Warning, stringResource(R.string.reportar_novedad), color = "novedad") { reportar = "" }
-                    Accion(Icons.Rounded.History, stringResource(R.string.ver_historial), color = "ruta") { historial() }
+                    if (!visitante) Accion(Icons.Rounded.History, stringResource(R.string.ver_historial), color = "ruta") { historial() }
                 }
             }
             if (!visitante) item { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { AccionesSalaServicio(e, s, aviso, menu, volver) } }
@@ -648,7 +655,7 @@ fun PantallaServicioSala(e: Estado, sid: String, volver: () -> Unit, historial: 
                 Accion(Icons.Rounded.Download, stringResource(R.string.descargar_cumplido), color = "entrega") { com.custodiapp.campo.ui.abrirUrl(ctx, com.custodiapp.campo.data.enlaceCumplido(Campo.almacen.servidor, s)) }
                 Accion(Icons.Rounded.Download, stringResource(R.string.descargar_informe), tono = true) { com.custodiapp.campo.ui.abrirUrl(ctx, com.custodiapp.campo.data.enlaceInforme(Campo.almacen.servidor, s)) } } }
             item { com.custodiapp.campo.ui.TarjetaCamion(s.placa, s.marca, d.optString("carga")) }
-            item {
+            if (!visitante || d.optBoolean("contactoVisitante")) item {
                 Seccion(stringResource(R.string.equipo)) {
                     listOf("conductor" to R.string.chofer, "conductor2" to R.string.chofer, "escolta" to R.string.custodio, "escolta2" to R.string.custodio).forEach { (k, r) ->
                         val x = d.optJSONObject(k) ?: return@forEach; if (x.optString("nombre").isBlank() || (k == "escolta" && d.optBoolean("sinEscolta"))) return@forEach
@@ -663,7 +670,7 @@ fun PantallaServicioSala(e: Estado, sid: String, volver: () -> Unit, historial: 
                 }
             }
             item { com.custodiapp.campo.ui.TarjetaRecorrido(s.origenDir.ifBlank { s.origen }, s.destinoDir.ifBlank { s.destino }, {}, { mapa() }) }
-            if (s.manifiesto.isNotEmpty()) item { Manifiesto(s.manifiesto) }
+            if (!visitante && s.manifiesto.isNotEmpty()) item { Manifiesto(s.manifiesto) }
         }
     }
     reportar?.let { pre -> FormReporteSala(s, aviso, pre) { reportar = null } }
@@ -687,16 +694,17 @@ private fun FormReporteSala(s: Servicio, aviso: SnackbarHostState, pre: String =
             val id = Campo.subirFotoFicha(b, "reportes"); fotos.add(id to android.graphics.BitmapFactory.decodeByteArray(b, 0, b.size, android.graphics.BitmapFactory.Options().apply { inSampleSize = 4 })) }
         catch (x: Throwable) { if (x is kotlinx.coroutines.CancellationException) throw x; err = ctx.getString(R.string.foto_no_sube) } finally { f.delete(); subiendo = false } } }
     var pendF by remember { mutableStateOf<java.io.File?>(null) }
-    val camara = androidx.activity.compose.rememberLauncherForActivityResult(com.custodiapp.campo.data.CamaraTrasera()) { si -> pendF?.let { f -> if (si && f.length() > 0) subir(f) else f.delete() }; pendF = null }
+    val tomarFoto = com.custodiapp.campo.ui.rememberTomarFoto("rs") { f -> subir(f) }
     val galeria = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { u -> u?.let {
         val f = java.io.File(ctx.cacheDir, "rs" + System.nanoTime() + ".jpg"); try { ctx.contentResolver.openInputStream(it)?.use { i -> f.outputStream().use { o -> i.copyTo(o) } }; subir(f) } catch (x: Exception) {} } }
     val okTxt = stringResource(R.string.reporte_publicado); val errNov = stringResource(R.string.err_novedad); val errUb = stringResource(R.string.err_ubicacion)
-    ModalBottomSheet(onDismissRequest = cerrar) {
+    ModalBottomSheet(onDismissRequest = cerrar, sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).imePadding().padding(start = 20.dp, end = 20.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(R.string.nuevo_reporte_sala), style = MaterialTheme.typography.titleLargeEmphasized)
             par?.let { (i, a) -> val nombre = s.paradas.getOrNull(i)?.nombre.orEmpty()
                 Card(colors = CardDefaults.cardColors(containerColor = if (a == "salio") Tono.naranja else Tono.azul, contentColor = Color.White), shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
                     Text((if (a == "salio") stringResource(R.string.reiniciar_ruta) else stringResource(R.string.registrar_parada)) + " · " + (i + 1) + " · " + nombre, Modifier.padding(14.dp), style = MaterialTheme.typography.titleMediumEmphasized) } }
+            BloqueForm(Icons.Rounded.Place, stringResource(R.string.ubicacion), Tono.azul, plegable = true, abierto0 = true, resumen = ubic) {
             OutlinedTextField(ubic, { ubic = it }, label = { Text(stringResource(R.string.ubicacion)) }, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large)
             CampoGps(coords, { coords = it }, s.d.optJSONObject("gpsVivo") == null)
             // 1.5.4: tomar la ubicación del custodio o del chofer (su último reporte con GPS), como «Ubicación del GPS» de la web
@@ -714,6 +722,8 @@ private fun FormReporteSala(s: Servicio, aviso: SnackbarHostState, pre: String =
                     if (s.d.optString("coords").isNotBlank()) androidx.compose.material3.AssistChip({ ubic = s.ubicacion; coords = s.d.optString("coords") }, label = { Text("📍 " + stringResource(R.string.ubic_servicio)) })
                 }
             }
+            }
+            BloqueForm(Icons.Rounded.Campaign, stringResource(R.string.novedad), Tono.naranja, plegable = true, abierto0 = true, resumen = if (nov.isEmpty()) "" else nombreNovedad(nov)) {
             val (cN, tN) = if (nov.isEmpty()) MaterialTheme.colorScheme.surfaceContainerHighest to MaterialTheme.colorScheme.onSurface else com.custodiapp.campo.ui.colorFuerte(estadoDe(nov))
             Card(onClick = { verNov = true }, shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = cN, contentColor = tN), modifier = Modifier.fillMaxWidth()) {
                 Text(if (nov.isEmpty()) stringResource(R.string.novedad) else nombreNovedad(nov), Modifier.padding(16.dp), style = MaterialTheme.typography.titleMediumEmphasized)
@@ -724,15 +734,17 @@ private fun FormReporteSala(s: Servicio, aviso: SnackbarHostState, pre: String =
                 OutlinedTextField(recibeDoc, { recibeDoc = it }, label = { Text(stringResource(R.string.num_documento)) }, singleLine = true, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large)
             } else com.custodiapp.campo.ui.BotonesConectados(listOf("cargue", "ruta", "detenido", "novedad").map { it to nombreEstado(it) }, estado, colores = true) { estado = it }
             OutlinedTextField(det, { det = it }, label = { Text(stringResource(R.string.detalle)) }, minLines = 2, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large)
+            }
+            BloqueForm(Icons.Rounded.PhotoCamera, stringResource(R.string.fotos), Tono.morado, plegable = true, abierto0 = fotos.isNotEmpty(), resumen = if (fotos.isEmpty()) "" else fotos.size.toString()) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 fotos.forEach { (id, bm) -> Box { if (bm != null) androidx.compose.foundation.Image(bm.asImageBitmap(), null, Modifier.size(64.dp).clip(MaterialTheme.shapes.medium), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
                     androidx.compose.material3.FilledIconButton({ fotos.removeAll { it.first == id } }, Modifier.align(Alignment.TopEnd).size(22.dp)) { Icon(Icons.Rounded.Close, stringResource(R.string.quitar), Modifier.size(14.dp)) } } }
                 if (subiendo) androidx.compose.material3.CircularProgressIndicator(Modifier.size(28.dp))
                 if (fotos.size < 8) {
-                    androidx.compose.material3.FilledTonalIconButton({ val f = java.io.File(java.io.File(ctx.cacheDir, "camara").apply { mkdirs() }, "rs" + System.currentTimeMillis() + ".jpg"); pendF = f
-                        try { camara.launch(androidx.core.content.FileProvider.getUriForFile(ctx, ctx.packageName + ".fotos", f)) } catch (x: Exception) { pendF = null } }) { Icon(Icons.Rounded.PhotoCamera, stringResource(R.string.tomar_foto)) }
+                    androidx.compose.material3.FilledTonalIconButton({ tomarFoto() }) { Icon(Icons.Rounded.PhotoCamera, stringResource(R.string.tomar_foto)) }
                     androidx.compose.material3.FilledTonalIconButton({ galeria.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly)) }) { Icon(Icons.Rounded.PhotoLibrary, stringResource(R.string.agregar_foto)) }
                 }
+            }
             }
             if (err.isNotEmpty()) Text(err, color = MaterialTheme.colorScheme.error)
             Button(onClick = {

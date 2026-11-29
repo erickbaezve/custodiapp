@@ -83,6 +83,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -342,14 +347,18 @@ internal fun SelectorRegistro(titulo: String, items: List<Pair<String, String>>,
 /** Bloque del formulario: tarjeta con ícono de color y título (como los bloques del reporte del custodio). */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun BloqueForm(icono: androidx.compose.ui.graphics.vector.ImageVector, titulo: String, color: Color, contenido: @Composable () -> Unit) {
-    androidx.compose.material3.Card(shape = MaterialTheme.shapes.extraLarge, colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+internal fun BloqueForm(icono: androidx.compose.ui.graphics.vector.ImageVector, titulo: String, color: Color, plegable: Boolean = false, abierto0: Boolean = true, resumen: String = "", contenido: @Composable () -> Unit) {
+    // 1.5.25: acordeón como la web (cada sección se abre y se cierra; cerrada muestra un resumen a la derecha)
+    var abierto by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(!plegable || abierto0) }
+    androidx.compose.material3.Card(shape = MaterialTheme.shapes.extraLarge, colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), modifier = Modifier.fillMaxWidth().animateContentSize()) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = if (plegable && !abierto) 10.dp else 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = if (plegable) Modifier.fillMaxWidth().clickable { abierto = !abierto } else Modifier) {
                 androidx.compose.foundation.layout.Box(Modifier.size(36.dp).background(color, androidx.compose.material3.MaterialShapes.Cookie9Sided.toShape()), contentAlignment = Alignment.Center) { Icon(icono, null, tint = Color.White, modifier = Modifier.size(20.dp)) }
-                Spacer(Modifier.width(10.dp)); Text(titulo, style = MaterialTheme.typography.titleMediumEmphasized)
+                Spacer(Modifier.width(10.dp)); Text(titulo, style = MaterialTheme.typography.titleMediumEmphasized, modifier = Modifier.weight(1f, fill = plegable))
+                if (plegable) { if (!abierto && resumen.isNotBlank()) Text(resumen, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 150.dp).padding(end = 6.dp))
+                    Icon(if (abierto) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown, null) }
             }
-            contenido()
+            if (abierto) contenido()
         }
     }
 }

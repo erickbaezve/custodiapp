@@ -46,7 +46,7 @@ fun HojaEditarReporte(p: JSONObject, sala: Boolean, cerrar: () -> Unit, guardar:
         try { val (mx, q) = com.custodiapp.campo.data.Fotos.calidad(Campo.marca()); val b = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.custodiapp.campo.data.Fotos.comprimir(f, mx, q) }; fotos.add(Campo.subirFotoFicha(b, "reportes")) }
         catch (x: Throwable) { if (x is kotlinx.coroutines.CancellationException) throw x } finally { f.delete(); subiendo = false } } }
     var pendF by remember { mutableStateOf<java.io.File?>(null) }
-    val camara = androidx.activity.compose.rememberLauncherForActivityResult(com.custodiapp.campo.data.CamaraTrasera()) { si -> pendF?.let { f -> if (si && f.length() > 0) subir(f) else f.delete() }; pendF = null }
+    val tomarFoto = com.custodiapp.campo.ui.rememberTomarFoto("er") { f -> subir(f) }
     val galeria = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { u -> u?.let {
         val f = java.io.File(ctx.cacheDir, "er" + System.nanoTime() + ".jpg"); try { ctx.contentResolver.openInputStream(it)?.use { i -> f.outputStream().use { o -> i.copyTo(o) } }; subir(f) } catch (x: Exception) {} } }
     var ubic by remember { mutableStateOf(p.optString("ubicacion")) }; var coords by remember { mutableStateOf(p.optString("coords")) }
@@ -83,8 +83,7 @@ fun HojaEditarReporte(p: JSONObject, sala: Boolean, cerrar: () -> Unit, guardar:
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("📷 " + fotos.size, style = MaterialTheme.typography.labelLarge)
                 if (subiendo) CircularProgressIndicator(Modifier.size(24.dp))
-                FilledTonalIconButton({ val f = java.io.File(java.io.File(ctx.cacheDir, "camara").apply { mkdirs() }, "er" + System.currentTimeMillis() + ".jpg"); pendF = f
-                    try { camara.launch(androidx.core.content.FileProvider.getUriForFile(ctx, ctx.packageName + ".fotos", f)) } catch (x: Exception) { pendF = null } }) { Icon(Icons.Rounded.PhotoCamera, stringResource(R.string.tomar_foto)) }
+                FilledTonalIconButton({ tomarFoto() }) { Icon(Icons.Rounded.PhotoCamera, stringResource(R.string.tomar_foto)) }
                 FilledTonalIconButton({ galeria.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly)) }) { Icon(Icons.Rounded.PhotoLibrary, stringResource(R.string.agregar_foto)) }
             }
             if (err.isNotEmpty()) Text(err, color = MaterialTheme.colorScheme.error)

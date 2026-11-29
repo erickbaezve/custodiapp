@@ -676,7 +676,7 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="como_llegar">Directions</string>
     <string name="recorrido_puntos">Route travelled: %1$d points</string>
     <string name="parada_num">Stop %1$d</string>
-    <string name="mapa_creditos">© OpenStreetMap © CARTO</string>
+    <string name="mapa_creditos">© OpenStreetMap</string>
     <string name="eliminar_servicio">Delete service</string>
     <string name="eliminar_servicio_ayuda">Service %1$s will be deleted with all its reports. This cannot be undone.</string>
     <string name="servicio_eliminado">Service deleted</string>
@@ -698,4 +698,11 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="pt_referencia">Road reference</string>
     <string name="pt_riesgo">Risk zone (geofence)</string>
     <string name="pt_prohibida">No-stopping zone</string>
+    <string name="camara_permiso">To take the photo, allow camera access in the app settings.</string>
+    <string name="pendiente">Pending</string>
+    <string name="marcar_mapa">Mark on the map</string>
+    <string name="parada_en_mapa">Add stop on the map</string>
+    <string name="buscar_lugar">Search a place</string>
+    <string name="toque_mapa">Search the place or tap the map to mark the point. You can drag the marker.</string>
+    <string name="usar_este_punto">Use this point</string>
 </resources>

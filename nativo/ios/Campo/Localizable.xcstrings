@@ -1289,6 +1289,29 @@
         }
       }
     },
+    "buscar_lugar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search a place"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar un lugar"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar um lugar"
+          }
+        }
+      }
+    },
     "buscar_persona": {
       "extractionState": "manual",
       "localizations": {
@@ -1446,6 +1469,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cadeia de frio"
+          }
+        }
+      }
+    },
+    "camara_permiso": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To take the photo, allow camera access in the app settings."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para tomar la foto, permita el uso de la cámara en los ajustes de la app."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para tirar a foto, permita o uso da câmera nas configurações do app."
           }
         }
       }
@@ -7712,19 +7758,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "© OpenStreetMap © CARTO"
+            "value": "© OpenStreetMap"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "© OpenStreetMap © CARTO"
+            "value": "© OpenStreetMap"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "© OpenStreetMap © CARTO"
+            "value": "© OpenStreetMap"
           }
         }
       }
@@ -7817,6 +7863,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enviar ata e registrar entrada"
+          }
+        }
+      }
+    },
+    "marcar_mapa": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark on the map"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcar en el mapa"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcar no mapa"
           }
         }
       }
@@ -10604,6 +10673,29 @@
         }
       }
     },
+    "parada_en_mapa": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add stop on the map"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agregar parada en el mapa"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar parada no mapa"
+          }
+        }
+      }
+    },
     "parada_hecha": {
       "extractionState": "manual",
       "localizations": {
@@ -10922,6 +11014,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Colar"
+          }
+        }
+      }
+    },
+    "pendiente": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pending"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pendiente"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pendente"
           }
         }
       }
@@ -15089,6 +15204,29 @@
         }
       }
     },
+    "toque_mapa": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search the place or tap the map to mark the point. You can drag the marker."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busque el lugar o toque el mapa para marcar el punto. Puede arrastrar el marcador."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busque o lugar ou toque no mapa para marcar o ponto. Você pode arrastar o marcador."
+          }
+        }
+      }
+    },
     "ubic_servicio": {
       "extractionState": "manual",
       "localizations": {
@@ -15338,6 +15476,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unidade"
+          }
+        }
+      }
+    },
+    "usar_este_punto": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use this point"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar este punto"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar este ponto"
           }
         }
       }

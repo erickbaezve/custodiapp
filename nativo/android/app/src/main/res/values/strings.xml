@@ -676,7 +676,7 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="como_llegar">Cómo llegar</string>
     <string name="recorrido_puntos">Recorrido: %1$d puntos</string>
     <string name="parada_num">Parada %1$d</string>
-    <string name="mapa_creditos">© OpenStreetMap © CARTO</string>
+    <string name="mapa_creditos">© OpenStreetMap</string>
     <string name="eliminar_servicio">Eliminar servicio</string>
     <string name="eliminar_servicio_ayuda">Se eliminará el servicio %1$s con todos sus reportes. No se puede deshacer.</string>
     <string name="servicio_eliminado">Servicio eliminado</string>
@@ -698,4 +698,11 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="pt_referencia">Referencia de vía</string>
     <string name="pt_riesgo">Zona de riesgo (geocerca)</string>
     <string name="pt_prohibida">Zona prohibida para detenerse</string>
+    <string name="camara_permiso">Para tomar la foto, permita el uso de la cámara en los ajustes de la app.</string>
+    <string name="pendiente">Pendiente</string>
+    <string name="marcar_mapa">Marcar en el mapa</string>
+    <string name="parada_en_mapa">Agregar parada en el mapa</string>
+    <string name="buscar_lugar">Buscar un lugar</string>
+    <string name="toque_mapa">Busque el lugar o toque el mapa para marcar el punto. Puede arrastrar el marcador.</string>
+    <string name="usar_este_punto">Usar este punto</string>
 </resources>

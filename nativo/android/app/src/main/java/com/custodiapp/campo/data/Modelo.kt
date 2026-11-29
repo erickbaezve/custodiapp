@@ -475,10 +475,12 @@ fun validarServicio(docs: JSONObject, numero: String, precintos: List<String>, e
     return null
 }
 /** Completa el servicio armado con lo que pone la web: coordenadas, paradas, manifiesto, fotos y destinatarios automáticos. */
-fun completarServicio(docs: JSONObject, o: JSONObject, paradas: List<String>, manifiesto: List<ItemManifiesto>, fotos: List<String>, sinPrecinto: Boolean): JSONObject {
+fun completarServicio(docs: JSONObject, o: JSONObject, paradas: List<String>, manifiesto: List<ItemManifiesto>, fotos: List<String>, sinPrecinto: Boolean, coordsParadas: List<String> = emptyList()): JSONObject {
     coordCiudad(docs, o.optString("origen")).takeIf { it.isNotEmpty() }?.let { o.put("origenCoords", it) }
     coordCiudad(docs, o.optString("destino")).takeIf { it.isNotEmpty() }?.let { o.put("destCoords", it) }
-    o.put("paradasP", JSONArray(paradas.map { it.trim() }.filter { it.isNotEmpty() }.take(20).map { JSONObject().put("n", it).put("min", "").put("coords", coordCiudad(docs, it).ifEmpty { if (parCoords(it) != null) it.replace(" ", "") else "" }) }))
+    // 1.5.25: la parada marcada en el mapa trae sus coordenadas; si no, las de la ciudad (o el texto si son coordenadas)
+    o.put("paradasP", JSONArray(paradas.mapIndexed { i, n -> n.trim() to coordsParadas.getOrNull(i).orEmpty().replace(" ", "") }.filter { it.first.isNotEmpty() }.take(20).map { (n, c) ->
+        JSONObject().put("n", n).put("min", "").put("coords", c.takeIf { parCoords(it) != null } ?: coordCiudad(docs, n).ifEmpty { if (parCoords(n) != null) n.replace(" ", "") else "" }) }))
     fun num(v: String) = v.replace(",", ".").toDoubleOrNull()
     o.put("manifiesto", JSONArray(manifiesto.filter { it.desc.isNotBlank() }.map { JSONObject().put("desc", it.desc.trim().take(120)).put("cant", num(it.cant) ?: JSONObject.NULL).put("unidad", it.unidad.trim().take(20)).put("peso", num(it.peso) ?: JSONObject.NULL) }))
     o.put("fotosSoporte", JSONArray(fotos)); o.put("sinPrecinto", sinPrecinto); if (sinPrecinto) o.put("precintos", JSONArray())
@@ -626,3 +628,19 @@ fun recorridoReportes(docs: JSONObject, s: Servicio): List<Pair<Double, Double>>
 /** Minutos desde una fecha ISO (o -1). */
 fun minutosDesde(iso: String, ahora: java.time.Instant = java.time.Instant.now()): Long =
     try { java.time.Duration.between(java.time.Instant.parse(iso), ahora).toMinutes().coerceAtLeast(0) } catch (e: Exception) { -1 }
+
+/** Distancia en metros entre dos puntos (lat, lon). */
+fun distanciaM(a: Pair<Double, Double>, b: Pair<Double, Double>): Double {
+    val r = 6371000.0; val p = Math.PI / 180; val x = Math.sin((b.first - a.first) * p / 2).let { it * it } + Math.cos(a.first * p) * Math.cos(b.first * p) * Math.sin((b.second - a.second) * p / 2).let { it * it }
+    return 2 * r * Math.asin(Math.min(1.0, Math.sqrt(x)))
+}
+/** 1.5.25: recorrido limpio para dibujar: sin saltos sueltos del GPS (un punto lejos de los dos de al lado) ni puntos casi en el mismo lugar
+ *  (el GPS parado tiembla y, con varios teléfonos del mismo servicio, el trazo salía como un garabato). */
+fun limpiarRecorrido(pts: List<Pair<Double, Double>>, minM: Double = 40.0, saltoM: Double = 1500.0): List<Pair<Double, Double>> {
+    if (pts.size < 3) return pts
+    val sinSaltos = pts.filterIndexed { i, p -> if (i == 0 || i == pts.size - 1) true else { val a = pts[i - 1]; val c = pts[i + 1]
+        !(distanciaM(a, p) > saltoM && distanciaM(p, c) > saltoM && distanciaM(a, c) < saltoM) } }
+    val o = mutableListOf(sinSaltos.first()); sinSaltos.drop(1).forEach { if (distanciaM(o.last(), it) >= minM) o.add(it) }
+    if (o.last() != sinSaltos.last()) o.add(sinSaltos.last())
+    return o
+}

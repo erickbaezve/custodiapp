@@ -676,7 +676,7 @@ App do escolta e do motorista. Seus relatórios, fotos e localização chegam à
     <string name="como_llegar">Como chegar</string>
     <string name="recorrido_puntos">Percurso: %1$d pontos</string>
     <string name="parada_num">Parada %1$d</string>
-    <string name="mapa_creditos">© OpenStreetMap © CARTO</string>
+    <string name="mapa_creditos">© OpenStreetMap</string>
     <string name="eliminar_servicio">Excluir serviço</string>
     <string name="eliminar_servicio_ayuda">O serviço %1$s será excluído com todos os seus relatórios. Não pode ser desfeito.</string>
     <string name="servicio_eliminado">Serviço excluído</string>
@@ -698,4 +698,11 @@ App do escolta e do motorista. Seus relatórios, fotos e localização chegam à
     <string name="pt_referencia">Referência da via</string>
     <string name="pt_riesgo">Zona de risco (cerca)</string>
     <string name="pt_prohibida">Zona proibida para parar</string>
+    <string name="camara_permiso">Para tirar a foto, permita o uso da câmera nas configurações do app.</string>
+    <string name="pendiente">Pendente</string>
+    <string name="marcar_mapa">Marcar no mapa</string>
+    <string name="parada_en_mapa">Adicionar parada no mapa</string>
+    <string name="buscar_lugar">Buscar um lugar</string>
+    <string name="toque_mapa">Busque o lugar ou toque no mapa para marcar o ponto. Você pode arrastar o marcador.</string>
+    <string name="usar_este_punto">Usar este ponto</string>
 </resources>

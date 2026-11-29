@@ -12,10 +12,13 @@ import java.io.File
  * peticiones y mapas de CARTO (datos de OpenStreetMap), claro u oscuro según el tema.
  */
 object MapaBase {
-    private val claro = XYTileSource("CartoVoyager", 0, 20, 256, ".png", arrayOf(
-        "https://a.basemaps.cartocdn.com/rastertiles/voyager/", "https://b.basemaps.cartocdn.com/rastertiles/voyager/", "https://c.basemaps.cartocdn.com/rastertiles/voyager/"), "© OpenStreetMap © CARTO")
-    private val oscuro = XYTileSource("CartoOscuro", 0, 20, 256, ".png", arrayOf(
-        "https://a.basemaps.cartocdn.com/dark_all/", "https://b.basemaps.cartocdn.com/dark_all/", "https://c.basemaps.cartocdn.com/dark_all/"), "© OpenStreetMap © CARTO")
+    // 1.5.25: CARTO pide clave («API KEY REQUIRED» sobre el mapa): se usan los mosaicos de OpenStreetMap, como la web.
+    // En modo oscuro se invierten los colores del mapa (como el modo noche de Google Maps).
+    private val osm = XYTileSource("OSM", 0, 19, 256, ".png", arrayOf("https://tile.openstreetmap.org/"), "© OpenStreetMap")
+
+    /** Mapa de noche: colores invertidos y algo más oscuros (el agua y las calles quedan legibles). */
+    private fun noche() = android.graphics.ColorMatrixColorFilter(android.graphics.ColorMatrix(floatArrayOf(
+        -0.85f, 0f, 0f, 0f, 235f,   0f, -0.85f, 0f, 0f, 240f,   0f, 0f, -0.85f, 0f, 250f,   0f, 0f, 0f, 1f, 0f)))
 
     fun preparar(c: Context) {
         val cf = Configuration.getInstance()
@@ -27,6 +30,7 @@ object MapaBase {
 
     /** Un MapView listo: mosaicos que cargan, gestos con dos dedos y sin botones de zoom. */
     fun nuevo(c: Context, noche: Boolean): MapView { preparar(c)
-        return MapView(c).apply { setTileSource(if (noche) oscuro else claro); setMultiTouchControls(true); isTilesScaledToDpi = true
-            zoomController.setVisibility(org.osmdroid.views.CustomZoomButtonsController.Visibility.NEVER); minZoomLevel = 3.0 } }
+        return MapView(c).apply { setTileSource(osm); setMultiTouchControls(true); isTilesScaledToDpi = true
+            zoomController.setVisibility(org.osmdroid.views.CustomZoomButtonsController.Visibility.NEVER); minZoomLevel = 3.0
+            if (noche) overlayManager.tilesOverlay.setColorFilter(noche()) } }
 }
