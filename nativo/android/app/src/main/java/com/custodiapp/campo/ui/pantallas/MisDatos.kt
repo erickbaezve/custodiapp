@@ -185,6 +185,7 @@ fun PantallaMisDatos(e: Estado, inicial: JSONObject? = null, volver: () -> Unit)
                 item { Bloque(stringResource(R.string.fotos_docs_vehiculo), 5, Icons.Rounded.Description) { FilaFotos(FOTOS_DOCS, ed, "custodios", sel) } }
                 item { Bloque(stringResource(R.string.fotos_vehiculo), 6, Icons.Rounded.PhotoCamera) { FilaFotos(FOTOS_VEH, ed, "custodios", sel) } }
             }
+            item { SeccionSeguridad() } // 1.5.34: passkeys del custodio o chofer (entrar con huella, rostro o PIN)
             item { OutlinedTextField(nota, { nota = it }, label = { Text(stringResource(R.string.mis_datos_nota)) }, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, minLines = 2) }
         }
     }

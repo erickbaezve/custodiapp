@@ -128,6 +128,7 @@ fun PantallaInicio(e: Estado, abrirChat: () -> Unit = {}, reportar: (String) -> 
     editando?.let { (pid, p) -> HojaEditarReporte(p, false, { editando = null }) { c ->
         try { Campo.editarPropuesta("propuestas/" + Campo.almacen.uid + "/items/" + pid, c); android.widget.Toast.makeText(ctxE, ctxE.getString(R.string.reporte_corregido), android.widget.Toast.LENGTH_SHORT).show(); null }
         catch (x: com.custodiapp.campo.data.ErrorApi) { if (x.sinRed) ctxE.getString(R.string.error_red) else x.message.orEmpty() } } }
+    PedirPasskey(com.custodiapp.campo.pkCampoEmpresa(e.docs)) // 1.5.34: si la empresa lo pide, el custodio o chofer sin passkey la registra al entrar
     var pestana by remember { mutableIntStateOf(pestana0) }; var busca by remember { mutableStateOf("") }; var salir by remember { mutableStateOf(false) }; var actualizando by remember { mutableStateOf(false) }
     // 1.3.2: el encabezado no se encoge (encogido, el saludo y la fecha se cortaban junto al estado de la derecha)
     val desp = TopAppBarDefaults.pinnedScrollBehavior(); val alc = rememberCoroutineScope(); val tirar = rememberPullToRefreshState()

@@ -723,4 +723,5 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="enviar_fallo">Enviar informe de fallo</string>
     <string name="paso_usuario">Usuario</string>
     <string name="paso_codigo">Código</string>
+    <string name="ordenar_recorrido">Ordenar por recorrido</string>
 </resources>

@@ -254,9 +254,15 @@ case 'usuario_dos_reset': {
     auditar('dos_pasos_restablecido', $u['usuario'], $a['id'], 'aviso'); responder(['ok' => true]);
 }
 case 'dos_pasos': {
-    $u = usuario_actual(); if ($u['rol'] === 'escolta') err('No aplica al custodio.', 400);
+    $u = usuario_actual();
     require_once __DIR__ . '/../lib/mensajeria.php';
     $in = $_SERVER['REQUEST_METHOD'] === 'POST' ? entrada() : []; $acc = (string) ($in['accion'] ?? '');
+    // 1.9.105: custodios y choferes solo manejan sus passkeys (su código de ingreso lo define la sala de control)
+    if ($u['rol'] === 'escolta') {
+        if ($acc === '') responder(['passkeys' => array_map(fn($c) => ['id' => $c['id'], 'nombre' => $c['nombre'] ?? 'Llave', 'creado' => $c['creado'] ?? 0, 'uso' => $c['uso'] ?? 0], passkeys_de($u['id'])), 'escolta' => true]);
+        if ($acc === 'passkey_quitar') { $id = (string) ($in['id'] ?? ''); passkeys_guardar($u['id'], array_values(array_filter(passkeys_de($u['id']), fn($c) => $c['id'] !== $id))); auditar('dos_pasos_passkey', 'quitada', $u['id'], 'aviso'); responder(['ok' => true]); }
+        if (!in_array($acc, ['passkey_opciones', 'passkey_registrar'], true)) err('No aplica al custodio.', 400);
+    }
     $pf = doc_get('perfiles/' . $u['id']) ?: []; $correo = (string) ($pf['correo'] ?? ''); $tel = (string) ($pf['tel'] ?? '');
     $conf_clave = function () use ($u, $in) { confirmar_accion($u, $in, 'dos_pasos'); };
     $fallback = function () use ($u, $pf, $correo, $tel) { $d = dos_canales($correo, $tel, $pf); $m = ''; foreach (['correo', 'telegram', 'sms', 'whatsapp'] as $x) if (in_array($x, $d, true)) { $m = $x; break; } ajuste_guardar('2fa_metodo:' . $u['id'], $m); };
@@ -332,7 +338,7 @@ case 'dos_pasos': {
         try { $r = wa_registrar($u['id'], $in); } catch (Throwable $e) { err($e->getMessage(), 400); }
         $PK = passkeys_de($u['id']); foreach ($PK as $c) if ($c['id'] === $r['id']) err('Esa llave ya está registrada.');
         $PK[] = ['id' => $r['id'], 'pem' => $r['pem'], 'cnt' => $r['cnt'], 'alg' => $r['alg'], 'nombre' => mb_substr(trim((string) ($in['nombre'] ?? '')) ?: 'Passkey', 0, 40), 'creado' => time()];
-        passkeys_guardar($u['id'], $PK); $agregarAct('passkey'); if (count($PK) === 1) ajuste_guardar('2fa_metodo:' . $u['id'], 'passkey');
+        passkeys_guardar($u['id'], $PK); if ($u['rol'] !== 'escolta') { $agregarAct('passkey'); if (count($PK) === 1) ajuste_guardar('2fa_metodo:' . $u['id'], 'passkey'); }
         auditar('dos_pasos_passkey', 'registrada', $u['id'], 'aviso'); responder(['ok' => true]);
     }
     if ($acc === 'passkey_quitar') {

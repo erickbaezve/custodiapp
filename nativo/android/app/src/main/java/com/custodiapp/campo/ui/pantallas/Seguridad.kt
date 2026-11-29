@@ -49,10 +49,10 @@ internal suspend fun registrarPasskey(ctx: android.content.Context): String = tr
 
 /** Al entrar a la sala: si el usuario no tiene passkey, se le pide registrarla (como la web). */
 @Composable
-internal fun PedirPasskey() {
+internal fun PedirPasskey(activo: Boolean = true) {
     val ctx = LocalContext.current; val alc = rememberCoroutineScope()
     var ver by remember { mutableStateOf(false) }; var ocupado by remember { mutableStateOf(false) }; var err by remember { mutableStateOf("") }; var listo by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { if (!pedidoDescartado) try { ver = (Campo.seguridad().optJSONArray("passkeys")?.length() ?: 0) == 0 } catch (e: Exception) {} }
+    LaunchedEffect(activo) { if (activo && !pedidoDescartado) try { ver = (Campo.seguridad().optJSONArray("passkeys")?.length() ?: 0) == 0 } catch (e: Exception) {} }
     if (!ver) return
     com.custodiapp.campo.ui.DialogoAncho(onDismissRequest = { pedidoDescartado = true; ver = false },
         icon = { Icon(Icons.Rounded.Fingerprint, null, tint = Tono.morado) },

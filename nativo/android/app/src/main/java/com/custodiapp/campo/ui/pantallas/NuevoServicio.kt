@@ -189,6 +189,19 @@ fun DialogoNuevoServicio(e: Estado, aviso: SnackbarHostState, editar: Servicio? 
                     }
                 }
                 BloqueForm(Icons.Rounded.LocalParking, stringResource(R.string.paradas), Tono.azul, plegable = true, abierto0 = false, resumen = if (paradas.isEmpty()) "" else paradas.size.toString()) {
+                    // 1.5.34: mapa con la ruta que pasa por las paradas y «Ordenar por recorrido» (como la web)
+                    val ptA = com.custodiapp.campo.data.parCoords(x.origenPt.ifBlank { com.custodiapp.campo.data.coordCiudad(e.docs, origen) })
+                    val ptB = com.custodiapp.campo.data.parCoords(x.destinoPt.ifBlank { com.custodiapp.campo.data.coordCiudad(e.docs, destino) })
+                    val ptsP = paradas.indices.map { com.custodiapp.campo.data.parCoords(paradasC.getOrNull(it).orEmpty()) }
+                    if (ptsP.any { it != null }) {
+                        MapaParadas(ptA, ptB, ptsP, paradas.toList(), Modifier.fillMaxWidth().height(220.dp).clip(MaterialTheme.shapes.large))
+                        if (ptsP.count { it != null } >= 2) OutlinedButton({ alc.launch {
+                            val linea = if (ptA != null && ptB != null) com.custodiapp.campo.data.rutaPorPuntos(listOf(ptA, ptB)) else null
+                            val orden = com.custodiapp.campo.data.ordenParadas(ptA, linea, ptsP)
+                            val n = orden.map { paradas[it] }; val c = orden.map { paradasC.getOrNull(it).orEmpty() }
+                            paradas.clear(); paradas.addAll(n); paradasC.clear(); paradasC.addAll(c) } }, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth()) {
+                            Icon(Icons.Rounded.Route, null); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.ordenar_recorrido)) }
+                    }
                     paradas.forEachIndexed { i, p -> Row(verticalAlignment = Alignment.CenterVertically) {
                         // 1.5.11: campo simple con sugerencias debajo (el menú desplegable dentro de la fila cerraba la app)
                         Column(Modifier.weight(1f)) {

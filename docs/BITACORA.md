@@ -7,6 +7,22 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 
 
 
+## Servidor 1.9.105 + app 1.5.34 · 29 de noviembre de 2026 (Claude) — Passkey del custodio, seguridad de la app, ruta entre paradas, foto de perfil
+
+- **Pedido**: «haz lo que falte» (pendientes listados: passkey para custodios y choferes, opciones de seguridad que elige la empresa, ruta entre paradas y orden por recorrido en la app, foto de perfil de la sala).
+- **Servidor**:
+  - `login_escolta` con `pk_directo`: con la cédula, pide la passkey del usuario escolta (si tiene) y la verifica con huella/PIN obligatoria; sin captcha ni código. Sin passkey: «Ingrese con un código de verificación» (no revela si la cédula existe: igual respuesta).
+  - `dos_pasos` para el custodio: listar, registrar y quitar passkeys; lo demás (método del código) lo sigue definiendo la sala (400).
+- **Web**: Configuración → Seguridad: «Pedir passkey a custodios y choferes» (por omisión encendido) y «Bloquear la app con huella o PIN» (apagado). Textos en es/en/pt.
+- **App 1.5.34**:
+  - «Ingresar con passkey» también con documento (custodio/chofer); «Mis datos» trae «Seguridad de la cuenta»; al entrar se pide registrar la passkey si la empresa lo pide (`pkCampoEmpresa`).
+  - Bloqueo de la app: el de cada persona (1 min) o el que exige la empresa (`bloqueoEmpresa`, 5 min).
+  - Paradas: mapa con A, paradas numeradas y B, la ruta por carretera que pasa por ellas (OSRM, o línea punteada sin señal) y «Ordenar por recorrido» (`ordenParadas`, igual que `pmOrdenar` de la web).
+  - Mi perfil del coordinador y operador: foto (cámara o galería, carpeta `general`, campo `perfiles/<uid>.foto` como la web).
+- **«Suspender o cancelar» en la web**: ya existía (`data-cierre`); se quitó de pendientes.
+- **Pruebas**: `v19105_passkey_custodio.js` 9/9; app `SeguridadEmpresaTest` 2/2 y `ParadasOrdenTest` 3/3.
+- **Pendiente**: confirmar en teléfono real la passkey del custodio (Credential Manager) y el captcha; app de iPhone.
+
 ## App 1.5.33 · 29 de noviembre de 2026 (Claude) — Desafío del captcha completo
 
 - **Problema** (captura del dueño): el desafío de imágenes de Google salía cortado (solo la franja azul de arriba).

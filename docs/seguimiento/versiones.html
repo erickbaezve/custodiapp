@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.104",
+  actual: "1.9.105",
   fechaActual: "24 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.105", fecha: "29 nov 2026", titulo: "Passkey para custodios y choferes + seguridad de la app + apps 1.5.31–1.5.34",
+      chips: [["ok","Passkey del custodio"],["ok","Bloqueo con huella"],["ok","Ruta entre paradas"]],
+      hecho: ["Custodios y choferes entran con huella, rostro o PIN (passkey) con su documento.","La empresa elige pedir passkey a custodios y choferes y bloquear la app con huella o PIN.","Mapa de paradas con la ruta trazada y «Ordenar por recorrido» en la app.","Foto de perfil para coordinadores y operadores; ingreso con código en 6 casillas; captcha completo."],
+      problemas: ["El desafío del captcha y la passkey del custodio falta confirmarlos en un teléfono real."],
+      archivos: ["servidor/api/index.php","servidor/api/extra.php","app/rastreo.html","nativo/android (1.5.31–1.5.34)"]
+    },
     {
       v: "1.9.104", fecha: "29 nov 2026", titulo: "Etiquetas adhesivas + avisos al instante + apps 1.5.24–1.5.30",
       chips: [["ok","Etiquetas 10×15"],["ok","Avisos al instante (FCM)"],["ok","Auditoría visual de la app"]],

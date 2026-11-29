@@ -10880,6 +10880,29 @@
         }
       }
     },
+    "ordenar_recorrido": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sort by route"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordenar por recorrido"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordenar pelo percurso"
+          }
+        }
+      }
+    },
     "panico": {
       "extractionState": "manual",
       "localizations": {

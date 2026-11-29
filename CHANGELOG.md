@@ -2,6 +2,12 @@
 
 El detalle de cada versión, con los problemas encontrados y los pendientes, está en `docs/BITACORA.md`. Los informes de auditoría están en `docs/auditoria/`.
 
+## 1.9.105 (29-nov-2026)
+
+- Servidor: custodios y choferes entran con passkey (`login_escolta` con `pk_directo`) y manejan sus passkeys en `dos_pasos` (solo registrar, ver y quitar). Prueba `v19105_passkey_custodio.js` 9/9.
+- Web: Configuración → Seguridad: «Pedir passkey a custodios y choferes» y «Bloquear la app con huella o PIN» (`seguridad.pkCampo`, `seguridad.bloqueoApp`).
+- Apps 1.5.31 a 1.5.34: captcha en ventana, ingreso Material 3 Expressive con código en 6 casillas, desafío del captcha completo, entregados en lista, perfil de la sala con foto, passkey del custodio, mapa de paradas con ruta y «Ordenar por recorrido».
+
 ## 1.9.104 (29-nov-2026)
 
 - Web: etiquetas adhesivas de 10 × 15 cm por bulto (PDF). Prueba `v19104_etiquetas.js` 4/4.

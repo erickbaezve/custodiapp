@@ -50,6 +50,11 @@ fun aplicarIdioma(a: android.app.Activity, idioma: String) {
     else a.recreate()
 }
 
+/** 1.5.34: la empresa puede exigir el bloqueo con huella o PIN (Configuración → Seguridad en la web). */
+fun bloqueoEmpresa(docs: JSONObject): Boolean = docs.optJSONObject("config/general")?.optJSONObject("seguridad")?.optBoolean("bloqueoApp") == true
+/** 1.5.34: pedir passkey a custodios y choferes (por omisión, sí). */
+fun pkCampoEmpresa(docs: JSONObject): Boolean = docs.optJSONObject("config/general")?.optJSONObject("seguridad")?.opt("pkCampo") != false
+
 class MainActivity : androidx.fragment.app.FragmentActivity() {
     private val permisos = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
         if (r[Manifest.permission.ACCESS_FINE_LOCATION] == true) GpsServicio.encender(this)
@@ -80,7 +85,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                     }
                 }
                 when {
-                    bloqueada && com.custodiapp.campo.data.Pref.bloqueo && e.sesion -> com.custodiapp.campo.ui.PantallaBloqueo { desbloquear() }
+                    bloqueada && (com.custodiapp.campo.data.Pref.bloqueo || bloqueoEmpresa(e.docs)) && e.sesion -> com.custodiapp.campo.ui.PantallaBloqueo { desbloquear() }
                     servidor.isEmpty() -> PantallaServidor { servidor = Campo.almacen.servidor }
                     !e.sesion -> PantallaIngreso { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Campo.almacen.servidor))) }
                     else -> NavHost(nav, startDestination = "inicio",
@@ -129,6 +134,6 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
     /* 1.3.1: bloqueo con huella o PIN al abrir la app y al volver después de 1 minuto */
     private var bloqueada by mutableStateOf(true); private var salioEn = 0L
     override fun onStop() { super.onStop(); salioEn = System.currentTimeMillis() }
-    override fun onStart() { super.onStart(); if (salioEn > 0 && System.currentTimeMillis() - salioEn > 60_000) bloqueada = true }
+    override fun onStart() { super.onStart(); if (salioEn > 0 && System.currentTimeMillis() - salioEn > (if (com.custodiapp.campo.data.Pref.bloqueo) 60_000 else 300_000)) bloqueada = true } // la empresa: 5 minutos
     private fun desbloquear() { com.custodiapp.campo.ui.Bloqueo.pedir(this, getString(R.string.desbloquear)) { bloqueada = false } }
 }

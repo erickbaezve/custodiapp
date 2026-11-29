@@ -454,7 +454,20 @@ case 'login_escolta': {
     solo_post(); if (!licencia_funcion('escoltas_app')) err('El panel de custodios no está incluido en el plan contratado.', 402); $ced = doc_norm(entrada()['cedula'] ?? '', entrada()['tipo'] ?? '');
     if (strlen($ced) < 5) err('Ingrese su número de documento.');
     limite('esc:' . ip_cliente(), 10, 15); limite('escc:' . $ced, 10, 15);
-    $in = entrada(); if (trim((string) ($in['codigo'] ?? '')) === '' && empty($in['metodo']) && !paso_valido($in)) exigir_recaptcha($in['captcha'] ?? '', 'escolta'); // 1.6.46: el captcha ya se resolvió en el ingreso único
+    $in = entrada();
+    // 1.9.105: ingreso directo con passkey (huella, rostro o PIN del teléfono): no pide captcha ni código, como el de la sala
+    $pkOkE = false;
+    if (!empty($in['pk_directo'])) {
+        $uE = q1("SELECT * FROM usuarios WHERE cedula=? AND rol='escolta'", [$ced]); $invE = doc_get('invitaciones/' . hash('sha256', 'esc:' . $ced));
+        $L = ($uE && $invE && ($invE['rol'] ?? '') === 'escolta') ? passkeys_de($uE['id']) : [];
+        if (!$L) { usleep(300000); err('Ese documento no tiene una passkey registrada. Ingrese con un código de verificación.', 401); }
+        if (!is_array($in['passkey'] ?? null)) responder(['requiere_passkey' => true, 'opciones' => ['challenge' => wa_desafio($uE['id'], 'ing'), 'rpId' => wa_host(), 'timeout' => 60000, 'userVerification' => 'required', 'allowCredentials' => array_map(fn($c) => ['type' => 'public-key', 'id' => $c['id']], $L)]]);
+        limite('2fa:' . $uE['id'], 12, 15);
+        try { wa_verificar($uE['id'], $in['passkey'], $L, true); passkeys_guardar($uE['id'], $L); }
+        catch (Throwable $e) { auditar('dos_pasos_fallido', 'passkey escolta ' . substr($ced, -3), $uE['id']); err($e->getMessage(), 401); }
+        $pkOkE = true;
+    }
+    if (!$pkOkE && trim((string) ($in['codigo'] ?? '')) === '' && empty($in['metodo']) && !paso_valido($in)) exigir_recaptcha($in['captcha'] ?? '', 'escolta'); // 1.6.46: el captcha ya se resolvió en el ingreso único
     $h = hash('sha256', 'esc:' . $ced); $inv = doc_get('invitaciones/' . $h);
     if (!$inv || ($inv['rol'] ?? '') !== 'escolta') { auditar('escolta_rechazado', substr($ced, -3)); ingreso_senuelo('e:' . $ced, $in); } // 1.6.79: no revela si la cédula está registrada
     // Verificación de ingreso: código por WhatsApp, SMS o Telegram al teléfono registrado (los métodos los define la sala de control al registrar a la persona).
@@ -463,7 +476,8 @@ case 'login_escolta': {
     $candE = array_values(array_intersect(['correo', 'telegram', 'whatsapp', 'sms'], (array) ($inv['verif'] ?? []))) ?: ['correo', 'telegram', 'whatsapp', 'sms'];
     $canE = array_values(array_filter($candE, fn($c) => in_array($c, $disponE, true)));
     $kE = '2fae:' . substr(hash('sha256', $ced), 0, 40); $kDE = '2fae_d:' . substr(hash('sha256', $ced), 0, 36);
-    if ($canE) {
+    if ($pkOkE) { /* 1.9.105: la passkey ya verificó a la persona */ }
+    elseif ($canE) {
         $confE = json_decode((string) ajuste($kDE, '[]'), true) ?: []; $dispE = (string) ($in['dispositivo'] ?? '');
         $confiaE = false; // 1.6.66: custodios y choferes confirman el código en cada ingreso (antes el equipo quedaba como confiable y entraban sin código)
         if (!$confiaE) {
@@ -497,7 +511,7 @@ case 'login_escolta': {
     doc_put('perfiles/' . $u['id'], array_merge($p, ['rol' => 'escolta', 'nombre' => $inv['nombre'] ?? '', 'documento' => $inv['documento'] ?? $ced, 'escoltaId' => $inv['escoltaId'] ?? '', 'invitado' => $h, 'tel' => $inv['tel'] ?? '', 'empresa' => $inv['empresa'] ?? '', 'chofer' => !empty($inv['chofer']), 'cargo' => !empty($inv['chofer']) ? 'Chofer' : 'Custodio', 'creado' => $p['creado'] ?? gmdate('c')]), 'servidor');
     if (($inv['usadoPor'] ?? '') !== $u['id']) { $inv['usadoPor'] = $u['id']; doc_put('invitaciones/' . $h, $inv, 'servidor'); }
     db()->commit();
-    sesion_unica($u); auditar('ingreso_escolta', substr($ced, -3), $u['id']);
+    sesion_unica($u); auditar('ingreso_escolta', substr($ced, -3) . ($pkOkE ? ' (passkey)' : ''), $u['id']);
     responder(info_sesion($u, crear_sesion($u)) + ($nuevoDispE ? ['dispositivo' => $nuevoDispE] : []));
 }
 

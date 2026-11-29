@@ -17,6 +17,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -41,10 +43,17 @@ fun DialogoMiPerfil(e: Estado, aviso: SnackbarHostState, cerrar: () -> Unit) {
     var nombre by remember { mutableStateOf(pf.optString("nombre").ifBlank { Campo.almacen.nombre }) }
     var correo by remember { mutableStateOf(pf.optString("correo")) }; var tel by remember { mutableStateOf(pf.optString("tel")) }; var tg by remember { mutableStateOf(pf.optString("telegram")) }
     var conf by remember { mutableStateOf<String?>(null) }; var msg by remember { mutableStateOf("") }; var err by remember { mutableStateOf("") }; var ocup by remember { mutableStateOf(false) }
+    // 1.5.34: foto de perfil (cámara o galería), como la web
+    val fotoEd = remember { mutableStateMapOf<String, Any>().apply { pf.optString("foto").takeIf { it.isNotBlank() }?.let { put("foto", it) } } }
+    val sel = rememberSelectorFotos(fotoEd); val fotoId = fotoEd["foto"]?.toString().orEmpty()
+    var fotoBm by remember(fotoId) { mutableStateOf<android.graphics.Bitmap?>(null) }
+    LaunchedEffect(fotoId) { if (fotoId.isNotEmpty()) fotoBm = try { val fi = Campo.archivo(fotoId, ctx.cacheDir); kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { android.graphics.BitmapFactory.decodeFile(fi.path, android.graphics.BitmapFactory.Options().apply { inSampleSize = 2 }) } } catch (x: Throwable) { null } }
+    var menuFoto by remember { mutableStateOf(false) }
     val cambiaContacto = correo.trim() != pf.optString("correo") || tel.trim() != pf.optString("tel") || tg.trim() != pf.optString("telegram")
     fun guardar() { ocup = true; err = ""; alc.launch {
         try {
             if (nombre.isNotBlank() && nombre.trim() != pf.optString("nombre")) Campo.encolarDoc("update", "perfiles/" + Campo.almacen.uid, JSONObject().put("nombre", nombre.trim()))
+            if (fotoId != pf.optString("foto")) Campo.encolarDoc("update", "perfiles/" + Campo.almacen.uid, JSONObject().put("foto", fotoId))
             if (cambiaContacto) {
                 val b = JSONObject().put("correo", correo.trim()).put("tel", tel.trim()).put("telegram", tg.trim()); conf?.let { b.put("conf", it) }
                 Campo.api.post("contacto_cambiar", b); Campo.pronto()
@@ -69,8 +78,19 @@ fun DialogoMiPerfil(e: Estado, aviso: SnackbarHostState, cerrar: () -> Unit) {
                         Box(Modifier.fillMaxWidth().height(96.dp).background(Brush.horizontalGradient(listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.tertiaryContainer))))
                         Column(Modifier.fillMaxWidth().padding(top = 36.dp, bottom = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             val forma = MaterialShapes.Cookie9Sided.toShape()
-                            Box(Modifier.size(124.dp).background(MaterialTheme.colorScheme.surface, forma).padding(5.dp).clip(forma).background(MaterialTheme.colorScheme.secondaryContainer), contentAlignment = Alignment.Center) {
-                                Text(nombre.split(" ").filter { it.isNotBlank() }.take(2).joinToString("") { it.take(1).uppercase() }, style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.onSecondaryContainer) }
+                            Box {
+                                Box(Modifier.size(124.dp).background(MaterialTheme.colorScheme.surface, forma).padding(5.dp).clip(forma).background(MaterialTheme.colorScheme.secondaryContainer).clickable { menuFoto = true }, contentAlignment = Alignment.Center) {
+                                    when {
+                                        sel.subiendo == "foto" -> LoadingIndicator()
+                                        fotoBm != null -> androidx.compose.foundation.Image(fotoBm!!.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                                        else -> Text(nombre.split(" ").filter { it.isNotBlank() }.take(2).joinToString("") { it.take(1).uppercase() }, style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                                    } }
+                                SmallFloatingActionButton({ menuFoto = true }, Modifier.align(Alignment.BottomEnd), containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary) { Icon(Icons.Rounded.PhotoCamera, stringResource(R.string.cambiar_foto)) }
+                                DropdownMenu(menuFoto, { menuFoto = false }) {
+                                    DropdownMenuItem(text = { Text(stringResource(R.string.tomar_foto)) }, leadingIcon = { Icon(Icons.Rounded.AddAPhoto, null) }, onClick = { menuFoto = false; sel.camara("foto", "general") })
+                                    DropdownMenuItem(text = { Text(stringResource(R.string.agregar_foto)) }, leadingIcon = { Icon(Icons.Rounded.PhotoLibrary, null) }, onClick = { menuFoto = false; sel.galeria("foto", "general") })
+                                }
+                            }
                             Spacer(Modifier.height(12.dp))
                             Text(nombre.ifBlank { "—" }, style = MaterialTheme.typography.headlineSmallEmphasized, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 16.dp))
                             pf.optString("usuario").takeIf { it.isNotBlank() }?.let { Text("@$it", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }

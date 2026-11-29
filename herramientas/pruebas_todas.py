@@ -232,6 +232,7 @@ P = [
     ("1.9.99: corregir un reporte pendiente (custodio el suyo; la sala cualquiera y al aprobar)", ["php", "pruebas/v1999_propuesta_editar.php", str(srv)]),
     ("1.9.103: passkeys dentro de la app Android (assetlinks y origen de la app)", ["php", "pruebas/v19103_passkey_app.php", str(srv)]),
     ("1.9.104: la app Android manda sus cierres a la bitácora (app_fallo)", ["node", "pruebas/v19104_app_fallo.js"]),
+    ("1.9.105: custodios y choferes entran con passkey y la registran en Mis datos", ["node", "pruebas/v19105_passkey_custodio.js"]),
     ("1.9.104: etiquetas adhesivas de 10 × 15 cm en la web (PDF por bulto)", ["node", "pruebas/v19104_etiquetas.js"]),
     ("1.9.96: la ruta larga se aligera para que la navegación llegue rápido", ["php", "pruebas/v1996_nav_aligerar.php", str(srv)]),
     ("1.9.91: fotos más livianas: el sello usa la calidad de Configuración (no 85 %) y las fotos suben de a 3", ["php", "pruebas/v1991_fotos_livianas.php", str(srv)]),

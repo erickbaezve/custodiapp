@@ -120,3 +120,40 @@ fun DialogoElegirPunto(titulo: String, inicial: String, centro: String, buscarIn
         }
     }
 }
+
+/** Círculo con número o letra para los puntos del mapa de paradas. */
+private fun iconoNumero(ctx: android.content.Context, txt: String, fondo: Int): android.graphics.drawable.Drawable {
+    val d = ctx.resources.displayMetrics.density; val t = (30 * d).toInt()
+    val b = android.graphics.Bitmap.createBitmap(t, t, android.graphics.Bitmap.Config.ARGB_8888); val c = android.graphics.Canvas(b)
+    val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    p.color = android.graphics.Color.WHITE; c.drawCircle(t / 2f, t / 2f, t / 2f, p)
+    p.color = fondo; c.drawCircle(t / 2f, t / 2f, t / 2f - 2 * d, p)
+    p.color = android.graphics.Color.WHITE; p.textSize = 13 * d; p.textAlign = android.graphics.Paint.Align.CENTER; p.typeface = android.graphics.Typeface.DEFAULT_BOLD
+    c.drawText(txt, t / 2f, t / 2f - (p.descent() + p.ascent()) / 2, p)
+    return android.graphics.drawable.BitmapDrawable(ctx.resources, b)
+}
+
+/**
+ * 1.5.34: mapa de las paradas del servicio (como la web): A (salida), paradas numeradas y B (entrega), con la ruta por carretera
+ * que pasa por ellas (o una línea punteada si no hay señal). Se vuelve a trazar cuando cambian los puntos.
+ */
+@androidx.compose.runtime.Composable
+internal fun MapaParadas(a: Pair<Double, Double>?, b: Pair<Double, Double>?, pts: List<Pair<Double, Double>?>, nombres: List<String>, modifier: androidx.compose.ui.Modifier) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current; val oscuro = androidx.compose.foundation.isSystemInDarkTheme()
+    val W = listOfNotNull(a) + pts.filterNotNull() + listOfNotNull(b)
+    var linea by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<List<Pair<Double, Double>>?>(null) }
+    androidx.compose.runtime.LaunchedEffect(W) { linea = null; linea = com.custodiapp.campo.data.rutaPorPuntos(W) }
+    val azul = com.custodiapp.campo.ui.Tono.azul.toArgb()
+    androidx.compose.ui.viewinterop.AndroidView({ c -> com.custodiapp.campo.ui.MapaBase.nuevo(c, oscuro).apply { setMultiTouchControls(true) } }, modifier, update = { m ->
+        m.overlays.clear(); val gp = { p: Pair<Double, Double> -> org.osmdroid.util.GeoPoint(p.first, p.second) }
+        val L = linea
+        if (W.size >= 2) m.overlays.add(org.osmdroid.views.overlay.Polyline(m).apply { setPoints((L ?: W).map(gp)); outlinePaint.color = azul; outlinePaint.strokeWidth = if (L != null) 9f else 5f
+            if (L == null) outlinePaint.pathEffect = android.graphics.DashPathEffect(floatArrayOf(18f, 14f), 0f) })
+        fun marca(p: Pair<Double, Double>, t: String, col: Int, titulo: String) = m.overlays.add(org.osmdroid.views.overlay.Marker(m).apply { position = gp(p); icon = iconoNumero(ctx, t, col); title = titulo; setAnchor(org.osmdroid.views.overlay.Marker.ANCHOR_CENTER, org.osmdroid.views.overlay.Marker.ANCHOR_CENTER) })
+        a?.let { marca(it, "A", android.graphics.Color.rgb(46, 125, 50), "A") }; b?.let { marca(it, "B", android.graphics.Color.rgb(198, 40, 40), "B") }
+        pts.forEachIndexed { i, p -> if (p != null) marca(p, (i + 1).toString(), azul, nombres.getOrNull(i).orEmpty()) }
+        if (W.size >= 2) m.post { try { m.zoomToBoundingBox(org.osmdroid.util.BoundingBox.fromGeoPoints(W.map(gp)).increaseByScale(1.3f), false) } catch (e: Exception) {} }
+        else W.firstOrNull()?.let { m.controller.setZoom(12.0); m.controller.setCenter(gp(it)) }
+        m.invalidate()
+    })
+}

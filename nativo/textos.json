@@ -3568,5 +3568,10 @@
 "Código",
 "Code",
 "Código"
+],
+"ordenar_recorrido": [
+"Ordenar por recorrido",
+"Sort by route",
+"Ordenar pelo percurso"
 ]
 }

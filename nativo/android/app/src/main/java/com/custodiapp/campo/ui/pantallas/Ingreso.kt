@@ -294,15 +294,16 @@ fun PantallaIngreso(abrirWeb: () -> Unit) {
             }
         }
         // 1.5.23: ingreso directo con passkey (sin captcha ni código): huella, rostro o PIN del teléfono
-        if (!pareceDoc) androidx.compose.material3.OutlinedButton({
+        // 1.5.34: también custodios y choferes (con su documento)
+        androidx.compose.material3.OutlinedButton({
             if (doc.isBlank()) { err = msgUsr; return@OutlinedButton }
             ocupado = true; err = null
             alc.launch {
                 try {
-                    val r0 = Campo.ingresarUsuario(doc.trim(), "", directo = true)
+                    val r0 = if (pareceDoc) Campo.ingresar(doc.trim(), tipo, "", directo = true) else Campo.ingresarUsuario(doc.trim(), "", directo = true)
                     if (r0.optBoolean("requiere_passkey")) {
                         val firma = try { com.custodiapp.campo.data.Passkey.firmar(ctxI, r0.optJSONObject("opciones") ?: JSONObject()) } catch (e: com.custodiapp.campo.data.Passkey.Cancelada) { null } catch (e: Exception) { err = msgSinPk; null }
-                        if (firma != null) Campo.ingresarUsuario(doc.trim(), "", passkey = firma, directo = true)
+                        if (firma != null) { if (pareceDoc) Campo.ingresar(doc.trim(), tipo, "", passkey = firma, directo = true) else Campo.ingresarUsuario(doc.trim(), "", passkey = firma, directo = true) }
                     }
                 } catch (e: ErrorApi) { err = if (e.sinRed) sinRed else e.message }
                 ocupado = false

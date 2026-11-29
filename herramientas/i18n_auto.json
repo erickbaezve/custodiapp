@@ -27243,5 +27243,30 @@
 "Generando etiquetas…",
 "Generating labels…",
 "Gerando etiquetas…"
+],
+[
+"Pedir passkey a custodios y choferes",
+"Ask custodians and drivers for a passkey",
+"Pedir passkey a custódios e motoristas"
+],
+[
+"Al entrar en la app, a quien no tenga passkey se le pide registrarla (huella, rostro o PIN del teléfono). Luego entra sin esperar el código.",
+"When opening the app, anyone without a passkey is asked to register one (fingerprint, face or phone PIN). After that they sign in without waiting for the code.",
+"Ao entrar no app, quem não tiver passkey é convidado a registrá-la (digital, rosto ou PIN do telefone). Depois entra sem esperar o código."
+],
+[
+"Bloquear la app con huella o PIN",
+"Lock the app with fingerprint or PIN",
+"Bloquear o app com digital ou PIN"
+],
+[
+"La app del teléfono pide la huella, el rostro o el PIN al abrirla y al volver después de 5 minutos sin usarla.",
+"The phone app asks for fingerprint, face or PIN when opened and when returning after 5 minutes of inactivity.",
+"O app do telefone pede a digital, o rosto ou o PIN ao abri-lo e ao voltar após 5 minutos sem uso."
+],
+[
+"Ese documento no tiene una passkey registrada. Ingrese con un código de verificación.",
+"That document has no registered passkey. Sign in with a verification code.",
+"Esse documento não tem passkey registrada. Entre com um código de verificação."
 ]
 ]

@@ -120,9 +120,10 @@ object Campo {
     fun esSala(): Boolean = almacen.rol in setOf("admin", "operador", "visitante")
 
     /** Paso 2: sin código pide que se envíe uno; con código entra. Devuelve la respuesta (requiere_codigo o token). */
-    suspend fun ingresar(doc: String, tipo: String, paso: String, codigo: String = "", metodo: String = ""): JSONObject {
+    suspend fun ingresar(doc: String, tipo: String, paso: String, codigo: String = "", metodo: String = "", passkey: JSONObject? = null, directo: Boolean = false): JSONObject {
         val b = JSONObject().put("cedula", doc).put("tipo", tipo).put("usuario", doc).put("paso", paso)
         if (codigo.isNotEmpty()) b.put("codigo", codigo); if (metodo.isNotEmpty()) b.put("metodo", metodo)
+        passkey?.let { b.put("passkey", it) }; if (directo) b.put("pk_directo", true) // 1.5.34: passkey también para custodios y choferes
         val r = api.post("login_escolta", b)
         return tomarSesion(r)
     }
