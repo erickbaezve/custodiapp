@@ -18,6 +18,8 @@ import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
@@ -82,5 +84,9 @@ class Catalogo1540Test {
     @Config(qualifiers = "+night") @Test fun capturaEditarDestinatarioOscuro() { val e = estado("admin"); val D = lista(e, "destinatarios")
         foto("44_editar_destinatario_oscuro") { EditorCatalogo(e, "destinatarios", D, -1, D, {}, {}) {} } }
     @Test fun capturaMenuCoordinador() { val e = estado("admin"); foto("45_menu_coordinador") { com.custodiapp.campo.ui.pantallas.PantallaSala(e, {}, cajonAbierto = true) {} } }
+    @Test fun capturaMenuMas() { val e = estado("admin")
+        regla.setContent { TemaCampo { Surface(color = MaterialTheme.colorScheme.background) { com.custodiapp.campo.ui.pantallas.PantallaSala(e, {}) {} } } }; regla.waitForIdle()
+        regla.onNodeWithContentDescription("Nuevo servicio").performClick(); regla.mainClock.advanceTimeBy(1500); regla.waitForIdle()
+        captureScreenRoboImage("build/capturas/47_menu_mas.png") }
     @Test fun capturaMenuOperador() { val e = estado("operador"); foto("46_menu_operador") { com.custodiapp.campo.ui.pantallas.PantallaSala(e, {}, cajonAbierto = true) {} } }
 }
