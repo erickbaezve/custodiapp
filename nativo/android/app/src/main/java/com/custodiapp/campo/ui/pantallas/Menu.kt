@@ -30,6 +30,9 @@ import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Sync
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge as Insignia
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -102,7 +105,11 @@ fun MenuLateral(e: Estado, cerrar: () -> Unit, misDatos: () -> Unit, chat: () ->
             } else extras?.invoke()
             Item(Icons.Rounded.Sync, stringResource(R.string.sincronizar), detalle = { ChipConexion(e) }) { sincronizar() }
             HorizontalDivider(Modifier.padding(vertical = 10.dp))
-            Text(stringResource(R.string.preferencias), style = MaterialTheme.typography.titleSmallEmphasized, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 12.dp, bottom = 8.dp))
+            // 1.5.40: en la sala, las preferencias van plegadas (el menú queda corto y lo de trabajo se ve primero)
+            var prefAbiertas by remember { mutableStateOf(!sala) }
+            if (sala) Item(Icons.Rounded.Tune, stringResource(R.string.preferencias), detalle = null, final = { Icon(if (prefAbiertas) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null) }) { prefAbiertas = !prefAbiertas }
+            else Text(stringResource(R.string.preferencias), style = MaterialTheme.typography.titleSmallEmphasized, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 12.dp, bottom = 8.dp))
+            androidx.compose.animation.AnimatedVisibility(prefAbiertas) { Column {
             Preferencia(stringResource(R.string.formato_hora)) { BotonesConectados(listOf("auto" to stringResource(R.string.automatico), "12" to stringResource(R.string.hora_12), "24" to stringResource(R.string.hora_24)), Pref.hora) { Pref.ponerHora(it) } }
             Preferencia(stringResource(R.string.apariencia)) { BotonesConectados(listOf("auto" to stringResource(R.string.automatico), "claro" to stringResource(R.string.tema_claro), "oscuro" to stringResource(R.string.tema_oscuro)), Pref.tema) { Pref.ponerTema(it) } }
             // 1.4.3: colores de la app (círculos para elegir)
@@ -122,6 +129,7 @@ fun MenuLateral(e: Estado, cerrar: () -> Unit, misDatos: () -> Unit, chat: () ->
             }
             Preferencia(stringResource(R.string.idioma)) { BotonesConectados(listOf("es" to "Español", "en" to "English", "pt" to "Português"), Pref.idioma.ifEmpty { com.custodiapp.campo.ui.idioma() }) { cambiarIdioma(it) } }
             InterruptorHuella()
+            } }
             HorizontalDivider(Modifier.padding(vertical = 10.dp))
             Item(Icons.AutoMirrored.Rounded.Help, stringResource(R.string.ayuda)) { ayuda = true }
             Item(Icons.Rounded.Info, stringResource(R.string.acerca)) { acerca = true }
@@ -145,10 +153,17 @@ fun MenuLateral(e: Estado, cerrar: () -> Unit, misDatos: () -> Unit, chat: () ->
 }
 
 @Composable
-internal fun Item(ic: ImageVector, txt: String, insignia: String? = null, peligro: Boolean = false, detalle: (@Composable () -> Unit)? = null, alTocar: () -> Unit) {
+internal fun Item(ic: ImageVector, txt: String, insignia: String? = null, peligro: Boolean = false, detalle: (@Composable () -> Unit)? = null, final: (@Composable () -> Unit)? = null, alTocar: () -> Unit) {
     val c = if (peligro) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-    NavigationDrawerItem(label = { Column { Text(txt, color = c); detalle?.invoke() } }, selected = false, onClick = alTocar, icon = { Icon(ic, null, tint = c) },
-        badge = insignia?.let { { Insignia { Text(it) } } }, modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding))
+    NavigationDrawerItem(label = { Column { Text(txt, color = c); detalle?.invoke() } }, selected = false, onClick = alTocar, icon = { Icon(ic, null, tint = if (peligro) c else MaterialTheme.colorScheme.primary) },
+        badge = insignia?.let { { Insignia { Text(it) } } } ?: final, modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding))
+}
+
+/** 1.5.40: título de un grupo del menú de la sala (Operación, Registros, Administración). */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun TituloMenu(t: String) {
+    Text(t, style = MaterialTheme.typography.labelLargeEmphasized, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 28.dp, top = 12.dp, bottom = 4.dp))
 }
 
 @Composable

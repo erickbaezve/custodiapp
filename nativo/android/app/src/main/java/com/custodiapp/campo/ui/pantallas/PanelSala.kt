@@ -118,6 +118,8 @@ import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Inbox
+import androidx.compose.material.icons.rounded.ManageAccounts
+import androidx.compose.material.icons.rounded.FactCheck
 import androidx.compose.foundation.background
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.ui.draw.clip
@@ -226,11 +228,13 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
             fun ir(f: () -> Unit) { alcM.launch { cajon.close() }; f() }
             Item(Icons.Rounded.Person, stringResource(R.string.mi_perfil)) { ir { verPerfil = true } }
             if (!visitante) {
+                // 1.5.40: el menú en grupos (Operación, Registros, Administración) para encontrar rápido cada cosa
+                TituloMenu(stringResource(R.string.menu_operacion))
                 Item(Icons.Rounded.Inbox, stringResource(R.string.solicitudes), insignia = if (nSol > 0) nSol.toString() else null) { ir { verSol = true } }
                 if (rol == "operador") Item(Icons.Rounded.EditNote, stringResource(R.string.minuta), detalle = { Text(if (com.custodiapp.campo.data.enTurno(e.docs, Campo.almacen.uid)) stringResource(R.string.en_turno_desde, fechaHora(e.docs.optJSONObject("turno/actual")?.optString("desde").orEmpty(), ctxM)) else stringResource(R.string.fuera_turno), style = MaterialTheme.typography.labelSmall) }) { ir { verMin = true } }
                 if (rol == "admin") Item(Icons.Rounded.EditNote, stringResource(R.string.minutas), insignia = nMin.takeIf { it > 0 }?.toString()) { ir { verMinutas = true } }
-                // 1.5.39: el coordinador ve «Usuarios»; el operador solo lo que sus permisos le dejan (como la web)
-                if (rol == "admin") Item(Icons.Rounded.Person, stringResource(R.string.usuarios)) { ir { verUsuarios = true } }
+                Item(Icons.Rounded.FactCheck, stringResource(R.string.cambios_datos), insignia = if (fichas.isNotEmpty()) fichas.size.toString() else null) { ir { verFichas = true } }
+                TituloMenu(stringResource(R.string.registros))
                 if (Campo.puedeRegistros()) {
                 Item(androidx.compose.material.icons.Icons.Rounded.Shield, stringResource(R.string.reg_custodios)) { ir { registros("custodios") } }
                 Item(Icons.Rounded.Badge, stringResource(R.string.reg_choferes)) { ir { registros("choferes") } }
@@ -239,7 +243,8 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
                 Item(Icons.Rounded.Route, stringResource(R.string.rutas_puntos)) { ir { hubRutas = true } } // 1.5.39: un solo menú con submenús, como la web
                 }
                 Item(Icons.Rounded.Email, stringResource(R.string.reg_destinatarios)) { ir { catM = "destinatarios" } }
-                Item(Icons.Rounded.Badge, stringResource(R.string.cambios_datos), insignia = if (fichas.isNotEmpty()) fichas.size.toString() else null) { ir { verFichas = true } }
+                // 1.5.39: el coordinador ve «Usuarios»; el operador solo lo que sus permisos le dejan (como la web)
+                if (rol == "admin") { TituloMenu(stringResource(R.string.menu_admin)); Item(Icons.Rounded.ManageAccounts, stringResource(R.string.usuarios)) { ir { verUsuarios = true } } }
             }
             if (visitante) Item(Icons.Rounded.Add, stringResource(R.string.solicitar_servicio)) { ir { pedir = true } }
             Item(Icons.AutoMirrored.Rounded.OpenInNew, stringResource(R.string.abrir_web)) { ir { try { ctxM.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Campo.almacen.servidor))) } catch (x: Exception) {} } }

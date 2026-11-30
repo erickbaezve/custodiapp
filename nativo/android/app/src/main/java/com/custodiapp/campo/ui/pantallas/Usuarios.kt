@@ -97,7 +97,7 @@ fun PantallaUsuarios(e: Estado, cerrar: () -> Unit) {
                 OutlinedTextField(v["nombre"].orEmpty(), { v["nombre"] = it }, label = { Text(stringResource(R.string.nombre)) }, singleLine = true, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large)
                 if (nuevo) OutlinedTextField(v["usuario"].orEmpty(), { v["usuario"] = it.lowercase().trim() }, label = { Text(stringResource(R.string.usuario_ingreso)) }, singleLine = true, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large)
                 OutlinedTextField(v["correo"].orEmpty(), { v["correo"] = it }, label = { Text(stringResource(R.string.correo)) }, singleLine = true, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large)
-                OutlinedTextField(v["tel"].orEmpty(), { v["tel"] = it }, label = { Text(stringResource(R.string.telefono)) }, singleLine = true, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large)
+                com.custodiapp.campo.ui.CampoTelefono(v["tel"].orEmpty(), { v["tel"] = it }, stringResource(R.string.telefono), Modifier.fillMaxWidth())
                 if (v["rol"] == "operador") {
                     // lo que el operador puede hacer (el servidor también lo hace cumplir)
                     Text(stringResource(R.string.permisos_operador), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)

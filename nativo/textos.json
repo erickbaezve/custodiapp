@@ -3853,5 +3853,125 @@
 "Acceso quitado.",
 "Access removed.",
 "Acesso removido."
+],
+"menu_operacion": [
+"Operación",
+"Operations",
+"Operação"
+],
+"menu_admin": [
+"Administración",
+"Administration",
+"Administração"
+],
+"editar_cliente": [
+"Editar cliente",
+"Edit client",
+"Editar cliente"
+],
+"editar_ruta": [
+"Editar ruta",
+"Edit route",
+"Editar rota"
+],
+"editar_punto": [
+"Editar punto",
+"Edit point",
+"Editar ponto"
+],
+"editar_ciudad": [
+"Editar ciudad",
+"Edit city",
+"Editar cidade"
+],
+"datos_cliente": [
+"Datos del cliente",
+"Client details",
+"Dados do cliente"
+],
+"datos_destinatario": [
+"¿A quién se le envía?",
+"Who receives it?",
+"Para quem é enviado?"
+],
+"datos_lugar": [
+"Datos del lugar",
+"Place details",
+"Dados do local"
+],
+"recibe_reportes": [
+"Quién recibe sus reportes",
+"Who receives its reports",
+"Quem recebe os relatórios"
+],
+"recibe_reportes_ayuda": [
+"Active a quién le llegan los reportes de los servicios de este cliente.",
+"Turn on who gets the reports of this client's services.",
+"Ative quem recebe os relatórios dos serviços deste cliente."
+],
+"dest_auto_ayuda": [
+"Si lo activa, este destinatario queda puesto en cada servicio nuevo sin que nadie lo agregue.",
+"If on, this recipient is added to every new service automatically.",
+"Se ativado, este destinatário entra em cada serviço novo automaticamente."
+],
+"eliminar_confirmar_t": [
+"¿Eliminar «%1$s»?",
+"Delete “%1$s”?",
+"Excluir «%1$s»?"
+],
+"eliminar_confirmar": [
+"Se quitará de la lista. No se puede deshacer.",
+"It will be removed from the list. This can't be undone.",
+"Será removido da lista. Não é possível desfazer."
+],
+"eliminado_ok": [
+"Eliminado.",
+"Deleted.",
+"Excluído."
+],
+"err_correo": [
+"Escriba un correo válido.",
+"Enter a valid email.",
+"Informe um e-mail válido."
+],
+"err_ruta_igual": [
+"Escriba la salida y el destino (distintos).",
+"Enter the departure and destination (different).",
+"Informe a saída e o destino (diferentes)."
+],
+"err_coords": [
+"Marque la ubicación en el mapa o escriba las coordenadas.",
+"Mark the location on the map or type the coordinates.",
+"Marque a localização no mapa ou digite as coordenadas."
+],
+"n_destinatarios": [
+"Destinatarios: %1$d",
+"Recipients: %1$d",
+"Destinatários: %1$d"
+],
+"sin_canal_dest": [
+"Sin canales: no recibirá nada.",
+"No channels: it will receive nothing.",
+"Sem canais: não receberá nada."
+],
+"falta_dato_canal": [
+"Escriba el Telegram o el celular arriba para activar ese canal.",
+"Enter the Telegram or mobile above to turn on that channel.",
+"Informe o Telegram ou o celular acima para ativar esse canal."
+],
+"codigo_pais": [
+"Código de país",
+"Country code",
+"Código do país"
+],
+"tel_se_guarda": [
+"Se guarda como %1$s",
+"Saved as %1$s",
+"Salvo como %1$s"
+],
+"tel_ayuda": [
+"Elija el país y escriba el número sin el 0 inicial.",
+"Choose the country and type the number without the leading 0.",
+"Escolha o país e digite o número sem o 0 inicial."
 ]
 }

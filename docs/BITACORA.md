@@ -7,6 +7,37 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 
 
 
+## App 1.5.40 · 30 de noviembre de 2026 (Claude) — Editar clientes y destinatarios en pantalla completa, menú de la sala en grupos, teléfonos con indicativo
+
+- **Pedido del dueño**: «ajusta bien el panel de operador y coordinador en la app; todo Material UI, intuitivo, rápido de entender; en el menú
+  hamburguesa, en las listas de destinatarios y clientes siento que al editar no hay mucho Material Expressive; que todo sea funcional».
+- **Antes**: Clientes, Destinatarios, Rutas, Puntos y Ciudades se editaban en un diálogo (`DialogoAncho`) con campos planos; «Eliminar» al lado de
+  «Guardar» borraba sin preguntar; el error era solo un borde rojo sin texto; el menú de la sala era una lista larga con las preferencias abiertas.
+- **App** (`ui/pantallas/Catalogos.kt` reescrito, `Menu.kt`, `PanelSala.kt`):
+  - `EditorCatalogo`: pantalla completa con tarjetas por sección (`Tarjeta`, ícono en forma Expressive), campos con ícono y teclado según el dato
+    (`CampoCat`: correo, teléfono, números; mayúsculas en abreviatura y RIF), el error debajo del campo (`catalogoError`), «Guardar» flotante
+    (`MediumExtendedFloatingActionButton`), papelera arriba con confirmación «¿Eliminar …?» y aviso «Guardado» / «Eliminado».
+  - Cliente: Datos del cliente, Contacto y «Quién recibe sus reportes» (destinatarios con interruptor; solo el coordinador los cambia).
+  - Destinatario: «¿A quién se le envía?», Canales por defecto (chips con ícono; si falta Telegram o celular el chip queda apagado y lo explica;
+    aviso si no queda ningún canal), Clientes y «Se agrega solo a cada servicio nuevo» con su explicación.
+  - Rutas (salida, destino, km y horas en una fila), Puntos (tipo con íconos de colores, datos, ubicación con «Marcar en el mapa») y Ciudades.
+  - Lista: botón «Nuevo cliente» / «Nuevo destinatario»… con texto, canales activos en cada destinatario, «Destinatarios: N» en cada cliente,
+    lápiz de editar y lista vacía con ícono (`ListaVacia`).
+  - Menú de la sala: grupos Operación (Solicitudes, Minuta(s), Cambios de datos), Registros y Administración (Usuarios, solo coordinador);
+    íconos en color; «Preferencias» plegada (en el custodio sigue abierta).
+  - Lo que se guarda no cambió (mismos campos y la misma actualización de `config/general` al cambiar quién recibe los reportes de un cliente).
+- **Teléfonos con indicativo** (pedido del dueño: «los números de teléfono en la app en los formularios deben tener indicativo todos»):
+  - `ui/Telefono.kt` → `CampoTelefono`: selector «VE +58 ▾» delante del número (lista `TEL_PAISES` = PAISES/TEL_ABR de la web; por defecto
+    `marca.cc` de la empresa, si no 58) y debajo «Se guarda como +58 4141234567».
+  - `data/Modelo.kt`: `telCC`, `telArmar`, `telNumero`, iguales a los de la web (se guarda «+CC número», sin el 0 inicial).
+  - Un número viejo sin indicativo se completa con el país de la empresa al abrir el formulario (queda guardado al guardar).
+  - Usado en los 7 formularios: registro de custodio/chofer/camión, Mis datos, Mi perfil, Usuarios, Clientes, Destinatarios y
+    destinatarios del servicio (sala).
+- **Textos**: 24 nuevos en es/en/pt (`nativo/textos.json` → `gen_textos_nativos.py`).
+- **Pruebas**: `Catalogo1540Test` 11/11 (reglas para guardar, teléfonos con indicativo, número viejo completado al abrir, destinatarios por cliente y 7 capturas: listas, editar cliente, editar destinatario claro
+  y oscuro, menú del coordinador y del operador; revisadas a ojo).
+- **Versión**: app 1.5.40 (versionCode 59), firmada con la llave nueva (2B:3E…). El servidor no cambió (sigue 1.9.108).
+
 ## Sesión de cierre de 1.9.108 · 30 de noviembre de 2026 (Claude, sesión nueva) — retomar la suite, APK de prueba, entrega
 
 Sin cambios de código: la 1.9.108 / app 1.5.39 ya estaba hecha y subida a `main` (PR #2). Esta sesión retoma lo que quedó a medias

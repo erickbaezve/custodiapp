@@ -160,7 +160,7 @@ fun PantallaMisDatos(e: Estado, inicial: JSONObject? = null, volver: () -> Unit)
             item { Text(stringResource(R.string.mis_datos_ayuda) + " " + stringResource(R.string.mis_datos_identidad), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp)) }
             item {
                 Bloque(stringResource(R.string.contacto), 1, Icons.Rounded.ContactPhone) {
-                    CampoTexto(ed, "tel", R.string.telefono, KeyboardType.Phone, icono = Icons.Rounded.Phone); CampoTexto(ed, "correo", R.string.correo, KeyboardType.Email, icono = Icons.Rounded.Email)
+                    com.custodiapp.campo.ui.CampoTelefono(ed["tel"]?.toString().orEmpty(), { ed["tel"] = it }, stringResource(R.string.telefono), Modifier.fillMaxWidth()); CampoTexto(ed, "correo", R.string.correo, KeyboardType.Email, icono = Icons.Rounded.Email)
                     CampoTexto(ed, "telegram", R.string.telegram, icono = Icons.AutoMirrored.Rounded.Send); CampoTexto(ed, "empresa", R.string.empresa, icono = Icons.Rounded.Business)
                 }
             }
