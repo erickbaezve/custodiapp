@@ -2,6 +2,13 @@
 
 El detalle de cada versión, con los problemas encontrados y los pendientes, está en `docs/BITACORA.md`. Los informes de auditoría están en `docs/auditoria/`.
 
+## 1.9.108 (30-nov-2026)
+
+- Correo del código: un solo código grande para copiar (servidor y panel de licencias).
+- Web: «Nuevo reporte» universal en En Ruta y Dashboard; franja del aviso legible; precintos en rejilla; chofer ocupado con aviso visible; Solicitudes paginadas a 2 columnas; fichas PDF nuevas (custodio, chofer, camión); foto de perfil del camión.
+- App 1.5.39: menú «+» animado; Nuevo reporte por tarjetas; mapa con ficha del servicio; un solo «Reanudar marcha»; firma con pie; fotos y acceso en registros; destinatarios con clientes y canales; Rutas y puntos; Usuarios; permisos del operador.
+- Pruebas nuevas: `v19108_nuevo_reporte_web.js`, `v19108_fichas_pdf.js`, `Firma1539Test`, `Sala1539Test`.
+
 ## 1.9.107 (29-nov-2026)
 
 - Servidor: un reporte se revisa una sola vez (`propuesta_tomar`, turno atómico; la sincronización rechaza cambiar un reporte ya revisado o en revisión por otro; Telegram y la app avisan). `enSalida` en el servicio al recibir «En el punto de salida». Prueba `v19107_revision_unica.js` 9/9.

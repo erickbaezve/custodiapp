@@ -96,7 +96,7 @@ footer{font-size:.82rem;color:var(--muted)}
 
 <script>
 var DATOS = {
-  actual: "1.9.107",
+  actual: "1.9.108",
   fechaActual: "24 nov 2026",
   repositorio: { estado: "ok", texto: "En GitHub (privado)" },
   servidor: { estado: "info", texto: "Probada en servidor local; falta tu servidor" },
@@ -183,6 +183,13 @@ var DATOS = {
     "Probar el informe y el cumplido en PDF desde un iPhone real (logo y firma).",
   ],
   versiones: [
+    {
+      v: "1.9.108", fecha: "30 nov 2026", titulo: "Menús de la sala completos en la app + un solo Reanudar marcha + fichas PDF + app 1.5.39",
+      chips: [["ok","Usuarios y permisos"],["ok","Rutas y puntos"],["ok","Fichas PDF"]],
+      hecho: ["Menú + animado y Nuevo reporte por tarjetas en la app.","Ver en el mapa muestra la ficha del servicio.","Un solo botón «Reanudar marcha».","La firma de la app lleva quién la tomó, fecha, hora y ubicación.","Editar custodio, chofer y camión con fotos y Acceso y configuración.","Destinatarios con clientes y canales por defecto.","Rutas y puntos en un solo menú con mapa.","Usuarios para el coordinador; el operador ve solo lo que sus permisos le dejan.","Web: Nuevo reporte universal, código del correo una sola vez, precintos ordenados, chofer ocupado avisa, Solicitudes paginadas, fichas PDF nuevas."],
+      problemas: ["«Al seleccionar En Ruta se entrecorta»: no se pudo reproducir; falta un video del dueño."],
+      archivos: ["app/rastreo.html","servidor/lib/correo.php","licencias/lib.php","nativo/android (1.5.39)"]
+    },
     {
       v: "1.9.107", fecha: "29 nov 2026", titulo: "Aprobación única + botón principal igual + minutas + mapa sin señal + app 1.5.36",
       chips: [["ok","Aprobación única"],["ok","Mapa sin señal"],["ok","Minutas con servicios"]],

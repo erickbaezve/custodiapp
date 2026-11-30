@@ -7,6 +7,32 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 
 
 
+## Servidor 1.9.108 + app 1.5.39 · 30 de noviembre de 2026 (Claude) — Menús completos de la sala en la app, un solo «Reanudar marcha», fichas PDF nuevas
+
+- **Pedido** (capturas del dueño): menú «+» sin animación; Nuevo reporte separado por secciones como Nuevo servicio; el código del correo salía dos veces (casillas + texto); «Ver en el mapa» con la información del servicio; Editar camión/custodio/chofer sin fotos ni «Acceso y configuración»; faltaba «Usuarios» en el panel del coordinador y diferenciar operador/coordinador según permisos; PDF de custodios/choferes/camiones con el formato nuevo; camión con foto de perfil; destinatarios en clientes, destinatario por empresa y canales por defecto; «Rutas y puntos» en un solo menú con submenús y marcar en el mapa; botón universal «Nuevo reporte» en la web; «Reiniciar ruta» y «Reanudar marcha» a la vez; franja del aviso ilegible; varios precintos mal en PC; agregar un chofer ocupado «no hacía nada»; Solicitudes de clientes sin paginación; la firma de la app sin pie.
+- **Servidor**: `correo_codigo_html` (correo.php) y el correo de licencias (licencias/lib.php): un solo código grande, con borde punteado, que se selecciona entero al tocarlo (antes 6 casillas + el código otra vez).
+- **Web** (`app/rastreo.html`):
+  - «Nuevo reporte» junto a «Nuevo servicio» en En Ruta y Dashboard (`repPickLista`, `repPickHtml`, modal `repPick`; con un solo servicio abre directo);
+  - franja `.al-h` del aviso de reporte con fondo sólido oscuro y texto blanco;
+  - varios precintos: `.dprec.muchos` / `.eprec.muchos` en rejilla a todo el ancho (la regla va en el `<style>` principal; ojo: el último `</style>` del archivo está dentro de un texto de JS);
+  - chofer ocupado: `selCon`/`selCon2` ponen el motivo en `st.err` y el aviso (`.toast`) va por encima de las ventanas (antes z-index 40 quedaba detrás del formulario); el selector `s_consel` y el autocompletar pasan por `selCon`;
+  - Solicitudes de clientes con `pagina("solp"/"solo")` y 2 columnas desde 900 px;
+  - fichas PDF: `fichaDocHtml` (cabecera de la empresa, franja, perfil con foto, tarjetas, vencimientos con color, fotos a 2 columnas) para custodio, chofer y camión;
+  - camión con foto de perfil (`fotoField("cam")`, `FOTOS_CAM` con `foto`).
+- **App 1.5.39**:
+  - menú «+» con entrada animada (escala desde el botón, deslizamiento y escalonado) y el «+» gira; Nuevo reporte de la sala con fondo `surface` para que Ubicación, Novedad y Fotos se vean como tarjetas separadas;
+  - «Ver en el mapa»: hoja de abajo con la ficha del servicio (`FichaServicioMapa`: estado, ruta, paradas, tripulación con llamar, último reporte, Ver servicio, Cómo llegar);
+  - un solo «Reanudar marcha»: se quitó la tarjeta naranja «Reiniciar ruta» de `BotonParadas` (el principal ya lo dice) y `reiniciar_ruta` dice lo mismo en los 3 idiomas;
+  - firma de entrega con pie (`firmaPng(trazos, pie)` + `piFirma`: «Firma tomada por: nombre · rol», fecha y hora, ubicación o «GPS apagado»);
+  - Editar custodio/chofer/camión: foto de perfil, fotos de licencia/documentos/vehículo (las de «Mis datos») y «Acceso y configuración» (disponible, acceso a la app, verificación de ingreso por correo/Telegram/WhatsApp en orden → `verif`);
+  - Destinatarios: clientes elegibles con chips y canales por defecto (`mail`, `tg`, `wa`, `sms`); Clientes: quién recibe sus reportes (el coordinador lo cambia);
+  - «Rutas y puntos» un solo menú (`MenuRutasPuntos`): Rutas habituales, Rutas usadas en servicios (`rutasUsadas`, «Guardar como habitual»), Puntos de control y referencias, Ciudades y puntos; «Marcar en el mapa» en puntos y ciudades;
+  - «Usuarios» (solo coordinador, `PantallaUsuarios`): crear, permisos del operador, restablecer verificación, quitar acceso (`usuario_crear/editar/desactivar`, `usuario_dos_reset`); al editar se reenvían documento, Telegram, cargo, empresas y horario para no borrarlos;
+  - operador según permisos (`Campo.puede`): sin «aprobar» no ve la pestaña de aprobación; sin «crearSrv» el «+» solo ofrece Nuevo reporte; sin «registros» no ve los registros ni Rutas y puntos.
+- **Pruebas**: `v19108_nuevo_reporte_web.js` 9/9, `v19108_fichas_pdf.js` 3/3; correos (`v1977`, `v1979`, `v1980_correos_editables`) actualizados al código único; app `Firma1539Test` 1/1, `Sala1539Test` 3/3.
+- **Problemas**: el disco del contenedor se llenó (copias viejas de entregas en el scratchpad): se borraron; el CSS de precintos se insertó primero dentro de un texto de JS (rompía la página) y se movió al `<style>` principal.
+- **Pendiente**: «al seleccionar En Ruta se entrecorta» (web): no se pudo reproducir; se pidió al dueño un video o más detalle.
+
 ## Servidor 1.9.107 + app 1.5.36 · 29 de noviembre de 2026 (Claude) — Aprobación única, mismo botón para custodio y chofer, minutas con servicios, mapa sin señal
 
 - **Pedido**: minutas de la app con los servicios en ruta y pendientes; un entregado aprobado en una plataforma no se puede aprobar en otra; precargar el mapa de la ruta antes de iniciar para navegar sin señal; paradas iguales para todos; botón principal dinámico y con el mismo texto en todos los paneles (el chofer veía otro texto que el custodio).

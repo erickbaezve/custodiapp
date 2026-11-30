@@ -165,7 +165,7 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
     val pend = remember(e.docs) { porAprobar(e.docs) }
     val chats = remember(e.docs) { if (visitante) emptyList() else chatsSala(e.docs) }
     val fichas = remember(e.docs) { if (visitante) emptyList() else fichasPendientes(e.docs) }
-    val secciones = buildList { add("servicios"); if (!visitante) { add("aprobar"); add("mapa"); add("chat") } } // 1.5.25: el visitante sin mapa (como la web) // 1.5.20: sin «Más» (todo está en el menú lateral)
+    val secciones = buildList { add("servicios"); if (!visitante) { if (Campo.puede("aprobar")) add("aprobar"); add("mapa"); add("chat") } } // 1.5.25: el visitante sin mapa (como la web) // 1.5.20: sin «Más» (todo está en el menú lateral)
     var sec by remember { mutableStateOf(seccion0) }; val aviso = remember { SnackbarHostState() }; var nuevo by remember { mutableStateOf(false) }
     if (nuevo) DialogoNuevoServicio(e, aviso) { nuevo = false }
     // 1.5.22: «Nuevo reporte» universal: elegir el servicio y abrir su formulario de reporte
@@ -206,6 +206,9 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
     // 1.5.12: menú lateral (hamburguesa) como el del custodio, con lo de la sala
     val cajon = androidx.compose.material3.rememberDrawerState(if (cajonAbierto) androidx.compose.material3.DrawerValue.Open else androidx.compose.material3.DrawerValue.Closed); val alcM = rememberCoroutineScope(); val ctxM = LocalContext.current
     var catM by remember { mutableStateOf<String?>(null) }; catM?.let { PantallaCatalogo(e, it) { catM = null } }
+    var hubRutas by remember { mutableStateOf(false) }
+    var verUsuarios by remember { mutableStateOf(false) }; if (verUsuarios) PantallaUsuarios(e) { verUsuarios = false }
+    if (hubRutas && catM == null) MenuRutasPuntos(e, { hubRutas = false }) { catM = it }
     var verSol by remember { mutableStateOf(false) }; var verAna by remember { mutableStateOf(false) }; var pedir by remember { mutableStateOf(false) }
     if (verSol) PantallaSolicitudes(e, aviso) { verSol = false }; if (verAna) PantallaAnalitica(e) { verAna = false }; if (pedir) DialogoSolicitar(e, aviso) { pedir = false }
     val nSol = remember(e.docs) { solicitudes(e.docs).count { it.second.optString("estado") == "pendiente" } }
@@ -226,12 +229,15 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
                 Item(Icons.Rounded.Inbox, stringResource(R.string.solicitudes), insignia = if (nSol > 0) nSol.toString() else null) { ir { verSol = true } }
                 if (rol == "operador") Item(Icons.Rounded.EditNote, stringResource(R.string.minuta), detalle = { Text(if (com.custodiapp.campo.data.enTurno(e.docs, Campo.almacen.uid)) stringResource(R.string.en_turno_desde, fechaHora(e.docs.optJSONObject("turno/actual")?.optString("desde").orEmpty(), ctxM)) else stringResource(R.string.fuera_turno), style = MaterialTheme.typography.labelSmall) }) { ir { verMin = true } }
                 if (rol == "admin") Item(Icons.Rounded.EditNote, stringResource(R.string.minutas), insignia = nMin.takeIf { it > 0 }?.toString()) { ir { verMinutas = true } }
+                // 1.5.39: el coordinador ve «Usuarios»; el operador solo lo que sus permisos le dejan (como la web)
+                if (rol == "admin") Item(Icons.Rounded.Person, stringResource(R.string.usuarios)) { ir { verUsuarios = true } }
+                if (Campo.puedeRegistros()) {
                 Item(androidx.compose.material.icons.Icons.Rounded.Shield, stringResource(R.string.reg_custodios)) { ir { registros("custodios") } }
                 Item(Icons.Rounded.Badge, stringResource(R.string.reg_choferes)) { ir { registros("choferes") } }
                 Item(Icons.Rounded.LocalShipping, stringResource(R.string.reg_camiones)) { ir { registros("camiones") } }
                 Item(Icons.Rounded.Business, stringResource(R.string.reg_clientes)) { ir { catM = "clientes" } }
-                Item(Icons.Rounded.Route, stringResource(R.string.reg_rutas)) { ir { catM = "rutas" } }
-                Item(Icons.Rounded.Place, stringResource(R.string.reg_puntos)) { ir { catM = "puntos" } }
+                Item(Icons.Rounded.Route, stringResource(R.string.rutas_puntos)) { ir { hubRutas = true } } // 1.5.39: un solo menú con submenús, como la web
+                }
                 Item(Icons.Rounded.Email, stringResource(R.string.reg_destinatarios)) { ir { catM = "destinatarios" } }
                 Item(Icons.Rounded.Badge, stringResource(R.string.cambios_datos), insignia = if (fichas.isNotEmpty()) fichas.size.toString() else null) { ir { verFichas = true } }
             }
@@ -279,7 +285,7 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
                 if (menuMas) androidx.compose.ui.window.Popup(alignment = Alignment.BottomEnd, offset = androidx.compose.ui.unit.IntOffset(0, with(androidx.compose.ui.platform.LocalDensity.current) { (-68).dp.roundToPx() }), onDismissRequest = { menuMas = false }, properties = androidx.compose.ui.window.PopupProperties(focusable = true)) {
                     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(4.dp)) {
                         // 1.5.39: entran con animación (escala desde el botón, deslizamiento y escalonado)
-                        val opciones = listOf(Triple(R.string.nuevo_reporte, Icons.Rounded.Campaign, Tono.azul), Triple(R.string.nuevo_servicio, Icons.Rounded.LocalShipping, Tono.morado))
+                        val opciones = listOfNotNull(Triple(R.string.nuevo_reporte, Icons.Rounded.Campaign, Tono.azul), if (Campo.puede("crearSrv")) Triple(R.string.nuevo_servicio, Icons.Rounded.LocalShipping, Tono.morado) else null)
                         opciones.forEachIndexed { idx, (t, ic, c) ->
                             val vis = remember { androidx.compose.animation.core.MutableTransitionState(false).apply { targetState = true } }
                             val retraso = (opciones.size - 1 - idx) * 60
@@ -929,6 +935,27 @@ private fun TarjetaCumplido(s: Servicio, docs: JSONObject, abrir: () -> Unit) {
                     colors = ButtonDefaults.buttonColors(containerColor = cf, contentColor = ct)) { Icon(Icons.Rounded.TaskAlt, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.cumplido_corto), maxLines = 1) }
                 androidx.compose.material3.OutlinedButton({ com.custodiapp.campo.ui.abrirDocServicio(ctx, alcT, s, "reporte") }, shapes = ButtonDefaults.shapes(), modifier = Modifier.weight(1f).height(48.dp)) {
                     Icon(Icons.Rounded.Download, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.informe_corto), maxLines = 1) }
+            }
+        }
+    }
+}
+
+
+/** 1.5.39 (pedido del dueño): «Rutas y puntos» en un solo menú con sus submenús, como el catálogo de la web. */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun MenuRutasPuntos(e: Estado, cerrar: () -> Unit, abrir: (String) -> Unit) {
+    val cg = e.docs.optJSONObject("catalogo/general")
+    fun n(k: String) = cg?.optJSONArray(k)?.length() ?: 0
+    val usadas = remember(e.docs) { com.custodiapp.campo.data.rutasUsadas(e.docs).size }
+    val op = listOf(Triple("rutas", R.string.rutas_habituales, n("rutas")), Triple("usadas", R.string.rutas_usadas, usadas), Triple("puntos", R.string.puntos_referencias, n("puntos")), Triple("ciudades", R.string.ciudades_puntos, n("ciudades")))
+    androidx.compose.ui.window.Dialog(onDismissRequest = cerrar, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.rutas_puntos)) }, navigationIcon = { com.custodiapp.campo.ui.BotonAtras(cerrar) }) }) { pad ->
+            LazyColumn(Modifier.fillMaxSize().padding(pad), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 40.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                items(op.size) { i -> val (k, r, c) = op[i]
+                    ListItem(onClick = { abrir(k) }, shapes = androidx.compose.material3.ListItemDefaults.segmentedShapes(i, op.size), colors = com.custodiapp.campo.ui.coloresSegmento(),
+                        leadingContent = { Icon(when (k) { "puntos" -> Icons.Rounded.Place; "ciudades" -> Icons.Rounded.Business; else -> Icons.Rounded.Route }, null, tint = MaterialTheme.colorScheme.primary) },
+                        trailingContent = { Text(c.toString(), style = MaterialTheme.typography.labelLarge) }) { Text(stringResource(r), style = MaterialTheme.typography.titleMedium) } }
             }
         }
     }
