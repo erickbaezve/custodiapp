@@ -16,6 +16,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -75,7 +76,7 @@ fun PantallaCatalogo(e: Estado, tipo: String, cerrar: () -> Unit) {
                             } else com.custodiapp.campo.ui.Avatar(n, 40) },
                         supportingContent = { Column {
                             Text(if (usadas) stringResource(R.string.veces_usada, x.optInt("n")) + (if (x.optBoolean("habitual")) " · " + stringResource(R.string.rutas_habituales) else "")
-                                else if (ciu) listOf(x.optString("estado"), x.optString("coords")).filter { it.isNotBlank() }.joinToString(" · ")
+                                else if (ciu) listOf(x.optString("codigo"), x.optString("estado"), x.optString("coords")).filter { it.isNotBlank() }.joinToString(" · ")
                                 else if (ruta) listOf(x.optString("km").takeIf { it.isNotBlank() }?.let { "$it km" }, x.optString("horas").takeIf { it.isNotBlank() }?.let { "$it h" }).filterNotNull().joinToString(" · ")
                                 else if (pto) listOf(nombreTipoPunto(x.optString("tipo", "control")), x.optString("via"), x.optString("coords")).filter { it.isNotBlank() }.joinToString(" · ")
                                 else if (cli) listOf(x.optString("abrev"), x.optString("ciudad"), x.optString("tel")).filter { it.isNotBlank() }.joinToString(" · ")
@@ -115,7 +116,7 @@ internal fun destinatariosDe(dests: List<JSONObject>, cliente: String): Int { va
 internal fun EditorCatalogo(e: Estado, tipo: String, L: List<JSONObject>, idx: Int, dests: List<JSONObject>, cerrar: () -> Unit, guardar: (List<JSONObject>) -> Unit, eliminar: () -> Unit) {
     val cli = tipo == "clientes"; val ruta = tipo == "rutas"; val pto = tipo == "puntos"; val ciu = tipo == "ciudades"; val cat = cli || ruta || pto || ciu
     val x0 = L.getOrNull(idx) ?: JSONObject()
-    val campos = if (ruta) listOf("origen", "destino", "km", "horas") else if (pto) listOf("nombre", "coords", "via", "km", "radio") else if (ciu) listOf("nombre", "estado", "coords")
+    val campos = if (ruta) listOf("origen", "destino", "km", "horas") else if (pto) listOf("nombre", "coords", "via", "km", "radio") else if (ciu) listOf("nombre", "codigo", "estado", "coords")
         else if (cli) listOf("nombre", "abrev", "rif", "contacto", "tel", "correo", "ciudad") else listOf("nombre", "correo", "telegram", "tel")
     val v = remember(idx) { mutableStateMapOf<String, String>().apply { campos.forEach { k -> put(k, x0.optString(k)) } } }
     // 1.5.39: destinatario: clientes elegibles de la lista y canales por defecto (correo, Telegram, WhatsApp, SMS) como la web
@@ -134,6 +135,7 @@ internal fun EditorCatalogo(e: Estado, tipo: String, L: List<JSONObject>, idx: I
         malo = catalogoError(tipo, v); if (malo != null) return
         val x = JSONObject(x0.toString()); campos.forEach { k -> x.put(k, v[k].orEmpty().trim()) }
         if (pto) { x.put("tipo", tipoPt); if (!x.has("id")) x.put("id", java.lang.Long.toString(System.currentTimeMillis(), 36)); if (tipoPt in listOf("riesgo", "prohibida")) x.put("radio", (v["radio"].orEmpty().toIntOrNull() ?: 500).coerceIn(50, 20000)) else x.remove("radio") }
+        if (ciu) x.put("codigo", v["codigo"].orEmpty().uppercase().filter { it.isLetterOrDigit() }.take(4)) // como la web
         if (cli) x.put("abrev", v["abrev"].orEmpty().uppercase().filter { it.isLetterOrDigit() }.take(4)) else if (!cat) { x.put("correo", v["correo"].orEmpty().trim().lowercase()); x.put("auto", auto); x.put("clientes", JSONArray(cliSel.toList())); canal.forEach { (k, on) -> x.put(k, on) } }
         if (cli && Campo.almacen.rol == "admin" && dests.isNotEmpty()) { val nom = v["nombre"].orEmpty().trim(); val viejo = x0.optString("nombre").trim()
             val N = dests.mapIndexed { j, d -> val y = JSONObject(d.toString()); val cs = lista(d.opt("clientes")).filter { !it.equals(viejo, true) && !it.equals(nom, true) }.toMutableList(); if (destCli[j] == true) cs.add(nom); y.put("clientes", JSONArray(cs)); y }
@@ -161,20 +163,46 @@ internal fun EditorCatalogo(e: Estado, tipo: String, L: List<JSONObject>, idx: I
                         if (dests.isNotEmpty()) Tarjeta(stringResource(R.string.recibe_reportes), Icons.Rounded.MarkEmailRead) {
                             // 1.5.39: destinatarios de este cliente: marcar quién recibe los reportes de sus servicios
                             Ayuda(stringResource(if (Campo.almacen.rol == "admin") R.string.recibe_reportes_ayuda else R.string.solo_coordinador))
+                            // 1.5.40 (dueño: «quién recibe debe tener un buscador porque la lista es larga»): buscador y los elegidos primero
+                            var qd by remember(idx) { mutableStateOf("") }
+                            if (dests.size > 5) com.custodiapp.campo.ui.CampoBusqueda(qd, { qd = it }, stringResource(R.string.buscar))
+                            Text(stringResource(R.string.n_seleccionados, destCli.count { it.value }), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                            val tq = qd.trim().lowercase()
+                            val vistos = dests.withIndex().filter { (_, d) -> tq.isEmpty() || (d.optString("nombre") + " " + d.optString("correo")).lowercase().contains(tq) }.sortedByDescending { destCli[it.index] == true }
+                            if (vistos.isEmpty()) Ayuda(stringResource(R.string.sin_resultados))
                             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                dests.forEachIndexed { j, d -> val nom = d.optString("nombre").ifBlank { d.optString("correo") }
-                                    ListItem(onClick = { if (Campo.almacen.rol == "admin") destCli[j] = destCli[j] != true }, shapes = ListItemDefaults.segmentedShapes(j, dests.size), colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest),
+                                vistos.forEachIndexed { pos, (j, d) -> val nom = d.optString("nombre").ifBlank { d.optString("correo") }
+                                    ListItem(onClick = { if (Campo.almacen.rol == "admin") destCli[j] = destCli[j] != true }, shapes = ListItemDefaults.segmentedShapes(pos, vistos.size), colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest),
                                         leadingContent = { com.custodiapp.campo.ui.Avatar(nom, 36) }, supportingContent = { Text(d.optString("correo"), maxLines = 1) },
                                         trailingContent = { Switch(destCli[j] == true, { destCli[j] = it }, enabled = Campo.almacen.rol == "admin", thumbContent = { if (destCli[j] == true) Icon(Icons.Rounded.Check, null, Modifier.size(SwitchDefaults.IconSize)) }) }) { Text(nom, maxLines = 1) }
                                 }
                             }
                         }
                     }
-                    ruta -> Tarjeta(stringResource(R.string.ruta), Icons.Rounded.Route) {
-                        CampoLista(v["origen"].orEmpty(), { v["origen"] = it; malo = null }, stringResource(R.string.lugar_salida), Icons.Rounded.TripOrigin, ciudades)
-                        CampoLista(v["destino"].orEmpty(), { v["destino"] = it; malo = null }, stringResource(R.string.lugar_destino), Icons.Rounded.Flag, ciudades)
-                        if (malo == "origen" || malo == "destino") errTxt?.let { ErrorTxt(it) }
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { CampoCat(v, "km", R.string.km, Icons.Rounded.Straighten, KeyboardType.Decimal, modifier = Modifier.weight(1f)); CampoCat(v, "horas", R.string.horas, Icons.Rounded.Schedule, KeyboardType.Decimal, modifier = Modifier.weight(1f)) }
+                    ruta -> {
+                        // 1.5.40 (dueño: «en rutas habituales debe verse el mapa con la ruta marcada y llenar solos la distancia y el tiempo»)
+                        val a = parCoords(com.custodiapp.campo.data.coordCiudad(e.docs, v["origen"].orEmpty())); val b = parCoords(com.custodiapp.campo.data.coordCiudad(e.docs, v["destino"].orEmpty()))
+                        var calc by remember(idx) { mutableStateOf("") } // "" | calc | ok | sin
+                        LaunchedEffect(a, b) {
+                            if (a == null || b == null) { calc = ""; return@LaunchedEffect }
+                            // al abrir una ruta guardada con km y horas se respetan; si cambia la salida o el destino (o faltan), se calculan
+                            val igual = v["origen"] == x0.optString("origen") && v["destino"] == x0.optString("destino") && v["km"].orEmpty().isNotBlank() && v["horas"].orEmpty().isNotBlank()
+                            if (igual) return@LaunchedEffect
+                            calc = "calc"; val r = com.custodiapp.campo.data.rutaDatos(a, b)
+                            if (r == null) calc = "sin" else { v["km"] = com.custodiapp.campo.data.kmTxt(r.first); v["horas"] = com.custodiapp.campo.data.horasTxt(r.second); calc = "ok" }
+                        }
+                        Tarjeta(stringResource(R.string.ruta), Icons.Rounded.Route) {
+                            CampoLista(v["origen"].orEmpty(), { v["origen"] = it; malo = null }, stringResource(R.string.lugar_salida), Icons.Rounded.TripOrigin, ciudades)
+                            CampoLista(v["destino"].orEmpty(), { v["destino"] = it; malo = null }, stringResource(R.string.lugar_destino), Icons.Rounded.Flag, ciudades)
+                            if (malo == "origen" || malo == "destino") errTxt?.let { ErrorTxt(it) }
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { CampoCat(v, "km", R.string.km, Icons.Rounded.Straighten, KeyboardType.Decimal, modifier = Modifier.weight(1f)); CampoCat(v, "horas", R.string.horas, Icons.Rounded.Schedule, KeyboardType.Decimal, modifier = Modifier.weight(1f)) }
+                            when (calc) { "calc" -> Row(verticalAlignment = Alignment.CenterVertically) { LoadingIndicator(Modifier.size(28.dp)); Spacer(Modifier.width(8.dp)); Ayuda(stringResource(R.string.ruta_calculando)) }
+                                "ok" -> Ayuda(stringResource(R.string.ruta_calculada)); "sin" -> ErrorTxt(stringResource(R.string.ruta_sin_senal)) }
+                        }
+                        Tarjeta(stringResource(R.string.ubicacion), Icons.Rounded.Map) {
+                            if (a != null && b != null) MapaParadas(a, b, emptyList(), emptyList(), Modifier.fillMaxWidth().height(260.dp).clip(MaterialTheme.shapes.large))
+                            else Ayuda(stringResource(R.string.ruta_sin_coords))
+                        }
                     }
                     pto || ciu -> {
                         if (pto) Tarjeta(stringResource(R.string.tipo), iconoPunto(tipoPt).first) {
@@ -183,6 +211,8 @@ internal fun EditorCatalogo(e: Estado, tipo: String, L: List<JSONObject>, idx: I
                         }
                         Tarjeta(stringResource(R.string.datos_lugar), Icons.Rounded.Place) {
                             CampoCat(v, "nombre", R.string.nombre, Icons.Rounded.Place, error = err("nombre"), palabras = true)
+                            // 1.5.40 (dueño: «en ciudad falta la abreviación»): código de 3 letras de la ciudad (el que usan la guía y las tarjetas: VRO → SAT)
+                            if (ciu) CampoCat(v, "codigo", R.string.codigo_ciudad, Icons.Rounded.Tag, mayus = true)
                             if (ciu) CampoCat(v, "estado", R.string.estado_region, Icons.Rounded.Map, palabras = true)
                             if (pto) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { CampoCat(v, "via", R.string.via, Icons.Rounded.AddRoad, modifier = Modifier.weight(1.4f)); CampoCat(v, "km", R.string.km, null, KeyboardType.Decimal, modifier = Modifier.weight(1f)) }
                             if (pto && tipoPt in listOf("riesgo", "prohibida")) CampoCat(v, "radio", R.string.radio_m, Icons.Rounded.Radar, KeyboardType.Number)
@@ -198,7 +228,7 @@ internal fun EditorCatalogo(e: Estado, tipo: String, L: List<JSONObject>, idx: I
                         Tarjeta(stringResource(R.string.datos_destinatario), Icons.Rounded.Person) {
                             CampoCat(v, "nombre", R.string.nombre_opcional, Icons.Rounded.Person, palabras = true)
                             CampoCat(v, "correo", R.string.correo, Icons.Rounded.Email, KeyboardType.Email, error = err("correo"))
-                            CampoCat(v, "telegram", R.string.tg_opcional, Icons.AutoMirrored.Rounded.Send)
+                            com.custodiapp.campo.ui.CampoTelegram(v["telegram"].orEmpty(), { v["telegram"] = it }, stringResource(R.string.tg_opcional), Modifier.fillMaxWidth())
                             com.custodiapp.campo.ui.CampoTelefono(v["tel"].orEmpty(), { v["tel"] = it }, stringResource(R.string.wa_opcional), Modifier.fillMaxWidth())
                         }
                         Tarjeta(stringResource(R.string.canales_defecto), Icons.Rounded.Campaign) {
@@ -214,8 +244,15 @@ internal fun EditorCatalogo(e: Estado, tipo: String, L: List<JSONObject>, idx: I
                         val nombresCli = remember(e.docs) { (e.docs.optJSONObject("catalogo/general")?.optJSONArray("clientes")?.let { a -> (0 until a.length()).mapNotNull { a.optJSONObject(it)?.optString("nombre")?.takeIf { n -> n.isNotBlank() } } } ?: emptyList()) }
                         Tarjeta(stringResource(R.string.dest_clientes), Icons.Rounded.Business) {
                             Ayuda(stringResource(R.string.dest_clientes_ayuda))
+                            // 1.5.40 (dueño: «lo mismo para clientes de este destinatario»): buscador y los elegidos primero
+                            var qc by remember(idx) { mutableStateOf("") }
+                            val todosCli = (nombresCli + cliSel.filter { c -> nombresCli.none { it.equals(c, true) } }).distinct()
+                            if (todosCli.size > 8) com.custodiapp.campo.ui.CampoBusqueda(qc, { qc = it }, stringResource(R.string.buscar))
+                            Text(stringResource(R.string.n_seleccionados, cliSel.size), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                            val tc = qc.trim().lowercase(); val vistosCli = todosCli.filter { tc.isEmpty() || it.lowercase().contains(tc) }.sortedByDescending { n -> cliSel.any { it.equals(n, true) } }
+                            if (vistosCli.isEmpty()) Ayuda(stringResource(R.string.sin_resultados))
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                (nombresCli + cliSel.filter { c -> nombresCli.none { it.equals(c, true) } }).distinct().forEach { n -> val on = cliSel.any { it.equals(n, true) }
+                                vistosCli.forEach { n -> val on = cliSel.any { it.equals(n, true) }
                                     FilterChip(on, { if (on) cliSel.removeAll { it.equals(n, true) } else cliSel.add(n) }, label = { Text(n) }, leadingIcon = if (on) ({ Icon(Icons.Rounded.Check, null, Modifier.size(FilterChipDefaults.IconSize)) }) else null) }
                             }
                         }

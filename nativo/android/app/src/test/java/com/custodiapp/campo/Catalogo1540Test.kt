@@ -60,6 +60,21 @@ class Catalogo1540Test {
         assertEquals("+58 4141234567", v)
     }
 
+    @Test fun telegramConArroba() {
+        assertEquals("@billy_l", com.custodiapp.campo.data.tgArmar("billy_l")); assertEquals("@billyl", com.custodiapp.campo.data.tgArmar(" @@billy l ")) // sin espacios ni @ repetidas
+        assertEquals("123456789", com.custodiapp.campo.data.tgArmar("123456789")) // id de chat o número: sin @
+        assertEquals("", com.custodiapp.campo.data.tgArmar("@"))
+    }
+    @Test fun kmYHorasDeLaRuta() {
+        assertEquals("18", com.custodiapp.campo.data.kmTxt(17.6)); assertEquals("3.2", com.custodiapp.campo.data.kmTxt(3.24))
+        assertEquals("4.3", com.custodiapp.campo.data.horasTxt(4.26)); assertEquals("0.1", com.custodiapp.campo.data.horasTxt(0.01))
+    }
+    @Test fun tipoDocumentoYTelegramSeCompletanAlAbrir() {
+        estado("admin"); var tipo = ""; var tg = "billy"
+        regla.setContent { TemaCampo { androidx.compose.foundation.layout.Column { com.custodiapp.campo.ui.CampoTipoDoc(tipo, { tipo = it }); com.custodiapp.campo.ui.CampoTelegram(tg, { tg = it }, "Telegram") } } }; regla.waitForIdle()
+        assertEquals("V", tipo); assertEquals("@billy", tg)
+    }
+
     @Test fun destinatariosDeUnCliente() {
         val d = listOf(JSONObject("""{"correo":"a@x.com","clientes":["Aceites del Valle"]}"""), JSONObject("""{"correo":"b@x.com","clientes":["aceites del valle ","Otro"]}"""), JSONObject("""{"correo":"c@x.com"}"""))
         assertEquals(2, destinatariosDe(d, "Aceites del Valle")); assertEquals(1, destinatariosDe(d, "Otro")); assertEquals(0, destinatariosDe(d, ""))
@@ -88,5 +103,10 @@ class Catalogo1540Test {
         regla.setContent { TemaCampo { Surface(color = MaterialTheme.colorScheme.background) { com.custodiapp.campo.ui.pantallas.PantallaSala(e, {}) {} } } }; regla.waitForIdle()
         regla.onNodeWithContentDescription("Nuevo servicio").performClick(); regla.mainClock.advanceTimeBy(1500); regla.waitForIdle()
         captureScreenRoboImage("build/capturas/47_menu_mas.png") }
+    @Config(qualifiers = "es-rES-w411dp-h1700dp-xxhdpi") @Test fun capturaRegistroCustodio() { val e = estado("admin")
+        e.docs.put("escoltas/e9", JSONObject("""{"nombre":"Andrés González","cedula":"21949241","tel":"04242057099","telegram":"andresg","empresa":"Custodia Nacional","vehiculo":"CAR31X","tipoVeh":"moto"}"""))
+        foto("48_registro_custodio") { com.custodiapp.campo.ui.pantallas.PantallaRegistro(e, "custodios", "e9") {} } }
+    @Test fun capturaEditarCiudad() { val e = estado("admin"); val C = e.docs.optJSONObject("catalogo/general")!!.optJSONArray("ciudades")!!.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }
+        foto("49_editar_ciudad") { EditorCatalogo(e, "ciudades", C, 0, emptyList(), {}, {}) {} } }
     @Test fun capturaMenuOperador() { val e = estado("operador"); foto("46_menu_operador") { com.custodiapp.campo.ui.pantallas.PantallaSala(e, {}, cajonAbierto = true) {} } }
 }

@@ -804,4 +804,20 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="codigo_pais">Código de país</string>
     <string name="tel_se_guarda">Se guarda como %1$s</string>
     <string name="tel_ayuda">Elija el país y escriba el número sin el 0 inicial.</string>
+    <string name="doc_n_v">Cédula venezolana</string>
+    <string name="doc_n_e">Cédula de extranjero</string>
+    <string name="doc_n_cc">Cédula de ciudadanía</string>
+    <string name="doc_n_ce">Cédula de extranjería</string>
+    <string name="doc_n_pa">Pasaporte</string>
+    <string name="doc_n_ppt">Permiso por protección temporal</string>
+    <string name="doc_n_ti">Tarjeta de identidad</string>
+    <string name="doc_n_rif">RIF / NIT</string>
+    <string name="doc_n_ot">Otro documento</string>
+    <string name="tg_ayuda">Usuario de Telegram sin espacios. Se guarda con @.</string>
+    <string name="codigo_ciudad">Abreviatura (3 letras, para la guía)</string>
+    <string name="ruta_calculando">Calculando la ruta por carretera…</string>
+    <string name="ruta_calculada">Distancia y tiempo calculados por carretera. Puede corregirlos.</string>
+    <string name="ruta_sin_coords">Para ver el mapa y calcular la distancia, registre la ubicación de las dos ciudades en «Ciudades y puntos».</string>
+    <string name="ruta_sin_senal">No se pudo calcular la ruta (sin señal). Escriba la distancia y el tiempo.</string>
+    <string name="n_seleccionados">Elegidos: %1$d</string>
 </resources>

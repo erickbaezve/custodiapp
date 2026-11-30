@@ -2899,6 +2899,29 @@
         }
       }
     },
+    "codigo_ciudad": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbreviation (3 letters, for the guide)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abreviatura (3 letras, para la guía)"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abreviatura (3 letras, para a guia)"
+          }
+        }
+      }
+    },
     "codigo_conf": {
       "extractionState": "manual",
       "localizations": {
@@ -4528,6 +4551,213 @@
           "stringUnit": {
             "state": "translated",
             "value": "Atestado médico"
+          }
+        }
+      }
+    },
+    "doc_n_cc": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Citizenship ID card"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cédula de ciudadanía"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cédula de cidadania"
+          }
+        }
+      }
+    },
+    "doc_n_ce": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foreign resident ID"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cédula de extranjería"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cédula de estrangeiro residente"
+          }
+        }
+      }
+    },
+    "doc_n_e": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foreigner ID card"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cédula de extranjero"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cédula de estrangeiro"
+          }
+        }
+      }
+    },
+    "doc_n_ot": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other document"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otro documento"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outro documento"
+          }
+        }
+      }
+    },
+    "doc_n_pa": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passport"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasaporte"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passaporte"
+          }
+        }
+      }
+    },
+    "doc_n_ppt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temporary protection permit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permiso por protección temporal"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permissão de proteção temporária"
+          }
+        }
+      }
+    },
+    "doc_n_rif": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tax ID"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RIF / NIT"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CNPJ / RIF"
+          }
+        }
+      }
+    },
+    "doc_n_ti": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Identity card"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarjeta de identidad"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cartão de identidade"
+          }
+        }
+      }
+    },
+    "doc_n_v": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Venezuelan ID card"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cédula venezolana"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cédula venezuelana"
           }
         }
       }
@@ -10144,6 +10374,29 @@
         }
       }
     },
+    "n_seleccionados": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selected: %1$lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegidos: %1$lld"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selecionados: %1$lld"
+          }
+        }
+      }
+    },
     "nadie_gps": {
       "extractionState": "manual",
       "localizations": {
@@ -15135,6 +15388,52 @@
         }
       }
     },
+    "ruta_calculada": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distance and time calculated by road. You can correct them."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distancia y tiempo calculados por carretera. Puede corregirlos."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distância e tempo calculados por estrada. Pode corrigi-los."
+          }
+        }
+      }
+    },
+    "ruta_calculando": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calculating the road route…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calculando la ruta por carretera…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calculando a rota por estrada…"
+          }
+        }
+      }
+    },
     "ruta_en_web": {
       "extractionState": "manual",
       "localizations": {
@@ -15177,6 +15476,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rota salva"
+          }
+        }
+      }
+    },
+    "ruta_sin_coords": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To see the map and calculate the distance, register the location of both cities in “Cities and points”."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para ver el mapa y calcular la distancia, registre la ubicación de las dos ciudades en «Ciudades y puntos»."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para ver o mapa e calcular a distância, registre a localização das duas cidades em «Cidades e pontos»."
+          }
+        }
+      }
+    },
+    "ruta_sin_senal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not calculate the route (no signal). Type the distance and time."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo calcular la ruta (sin señal). Escriba la distancia y el tiempo."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível calcular a rota (sem sinal). Digite a distância e o tempo."
           }
         }
       }
@@ -17132,6 +17477,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Escuro"
+          }
+        }
+      }
+    },
+    "tg_ayuda": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telegram username without spaces. Saved with @."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usuario de Telegram sin espacios. Se guarda con @."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usuário do Telegram sem espaços. Salvo com @."
           }
         }
       }

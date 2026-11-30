@@ -804,4 +804,20 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="codigo_pais">Country code</string>
     <string name="tel_se_guarda">Saved as %1$s</string>
     <string name="tel_ayuda">Choose the country and type the number without the leading 0.</string>
+    <string name="doc_n_v">Venezuelan ID card</string>
+    <string name="doc_n_e">Foreigner ID card</string>
+    <string name="doc_n_cc">Citizenship ID card</string>
+    <string name="doc_n_ce">Foreign resident ID</string>
+    <string name="doc_n_pa">Passport</string>
+    <string name="doc_n_ppt">Temporary protection permit</string>
+    <string name="doc_n_ti">Identity card</string>
+    <string name="doc_n_rif">Tax ID</string>
+    <string name="doc_n_ot">Other document</string>
+    <string name="tg_ayuda">Telegram username without spaces. Saved with @.</string>
+    <string name="codigo_ciudad">Abbreviation (3 letters, for the guide)</string>
+    <string name="ruta_calculando">Calculating the road route…</string>
+    <string name="ruta_calculada">Distance and time calculated by road. You can correct them.</string>
+    <string name="ruta_sin_coords">To see the map and calculate the distance, register the location of both cities in “Cities and points”.</string>
+    <string name="ruta_sin_senal">Could not calculate the route (no signal). Type the distance and time.</string>
+    <string name="n_seleccionados">Selected: %1$d</string>
 </resources>

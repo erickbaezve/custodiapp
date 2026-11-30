@@ -7,6 +7,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.Phone
+import androidx.compose.material.icons.automirrored.rounded.Send
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -60,4 +62,38 @@ fun CampoTelefono(valor: String, cambiar: (String) -> Unit, etiqueta: String, mo
                 TEL_PAISES.forEach { (c, a) -> DropdownMenuItem(text = { Text("$a  +$c") }, onClick = { cc = c; menu = false; cambiar(telArmar(c, num)) }) }
             }
         })
+}
+
+/** 1.5.40: Telegram con «@» delante (se ve fijo y se guarda «@usuario»; un número queda tal cual). */
+@Composable
+fun CampoTelegram(valor: String, cambiar: (String) -> Unit, etiqueta: String, modifier: Modifier = Modifier) {
+    var t by remember { mutableStateOf(valor.trim().trimStart('@')) }
+    LaunchedEffect(Unit) { if (valor.isNotBlank()) { val v = com.custodiapp.campo.data.tgArmar(valor); if (v != valor) cambiar(v) } }
+    OutlinedTextField(t, { n -> t = n.replace(" ", "").trimStart('@'); cambiar(com.custodiapp.campo.data.tgArmar(t)) }, label = { Text(etiqueta) }, singleLine = true, modifier = modifier,
+        shape = MaterialTheme.shapes.large, prefix = { if (!t.trimStart('+').all { it.isDigit() } || t.isEmpty()) Text("@", color = MaterialTheme.colorScheme.primary) },
+        leadingIcon = { Icon(Icons.AutoMirrored.Rounded.Send, null, tint = MaterialTheme.colorScheme.primary) },
+        supportingText = { Text(if (t.isNotBlank()) stringResource(R.string.tel_se_guarda, com.custodiapp.campo.data.tgArmar(t)) else stringResource(R.string.tg_ayuda)) },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.None, autoCorrectEnabled = false))
+}
+
+/** Nombre completo de un tipo de documento (V → Cédula venezolana…), los mismos de la web (TIPOS_DOC_L). */
+@Composable
+fun nombreTipoDoc(k: String): String = stringResource(when (k) { "V" -> R.string.doc_n_v; "E" -> R.string.doc_n_e; "CC" -> R.string.doc_n_cc; "CE" -> R.string.doc_n_ce
+    "PA" -> R.string.doc_n_pa; "PPT" -> R.string.doc_n_ppt; "TI" -> R.string.doc_n_ti; "RIF" -> R.string.doc_n_rif; else -> R.string.doc_n_ot })
+
+/** 1.5.40 (dueño: «en tipo de identificación no está la lista desplegable»): lista con los tipos de la web; por defecto V o CC según el país. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+fun CampoTipoDoc(valor: String, cambiar: (String) -> Unit, modifier: Modifier = Modifier) {
+    var abierto by remember { mutableStateOf(false) }
+    val v = valor.ifBlank { if (Campo.marca().optString("cc") == "57") "CC" else "V" }
+    LaunchedEffect(Unit) { if (valor.isBlank()) cambiar(v) }
+    androidx.compose.material3.ExposedDropdownMenuBox(abierto, { abierto = it }, modifier) {
+        OutlinedTextField(v, {}, readOnly = true, singleLine = true, label = { Text(stringResource(R.string.ingreso_tipo)) }, shape = MaterialTheme.shapes.large,
+            trailingIcon = { androidx.compose.material3.ExposedDropdownMenuDefaults.TrailingIcon(abierto) },
+            modifier = Modifier.menuAnchor(androidx.compose.material3.ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth())
+        DropdownMenu(abierto, { abierto = false }) {
+            com.custodiapp.campo.data.TIPOS_DOC.forEach { k -> DropdownMenuItem(text = { Text("$k · " + nombreTipoDoc(k)) }, onClick = { cambiar(k); abierto = false }) }
+        }
+    }
 }

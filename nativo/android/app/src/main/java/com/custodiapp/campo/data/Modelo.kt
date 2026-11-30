@@ -710,3 +710,6 @@ fun telArmar(cc: String, v: String): String {
 }
 /** El número sin el código de país (lo que se escribe en el campo). */
 fun telNumero(v: String): String { val cc = telCC(v) ?: return v.trim(); return v.replace(" ", "").drop(cc.length + 1) }
+
+/** 1.5.40 (dueño: «Telegram debe ir con arroba al inicio»): «@usuario» sin espacios; un número (id de chat o teléfono) queda tal cual. */
+fun tgArmar(v: String): String { val t = v.trim().replace(" ", "").trimStart('@'); return when { t.isEmpty() -> ""; t.trimStart('+').all { it.isDigit() } -> t; else -> "@$t" } }

@@ -109,7 +109,7 @@ fun DialogoMiPerfil(e: Estado, aviso: SnackbarHostState, cerrar: () -> Unit) {
                 Bloque(stringResource(R.string.contacto), 2, Icons.Rounded.ContactPhone) {
                     com.custodiapp.campo.ui.CampoTelefono(tel, { tel = it }, stringResource(R.string.telefono), Modifier.fillMaxWidth())
                     OutlinedTextField(correo, { correo = it }, label = { Text(stringResource(R.string.correo)) }, leadingIcon = { Icon(Icons.Rounded.Email, null) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(tg, { tg = it }, label = { Text(stringResource(R.string.telegram)) }, leadingIcon = { Icon(Icons.AutoMirrored.Rounded.Send, null) }, singleLine = true, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth())
+                    com.custodiapp.campo.ui.CampoTelegram(tg, { tg = it }, stringResource(R.string.telegram), Modifier.fillMaxWidth())
                     conf?.let { c -> if (msg.isNotBlank()) Text(msg, style = MaterialTheme.typography.bodySmall, color = Tono.naranja)
                         OutlinedTextField(c, { conf = it.filter { ch -> ch.isDigit() }.take(8) }, label = { Text(stringResource(R.string.codigo_conf)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) }
                 }

@@ -3973,5 +3973,85 @@
 "Elija el país y escriba el número sin el 0 inicial.",
 "Choose the country and type the number without the leading 0.",
 "Escolha o país e digite o número sem o 0 inicial."
+],
+"doc_n_v": [
+"Cédula venezolana",
+"Venezuelan ID card",
+"Cédula venezuelana"
+],
+"doc_n_e": [
+"Cédula de extranjero",
+"Foreigner ID card",
+"Cédula de estrangeiro"
+],
+"doc_n_cc": [
+"Cédula de ciudadanía",
+"Citizenship ID card",
+"Cédula de cidadania"
+],
+"doc_n_ce": [
+"Cédula de extranjería",
+"Foreign resident ID",
+"Cédula de estrangeiro residente"
+],
+"doc_n_pa": [
+"Pasaporte",
+"Passport",
+"Passaporte"
+],
+"doc_n_ppt": [
+"Permiso por protección temporal",
+"Temporary protection permit",
+"Permissão de proteção temporária"
+],
+"doc_n_ti": [
+"Tarjeta de identidad",
+"Identity card",
+"Cartão de identidade"
+],
+"doc_n_rif": [
+"RIF / NIT",
+"Tax ID",
+"CNPJ / RIF"
+],
+"doc_n_ot": [
+"Otro documento",
+"Other document",
+"Outro documento"
+],
+"tg_ayuda": [
+"Usuario de Telegram sin espacios. Se guarda con @.",
+"Telegram username without spaces. Saved with @.",
+"Usuário do Telegram sem espaços. Salvo com @."
+],
+"codigo_ciudad": [
+"Abreviatura (3 letras, para la guía)",
+"Abbreviation (3 letters, for the guide)",
+"Abreviatura (3 letras, para a guia)"
+],
+"ruta_calculando": [
+"Calculando la ruta por carretera…",
+"Calculating the road route…",
+"Calculando a rota por estrada…"
+],
+"ruta_calculada": [
+"Distancia y tiempo calculados por carretera. Puede corregirlos.",
+"Distance and time calculated by road. You can correct them.",
+"Distância e tempo calculados por estrada. Pode corrigi-los."
+],
+"ruta_sin_coords": [
+"Para ver el mapa y calcular la distancia, registre la ubicación de las dos ciudades en «Ciudades y puntos».",
+"To see the map and calculate the distance, register the location of both cities in “Cities and points”.",
+"Para ver o mapa e calcular a distância, registre a localização das duas cidades em «Cidades e pontos»."
+],
+"ruta_sin_senal": [
+"No se pudo calcular la ruta (sin señal). Escriba la distancia y el tiempo.",
+"Could not calculate the route (no signal). Type the distance and time.",
+"Não foi possível calcular a rota (sem sinal). Digite a distância e o tempo."
+],
+"n_seleccionados": [
+"Elegidos: %1$d",
+"Selected: %1$d",
+"Selecionados: %1$d"
 ]
 }

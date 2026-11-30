@@ -160,11 +160,11 @@ fun PantallaRegistro(e: Estado, tipo: String, id: String, volver: () -> Unit) {
             } else {
                 item { Seccion(stringResource(R.string.nombre_completo), Icons.Rounded.Badge) {
                     CampoTexto(ed, "nombre", R.string.nombre_completo)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { CampoTexto(ed, "docTipo", R.string.ingreso_tipo, mayus = true, modifier = Modifier.width(96.dp)); CampoTexto(ed, "cedula", R.string.num_documento, KeyboardType.Number, modifier = Modifier.weight(1f)) }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { com.custodiapp.campo.ui.CampoTipoDoc(T("docTipo"), { ed["docTipo"] = it }, Modifier.width(118.dp)); CampoTexto(ed, "cedula", R.string.num_documento, KeyboardType.Number, modifier = Modifier.weight(1f)) }
                 } }
                 item { Seccion(stringResource(R.string.contacto), Icons.Rounded.Phone) {
                     com.custodiapp.campo.ui.CampoTelefono(ed["tel"]?.toString().orEmpty(), { ed["tel"] = it }, stringResource(R.string.telefono), Modifier.fillMaxWidth()); CampoTexto(ed, "correo", R.string.correo, KeyboardType.Email, icono = Icons.Rounded.Email)
-                    CampoTexto(ed, "telegram", R.string.telegram, icono = Icons.AutoMirrored.Rounded.Send); CampoTexto(ed, "empresa", R.string.empresa, icono = Icons.Rounded.Business)
+                    com.custodiapp.campo.ui.CampoTelegram(ed["telegram"]?.toString().orEmpty(), { ed["telegram"] = it }, stringResource(R.string.telegram), Modifier.fillMaxWidth()); CampoTexto(ed, "empresa", R.string.empresa, icono = Icons.Rounded.Business)
                 } }
                 if (tipo == "custodios") item { Seccion(stringResource(R.string.vehiculo_armamento), Icons.Rounded.TwoWheeler) {
                     Row(verticalAlignment = Alignment.CenterVertically) { CampoTexto(ed, "vehiculo", R.string.placa_vehiculo, mayus = true, modifier = Modifier.weight(1f)); Spacer(Modifier.width(10.dp)); com.custodiapp.campo.ui.Placa(T("vehiculo").uppercase()) }

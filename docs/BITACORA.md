@@ -38,8 +38,23 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
   Ahora la ventana tiene 24 dp de margen arriba y a los lados y 48 dp abajo, y se desplaza lo mismo para que las píldoras queden donde
   estaban. Captura `47_menu_mas`. No se pudo capturar a mitad de la animación en Robolectric (el reloj de la prueba no la detiene): revisar
   en el teléfono.
-- **Textos**: 24 nuevos en es/en/pt (`nativo/textos.json` → `gen_textos_nativos.py`).
-- **Pruebas**: `Catalogo1540Test` 11/11 (reglas para guardar, teléfonos con indicativo, número viejo completado al abrir, destinatarios por cliente y 8 capturas (con el menú «+» abierto): listas, editar cliente, editar destinatario claro
+- **Segunda vuelta con capturas del dueño desde el teléfono** («Telegram debe ir con arroba; en tipo de identificación no está la lista
+  desplegable; quién recibe debe tener un buscador porque la lista es larga, lo mismo para clientes de este destinatario; en rutas
+  habituales debe verse el mapa con la ruta marcada y llenar solos la distancia y el tiempo; en ciudad falta la abreviación»):
+  - `CampoTelegram` (`ui/Telefono.kt`): «@» fijo delante y se guarda «@usuario» (`tgArmar`: sin espacios ni @ repetidas; un número de chat o
+    teléfono queda sin @). Un Telegram viejo sin @ se completa al abrir. En Registro, Mis datos, Mi perfil, Destinatarios y destinatarios
+    del servicio.
+  - `CampoTipoDoc`: lista desplegable con los tipos de la web (V, E, CC, CE, PA, PPT, TI, RIF, OT con su nombre completo); vacío → V o CC
+    según el país de la empresa (antes era un campo de texto que quedaba vacío).
+  - Cliente → «Quién recibe sus reportes» y Destinatario → «Clientes de este destinatario»: buscador (con más de 5 / 8), «Elegidos: N» y los
+    elegidos primero.
+  - Rutas: mapa con la ruta por carretera (`MapaParadas`, OSRM) y km y horas calculados solos (`rutaDatos`: distance/1000 y duration/3600,
+    como `osrm` de la web; `kmTxt`, `horasTxt`). Al abrir una ruta guardada con km y horas se respetan; si cambia la salida o el destino, se
+    recalculan. Sin coordenadas de las ciudades explica que se registren en «Ciudades y puntos»; sin señal pide escribirlos.
+    **No se pudo capturar el mapa en las pruebas (osmdroid sin red): revisar en el teléfono.**
+  - Ciudad: «Abreviatura (3 letras, para la guía)» → `codigo` (mayúsculas, máx. 4, como la web); se ve en la lista.
+- **Textos**: 40 nuevos en es/en/pt (`nativo/textos.json` → `gen_textos_nativos.py`).
+- **Pruebas**: `Catalogo1540Test` 17/17 (reglas para guardar, Telegram con @, km y horas, tipo de documento por defecto, teléfonos con indicativo, número viejo completado al abrir, destinatarios por cliente y 8 capturas (con el menú «+» abierto): listas, editar cliente, editar destinatario claro
   y oscuro, menú del coordinador y del operador; revisadas a ojo).
 - **Versión**: app 1.5.40 (versionCode 59), firmada con la llave nueva (2B:3E…). El servidor no cambió (sigue 1.9.108).
 

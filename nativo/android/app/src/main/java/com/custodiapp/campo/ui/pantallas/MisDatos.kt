@@ -161,7 +161,7 @@ fun PantallaMisDatos(e: Estado, inicial: JSONObject? = null, volver: () -> Unit)
             item {
                 Bloque(stringResource(R.string.contacto), 1, Icons.Rounded.ContactPhone) {
                     com.custodiapp.campo.ui.CampoTelefono(ed["tel"]?.toString().orEmpty(), { ed["tel"] = it }, stringResource(R.string.telefono), Modifier.fillMaxWidth()); CampoTexto(ed, "correo", R.string.correo, KeyboardType.Email, icono = Icons.Rounded.Email)
-                    CampoTexto(ed, "telegram", R.string.telegram, icono = Icons.AutoMirrored.Rounded.Send); CampoTexto(ed, "empresa", R.string.empresa, icono = Icons.Rounded.Business)
+                    com.custodiapp.campo.ui.CampoTelegram(ed["telegram"]?.toString().orEmpty(), { ed["telegram"] = it }, stringResource(R.string.telegram), Modifier.fillMaxWidth()); CampoTexto(ed, "empresa", R.string.empresa, icono = Icons.Rounded.Business)
                 }
             }
             if (esC) item {

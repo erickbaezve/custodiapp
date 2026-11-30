@@ -804,4 +804,20 @@ App do escolta e do motorista. Seus relatórios, fotos e localização chegam à
     <string name="codigo_pais">Código do país</string>
     <string name="tel_se_guarda">Salvo como %1$s</string>
     <string name="tel_ayuda">Escolha o país e digite o número sem o 0 inicial.</string>
+    <string name="doc_n_v">Cédula venezuelana</string>
+    <string name="doc_n_e">Cédula de estrangeiro</string>
+    <string name="doc_n_cc">Cédula de cidadania</string>
+    <string name="doc_n_ce">Cédula de estrangeiro residente</string>
+    <string name="doc_n_pa">Passaporte</string>
+    <string name="doc_n_ppt">Permissão de proteção temporária</string>
+    <string name="doc_n_ti">Cartão de identidade</string>
+    <string name="doc_n_rif">CNPJ / RIF</string>
+    <string name="doc_n_ot">Outro documento</string>
+    <string name="tg_ayuda">Usuário do Telegram sem espaços. Salvo com @.</string>
+    <string name="codigo_ciudad">Abreviatura (3 letras, para a guia)</string>
+    <string name="ruta_calculando">Calculando a rota por estrada…</string>
+    <string name="ruta_calculada">Distância e tempo calculados por estrada. Pode corrigi-los.</string>
+    <string name="ruta_sin_coords">Para ver o mapa e calcular a distância, registre a localização das duas cidades em «Cidades e pontos».</string>
+    <string name="ruta_sin_senal">Não foi possível calcular a rota (sem sinal). Digite a distância e o tempo.</string>
+    <string name="n_seleccionados">Selecionados: %1$d</string>
 </resources>
