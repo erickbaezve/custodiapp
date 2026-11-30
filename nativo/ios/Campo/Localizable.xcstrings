@@ -70,6 +70,29 @@
         }
       }
     },
+    "acceso_config": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Access and settings"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acceso y configuración"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acesso e configuração"
+          }
+        }
+      }
+    },
     "acceso_ok": {
       "extractionState": "manual",
       "localizations": {
@@ -6878,6 +6901,29 @@
         }
       }
     },
+    "foto_camion": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Truck photo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto del camión"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto do caminhão"
+          }
+        }
+      }
+    },
     "foto_no_abre": {
       "extractionState": "manual",
       "localizations": {
@@ -6966,6 +7012,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fotos"
+          }
+        }
+      }
+    },
+    "fotos_camion": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Truck photos"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotos del camión"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotos do caminhão"
+          }
+        }
+      }
+    },
+    "fotos_docs_camion": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Truck documents"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Documentos del camión"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Documentos do caminhão"
           }
         }
       }
@@ -16741,6 +16833,75 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ver serviço"
+          }
+        }
+      }
+    },
+    "verif_ayuda": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They sign in with their ID and a code sent by the channel you check (the first is the main one). For Telegram they must open the company bot and tap «Start» once."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entra con su documento y un código que le llega por el medio que marque (el primero es el principal). Para Telegram debe abrir el bot de la empresa y pulsar «Iniciar» una vez."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entra com o documento e um código que chega pelo meio marcado (o primeiro é o principal). Para o Telegram deve abrir o bot da empresa e tocar em «Iniciar» uma vez."
+          }
+        }
+      }
+    },
+    "verif_ingreso": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign-in verification"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verificación de ingreso"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verificação de acesso"
+          }
+        }
+      }
+    },
+    "verif_sin_correo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With no email or Telegram registered, the code can only arrive by WhatsApp if the company has it enabled."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin correo ni Telegram registrados, el código solo puede llegar por WhatsApp si la empresa lo tiene activo."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem e-mail nem Telegram cadastrados, o código só pode chegar por WhatsApp se a empresa o tiver ativo."
           }
         }
       }

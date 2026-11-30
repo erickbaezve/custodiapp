@@ -746,4 +746,11 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="firma_por">Firma tomada por: %1$s · %2$s</string>
     <string name="firma_ubic">Ubicación: %s</string>
     <string name="firma_sin_ubic">Ubicación no disponible (GPS apagado)</string>
+    <string name="foto_camion">Foto del camión</string>
+    <string name="fotos_docs_camion">Documentos del camión</string>
+    <string name="fotos_camion">Fotos del camión</string>
+    <string name="acceso_config">Acceso y configuración</string>
+    <string name="verif_ingreso">Verificación de ingreso</string>
+    <string name="verif_ayuda">Entra con su documento y un código que le llega por el medio que marque (el primero es el principal). Para Telegram debe abrir el bot de la empresa y pulsar «Iniciar» una vez.</string>
+    <string name="verif_sin_correo">Sin correo ni Telegram registrados, el código solo puede llegar por WhatsApp si la empresa lo tiene activo.</string>
 </resources>

@@ -746,4 +746,11 @@ App do escolta e do motorista. Seus relatórios, fotos e localização chegam à
     <string name="firma_por">Assinatura coletada por: %1$s · %2$s</string>
     <string name="firma_ubic">Localização: %s</string>
     <string name="firma_sin_ubic">Localização indisponível (GPS desligado)</string>
+    <string name="foto_camion">Foto do caminhão</string>
+    <string name="fotos_docs_camion">Documentos do caminhão</string>
+    <string name="fotos_camion">Fotos do caminhão</string>
+    <string name="acceso_config">Acesso e configuração</string>
+    <string name="verif_ingreso">Verificação de acesso</string>
+    <string name="verif_ayuda">Entra com o documento e um código que chega pelo meio marcado (o primeiro é o principal). Para o Telegram deve abrir o bot da empresa e tocar em «Iniciar» uma vez.</string>
+    <string name="verif_sin_correo">Sem e-mail nem Telegram cadastrados, o código só pode chegar por WhatsApp se a empresa o tiver ativo.</string>
 </resources>

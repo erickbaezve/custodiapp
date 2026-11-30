@@ -746,4 +746,11 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="firma_por">Signature taken by: %1$s · %2$s</string>
     <string name="firma_ubic">Location: %s</string>
     <string name="firma_sin_ubic">Location not available (GPS off)</string>
+    <string name="foto_camion">Truck photo</string>
+    <string name="fotos_docs_camion">Truck documents</string>
+    <string name="fotos_camion">Truck photos</string>
+    <string name="acceso_config">Access and settings</string>
+    <string name="verif_ingreso">Sign-in verification</string>
+    <string name="verif_ayuda">They sign in with their ID and a code sent by the channel you check (the first is the main one). For Telegram they must open the company bot and tap «Start» once.</string>
+    <string name="verif_sin_correo">With no email or Telegram registered, the code can only arrive by WhatsApp if the company has it enabled.</string>
 </resources>

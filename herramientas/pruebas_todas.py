@@ -237,6 +237,7 @@ P = [
     ("1.9.107: un reporte se revisa una sola vez en cualquier plataforma; «en el punto de salida» compartido", ["node", "pruebas/v19107_revision_unica.js"]),
     ("1.9.107: avisos de vía editables y foto sola del correo a todo el ancho", ["php", "pruebas/v19107_avisos_fotos.php", str(srv)]),
     ("1.9.107: lista de correos dados de baja y aviso al volver a agregarlos", ["node", "pruebas/v19107_bajas.js"]),
+    ("1.9.108: fichas en PDF de custodios, choferes y camiones con el formato nuevo", ["node", "pruebas/v19108_fichas_pdf.js"]),
     ("1.9.108: botón universal «Nuevo reporte» en En Ruta y Dashboard (elegir el servicio)", ["node", "pruebas/v19108_nuevo_reporte_web.js"]),
     ("1.9.107: ubicación del reporte con nombre del lugar, nunca solo coordenadas", ["php", "pruebas/v19107_ubicacion_nombre.php", str(srv)]),
     ("1.9.107: llegada o salida de parada una sola vez (chofer, custodio o sala)", ["node", "pruebas/v19107_parada_unica.js"]),

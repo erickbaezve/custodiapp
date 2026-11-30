@@ -3683,5 +3683,40 @@
 "Ubicación no disponible (GPS apagado)",
 "Location not available (GPS off)",
 "Localização indisponível (GPS desligado)"
+],
+"foto_camion": [
+"Foto del camión",
+"Truck photo",
+"Foto do caminhão"
+],
+"fotos_docs_camion": [
+"Documentos del camión",
+"Truck documents",
+"Documentos do caminhão"
+],
+"fotos_camion": [
+"Fotos del camión",
+"Truck photos",
+"Fotos do caminhão"
+],
+"acceso_config": [
+"Acceso y configuración",
+"Access and settings",
+"Acesso e configuração"
+],
+"verif_ingreso": [
+"Verificación de ingreso",
+"Sign-in verification",
+"Verificação de acesso"
+],
+"verif_ayuda": [
+"Entra con su documento y un código que le llega por el medio que marque (el primero es el principal). Para Telegram debe abrir el bot de la empresa y pulsar «Iniciar» una vez.",
+"They sign in with their ID and a code sent by the channel you check (the first is the main one). For Telegram they must open the company bot and tap «Start» once.",
+"Entra com o documento e um código que chega pelo meio marcado (o primeiro é o principal). Para o Telegram deve abrir o bot da empresa e tocar em «Iniciar» uma vez."
+],
+"verif_sin_correo": [
+"Sin correo ni Telegram registrados, el código solo puede llegar por WhatsApp si la empresa lo tiene activo.",
+"With no email or Telegram registered, the code can only arrive by WhatsApp if the company has it enabled.",
+"Sem e-mail nem Telegram cadastrados, o código só pode chegar por WhatsApp se a empresa o tiver ativo."
 ]
 }
