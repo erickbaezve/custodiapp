@@ -81,6 +81,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.runtime.mutableStateOf
@@ -272,14 +273,23 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
                 secciones.indexOf(sec), { sec = secciones[it] }, Modifier.weight(1f))
             if (!visitante) Box {
                 androidx.compose.material3.FloatingActionButton(onClick = { if (sec == "chat") nuevoChat = true else menuMas = true }, containerColor = Tono.morado, contentColor = Color.White, shape = androidx.compose.foundation.shape.CircleShape, modifier = Modifier.size(56.dp)) {
-                    Icon(Icons.Rounded.Add, stringResource(if (sec == "chat") R.string.nuevo_chat else R.string.nuevo_servicio)) }
+                    val giro by androidx.compose.animation.core.animateFloatAsState(if (menuMas) 45f else 0f, androidx.compose.animation.core.spring(0.5f, 400f), label = "giro")
+                    Icon(Icons.Rounded.Add, stringResource(if (sec == "chat") R.string.nuevo_chat else R.string.nuevo_servicio), Modifier.graphicsLayer { rotationZ = giro }) }
                 // 1.5.25: opciones grandes en píldora (como el menú flotante del custodio)
                 if (menuMas) androidx.compose.ui.window.Popup(alignment = Alignment.BottomEnd, offset = androidx.compose.ui.unit.IntOffset(0, with(androidx.compose.ui.platform.LocalDensity.current) { (-68).dp.roundToPx() }), onDismissRequest = { menuMas = false }, properties = androidx.compose.ui.window.PopupProperties(focusable = true)) {
                     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(4.dp)) {
-                        listOf(Triple(R.string.nuevo_reporte, Icons.Rounded.Campaign, Tono.azul), Triple(R.string.nuevo_servicio, Icons.Rounded.LocalShipping, Tono.morado)).forEach { (t, ic, c) ->
+                        // 1.5.39: entran con animación (escala desde el botón, deslizamiento y escalonado)
+                        val opciones = listOf(Triple(R.string.nuevo_reporte, Icons.Rounded.Campaign, Tono.azul), Triple(R.string.nuevo_servicio, Icons.Rounded.LocalShipping, Tono.morado))
+                        opciones.forEachIndexed { idx, (t, ic, c) ->
+                            val vis = remember { androidx.compose.animation.core.MutableTransitionState(false).apply { targetState = true } }
+                            val retraso = (opciones.size - 1 - idx) * 60
+                            androidx.compose.animation.AnimatedVisibility(vis,
+                                enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(180, retraso)) +
+                                    androidx.compose.animation.scaleIn(androidx.compose.animation.core.spring(0.6f, 500f), initialScale = 0.4f, transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 1f)) +
+                                    androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(260, retraso)) { it / 2 }) {
                             androidx.compose.material3.Surface(onClick = { menuMas = false; if (t == R.string.nuevo_reporte) elegirRep = true else nuevo = true }, shape = androidx.compose.foundation.shape.CircleShape,
                                 color = c, contentColor = Color.White, shadowElevation = 6.dp, modifier = Modifier.height(64.dp)) {
-                                Row(Modifier.padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) { Icon(ic, null, Modifier.size(28.dp)); Spacer(Modifier.width(14.dp)); Text(stringResource(t), style = MaterialTheme.typography.titleLargeEmphasized) } }
+                                Row(Modifier.padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) { Icon(ic, null, Modifier.size(28.dp)); Spacer(Modifier.width(14.dp)); Text(stringResource(t), style = MaterialTheme.typography.titleLargeEmphasized) } } }
                         }
                     }
                 }
@@ -706,8 +716,9 @@ internal fun FormReporteSala(s: Servicio, aviso: SnackbarHostState, pre: String 
     val galeria = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { u -> u?.let {
         val f = java.io.File(ctx.cacheDir, "rs" + System.nanoTime() + ".jpg"); try { ctx.contentResolver.openInputStream(it)?.use { i -> f.outputStream().use { o -> i.copyTo(o) } }; subir(f) } catch (x: Exception) {} } }
     val okTxt = stringResource(R.string.reporte_publicado); val errNov = stringResource(R.string.err_novedad); val errUb = stringResource(R.string.err_ubicacion)
-    ModalBottomSheet(onDismissRequest = cerrar, sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).imePadding().padding(start = 20.dp, end = 20.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    // 1.5.39: fondo como «Nuevo servicio» para que cada sección (Ubicación, Novedad, Fotos) se vea como tarjeta aparte
+    ModalBottomSheet(onDismissRequest = cerrar, sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.surface) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).imePadding().padding(start = 16.dp, end = 16.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.nuevo_reporte_sala), style = MaterialTheme.typography.titleLargeEmphasized)
             par?.let { (i, a) -> val nombre = s.paradas.getOrNull(i)?.nombre.orEmpty()
                 Card(colors = CardDefaults.cardColors(containerColor = if (a == "salio") Tono.naranja else Tono.azul, contentColor = Color.White), shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
@@ -821,7 +832,9 @@ fun PantallaMapaServicio(e: Estado, sid: String, volver: () -> Unit) {
         return android.graphics.drawable.BitmapDrawable(ctx.resources, b) }
     var ajustado by remember { mutableStateOf(false) }; val noche = MaterialTheme.colorScheme.background.luminance() < .5f
     Scaffold(topBar = { TopAppBar(title = { Column { Text(s.rutaCorta(e.docs), style = MaterialTheme.typography.titleLargeEmphasized); Text(s.ubicacion, style = MaterialTheme.typography.labelMedium, maxLines = 1) } }, navigationIcon = { com.custodiapp.campo.ui.BotonAtras(volver) }) }) { pad ->
-        AndroidView(modifier = Modifier.fillMaxSize().padding(pad), factory = { c ->
+        // 1.5.39: como el mapa de personas, pero abajo va la ficha del servicio (estado, tripulación, ubicación, último reporte)
+        Column(Modifier.fillMaxSize().padding(pad)) {
+        AndroidView(modifier = Modifier.weight(1f).fillMaxWidth(), factory = { c ->
             com.custodiapp.campo.ui.MapaBase.nuevo(c, noche).apply { controller.setZoom(7.0) }
         }, update = { m ->
             m.overlays.clear()
@@ -838,8 +851,44 @@ fun PantallaMapaServicio(e: Estado, sid: String, volver: () -> Unit) {
                 if (m.width > 0) ir() else m.addOnFirstLayoutListener { _, _, _, _, _ -> ir() } }
             m.invalidate()
         })
+        androidx.compose.material3.Surface(Modifier.fillMaxWidth(), shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), color = MaterialTheme.colorScheme.surfaceContainer, shadowElevation = 8.dp) {
+            Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 16.dp)) {
+                Box(Modifier.padding(top = 10.dp, bottom = 6.dp).align(Alignment.CenterHorizontally).size(36.dp, 4.dp).background(MaterialTheme.colorScheme.outlineVariant, androidx.compose.foundation.shape.CircleShape))
+                FichaServicioMapa(s, e.docs, pa, volver)
+            }
+        }
+        }
     }
 }
+
+/** 1.5.39: ficha del servicio en «Ver en el mapa» (en vez de la del custodio): estado, ruta, tripulación con llamar, ubicación y último reporte. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun FichaServicioMapa(s: Servicio, docs: JSONObject, pa: Triple<String, String, String>?, verServicio: () -> Unit) {
+    val ctx = LocalContext.current; val (fondo, tinta) = com.custodiapp.campo.ui.colorEstado(s.estado)
+    Column(Modifier.padding(horizontal = 20.dp).heightIn(max = 380.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) { FormaEstado(s.estado, 48); Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) { Text(s.rutaCorta(docs), style = MaterialTheme.typography.headlineSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(listOf(s.numero, s.cliente, s.placa).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            androidx.compose.material3.Surface(shape = androidx.compose.foundation.shape.CircleShape, color = fondo) { Text(nombreEstado(s.estado), Modifier.padding(horizontal = 10.dp, vertical = 4.dp), style = MaterialTheme.typography.labelMedium, color = tinta) } }
+        val ub = s.ubicacion.ifBlank { pa?.first.orEmpty() }
+        if (ub.isNotBlank()) Text("📍 " + ub + (pa?.third?.takeIf { it.isNotBlank() }?.let { "  ·  " + hace(it) } ?: ""), style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        if (s.paradas.isNotEmpty()) com.custodiapp.campo.ui.LineaParadas(s.paradas, s.estado != "programado") {}
+        // tripulación
+        listOf("escolta" to R.string.custodio, "escolta2" to R.string.custodio, "conductor" to R.string.chofer, "conductor2" to R.string.chofer).forEach { (k, r) ->
+            val n = s.persona(k); if (n.isNotBlank()) Card(shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh), modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) { com.custodiapp.campo.ui.Avatar(n, 40); Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) { Text(n, style = MaterialTheme.typography.titleSmallEmphasized, maxLines = 1, overflow = TextOverflow.Ellipsis); Text(stringResource(r), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    val tel = s.telefono(k); if (tel.isNotBlank()) androidx.compose.material3.FilledTonalIconButton({ com.custodiapp.campo.ui.abrirUrl(ctx, "tel:" + tel) }) { Icon(Icons.Rounded.Call, stringResource(R.string.llamar)) } } } }
+        reportesDe(docs, s.id).firstOrNull()?.let { u -> Text(stringResource(R.string.ultimo_reporte) + ": " + nombreNovedad(u.optString("novedadTipo")) + " · " + fechaHora(u.optString("fecha").ifBlank { u.optString("creado") }, ctx), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(verServicio, shapes = ButtonDefaults.shapes(), modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = Tono.morado, contentColor = Color.White)) { Text(stringResource(R.string.ver_servicio), maxLines = 1) }
+            pa?.first?.takeIf { parCoords(it) != null }?.let { c -> androidx.compose.material3.FilledTonalButton({ com.custodiapp.campo.ui.abrirUrl(ctx, "https://www.google.com/maps/dir/?api=1&destination=" + c.replace(" ", "")) }, shapes = ButtonDefaults.shapes(), modifier = Modifier.weight(1f)) {
+                Icon(Icons.Rounded.Directions, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.como_llegar), maxLines = 1) } }
+        }
+    }
+}
+
 
 
 /** 1.5.22: elegir a qué servicio (en ruta o programado) se le hace el reporte; con buscador. */

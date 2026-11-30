@@ -27468,5 +27468,15 @@
 "Ya hay un reporte de",
 "There is already a report of",
 "Já existe um relatório de"
+],
+[
+"¿De qué servicio?",
+"Which service?",
+"De qual serviço?"
+],
+[
+"No hay servicios en ruta ni programados.",
+"There are no services on the road or scheduled.",
+"Não há serviços em rota nem programados."
 ]
 ]
