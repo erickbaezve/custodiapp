@@ -443,6 +443,18 @@ case 'cambio_operador': {
     try { auditar('cambio_operador', $nom . ' · ' . $ok . ' servicios', $u['id']); } catch (Throwable $e) {}
     responder(['ok' => true, 'servicios' => $ok, 'avisos' => $avisos, 'nombre' => $nom]);
 }
+case 'correos_baja': {
+    /* 1.9.107 (pedido del dueño): correos que se dieron de baja con el enlace del correo. GET: la lista; POST {accion:'reactivar', correo}: la sala
+       lo vuelve a agregar a sabiendas (queda quién y cuándo) y deja de avisar. */
+    $u = usuario_actual(); if (!in_array($u['rol'], ['admin', 'operador'], true)) err('Sin permiso.', 403);
+    $B = json_decode((string) ajuste('correos_baja', '{}'), true) ?: [];
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') { $in = entrada(); $c = strtolower(trim((string) ($in['correo'] ?? '')));
+        if (($in['accion'] ?? '') !== 'reactivar' || !isset($B[$c])) err('Correo no encontrado en las bajas.', 404);
+        $B[$c]['reactivado'] = ['t' => gmdate('c'), 'por' => (string) ($u['nombre'] ?? '')]; ajuste_guardar('correos_baja', json_encode($B));
+        auditar('baja_reactivada', substr($c, 0, 3) . '…', $u['id'], 'aviso'); responder(['ok' => true]); }
+    $o = []; foreach ($B as $c => $x) $o[] = ['correo' => (string) $c, 't' => (string) ($x['t'] ?? ''), 'n' => (int) ($x['n'] ?? 0), 'reactivado' => $x['reactivado'] ?? null];
+    usort($o, fn($a, $b) => strcmp($b['t'], $a['t'])); responder(['bajas' => $o]);
+}
 case 'enlace_servicio': {
     /* 1.9.106: enlace público del servicio (informe y cumplido) para quien puede ver el servicio. Si aún no tiene, se crea
        (antes solo lo creaba la sala al enviar el reporte, y el custodio o el visitante no podían descargar el cumplido). */

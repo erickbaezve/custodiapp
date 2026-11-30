@@ -7,6 +7,7 @@ El detalle de cada versión, con los problemas encontrados y los pendientes, est
 - Servidor: un reporte se revisa una sola vez (`propuesta_tomar`, turno atómico; la sincronización rechaza cambiar un reporte ya revisado o en revisión por otro; Telegram y la app avisan). `enSalida` en el servicio al recibir «En el punto de salida». Prueba `v19107_revision_unica.js` 9/9.
 - Web: aprobar y «no enviar» toman el turno; panel del custodio/chofer con el mismo botón principal que la app («Reanudar marcha» en una parada).
 - PDF: fuentes del sistema y alturas libres en el generador (textos encimados en el teléfono); trazabilidad, cumplido y reporte sin textos fuera del margen.
+- Correos dados de baja: lista en Destinatarios (`correos_baja`) y aviso al volver a agregarlos en la web y la app. Prueba `v19107_bajas.js` 5/5.
 - GPS de la persona: filtro «Por servicio…» con la trayectoria de cada servicio que hizo (inicio → entrega).
 - Avisos de vía editables y quitables (web y app); correo con una foto sola a todo el ancho. Prueba `v19107_avisos_fotos.php` 4/4.
 - App 1.5.36–1.5.37: minuta con servicios escritos, botón principal compartido, ruta y mapa guardados para navegar sin señal.

@@ -167,6 +167,8 @@ if ($r === 'baja') {
         db()->commit();
     } catch (Throwable $e) { if (db()->inTransaction()) db()->rollBack(); $form('<p class="err">No se pudo completar la solicitud. Intente de nuevo en unos minutos.</p>'); }
     try { auditar('baja_correo', substr(hash('sha256', $mail), 0, 12) . ':' . $tot, 'publico'); } catch (Throwable $e) {}
+    // 1.9.107: lista de correos dados de baja para que la sala la vea y reciba un aviso si vuelve a agregar uno
+    try { $B = json_decode((string) ajuste('correos_baja', '{}'), true) ?: []; $B[$mail] = ['t' => gmdate('c'), 'n' => $tot]; if (count($B) > 5000) $B = array_slice($B, -5000, null, true); ajuste_guardar('correos_baja', json_encode($B)); } catch (Throwable $e) {}
     $pag('Listo', '<h1 class="ok">✓ Listo</h1><p>Si ese correo estaba registrado, dejará de recibir los reportes de ' . $emp . '. Si cambia de opinión, solicite a la empresa que lo vuelva a activar.</p>');
 }
 if ($r === 'captcha_img') {

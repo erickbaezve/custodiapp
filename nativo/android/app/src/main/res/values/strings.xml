@@ -736,4 +736,7 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="aviso_quitado">Aviso quitado.</string>
     <string name="aviso_quitar_q">¿Quitar este aviso de vía?</string>
     <string name="aviso_editado">corregido</string>
+    <string name="baja_titulo">Este correo se dio de baja</string>
+    <string name="baja_texto">%1$s se dio de baja el %2$s con el enlace «Dejar de recibir estos correos». ¿Agregarlo igual? Hágalo solo si la persona lo pidió.</string>
+    <string name="agregar_igual">Agregar igual</string>
 </resources>

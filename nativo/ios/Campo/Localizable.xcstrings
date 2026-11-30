@@ -392,6 +392,29 @@
         }
       }
     },
+    "agregar_igual": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add anyway"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agregar igual"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar mesmo assim"
+          }
+        }
+      }
+    },
     "agregar_parada": {
       "extractionState": "manual",
       "localizations": {
@@ -1124,6 +1147,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "• Enviar relatório: o botão flutuante embaixo, sempre à mão.\n• Paradas: «Registrar parada» ao chegar e «Retomar viagem» ao sair.\n• Entrega: nome, documento e assinatura de quem recebe.\n• Pânico: mantenha pressionado até o anel encher.\n• Sem sinal: tudo fica no telefone e é enviado quando a conexão voltar."
+          }
+        }
+      }
+    },
+    "baja_texto": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ unsubscribed on %2$@ using the “Stop receiving these emails” link. Add it anyway? Only do it if the person asked for it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ se dio de baja el %2$@ con el enlace «Dejar de recibir estos correos». ¿Agregarlo igual? Hágalo solo si la persona lo pidió."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ cancelou em %2$@ pelo link «Deixar de receber estes e-mails». Adicionar mesmo assim? Faça isso só se a pessoa pediu."
+          }
+        }
+      }
+    },
+    "baja_titulo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This email unsubscribed"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este correo se dio de baja"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este e-mail cancelou a inscrição"
           }
         }
       }

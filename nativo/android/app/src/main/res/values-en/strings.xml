@@ -736,4 +736,7 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="aviso_quitado">Notice removed.</string>
     <string name="aviso_quitar_q">Remove this road notice?</string>
     <string name="aviso_editado">corrected</string>
+    <string name="baja_titulo">This email unsubscribed</string>
+    <string name="baja_texto">%1$s unsubscribed on %2$s using the “Stop receiving these emails” link. Add it anyway? Only do it if the person asked for it.</string>
+    <string name="agregar_igual">Add anyway</string>
 </resources>

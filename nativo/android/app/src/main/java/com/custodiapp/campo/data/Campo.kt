@@ -93,6 +93,10 @@ object Campo {
     /** 1.5.8: corregir un reporte pendiente (r=propuesta_editar; custodio el suyo, sala cualquiera). */
     suspend fun editarPropuesta(path: String, cambios: JSONObject): JSONObject { val r = nuevo404 { api.post("propuesta_editar", JSONObject().put("path", path).put("cambios", cambios)) }; pronto(); return r }
     /** 1.5.17: suspender o cancelar el servicio (r=servicio_cerrar): último reporte al cliente y pasa al historial. */
+    /** 1.9.107: correos que se dieron de baja (correo en minúsculas → {t, reactivado}) y reactivar uno que la sala vuelve a agregar a sabiendas. */
+    suspend fun bajasCorreo(): Map<String, JSONObject> { val a = api.get("correos_baja").optJSONArray("bajas") ?: return emptyMap()
+        return (0 until a.length()).mapNotNull { a.optJSONObject(it) }.associateBy { it.optString("correo").lowercase() } }
+    suspend fun reactivarCorreo(c: String) { try { api.post("correos_baja", JSONObject().put("accion", "reactivar").put("correo", c.trim().lowercase())) } catch (e: Exception) {} }
     /** 1.9.106: token del enlace público del servicio (lo crea el servidor si aún no tiene), para el informe y el cumplido. */
     suspend fun enlaceServicio(sid: String): String = api.post("enlace_servicio", JSONObject().put("servicioId", sid)).optString("token")
     suspend fun cerrarServicio(sid: String, tipo: String, motivo: String): JSONObject { val r = nuevo404 { api.post("servicio_cerrar", JSONObject().put("servicioId", sid).put("tipo", tipo).put("motivo", motivo)) }; pronto(); return r }

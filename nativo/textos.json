@@ -3633,5 +3633,20 @@
 "corregido",
 "corrected",
 "corrigido"
+],
+"baja_titulo": [
+"Este correo se dio de baja",
+"This email unsubscribed",
+"Este e-mail cancelou a inscrição"
+],
+"baja_texto": [
+"%1$s se dio de baja el %2$s con el enlace «Dejar de recibir estos correos». ¿Agregarlo igual? Hágalo solo si la persona lo pidió.",
+"%1$s unsubscribed on %2$s using the “Stop receiving these emails” link. Add it anyway? Only do it if the person asked for it.",
+"%1$s cancelou em %2$s pelo link «Deixar de receber estes e-mails». Adicionar mesmo assim? Faça isso só se a pessoa pediu."
+],
+"agregar_igual": [
+"Agregar igual",
+"Add anyway",
+"Adicionar mesmo assim"
 ]
 }

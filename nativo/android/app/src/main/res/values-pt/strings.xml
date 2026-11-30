@@ -736,4 +736,7 @@ App do escolta e do motorista. Seus relatórios, fotos e localização chegam à
     <string name="aviso_quitado">Aviso removido.</string>
     <string name="aviso_quitar_q">Remover este aviso de via?</string>
     <string name="aviso_editado">corrigido</string>
+    <string name="baja_titulo">Este e-mail cancelou a inscrição</string>
+    <string name="baja_texto">%1$s cancelou em %2$s pelo link «Deixar de receber estes e-mails». Adicionar mesmo assim? Faça isso só se a pessoa pediu.</string>
+    <string name="agregar_igual">Adicionar mesmo assim</string>
 </resources>

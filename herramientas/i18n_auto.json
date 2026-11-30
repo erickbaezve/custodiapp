@@ -27338,5 +27338,35 @@
 "Ver la trayectoria de un servicio",
 "View the route of a service",
 "Ver o trajeto de um serviço"
+],
+[
+"Este correo se dio de baja el",
+"This email unsubscribed on",
+"Este e-mail cancelou a inscrição em"
+],
+[
+"con el enlace «Dejar de recibir estos correos». ¿Agregarlo igual? Hágalo solo si la persona lo pidió.",
+"using the “Stop receiving these emails” link. Add it anyway? Only do it if the person asked for it.",
+"pelo link «Deixar de receber estes e-mails». Adicioná-lo mesmo assim? Faça isso só se a pessoa pediu."
+],
+[
+"Correos dados de baja",
+"Unsubscribed emails",
+"E-mails descadastrados"
+],
+[
+"Se dieron de baja con el enlace del correo; no reciben reportes. Si vuelve a agregar uno, el sistema le avisa.",
+"They unsubscribed with the email link; they don't receive reports. If you add one back, the system warns you.",
+"Cancelaram pelo link do e-mail; não recebem relatórios. Se adicionar um de novo, o sistema avisa."
+],
+[
+"Fecha de la baja",
+"Unsubscribe date",
+"Data do cancelamento"
+],
+[
+"Reactivado por",
+"Reactivated by",
+"Reativado por"
 ]
 ]

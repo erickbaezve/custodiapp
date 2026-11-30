@@ -214,6 +214,16 @@ private fun Destinatarios(e: Estado, s: Servicio, aviso: SnackbarHostState) {
 @Composable
 internal fun EditorDestinatarios(e: Estado, L: List<JSONObject>, propia: Boolean, guardar: (List<JSONObject>) -> Unit) {
     var form by remember { mutableStateOf<Int?>(null) } // -1 = nuevo
+    // 1.5.37 (pedido del dueño): si el correo se dio de baja con el enlace del correo, se avisa antes de volver a agregarlo
+    var bajas by remember { mutableStateOf<Map<String, JSONObject>>(emptyMap()) }; val alcB = rememberCoroutineScope(); val ctxB = LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(Unit) { try { bajas = Campo.bajasCorreo() } catch (x: Exception) {} }
+    var pendiente by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
+    fun conAviso(correo: String, hacer: () -> Unit) { val b = bajas[correo.trim().lowercase()]; if (b == null || b.has("reactivado") && !b.isNull("reactivado")) hacer() else pendiente = correo to hacer }
+    pendiente?.let { (c, hacer) -> com.custodiapp.campo.ui.DialogoAncho(onDismissRequest = { pendiente = null }, icon = { Icon(Icons.Rounded.Warning, null, tint = Tono.naranja) },
+        title = { Text(stringResource(R.string.baja_titulo)) },
+        text = { Text(stringResource(R.string.baja_texto, c, com.custodiapp.campo.data.fechaHora(bajas[c.trim().lowercase()]?.optString("t").orEmpty(), ctxB))) },
+        confirmButton = { TextButton({ hacer(); alcB.launch { Campo.reactivarCorreo(c) }; bajas = bajas + (c.trim().lowercase() to JSONObject().put("reactivado", true)); pendiente = null }) { Text(stringResource(R.string.agregar_igual)) } },
+        dismissButton = { TextButton({ pendiente = null }) { Text(stringResource(R.string.cancelar)) } }) }
     Text(stringResource(R.string.destinatarios_activos, L.count { it.optBoolean("activo", true) }), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     if (!propia) Text(stringResource(R.string.destinatarios_generales), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     if (L.isEmpty()) Text(stringResource(R.string.sin_destinatarios), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
@@ -240,7 +250,7 @@ internal fun EditorDestinatarios(e: Estado, L: List<JSONObject>, propia: Boolean
         com.custodiapp.campo.ui.CampoBusqueda(q, { q = it }, stringResource(R.string.buscar_destinatario), Modifier.fillMaxWidth().padding(top = 6.dp))
         val t = q.trim().lowercase()
         if (t.isNotEmpty()) sug.filter { x -> listOf("nombre", "correo", "empresa", "telegram", "tel").any { x.optString(it).lowercase().contains(t) } || lista(x.opt("clientes")).any { it.lowercase().contains(t) } }.take(6).forEach { x ->
-            androidx.compose.material3.ListItem(onClick = { agregarDestinatario(e.docs, L, x.optString("correo"), "", "", "")?.let { guardar(it) }; q = "" },
+            androidx.compose.material3.ListItem(onClick = { conAviso(x.optString("correo")) { agregarDestinatario(e.docs, L, x.optString("correo"), "", "", "")?.let { guardar(it) } }; q = "" },
                 leadingContent = { com.custodiapp.campo.ui.Avatar(x.optString("nombre").ifBlank { x.optString("correo") }, 36) },
                 supportingContent = { Text(x.optString("correo"), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 trailingContent = { Icon(Icons.Rounded.Add, stringResource(R.string.agregar_destinatario), tint = Tono.morado) }) {
@@ -251,7 +261,7 @@ internal fun EditorDestinatarios(e: Estado, L: List<JSONObject>, propia: Boolean
     form?.let { i ->
         val x = L.getOrNull(i)
         DialogoDestinatario(x, cerrar = { form = null }) { correo, nombre, tg, tel ->
-            if (x == null) agregarDestinatario(e.docs, L, correo, nombre, tg, tel)?.also { guardar(it) } != null
+            if (x == null) { val nl = agregarDestinatario(e.docs, L, correo, nombre, tg, tel); if (nl != null) conAviso(correo) { guardar(nl) }; nl != null }
             else { guardar(L.mapIndexed { j, y -> if (j == i) com.custodiapp.campo.data.aServicio(JSONObject(y.toString()).put("nombre", nombre.trim()).put("telegram", tg.trim()).put("tel", tel.trim())).put("activo", y.optBoolean("activo", true)) else y }); true }
         }
     }
