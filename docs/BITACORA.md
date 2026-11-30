@@ -7,6 +7,39 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 
 
 
+## Sesión de cierre de 1.9.108 · 30 de noviembre de 2026 (Claude, sesión nueva) — retomar la suite, APK de prueba, entrega
+
+Sin cambios de código: la 1.9.108 / app 1.5.39 ya estaba hecha y subida a `main` (PR #2). Esta sesión retoma lo que quedó a medias
+porque la sesión anterior se quedó sin tokens con la suite corriendo.
+
+**Estado encontrado**
+- `pruebas/ultimo_resultado.json` (parcial, 05:17): 3492/3493. La única falla, «veces_usada» (textos nativos), ya estaba corregida en `da8fcba`
+  (la suite había arrancado antes de esa corrección), pero no se había vuelto a correr la suite entera → `empaquetar.py` se negaba.
+- GitHub: `main` = 1.9.108 completa. Las ramas viejas `claude/openwa-1.9.38` y `claude/tg-cuenta` aparecen «sin unir» por historial distinto,
+  pero su contenido (OpenWA, TelegramApiServer) ya está en `main`; no hace falta unirlas.
+
+**Problemas del contenedor nuevo (para la próxima sesión)**
+- **Falta `zsh`**: 5 pruebas (`v180_lic_difusion.sh`, `v187_lic_auditoria.sh`, `v1912_lic_intentos.sh`, `v189_instalador_totp.sh`,
+  `v1980_lic_correos.sh`) se lanzan con `zsh` y `pruebas_todas.py` se cae con `FileNotFoundError: 'zsh'`. Solución: `apt-get install -y zsh`.
+- **Android SDK**: el entorno «Default» no deja salir a `dl.google.com`. Se creó el entorno personal **«custodiapp»** (dl.google.com y
+  maven.google.com) y la sesión se pasó a él. SDK en `/opt/android-sdk`: cmdline-tools, `platforms;android-37.1`, `build-tools;37.0.0`,
+  `platform-tools`; `nativo/android/local.properties` con `sdk.dir=/opt/android-sdk` (ignorado por git). El nombre «latest» del índice de
+  Google da 404: usar `commandlinetools-linux-9862592_latest.zip`.
+- **Minificadores**: `npm i terser clean-css acorn` en una carpeta aparte y `NODE_PATH=<esa carpeta>/node_modules` al correr `construir_app.py`.
+
+**APK 1.5.39 (versionCode 58)**
+- `./gradlew assembleDebug` compila (4 min). **La llave `firma/custodiapp.keystore` no estaba en el contenedor** y el dueño no la tenía a mano:
+  se le entregó un APK **de prueba firmado con una llave temporal** (SHA-256 `64:5A:AA:FE:…:05:35:D`), con el aviso de que no se instala
+  encima de la app actual (hay que desinstalar), que las passkeys de la app no sirven con esa firma (`app_firma.php` solo acepta DC:A0:…:08:3E)
+  y que la siguiente versión firmada bien tampoco se instalará encima de esta.
+- **Pendiente**: cuando el dueño adjunte `custodiapp.keystore`, volver a firmar la 1.5.39 (o compilar con la llave en `nativo/android/firma/`)
+  y entregarla. No subir la llave al repositorio.
+
+**Suite y entrega** (se completa abajo al terminar)
+- Suite completa relanzada con `zsh` instalado: en curso al escribir esto (160 pruebas OK, sin fallas hasta ahora).
+- Luego: `gen_i18n.py` + `construir_app.py` + `verificar_i18n.py` (si `app.js` cambia, repetir la suite), barrido de `rastreo.html`,
+  `empaquetar.py` → `Custodiapp-v1.9.108.zip` para el dueño.
+
 ## Servidor 1.9.108 + app 1.5.39 · 30 de noviembre de 2026 (Claude) — Menús completos de la sala en la app, un solo «Reanudar marcha», fichas PDF nuevas
 
 - **Pedido** (capturas del dueño): menú «+» sin animación; Nuevo reporte separado por secciones como Nuevo servicio; el código del correo salía dos veces (casillas + texto); «Ver en el mapa» con la información del servicio; Editar camión/custodio/chofer sin fotos ni «Acceso y configuración»; faltaba «Usuarios» en el panel del coordinador y diferenciar operador/coordinador según permisos; PDF de custodios/choferes/camiones con el formato nuevo; camión con foto de perfil; destinatarios en clientes, destinatario por empresa y canales por defecto; «Rutas y puntos» en un solo menú con submenús y marcar en el mapa; botón universal «Nuevo reporte» en la web; «Reiniciar ruta» y «Reanudar marcha» a la vez; franja del aviso ilegible; varios precintos mal en PC; agregar un chofer ocupado «no hacía nada»; Solicitudes de clientes sin paginación; la firma de la app sin pie.
