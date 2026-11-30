@@ -30,3 +30,19 @@ suspend fun rutaPorPuntos(pts: List<Pair<Double, Double>>): List<Pair<Double, Do
         (0 until g.length()).mapNotNull { g.optJSONArray(it)?.let { p -> p.optDouble(1) to p.optDouble(0) } }
     } catch (e: Exception) { null }
 }
+
+
+/** 1.5.38: ¿el texto es solo coordenadas («7.661782,-72.596685»)? */
+fun pareceCoords(t: String) = Regex("^\\s*-?\\d{1,3}\\.\\d+\\s*,\\s*-?\\d{1,3}\\.\\d+\\s*$").matches(t)
+/**
+ * 1.5.38: nombre del lugar sin internet: la parada programada del servicio o el punto del catálogo (o ciudad) a menos de 300 m.
+ * Igual que el servidor (lugar_punto): primero lo que la empresa ya nombró.
+ */
+fun lugarCercano(docs: JSONObject, s: Servicio?, lat: Double, lon: Double, radioM: Double = 300.0): String? {
+    val L = mutableListOf<Pair<String, Pair<Double, Double>>>()
+    s?.d?.optJSONArray("paradasP")?.let { a -> for (i in 0 until a.length()) a.optJSONObject(i)?.let { p -> val c = parCoords(p.optString("coords")); val n = p.optString("nombre", p.optString("n")); if (c != null && n.isNotBlank()) L += n to c } }
+    val cat = docs.optJSONObject("catalogo/general")
+    for (k in listOf("puntos", "ciudades")) { val a = cat?.optJSONArray(k) ?: continue
+        for (i in 0 until a.length()) a.optJSONObject(i)?.let { p -> val c = parCoords(p.optString("coords")); val n = p.optString("nombre"); if (c != null && n.isNotBlank()) L += n to c } }
+    return L.map { it.first to metros(lat to lon, it.second) }.filter { it.second <= radioM }.minByOrNull { it.second }?.first
+}

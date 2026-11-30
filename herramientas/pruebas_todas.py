@@ -237,6 +237,7 @@ P = [
     ("1.9.107: un reporte se revisa una sola vez en cualquier plataforma; «en el punto de salida» compartido", ["node", "pruebas/v19107_revision_unica.js"]),
     ("1.9.107: avisos de vía editables y foto sola del correo a todo el ancho", ["php", "pruebas/v19107_avisos_fotos.php", str(srv)]),
     ("1.9.107: lista de correos dados de baja y aviso al volver a agregarlos", ["node", "pruebas/v19107_bajas.js"]),
+    ("1.9.107: ubicación del reporte con nombre del lugar, nunca solo coordenadas", ["php", "pruebas/v19107_ubicacion_nombre.php", str(srv)]),
     ("1.9.104: etiquetas adhesivas de 10 × 15 cm en la web (PDF por bulto)", ["node", "pruebas/v19104_etiquetas.js"]),
     ("1.9.96: la ruta larga se aligera para que la navegación llegue rápido", ["php", "pruebas/v1996_nav_aligerar.php", str(srv)]),
     ("1.9.91: fotos más livianas: el sello usa la calidad de Configuración (no 85 %) y las fotos suben de a 3", ["php", "pruebas/v1991_fotos_livianas.php", str(srv)]),

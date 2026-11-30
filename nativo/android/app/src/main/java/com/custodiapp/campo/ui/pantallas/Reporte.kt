@@ -157,15 +157,27 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
         }
         buscando = true
         alc.launch {
+            // 1.5.38 (pedido del dueño: «en la vía es complicado enviar un reporte y estar pendiente de la vía»):
+            // 1) la última posición conocida aparece al instante (la del GPS del servicio o la del teléfono, si tiene menos de 3 min);
+            // 2) se afina con una posición nueva (máximo 8 s); 3) el nombre del lugar: punto del catálogo o parada cercana, dirección del
+            // teléfono o de OpenStreetMap; nunca solo las coordenadas si hay cómo nombrarlo (si no, el servidor lo nombra al recibirlo).
+            val cli = LocationServices.getFusedLocationProviderClient(ctx)
+            suspend fun nombrar(lat: Double, lon: Double) {
+                val n = com.custodiapp.campo.data.lugarCercano(e.docs, s, lat, lon)
+                    ?: withContext(Dispatchers.IO) { try { @Suppress("DEPRECATION") Geocoder(ctx).getFromLocation(lat, lon, 1)?.firstOrNull()?.let { listOfNotNull(it.thoroughfare, it.subLocality, it.locality ?: it.subAdminArea).distinct().joinToString(", ") }?.ifBlank { null } } catch (x: Exception) { null } }
+                    ?: com.custodiapp.campo.data.Geocodificar.nombre(lat, lon).ifBlank { null }
+                if (ubic.isBlank() || modo != Modo.PARADA || com.custodiapp.campo.data.pareceCoords(ubic)) ubic = n ?: ubic.ifBlank { coords }
+            }
             try {
-                val l = LocationServices.getFusedLocationProviderClient(ctx).getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null).await()
+                val ult = try { cli.lastLocation.await() } catch (x: Exception) { null }
+                val previa = ult?.takeIf { System.currentTimeMillis() - it.time < 180_000 }?.let { it.latitude to it.longitude } ?: com.custodiapp.campo.data.parCoords(Campo.almacen.ultimaPos)
+                if (previa != null && coords.isBlank()) { coords = "%.6f,%.6f".format(java.util.Locale.US, previa.first, previa.second); if (ubic.isBlank()) ubic = com.custodiapp.campo.data.lugarCercano(e.docs, s, previa.first, previa.second) ?: "" }
+                val l = kotlinx.coroutines.withTimeoutOrNull(8000) { cli.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null).await() }
                 if (l != null) {
                     coords = "%.6f,%.6f".format(java.util.Locale.US, l.latitude, l.longitude); Campo.almacen.ultimaPos = coords
                     if (l.hasSpeed()) b.vel = (l.speed * 3.6f).toInt()
-                    @Suppress("DEPRECATION")
-                    val dir = withContext(Dispatchers.IO) { try { Geocoder(ctx).getFromLocation(l.latitude, l.longitude, 1)?.firstOrNull() } catch (x: Exception) { null } }
-                    if (ubic.isBlank() || modo != Modo.PARADA) ubic = dir?.let { listOfNotNull(it.thoroughfare, it.subLocality, it.locality ?: it.subAdminArea).distinct().joinToString(", ") }?.ifBlank { null } ?: coords
-                }
+                    buscando = false; nombrar(l.latitude, l.longitude)
+                } else previa?.let { buscando = false; nombrar(it.first, it.second) }
             } catch (x: Exception) { }
             buscando = false
         }

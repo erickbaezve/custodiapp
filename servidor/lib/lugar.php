@@ -50,6 +50,18 @@ function lugar_nombre($lat, $lon) {
     return $np ? $np['txt'] : '';
 }
 
+/* 1.9.107 (captura del dueño: tres reportes salieron con «7.661782,-72.596685» como ubicación): si la ubicación del reporte está vacía,
+   son coordenadas o un texto genérico («Ubicación GPS», «Ubicación adjunta»), se reemplaza por el nombre del lugar (punto del catálogo
+   o dirección). Si no se puede (sin red), se deja como estaba. */
+function lugar_es_generico($u) { $u = trim((string) $u); return $u === '' || (bool) preg_match('/^-?\d{1,3}\.\d+\s*,\s*-?\d{1,3}\.\d+$/', $u) || (bool) preg_match('/^Ubicación (GPS|adjunta)\b/u', $u); }
+function lugar_corregir(array $r) {
+    if (!lugar_es_generico($r['ubicacion'] ?? '')) return $r;
+    $ll = lugar_ll($r['coords'] ?? '') ?: lugar_ll($r['ubicacion'] ?? ''); if (!$ll) return $r;
+    $nm = ''; try { $nm = lugar_nombre($ll[0], $ll[1]); } catch (Throwable $e) {}
+    if ($nm !== '') { $r['ubicacion'] = $nm; if (empty($r['coords'])) $r['coords'] = $ll[0] . ',' . $ll[1]; }
+    return $r;
+}
+
 /* ---------- sellado de fotos (1.9.36): franja sutil con los datos y mini mapa abajo a la derecha ----------
    foto_sello($bytes, $d): $d = quien, rol, usuario, guia, placa, cliente, lugar, lat, lon, prec, fecha, evento, empresa, canal.
    La franja es un degradado (transparente → oscuro), el texto va a la izquierda y el mapa (OpenStreetMap, zoom 16, con el punto y

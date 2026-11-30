@@ -756,6 +756,9 @@ case 'sync': {
                 if ($rO === 'pendiente' && in_array($rN, ['aprobado', 'rechazado'], true)) { require_once __DIR__ . '/../lib/tg_sala.php'; $tu = tgs_turno($path);
                     if ($tu && $tu[1] !== '' && $tu[1] !== $u['id'] && time() - $tu[0] <= 120) throw new DomainException('Ese reporte lo está revisando otra persona.'); $rvSoltar = true; }
             }
+            // 1.9.107: reporte o propuesta nueva con la ubicación en coordenadas: se le pone el nombre del lugar (desde la web o la app sin red)
+            if ($old === null && $new !== null && preg_match('#^(servicios/[A-Za-z0-9_-]+/reportes|propuestas/[A-Za-z0-9_-]+/items)/[A-Za-z0-9_-]+$#', $path)) { require_once __DIR__ . '/../lib/lugar.php';
+                $nA = a_arr($new); if (lugar_es_generico($nA['ubicacion'] ?? '')) { $nC = lugar_corregir($nA); if (($nC['ubicacion'] ?? '') !== ($nA['ubicacion'] ?? '')) { $new->ubicacion = $nC['ubicacion']; if (!empty($nC['coords']) && empty($new->coords)) $new->coords = $nC['coords']; } } }
             if (!($k === 'delete' && $old === null)) doc_put($path, $new, $u['id']);
             if ($rvSoltar) tgs_soltar($path);
             // 1.9.107: «En el punto de salida» que manda el custodio o el chofer queda en el servicio, para que el otro (y la sala) vean lo mismo:
@@ -1157,7 +1160,7 @@ case 'propuesta_tomar': {
     $d = doc_get($path); if (!$d) err('El reporte ya no existe.', 404);
     if (($d['rev'] ?? '') !== 'pendiente') err('Ese reporte ya fue revisado' . (!empty($d['revisadoNombre']) ? ' por ' . $d['revisadoNombre'] : '') . '.', 409);
     require_once __DIR__ . '/../lib/tg_sala.php';
-    if (!tgs_reclamar($path, $u['id'])) err('Ese reporte lo está revisando otra persona. Intente en un momento.', 409);
+    if (!tgs_reclamar($path, $u['id'], true)) err('Ese reporte lo está revisando otra persona. Intente en un momento.', 409);
     responder(['ok' => true]);
 }
 case 'propuesta_resolver': { // 1.9.96 (app 1.4.0): la sala aprueba o no envía desde la app un reporte del custodio (mismo camino que Telegram)

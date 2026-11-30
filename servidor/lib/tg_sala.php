@@ -246,6 +246,7 @@ function tgs_estado_tras($s, $rep) { $se = (string) ($s['estado'] ?? 'programado
     if (empty($s['inicioRuta']) && in_array($se, ['programado', 'cargue'], true) && ($rep['novedadTipo'] ?? '') !== 'Inicio de ruta' && !in_array($re, ['ruta', 'entregado'], true)) return $re === 'cargue' ? 'cargue' : $se;
     return $re; }
 function tgs_publicar($sid, $s, $rep, $actor) {
+    require_once __DIR__ . '/lugar.php'; $rep = lugar_corregir($rep); // 1.9.107: nunca solo coordenadas como ubicación
     if (($rep['novedadTipo'] ?? '') === 'Inicio de ruta' && empty($s['inicioRuta']) && ($ven = fichas_vencidas($s, 'es'))) throw new DomainException('No se puede iniciar el servicio: documentos vencidos — ' . implode('; ', $ven) . '. Actualice la ficha antes de salir.');
     $cfg = doc_get('config/general') ?: []; $umbral = (int) (($cfg['marca']['demoraMin'] ?? 0) ?: 45);
     $x = []; $det = ($rep['estado'] ?? '') === 'detenido'; $era = ($s['estado'] ?? '') === 'detenido'; $desde = ($s['detenidoDesde'] ?? null) ?: ($era ? ($s['actualizado'] ?? null) : null);
@@ -298,9 +299,10 @@ function tgs_tg_html($s, $rep, $filas, $mapa) {
    un segundo toque en ese rato lo veía aún pendiente y lo publicaba otra vez («tengo que aprobar 2 veces»). Ahora el primero lo
    reclama con una fila única en la base (atómico); si el proceso se cae, el reclamo vence a los 2 minutos. */
 /* Turno para revisar un reporte (atómico: la clave es única). 1.9.107: guarda también quién lo tomó; vence a los 2 minutos. */
-function tgs_reclamar($path, $uid = '') { $k = 'apr:' . sha1($path); $v = time() . '|' . $uid;
+function tgs_reclamar($path, $uid = '', $reentrar = false) { $k = 'apr:' . sha1($path); $v = time() . '|' . $uid;
     try { q('INSERT INTO ajustes (clave, valor) VALUES (?,?)', [$k, $v]); return true; }
-    catch (Throwable $e) { $d = tgs_turno($path); if (!$d || time() - $d[0] > 120 || ($uid !== '' && $d[1] === $uid)) { ajuste_guardar($k, $v); return true; } return false; } }
+    // $reentrar: solo para la web (propuesta_tomar), que toma el turno y luego escribe; aprobar dos veces seguidas no vuelve a publicar
+    catch (Throwable $e) { $d = tgs_turno($path); if (!$d || time() - $d[0] > 120 || ($reentrar && $uid !== '' && $d[1] === $uid)) { ajuste_guardar($k, $v); return true; } return false; } }
 /** [hora, uid] del turno vigente o null. */
 function tgs_turno($path) { $v = (string) ajuste('apr:' . sha1($path), ''); if ($v === '') return null; $x = explode('|', $v, 2); return [(int) $x[0], (string) ($x[1] ?? '')]; }
 function tgs_soltar($path) { try { q('DELETE FROM ajustes WHERE clave=?', ['apr:' . sha1($path)]); } catch (Throwable $e) {} }

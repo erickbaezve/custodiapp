@@ -32,7 +32,7 @@ try {
   $uT = ['uid' => 'adm' . $X, 'nombre' => 'Coordinadora'];
   tgs_reclamar($P3);
   [$okB, $mB] = tgs_aprobar($P3, doc_get($P3), $uT);
-  $T('con el reporte ya reclamado, un segundo «Aprobar» no lo publica otra vez', !$okB && $mB === 'Ese reporte ya se está aprobando.' && (doc_get($P3)['rev'] ?? '') === 'pendiente');
+  $T('con el reporte ya reclamado, un segundo «Aprobar» no lo publica otra vez', !$okB && $mB === 'Ese reporte lo está revisando otra persona.' && (doc_get($P3)['rev'] ?? '') === 'pendiente');
   tgs_soltar($P3);
   [$ok1] = tgs_aprobar($P3, doc_get($P3), $uT); [$ok2, $m2] = tgs_aprobar($P3, doc_get($P3) ?: [], $uT);
   $T('aprobar dos veces seguidas publica una sola vez', $ok1 && !$ok2 && $m2 === 'Ese reporte ya fue revisado.');
