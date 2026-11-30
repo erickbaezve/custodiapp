@@ -7045,19 +7045,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Location: %s"
+            "value": "Location: %1$@"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ubicación: %s"
+            "value": "Ubicación: %1$@"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Localização: %s"
+            "value": "Localização: %1$@"
           }
         }
       }
@@ -17165,19 +17165,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Used %d times"
+            "value": "Used %1$lld times"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usada %d veces"
+            "value": "Usada %1$lld veces"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usada %d vezes"
+            "value": "Usada %1$lld vezes"
           }
         }
       }

@@ -3675,9 +3675,9 @@
 "Assinatura coletada por: %1$s · %2$s"
 ],
 "firma_ubic": [
-"Ubicación: %s",
-"Location: %s",
-"Localização: %s"
+"Ubicación: %1$s",
+"Location: %1$s",
+"Localização: %1$s"
 ],
 "firma_sin_ubic": [
 "Ubicación no disponible (GPS apagado)",
@@ -3765,9 +3765,9 @@
 "Cidades e pontos"
 ],
 "veces_usada": [
-"Usada %d veces",
-"Used %d times",
-"Usada %d vezes"
+"Usada %1$d veces",
+"Used %1$d times",
+"Usada %1$d vezes"
 ],
 "guardar_habitual": [
 "Guardar como habitual",

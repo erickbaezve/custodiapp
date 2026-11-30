@@ -744,7 +744,7 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="reporte_no_aceptado">The report was not sent</string>
     <string name="rol_coordinador">Coordinator</string>
     <string name="firma_por">Signature taken by: %1$s · %2$s</string>
-    <string name="firma_ubic">Location: %s</string>
+    <string name="firma_ubic">Location: %1$s</string>
     <string name="firma_sin_ubic">Location not available (GPS off)</string>
     <string name="foto_camion">Truck photo</string>
     <string name="fotos_docs_camion">Truck documents</string>
@@ -762,7 +762,7 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="rutas_usadas">Routes used in services</string>
     <string name="puntos_referencias">Checkpoints and landmarks</string>
     <string name="ciudades_puntos">Cities and points</string>
-    <string name="veces_usada">Used %d times</string>
+    <string name="veces_usada">Used %1$d times</string>
     <string name="guardar_habitual">Save as usual</string>
     <string name="estado_region">State or region</string>
     <string name="nueva_ciudad">New city</string>

@@ -744,7 +744,7 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="reporte_no_aceptado">El reporte no se envió</string>
     <string name="rol_coordinador">Coordinador</string>
     <string name="firma_por">Firma tomada por: %1$s · %2$s</string>
-    <string name="firma_ubic">Ubicación: %s</string>
+    <string name="firma_ubic">Ubicación: %1$s</string>
     <string name="firma_sin_ubic">Ubicación no disponible (GPS apagado)</string>
     <string name="foto_camion">Foto del camión</string>
     <string name="fotos_docs_camion">Documentos del camión</string>
@@ -762,7 +762,7 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="rutas_usadas">Rutas usadas en servicios</string>
     <string name="puntos_referencias">Puntos de control y referencias</string>
     <string name="ciudades_puntos">Ciudades y puntos</string>
-    <string name="veces_usada">Usada %d veces</string>
+    <string name="veces_usada">Usada %1$d veces</string>
     <string name="guardar_habitual">Guardar como habitual</string>
     <string name="estado_region">Estado o departamento</string>
     <string name="nueva_ciudad">Nueva ciudad</string>

@@ -744,7 +744,7 @@ App do escolta e do motorista. Seus relatórios, fotos e localização chegam à
     <string name="reporte_no_aceptado">O relatório não foi enviado</string>
     <string name="rol_coordinador">Coordenador</string>
     <string name="firma_por">Assinatura coletada por: %1$s · %2$s</string>
-    <string name="firma_ubic">Localização: %s</string>
+    <string name="firma_ubic">Localização: %1$s</string>
     <string name="firma_sin_ubic">Localização indisponível (GPS desligado)</string>
     <string name="foto_camion">Foto do caminhão</string>
     <string name="fotos_docs_camion">Documentos do caminhão</string>
@@ -762,7 +762,7 @@ App do escolta e do motorista. Seus relatórios, fotos e localização chegam à
     <string name="rutas_usadas">Rotas usadas em serviços</string>
     <string name="puntos_referencias">Pontos de controle e referências</string>
     <string name="ciudades_puntos">Cidades e pontos</string>
-    <string name="veces_usada">Usada %d vezes</string>
+    <string name="veces_usada">Usada %1$d vezes</string>
     <string name="guardar_habitual">Salvar como habitual</string>
     <string name="estado_region">Estado ou região</string>
     <string name="nueva_ciudad">Nova cidade</string>
