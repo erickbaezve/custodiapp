@@ -1,5 +1,6 @@
 package com.custodiapp.campo.ui.pantallas
 
+import com.custodiapp.campo.data.avisos
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -158,6 +159,23 @@ internal fun AccionesSalaServicio(e: Estado, s: Servicio, aviso: SnackbarHostSta
     }
     Destinatarios(e, s, aviso)
     if (avisoVia) DialogoAviso(e, s, aviso) { avisoVia = false }
+    var avisoEd by remember { mutableStateOf<org.json.JSONObject?>(null) }; var avisoQuitar by remember { mutableStateOf<org.json.JSONObject?>(null) }
+    avisoEd?.let { a -> DialogoAviso(e, s, aviso, a) { avisoEd = null } }
+    avisoQuitar?.let { a -> com.custodiapp.campo.ui.DialogoAncho(onDismissRequest = { avisoQuitar = null }, title = { Text(stringResource(R.string.aviso_quitar_q)) }, text = { Text(a.optString("texto")) },
+        confirmButton = { TextButton({ Campo.avisoCambiar(s, a.optString("t"), null); avisoQuitar = null; alc.launch { aviso.showSnackbar(ctx.getString(R.string.aviso_quitado)) } }) { Text(stringResource(R.string.quitar)) } },
+        dismissButton = { TextButton({ avisoQuitar = null }) { Text(stringResource(R.string.cancelar)) } }) }
+    // 1.5.36 (pedido del dueño): los avisos de vía de la sala se corrigen o se quitan aquí
+    val avs = s.avisos()
+    if (avs.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 6.dp)) { avs.forEach { a -> val crit = a.optString("nivel") == "crit"
+        androidx.compose.material3.Card(colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = if (crit) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.tertiaryContainer), shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(12.dp)) {
+                Text(stringResource(R.string.aviso_via) + (a.optString("lugar").takeIf { it.isNotBlank() }?.let { " · $it" } ?: ""), style = MaterialTheme.typography.titleSmall)
+                Text(a.optString("texto"), style = MaterialTheme.typography.bodyMedium)
+                Text(a.optString("por") + " · " + com.custodiapp.campo.data.fechaHora(a.optString("t"), ctx) + (if (a.optString("editado").isNotBlank()) " · " + stringResource(R.string.aviso_editado) else ""), style = MaterialTheme.typography.labelSmall)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton({ avisoEd = a }) { Icon(Icons.Rounded.Edit, null, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text(stringResource(R.string.editar)) }
+                    TextButton({ avisoQuitar = a }) { Icon(Icons.Rounded.Delete, null, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text(stringResource(R.string.quitar)) } }
+            } } } }
     if (editar) DialogoNuevoServicio(e, aviso, s) { editar = false }
     if (etiquetas) DialogoEtiquetas(e, s) { etiquetas = false }
     if (borrar) com.custodiapp.campo.ui.DialogoAncho(onDismissRequest = { borrar = false }, icon = { Icon(Icons.Rounded.Delete, null, tint = Tono.rojo) },
@@ -260,19 +278,20 @@ private fun DialogoDestinatario(x: JSONObject?, cerrar: () -> Unit, listo: (Stri
 /** Aviso de vía (saveAviso de la web): texto, a la altura de, importancia y, si se quiere, a todos los servicios en curso de la misma ruta. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DialogoAviso(e: Estado, s: Servicio, aviso: SnackbarHostState, cerrar: () -> Unit) {
+internal fun DialogoAviso(e: Estado, s: Servicio, aviso: SnackbarHostState, editar: org.json.JSONObject? = null, cerrar: () -> Unit) {
     val alc = rememberCoroutineScope(); val ctx = LocalContext.current
-    var texto by remember { mutableStateOf("") }; var lugar by remember { mutableStateOf("") }; var nivel by remember { mutableStateOf("prec") }; var todos by remember { mutableStateOf(false) }
-    com.custodiapp.campo.ui.DialogoAncho(onDismissRequest = cerrar, icon = { Icon(Icons.Rounded.Warning, null, tint = Tono.naranja) }, title = { Text(stringResource(R.string.aviso_via)) },
+    var texto by remember { mutableStateOf(editar?.optString("texto").orEmpty()) }; var lugar by remember { mutableStateOf(editar?.optString("lugar").orEmpty()) }; var nivel by remember { mutableStateOf(editar?.optString("nivel")?.ifBlank { null } ?: "prec") }; var todos by remember { mutableStateOf(false) }
+    com.custodiapp.campo.ui.DialogoAncho(onDismissRequest = cerrar, icon = { Icon(Icons.Rounded.Warning, null, tint = Tono.naranja) }, title = { Text(stringResource(if (editar != null) R.string.aviso_corregir else R.string.aviso_via)) },
         text = { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(texto, { texto = it.take(500) }, label = { Text(stringResource(R.string.aviso_texto)) }, placeholder = { Text(stringResource(R.string.aviso_ej)) }, minLines = 3, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(lugar, { lugar = it }, label = { Text(stringResource(R.string.aviso_lugar)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             Text(stringResource(R.string.importancia), style = MaterialTheme.typography.labelLarge)
             val N = listOf("info" to R.string.nivel_info, "prec" to R.string.nivel_prec, "crit" to R.string.nivel_crit)
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) { N.forEachIndexed { i, (k, r) -> SegmentedButton(nivel == k, { nivel = k }, SegmentedButtonDefaults.itemShape(i, N.size)) { Text(stringResource(r), maxLines = 1) } } }
-            Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(todos, { todos = it }); Text(stringResource(R.string.aviso_todos), style = MaterialTheme.typography.bodyMedium) }
+            if (editar == null) Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(todos, { todos = it }); Text(stringResource(R.string.aviso_todos), style = MaterialTheme.typography.bodyMedium) }
         } },
-        confirmButton = { TextButton({ if (texto.isNotBlank()) { val n = Campo.avisoVia(serviciosParaAviso(e.docs, s, todos), texto, lugar, nivel); cerrar(); alc.launch { aviso.showSnackbar(ctx.getString(R.string.aviso_enviado, n)) } } }, enabled = texto.isNotBlank()) { Text(stringResource(R.string.enviar)) } },
+        confirmButton = { if (editar != null) TextButton({ if (texto.isNotBlank()) { Campo.avisoCambiar(s, editar.optString("t"), texto, lugar, nivel); cerrar(); alc.launch { aviso.showSnackbar(ctx.getString(R.string.aviso_corregido)) } } }, enabled = texto.isNotBlank()) { Text(stringResource(R.string.guardar)) }
+            else TextButton({ if (texto.isNotBlank()) { val n = Campo.avisoVia(serviciosParaAviso(e.docs, s, todos), texto, lugar, nivel); cerrar(); alc.launch { aviso.showSnackbar(ctx.getString(R.string.aviso_enviado, n)) } } }, enabled = texto.isNotBlank()) { Text(stringResource(R.string.enviar)) } },
         dismissButton = { TextButton(cerrar) { Text(stringResource(R.string.cancelar)) } })
 }
 

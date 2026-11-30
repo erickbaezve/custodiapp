@@ -154,7 +154,11 @@ function crep_firma($r, $IM) {
 /* 1.9.82: galería de fotos dentro del correo (2 por fila, se apilan en el celular) */
 function crep_galeria($urls) {
     if (!$urls) return '';
-    $o = ''; foreach (array_chunk($urls, 2) as $par) { $o .= '<tr>'; foreach ($par as $u) $o .= '<td class="cs" width="50%" valign="top" style="padding:4px"><a href="' . crep_e($u) . '" style="text-decoration:none"><img src="' . crep_e($u) . '" width="280" alt="Foto del reporte" style="display:block;width:100%;max-width:280px;height:auto;border-radius:8px;border:0"></a></td>'; if (count($par) < 2) $o .= '<td class="cs" width="50%"></td>'; $o .= '</tr>'; }
+    // 1.9.107 (captura del dueño: con una sola foto quedaba un hueco a la derecha): la foto sola (o la última impar) va a todo el ancho
+    $o = ''; foreach (array_chunk($urls, 2) as $par) { $o .= '<tr>';
+        if (count($par) < 2) $o .= '<td colspan="2" valign="top" style="padding:4px"><a href="' . crep_e($par[0]) . '" style="text-decoration:none"><img src="' . crep_e($par[0]) . '" width="568" alt="Foto del reporte" style="display:block;width:100%;max-width:568px;height:auto;border-radius:8px;border:0"></a></td>';
+        else foreach ($par as $u) $o .= '<td class="cs" width="50%" valign="top" style="padding:4px"><a href="' . crep_e($u) . '" style="text-decoration:none"><img src="' . crep_e($u) . '" width="280" alt="Foto del reporte" style="display:block;width:100%;max-width:280px;height:auto;border-radius:8px;border:0"></a></td>';
+        $o .= '</tr>'; }
     return '<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-top:6px;table-layout:fixed">' . $o . '</table>';
 }
 function crep_imgs_servidor($s, $r, $tipoE) {

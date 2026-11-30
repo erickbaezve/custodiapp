@@ -731,4 +731,9 @@ App do escolta e do motorista. Seus relatórios, fotos e localização chegam à
     <string name="mapa_guardando">Salvando o mapa da rota para usar sem sinal…</string>
     <string name="mapa_listo">Mapa da rota salvo: pode navegar sem sinal</string>
     <string name="mapa_sin">Não foi possível salvar o mapa da rota (sem sinal ou sem local de saída e entrega). Tentará de novo.</string>
+    <string name="aviso_corregir">Corrigir aviso de via</string>
+    <string name="aviso_corregido">Aviso corrigido. O custódio recebeu o texto novo.</string>
+    <string name="aviso_quitado">Aviso removido.</string>
+    <string name="aviso_quitar_q">Remover este aviso de via?</string>
+    <string name="aviso_editado">corrigido</string>
 </resources>

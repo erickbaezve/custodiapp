@@ -235,6 +235,7 @@ P = [
     ("1.9.105: custodios y choferes entran con passkey y la registran en Mis datos", ["node", "pruebas/v19105_passkey_custodio.js"]),
     ("1.9.106: enlace del servicio para descargar informe y cumplido (se crea si falta)", ["node", "pruebas/v19106_enlace_servicio.js"]),
     ("1.9.107: un reporte se revisa una sola vez en cualquier plataforma; «en el punto de salida» compartido", ["node", "pruebas/v19107_revision_unica.js"]),
+    ("1.9.107: avisos de vía editables y foto sola del correo a todo el ancho", ["php", "pruebas/v19107_avisos_fotos.php", str(srv)]),
     ("1.9.104: etiquetas adhesivas de 10 × 15 cm en la web (PDF por bulto)", ["node", "pruebas/v19104_etiquetas.js"]),
     ("1.9.96: la ruta larga se aligera para que la navegación llegue rápido", ["php", "pruebas/v1996_nav_aligerar.php", str(srv)]),
     ("1.9.91: fotos más livianas: el sello usa la calidad de Configuración (no 85 %) y las fotos suben de a 3", ["php", "pruebas/v1991_fotos_livianas.php", str(srv)]),

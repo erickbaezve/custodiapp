@@ -731,4 +731,9 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="mapa_guardando">Guardando el mapa de la ruta para usarlo sin señal…</string>
     <string name="mapa_listo">Mapa de la ruta guardado: puede navegar sin señal</string>
     <string name="mapa_sin">No se pudo guardar el mapa de la ruta (sin señal o sin ubicación de salida y entrega). Se intentará de nuevo.</string>
+    <string name="aviso_corregir">Corregir aviso de vía</string>
+    <string name="aviso_corregido">Aviso corregido. El custodio recibió el texto nuevo.</string>
+    <string name="aviso_quitado">Aviso quitado.</string>
+    <string name="aviso_quitar_q">¿Quitar este aviso de vía?</string>
+    <string name="aviso_editado">corregido</string>
 </resources>

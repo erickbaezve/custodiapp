@@ -301,6 +301,17 @@ object Campo {
         }
         pronto(); return L.size
     }
+    /** 1.5.36: corregir (texto != null) o quitar (texto == null) un aviso de vía; al corregir, el custodio recibe el texto nuevo por el chat. */
+    fun avisoCambiar(s: Servicio, t: String, texto: String?, lugar: String = "", nivel: String = "prec") {
+        val v = s.d.optJSONArray("avisos") ?: org.json.JSONArray(); val A = org.json.JSONArray()
+        for (i in 0 until v.length()) { val a = v.optJSONObject(i) ?: continue
+            if (a.optString("t") != t) { A.put(a); continue }
+            if (texto != null) A.put(JSONObject(a.toString()).put("texto", texto.trim().take(500)).put("lugar", lugar.trim()).put("nivel", nivel).put("editado", ahoraIso()).put("editadoPor", almacen.nombre)) }
+        encolarDoc("update", "servicios/${s.id}", JSONObject().put("avisos", A))
+        val cid = s.d.optJSONObject("escolta")?.optString("escId").orEmpty()
+        if (texto != null && cid.isNotEmpty() && !s.d.optBoolean("sinEscolta")) enviarChatSala(cid, "⚠ AVISO DE VÍA (corregido)" + (if (lugar.isNotBlank()) " (" + lugar.trim() + ")" else "") + ": " + texto.trim())
+        pronto()
+    }
     /** Acceso a la app para un custodio o chofer (entra con su documento): r=escolta_habilitar, el mismo de la web. */
     suspend fun habilitarAcceso(escoltaId: String, x: JSONObject, chofer: Boolean): JSONObject = api.post("escolta_habilitar", JSONObject().put("rol", "escolta").put("escoltaId", escoltaId)
         .put("nombre", x.optString("nombre")).put("documento", x.optString("cedula")).put("docTipo", x.optString("docTipo")).put("tel", x.optString("tel")).put("correo", x.optString("correo"))

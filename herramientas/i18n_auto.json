@@ -27288,5 +27288,45 @@
 "Ese reporte lo está revisando otra persona.",
 "Someone else is reviewing that report.",
 "Outra pessoa está revisando esse relatório."
+],
+[
+"corregido",
+"corrected",
+"corrigido"
+],
+[
+"Corregir aviso de vía",
+"Correct road notice",
+"Corrigir aviso de via"
+],
+[
+"Aviso corregido.",
+"Notice corrected.",
+"Aviso corrigido."
+],
+[
+"Aviso quitado.",
+"Notice removed.",
+"Aviso removido."
+],
+[
+"Ese aviso ya no existe.",
+"That notice no longer exists.",
+"Esse aviso não existe mais."
+],
+[
+"¿Quitar este aviso de vía? Deja de verse en el servicio y en el panel del custodio.",
+"Remove this road notice? It will no longer show on the service or the custodian's panel.",
+"Remover este aviso de via? Deixa de aparecer no serviço e no painel do custódio."
+],
+[
+"Editar",
+"Edit",
+"Editar"
+],
+[
+"⚠ AVISO DE VÍA (corregido)",
+"⚠ ROAD NOTICE (corrected)",
+"⚠ AVISO DE VIA (corrigido)"
 ]
 ]

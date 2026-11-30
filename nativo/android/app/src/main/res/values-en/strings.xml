@@ -731,4 +731,9 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="mapa_guardando">Saving the route map for use without signal…</string>
     <string name="mapa_listo">Route map saved: you can navigate without signal</string>
     <string name="mapa_sin">Could not save the route map (no signal or no pickup/delivery location). It will retry.</string>
+    <string name="aviso_corregir">Correct road notice</string>
+    <string name="aviso_corregido">Notice corrected. The custodian received the new text.</string>
+    <string name="aviso_quitado">Notice removed.</string>
+    <string name="aviso_quitar_q">Remove this road notice?</string>
+    <string name="aviso_editado">corrected</string>
 </resources>

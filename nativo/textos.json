@@ -3608,5 +3608,30 @@
 "No se pudo guardar el mapa de la ruta (sin señal o sin ubicación de salida y entrega). Se intentará de nuevo.",
 "Could not save the route map (no signal or no pickup/delivery location). It will retry.",
 "Não foi possível salvar o mapa da rota (sem sinal ou sem local de saída e entrega). Tentará de novo."
+],
+"aviso_corregir": [
+"Corregir aviso de vía",
+"Correct road notice",
+"Corrigir aviso de via"
+],
+"aviso_corregido": [
+"Aviso corregido. El custodio recibió el texto nuevo.",
+"Notice corrected. The custodian received the new text.",
+"Aviso corrigido. O custódio recebeu o texto novo."
+],
+"aviso_quitado": [
+"Aviso quitado.",
+"Notice removed.",
+"Aviso removido."
+],
+"aviso_quitar_q": [
+"¿Quitar este aviso de vía?",
+"Remove this road notice?",
+"Remover este aviso de via?"
+],
+"aviso_editado": [
+"corregido",
+"corrected",
+"corrigido"
 ]
 }

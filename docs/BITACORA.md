@@ -18,7 +18,11 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 - **App 1.5.36**: `textosMinuta` (igual a `turnoTextos` de la web); `enOrigen` con `enSalida`; `MapaSinSenal` (ruta de `nav_ruta` en archivo y mosaicos zoom 11–15 del corredor, tope 2500) y la navegación usa la ruta guardada sin señal; aviso «Mapa de la ruta guardado».
 - **Paradas**: ya iguales en todos (1.9.106: `paradaProx` con la parada activa en web y app; la sala usa la misma función).
 - **PDF (capturas del dueño: textos encimados y fuera del margen en trazabilidad, cumplido y reporte)**: el documento se dibuja como imagen (SVG) y ahí no están las fuentes web: en el teléfono la letra salía más ancha y el texto se pasaba de las alturas fijas copiadas. Ahora `pdfFuentes` pone Arial/Courier (del sistema) antes de medir y `pdfClonarEstilos` no copia la altura calculada de los cuadros con texto. Además: franja azul de la trazabilidad con ajuste de línea, título «TRAZABILIDAD GPS» sin partirse, filas de paradas y de novedades del cumplido con columnas que no se montan.
-- **Pruebas**: `v19107_revision_unica.js` 9/9; app `Minuta1536Test` 3/3.
+- **Avisos de vía** (pedido del dueño: «lo escribí mal y no lo pude editar»): Editar y Quitar en la web (`data-avedit`, `data-avdel`, `avisoEditarGuardar`) y en la app de la sala (lista de avisos en el servicio, `Campo.avisoCambiar`); al corregir, el custodio recibe «⚠ AVISO DE VÍA (corregido)» por el chat. App 1.5.37.
+- **Correo**: una foto sola (o la última impar) va a todo el ancho (`crep_galeria`); antes quedaba un hueco a la derecha.
+- **Revisión de diseños**: los 12 correos (clásico y A–E, novedad y cumplido) a 390 px sin nada que se salga; PDF del cumplido y del reporte del enlace público revisados; prueba `v199_pdf_carta.js` 24/24.
+- **Problema**: un cambio en el formulario del aviso dejó un error de sintaxis en `app.js` y la suite falló en todas las pruebas de la web; se corrigió y se comprueba la sintaxis de `app.js` antes de lanzar la suite.
+- **Pruebas**: `v19107_revision_unica.js` 9/9; `v19107_avisos_fotos.php` 4/4; app `Minuta1536Test` 3/3.
 - **Pendiente**: OpenStreetMap no permite descargas masivas de mosaicos; con muchos camiones conviene un servidor de mapas propio (se puede configurar como el de rutas).
 
 ## Servidor 1.9.106 + app 1.5.35 · 29 de noviembre de 2026 (Claude) — Reanudar marcha en todos lados, cumplido siempre, horas de paradas

@@ -11,8 +11,8 @@ android {
         applicationId = "com.custodiapp.campo"
         minSdk = 26
         targetSdk = 37
-        versionCode = 55
-        versionName = "1.5.36"
+        versionCode = 56
+        versionName = "1.5.37"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     // 1.5.29: la app se firma siempre con la misma llave (firma/custodiapp.keystore, no va al repositorio; el dueño guarda una copia).
