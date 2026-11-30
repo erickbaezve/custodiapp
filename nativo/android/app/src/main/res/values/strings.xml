@@ -739,4 +739,7 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="baja_titulo">Este correo se dio de baja</string>
     <string name="baja_texto">%1$s se dio de baja el %2$s con el enlace «Dejar de recibir estos correos». ¿Agregarlo igual? Hágalo solo si la persona lo pidió.</string>
     <string name="agregar_igual">Agregar igual</string>
+    <string name="reanudar_espera">Esperando aprobación</string>
+    <string name="parada_espera">Este reporte de la parada ya lo envió %1$s y está esperando aprobación de la sala. Espere; no hace falta enviarlo otra vez.</string>
+    <string name="reporte_no_aceptado">El reporte no se envió</string>
 </resources>

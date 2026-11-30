@@ -229,7 +229,9 @@ object Campo {
             val listos = ops.filter { it.optString("k") != "foto" && pend.none { p -> it.optJSONObject("data")?.toString()?.contains(p) == true } }.take(200)
             val r = api.post("sync", JSONObject().put("cursor", almacen.cursor).put("ops", JSONArray(listos.map { JSONObject().put("id", it.getString("id")).put("k", it.getString("k")).put("path", it.getString("path")).put("data", it.opt("data")).put("t", it.opt("t")) })))
             val ok = mutableSetOf<String>()
-            r.optJSONArray("resultados")?.let { a -> for (i in 0 until a.length()) { val x = a.getJSONObject(i); if (!x.optBoolean("retry")) ok += x.optString("id") } }
+            r.optJSONArray("resultados")?.let { a -> for (i in 0 until a.length()) { val x = a.getJSONObject(i); if (!x.optBoolean("retry")) ok += x.optString("id")
+                // 1.5.38: si el servidor no aceptó el reporte (p. ej. «ya hay un Reanudar marcha de esta parada esperando aprobación»), se le dice a la persona
+                if (!x.optBoolean("ok", true) && !x.optBoolean("retry") && x.optString("error").isNotBlank()) appCtx?.let { c -> try { Vigia.notificar(c, 7300 + i, c.getString(com.custodiapp.campo.R.string.reporte_no_aceptado), x.optString("error")) } catch (e: Exception) {} } } }
             if (ok.isNotEmpty()) almacen.quitarDeCola(ok)
             // 3) documentos: el custodio recibe siempre su conjunto completo
             val docs = r.optJSONArray("docs") ?: JSONArray()

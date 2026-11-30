@@ -739,4 +739,7 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="baja_titulo">This email unsubscribed</string>
     <string name="baja_texto">%1$s unsubscribed on %2$s using the “Stop receiving these emails” link. Add it anyway? Only do it if the person asked for it.</string>
     <string name="agregar_igual">Add anyway</string>
+    <string name="reanudar_espera">Awaiting approval</string>
+    <string name="parada_espera">%1$s already sent this stop report and it is awaiting the control room\'s approval. Please wait; no need to send it again.</string>
+    <string name="reporte_no_aceptado">The report was not sent</string>
 </resources>

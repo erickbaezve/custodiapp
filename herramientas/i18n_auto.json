@@ -27368,5 +27368,105 @@
 "Reactivado por",
 "Reactivated by",
 "Reativado por"
+],
+[
+"Esperando aprobación",
+"Awaiting approval",
+"Aguardando aprovação"
+],
+[
+"Ya lo envió",
+"Already sent by",
+"Já enviado por"
+],
+[
+"Ya se registró ",
+"Already recorded: ",
+"Já registrado: "
+],
+[
+" de esa parada (",
+" of that stop (",
+" dessa parada ("
+],
+[
+"). No hace falta enviarlo otra vez.",
+"). No need to send it again.",
+"). Não precisa enviar de novo."
+],
+[
+"Ya hay un reporte de ",
+" There is already a report of ",
+"Já existe um relatório de "
+],
+[
+" de esa parada esperando aprobación (lo envió ",
+" of that stop awaiting approval (sent by ",
+" dessa parada aguardando aprovação (enviado por "
+],
+[
+"). Espere a que la sala lo apruebe.",
+"). Wait for the control room to approve it.",
+"). Aguarde a sala aprovar."
+],
+[
+"la salida (reanudar marcha)",
+"the departure (resume trip)",
+"a saída (retomar viagem)"
+],
+[
+"la llegada",
+"the arrival",
+"a chegada"
+],
+[
+"Esa parada ya la había registrado ",
+"That stop was already recorded by ",
+"Essa parada já tinha sido registrada por "
+],
+[
+": el reporte no se envió otra vez.",
+": the report was not sent again.",
+": o relatório não foi enviado de novo."
+],
+[
+": el reporte se cerró sin enviarlo otra vez.",
+": the report was closed without sending it again.",
+": o relatório foi fechado sem enviá-lo de novo."
+],
+[
+"Ya lo había registrado ",
+"Already recorded by ",
+"Já registrado por "
+],
+[
+"de esa parada esperando aprobación (lo envió",
+"of that stop awaiting approval (sent by",
+"dessa parada aguardando aprovação (enviado por"
+],
+[
+"Esa parada ya la había registrado",
+"That stop was already recorded by",
+"Essa parada já tinha sido registrada por"
+],
+[
+"Ya lo había registrado",
+"Already recorded by",
+"Já registrado por"
+],
+[
+"Ya se registró",
+"Already recorded:",
+"Já registrado:"
+],
+[
+"de esa parada (",
+"of that stop (",
+"dessa parada ("
+],
+[
+"Ya hay un reporte de",
+"There is already a report of",
+"Já existe um relatório de"
 ]
 ]

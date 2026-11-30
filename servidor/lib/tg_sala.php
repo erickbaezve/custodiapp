@@ -217,6 +217,17 @@ function tgs_nov_txt($r) {
 /* publica el reporte en el servicio, actualiza su resumen, dispara los avisos de salida/entrega y envía el correo. Devuelve [id, correo] */
 /* 1.9.89: la marca manual de una parada (llegó / salió), igual que extraServicio() de la app, para reportes aprobados o publicados por Telegram */
 function tgs_pnom($p) { return (string) (($p['nombre'] ?? '') ?: ($p['n'] ?? '')); }
+/* 1.9.107 (pedido del dueño: «en una parada el chofer marca el reinicio, la sala también y el custodio también; con uno basta»):
+   una llegada o una salida de parada se registra una sola vez. parada_ya_hecha: ya quedó en el servicio; parada_pend_otro: otro
+   del servicio ya la envió y espera aprobación. El servicio guarda paradaPend para que todas las apps muestren «esperando aprobación». */
+function parada_ya_hecha($s, $pa) { $i = (int) ($pa['i'] ?? -1); if ($i < 0) return null; $E = array_values((array) ($s['paradasEst'] ?? [])); $e = (array) ($E[$i] ?? []);
+    if (($pa['a'] ?? '') === 'salio') return !empty($e['salio']) ? (string) (($e['porS'] ?? '') ?: 'otra persona') : null;
+    return (!empty($e['llego']) && empty($e['salio'])) ? (string) (($e['por'] ?? '') ?: 'otra persona') : null; }
+function parada_pend_otro($s, $pa, $excluir = '') { $p = (array) ($s['paradaPend'] ?? []);
+    if (!$p || ($p['path'] ?? '') === $excluir || (int) ($p['i'] ?? -9) !== (int) ($pa['i'] ?? -1) || ($p['a'] ?? '') !== ($pa['a'] ?? '')) return null;
+    $d = doc_get((string) ($p['path'] ?? '')); return ($d && ($d['rev'] ?? '') === 'pendiente') ? (string) (($p['por'] ?? '') ?: 'otra persona') : null; }
+function parada_pend_limpiar($path, $d) { $sid = preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($d['servicioId'] ?? '')); if ($sid === '') return;
+    $s = doc_get('servicios/' . $sid); if ($s && (($s['paradaPend']['path'] ?? '') === $path)) { unset($s['paradaPend']); doc_put('servicios/' . $sid, $s, 'servidor'); } }
 function tgs_parada_marcar($s, $rep) {
     $pa = $rep['parada'] ?? null; if (!is_array($pa) || !in_array($pa['a'] ?? '', ['llego', 'salio'], true)) return [];
     $P = array_values((array) ($s['paradasP'] ?? [])); $E = array_values((array) ($s['paradasEst'] ?? [])); $pi = (int) ($pa['i'] ?? -1); $n = (string) ($pa['n'] ?? '');
@@ -310,6 +321,9 @@ function tgs_aprobar($path, $d, $u, $canal = 'Telegram') { $suf = $canal !== '' 
     $pfa = doc_get('perfiles/' . ($u['uid'] ?? '')) ?: []; if (($pfa['rol'] ?? '') === 'operador' && (($pfa['permisos']['aprobar'] ?? true) === false)) return [false, 'No tiene permiso para aprobar reportes.']; // 1.9.62
     if (!tgs_reclamar($path, (string) ($u['uid'] ?? ''))) return [false, 'Ese reporte lo está revisando otra persona.'];
     $d = doc_get($path) ?: $d; if (($d['rev'] ?? '') !== 'pendiente') { tgs_soltar($path); return [false, 'Ese reporte ya fue revisado.']; }
+    // 1.9.107: la parada ya la registró otro (la sala, el chofer o el custodio): no se publica dos veces; el reporte queda «no enviado» con el motivo
+    if (is_array($d['parada'] ?? null) && ($sv0 = doc_get('servicios/' . ($d['servicioId'] ?? ''))) && ($q0 = parada_ya_hecha($sv0, $d['parada']))) {
+        tgs_soltar($path); tgs_rechazar($path, $d, $u, 'Ya lo había registrado ' . $q0 . '.', $canal); return [false, 'Esa parada ya la había registrado ' . $q0 . ': el reporte no se envió otra vez.']; }
     try { return tgs_aprobar_1($path, $d, $u, $suf); } finally { tgs_soltar($path); }
 }
 function tgs_aprobar_1($path, $d, $u, $suf) {
@@ -320,6 +334,7 @@ function tgs_aprobar_1($path, $d, $u, $suf) {
     foreach (['presentes', 'vel', 'km', 'precision', 'fuenteGps', 'gpsQuien', 'precintosNuevos', 'recibe', 'recibeNombre', 'recibeDoc', 'recibeDocTipo', 'entregaTipo', 'entregaDet', 'firma', 'parada'] as $k) if (isset($d[$k]) && $d[$k] !== '' && $d[$k] !== null) $rep[$k] = $d[$k];
     if ($rep['ubicacion'] === '') return [false, 'El reporte no tiene ubicación: revíselo en la app.'];
     try { [$rid, $co] = tgs_publicar($sid, $s, $rep, $u['uid']); } catch (DomainException $e) { return [false, $e->getMessage()]; }
+    parada_pend_limpiar($path, $d);
     doc_put($path, array_merge($d, ['rev' => 'aprobado', 'revisadoPor' => $u['uid'], 'revisadoNombre' => $u['nombre'] . $suf, 'revisadoEn' => gmdate('Y-m-d\TH:i:s.v\Z'), 'reporteId' => $rid, 'editadoAlAprobar' => false]), $u['uid']);
     try { require_once __DIR__ . '/tg_mas.php'; tgm_avisar_revision(doc_get($path) ?: []); } catch (Throwable $e) {} // 1.9.35
     try { auditar('reporte_aprobado_tg', ($d['numero'] ?? '') . ' · ' . ($d['novedadTipo'] ?? ''), $u['uid']); } catch (Throwable $e) {}
@@ -332,7 +347,7 @@ function tgs_rechazar($path, $d, $u, $motivo, $canal = 'Telegram') { $suf = $can
     doc_put($path, array_merge($d, ['rev' => 'rechazado', 'motivo' => $motivo, 'revisadoPor' => $u['uid'], 'revisadoNombre' => $u['nombre'] . $suf, 'revisadoEn' => gmdate('Y-m-d\TH:i:s.v\Z')]), $u['uid']);
     try { require_once __DIR__ . '/tg_mas.php'; tgm_avisar_revision(doc_get($path) ?: []); } catch (Throwable $e) {} // 1.9.35
     try { auditar('reporte_rechazado_tg', ($d['numero'] ?? '') . ' · ' . $motivo, $u['uid']); } catch (Throwable $e) {}
-    tgs_soltar($path); return true;
+    parada_pend_limpiar($path, $d); tgs_soltar($path); return true;
 }
 function tgs_aviso_toca($path, $d) { if (empty($d['convoyGrupo'])) return true; $G = tgs_convoy_pend((string) $d['convoyGrupo']); if (count($G) < 2) return true; ksort($G); return array_key_first($G) === $path; }
 /* aviso al instante a la sala vinculada cuando llega un reporte por aprobar (desde la app o desde Telegram) */

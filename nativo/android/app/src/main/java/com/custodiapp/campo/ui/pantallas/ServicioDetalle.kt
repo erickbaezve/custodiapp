@@ -135,6 +135,9 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
     androidx.compose.runtime.LaunchedEffect(sid, s.estado) { if (s.estado != "entregado" && com.custodiapp.campo.data.MapaSinSenal.extremos(e.docs, s) != null) {
         if (com.custodiapp.campo.data.MapaSinSenal.estado[sid] != "listo") mapaEst = "guardando"
         com.custodiapp.campo.data.MapaSinSenal.precargar(ctx, e.docs, s); mapaEst = com.custodiapp.campo.data.MapaSinSenal.estado[sid] } }
+    // 1.5.38: si otro del servicio (o yo) ya envió esta llegada o salida de parada y espera aprobación, el botón lo dice y no deja repetirla
+    val paradaEspera = s.d.optJSONObject("paradaPend")?.takeIf { p -> com.custodiapp.campo.data.paradaProx(s)?.let { (i, a) -> p.optInt("i", -9) == i && p.optString("a") == a } == true }
+    val msgEspera = paradaEspera?.let { stringResource(R.string.parada_espera, it.optString("por").ifBlank { "—" }) }.orEmpty()
     val msgOk = stringResource(R.string.panico_enviado); val msgMal = stringResource(R.string.panico_error)
     val precOk = stringResource(R.string.precinto_ok, "%s"); val precMal = stringResource(R.string.precinto_mal, "%s")
     val lista = androidx.compose.foundation.lazy.rememberLazyListState(); val desp = androidx.compose.material3.TopAppBarDefaults.pinnedScrollBehavior()
@@ -147,8 +150,8 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
                 val (fF, eF) = com.custodiapp.campo.ui.rememberRebote()
                 val paso = com.custodiapp.campo.data.modoReporte(s, props)
                 androidx.compose.material3.MediumExtendedFloatingActionButton(
-                    text = { Text(stringResource(when (paso) { "REPORTE" -> R.string.enviar_reporte_btn; "PARADA" -> R.string.reanudar_marcha; "INICIO" -> R.string.iniciar_ruta; else -> R.string.fab_en_salida }), maxLines = 1, style = MaterialTheme.typography.titleMediumEmphasized) },
-                    icon = { Icon(when (paso) { "ESPERA" -> Icons.Rounded.HourglassTop; "INICIO", "PARADA" -> Icons.Rounded.PlayArrow; else -> Icons.Rounded.Send }, null) }, onClick = { reportar(Modo.valueOf(paso)) }, expanded = fabAbierto,
+                    text = { Text(if (paso == "PARADA" && paradaEspera != null) stringResource(R.string.reanudar_espera) else stringResource(when (paso) { "REPORTE" -> R.string.enviar_reporte_btn; "PARADA" -> R.string.reanudar_marcha; "INICIO" -> R.string.iniciar_ruta; else -> R.string.fab_en_salida }), maxLines = 1, style = MaterialTheme.typography.titleMediumEmphasized) },
+                    icon = { Icon(when (paso) { "ESPERA" -> Icons.Rounded.HourglassTop; "INICIO", "PARADA" -> Icons.Rounded.PlayArrow; else -> Icons.Rounded.Send }, null) }, onClick = { if (paso == "PARADA" && paradaEspera != null) alc.launch { aviso.showSnackbar(msgEspera) } else reportar(Modo.valueOf(paso)) }, expanded = fabAbierto,
                     // 1.4.0: el botón de abajo sigue la secuencia: «Ya estoy en el punto de salida» (naranja) → «Iniciar ruta» (azul) → «Enviar reporte»
                     containerColor = when (paso) { "ESPERA", "PARADA" -> com.custodiapp.campo.ui.Tono.naranja; "INICIO" -> com.custodiapp.campo.ui.Tono.azul; else -> com.custodiapp.campo.ui.Tono.morado },
                     contentColor = androidx.compose.ui.graphics.Color.White,
@@ -235,7 +238,7 @@ fun PantallaServicio(e: Estado, sid: String, volver: () -> Unit, historial: () -
                             val pend = entregaPendiente(s, props)
                             Accion(Icons.Rounded.CheckCircle, stringResource(if (pend) R.string.entrega_pendiente else R.string.registrar_entrega), activo = !pend, color = "entrega") { reportar(Modo.ENTREGA) }
                             // 1.3.1: con paradas programadas, un botón «Paradas · n/N» abre la hoja con todas y sus botones; sin paradas, «Registrar parada»
-                            if (s.paradas.isNotEmpty()) BotonParadas(s, enRuta) { reportar(Modo.PARADA) }
+                            if (s.paradas.isNotEmpty()) BotonParadas(s, enRuta) { if (paradaEspera != null) alc.launch { aviso.showSnackbar(msgEspera) } else reportar(Modo.PARADA) }
                             else Accion(Icons.Rounded.LocalParking, stringResource(R.string.registrar_parada), color = "ruta") { reportar(Modo.PARADA) }
                         }
                         // «Escanear precinto» ya no va suelto: se verifica en la entrega («Precintos al llegar») y al cambiarlo en un reporte

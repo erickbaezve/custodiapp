@@ -11409,6 +11409,29 @@
         }
       }
     },
+    "parada_espera": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ already sent this stop report and it is awaiting the control room's approval. Please wait; no need to send it again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este reporte de la parada ya lo envió %1$@ y está esperando aprobación de la sala. Espere; no hace falta enviarlo otra vez."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ já enviou este relatório da parada e ele aguarda aprovação da sala. Aguarde; não precisa enviá-lo de novo."
+          }
+        }
+      }
+    },
     "parada_hecha": {
       "extractionState": "manual",
       "localizations": {
@@ -12950,6 +12973,29 @@
         }
       }
     },
+    "reanudar_espera": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Awaiting approval"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esperando aprobación"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aguardando aprovação"
+          }
+        }
+      }
+    },
     "reanudar_marcha": {
       "extractionState": "manual",
       "localizations": {
@@ -13613,6 +13659,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enviar relatório de início de rota"
+          }
+        }
+      }
+    },
+    "reporte_no_aceptado": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The report was not sent"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El reporte no se envió"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O relatório não foi enviado"
           }
         }
       }

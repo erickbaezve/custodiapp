@@ -756,11 +756,21 @@ case 'sync': {
                 if ($rO === 'pendiente' && in_array($rN, ['aprobado', 'rechazado'], true)) { require_once __DIR__ . '/../lib/tg_sala.php'; $tu = tgs_turno($path);
                     if ($tu && $tu[1] !== '' && $tu[1] !== $u['id'] && time() - $tu[0] <= 120) throw new DomainException('Ese reporte lo está revisando otra persona.'); $rvSoltar = true; }
             }
+            // 1.9.107: llegada o salida de parada una sola vez: si ya quedó registrada o la envió otro y espera aprobación, se avisa que espere
+            $parPend = null;
+            if ($old === null && $new !== null && preg_match('#^propuestas/[A-Za-z0-9_-]+/items/[A-Za-z0-9_-]+$#', $path) && is_array(a_arr($new)['parada'] ?? null) && (int) (a_arr($new)['parada']['i'] ?? -1) >= 0) {
+                require_once __DIR__ . '/../lib/tg_sala.php'; $nP = a_arr($new); $svP = doc_get('servicios/' . preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($nP['servicioId'] ?? '')));
+                $acc = ($nP['parada']['a'] ?? '') === 'salio' ? 'la salida (reanudar marcha)' : 'la llegada';
+                if ($svP && ($q = parada_ya_hecha($svP, $nP['parada']))) throw new DomainException('Ya se registró ' . $acc . ' de esa parada (' . $q . '). No hace falta enviarlo otra vez.');
+                if ($svP && ($q = parada_pend_otro($svP, $nP['parada'], $path))) throw new DomainException('Ya hay un reporte de ' . $acc . ' de esa parada esperando aprobación (lo envió ' . $q . '). Espere a que la sala lo apruebe.');
+                if ($svP) $parPend = [preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($nP['servicioId'] ?? '')), ['i' => (int) $nP['parada']['i'], 'a' => (string) $nP['parada']['a'], 'por' => (string) ($nP['porNombre'] ?? ''), 't' => (string) ($nP['t'] ?? ''), 'path' => $path]];
+            }
             // 1.9.107: reporte o propuesta nueva con la ubicación en coordenadas: se le pone el nombre del lugar (desde la web o la app sin red)
             if ($old === null && $new !== null && preg_match('#^(servicios/[A-Za-z0-9_-]+/reportes|propuestas/[A-Za-z0-9_-]+/items)/[A-Za-z0-9_-]+$#', $path)) { require_once __DIR__ . '/../lib/lugar.php';
                 $nA = a_arr($new); if (lugar_es_generico($nA['ubicacion'] ?? '')) { $nC = lugar_corregir($nA); if (($nC['ubicacion'] ?? '') !== ($nA['ubicacion'] ?? '')) { $new->ubicacion = $nC['ubicacion']; if (!empty($nC['coords']) && empty($new->coords)) $new->coords = $nC['coords']; } } }
             if (!($k === 'delete' && $old === null)) doc_put($path, $new, $u['id']);
-            if ($rvSoltar) tgs_soltar($path);
+            if ($rvSoltar) { tgs_soltar($path); parada_pend_limpiar($path, a_arr($new)); }
+            if ($parPend) { $svQ = doc_get('servicios/' . $parPend[0]); if ($svQ) { $svQ['paradaPend'] = $parPend[1]; doc_put('servicios/' . $parPend[0], $svQ, 'servidor'); } }
             // 1.9.107: «En el punto de salida» que manda el custodio o el chofer queda en el servicio, para que el otro (y la sala) vean lo mismo:
             // el botón principal es igual para todos los del servicio («Iniciar ruta»), no solo para quien mandó el reporte
             if ($old === null && $new !== null && preg_match('#^propuestas/[A-Za-z0-9_-]+/items/[A-Za-z0-9_-]+$#', $path) && (a_arr($new)['novedadTipo'] ?? '') === 'En el punto de salida, esperando la carga') {
@@ -1161,6 +1171,9 @@ case 'propuesta_tomar': {
     if (($d['rev'] ?? '') !== 'pendiente') err('Ese reporte ya fue revisado' . (!empty($d['revisadoNombre']) ? ' por ' . $d['revisadoNombre'] : '') . '.', 409);
     require_once __DIR__ . '/../lib/tg_sala.php';
     if (!tgs_reclamar($path, $u['id'], true)) err('Ese reporte lo está revisando otra persona. Intente en un momento.', 409);
+    if (is_array($d['parada'] ?? null) && ($svT = doc_get('servicios/' . ($d['servicioId'] ?? ''))) && ($qT = parada_ya_hecha($svT, $d['parada']))) {
+        tgs_soltar($path); tgs_rechazar($path, $d, ['uid' => $u['id'], 'nombre' => (string) ($u['nombre'] ?? '')], 'Ya lo había registrado ' . $qT . '.', 'web');
+        err('Esa parada ya la había registrado ' . $qT . ': el reporte se cerró sin enviarlo otra vez.', 409); }
     responder(['ok' => true]);
 }
 case 'propuesta_resolver': { // 1.9.96 (app 1.4.0): la sala aprueba o no envía desde la app un reporte del custodio (mismo camino que Telegram)

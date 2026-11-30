@@ -3648,5 +3648,20 @@
 "Agregar igual",
 "Add anyway",
 "Adicionar mesmo assim"
+],
+"reanudar_espera": [
+"Esperando aprobación",
+"Awaiting approval",
+"Aguardando aprovação"
+],
+"parada_espera": [
+"Este reporte de la parada ya lo envió %1$s y está esperando aprobación de la sala. Espere; no hace falta enviarlo otra vez.",
+"%1$s already sent this stop report and it is awaiting the control room's approval. Please wait; no need to send it again.",
+"%1$s já enviou este relatório da parada e ele aguarda aprovação da sala. Aguarde; não precisa enviá-lo de novo."
+],
+"reporte_no_aceptado": [
+"El reporte no se envió",
+"The report was not sent",
+"O relatório não foi enviado"
 ]
 }

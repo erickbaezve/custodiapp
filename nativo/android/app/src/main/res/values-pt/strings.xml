@@ -739,4 +739,7 @@ App do escolta e do motorista. Seus relatórios, fotos e localização chegam à
     <string name="baja_titulo">Este e-mail cancelou a inscrição</string>
     <string name="baja_texto">%1$s cancelou em %2$s pelo link «Deixar de receber estes e-mails». Adicionar mesmo assim? Faça isso só se a pessoa pediu.</string>
     <string name="agregar_igual">Adicionar mesmo assim</string>
+    <string name="reanudar_espera">Aguardando aprovação</string>
+    <string name="parada_espera">%1$s já enviou este relatório da parada e ele aguarda aprovação da sala. Aguarde; não precisa enviá-lo de novo.</string>
+    <string name="reporte_no_aceptado">O relatório não foi enviado</string>
 </resources>
