@@ -287,8 +287,11 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
                     val giro by androidx.compose.animation.core.animateFloatAsState(if (menuMas) 45f else 0f, androidx.compose.animation.core.spring(0.5f, 400f), label = "giro")
                     Icon(Icons.Rounded.Add, stringResource(if (sec == "chat") R.string.nuevo_chat else R.string.nuevo_servicio), Modifier.graphicsLayer { rotationZ = giro }) }
                 // 1.5.25: opciones grandes en píldora (como el menú flotante del custodio)
-                if (menuMas) androidx.compose.ui.window.Popup(alignment = Alignment.BottomEnd, offset = androidx.compose.ui.unit.IntOffset(0, with(androidx.compose.ui.platform.LocalDensity.current) { (-68).dp.roundToPx() }), onDismissRequest = { menuMas = false }, properties = androidx.compose.ui.window.PopupProperties(focusable = true)) {
-                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(4.dp)) {
+                // 1.5.40 (dueño: «al activar el botón más se corta el menú desplegable»): la ventana era del tamaño justo de las píldoras y
+                // recortaba la sombra y la animación (cada píldora entra deslizándose desde abajo). Ahora tiene margen alrededor y abajo
+                // (48 dp, más que el deslizamiento) y baja lo mismo para que las píldoras queden en su sitio, sobre el «+».
+                if (menuMas) androidx.compose.ui.window.Popup(alignment = Alignment.BottomEnd, offset = androidx.compose.ui.unit.IntOffset(with(androidx.compose.ui.platform.LocalDensity.current) { 12.dp.roundToPx() }, with(androidx.compose.ui.platform.LocalDensity.current) { (-68 + 44).dp.roundToPx() }), onDismissRequest = { menuMas = false }, properties = androidx.compose.ui.window.PopupProperties(focusable = true)) {
+                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(start = 24.dp, top = 24.dp, end = 16.dp, bottom = 48.dp)) {
                         // 1.5.39: entran con animación (escala desde el botón, deslizamiento y escalonado)
                         val opciones = listOfNotNull(Triple(R.string.nuevo_reporte, Icons.Rounded.Campaign, Tono.azul), if (Campo.puede("crearSrv")) Triple(R.string.nuevo_servicio, Icons.Rounded.LocalShipping, Tono.morado) else null)
                         opciones.forEachIndexed { idx, (t, ic, c) ->

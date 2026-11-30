@@ -33,8 +33,13 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
   - Un número viejo sin indicativo se completa con el país de la empresa al abrir el formulario (queda guardado al guardar).
   - Usado en los 7 formularios: registro de custodio/chofer/camión, Mis datos, Mi perfil, Usuarios, Clientes, Destinatarios y
     destinatarios del servicio (sala).
+- **Menú del «+» de la sala** (dueño: «al activar el botón más se corta el menú desplegable»): la ventana flotante (`Popup`) medía justo lo de
+  las píldoras (4 dp de margen) y recortaba la sombra y la animación de entrada (cada píldora sube 32 dp deslizándose y rebota al crecer).
+  Ahora la ventana tiene 24 dp de margen arriba y a los lados y 48 dp abajo, y se desplaza lo mismo para que las píldoras queden donde
+  estaban. Captura `47_menu_mas`. No se pudo capturar a mitad de la animación en Robolectric (el reloj de la prueba no la detiene): revisar
+  en el teléfono.
 - **Textos**: 24 nuevos en es/en/pt (`nativo/textos.json` → `gen_textos_nativos.py`).
-- **Pruebas**: `Catalogo1540Test` 11/11 (reglas para guardar, teléfonos con indicativo, número viejo completado al abrir, destinatarios por cliente y 7 capturas: listas, editar cliente, editar destinatario claro
+- **Pruebas**: `Catalogo1540Test` 11/11 (reglas para guardar, teléfonos con indicativo, número viejo completado al abrir, destinatarios por cliente y 8 capturas (con el menú «+» abierto): listas, editar cliente, editar destinatario claro
   y oscuro, menú del coordinador y del operador; revisadas a ojo).
 - **Versión**: app 1.5.40 (versionCode 59), firmada con la llave nueva (2B:3E…). El servidor no cambió (sigue 1.9.108).
 
