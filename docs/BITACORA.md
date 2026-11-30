@@ -35,10 +35,23 @@ porque la sesión anterior se quedó sin tokens con la suite corriendo.
 - **Pendiente**: cuando el dueño adjunte `custodiapp.keystore`, volver a firmar la 1.5.39 (o compilar con la llave en `nativo/android/firma/`)
   y entregarla. No subir la llave al repositorio.
 
-**Suite y entrega** (se completa abajo al terminar)
-- Suite completa relanzada con `zsh` instalado: en curso al escribir esto (160 pruebas OK, sin fallas hasta ahora).
-- Luego: `gen_i18n.py` + `construir_app.py` + `verificar_i18n.py` (si `app.js` cambia, repetir la suite), barrido de `rastreo.html`,
-  `empaquetar.py` → `Custodiapp-v1.9.108.zip` para el dueño.
+**Suite y entrega**
+- Corrida 1 (solo con `zsh`): 3318/3318, pero sin las 10 pruebas «MariaDB real», la de «S3 real», la de Drive con MySQL (1/7, se omite sin
+  `mariadbd` local) y un chequeo de 1.9.83 (código de barras, necesita `zbarimg`). **No vale para entregar: hay que tener todo lo de abajo.**
+- Entorno completo para la suite (como en 1.9.71):
+  - MariaDB de pruebas: `dockerd &` y `docker run -d --name rccp-maria --network host -e MARIADB_ROOT_PASSWORD=… mariadb:11 --port=3307`,
+    luego `RCC_PRUEBAS_MYSQL=127.0.0.1:3307:root:<clave>`;
+  - S3 de pruebas: `pip install --ignore-installed blinker "moto[server]"`, `INITIAL_NO_AUTH_ACTION_COUNT=4 moto_server -p 5055`,
+    crear con boto3 un usuario IAM con llave y el bucket, y `RCC_S3_PRUEBA=http://127.0.0.1:5055|<bucket>|<llave>|<secreto>`;
+  - `apt-get install -y mariadb-server zbar-tools` (y `service mariadb stop`: la prueba de Drive levanta su propio MariaDB).
+  - Las claves se generaron al momento y quedaron fuera del repositorio.
+- Corrida 3: 16 fallas, todas «MariaDB real» («El sistema aún no está instalado», SQLSTATE 2002), justo después de instalar `mariadb-server`.
+  Por separado pasaban (22/22) y en la corrida 4 no se repitió: se tomó como un fallo pasajero del entorno. Si vuelve a pasar, revisar
+  si el `mariadb` de apt quedó corriendo o dejó un socket en `/run/mysqld`.
+- **Corrida 4: 3493/3493** (204 pruebas, barrido 954/954), igual que la corrida parcial de ayer más la corrección de «veces_usada».
+- `gen_i18n.py`, `construir_app.py` (minificado con terser/clean-css) y `verificar_i18n.py` → «i18n OK» (4480); `app.js` no cambió.
+- `app/rastreo.html` copiado a `/home/claude/rastreo.html`; barrido 0 problemas.
+- Entregado el paquete `Custodiapp-v1.9.108.zip` (`empaquetar.py`). APK firmado: pendiente de la llave del dueño (ver arriba).
 
 ## Servidor 1.9.108 + app 1.5.39 · 30 de noviembre de 2026 (Claude) — Menús completos de la sala en la app, un solo «Reanudar marcha», fichas PDF nuevas
 
