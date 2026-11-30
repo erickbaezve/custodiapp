@@ -22,6 +22,8 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.LocalShipping
 import androidx.compose.material.icons.rounded.Phone
+import androidx.compose.material.icons.rounded.PhotoCamera
+import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.TwoWheeler
@@ -100,7 +102,7 @@ fun PantallaRegistros(e: Estado, tipo: String, volver: () -> Unit, editar: (Stri
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun PantallaRegistro(e: Estado, tipo: String, id: String, volver: () -> Unit) {
     val col = colDe(tipo); val nuevo = id == "nuevo"; val ctx = LocalContext.current; val alc = rememberCoroutineScope(); val aviso = remember { SnackbarHostState() }
@@ -108,6 +110,9 @@ fun PantallaRegistro(e: Estado, tipo: String, id: String, volver: () -> Unit) {
     var acceso by remember { mutableStateOf(!nuevo && id in conAcceso(e.docs)) }; val teniaAcceso = !nuevo && id in conAcceso(e.docs)
     var err by remember { mutableStateOf("") }; var ocupado by remember { mutableStateOf(false) }
     val puede = Campo.puedeRegistros()
+    // 1.5.39: fotos (perfil, documentos, vehículo/camión) y «Acceso y configuración», como en la web
+    val sel = rememberSelectorFotos(ed); val carpeta = when (tipo) { "camiones" -> "camiones"; "choferes" -> "choferes"; else -> "custodios" }
+    val verif = remember { androidx.compose.runtime.mutableStateListOf<String>().apply { val v = (e.docs.optJSONObject("$col/$id")?.optJSONArray("verif")); if (v != null && v.length() > 0) for (i in 0 until v.length()) add(v.optString(i)) else addAll(listOf("correo", "telegram", "whatsapp")) } }
     val titulo = stringResource(when { !nuevo -> R.string.editar; tipo == "choferes" -> R.string.nuevo_chofer; tipo == "camiones" -> R.string.nuevo_camion; else -> R.string.nuevo_custodio })
     val M = mapOf("nom" to stringResource(R.string.err_nombre), "doc" to stringResource(R.string.err_documento), "tel" to stringResource(R.string.err_telefono), "placa" to stringResource(R.string.err_placa),
         "dupd" to stringResource(R.string.dup_documento, "%s"), "dupp" to stringResource(R.string.dup_placa), "ok" to stringResource(R.string.guardado_ok), "acc" to stringResource(R.string.acceso_ok))
@@ -131,6 +136,8 @@ fun PantallaRegistro(e: Estado, tipo: String, id: String, volver: () -> Unit) {
             else { b.put("licencia", T("licencia")); b.put("medVence", T("medVence")) }
         }
         b.put("activo", ed["activo"] != false)
+        (listOf("foto") + FOTOS_LIC.map { it.first } + FOTOS_DOCS.map { it.first } + FOTOS_VEH.map { it.first }).forEach { k -> if (ed.containsKey(k)) b.put(k, T(k)) }
+        if (tipo != "camiones") b.put("verif", org.json.JSONArray(verif.toList()))
         ocupado = true
         val nid = Campo.guardarRegistro(col, if (nuevo) null else id, b)
         alc.launch {
@@ -143,6 +150,7 @@ fun PantallaRegistro(e: Estado, tipo: String, id: String, volver: () -> Unit) {
         snackbarHost = { SnackbarHost(aviso) },
         floatingActionButton = { if (puede) androidx.compose.material3.MediumExtendedFloatingActionButton(text = { Text(stringResource(R.string.guardar)) }, icon = { if (ocupado) androidx.compose.material3.CircularWavyProgressIndicator(Modifier.width(24.dp)) else Icon(Icons.Rounded.Check, null) }, onClick = { if (!ocupado) guardar() }, containerColor = Tono.morado, contentColor = Color.White) }) { pad ->
         LazyColumn(Modifier.fillMaxSize().padding(top = pad.calculateTopPadding()).imePadding(), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 140.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            item { Seccion(stringResource(R.string.foto_perfil), Icons.Rounded.PhotoCamera) { FilaFotos(listOf("foto" to if (tipo == "camiones") R.string.foto_camion else R.string.foto_perfil), ed, carpeta, sel) } }
             if (tipo == "camiones") {
                 item { Seccion(stringResource(R.string.reg_camiones), Icons.Rounded.LocalShipping) {
                     Row(verticalAlignment = Alignment.CenterVertically) { CampoTexto(ed, "placa", R.string.placa, mayus = true, modifier = Modifier.weight(1f)); Spacer(Modifier.width(10.dp)); com.custodiapp.campo.ui.Placa(T("placa").uppercase()) }
@@ -171,10 +179,31 @@ fun PantallaRegistro(e: Estado, tipo: String, id: String, volver: () -> Unit) {
                     if (tipo == "custodios") { Fecha(ed, "soatVence", R.string.vence_soat); Fecha(ed, "tecnoVence", R.string.vence_tecno) } else Fecha(ed, "medVence", R.string.vence_medico)
                 } }
             }
-            item { Card(shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) { Text(stringResource(R.string.disponible), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge); Switch(ed["activo"] != false, { ed["activo"] = it }) }
-                    if (tipo != "camiones") Row(verticalAlignment = Alignment.CenterVertically) { Text(stringResource(R.string.acceso_app), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge); Switch(acceso, { acceso = it }, enabled = !teniaAcceso) }
+            // fotos de documentos y del vehículo o camión (las mismas casillas que la web)
+            if (tipo == "camiones") {
+                item { Seccion(stringResource(R.string.fotos_docs_camion), Icons.Rounded.Description) { FilaFotos(FOTOS_DOCS, ed, carpeta, sel) } }
+                item { Seccion(stringResource(R.string.fotos_camion), Icons.Rounded.PhotoCamera) { FilaFotos(FOTOS_VEH, ed, carpeta, sel) } }
+            } else {
+                item { Seccion(stringResource(R.string.fotos_licencia), Icons.Rounded.Badge) { FilaFotos(FOTOS_LIC, ed, carpeta, sel) } }
+                if (tipo == "custodios") {
+                    item { Seccion(stringResource(R.string.fotos_docs_vehiculo), Icons.Rounded.Description) { FilaFotos(FOTOS_DOCS, ed, carpeta, sel) } }
+                    item { Seccion(stringResource(R.string.fotos_vehiculo), Icons.Rounded.PhotoCamera) { FilaFotos(FOTOS_VEH, ed, carpeta, sel) } }
+                }
+            }
+            item { Seccion(stringResource(R.string.acceso_config), Icons.Rounded.Shield) {
+                Row(verticalAlignment = Alignment.CenterVertically) { Text(stringResource(R.string.disponible), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge); Switch(ed["activo"] != false, { ed["activo"] = it }) }
+                if (tipo != "camiones") {
+                    Row(verticalAlignment = Alignment.CenterVertically) { Text(stringResource(R.string.acceso_app), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge); Switch(acceso, { acceso = it }, enabled = !teniaAcceso) }
+                    Text(stringResource(R.string.verif_ingreso), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                    Text(stringResource(R.string.verif_ayuda), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (!T("correo").contains("@") && T("telegram").isBlank()) Text(stringResource(R.string.verif_sin_correo), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("correo" to R.string.canal_correo, "telegram" to R.string.canal_telegram, "whatsapp" to R.string.canal_whatsapp).forEach { (k, r) ->
+                            androidx.compose.material3.FilterChip(k in verif, { if (k in verif) { if (verif.size > 1) verif.remove(k) } else verif.add(k) },
+                                label = { Text((verif.indexOf(k).takeIf { it >= 0 }?.let { "${it + 1}. " } ?: "") + stringResource(r).replaceFirstChar { it.uppercase() }) },
+                                leadingIcon = if (k in verif) ({ Icon(Icons.Rounded.Check, null) }) else null)
+                        }
+                    }
                 }
             } }
             if (err.isNotEmpty()) item { Text(err, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyLarge) }

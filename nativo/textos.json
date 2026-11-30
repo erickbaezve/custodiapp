@@ -1685,9 +1685,9 @@
 "Relatar uma ocorrência"
 ],
 "reiniciar_ruta": [
-"Reiniciar ruta",
-"Resume route",
-"Retomar rota"
+"Reanudar marcha",
+"Resume trip",
+"Retomar viagem"
 ],
 "en_parada_toque": [
 "En la parada %1$s · toque al salir",
@@ -3663,5 +3663,195 @@
 "El reporte no se envió",
 "The report was not sent",
 "O relatório não foi enviado"
+],
+"rol_coordinador": [
+"Coordinador",
+"Coordinator",
+"Coordenador"
+],
+"firma_por": [
+"Firma tomada por: %1$s · %2$s",
+"Signature taken by: %1$s · %2$s",
+"Assinatura coletada por: %1$s · %2$s"
+],
+"firma_ubic": [
+"Ubicación: %1$s",
+"Location: %1$s",
+"Localização: %1$s"
+],
+"firma_sin_ubic": [
+"Ubicación no disponible (GPS apagado)",
+"Location not available (GPS off)",
+"Localização indisponível (GPS desligado)"
+],
+"foto_camion": [
+"Foto del camión",
+"Truck photo",
+"Foto do caminhão"
+],
+"fotos_docs_camion": [
+"Documentos del camión",
+"Truck documents",
+"Documentos do caminhão"
+],
+"fotos_camion": [
+"Fotos del camión",
+"Truck photos",
+"Fotos do caminhão"
+],
+"acceso_config": [
+"Acceso y configuración",
+"Access and settings",
+"Acesso e configuração"
+],
+"verif_ingreso": [
+"Verificación de ingreso",
+"Sign-in verification",
+"Verificação de acesso"
+],
+"verif_ayuda": [
+"Entra con su documento y un código que le llega por el medio que marque (el primero es el principal). Para Telegram debe abrir el bot de la empresa y pulsar «Iniciar» una vez.",
+"They sign in with their ID and a code sent by the channel you check (the first is the main one). For Telegram they must open the company bot and tap «Start» once.",
+"Entra com o documento e um código que chega pelo meio marcado (o primeiro é o principal). Para o Telegram deve abrir o bot da empresa e tocar em «Iniciar» uma vez."
+],
+"verif_sin_correo": [
+"Sin correo ni Telegram registrados, el código solo puede llegar por WhatsApp si la empresa lo tiene activo.",
+"With no email or Telegram registered, the code can only arrive by WhatsApp if the company has it enabled.",
+"Sem e-mail nem Telegram cadastrados, o código só pode chegar por WhatsApp se a empresa o tiver ativo."
+],
+"dest_clientes": [
+"Clientes de este destinatario",
+"Clients of this recipient",
+"Clientes deste destinatário"
+],
+"dest_clientes_ayuda": [
+"Recibe los reportes de los servicios de estos clientes. Si lo asigna a todos los servicios nuevos, el cliente es opcional.",
+"Receives the reports of these clients' services. If assigned to all new services, the client is optional.",
+"Recebe os relatórios dos serviços destes clientes. Se atribuído a todos os serviços novos, o cliente é opcional."
+],
+"canales_defecto": [
+"Canales por defecto",
+"Default channels",
+"Canais padrão"
+],
+"canales_ayuda": [
+"WhatsApp y SMS usan el mismo celular. Se aplican al agregar este destinatario a un servicio; en cada servicio se pueden cambiar.",
+"WhatsApp and SMS use the same mobile number. They apply when this recipient is added to a service; each service can change them.",
+"WhatsApp e SMS usam o mesmo celular. Aplicam-se ao adicionar este destinatário a um serviço; em cada serviço podem ser alterados."
+],
+"rutas_puntos": [
+"Rutas y puntos",
+"Routes and points",
+"Rotas e pontos"
+],
+"rutas_habituales": [
+"Rutas habituales",
+"Usual routes",
+"Rotas habituais"
+],
+"rutas_usadas": [
+"Rutas usadas en servicios",
+"Routes used in services",
+"Rotas usadas em serviços"
+],
+"puntos_referencias": [
+"Puntos de control y referencias",
+"Checkpoints and landmarks",
+"Pontos de controle e referências"
+],
+"ciudades_puntos": [
+"Ciudades y puntos",
+"Cities and points",
+"Cidades e pontos"
+],
+"veces_usada": [
+"Usada %1$d veces",
+"Used %1$d times",
+"Usada %1$d vezes"
+],
+"guardar_habitual": [
+"Guardar como habitual",
+"Save as usual",
+"Salvar como habitual"
+],
+"estado_region": [
+"Estado o departamento",
+"State or region",
+"Estado ou região"
+],
+"nueva_ciudad": [
+"Nueva ciudad",
+"New city",
+"Nova cidade"
+],
+"usuarios": [
+"Usuarios",
+"Users",
+"Usuários"
+],
+"nuevo_usuario": [
+"Nuevo usuario",
+"New user",
+"Novo usuário"
+],
+"usuario_ingreso": [
+"Usuario para ingresar",
+"Sign-in username",
+"Usuário de acesso"
+],
+"sin_acceso": [
+"Sin acceso",
+"No access",
+"Sem acesso"
+],
+"permisos_operador": [
+"Permisos del operador",
+"Operator permissions",
+"Permissões do operador"
+],
+"perm_crear": [
+"Crear y editar servicios",
+"Create and edit services",
+"Criar e editar serviços"
+],
+"perm_eliminar": [
+"Eliminar servicios y registros",
+"Delete services and records",
+"Excluir serviços e registros"
+],
+"perm_aprobar": [
+"Aprobar o rechazar reportes",
+"Approve or reject reports",
+"Aprovar ou rejeitar relatórios"
+],
+"perm_registros": [
+"Crear y cambiar custodios, choferes, camiones, clientes y rutas",
+"Create and change escorts, drivers, trucks, clients and routes",
+"Criar e alterar escoltas, motoristas, caminhões, clientes e rotas"
+],
+"perm_flota": [
+"Mantenimiento y gastos de la flota",
+"Fleet maintenance and expenses",
+"Manutenção e despesas da frota"
+],
+"restablecer_dos_pasos": [
+"Restablecer verificación en dos pasos",
+"Reset two-step verification",
+"Redefinir verificação em duas etapas"
+],
+"dos_pasos_restablecida": [
+"Verificación restablecida: en el próximo ingreso recibe el código por correo o Telegram.",
+"Verification reset: on next sign-in they get the code by email or Telegram.",
+"Verificação redefinida: no próximo acesso recebe o código por e-mail ou Telegram."
+],
+"quitar_acceso": [
+"Quitar acceso",
+"Remove access",
+"Remover acesso"
+],
+"acceso_quitado": [
+"Acceso quitado.",
+"Access removed.",
+"Acesso removido."
 ]
 }

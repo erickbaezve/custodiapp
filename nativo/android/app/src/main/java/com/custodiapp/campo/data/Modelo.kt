@@ -683,3 +683,14 @@ fun textosMinuta(docs: JSONObject, entrada: Boolean, desde: String = ""): Map<St
         "Novedades ocurridas" to (if (nov.isNotEmpty()) bloque("Con novedad o detenidos", nov, novX) else "Sin novedades críticas."),
         "Pendientes que entrega" to (if (porSalir.isNotEmpty()) "Despachar las salidas programadas pendientes." else ""))
 }
+
+
+/** 1.5.39: rutas usadas en servicios (origen → destino), con cuántas veces y si ya es habitual (como «Rutas usadas en servicios» de la web). */
+fun rutasUsadas(docs: JSONObject): List<JSONObject> {
+    val hab = objetos(catalogo(docs, "rutas")).map { (it.optString("origen") + "→" + it.optString("destino")).lowercase() }.toSet()
+    val c = LinkedHashMap<String, Pair<String, String>>(); val n = HashMap<String, Int>()
+    docs.keys().asSequence().filter { it.startsWith("servicios/") && it.count { ch -> ch == '/' } == 1 }.forEach { k -> val d = docs.optJSONObject(k) ?: return@forEach
+        val o = d.optString("origen").trim(); val de = d.optString("destino").trim(); if (o.isEmpty() || de.isEmpty() || d.optBoolean("ejemplo")) return@forEach
+        val key = (o + "→" + de).lowercase(); c.putIfAbsent(key, o to de); n[key] = (n[key] ?: 0) + 1 }
+    return c.entries.sortedByDescending { n[it.key] ?: 0 }.map { (k, v) -> JSONObject().put("origen", v.first).put("destino", v.second).put("n", n[k] ?: 0).put("habitual", k in hab) }
+}

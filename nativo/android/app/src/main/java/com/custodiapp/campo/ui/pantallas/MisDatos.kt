@@ -106,9 +106,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.runtime.saveable.rememberSaveable
 
 /** Campos de foto de la ficha, en el orden del formulario de la web. */
-private val FOTOS_LIC = listOf("licF" to R.string.adelante, "licT" to R.string.atras_lado)
-private val FOTOS_DOCS = listOf("tarjF" to R.string.tarjeta_adelante, "tarjT" to R.string.tarjeta_atras, "soatF" to R.string.soat_foto, "tecnoF" to R.string.tecno_foto)
-private val FOTOS_VEH = listOf("vehF" to R.string.adelante, "vehA" to R.string.atras_lado, "vehI" to R.string.lado_izq, "vehD" to R.string.lado_der)
+internal val FOTOS_LIC = listOf("licF" to R.string.adelante, "licT" to R.string.atras_lado)
+internal val FOTOS_DOCS = listOf("tarjF" to R.string.tarjeta_adelante, "tarjT" to R.string.tarjeta_atras, "soatF" to R.string.soat_foto, "tecnoF" to R.string.tecno_foto)
+internal val FOTOS_VEH = listOf("vehF" to R.string.adelante, "vehA" to R.string.atras_lado, "vehI" to R.string.lado_izq, "vehD" to R.string.lado_der)
 
 /** Diferencia entre lo actual y lo editado: solo viaja lo que cambió (el servidor vuelve a comprobarlo). */
 fun cambiosFicha(actual: JSONObject, editado: Map<String, Any>): JSONObject {
@@ -290,7 +290,7 @@ fun rememberSelectorFotos(ed: MutableMap<String, Any>): SelectorFotos {
 /** Fotos de la ficha: miniaturas de 2 en 2 a todo el ancho (sin hueco a la derecha), con cámara y galería debajo. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun FilaFotos(L: List<Pair<String, Int>>, ed: MutableMap<String, Any>, carpeta: String, sel: SelectorFotos) {
+internal fun FilaFotos(L: List<Pair<String, Int>>, ed: MutableMap<String, Any>, carpeta: String, sel: SelectorFotos) {
     val ctx = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         L.chunked(2).forEach { par ->

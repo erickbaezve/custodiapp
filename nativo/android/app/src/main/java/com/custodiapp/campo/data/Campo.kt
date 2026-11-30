@@ -285,6 +285,8 @@ object Campo {
         val r = nuevo404 { api.post("reporte_sala", JSONObject().put("servicioId", sid).put("ubicacion", ubicacion).put("coords", coords).put("estado", estado).put("novedadTipo", novedadTipo).put("novedad", novedad).put("recibeNombre", recibe).put("recibeDoc", recibeDoc).put("fotos", org.json.JSONArray(fotos)).apply { parada?.let { put("parada", it) } }) }; pronto(); return r
     }
     /** 1.5.1: ¿puede crear y cambiar custodios, choferes y camiones? Coordinador siempre; operador si tiene el permiso «registros». */
+    /** 1.5.39: permiso del operador (crearSrv, eliminar, aprobar, registros, flota); el coordinador puede todo, el visitante nada. */
+    fun puede(k: String): Boolean = when (almacen.rol) { "admin" -> true; "operador" -> almacen.docs().optJSONObject("perfiles/" + almacen.uid)?.optJSONObject("permisos")?.optBoolean(k, true) != false; else -> false }
     fun puedeRegistros(): Boolean = when (almacen.rol) { "admin" -> true; "operador" -> almacen.docs().optJSONObject("perfiles/" + almacen.uid)?.optJSONObject("permisos")?.optBoolean("registros", true) != false; else -> false }
     /** Guarda un custodio, chofer o camión (como la web: nuevo con «creado»; existente, solo los campos cambiados). Devuelve el id. */
     fun guardarRegistro(col: String, id: String?, cuerpo: JSONObject): String {

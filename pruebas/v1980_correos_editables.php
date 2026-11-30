@@ -17,7 +17,7 @@ try {
   $T('apagado: ce_enviar no envía', ce_activo('inicio') === false && ce_enviar('inicio', ['u@x.com'], 'a', 'b', '<p>c</p>') === false);
   $T('los códigos siguen activos y sin copias aunque se intente cambiarlos', ce_activo('cod_ingreso') === true && ce_copias('cod_ingreso') === []);
   [$as, $tx, $h] = cod_correo('ingreso', '482913', 'es', ['usuario' => 'Ana']);
-  $T('cada dígito va en su propia celda centrada y el código completo se puede copiar', substr_count($h, 'valign="middle" style="width:42px;height:54px') === 6 && strpos($h, 'user-select:all">482913</div>') !== false && strpos($h, 'mantenga presionado') !== false);
+  $T('1.9.108: el código va una sola vez, grande y fácil de copiar (sin casillas repetidas)', substr_count($h, 'width:42px;height:54px') === 0 && substr_count($h, '-webkit-user-select:all') === 1 && strpos($h, 'user-select:all">482913</div>') !== false && strpos($h, 'mantenga presionado') !== false);
   $ic = correo_plantilla('T', '<p>x</p>', 'alerta', []);
   $T('el ícono del aviso es un círculo sólido centrado (celda con valign=middle, símbolo blanco) y no un texto con line-height', strpos($ic, 'height="44" align="center" valign="middle"') !== false && strpos($ic, 'background-color:#b3261e;color:#ffffff') !== false && strpos($ic, 'line-height:44px') === false);
   $T('el correo del código usa el título y el asunto editados', strpos($h, 'Su código es 482913') !== false && strpos($as, 'Código 482913 de') === 0);
