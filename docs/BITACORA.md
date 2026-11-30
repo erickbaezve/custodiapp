@@ -35,6 +35,17 @@ porque la sesión anterior se quedó sin tokens con la suite corriendo.
 - **Pendiente**: cuando el dueño adjunte `custodiapp.keystore`, volver a firmar la 1.5.39 (o compilar con la llave en `nativo/android/firma/`)
   y entregarla. No subir la llave al repositorio.
 
+**Llave de firma nueva (pedido del dueño: «créale una nueva llave»)**
+- `nativo/android/firma/custodiapp.keystore` NUEVA (PKCS12, RSA 4096, alias y contraseña los de `build.gradle.kts`), válida hasta 2057,
+  huella SHA-256 `2B:3E:F1:84:FF:D0:C4:0F:AE:FE:BF:81:A5:DD:CA:5A:A8:A4:8C:F7:DC:CB:90:E2:C7:DE:FC:3E:A7:FA:F0:EF`. Reemplaza a DC:A0:…:08:3E.
+  No va al repositorio (`*.keystore` ignorado); se le entregó al dueño junto con el APK 1.5.39 firmado con ella. Detalle en `firma/LEEME.md`.
+- Consecuencias: los teléfonos con una app firmada con la llave vieja deben desinstalarla antes de instalar esta; las passkeys creadas en la
+  app con la llave vieja dejan de servir.
+- **Pendiente**: para que las passkeys funcionen en la app nueva, el dueño agrega en `config.local.php` de su servidor
+  `'android_huellas' => '<huella 2B:3E… completa>'` (lo lee `app_huellas()`; sin cambiar código). En la próxima versión del servidor conviene
+  agregar la huella nueva a `RCC_APP_HUELLAS` (`servidor/lib/app_firma.php`) y decidir si se quita la vieja. Las próximas sesiones necesitan
+  que el dueño copie la llave a `nativo/android/firma/` antes de compilar.
+
 **Suite y entrega**
 - Corrida 1 (solo con `zsh`): 3318/3318, pero sin las 10 pruebas «MariaDB real», la de «S3 real», la de Drive con MySQL (1/7, se omite sin
   `mariadbd` local) y un chequeo de 1.9.83 (código de barras, necesita `zbarimg`). **No vale para entregar: hay que tener todo lo de abajo.**
