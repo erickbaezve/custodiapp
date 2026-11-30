@@ -10,4 +10,5 @@ $T('tres fotos: dos lado a lado y la tercera a todo el ancho', substr_count($g3,
 $app = file_get_contents(__DIR__ . '/../servidor/app.js') ?: file_get_contents('app.js');
 $T('web: botones Editar y Quitar en el aviso de vía', strpos($app, 'data-avedit') !== false && strpos($app, 'data-avdel') !== false);
 $T('web: al corregir, el custodio recibe el aviso corregido por el chat', strpos($app, 'AVISO DE VÍA (corregido)') !== false);
+$T('web: filtro de la trayectoria GPS por servicio de la persona', strpos($app, 'gp_srv') !== false && strpos($app, 'srvx') !== false);
 echo "\n$ok/$n\n"; exit($ok === $n ? 0 : 1);
