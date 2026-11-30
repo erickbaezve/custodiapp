@@ -346,7 +346,7 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="sin_permiso_aprobar">Su usuario no tiene permiso para aprobar reportes.</string>
     <string name="fab_en_salida">Ya estoy en el punto de salida</string>
     <string name="reportar_novedad">Reportar una novedad</string>
-    <string name="reiniciar_ruta">Reiniciar ruta</string>
+    <string name="reiniciar_ruta">Reanudar marcha</string>
     <string name="en_parada_toque">En la parada %1$s · toque al salir</string>
     <string name="nav_linea_recta">en línea recta hasta el destino</string>
     <string name="notif_canal">Avisos de la sala</string>
@@ -742,4 +742,8 @@ App del custodio y del chofer. Sus reportes, fotos y ubicación llegan a la sala
     <string name="reanudar_espera">Esperando aprobación</string>
     <string name="parada_espera">Este reporte de la parada ya lo envió %1$s y está esperando aprobación de la sala. Espere; no hace falta enviarlo otra vez.</string>
     <string name="reporte_no_aceptado">El reporte no se envió</string>
+    <string name="rol_coordinador">Coordinador</string>
+    <string name="firma_por">Firma tomada por: %1$s · %2$s</string>
+    <string name="firma_ubic">Ubicación: %s</string>
+    <string name="firma_sin_ubic">Ubicación no disponible (GPS apagado)</string>
 </resources>

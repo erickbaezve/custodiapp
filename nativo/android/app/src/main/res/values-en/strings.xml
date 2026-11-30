@@ -346,7 +346,7 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="sin_permiso_aprobar">Your user is not allowed to approve reports.</string>
     <string name="fab_en_salida">I\'m at the pickup point</string>
     <string name="reportar_novedad">Report an incident</string>
-    <string name="reiniciar_ruta">Resume route</string>
+    <string name="reiniciar_ruta">Resume trip</string>
     <string name="en_parada_toque">At stop %1$s · tap when leaving</string>
     <string name="nav_linea_recta">in a straight line to the destination</string>
     <string name="notif_canal">Control room alerts</string>
@@ -742,4 +742,8 @@ App for escorts and drivers. Your reports, photos and location reach your compan
     <string name="reanudar_espera">Awaiting approval</string>
     <string name="parada_espera">%1$s already sent this stop report and it is awaiting the control room\'s approval. Please wait; no need to send it again.</string>
     <string name="reporte_no_aceptado">The report was not sent</string>
+    <string name="rol_coordinador">Coordinator</string>
+    <string name="firma_por">Signature taken by: %1$s · %2$s</string>
+    <string name="firma_ubic">Location: %s</string>
+    <string name="firma_sin_ubic">Location not available (GPS off)</string>
 </resources>

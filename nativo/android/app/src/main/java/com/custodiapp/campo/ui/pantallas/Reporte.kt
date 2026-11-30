@@ -343,7 +343,7 @@ fun PantallaReporte(e: Estado, sid: String, modo: Modo, volver: () -> Unit) {
                 ocupado = true
                 alc.launch {
                     if (modo == Modo.ENTREGA && trazos.isNotEmpty())
-                        b.firma = Campo.encolarFoto(firmaPng(trazos.toList()), "firmas", "image/png", JSONObject().put("t", System.currentTimeMillis()).put("canal", "app Android").put("sid", sid))
+                        b.firma = Campo.encolarFoto(firmaPng(trazos.toList(), piFirma(ctx, s, coords)), "firmas", "image/png", JSONObject().put("t", System.currentTimeMillis()).put("canal", "app Android").put("sid", sid))
                     if (modo == Modo.INICIO && chk.size < CHK.size) { err = msgChk; ocupado = false; return@launch }
                     val detFinal = if (modo == Modo.INICIO) listOf(det.trim(), "✓ " + msgChkOk + ": " + CHK.joinToString(", ") { ctx.getString(it) }).filter { it.isNotBlank() }.joinToString("\n") else det
                     b.ubicacion = ubic; b.coords = coords; b.novedadTipo = nov; b.novedad = detFinal; b.estado = estado; b.fotos = fotos.toMutableList(); b.parada = parada; b.precintosNuevos = precN

@@ -6786,6 +6786,75 @@
         }
       }
     },
+    "firma_por": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signature taken by: %1$@ · %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Firma tomada por: %1$@ · %2$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assinatura coletada por: %1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "firma_sin_ubic": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Location not available (GPS off)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ubicación no disponible (GPS apagado)"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Localização indisponível (GPS desligado)"
+          }
+        }
+      }
+    },
+    "firma_ubic": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Location: %s"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ubicación: %s"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Localização: %s"
+          }
+        }
+      }
+    },
     "formato_hora": {
       "extractionState": "manual",
       "localizations": {
@@ -13485,19 +13554,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Resume route"
+            "value": "Resume trip"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reiniciar ruta"
+            "value": "Reanudar marcha"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Retomar rota"
+            "value": "Retomar viagem"
           }
         }
       }
@@ -13912,6 +13981,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Motorista"
+          }
+        }
+      }
+    },
+    "rol_coordinador": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coordinator"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coordinador"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coordenador"
           }
         }
       }

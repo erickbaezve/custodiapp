@@ -346,7 +346,7 @@ App do escolta e do motorista. Seus relatórios, fotos e localização chegam à
     <string name="sin_permiso_aprobar">Seu usuário não tem permissão para aprovar relatórios.</string>
     <string name="fab_en_salida">Já estou no ponto de saída</string>
     <string name="reportar_novedad">Relatar uma ocorrência</string>
-    <string name="reiniciar_ruta">Retomar rota</string>
+    <string name="reiniciar_ruta">Retomar viagem</string>
     <string name="en_parada_toque">Na parada %1$s · toque ao sair</string>
     <string name="nav_linea_recta">em linha reta até o destino</string>
     <string name="notif_canal">Avisos da sala</string>
@@ -742,4 +742,8 @@ App do escolta e do motorista. Seus relatórios, fotos e localização chegam à
     <string name="reanudar_espera">Aguardando aprovação</string>
     <string name="parada_espera">%1$s já enviou este relatório da parada e ele aguarda aprovação da sala. Aguarde; não precisa enviá-lo de novo.</string>
     <string name="reporte_no_aceptado">O relatório não foi enviado</string>
+    <string name="rol_coordinador">Coordenador</string>
+    <string name="firma_por">Assinatura coletada por: %1$s · %2$s</string>
+    <string name="firma_ubic">Localização: %s</string>
+    <string name="firma_sin_ubic">Localização indisponível (GPS desligado)</string>
 </resources>

@@ -1685,9 +1685,9 @@
 "Relatar uma ocorrência"
 ],
 "reiniciar_ruta": [
-"Reiniciar ruta",
-"Resume route",
-"Retomar rota"
+"Reanudar marcha",
+"Resume trip",
+"Retomar viagem"
 ],
 "en_parada_toque": [
 "En la parada %1$s · toque al salir",
@@ -3663,5 +3663,25 @@
 "El reporte no se envió",
 "The report was not sent",
 "O relatório não foi enviado"
+],
+"rol_coordinador": [
+"Coordinador",
+"Coordinator",
+"Coordenador"
+],
+"firma_por": [
+"Firma tomada por: %1$s · %2$s",
+"Signature taken by: %1$s · %2$s",
+"Assinatura coletada por: %1$s · %2$s"
+],
+"firma_ubic": [
+"Ubicación: %s",
+"Location: %s",
+"Localização: %s"
+],
+"firma_sin_ubic": [
+"Ubicación no disponible (GPS apagado)",
+"Location not available (GPS off)",
+"Localização indisponível (GPS desligado)"
 ]
 }

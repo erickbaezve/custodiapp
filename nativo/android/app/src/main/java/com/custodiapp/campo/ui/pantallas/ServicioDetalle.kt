@@ -428,17 +428,7 @@ internal fun BotonParadas(s: Servicio, enRuta: Boolean, marcar: () -> Unit) {
     val (f, esc) = com.custodiapp.campo.ui.rememberRebote()
     // 1.4.0 (pedido del dueño): al marcar «Llegué», el botón entero pasa a «Reiniciar ruta» (naranja): un toque abre la salida de esa parada.
     // Al salir, vuelve a ser «Paradas» (azul) para la próxima.
-    if (en && enRuta && prox != null) {
-        androidx.compose.material3.Button(marcar, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).then(esc), shapes = ButtonDefaults.shapes(), interactionSource = f,
-            colors = ButtonDefaults.buttonColors(containerColor = com.custodiapp.campo.ui.Tono.naranja, contentColor = androidx.compose.ui.graphics.Color.White)) {
-            Icon(Icons.Rounded.PlayArrow, null, Modifier.size(22.dp)); Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.reiniciar_ruta), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.en_parada_toque, (prox.i + 1).toString() + " · " + prox.nombre), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-        }
-        return
-    }
+    // 1.5.39 (pedido del dueño): un solo botón para seguir: el principal «Reanudar marcha». Aquí ya no se repite con otro texto.
     androidx.compose.material3.Button({ abierta = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).then(esc), shapes = ButtonDefaults.shapes(), interactionSource = f,
         colors = ButtonDefaults.buttonColors(containerColor = com.custodiapp.campo.ui.Tono.azul, contentColor = androidx.compose.ui.graphics.Color.White)) { // 1.3.2: paradas en azul
         Icon(Icons.Rounded.LocalParking, null, Modifier.size(20.dp)); Spacer(Modifier.width(10.dp))
