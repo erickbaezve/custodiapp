@@ -56,7 +56,7 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 - **Textos**: 40 nuevos en es/en/pt (`nativo/textos.json` → `gen_textos_nativos.py`).
 - **Pruebas**: `Catalogo1540Test` 17/17 (reglas para guardar, Telegram con @, km y horas, tipo de documento por defecto, teléfonos con indicativo, número viejo completado al abrir, destinatarios por cliente y 8 capturas (con el menú «+» abierto): listas, editar cliente, editar destinatario claro
   y oscuro, menú del coordinador y del operador; revisadas a ojo).
-- **Versión**: app 1.5.40 (versionCode 59), firmada con la llave nueva (2B:3E…). El servidor no cambió (sigue 1.9.108).
+- **Versión**: app 1.5.40 (versionCode 59) entregada; la segunda vuelta salió como **app 1.5.41 (versionCode 60)**, firmada con la llave nueva (2B:3E…). 203 pruebas de la app sin fallas. El servidor no cambió (sigue 1.9.108).
 
 ## Sesión de cierre de 1.9.108 · 30 de noviembre de 2026 (Claude, sesión nueva) — retomar la suite, APK de prueba, entrega
 
