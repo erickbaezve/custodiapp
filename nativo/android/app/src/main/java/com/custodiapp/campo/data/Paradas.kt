@@ -46,3 +46,16 @@ fun lugarCercano(docs: JSONObject, s: Servicio?, lat: Double, lon: Double, radio
         for (i in 0 until a.length()) a.optJSONObject(i)?.let { p -> val c = parCoords(p.optString("coords")); val n = p.optString("nombre"); if (c != null && n.isNotBlank()) L += n to c } }
     return L.map { it.first to metros(lat to lon, it.second) }.filter { it.second <= radioM }.minByOrNull { it.second }?.first
 }
+
+/** 1.5.40: distancia (km) y tiempo (horas) por carretera entre dos puntos (OSRM, como la web: distance/1000 y duration/3600). null sin señal. */
+suspend fun rutaDatos(a: Pair<Double, Double>, b: Pair<Double, Double>): Pair<Double, Double>? = withContext(Dispatchers.IO) {
+    try {
+        val u = java.net.URL("https://router.project-osrm.org/route/v1/driving/${a.second},${a.first};${b.second},${b.first}?overview=false")
+        val c = (u.openConnection() as java.net.HttpURLConnection).apply { connectTimeout = 8000; readTimeout = 12000; setRequestProperty("User-Agent", "Custodiapp") }
+        val r = JSONObject(c.inputStream.bufferedReader().use { it.readText() }).optJSONArray("routes")?.optJSONObject(0) ?: return@withContext null
+        r.optDouble("distance") / 1000 to r.optDouble("duration") / 3600
+    } catch (e: Exception) { null }
+}
+/** Km y horas como texto para el formulario: «18», «120»; «0.5», «4.2» (un decimal, con punto como la web). */
+fun kmTxt(km: Double) = if (km < 10) String.format(java.util.Locale.US, "%.1f", km) else Math.round(km).toString()
+fun horasTxt(h: Double) = String.format(java.util.Locale.US, "%.1f", maxOf(h, 0.1))

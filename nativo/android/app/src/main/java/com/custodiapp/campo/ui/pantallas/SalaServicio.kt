@@ -278,8 +278,8 @@ private fun DialogoDestinatario(x: JSONObject?, cerrar: () -> Unit, listo: (Stri
             OutlinedTextField(correo, { correo = it; error = "" }, label = { Text(stringResource(R.string.correo)) }, singleLine = true, enabled = x == null, isError = error.isNotEmpty(),
                 supportingText = if (error.isNotEmpty()) ({ Text(error) }) else null, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), modifier = Modifier.fillMaxWidth())
             OutlinedTextField(nombre, { nombre = it }, label = { Text(stringResource(R.string.nombre_opcional)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(tg, { tg = it }, label = { Text(stringResource(R.string.tg_opcional)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(tel, { tel = it }, label = { Text(stringResource(R.string.wa_opcional)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), modifier = Modifier.fillMaxWidth())
+            com.custodiapp.campo.ui.CampoTelegram(tg, { tg = it }, stringResource(R.string.tg_opcional), Modifier.fillMaxWidth())
+            com.custodiapp.campo.ui.CampoTelefono(tel, { tel = it }, stringResource(R.string.wa_opcional), Modifier.fillMaxWidth())
         } },
         confirmButton = { TextButton({ if (!correoValido(correo)) error = eInv else if (listo(correo, nombre, tg, tel)) cerrar() else error = eRep }) { Text(stringResource(R.string.guardar)) } },
         dismissButton = { TextButton(cerrar) { Text(stringResource(R.string.cancelar)) } })

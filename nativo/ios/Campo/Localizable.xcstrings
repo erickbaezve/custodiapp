@@ -2899,6 +2899,29 @@
         }
       }
     },
+    "codigo_ciudad": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbreviation (3 letters, for the guide)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abreviatura (3 letras, para la guía)"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abreviatura (3 letras, para a guia)"
+          }
+        }
+      }
+    },
     "codigo_conf": {
       "extractionState": "manual",
       "localizations": {
@@ -2941,6 +2964,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enviamos um código por %1$@."
+          }
+        }
+      }
+    },
+    "codigo_pais": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Country code"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código de país"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código do país"
           }
         }
       }
@@ -3980,6 +4026,75 @@
         }
       }
     },
+    "datos_cliente": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Client details"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datos del cliente"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dados do cliente"
+          }
+        }
+      }
+    },
+    "datos_destinatario": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who receives it?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿A quién se le envía?"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para quem é enviado?"
+          }
+        }
+      }
+    },
+    "datos_lugar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Place details"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datos del lugar"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dados do local"
+          }
+        }
+      }
+    },
     "desbloquear": {
       "extractionState": "manual",
       "localizations": {
@@ -4137,6 +4252,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Adicionado a cada novo serviço"
+          }
+        }
+      }
+    },
+    "dest_auto_ayuda": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If on, this recipient is added to every new service automatically."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si lo activa, este destinatario queda puesto en cada servicio nuevo sin que nadie lo agregue."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se ativado, este destinatário entra em cada serviço novo automaticamente."
           }
         }
       }
@@ -4417,6 +4555,213 @@
         }
       }
     },
+    "doc_n_cc": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Citizenship ID card"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cédula de ciudadanía"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cédula de cidadania"
+          }
+        }
+      }
+    },
+    "doc_n_ce": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foreign resident ID"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cédula de extranjería"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cédula de estrangeiro residente"
+          }
+        }
+      }
+    },
+    "doc_n_e": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foreigner ID card"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cédula de extranjero"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cédula de estrangeiro"
+          }
+        }
+      }
+    },
+    "doc_n_ot": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other document"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otro documento"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outro documento"
+          }
+        }
+      }
+    },
+    "doc_n_pa": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passport"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasaporte"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passaporte"
+          }
+        }
+      }
+    },
+    "doc_n_ppt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temporary protection permit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permiso por protección temporal"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permissão de proteção temporária"
+          }
+        }
+      }
+    },
+    "doc_n_rif": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tax ID"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RIF / NIT"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CNPJ / RIF"
+          }
+        }
+      }
+    },
+    "doc_n_ti": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Identity card"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarjeta de identidad"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cartão de identidade"
+          }
+        }
+      }
+    },
+    "doc_n_v": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Venezuelan ID card"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cédula venezolana"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cédula venezuelana"
+          }
+        }
+      }
+    },
     "doc_soat": {
       "extractionState": "manual",
       "localizations": {
@@ -4693,6 +5038,52 @@
         }
       }
     },
+    "editar_ciudad": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit city"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar ciudad"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar cidade"
+          }
+        }
+      }
+    },
+    "editar_cliente": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit client"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar cliente"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar cliente"
+          }
+        }
+      }
+    },
     "editar_destinatario": {
       "extractionState": "manual",
       "localizations": {
@@ -4739,6 +5130,29 @@
         }
       }
     },
+    "editar_punto": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit point"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar punto"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar ponto"
+          }
+        }
+      }
+    },
     "editar_reporte": {
       "extractionState": "manual",
       "localizations": {
@@ -4758,6 +5172,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Editar relatório"
+          }
+        }
+      }
+    },
+    "editar_ruta": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit route"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar ruta"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar rota"
           }
         }
       }
@@ -4808,6 +5245,29 @@
         }
       }
     },
+    "eliminado_ok": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleted."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminado."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excluído."
+          }
+        }
+      }
+    },
     "eliminar": {
       "extractionState": "manual",
       "localizations": {
@@ -4827,6 +5287,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Excluir"
+          }
+        }
+      }
+    },
+    "eliminar_confirmar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It will be removed from the list. This can't be undone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se quitará de la lista. No se puede deshacer."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Será removido da lista. Não é possível desfazer."
+          }
+        }
+      }
+    },
+    "eliminar_confirmar_t": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete “%1$@”?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar «%1$@»?"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excluir «%1$@»?"
           }
         }
       }
@@ -5820,6 +6326,52 @@
         }
       }
     },
+    "err_coords": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark the location on the map or type the coordinates."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marque la ubicación en el mapa o escriba las coordenadas."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marque a localização no mapa ou digite as coordenadas."
+          }
+        }
+      }
+    },
+    "err_correo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a valid email."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escriba un correo válido."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informe um e-mail válido."
+          }
+        }
+      }
+    },
     "err_documento": {
       "extractionState": "manual",
       "localizations": {
@@ -6115,6 +6667,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Escreva o cliente, a saída e o destino."
+          }
+        }
+      }
+    },
+    "err_ruta_igual": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter the departure and destination (different)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escriba la salida y el destino (distintos)."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informe a saída e o destino (diferentes)."
           }
         }
       }
@@ -6805,6 +7380,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Já estou no ponto de saída"
+          }
+        }
+      }
+    },
+    "falta_dato_canal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter the Telegram or mobile above to turn on that channel."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escriba el Telegram o el celular arriba para activar ese canal."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informe o Telegram ou o celular acima para ativar esse canal."
           }
         }
       }
@@ -8994,6 +9592,52 @@
         }
       }
     },
+    "menu_admin": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Administration"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Administración"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Administração"
+          }
+        }
+      }
+    },
+    "menu_operacion": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Operations"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Operación"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Operação"
+          }
+        }
+      }
+    },
     "mi_perfil": {
       "extractionState": "manual",
       "localizations": {
@@ -9703,6 +10347,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Serviços em curso recebidos"
+          }
+        }
+      }
+    },
+    "n_destinatarios": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recipients: %1$lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Destinatarios: %1$lld"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Destinatários: %1$lld"
+          }
+        }
+      }
+    },
+    "n_seleccionados": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selected: %1$lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegidos: %1$lld"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selecionados: %1$lld"
           }
         }
       }
@@ -13801,6 +14491,52 @@
         }
       }
     },
+    "recibe_reportes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who receives its reports"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quién recibe sus reportes"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quem recebe os relatórios"
+          }
+        }
+      }
+    },
+    "recibe_reportes_ayuda": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on who gets the reports of this client's services."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active a quién le llegan los reportes de los servicios de este cliente."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ative quem recebe os relatórios dos serviços deste cliente."
+          }
+        }
+      }
+    },
     "recorrido": {
       "extractionState": "manual",
       "localizations": {
@@ -14652,6 +15388,52 @@
         }
       }
     },
+    "ruta_calculada": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distance and time calculated by road. You can correct them."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distancia y tiempo calculados por carretera. Puede corregirlos."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distância e tempo calculados por estrada. Pode corrigi-los."
+          }
+        }
+      }
+    },
+    "ruta_calculando": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calculating the road route…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calculando la ruta por carretera…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calculando a rota por estrada…"
+          }
+        }
+      }
+    },
     "ruta_en_web": {
       "extractionState": "manual",
       "localizations": {
@@ -14694,6 +15476,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rota salva"
+          }
+        }
+      }
+    },
+    "ruta_sin_coords": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To see the map and calculate the distance, register the location of both cities in “Cities and points”."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para ver el mapa y calcular la distancia, registre la ubicación de las dos ciudades en «Ciudades y puntos»."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para ver o mapa e calcular a distância, registre a localização das duas cidades em «Cidades e pontos»."
+          }
+        }
+      }
+    },
+    "ruta_sin_senal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not calculate the route (no signal). Type the distance and time."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo calcular la ruta (sin señal). Escriba la distancia y el tiempo."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível calcular a rota (sem sinal). Digite a distância e o tempo."
           }
         }
       }
@@ -15476,6 +16304,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Não há alterações de dados para aprovar."
+          }
+        }
+      }
+    },
+    "sin_canal_dest": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No channels: it will receive nothing."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin canales: no recibirá nada."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem canais: não receberá nada."
           }
         }
       }
@@ -16492,6 +17343,52 @@
         }
       }
     },
+    "tel_ayuda": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose the country and type the number without the leading 0."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elija el país y escriba el número sin el 0 inicial."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha o país e digite o número sem o 0 inicial."
+          }
+        }
+      }
+    },
+    "tel_se_guarda": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved as %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se guarda como %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvo como %1$@"
+          }
+        }
+      }
+    },
     "telefono": {
       "extractionState": "manual",
       "localizations": {
@@ -16580,6 +17477,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Escuro"
+          }
+        }
+      }
+    },
+    "tg_ayuda": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telegram username without spaces. Saved with @."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usuario de Telegram sin espacios. Se guarda con @."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usuário do Telegram sem espaços. Salvo com @."
           }
         }
       }

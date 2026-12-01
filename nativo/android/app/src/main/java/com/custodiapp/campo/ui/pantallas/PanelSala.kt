@@ -118,6 +118,8 @@ import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Inbox
+import androidx.compose.material.icons.rounded.ManageAccounts
+import androidx.compose.material.icons.rounded.FactCheck
 import androidx.compose.foundation.background
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.ui.draw.clip
@@ -226,11 +228,13 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
             fun ir(f: () -> Unit) { alcM.launch { cajon.close() }; f() }
             Item(Icons.Rounded.Person, stringResource(R.string.mi_perfil)) { ir { verPerfil = true } }
             if (!visitante) {
+                // 1.5.40: el menú en grupos (Operación, Registros, Administración) para encontrar rápido cada cosa
+                TituloMenu(stringResource(R.string.menu_operacion))
                 Item(Icons.Rounded.Inbox, stringResource(R.string.solicitudes), insignia = if (nSol > 0) nSol.toString() else null) { ir { verSol = true } }
                 if (rol == "operador") Item(Icons.Rounded.EditNote, stringResource(R.string.minuta), detalle = { Text(if (com.custodiapp.campo.data.enTurno(e.docs, Campo.almacen.uid)) stringResource(R.string.en_turno_desde, fechaHora(e.docs.optJSONObject("turno/actual")?.optString("desde").orEmpty(), ctxM)) else stringResource(R.string.fuera_turno), style = MaterialTheme.typography.labelSmall) }) { ir { verMin = true } }
                 if (rol == "admin") Item(Icons.Rounded.EditNote, stringResource(R.string.minutas), insignia = nMin.takeIf { it > 0 }?.toString()) { ir { verMinutas = true } }
-                // 1.5.39: el coordinador ve «Usuarios»; el operador solo lo que sus permisos le dejan (como la web)
-                if (rol == "admin") Item(Icons.Rounded.Person, stringResource(R.string.usuarios)) { ir { verUsuarios = true } }
+                Item(Icons.Rounded.FactCheck, stringResource(R.string.cambios_datos), insignia = if (fichas.isNotEmpty()) fichas.size.toString() else null) { ir { verFichas = true } }
+                TituloMenu(stringResource(R.string.registros))
                 if (Campo.puedeRegistros()) {
                 Item(androidx.compose.material.icons.Icons.Rounded.Shield, stringResource(R.string.reg_custodios)) { ir { registros("custodios") } }
                 Item(Icons.Rounded.Badge, stringResource(R.string.reg_choferes)) { ir { registros("choferes") } }
@@ -239,7 +243,8 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
                 Item(Icons.Rounded.Route, stringResource(R.string.rutas_puntos)) { ir { hubRutas = true } } // 1.5.39: un solo menú con submenús, como la web
                 }
                 Item(Icons.Rounded.Email, stringResource(R.string.reg_destinatarios)) { ir { catM = "destinatarios" } }
-                Item(Icons.Rounded.Badge, stringResource(R.string.cambios_datos), insignia = if (fichas.isNotEmpty()) fichas.size.toString() else null) { ir { verFichas = true } }
+                // 1.5.39: el coordinador ve «Usuarios»; el operador solo lo que sus permisos le dejan (como la web)
+                if (rol == "admin") { TituloMenu(stringResource(R.string.menu_admin)); Item(Icons.Rounded.ManageAccounts, stringResource(R.string.usuarios)) { ir { verUsuarios = true } } }
             }
             if (visitante) Item(Icons.Rounded.Add, stringResource(R.string.solicitar_servicio)) { ir { pedir = true } }
             Item(Icons.AutoMirrored.Rounded.OpenInNew, stringResource(R.string.abrir_web)) { ir { try { ctxM.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Campo.almacen.servidor))) } catch (x: Exception) {} } }
@@ -282,8 +287,11 @@ fun PantallaSala(e: Estado, abrir: (String) -> Unit, abrirChat: (String) -> Unit
                     val giro by androidx.compose.animation.core.animateFloatAsState(if (menuMas) 45f else 0f, androidx.compose.animation.core.spring(0.5f, 400f), label = "giro")
                     Icon(Icons.Rounded.Add, stringResource(if (sec == "chat") R.string.nuevo_chat else R.string.nuevo_servicio), Modifier.graphicsLayer { rotationZ = giro }) }
                 // 1.5.25: opciones grandes en píldora (como el menú flotante del custodio)
-                if (menuMas) androidx.compose.ui.window.Popup(alignment = Alignment.BottomEnd, offset = androidx.compose.ui.unit.IntOffset(0, with(androidx.compose.ui.platform.LocalDensity.current) { (-68).dp.roundToPx() }), onDismissRequest = { menuMas = false }, properties = androidx.compose.ui.window.PopupProperties(focusable = true)) {
-                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(4.dp)) {
+                // 1.5.40 (dueño: «al activar el botón más se corta el menú desplegable»): la ventana era del tamaño justo de las píldoras y
+                // recortaba la sombra y la animación (cada píldora entra deslizándose desde abajo). Ahora tiene margen alrededor y abajo
+                // (48 dp, más que el deslizamiento) y baja lo mismo para que las píldoras queden en su sitio, sobre el «+».
+                if (menuMas) androidx.compose.ui.window.Popup(alignment = Alignment.BottomEnd, offset = androidx.compose.ui.unit.IntOffset(with(androidx.compose.ui.platform.LocalDensity.current) { 12.dp.roundToPx() }, with(androidx.compose.ui.platform.LocalDensity.current) { (-68 + 44).dp.roundToPx() }), onDismissRequest = { menuMas = false }, properties = androidx.compose.ui.window.PopupProperties(focusable = true)) {
+                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(start = 24.dp, top = 24.dp, end = 16.dp, bottom = 48.dp)) {
                         // 1.5.39: entran con animación (escala desde el botón, deslizamiento y escalonado)
                         val opciones = listOfNotNull(Triple(R.string.nuevo_reporte, Icons.Rounded.Campaign, Tono.azul), if (Campo.puede("crearSrv")) Triple(R.string.nuevo_servicio, Icons.Rounded.LocalShipping, Tono.morado) else null)
                         opciones.forEachIndexed { idx, (t, ic, c) ->

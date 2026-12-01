@@ -694,3 +694,22 @@ fun rutasUsadas(docs: JSONObject): List<JSONObject> {
         val key = (o + "→" + de).lowercase(); c.putIfAbsent(key, o to de); n[key] = (n[key] ?: 0) + 1 }
     return c.entries.sortedByDescending { n[it.key] ?: 0 }.map { (k, v) -> JSONObject().put("origen", v.first).put("destino", v.second).put("n", n[k] ?: 0).put("habitual", k in hab) }
 }
+
+/**
+ * 1.5.40 (pedido del dueño: «los números de teléfono en los formularios deben tener indicativo todos»): códigos de país, los mismos de la
+ * web (PAISES + TEL_ABR de rastreo.html). El número se guarda como en la web: «+58 4141234567» (sin el 0 inicial).
+ */
+val TEL_PAISES = listOf("58" to "VE", "57" to "CO", "51" to "PE", "593" to "EC", "56" to "CL", "54" to "AR", "52" to "MX", "507" to "PA", "506" to "CR",
+    "1" to "US", "502" to "GT", "504" to "HN", "503" to "SV", "505" to "NI", "591" to "BO", "595" to "PY", "598" to "UY", "55" to "BR", "34" to "ES")
+/** Código de país de un número «+CC …» (el más largo que coincida) o null si no empieza con «+». Igual a telCC de la web. */
+fun telCC(v: String): String? { val t = v.replace(" ", ""); if (!t.startsWith("+")) return null; return TEL_PAISES.map { it.first }.filter { t.startsWith("+$it") }.maxByOrNull { it.length } }
+/** Une código de país y número: «+58 4141234567»; quita un código anterior, lo que no es dígito y los ceros iniciales. Igual a telArmar de la web. */
+fun telArmar(cc: String, v: String): String {
+    var t = v.trim(); telCC(t)?.let { old -> t = t.replace(" ", "").drop(old.length + 1) }
+    t = t.filter { it.isDigit() }.trimStart('0'); return if (t.isEmpty()) "" else "+$cc $t"
+}
+/** El número sin el código de país (lo que se escribe en el campo). */
+fun telNumero(v: String): String { val cc = telCC(v) ?: return v.trim(); return v.replace(" ", "").drop(cc.length + 1) }
+
+/** 1.5.40 (dueño: «Telegram debe ir con arroba al inicio»): «@usuario» sin espacios; un número (id de chat o teléfono) queda tal cual. */
+fun tgArmar(v: String): String { val t = v.trim().replace(" ", "").trimStart('@'); return when { t.isEmpty() -> ""; t.trimStart('+').all { it.isDigit() } -> t; else -> "@$t" } }

@@ -7,6 +7,114 @@ El historial para el cliente final está en `docs/MANUAL.md` §23; esta bitácor
 
 
 
+## App 1.5.40 · 30 de noviembre de 2026 (Claude) — Editar clientes y destinatarios en pantalla completa, menú de la sala en grupos, teléfonos con indicativo
+
+- **Pedido del dueño**: «ajusta bien el panel de operador y coordinador en la app; todo Material UI, intuitivo, rápido de entender; en el menú
+  hamburguesa, en las listas de destinatarios y clientes siento que al editar no hay mucho Material Expressive; que todo sea funcional».
+- **Antes**: Clientes, Destinatarios, Rutas, Puntos y Ciudades se editaban en un diálogo (`DialogoAncho`) con campos planos; «Eliminar» al lado de
+  «Guardar» borraba sin preguntar; el error era solo un borde rojo sin texto; el menú de la sala era una lista larga con las preferencias abiertas.
+- **App** (`ui/pantallas/Catalogos.kt` reescrito, `Menu.kt`, `PanelSala.kt`):
+  - `EditorCatalogo`: pantalla completa con tarjetas por sección (`Tarjeta`, ícono en forma Expressive), campos con ícono y teclado según el dato
+    (`CampoCat`: correo, teléfono, números; mayúsculas en abreviatura y RIF), el error debajo del campo (`catalogoError`), «Guardar» flotante
+    (`MediumExtendedFloatingActionButton`), papelera arriba con confirmación «¿Eliminar …?» y aviso «Guardado» / «Eliminado».
+  - Cliente: Datos del cliente, Contacto y «Quién recibe sus reportes» (destinatarios con interruptor; solo el coordinador los cambia).
+  - Destinatario: «¿A quién se le envía?», Canales por defecto (chips con ícono; si falta Telegram o celular el chip queda apagado y lo explica;
+    aviso si no queda ningún canal), Clientes y «Se agrega solo a cada servicio nuevo» con su explicación.
+  - Rutas (salida, destino, km y horas en una fila), Puntos (tipo con íconos de colores, datos, ubicación con «Marcar en el mapa») y Ciudades.
+  - Lista: botón «Nuevo cliente» / «Nuevo destinatario»… con texto, canales activos en cada destinatario, «Destinatarios: N» en cada cliente,
+    lápiz de editar y lista vacía con ícono (`ListaVacia`).
+  - Menú de la sala: grupos Operación (Solicitudes, Minuta(s), Cambios de datos), Registros y Administración (Usuarios, solo coordinador);
+    íconos en color; «Preferencias» plegada (en el custodio sigue abierta).
+  - Lo que se guarda no cambió (mismos campos y la misma actualización de `config/general` al cambiar quién recibe los reportes de un cliente).
+- **Teléfonos con indicativo** (pedido del dueño: «los números de teléfono en la app en los formularios deben tener indicativo todos»):
+  - `ui/Telefono.kt` → `CampoTelefono`: selector «VE +58 ▾» delante del número (lista `TEL_PAISES` = PAISES/TEL_ABR de la web; por defecto
+    `marca.cc` de la empresa, si no 58) y debajo «Se guarda como +58 4141234567».
+  - `data/Modelo.kt`: `telCC`, `telArmar`, `telNumero`, iguales a los de la web (se guarda «+CC número», sin el 0 inicial).
+  - Un número viejo sin indicativo se completa con el país de la empresa al abrir el formulario (queda guardado al guardar).
+  - Usado en los 7 formularios: registro de custodio/chofer/camión, Mis datos, Mi perfil, Usuarios, Clientes, Destinatarios y
+    destinatarios del servicio (sala).
+- **Menú del «+» de la sala** (dueño: «al activar el botón más se corta el menú desplegable»): la ventana flotante (`Popup`) medía justo lo de
+  las píldoras (4 dp de margen) y recortaba la sombra y la animación de entrada (cada píldora sube 32 dp deslizándose y rebota al crecer).
+  Ahora la ventana tiene 24 dp de margen arriba y a los lados y 48 dp abajo, y se desplaza lo mismo para que las píldoras queden donde
+  estaban. Captura `47_menu_mas`. No se pudo capturar a mitad de la animación en Robolectric (el reloj de la prueba no la detiene): revisar
+  en el teléfono.
+- **Segunda vuelta con capturas del dueño desde el teléfono** («Telegram debe ir con arroba; en tipo de identificación no está la lista
+  desplegable; quién recibe debe tener un buscador porque la lista es larga, lo mismo para clientes de este destinatario; en rutas
+  habituales debe verse el mapa con la ruta marcada y llenar solos la distancia y el tiempo; en ciudad falta la abreviación»):
+  - `CampoTelegram` (`ui/Telefono.kt`): «@» fijo delante y se guarda «@usuario» (`tgArmar`: sin espacios ni @ repetidas; un número de chat o
+    teléfono queda sin @). Un Telegram viejo sin @ se completa al abrir. En Registro, Mis datos, Mi perfil, Destinatarios y destinatarios
+    del servicio.
+  - `CampoTipoDoc`: lista desplegable con los tipos de la web (V, E, CC, CE, PA, PPT, TI, RIF, OT con su nombre completo); vacío → V o CC
+    según el país de la empresa (antes era un campo de texto que quedaba vacío).
+  - Cliente → «Quién recibe sus reportes» y Destinatario → «Clientes de este destinatario»: buscador (con más de 5 / 8), «Elegidos: N» y los
+    elegidos primero.
+  - Rutas: mapa con la ruta por carretera (`MapaParadas`, OSRM) y km y horas calculados solos (`rutaDatos`: distance/1000 y duration/3600,
+    como `osrm` de la web; `kmTxt`, `horasTxt`). Al abrir una ruta guardada con km y horas se respetan; si cambia la salida o el destino, se
+    recalculan. Sin coordenadas de las ciudades explica que se registren en «Ciudades y puntos»; sin señal pide escribirlos.
+    **No se pudo capturar el mapa en las pruebas (osmdroid sin red): revisar en el teléfono.**
+  - Ciudad: «Abreviatura (3 letras, para la guía)» → `codigo` (mayúsculas, máx. 4, como la web); se ve en la lista.
+- **Textos**: 40 nuevos en es/en/pt (`nativo/textos.json` → `gen_textos_nativos.py`).
+- **Pruebas**: `Catalogo1540Test` 17/17 (reglas para guardar, Telegram con @, km y horas, tipo de documento por defecto, teléfonos con indicativo, número viejo completado al abrir, destinatarios por cliente y 8 capturas (con el menú «+» abierto): listas, editar cliente, editar destinatario claro
+  y oscuro, menú del coordinador y del operador; revisadas a ojo).
+- **Versión**: app 1.5.40 (versionCode 59) entregada; la segunda vuelta salió como **app 1.5.41 (versionCode 60)**, firmada con la llave nueva (2B:3E…). 203 pruebas de la app sin fallas. El servidor no cambió (sigue 1.9.108).
+
+## Sesión de cierre de 1.9.108 · 30 de noviembre de 2026 (Claude, sesión nueva) — retomar la suite, APK de prueba, entrega
+
+Sin cambios de código: la 1.9.108 / app 1.5.39 ya estaba hecha y subida a `main` (PR #2). Esta sesión retoma lo que quedó a medias
+porque la sesión anterior se quedó sin tokens con la suite corriendo.
+
+**Estado encontrado**
+- `pruebas/ultimo_resultado.json` (parcial, 05:17): 3492/3493. La única falla, «veces_usada» (textos nativos), ya estaba corregida en `da8fcba`
+  (la suite había arrancado antes de esa corrección), pero no se había vuelto a correr la suite entera → `empaquetar.py` se negaba.
+- GitHub: `main` = 1.9.108 completa. Las ramas viejas `claude/openwa-1.9.38` y `claude/tg-cuenta` aparecen «sin unir» por historial distinto,
+  pero su contenido (OpenWA, TelegramApiServer) ya está en `main`; no hace falta unirlas.
+
+**Problemas del contenedor nuevo (para la próxima sesión)**
+- **Falta `zsh`**: 5 pruebas (`v180_lic_difusion.sh`, `v187_lic_auditoria.sh`, `v1912_lic_intentos.sh`, `v189_instalador_totp.sh`,
+  `v1980_lic_correos.sh`) se lanzan con `zsh` y `pruebas_todas.py` se cae con `FileNotFoundError: 'zsh'`. Solución: `apt-get install -y zsh`.
+- **Android SDK**: el entorno «Default» no deja salir a `dl.google.com`. Se creó el entorno personal **«custodiapp»** (dl.google.com y
+  maven.google.com) y la sesión se pasó a él. SDK en `/opt/android-sdk`: cmdline-tools, `platforms;android-37.1`, `build-tools;37.0.0`,
+  `platform-tools`; `nativo/android/local.properties` con `sdk.dir=/opt/android-sdk` (ignorado por git). El nombre «latest» del índice de
+  Google da 404: usar `commandlinetools-linux-9862592_latest.zip`.
+- **Minificadores**: `npm i terser clean-css acorn` en una carpeta aparte y `NODE_PATH=<esa carpeta>/node_modules` al correr `construir_app.py`.
+
+**APK 1.5.39 (versionCode 58)**
+- `./gradlew assembleDebug` compila (4 min). **La llave `firma/custodiapp.keystore` no estaba en el contenedor** y el dueño no la tenía a mano:
+  se le entregó un APK **de prueba firmado con una llave temporal** (SHA-256 `64:5A:AA:FE:…:05:35:D`), con el aviso de que no se instala
+  encima de la app actual (hay que desinstalar), que las passkeys de la app no sirven con esa firma (`app_firma.php` solo acepta DC:A0:…:08:3E)
+  y que la siguiente versión firmada bien tampoco se instalará encima de esta.
+- **Pendiente**: cuando el dueño adjunte `custodiapp.keystore`, volver a firmar la 1.5.39 (o compilar con la llave en `nativo/android/firma/`)
+  y entregarla. No subir la llave al repositorio.
+
+**Llave de firma nueva (pedido del dueño: «créale una nueva llave»)**
+- `nativo/android/firma/custodiapp.keystore` NUEVA (PKCS12, RSA 4096, alias y contraseña los de `build.gradle.kts`), válida hasta 2057,
+  huella SHA-256 `2B:3E:F1:84:FF:D0:C4:0F:AE:FE:BF:81:A5:DD:CA:5A:A8:A4:8C:F7:DC:CB:90:E2:C7:DE:FC:3E:A7:FA:F0:EF`. Reemplaza a DC:A0:…:08:3E.
+  No va al repositorio (`*.keystore` ignorado); se le entregó al dueño junto con el APK 1.5.39 firmado con ella. Detalle en `firma/LEEME.md`.
+- Consecuencias: los teléfonos con una app firmada con la llave vieja deben desinstalarla antes de instalar esta; las passkeys creadas en la
+  app con la llave vieja dejan de servir.
+- **Pendiente**: para que las passkeys funcionen en la app nueva, el dueño agrega en `config.local.php` de su servidor
+  `'android_huellas' => '<huella 2B:3E… completa>'` (lo lee `app_huellas()`; sin cambiar código). En la próxima versión del servidor conviene
+  agregar la huella nueva a `RCC_APP_HUELLAS` (`servidor/lib/app_firma.php`) y decidir si se quita la vieja. Las próximas sesiones necesitan
+  que el dueño copie la llave a `nativo/android/firma/` antes de compilar.
+
+**Suite y entrega**
+- Corrida 1 (solo con `zsh`): 3318/3318, pero sin las 10 pruebas «MariaDB real», la de «S3 real», la de Drive con MySQL (1/7, se omite sin
+  `mariadbd` local) y un chequeo de 1.9.83 (código de barras, necesita `zbarimg`). **No vale para entregar: hay que tener todo lo de abajo.**
+- Entorno completo para la suite (como en 1.9.71):
+  - MariaDB de pruebas: `dockerd &` y `docker run -d --name rccp-maria --network host -e MARIADB_ROOT_PASSWORD=… mariadb:11 --port=3307`,
+    luego `RCC_PRUEBAS_MYSQL=127.0.0.1:3307:root:<clave>`;
+  - S3 de pruebas: `pip install --ignore-installed blinker "moto[server]"`, `INITIAL_NO_AUTH_ACTION_COUNT=4 moto_server -p 5055`,
+    crear con boto3 un usuario IAM con llave y el bucket, y `RCC_S3_PRUEBA=http://127.0.0.1:5055|<bucket>|<llave>|<secreto>`;
+  - `apt-get install -y mariadb-server zbar-tools` (y `service mariadb stop`: la prueba de Drive levanta su propio MariaDB).
+  - Las claves se generaron al momento y quedaron fuera del repositorio.
+- Corrida 3: 16 fallas, todas «MariaDB real» («El sistema aún no está instalado», SQLSTATE 2002), justo después de instalar `mariadb-server`.
+  Por separado pasaban (22/22) y en la corrida 4 no se repitió: se tomó como un fallo pasajero del entorno. Si vuelve a pasar, revisar
+  si el `mariadb` de apt quedó corriendo o dejó un socket en `/run/mysqld`.
+- **Corrida 4: 3493/3493** (204 pruebas, barrido 954/954), igual que la corrida parcial de ayer más la corrección de «veces_usada».
+- `gen_i18n.py`, `construir_app.py` (minificado con terser/clean-css) y `verificar_i18n.py` → «i18n OK» (4480); `app.js` no cambió.
+- `app/rastreo.html` copiado a `/home/claude/rastreo.html`; barrido 0 problemas.
+- Entregado el paquete `Custodiapp-v1.9.108.zip` (`empaquetar.py`). APK firmado: pendiente de la llave del dueño (ver arriba).
+
 ## Servidor 1.9.108 + app 1.5.39 · 30 de noviembre de 2026 (Claude) — Menús completos de la sala en la app, un solo «Reanudar marcha», fichas PDF nuevas
 
 - **Pedido** (capturas del dueño): menú «+» sin animación; Nuevo reporte separado por secciones como Nuevo servicio; el código del correo salía dos veces (casillas + texto); «Ver en el mapa» con la información del servicio; Editar camión/custodio/chofer sin fotos ni «Acceso y configuración»; faltaba «Usuarios» en el panel del coordinador y diferenciar operador/coordinador según permisos; PDF de custodios/choferes/camiones con el formato nuevo; camión con foto de perfil; destinatarios en clientes, destinatario por empresa y canales por defecto; «Rutas y puntos» en un solo menú con submenús y marcar en el mapa; botón universal «Nuevo reporte» en la web; «Reiniciar ruta» y «Reanudar marcha» a la vez; franja del aviso ilegible; varios precintos mal en PC; agregar un chofer ocupado «no hacía nada»; Solicitudes de clientes sin paginación; la firma de la app sin pie.
